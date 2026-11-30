@@ -22,7 +22,9 @@ Static site for Exile. No build step. Vercel serves the files as they are.
 - `vercel.json` clean URLs, the `/t/<handle>` rewrite, shortcuts, security headers
 
 ## The one design rule
-Numbers read from an account sit on a dark surface. Words written by people sit on paper. Anything made up is dashed, hatched and says so.
+On public pages, numbers read from an account sit on a dark surface. Words written by people sit on paper. Anything made up is dashed, hatched and says so.
+
+The dashboard is the exception: it is the owner's own workspace, so it is a light page (`body.light`, `.tone-light`). White surfaces on a blue grey ground, navy text, the cobalt for the main button, the active tab and the chart line. Green and red are kept for gains and losses there, with equal contrast.
 Four labels, used the same way everywhere:
 - **Verified** (solid blue, with a tick): read from a linked account
 - **Sample** (dashed and hatched): made up numbers

@@ -88,59 +88,158 @@
 }
 @media (prefers-reduced-motion:reduce){.how summary::after{transition:none}}
 
-/* ---------- Dashboard ---------- */
-.dash__top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 24px}
-.dash__who{display:flex;align-items:center;gap:16px;min-width:0}
-.dash__who h1{margin:0;font-size:clamp(2.4rem,5.4vw,3.8rem);line-height:.9}
-.dash__who .fine{margin-top:6px;overflow-wrap:anywhere}
-/* Status strip: where things stand, in one line. */
-.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(18px,2.6vw,30px) 0 0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
-.strip div{padding:12px 16px 11px 0}
-.strip div + div{padding-left:16px;border-left:1px solid var(--rule-soft)}
-.strip dt{font-weight:600;font-size:.8125rem;line-height:1.3;color:var(--mute)}
-.strip dd{display:flex;align-items:center;gap:8px;margin:2px 0 0;font-weight:700;font-size:1.0625rem;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+/* ---------- Dashboard: a light page. The record first, the chart next, sharing and links off to the side. ---------- */
+.dash{--chart-line:var(--stamp);--chart-w:2.25;width:min(1180px,100% - 2*clamp(12px,2.6vw,32px));margin:0 auto;padding:clamp(18px,2.6vw,30px) 0 8px;color:var(--fg)}
+.dash__wait{display:grid}
+.headline{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(2rem,4.2vw,2.75rem);line-height:.95;letter-spacing:.01em;text-transform:uppercase}
+
+/* A slim header: the page name, then the two things you do most. */
+.dh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.dh h1{margin:0;font-weight:800;font-size:1.75rem;line-height:1;letter-spacing:.02em}
+/* Status in one compact row: is the profile public, how many sources, when they were last synced. */
+.status{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.status div{display:flex;align-items:center;gap:8px;padding:8px 14px 7px;border:1px solid var(--rule-soft);border-radius:999px;background:var(--bg);font-size:.9375rem;line-height:1.25}
+.status dt{font-weight:500;color:var(--mute)}
+.status dd{display:flex;align-items:center;gap:7px;margin:0;font-weight:700;font-variant-numeric:tabular-nums}
 .lamp{flex:none;width:8px;height:8px;border-radius:50%;background:var(--mute)}
-.lamp--ok{background:var(--pos)}
-.lamp--bad{background:var(--neg)}
+/* Green and red are kept for gains and losses. A live status is blue, a problem is a navy diamond, nothing yet is hollow. */
+.lamp--ok{background:var(--stamp)}
+.lamp--bad{border-radius:1px;background:var(--fg);transform:rotate(45deg)}
 .lamp--off{background:transparent;border:1.5px solid var(--mute)}
-.dash__rec{margin-top:clamp(22px,3vw,36px)}
-.dash__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:clamp(24px,3.6vw,48px);align-items:start;margin-top:clamp(24px,3.4vw,40px)}
-.dash__main{display:grid;gap:clamp(24px,3.4vw,40px);min-width:0}
-.dash__side{display:grid;gap:0;border-left:1px solid var(--rule-soft);padding-left:clamp(20px,2.6vw,32px)}
-.side{display:grid;gap:10px;padding:0 0 22px}
-.side + .side{padding-top:22px;border-top:1px solid var(--rule-soft)}
-.side p{margin:0}
-.share{display:flex;align-items:center;gap:8px;min-width:0}
-.share a{min-width:0;font-weight:700;overflow-wrap:anywhere}
-.srcs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.srcs li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 10px;align-items:start}
-.srcs .lamp{margin-top:8px}
-.srcs b{font-weight:700;line-height:1.3}
-.srcs__line{grid-column:2;font-size:.875rem;line-height:1.4;color:var(--mute)}
-.srcs .btn{grid-row:1/3;grid-column:3;align-self:center}
-.srcs .is-error{color:var(--neg)}
-.todo{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:.9375rem}
-.todo li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center}
-.todo i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute)}
-.todo .is-done i{border-color:var(--pos);background:var(--pos) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4.2 3.7 6.8 9 1.2' fill='none' stroke='%230E1726' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px 8px no-repeat}
-.todo .is-done{color:var(--mute)}
-.todo a{font-weight:600;font-size:.875rem}
+
+/* White surfaces. A hairline, no shadow. */
+.card{margin-top:16px;padding:clamp(18px,2.4vw,28px);border:1px solid var(--rule-soft);border-radius:18px;background:var(--bg);min-width:0}
+.card--narrow{max-width:760px;display:grid;gap:14px;justify-items:start}
+.card--narrow p{margin:0}
+.card--narrow .steps3{width:100%}
+.card__head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-bottom:16px}
+.card__t{margin:0;font-family:var(--ui);font-weight:700;font-size:1.3125rem;line-height:1.2;letter-spacing:0;text-transform:none}
+.card__sub{margin:0;max-width:46em;font-size:.9375rem;line-height:1.45;color:var(--mute)}
+.card__sub b{color:var(--fg)}
+.dash .empty{border-color:#A9B4C8}
+.dash .oops{border-color:var(--fg)}
+.dash .oops b{color:var(--fg)}
+.dash .empty p{font-size:1rem}
+
+/* The record: the one big headline on the page, then the table. */
+.rec__head{margin-bottom:20px}
+.rec__t{display:flex;align-items:center;gap:12px}
+/* the tick that goes with the word "verified" in the headline */
+.vmark{flex:none;display:grid;place-items:center;width:clamp(28px,3.4vw,34px);height:clamp(28px,3.4vw,34px);border-radius:50%;background:var(--stamp)}
+.vmark::before{content:"";width:46%;height:38%;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4.2 3.7 6.8 9 1.2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4.2 3.7 6.8 9 1.2' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.rec__sub{margin:10px 0 0;max-width:52em;font-size:1.0625rem;line-height:1.45;color:var(--mute)}
+.rec__sub b{font-weight:700;color:var(--fg)}
+/* In the table: clean sans, bold figures of one width, every number under its heading. */
+.dash .score th,.dash .score td{padding:16px 0 15px 28px;font-weight:700;font-size:1.0625rem;border-top-color:var(--rule-soft)}
+.dash .score th:first-child,.dash .score td:first-child{padding-left:0}
+.dash .score thead th{padding-top:0;padding-bottom:10px;font-weight:600;font-size:.875rem;color:var(--mute)}
+.dash .score small{font-weight:500;font-size:.875rem}
+.dash .score__ret{font-family:var(--ui);font-weight:800;font-size:1.75rem;line-height:1;letter-spacing:-.01em}
+.dash .score tbody tr:last-child th,.dash .score tbody tr:last-child td{border-bottom:0;padding-bottom:4px}
+/* No room for seven columns: each market becomes its own compact card. */
+@container (max-width:820px){
+  .dash .score tbody tr{margin-top:12px;padding:16px 16px 4px;border:1px solid var(--rule-soft);border-radius:14px;background:var(--raise)}
+  .dash .score tbody tr:first-child{margin-top:0}
+  .dash .score tbody tr:last-child{border-bottom:1px solid var(--rule-soft)}
+  .dash .score tbody th,.dash .score tbody td,.dash .score tbody tr:last-child th,.dash .score tbody tr:last-child td{padding:0 0 12px}
+  .dash .score tbody td::before{font-size:.875rem;font-weight:600}
+  /* name, the return, the period, then the four counts two by two */
+  .dash .score tbody th{order:-3}
+  .dash .score tbody td.score__main{order:-2}
+  .dash .score tbody td.l{order:-1;grid-column:1/-1}
+  .dash .score__ret{font-size:2rem}
+}
+
+.dash__grid{display:grid;grid-template-columns:minmax(0,1fr) 316px;gap:0 clamp(20px,2.6vw,32px);align-items:start}
+.dash__main{min-width:0}
+
+/* Tabs: one for each linked source. The active one is blue. */
+.tabs{display:flex;gap:0 26px;margin:0 0 18px;border-bottom:1px solid var(--rule-soft);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+/* more tabs than fit: fade the edge so it reads as a row you can slide */
+.tabs.is-more{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
+.tab{flex:none;margin-bottom:-1px;padding:9px 0 10px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:inherit;font-weight:700;font-size:1rem;line-height:1.25;white-space:nowrap;cursor:pointer;transition:color .16s,border-color .16s}
+.tab:hover{color:var(--fg)}
+.tab[aria-selected="true"]{color:var(--stamp);border-bottom-color:var(--stamp)}
+.tab:focus-visible{outline-offset:-3px}
+.book__name{margin:0 0 8px;font-weight:700;font-size:1.0625rem}
+.dash .book__key{margin:0;font-size:1.0625rem;line-height:1.45;color:var(--mute)}
+.dash .book__key b{font-weight:800;font-size:1.25rem;font-variant-numeric:tabular-nums}
+.book__meta{margin:4px 0 0;font-size:.9375rem;line-height:1.45;color:var(--mute)}
+.book__chart{margin-top:18px}
+/* The chart: a blue line, quiet gridlines, a label where the line ends. */
+.dash .rchart__grid{stroke:#E7ECF3}
+.dash .rchart__zero{stroke:#93A0B8}
+.dash .rchart__lab{font-weight:600;font-size:12.5px}
+.dash .rchart__linklab{font-size:12px}
+.dash .steps3 .is-done::before{color:var(--stamp)}
+.dash .steps3 .is-now::before{color:var(--fg)}
+.dash .rchart__axis{font-weight:600;font-size:.8125rem}
+.dash .rchart__read{font-size:1rem}
+.dash .rchart__hint{font-size:.9375rem}
+.dash .rchart__when{font-size:.875rem}
+.dash .facts2{margin-top:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.dash .facts2 dt{font-size:.875rem}
+.dash .facts2 dd{font-weight:700;font-size:1.1875rem}
+.dash .facts2 dd small{font-weight:500;font-size:.875rem}
+
 /* The month so far: one square for each trade closed that day. Up is a win, down is a loss. */
 .tally{display:grid;gap:8px;margin-bottom:18px}
 .tally svg{display:block}
 .tally__win{fill:var(--pos)}
 .tally__loss{fill:var(--neg)}
-.tally__base{stroke:var(--rule-soft);stroke-width:1;shape-rendering:crispEdges}
+.tally__base{stroke:#C3CCDB;stroke-width:1;shape-rendering:crispEdges}
 .tally__today{stroke:var(--accent);stroke-width:1;stroke-dasharray:3 3;shape-rendering:crispEdges}
-.tally__lab{fill:var(--mute);font-family:var(--ui);font-weight:500;font-size:11px;font-variant-numeric:tabular-nums}
-.tally__more{fill:var(--mute);font-family:var(--ui);font-weight:600;font-size:10px}
+.tally__lab{fill:var(--mute);font-family:var(--ui);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.tally__more{fill:var(--mute);font-family:var(--ui);font-weight:700;font-size:10px}
+.tally__note{margin:0;font-size:.9375rem;line-height:1.45;color:var(--mute)}
 .mini{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.mini th,.mini td{padding:10px 0 9px 16px;text-align:right;border-top:1px solid var(--rule-soft);font-weight:600;white-space:nowrap}
+.mini th,.mini td{padding:12px 0 11px 20px;text-align:right;border-top:1px solid var(--rule-soft);font-weight:700;font-size:1.0625rem;white-space:nowrap}
 .mini th:first-child,.mini td:first-child{padding-left:0;text-align:left;white-space:normal}
-.mini thead th{padding-top:0;border-top:0;font-size:.8125rem;color:var(--mute)}
-.mini tbody th{font-weight:700}
-.mini tbody tr:last-child > *{border-bottom:1px solid var(--rule-soft)}
-/* First run: the three steps, in order. */
+.mini thead th{padding-top:0;border-top:0;font-weight:600;font-size:.875rem;line-height:1.3;color:var(--mute);white-space:normal;vertical-align:bottom}
+
+/* The list of trades, a touch larger than on the profile. */
+.dash .lg__table{font-size:1rem}
+.dash .lg__table thead th{font-size:.875rem}
+.dash .lg__sub{font-size:.875rem}
+.dash .lg__note{border-radius:0 10px 10px 0}
+
+/* The quiet side: plain text on the page, split by hairlines. No white panels. */
+.quiet{position:sticky;top:84px;margin-top:16px;font-size:.9375rem;line-height:1.5}
+.quiet section{display:grid;gap:10px;padding:22px 2px}
+.quiet section:first-child{padding-top:clamp(18px,2.4vw,28px)}
+.quiet section + section{border-top:1px solid #CBD4E2}
+.quiet h2{margin:0;font-family:var(--ui);font-weight:700;font-size:1.0625rem;line-height:1.25;letter-spacing:0;text-transform:none}
+.quiet p{margin:0;color:var(--mute)}
+.quiet .is-error{color:var(--fg);font-weight:700}
+.share a{font-weight:700;color:var(--fg);overflow-wrap:anywhere}
+.srcs{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.srcs li{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:2px 10px;align-items:start}
+.srcs .lamp{margin-top:8px}
+.srcs b{font-weight:700;line-height:1.35}
+.srcs__line{grid-column:2;font-size:.875rem;line-height:1.4;color:var(--mute)}
+.srcs .btn{grid-row:1/3;grid-column:3;align-self:center}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.todo li{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;font-weight:600}
+.todo i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--mute)}
+.todo .is-done i{border-color:var(--stamp);background:var(--stamp) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 8'%3E%3Cpath d='M1 4.2 3.7 6.8 9 1.2' fill='none' stroke='%23FFFFFF' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/10px 8px no-repeat}
+.todo .is-done{color:var(--mute);font-weight:500}
+.todo a{font-weight:700;font-size:.875rem;color:var(--stamp)}
+.todo__n{font-size:.875rem;font-weight:500;color:var(--mute)}
+
+/* The account menu in the top bar. */
+.am{position:relative}
+.am__btn{display:flex;align-items:center;gap:8px;padding:3px 12px 3px 3px;border:1px solid var(--rule-soft);border-radius:999px;background:var(--bg);color:var(--fg);font:inherit;font-weight:700;font-size:.9375rem;line-height:1;cursor:pointer;transition:border-color .16s}
+.am__btn:hover,.am__btn[aria-expanded="true"]{border-color:var(--fg)}
+.am__name{max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.am__chev{width:7px;height:7px;margin:0 1px 3px 2px;border-right:1.75px solid currentColor;border-bottom:1.75px solid currentColor;transform:rotate(45deg)}
+.am__pop{position:absolute;right:0;top:calc(100% + 8px);z-index:60;display:grid;gap:2px;min-width:248px;padding:8px;border:1px solid var(--rule-soft);border-radius:14px;background:var(--bg);box-shadow:0 14px 34px -14px rgba(11,22,51,.3)}
+.am__who{display:grid;gap:1px;margin:0 0 4px;padding:8px 10px 11px;border-bottom:1px solid var(--rule-soft);font-size:.9375rem;line-height:1.35}
+.am__who span{color:var(--mute);font-size:.875rem;overflow-wrap:anywhere}
+.am__pop a,.am__pop button{display:block;width:100%;padding:10px;border:0;border-radius:8px;background:none;color:var(--fg);font:inherit;font-weight:600;font-size:.9375rem;line-height:1.2;text-align:left;text-decoration:none;cursor:pointer}
+.am__pop a:hover,.am__pop button:hover{background:var(--raise)}
+
+/* The three steps of signing up, in order. Used on the dashboard's first run and on the account page. */
 .steps3{list-style:none;margin:clamp(18px,2.6vw,28px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;counter-reset:s;border-top:1px solid var(--rule-soft)}
 .steps3 li{counter-increment:s;display:grid;gap:4px;align-content:start;padding:16px 20px 4px 0}
 .steps3 li + li{padding-left:20px;border-left:1px solid var(--rule-soft)}
@@ -152,17 +251,24 @@
 .steps3 .is-now b{color:var(--fg)}
 @media (max-width:980px){
   .dash__grid{grid-template-columns:minmax(0,1fr)}
-  .dash__side{border-left:0;padding-left:0;border-top:1px solid var(--rule-soft);padding-top:22px}
+  .quiet{position:static;margin-top:8px}
 }
 @media (max-width:720px){
-  .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .strip div:nth-child(3){padding-left:0;border-left:0}
-  .strip div:nth-child(n+3){border-top:1px solid var(--rule-soft)}
+  .dh .actions{width:100%}
+  .dh .actions .btn{flex:1 1 0;white-space:nowrap}
+  .status div{padding:7px 12px 6px;font-size:.875rem}
+  .card{border-radius:16px}
+  .tabs{gap:0 20px}
+  .dash .facts2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mini th,.mini td{padding-left:12px;font-size:1rem}
+  .am__name{display:none}
+  .am__btn{padding-right:9px}
   .steps3{grid-template-columns:minmax(0,1fr)}
   .steps3 li + li{padding-left:0;border-left:0;border-top:1px solid var(--rule-soft)}
   .steps3 li{grid-template-columns:44px minmax(0,1fr);padding:14px 0 12px}
   .steps3 li::before{grid-row:1/3}
 }
+@media (prefers-reduced-motion:reduce){.tab,.am__btn{transition:none}}
 
 /* ---------- Account: sign up, sign in, profile and links ---------- */
 .acct > #view-in{max-width:46em}

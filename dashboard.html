@@ -6,7 +6,7 @@
 <title>Your dashboard | Exile</title>
 <meta name="description" content="Your Exile dashboard: your record, your linked accounts and your public profile.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070C16">
+<meta name="theme-color" content="#EDF1F7">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/pages.css">
 </head>
-<body>
+<body class="light tone-light">
 <a class="skip" href="#main">Skip to your dashboard</a>
 
 <header class="top">
@@ -25,74 +25,84 @@
       <a class="link" href="/account">Profile and links</a>
       <a class="link" href="/#board">The board</a>
     </nav>
+    <!-- The account menu: who is signed in, the way to your profile settings, and Sign out. -->
+    <div class="am" id="am" hidden>
+      <button class="am__btn" type="button" id="am-btn" aria-expanded="false" aria-controls="am-pop">
+        <span class="avatar avatar--s" id="d-avatar" aria-hidden="true"></span>
+        <span class="am__name" id="am-name">Account</span>
+        <span class="am__chev" aria-hidden="true"></span>
+        <span class="sr">, account menu</span>
+      </button>
+      <div class="am__pop" id="am-pop" hidden>
+        <p class="am__who"><b id="am-who"></b><span id="am-email"></span></p>
+        <a href="/account" data-has-profile>Edit profile</a>
+        <a href="/account#links" data-has-profile>Linked accounts</a>
+        <a href="/account" data-no-profile hidden>Write your profile</a>
+        <button type="button" data-signout>Sign out</button>
+      </div>
+    </div>
   </div>
 </header>
 
-<main id="main">
-<section class="brick tone-dark page" id="dash">
-  <noscript><p class="lead">The dashboard needs JavaScript. Turn it on and reload this page.</p></noscript>
+<main id="main" class="dash">
+  <noscript><div class="card"><p>The dashboard needs JavaScript. Turn it on and reload this page.</p></div></noscript>
 
-  <div class="pf__wait" id="d-wait" role="status" aria-label="Loading your dashboard">
-    <span class="skel" style="width:min(380px,70%);height:56px"></span>
-    <span class="skel" style="width:100%;height:58px;margin-top:14px"></span>
-    <span class="skel" style="width:100%;height:180px;margin-top:14px"></span>
+  <div class="dash__wait" id="d-wait" role="status" aria-label="Loading your dashboard">
+    <span class="skel" style="width:180px;height:30px"></span>
+    <span class="skel" style="width:min(560px,90%);height:36px;margin-top:14px"></span>
+    <span class="skel" style="width:100%;height:220px;margin-top:16px;border-radius:18px"></span>
+    <span class="skel" style="width:100%;height:320px;margin-top:16px;border-radius:18px"></span>
   </div>
 
-  <div class="oops" id="d-oops" role="alert" hidden>
+  <div class="card card--narrow" id="d-oops" role="alert" hidden>
+    <h1 class="headline">Dashboard</h1>
     <p><b>Your dashboard could not be loaded.</b></p>
     <p id="d-oops-d">Check your connection and reload. Nothing was changed.</p>
-    <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="d-reload">Reload</button></div>
+    <div class="actions"><button class="btn btn--small" type="button" id="d-reload">Reload</button></div>
   </div>
 
   <!-- Signed out -->
-  <div id="d-out" hidden>
-    <h1>Your dashboard</h1>
+  <div class="card card--narrow" id="d-out" hidden>
+    <h1 class="headline">Your dashboard</h1>
     <p class="lead">Sign in to see your record, your linked accounts and your public profile in one place.</p>
     <div class="actions"><a class="btn" href="/account">Sign in</a><a class="btn btn--ghost" href="/account?new=1">Create an account</a></div>
   </div>
 
   <!-- Signed in, no profile yet -->
-  <div id="d-new" hidden>
-    <h1>Welcome to Exile</h1>
+  <div class="card card--narrow" id="d-new" hidden>
+    <h1 class="headline">Welcome to Exile</h1>
     <p class="lead" id="d-new-who"></p>
     <ol class="steps3">
       <li class="is-done"><b>Create your account</b><span>Done.</span></li>
       <li class="is-now"><b>Write your profile</b><span>A name, a handle and a short bio. It gets its own link.</span></li>
       <li><b>Link an account</b><span>Read only. Your closed trades then show on your profile in percent.</span></li>
     </ol>
-    <div class="actions" style="margin-top:24px"><a class="btn" href="/account">Write your profile</a><button class="btn btn--ghost" type="button" data-signout>Sign out</button></div>
+    <div class="actions" style="margin-top:24px"><a class="btn" href="/account">Write your profile</a></div>
   </div>
 
   <!-- Signed in, with a profile -->
   <div id="d-in" hidden>
-    <div class="dash__top">
-      <div class="dash__who">
-        <div class="avatar" id="d-avatar" aria-hidden="true"></div>
-        <div>
-          <h1>Dashboard</h1>
-          <p class="fine" id="d-sub"></p>
-        </div>
-      </div>
+    <div class="dh">
+      <h1>Dashboard</h1>
       <div class="actions">
+        <button class="btn btn--ghost btn--small" type="button" data-copy>Copy link</button>
         <a class="btn btn--small" id="d-view">View public profile</a>
-        <a class="btn btn--ghost btn--small" href="/account">Edit profile</a>
-        <button class="btn btn--ghost btn--small" type="button" data-signout>Sign out</button>
       </div>
     </div>
 
-    <dl class="strip" id="d-strip">
-      <div><dt>Public profile</dt><dd id="d-s-profile"></dd></div>
-      <div><dt>Home page</dt><dd id="d-s-listed"></dd></div>
-      <div><dt>Linked</dt><dd id="d-s-linked"></dd></div>
-      <div><dt>Last read</dt><dd id="d-s-read"></dd></div>
+    <dl class="status" id="d-strip">
+      <div><dt>Profile</dt><dd id="d-s-profile"></dd></div>
+      <div><dt>Linked sources</dt><dd id="d-s-linked"></dd></div>
+      <div><dt>Last sync</dt><dd id="d-s-read"></dd></div>
     </dl>
 
-    <section class="dash__rec" aria-labelledby="d-rec-h">
-      <div class="sec">
-        <div class="sec__t"><h2 class="h" id="d-rec-h">Your record</h2><span class="tag tag--ok" id="d-rec-tag" hidden>Verified</span></div>
-        <p class="fine" id="d-rec-note">This is what a visitor sees on your profile.</p>
+    <!-- The record: the first thing on the page. -->
+    <section class="card rec" aria-labelledby="d-rec-h">
+      <div class="rec__head">
+        <div class="rec__t"><span class="vmark" id="d-rec-tag" aria-hidden="true" hidden></span><h2 class="headline" id="d-rec-h">Your record</h2></div>
+        <p class="rec__sub" id="d-rec-note"></p>
       </div>
-      <div id="d-rec-wait" role="status" aria-label="Loading your record"><span class="skel" style="width:100%;height:120px"></span></div>
+      <div id="d-rec-wait" role="status" aria-label="Loading your record"><span class="skel" style="width:100%;height:132px"></span></div>
       <div id="d-score" hidden></div>
       <div class="empty" id="d-rec-none" hidden>
         <p><b>No record yet.</b> Link a brokerage, a crypto exchange or a prediction market account. Exile reads your closed trades, read only, and shows them here and on your profile in percent.</p>
@@ -111,57 +121,63 @@
 
     <div class="dash__grid">
       <div class="dash__main">
-        <section aria-label="Record charts" id="d-books-wrap" hidden>
-          <div class="books" id="d-books"></div>
+        <!-- The chart gets the full width of the main column. One tab for each linked source. -->
+        <section class="card" id="d-books-wrap" aria-labelledby="d-chart-h" hidden>
+          <div class="card__head">
+            <h2 class="card__t" id="d-chart-h">Running result</h2>
+            <p class="card__sub">How your record built up, one closed trade at a time.</p>
+          </div>
+          <div class="tabs" id="d-tabs" role="tablist" aria-label="Linked source" hidden></div>
+          <div id="d-book"></div>
         </section>
 
-        <section aria-labelledby="d-month-h" id="d-month" hidden>
-          <div class="sec">
-            <h2 class="h" id="d-month-h"></h2>
-            <p class="fine">The monthly board has not started. This is the month you would be posting.</p>
+        <section class="card" id="d-month" aria-labelledby="d-month-h" hidden>
+          <div class="card__head">
+            <h2 class="card__t" id="d-month-h"></h2>
+            <p class="card__sub">The monthly board has not started. This is the month you would be posting.</p>
           </div>
           <div class="tally" id="d-tally"></div>
           <table class="mini" id="d-month-table"></table>
         </section>
 
-        <div class="empty" id="d-main-none" hidden>
-          <p><b>Your charts and your month show here</b> once an account is linked and a trade has closed.</p>
+        <div class="card" id="d-main-none" hidden>
+          <p class="card__sub"><b>Your chart and your month show here</b> once an account is linked and a trade has closed.</p>
         </div>
       </div>
 
-      <aside class="dash__side" aria-label="Your profile and links">
-        <section class="side" aria-labelledby="d-share-h">
-          <h2 class="h" id="d-share-h">Share your record</h2>
-          <div class="share"><a id="d-url"></a></div>
-          <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="d-copy">Copy link</button></div>
-          <p class="fine" id="d-copy-s" role="status" aria-live="polite"></p>
-          <p class="fine" id="d-listed-note"></p>
+      <!-- Quieter: sharing and linked accounts. Plain text on the page, no white panels. -->
+      <aside class="quiet" aria-label="Sharing and linked accounts">
+        <section aria-labelledby="d-share-h">
+          <h2 id="d-share-h">Share your record</h2>
+          <p class="share"><a id="d-url"></a></p>
+          <div class="actions"><button class="btn btn--ghost btn--small" type="button" data-copy>Copy link</button></div>
+          <p id="d-listed-note"></p>
         </section>
 
-        <section class="side" aria-labelledby="d-links-h">
-          <h2 class="h" id="d-links-h">Linked accounts</h2>
+        <section aria-labelledby="d-links-h">
+          <h2 id="d-links-h">Linked accounts</h2>
           <ul class="srcs" id="d-links"></ul>
-          <p class="fine" id="d-links-s" role="status" aria-live="polite"></p>
-          <p class="fine"><a href="/account#links">Add or remove a link</a></p>
+          <p id="d-links-s" role="status" aria-live="polite"></p>
+          <p><a href="/account#links">Add or remove a link</a></p>
         </section>
 
-        <section class="side" aria-labelledby="d-todo-h">
-          <h2 class="h" id="d-todo-h">Before you share it</h2>
-          <p class="fine" id="d-todo-n"></p>
+        <section aria-labelledby="d-todo-h">
+          <h2 id="d-todo-h">Before you share it</h2>
+          <p id="d-todo-n"></p>
           <ul class="todo" id="d-todo"></ul>
         </section>
       </aside>
     </div>
-  </div>
-</section>
 
-<section class="brick tone-dark" id="d-trades-brick" hidden aria-labelledby="d-trades-h">
-  <div class="sec">
-    <h2 class="h" id="d-trades-h">Closed trades</h2>
-    <p class="fine">Every closed trade in your record, exactly as your profile shows it.</p>
+    <section class="card" id="d-trades-brick" aria-labelledby="d-trades-h" hidden>
+      <div class="card__head">
+        <h2 class="card__t" id="d-trades-h">Closed trades</h2>
+        <p class="card__sub">Every closed trade in your record, exactly as your profile shows it.</p>
+      </div>
+      <div id="d-ledger"></div>
+    </section>
   </div>
-  <div id="d-ledger"></div>
-</section>
+  <p class="sr" id="d-copy-s" role="status" aria-live="polite"></p>
 </main>
 
 <footer>
