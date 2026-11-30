@@ -37,7 +37,7 @@
     <!-- Signed out -->
     <div id="view-out" hidden>
       <h1>Your profile</h1>
-      <p class="lead">Add a short bio, an about me, your LinkedIn and a photo. Your profile is public. Nothing on it is verified until account linking opens.</p>
+      <p class="lead">Add a short bio, an about me, your LinkedIn and a photo. Your profile is public. Link an account and your verified record shows on it.</p>
       <div class="seg" role="group" aria-label="Create an account or sign in">
         <button type="button" id="mode-up" aria-pressed="true">Create account</button>
         <button type="button" id="mode-in" aria-pressed="false">Sign in</button>
@@ -111,8 +111,57 @@
 
         <div class="form__row"><button class="btn" type="submit" id="ed-save">Save profile</button></div>
         <p class="form__status" id="ed-status" role="status" aria-live="polite"></p>
-        <p class="form__fine">Your profile shows a "no account linked yet" tag until linking opens. It appears on the home page once it has been approved. Do not post anything you would not want public.</p>
+        <p class="form__fine">Your profile shows a "no account linked yet" tag until you link one below. It appears on the home page once it has been approved. Do not post anything you would not want public.</p>
       </form>
+
+      <section class="links" id="links" hidden>
+        <h2>Linked accounts</h2>
+        <p class="lead">Link an account and Exile reads your trades straight from the source. Your profile then shows your closed trades in percent. Sizes and balances are never shown and never stored. What is read and kept is on the <a href="/privacy#linking">privacy page</a>.</p>
+        <p class="form__status is-error" id="lk-need" hidden>Create your profile first. Your record shows on your profile.</p>
+
+        <div class="box lk" id="lk-broker">
+          <h3>Brokerage or crypto exchange</h3>
+          <p class="lk__state" id="lk-broker-state">Not linked.</p>
+          <p class="form__fine">Linked through SnapTrade, read only. You sign in at your broker, not here. Exile never sees your broker password and cannot place a trade. Trades show up about a day after they happen, and a new link can take up to a day before its history arrives.</p>
+          <div class="actions">
+            <button class="btn btn--small" type="button" id="lk-broker-go">Link a brokerage</button>
+            <button class="btn btn--ghost btn--small" type="button" id="lk-broker-sync" hidden>Refresh now</button>
+            <button class="btn btn--danger btn--small" type="button" id="lk-broker-off" hidden>Unlink</button>
+          </div>
+          <p class="form__status" id="lk-broker-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="box lk" id="lk-kalshi">
+          <h3>Kalshi <span class="stamp stamp--plain">Private beta</span></h3>
+          <p class="lk__state" id="lk-kalshi-state">Not linked.</p>
+          <div id="lk-kalshi-new">
+            <div class="lk__warn">
+              <p><b>Read this first.</b> This is a small private test. Kalshi has not approved it. Kalshi's developer terms limit its API to your own trading, so linking here could put your Kalshi account at risk. Only link if you accept that.</p>
+              <ul class="ticks">
+                <li>Use a key with read access only. Exile checks with Kalshi and refuses any key that can trade or move money.</li>
+                <li>Your closed trades show on your public profile in percent, sports included. Sizes and dollars never show.</li>
+                <li>Unlink at any time. Your key and your record are deleted right away. Delete the key in Kalshi too.</li>
+              </ul>
+            </div>
+            <form id="lk-kalshi-f" novalidate autocomplete="off">
+              <label class="field" for="lk-kid">Key ID
+                <input type="text" id="lk-kid" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="Looks like a952bcbe-ec3b-4b5b-b8f9-11dae589608c">
+              </label>
+              <label class="field" for="lk-pem">Private key
+                <textarea id="lk-pem" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the whole key, from the BEGIN line to the END line"></textarea>
+              </label>
+              <div class="actions"><label class="btn btn--ghost btn--small filebtn">Or choose the key file<input type="file" id="lk-pem-file" accept=".txt,.key,.pem,text/plain"></label></div>
+              <label class="check"><input type="checkbox" id="lk-ok"><span>I read the notice above. This is my own Kalshi account, and this key is read only.</span></label>
+              <div class="form__row"><button class="btn" type="submit" id="lk-kalshi-go">Link Kalshi</button></div>
+            </form>
+          </div>
+          <div class="actions" id="lk-kalshi-on" hidden>
+            <button class="btn btn--ghost btn--small" type="button" id="lk-kalshi-sync">Refresh now</button>
+            <button class="btn btn--danger btn--small" type="button" id="lk-kalshi-off">Unlink</button>
+          </div>
+          <p class="form__status" id="lk-kalshi-status" role="status" aria-live="polite"></p>
+        </div>
+      </section>
 
       <div class="danger" id="danger" hidden>
         <p>Deleting removes your profile and your photo from the site right away. Your sign in stays, so you can make a new profile later. To remove your sign in too, write to <a href="mailto:hello@joinexile.com?subject=Delete%20my%20account">hello@joinexile.com</a>.</p>
@@ -149,5 +198,6 @@
 <script src="/site.js"></script>
 <script src="/vendor/supabase-2.119.2.js"></script>
 <script src="/account.js"></script>
+<script src="/link.js"></script>
 </body>
 </html>

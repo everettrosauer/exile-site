@@ -54,3 +54,36 @@
 @media (max-width:760px){
   .tp,.tp2{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Linked accounts on the account page */
+.links{display:grid;gap:16px;margin-top:clamp(28px,4vw,44px);padding-top:22px;border-top:1px solid var(--rule-soft)}
+.links > h2{margin:0;font-family:var(--ui);font-weight:700;font-size:1.5rem;line-height:1.2;text-transform:none;letter-spacing:0}
+.links > .lead{margin:0}
+.lk{display:grid;gap:12px}
+.lk h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0}
+.lk p{margin:0}
+.lk__state{font-weight:600}
+.lk__warn{display:grid;gap:10px;padding:14px 16px;border:1.5px solid var(--neg);border-radius:14px;font-size:.9375rem}
+.lk form{margin-top:4px}
+.lk textarea{min-height:7em;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.8125rem;line-height:1.4;overflow-wrap:anywhere}
+
+/* The real record on a public profile */
+.rec{display:grid;gap:16px}
+.rec p{margin:0}
+.rec__venue{display:grid;gap:12px}
+.rec__venue + .rec__venue{padding-top:16px;border-top:1px solid var(--rule-soft)}
+.rec__venue h3{margin:0;font-family:var(--ui);font-weight:700;font-size:1.0625rem;line-height:1.2;text-transform:none;letter-spacing:0}
+.rec__stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:0}
+.rec__stats div{display:grid;gap:3px}
+.rec__stats dt{font-weight:600;font-size:.6875rem;line-height:1.2;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.rec__stats dd{margin:0;font-weight:700;font-size:1.375rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.trades{margin-top:clamp(22px,3.4vw,40px);display:grid;gap:12px}
+.trades h2{margin:0;font-family:var(--ui);font-weight:700;font-size:1.25rem;line-height:1.2;text-transform:none;letter-spacing:0}
+.trades__wrap{overflow-x:auto;border:1.5px solid var(--rule);border-radius:20px;background:var(--raise)}
+.trades table{width:100%;min-width:640px;border-collapse:collapse;font-size:.9375rem}
+.trades th{padding:12px 14px;border-bottom:1.5px solid var(--rule);text-align:left;font-weight:600;font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.trades td{padding:11px 14px;border-bottom:1px solid var(--rule-soft);vertical-align:top;overflow-wrap:anywhere}
+.trades tr:last-child td{border-bottom:0}
+.trades .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trades td small{display:block;font-size:.8125rem;color:var(--mute)}
+.tagmini{display:inline-block;margin-left:8px;padding:2px 6px;border:1px solid var(--rule-soft);border-radius:4px;font-weight:600;font-size:.625rem;line-height:1.3;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);vertical-align:middle;white-space:nowrap}

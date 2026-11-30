@@ -10,6 +10,8 @@
 
   if (!window.supabase || !cfg){ vLoad.textContent = "Profiles could not load. Reload the page, or write to hello@joinexile.com."; return; }
   const sb = window.supabase.createClient(cfg.url, cfg.key);
+  window.EXILE.sb = sb;   /* link.js uses the same signed in client */
+  const tell = () => document.dispatchEvent(new CustomEvent("exile:account", {detail:{user: me, profile: profile}}));
   const photoURL = path => cfg.url + "/storage/v1/object/public/avatars/" + path;
   const HANDLE = /^[a-z0-9_]{3,20}$/;
   const LINKEDIN = /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]{3,100}\/?$/;
@@ -96,6 +98,7 @@
     if (profile) viewLink.href = "/t/" + profile.handle;
     $("danger").hidden = !profile;
     edSave.textContent = profile ? "Save changes" : "Create profile";
+    tell();
   }
 
   /* Crop to a square and shrink to 512 px. Drawing to a canvas also drops the location data a phone adds to photos. */
@@ -194,7 +197,7 @@
 
   /* ---------- which view ---------- */
   async function enter(session){
-    if (!session){ me = null; profile = null; show("out"); return; }
+    if (!session){ me = null; profile = null; show("out"); tell(); return; }
     if (me && me.id === session.user.id && !vIn.hidden) return;
     me = session.user;
     const res = await sb.from("profiles").select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").eq("id", me.id).maybeSingle();

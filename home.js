@@ -102,7 +102,7 @@ function profileHTML(h){
   return `${close}<h2 id="profile-name">${h}</h2>
     ${tags}
     <p class="profile__style">${t.style}</p>
-    <p class="profile__since">One month of a sample record. A real record starts the day you link, and nothing is backfilled.</p>
+    <p class="profile__since">One month of a sample record. A real record starts the day you link, and older trades are marked as history.</p>
     <dl class="stats">
       <div><dt class="cap">Return</dt><dd class="${cls(s.ret)}">${pct(s.ret)}</dd></div>
       <div><dt class="cap">Worst drop</dt><dd>${pct(-s.maxdd)}</dd></div>
