@@ -8,7 +8,7 @@
 <meta property="og:title" content="Trader profile | Exile">
 <meta property="og:description" content="A trader profile on Exile.">
 <meta property="og:image" content="https://www.joinexile.com/og.png">
-<meta name="theme-color" content="#070C16">
+<meta name="theme-color" content="#0B1229">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -27,7 +27,11 @@
       <a class="link" href="/#roster">Traders</a>
       <a class="link" href="/#who">About</a>
     </nav>
-    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+    <div class="top__acts">
+      <a class="btn btn--ghost btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="btn btn--small when-out" href="/account?new=1">Sign up</a>
+      <a class="btn btn--small when-in" href="/dashboard">Dashboard</a>
+    </div>
   </div>
 </header>
 
@@ -94,10 +98,9 @@
   <details class="how">
     <summary>How these numbers are worked out</summary>
     <dl>
-      <div><dt>Return on money risked</dt><dd>The total profit on closed trades divided by the money put into them, entry fees included. A trade that loses everything is exactly minus 100%.</dd></div>
+      <div><dt>Return on money risked</dt><dd>The total profit on closed trades divided by the money put into them, entry fees included. A trade that loses everything is exactly minus 100%. A prediction that settles the other way does that, and so does an option that expires worthless.</dd></div>
       <div><dt>The running result</dt><dd>The line on the chart. Each closed trade moves it by its return times its share of the money. It ends at the return on money risked.</dd></div>
-      <div><dt>Deepest drop</dt><dd>The furthest the running result fell from its highest point, in points of return on money risked.</dd></div>
-      <div><dt>Lost the full stake</dt><dd>Trades that ended at minus 100%: a prediction that settled the other way, or an option that expired worthless.</dd></div>
+      <div><dt>Time range</dt><dd>The buttons under a chart. Pick one and the chart keeps only the trades closed in that stretch, then works out the same number for them. All is the whole record.</dd></div>
       <div><dt>Share of the money</dt><dd>How big a trade was next to the rest of the record, as a percent. Exile never stores or shows a dollar amount or a balance.</dd></div>
       <div><dt>One score for each source</dt><dd>Sources are not added together, because Exile keeps no dollar amounts to weigh one against another. Open positions are counted, not valued, until they close.</dd></div>
     </dl>

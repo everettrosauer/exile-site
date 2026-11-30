@@ -11,7 +11,7 @@
    ExileRecord.chart(el, book, opt)    -> one record chart. opt.onOpen(trade) is called on Enter or click
    ExileRecord.panels(el, books, opt)  -> one panel per source: its chart and its facts
    ExileRecord.facts(book), .notes(book) -> the facts list under a chart, and what was left out
-   Chart options: tall (more height), ticks (even gridlines), endLabel (the last value written at the end of the line)
+   Chart options: tall (more height), compact (less), ranges: false (no time range buttons), now (a sample record's own today)
    ExileRecord.ledger(el, books, opt)  -> the trade list. Returns {open(trade)} */
 (function(){
   "use strict";
@@ -106,12 +106,12 @@
       const total = num(s.closed_trades) || 0;
       const complete = rows.length >= total;                       /* false when only the latest 500 came back */
       const weighted = rows.length > 0 && complete && rows.every(t => num(t.weight_pct) !== null);
-      let run = 0, peak = 0, drop = 0, lo = 0, hi = 0;
+      let run = 0;
       const kinds = {};
       rows.forEach((t, i) => {
         t.n = i + 1; t.r = num(t.return_pct); t.w = weighted ? num(t.weight_pct) : null;
         t.move = weighted ? t.w * t.r / 100 : null;                /* what this trade did to the running result, in points */
-        if (weighted){ run += t.move; t.run = run; peak = Math.max(peak, run); drop = Math.max(drop, peak - run); lo = Math.min(lo, run); hi = Math.max(hi, run); }
+        if (weighted){ run += t.move; t.run = run; }
         const o = time(t.opened_at), c = time(t.closed_at);
         t.heldMs = o !== null ? c - o : null;
         t.history = linked !== null && o !== null && o < linked;   /* opened before the account was linked */
@@ -137,8 +137,6 @@
         ret: num(s.return_on_risk_pct), wins: num(s.wins) || 0,
         best: num(s.best_pct), worst: num(s.worst_pct),
         open: num(s.open_positions) || 0, skipped: num(s.skipped) || 0,
-        lostAll: rows.filter(t => t.r <= -99.5).length,
-        drop: weighted ? drop : null, lo, hi,
         biggest: ws.length ? ws[0] : null,
         top3: ws.length >= 3 ? ws[0] + ws[1] + ws[2] : null,
         hold: holds.length ? holds[Math.floor((holds.length - 1) / 2)] : null,
@@ -157,7 +155,7 @@
     const table = el("table", "score");
     table.appendChild(el("caption", "sr", (opt.sample ? "Sample record" : "Record") + ", one line for each linked source. Closed trades only, in percent."));
     const head = el("tr");
-    [["Market", "l"], ["Closed trades", ""], ["Period", "l"], ["Return on money risked", "nw"], ["Won", ""], ["Lost the full stake", ""], ["Deepest drop", ""]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; head.appendChild(th); });
+    [["Market", "l"], ["Period", "l"], ["Closed trades", ""], ["Won", ""], ["Return on money risked", "nw"]].forEach(h => { const th = el("th", h[1], h[0]); th.scope = "col"; head.appendChild(th); });
     const thead = el("thead"); thead.appendChild(head); table.appendChild(thead);
     const body = el("tbody");
     books.forEach(b => {
@@ -167,52 +165,98 @@
       if (mix) th.appendChild(el("small", "", mix));
       tr.appendChild(th);
       const cell = (k, text, cls, sub) => { const td = el("td", cls || "", text); td.dataset.k = k; if (sub) td.appendChild(el("small", "", sub)); tr.appendChild(td); return td; };
-      cell("Closed trades", String(b.total));
       cell("Period", b.first && b.last ? dmonth(new Date(b.first).toISOString()) + " to " + dmonth(new Date(b.last).toISOString()) : "n/a", "l", b.first && b.last ? span(b.first, b.last) : "");
-      cell("Return on money risked", null, "score__main").appendChild(el("span", "score__ret " + tone(b.ret), pct(b.ret)));
+      cell("Closed trades", String(b.total));
       cell("Won", b.total ? b.wins + " of " + b.total : "n/a");
-      cell("Lost the full stake", b.total && b.complete ? b.lostAll + " of " + b.total : "n/a");
-      cell("Deepest drop", b.drop === null ? "n/a" : fixed(b.drop, 1) + NBSP + "pts");
+      cell("Return on money risked", null, "score__main").appendChild(el("span", "score__ret " + tone(b.ret), pct(b.ret)));
       body.appendChild(tr);
     });
     table.appendChild(body);
     host.appendChild(table);
   }
 
-  /* ---------- record chart ---------- */
+  /* ---------- record chart ----------
+     The number on top, the chart, then the time range.
+     Picking a range keeps only the trades closed in that stretch and works the same number out for them:
+     the profit on those trades over the money put into them. "All" is the whole record. */
+  const RANGES = [["1D", 1, "past day"], ["1W", 7, "past week"], ["1M", 30, "past month"], ["3M", 91, "past 3 months"], ["1Y", 365, "past year"], ["All", 0, "all time"]];
+
   function chart(host, book, opt){
     opt = opt || {};
-    const rows = book.rows, n = rows.length;
+    const all = book.rows;
     host.textContent = "";
     host.classList.add("rchart");
-    if (!n){ host.appendChild(el("p", "rchart__empty", "No closed trades yet. The chart starts with the first one.")); return {select(){}}; }
+    if (!all.length){ host.appendChild(el("p", "rchart__empty", "No closed trades yet. The chart starts with the first one.")); return {select(){}}; }
+    const now = opt.now || Date.now();                 /* a sample record passes its own "today" */
+    const canRange = book.weighted && opt.ranges !== false;
 
+    const top = el("div", "rchart__top"), val = el("b", "rchart__val"), sum = el("p", "rchart__sum");
+    top.setAttribute("role", "status");
+    top.append(val, sum);
     const plot = el("div", "rchart__plot");
     plot.tabIndex = 0;
     plot.setAttribute("role", "slider");
-    plot.setAttribute("aria-label", book.name + (opt.sample ? " sample" : "") + " record chart, " + plural(n, "closed trade") + " in order. Use the left and right arrow keys to read each trade" + (opt.onOpen ? ", and Enter to open it in the list." : "."));
-    plot.setAttribute("aria-valuemin", "1"); plot.setAttribute("aria-valuemax", String(n));
+    plot.setAttribute("aria-valuemin", "1");
     const svg = sv("svg", {class:"rchart__svg", "aria-hidden":"true", focusable:"false"});
     plot.appendChild(svg);
-    const axis = el("div", "rchart__axis");
-    axis.setAttribute("aria-hidden", "true");
-    axis.append(el("span", "", dshort(rows[0].closed_at)), el("span", "", n > 1 ? dshort(rows[n - 1].closed_at) : ""));
+    const none = el("p", "rchart__none"); none.hidden = true;
+    const axis = el("div", "rchart__axis"), axA = el("span"), axB = el("span");
+    axis.setAttribute("aria-hidden", "true"); axis.append(axA, axB);
+    const picks = el("div", "rchart__ranges");
+    picks.setAttribute("role", "group"); picks.setAttribute("aria-label", "Time range");
     const read = el("div", "rchart__read");
-    host.append(plot, axis, read);
+    host.append(top, plot, none, axis);
+    if (canRange) host.appendChild(picks);
+    host.appendChild(read);
 
-    let W = 0, at = null, geo = null;
-    const GUT = opt.endLabel ? 72 : 46;             /* room on the right for the scale, and for the end label when there is one */
+    let range = RANGES[RANGES.length - 1], rows = [], n = 0, lo = 0, hi = 0, cur = null, W = 0, H = 0, at = null, geo = null;
+    const GUT = 72;                                    /* room on the right for the scale and the end label */
     axis.style.paddingRight = GUT + "px";
+
+    /* the trades in the chosen range, with the running result worked out inside that range */
+    function view(){
+      const cut = range[1] ? now - range[1] * 864e5 : -Infinity;
+      const src = all.filter(t => time(t.closed_at) >= cut);
+      const money = book.weighted ? src.reduce((a, t) => a + t.w, 0) : 0;
+      let run = 0; lo = 0; hi = 0;
+      rows = src.map((t, i) => {
+        const v = Object.assign({}, t); v.n = i + 1; v.run = null;
+        if (money > 0){ run += t.w * t.r / money; v.run = run; lo = Math.min(lo, run); hi = Math.max(hi, run); }
+        return v;
+      });
+      n = rows.length; at = null;
+      const wins = rows.filter(t => t.r > 0.005).length;
+      const ret = !range[1] && book.ret !== null ? book.ret : n && rows[n - 1].run !== null ? rows[n - 1].run : null;
+      cur = ret;
+      val.textContent = n ? pct(ret) : "No trades";
+      val.className = "rchart__val " + (n ? tone(ret) : "flat");
+      sum.textContent = n ? "Return on money risked, " + range[2] + ". " + plural(n, "closed trade") + ", " + wins + " won." : "Nothing closed in the " + range[2] + ".";
+      plot.hidden = axis.hidden = !n; none.hidden = !!n;
+      none.textContent = "No trades closed in the " + range[2] + ". Pick a longer range.";
+      if (H) none.style.minHeight = H + "px";
+      plot.setAttribute("aria-valuemax", String(Math.max(1, n)));
+      plot.setAttribute("aria-label", book.name + (opt.sample ? " sample" : "") + " record chart, " + range[2] + ", " + plural(n, "closed trade") + " in order. Use the left and right arrow keys to read each trade" + (opt.onOpen ? ", and Enter to open it in the list." : "."));
+      if (n){ axA.textContent = dshort(rows[0].closed_at); axB.textContent = n > 1 ? dshort(rows[n - 1].closed_at) : ""; }
+      picks.querySelectorAll(".rng").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.r === range[0])));
+    }
+
+    if (canRange) RANGES.forEach(r => {
+      const b = el("button", "rng", r[0]); b.type = "button"; b.dataset.r = r[0];
+      b.setAttribute("aria-label", r[2].charAt(0).toUpperCase() + r[2].slice(1));
+      b.addEventListener("click", () => { range = r; view(); draw(); mark(); });
+      picks.appendChild(b);
+    });
 
     function draw(){
       const w = Math.round(plot.clientWidth);
-      if (!w) return;
+      if (!w || !n) return;
       W = w;
-      const big = W >= 480;
-      const HL = book.weighted ? (opt.compact ? 104 : opt.tall ? (big ? 236 : 168) : big ? 148 : 116) : 0;     /* the running result */
-      const GAP = book.weighted ? (opt.tall ? 22 : 16) : 0;
-      const HB = opt.compact ? 44 : opt.tall ? (big ? 72 : 56) : big ? 60 : 48;                                  /* one bar per trade */
-      const T = 12, H = T + HL + GAP + HB + 2;
+      const big = W >= 480, lined = rows[0].run !== null;
+      const HL = lined ? (opt.compact ? 112 : opt.tall ? (big ? 236 : 168) : big ? 176 : 140) : 0;      /* the running result */
+      const GAP = lined ? 20 : 0;
+      const HB = opt.compact ? 44 : opt.tall ? (big ? 72 : 56) : big ? 60 : 50;                          /* one bar per trade */
+      const T = 12;
+      H = T + HL + GAP + HB + 2;
       const x0 = 0, x1 = W - GUT, slot = (x1 - x0) / n;
       const bw = Math.max(1, Math.min(opt.tall ? 18 : 14, Math.floor(slot * 0.72)));
       const cx = i => x0 + slot * (i + 0.5);
@@ -224,49 +268,38 @@
       svg.appendChild(sel);
 
       let yRun = null;
-      if (book.weighted){
-        const padv = Math.max((book.hi - book.lo) * 0.06, 0.2), lo = book.lo - padv, hi = book.hi + padv;
-        yRun = v => T + HL * (1 - (v - lo) / (hi - lo));
+      if (lined){
+        const padv = Math.max((hi - lo) * 0.06, 0.2), a = lo - padv, z = hi + padv;
+        yRun = v => T + HL * (1 - (v - a) / (z - a));
         const yEnd = yRun(rows[n - 1].run);
-        let marks;
-        if (opt.ticks){
-          /* evenly spaced round numbers, never more than five lines */
-          const step = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(v => (book.hi - book.lo) / v <= 4.5) || 2000;
-          marks = [];
-          for (let v = Math.ceil((book.lo - 1e-9) / step) * step; v <= book.hi + 1e-9; v += step){
-            const r = Math.round(v / step) * step;
-            marks.push([r, r === 0 ? "0%" : sign(r) + fixed(r, step < 1 ? 1 : 0) + "%", r === 0]);
-          }
-          if (!marks.some(m => m[2])) marks.push([0, "0%", true]);
-        } else {
-          marks = [[0, "0%", true]];
-          if (book.hi > 0.05) marks.push([book.hi, pct(book.hi), false]);
-          if (book.lo < -0.05) marks.push([book.lo, pct(book.lo), false]);
+        /* evenly spaced round numbers, never more than five lines */
+        const step = [0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000].find(v => (hi - lo) / v <= 4.5) || 2000;
+        const marks = [];
+        for (let v = Math.ceil((lo - 1e-9) / step) * step; v <= hi + 1e-9; v += step){
+          const r = Math.round(v / step) * step;
+          marks.push([r, r === 0 ? "0%" : sign(r) + fixed(r, step < 1 ? 1 : 0) + "%", r === 0]);
         }
-        const y0 = yRun(0);
+        if (!marks.some(m => m[2])) marks.push([0, "0%", true]);
         marks.forEach(m => {
           const y = Math.round(yRun(m[0])) + 0.5;
-          if (!opt.ticks && !m[2] && Math.abs(y - y0) < 13) return;             /* too close to the zero label to read */
           svg.appendChild(sv("line", {class: m[2] ? "rchart__zero" : "rchart__grid", x1:x0, x2:x1, y1:y, y2:y}));
-          if (opt.endLabel && Math.abs(y - yEnd) < 17) return;                  /* the end label sits here */
+          if (Math.abs(y - yEnd) < 17) return;                                  /* the end label sits here */
           const t = sv("text", {class:"rchart__lab", x:x1 + 8, y:y + 4}); t.textContent = m[1]; svg.appendChild(t);
         });
         let d = "M" + x0 + " " + yRun(0).toFixed(1);
         rows.forEach((t, i) => { d += "H" + cx(i).toFixed(1) + "V" + yRun(t.run).toFixed(1); });
         d += "H" + x1;
         svg.appendChild(sv("path", {class:"rchart__line", d}));
-        if (opt.endLabel){
-          /* where the record stands now, written at the end of the line */
-          const txt = pct(rows[n - 1].run), w = Math.round(txt.length * 7.4 + 14);
-          svg.appendChild(sv("rect", {class:"rchart__pill", x:x1 + 8, y:(yEnd - 11).toFixed(1), width:w, height:22, rx:5}));
-          const t = sv("text", {class:"rchart__pilltext", x:x1 + 8 + w / 2, y:(yEnd + 4.5).toFixed(1), "text-anchor":"middle"}); t.textContent = txt; svg.appendChild(t);
-          svg.appendChild(sv("circle", {class:"rchart__end rchart__end--line", cx:x1, cy:yEnd.toFixed(1), r:5.5}));
-        } else svg.appendChild(sv("circle", {class:"rchart__end " + tone(rows[n - 1].run), cx:x1, cy:yEnd.toFixed(1), r:4}));
+        /* where the range ends, written at the end of the line */
+        const txt = pct(cur), pw = Math.round(txt.length * 7.4 + 14);
+        svg.appendChild(sv("rect", {class:"rchart__pill", x:x1 + 8, y:(yEnd - 11).toFixed(1), width:pw, height:22, rx:5}));
+        const pt = sv("text", {class:"rchart__pilltext", x:x1 + 8 + pw / 2, y:(yEnd + 4.5).toFixed(1), "text-anchor":"middle"}); pt.textContent = txt; svg.appendChild(pt);
+        svg.appendChild(sv("circle", {class:"rchart__end", cx:x1, cy:yEnd.toFixed(1), r:5.5}));
       }
 
       const mid = T + HL + GAP + HB / 2, half = HB / 2 - 3;
       svg.appendChild(sv("line", {class:"rchart__grid", x1:x0, x2:x1, y1:Math.round(mid) + 0.5, y2:Math.round(mid) + 0.5}));
-      [["+100%", mid - half + 4], [MINUS + "100%", mid + half + 3]].forEach(l => { const t = sv("text", {class:"rchart__lab", x:x1 + (opt.endLabel ? 8 : 6), y:l[1]}); t.textContent = l[0]; svg.appendChild(t); });
+      [["+100%", mid - half + 4], [MINUS + "100%", mid + half + 3]].forEach(l => { const t = sv("text", {class:"rchart__lab", x:x1 + 8, y:l[1]}); t.textContent = l[0]; svg.appendChild(t); });
       rows.forEach((t, i) => {
         const k = tone(t.r), h = k === "flat" ? 1 : Math.max(2, Math.min(100, Math.abs(t.r)) / 100 * half);
         const x = Math.round(cx(i) - bw / 2), y = t.r >= 0 ? mid - h : mid;
@@ -276,7 +309,7 @@
 
       /* where the account was linked: trades to the left are history, to the right were made after linking */
       const k = rows.findIndex(t => !t.history);
-      if (book.history > 0 && !opt.sample){
+      if (rows.some(t => t.history) && !opt.sample && book.linked){
         const xi = k < 0 ? x1 : x0 + slot * k, xl = Math.round(xi) + 0.5;
         svg.appendChild(sv("line", {class:"rchart__link", x1:xl, x2:xl, y1:0, y2:H}));
         const lab = sv("text", {class:"rchart__linklab", x: xi > W * 0.6 ? xl - 6 : xl + 6, y:9, "text-anchor": xi > W * 0.6 ? "end" : "start"});
@@ -285,17 +318,18 @@
       const dot = sv("circle", {class:"rchart__dot", r:4.5, cx:0, cy:0});
       svg.appendChild(dot);
       geo = {x0, x1, slot, cx, yRun, sel, dot};
-      mark();
     }
 
     function mark(){
-      if (!geo) return;
-      host.classList.toggle("is-read", at !== null);
+      host.classList.toggle("is-read", at !== null && n > 0);
       read.textContent = "";
+      if (!n){ read.appendChild(el("span", "rchart__hint", "Each bar is one closed trade. There are none in this range.")); return; }
+      if (!geo) return;
+      const lined = rows[0].run !== null;
       if (at === null){
         plot.setAttribute("aria-valuenow", String(n));
-        plot.setAttribute("aria-valuetext", plural(n, "closed trade") + "." + (book.weighted ? " Running result " + pct(rows[n - 1].run) + "." : "") + " No trade picked. Press the left arrow for the latest one.");
-        read.appendChild(el("span", "rchart__hint", "Each bar is one closed trade, oldest first: up for a gain, down for a loss." + (book.weighted ? " The line is the running result." : "") + " Move across the chart to read a trade."));
+        plot.setAttribute("aria-valuetext", plural(n, "closed trade") + "." + (lined ? " Running result " + pct(rows[n - 1].run) + "." : "") + " No trade picked. Press the left arrow for the latest one.");
+        read.appendChild(el("span", "rchart__hint", "Each bar is one closed trade, oldest first: up for a gain, down for a loss." + (lined ? " The line is the running result." : "") + " Move across the chart to read a trade."));
         return;
       }
       const t = rows[at];
@@ -306,12 +340,12 @@
       read.append(el("span", "rchart__what", t.name.title), when);
       const nums = el("span", "rchart__nums");
       nums.appendChild(el("b", tone(t.r), pct(t.r)));
-      if (t.w !== null) nums.appendChild(el("span", "", "running " + pct(t.run)));
+      if (lined) nums.appendChild(el("span", "", "running " + pct(t.run)));
       read.appendChild(nums);
       plot.setAttribute("aria-valuenow", String(t.n));
-      plot.setAttribute("aria-valuetext", "Trade " + t.n + " of " + n + ". " + t.name.title + ". Return " + pct(t.r) + "." + (t.w !== null ? " Running result " + pct(t.run) + "." : "") + " Closed " + dshort(t.closed_at) + ".");
+      plot.setAttribute("aria-valuetext", "Trade " + t.n + " of " + n + ". " + t.name.title + ". Return " + pct(t.r) + "." + (lined ? " Running result " + pct(t.run) + "." : "") + " Closed " + dshort(t.closed_at) + ".");
     }
-    const set = i => { at = i === null ? null : Math.max(0, Math.min(n - 1, i)); mark(); };
+    const set = i => { at = i === null || !n ? null : Math.max(0, Math.min(n - 1, i)); mark(); };
     const indexAt = clientX => { const r = plot.getBoundingClientRect(); return Math.floor((clientX - r.left - geo.x0) / geo.slot); };
 
     plot.addEventListener("pointermove", e => { if (geo && (e.pointerType === "mouse" || plot.hasPointerCapture(e.pointerId))) set(indexAt(e.clientX)); });
@@ -328,9 +362,9 @@
       else if (e.key === "Escape" && at !== null){ e.preventDefault(); e.stopPropagation(); set(null); }
     });
 
-    draw();
-    if (window.ResizeObserver) new ResizeObserver(() => { if (Math.round(plot.clientWidth) !== W) draw(); }).observe(plot);
-    return {select(t){ const i = rows.findIndex(r => r.id === t.id); if (i >= 0) set(i); }};
+    view(); draw(); mark();
+    if (window.ResizeObserver) new ResizeObserver(() => { if (n && Math.round(plot.clientWidth) !== W){ draw(); mark(); } }).observe(plot);
+    return {select(t){ const i = rows.findIndex(r => r.id === t.id); set(i < 0 ? null : i); }};
   }
 
   /* ---------- the six facts under a chart, and the notes about what was left out ---------- */
@@ -364,15 +398,12 @@
       const head = el("header", "book__head"), ht = el("div");
       ht.append(el("h3", "h", b.name), el("p", "fine", "Linked " + (b.linked ? dshort(new Date(b.linked).toISOString()) : "n/a") + ". Last read " + (b.read ? dfull(new Date(b.read).toISOString()) : "n/a") + "."));
       head.append(ht, el("span", "tag tag--ok", "Verified"));
-      /* The big number is in the box score. Here one line says it again in words, next to the chart that shows it. */
-      const key = el("p", "book__key");
-      key.append(el("b", tone(b.ret), pct(b.ret)), " return on money risked across " + plural(b.total, "closed trade") + ". Won " + b.wins + " of " + b.total + ".");
       const ch = el("div");
-      a.append(head, key, ch, facts(b));
+      a.append(head, ch, facts(b));
       const n = notes(b);
       if (n) a.appendChild(el("p", "fine", n));
       host.appendChild(a);
-      charts.push(chart(ch, b, {onOpen: opt.onOpen}));
+      charts.push(chart(ch, b, {onOpen: opt.onOpen, tall: books.length !== 2 || !!opt.stack}));
     });
     return charts;
   }

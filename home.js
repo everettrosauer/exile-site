@@ -30,13 +30,12 @@ const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!R || !slot || !RECORD) return;
   const book = R.build([RECORD.summary], RECORD.trades)[0], F = R.fmt;
   document.getElementById("hero-who").textContent = RECORD.handle;
-  const ret = document.getElementById("hero-ret");
-  ret.textContent = F.pct(book.ret); ret.className = F.tone(book.ret);
   document.getElementById("hero-what").textContent = book.name + ", " + F.dmonth(new Date(book.first).toISOString()) + " to " + F.dmonth(new Date(book.last).toISOString());
   const dl = document.getElementById("hero-facts");
-  [["Closed trades", String(book.total)], ["Won", book.wins + " of " + book.total], ["Lost the full stake", book.lostAll + " of " + book.total], ["Deepest drop", book.drop.toFixed(1) + "\u00a0pts"]]
-    .forEach(f => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = f[0]; dd.textContent = f[1]; d.append(dt, dd); dl.appendChild(d); });
-  R.chart(slot, book, {sample:true});
+  [["Best trade", F.pct(book.best), F.tone(book.best)], ["Worst trade", F.pct(book.worst), F.tone(book.worst)], ["Typical hold", book.hold === null ? "n/a" : F.held(book.hold), ""], ["Biggest trade", book.biggest === null ? "n/a" : F.share(book.biggest), ""]]
+    .forEach(f => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = f[0]; dd.textContent = f[1]; dd.className = f[2]; d.append(dt, dd); dl.appendChild(d); });
+  /* the sample's dates are made up, so its "today" is the day of its last trade */
+  R.chart(slot, book, {sample:true, now: book.last});
 })();
 
 /* ---------- board: a sample month ---------- */

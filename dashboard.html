@@ -25,7 +25,7 @@
       <a class="link" href="/account">Profile and links</a>
       <a class="link" href="/#board">The board</a>
     </nav>
-    <!-- The account menu: who is signed in, the way to your profile settings, and Sign out. -->
+    <!-- The account menu: who is signed in, the way to your profile settings, and Log out. -->
     <div class="am" id="am" hidden>
       <button class="am__btn" type="button" id="am-btn" aria-expanded="false" aria-controls="am-pop">
         <span class="avatar avatar--s" id="d-avatar" aria-hidden="true"></span>
@@ -38,7 +38,7 @@
         <a href="/account" data-has-profile>Edit profile</a>
         <a href="/account#links" data-has-profile>Linked accounts</a>
         <a href="/account" data-no-profile hidden>Write your profile</a>
-        <button type="button" data-signout>Sign out</button>
+        <button type="button" data-signout>Log out</button>
       </div>
     </div>
   </div>
@@ -64,8 +64,8 @@
   <!-- Signed out -->
   <div class="card card--narrow" id="d-out" hidden>
     <h1 class="headline">Your dashboard</h1>
-    <p class="lead">Sign in to see your record, your linked accounts and your public profile in one place.</p>
-    <div class="actions"><a class="btn" href="/account">Sign in</a><a class="btn btn--ghost" href="/account?new=1">Create an account</a></div>
+    <p class="lead">Log in to see your record, your linked accounts and your public profile in one place.</p>
+    <div class="actions"><a class="btn" href="/account?in=1">Log in</a><a class="btn btn--ghost" href="/account?new=1">Sign up</a></div>
   </div>
 
   <!-- Signed in, no profile yet -->

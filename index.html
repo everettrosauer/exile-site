@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://www.joinexile.com/">
 <meta property="og:image" content="https://www.joinexile.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070C16">
+<meta name="theme-color" content="#0B1229">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -34,7 +34,11 @@
       <a class="link" href="#roster">Traders</a>
       <a class="link" href="#who">About</a>
     </nav>
-    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+    <div class="top__acts">
+      <a class="btn btn--ghost btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="btn btn--small when-out" href="/account?new=1">Sign up</a>
+      <a class="btn btn--small when-in" href="/dashboard">Dashboard</a>
+    </div>
   </div>
 </header>
 
@@ -50,7 +54,7 @@
       <p class="hero__what">A verified track record for traders.</p>
       <p class="lede">Link your real accounts, read only. Exile turns everything you trade, from stocks to crypto to prediction markets, into one record you can show anyone. Percent only, never your balance.</p>
       <div class="hero__cta">
-        <a class="btn" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+        <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
         <a class="btn btn--ghost" href="#firms">I hire traders</a>
       </div>
       <p class="hero__note">Account linking is in a small beta. Create a profile now, and your record starts the day you link.</p>
@@ -60,11 +64,10 @@
       <div class="card__in">
         <div class="card__top">
           <div class="card__who"><span id="hero-who">lowtide</span><small id="hero-what">Prediction markets, stocks and crypto</small></div>
-          <div class="card__ret"><span class="cap">Return on money risked</span><b id="hero-ret"></b></div>
         </div>
         <div id="hero-chart"></div>
         <dl class="facts2 card__facts" id="hero-facts"></dl>
-        <p class="card__foot">This is what a profile shows once an account is linked: every closed trade, in percent. Move across the chart to read one.</p>
+        <p class="card__foot">This is what a profile shows once an account is linked: every closed trade, in percent. Pick a time range, or move across the chart to read one trade.</p>
         <noscript><p class="card__foot">The sample chart needs JavaScript to draw.</p></noscript>
       </div>
     </div>
@@ -77,7 +80,7 @@
   <ol class="steps">
     <li><h3>Link your accounts</h3><p>Stocks and options, crypto, and prediction markets. Exile will read your record. It never trades for you or holds your money.</p></li>
     <li><h3>Trade as usual</h3><p>Your record starts the day you link, and Exile reads it again every night. Trades from before that day are marked as history. Every linked account counts, so nobody shows only the one that won.</p></li>
-    <li><h3>Share your record</h3><p>One page with your return on the money you risked, your deepest drop and every closed trade, all in percent. Put the link on a resume or LinkedIn, or send it to a firm.</p></li>
+    <li><h3>Share your record</h3><p>One page with your return on the money you risked and every closed trade, all in percent. Put the link on a resume or LinkedIn, or send it to a firm.</p></li>
   </ol>
 </section>
 
@@ -123,7 +126,7 @@
         <li>Any trading firm. None has signed on.</li>
         <li>A company. Exile is run by one person today.</li>
       </ul>
-      <p class="box__date">Last updated Nov 29, 2026.</p>
+      <p class="box__date">Last updated Nov 30, 2026.</p>
     </div>
     <div class="box box--dash" id="limits">
       <h3>What we can't verify</h3>
@@ -177,7 +180,7 @@
       <h2>Traders</h2>
       <p class="intro">Real people, not sample data. Each one wrote their own profile. A record marked Verified was read from a linked account. Everything else is the trader's own words.</p>
     </div>
-    <a class="btn" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+    <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
   </div>
   <ul class="people" id="people" hidden></ul>
   <p class="roster__empty" id="people-empty"><b>No profiles are shown here yet.</b> Profiles are added to this section by hand. Create yours and it gets its own link right away.</p>
@@ -226,10 +229,10 @@
   <div class="join">
     <div>
       <h2>Be one of the first</h2>
-      <p>Create your profile now. Account linking is in a small beta, and your record starts the day you link.</p>
+      <p><span class="when-out">Create your profile now. </span>Account linking is in a small beta, and your record starts the day you link.</p>
     </div>
     <div class="join__act">
-      <a class="btn" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+      <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
       <p>Hiring traders? <a href="mailto:everett@joinexile.com?subject=Exile%20for%20firms">Email Everett</a>.</p>
     </div>
   </div>
@@ -261,7 +264,9 @@
         <li><a href="privacy.html">Privacy</a></li>
         <li><a href="terms.html">Terms</a></li>
         <li><a href="report.html">Sample report</a></li>
-        <li><a href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a></li>
+        <li class="when-out"><a href="/account?in=1">Log in</a></li>
+        <li class="when-out"><a href="/account?new=1">Sign up</a></li>
+        <li class="when-in"><a href="/dashboard">Dashboard</a></li>
       </ul>
       <p>Exile is not a broker, an exchange or an investment adviser. Nothing on this site is investment advice. Trading involves risk, and most traders lose money.</p>
       <p>The board, the sample profile and the sample traders on this page are made up. They are not real people or real results. Profiles in the Traders section are real people. They wrote their own words, and only a record marked Verified was read from an account.</p>

@@ -22,7 +22,7 @@
   async function call(fn, body){
     const got = await sb.auth.getSession();
     const token = got && got.data && got.data.session && got.data.session.access_token;
-    if (!token) throw new Error("Your sign in ran out. Sign in again, then retry.");
+    if (!token) throw new Error("Your login ran out. Log in again, then retry.");
     let res;
     try { res = await fetch(cfg.url + "/functions/v1/" + fn, {method:"POST", headers:{"Content-Type":"application/json", "apikey":cfg.key, "Authorization":"Bearer " + token}, body: JSON.stringify(body)}); }
     catch (_) { throw new Error("Could not reach the server. Check your connection and try again."); }
@@ -44,7 +44,7 @@
     am.hidden = !me;
     if (!me) return;
     const name = profile ? String(profile.display_name || "Account") : "Account";
-    $("am-name").textContent = name; $("am-who").textContent = profile ? name : "Signed in"; $("am-email").textContent = me.email || "";
+    $("am-name").textContent = name; $("am-who").textContent = profile ? name : "Logged in"; $("am-email").textContent = me.email || "";
     const av = $("d-avatar"); av.textContent = "";
     if (profile && profile.avatar_path && /^[0-9a-f-]{36}\/[0-9]{10,14}\.jpg$/.test(profile.avatar_path)){ const img = new Image(); img.alt = ""; img.src = cfg.url + "/storage/v1/object/public/avatars/" + profile.avatar_path; av.appendChild(img); }
     else av.textContent = (profile ? name : String(me.email || "?")).trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("") || "?";
@@ -143,14 +143,12 @@
     function draw(b){
       host.textContent = "";
       if (!many) host.appendChild(el("h3", "book__name", b.name));
-      const key = el("p", "book__key");
-      key.append(el("b", F.tone(b.ret), F.pct(b.ret)), " return on money risked across " + F.plural(b.total, "closed trade") + ". Won " + b.wins + " of " + b.total + ".");
       const meta = el("p", "book__meta", "Linked " + (b.linked ? F.dshort(iso(b.linked)) : "n/a") + ". Last sync " + (b.read ? F.dfull(iso(b.read)) : "n/a") + ".");
       const ch = el("div", "book__chart");
-      host.append(key, meta, ch, R.facts(b));
+      host.append(ch, R.facts(b), meta);
       const n = R.notes(b);
       if (n) host.appendChild(el("p", "book__meta", n));
-      R.chart(ch, b, {tall:true, ticks:true, endLabel:true, onOpen: t => { if (list) list.open(t); }});
+      R.chart(ch, b, {tall:true, onOpen: t => { if (list) list.open(t); }});
     }
     if (!many){ draw(books[0]); return; }
 
@@ -303,7 +301,7 @@
     if (res.error){ me = null; paintMenu(); show("d-oops"); return; }
     profile = res.data;
     paintMenu();
-    if (!profile){ $("d-new-who").textContent = "Signed in as " + me.email + ". Two steps left."; show("d-new"); return; }
+    if (!profile){ $("d-new-who").textContent = "Logged in as " + me.email + ". Two steps left."; show("d-new"); return; }
     paintTop();
     await loadLinks();
     show("d-in");

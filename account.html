@@ -6,7 +6,7 @@
 <title>Your account | Exile</title>
 <meta name="description" content="Create your Exile account, write your trader profile and link your accounts.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#070C16">
+<meta name="theme-color" content="#EDF1F7">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/pages.css">
 </head>
-<body>
+<body class="light tone-light">
 <a class="skip" href="#main">Skip to your account</a>
 
 <header class="top">
@@ -37,15 +37,15 @@
     <p class="lead" id="view-load">Loading.</p>
     <noscript><p class="lead">Profiles need JavaScript. Turn it on and reload this page.</p></noscript>
 
-    <!-- Signed out: create an account or sign in -->
+    <!-- Signed out: sign up or log in -->
     <div id="view-out" hidden>
       <div class="join2">
         <div>
           <h1 id="au-title">Create your account</h1>
           <p class="lead" id="au-lead">Free for traders. An email and a password is all it takes to start.</p>
-          <div class="seg" role="group" aria-label="Create an account or sign in">
-            <button type="button" id="mode-up" aria-pressed="true">Create account</button>
-            <button type="button" id="mode-in" aria-pressed="false">Sign in</button>
+          <div class="seg" role="group" aria-label="Sign up or log in">
+            <button type="button" id="mode-up" aria-pressed="true">Sign up</button>
+            <button type="button" id="mode-in" aria-pressed="false">Log in</button>
           </div>
           <form id="auth" novalidate>
             <label class="field" for="au-email">Email
@@ -55,7 +55,7 @@
               <input type="password" id="au-pass" autocomplete="new-password" minlength="8" required aria-describedby="au-fine">
             </label>
             <label class="check" id="au-adult-row"><input type="checkbox" id="au-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
-            <div class="form__row"><button class="btn" type="submit" id="au-submit">Create account</button></div>
+            <div class="form__row"><button class="btn" type="submit" id="au-submit">Sign up</button></div>
             <p class="form__status" id="au-status" role="status" aria-live="polite"></p>
             <p class="form__fine" id="au-fine">Use at least 8 characters. Forgot your password? Write to <a href="mailto:hello@joinexile.com?subject=Password%20reset">hello@joinexile.com</a> from the email on your account.</p>
           </form>
@@ -79,7 +79,7 @@
         <div class="actions">
           <a class="btn btn--small" href="/dashboard" id="dash-link" hidden>Dashboard</a>
           <a class="btn btn--ghost btn--small" id="view-link" hidden>View public profile</a>
-          <button class="btn btn--ghost btn--small" type="button" id="signout">Sign out</button>
+          <button class="btn btn--ghost btn--small" type="button" id="signout">Log out</button>
         </div>
       </div>
       <p class="lead" id="who-line"></p>
@@ -144,7 +144,7 @@
         <div class="box lk" id="lk-broker">
           <h3>Brokerage or crypto exchange</h3>
           <p class="lk__state" id="lk-broker-state">Not linked.</p>
-          <p class="form__fine">Linked through SnapTrade, read only. You sign in at your broker, not here. Exile never sees your broker password and cannot place a trade. Trades show up about a day after they happen, and a new link can take up to a day before its history arrives.</p>
+          <p class="form__fine">Linked through SnapTrade, read only. You log in at your broker, not here. Exile never sees your broker password and cannot place a trade. Trades show up about a day after they happen, and a new link can take up to a day before its history arrives.</p>
           <div class="actions">
             <button class="btn btn--small" type="button" id="lk-broker-go">Link a brokerage</button>
             <button class="btn btn--ghost btn--small" type="button" id="lk-broker-sync" hidden>Refresh now</button>
@@ -186,7 +186,7 @@
       </section>
 
       <div class="danger" id="danger" hidden>
-        <p>Deleting removes your profile and your photo from the site right away. Your sign in stays, so you can make a new profile later. To remove your sign in too, write to <a href="mailto:hello@joinexile.com?subject=Delete%20my%20account">hello@joinexile.com</a>.</p>
+        <p>Deleting removes your profile and your photo from the site right away. Your login stays, so you can make a new profile later. To remove your login too, write to <a href="mailto:hello@joinexile.com?subject=Delete%20my%20account">hello@joinexile.com</a>.</p>
         <div class="actions">
           <button class="btn btn--danger btn--small" type="button" id="del-ask">Delete my profile</button>
           <button class="btn btn--danger btn--small" type="button" id="del-yes" hidden>Yes, delete it</button>

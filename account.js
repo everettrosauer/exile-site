@@ -1,4 +1,4 @@
-/* Sign in and edit your own profile.
+/* Log in and edit your own profile.
    The database decides what a signed in person may touch: their own profile row and their own photo folder.
    Everything a person types is shown back with textContent, never as HTML. */
 (function(){
@@ -21,7 +21,7 @@
   let linked = 0;          /* how many accounts are linked, told to us by link.js */
   const signedIn = on => { if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(on); };
 
-  /* ---------- sign in or create an account ---------- */
+  /* ---------- sign up or log in ---------- */
   const auth = $("auth"), auEmail = $("au-email"), auPass = $("au-pass"), auAdult = $("au-adult"), auStatus = $("au-status"), auSubmit = $("au-submit");
   let mode = "up";
   const say = (el, text, bad) => { el.textContent = text; el.classList.toggle("is-error", !!bad); };
@@ -31,9 +31,9 @@
     $("mode-in").setAttribute("aria-pressed", m === "in");
     $("au-adult-row").hidden = m !== "up";
     auPass.autocomplete = m === "up" ? "new-password" : "current-password";
-    auSubmit.textContent = m === "up" ? "Create account" : "Sign in";
-    $("au-title").textContent = m === "up" ? "Create your account" : "Sign in";
-    $("au-lead").textContent = m === "up" ? "Free for traders. An email and a password is all it takes to start." : "Welcome back. Sign in to open your dashboard.";
+    auSubmit.textContent = m === "up" ? "Sign up" : "Log in";
+    $("au-title").textContent = m === "up" ? "Create your account" : "Log in";
+    $("au-lead").textContent = m === "up" ? "Free for traders. An email and a password is all it takes to start." : "Welcome back. Log in to open your dashboard.";
     say(auStatus, "");
   }
   $("mode-up").addEventListener("click", () => setMode("up"));
@@ -41,9 +41,9 @@
 
   const authError = msg => {
     const m = String(msg || "").toLowerCase();
-    if (m.includes("already registered") || m.includes("already been registered")) return "That email already has an account. Choose Sign in.";
+    if (m.includes("already registered") || m.includes("already been registered")) return "That email already has an account. Choose Log in.";
     if (m.includes("invalid login")) return "Wrong email or password.";
-    if (m.includes("not confirmed")) return "Confirm your email first. Check your inbox for the link, then sign in.";
+    if (m.includes("not confirmed")) return "Confirm your email first. Check your inbox for the link, then log in.";
     if (m.includes("rate limit") || m.includes("too many")) return "Too many tries. Wait a minute and try again.";
     if (m.includes("password")) return "That password was not accepted. Use at least 8 characters.";
     if (m.includes("signups not allowed") || m.includes("disabled")) return "New accounts are closed right now. Write to hello@joinexile.com.";
@@ -57,11 +57,11 @@
     if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say(auStatus, "Enter a full email address, like you@email.com.", true); auEmail.focus(); return; }
     if (password.length < 8){ say(auStatus, "Use a password with at least 8 characters.", true); auPass.focus(); return; }
     if (mode === "up" && !auAdult.checked){ say(auStatus, "Tick the box to confirm you are 18 or older and agree to the terms.", true); auAdult.focus(); return; }
-    auSubmit.disabled = true; say(auStatus, mode === "up" ? "Creating your account." : "Signing in.");
+    auSubmit.disabled = true; say(auStatus, mode === "up" ? "Creating your account." : "Logging in.");
     try {
       const res = mode === "up" ? await sb.auth.signUp({email, password}) : await sb.auth.signInWithPassword({email, password});
       if (res.error){ say(auStatus, authError(res.error.message), true); return; }
-      if (!res.data.session){ setMode("in"); say(auStatus, "Almost there. Check your email for a confirmation link, then come back and sign in."); return; }
+      if (!res.data.session){ setMode("in"); say(auStatus, "Almost there. Check your email for a confirmation link, then come back and log in."); return; }
       fresh = mode;
       auPass.value = "";
     } catch (err) {
@@ -99,7 +99,7 @@
     countHeadline(); countAbout(); paintAvatar();
     $("who-line").textContent = profile
       ? (profile.listed ? "Your profile is live at its own link and shown on the home page." : "Your profile is live at its own link. It is not on the home page, so only people with the link can find it.")
-      : "Signed in as " + me.email + ". Fill this in and save to make your profile.";
+      : "Logged in as " + me.email + ". Fill this in and save to make your profile.";
     steps();
     $("dash-link").hidden = !profile;
     viewLink.hidden = !profile;
@@ -231,8 +231,9 @@
   }
   sb.auth.onAuthStateChange((event, session) => { setTimeout(() => enter(session), 0); });
   sb.auth.getSession().then(({data}) => enter(data.session)).catch(() => show("out"));
-  /* Someone who has an account sees Sign in first. A new visitor sees Create account. */
+  /* "Log in" and "Sign up" in the top bar say which form to open (?in=1, ?new=1).
+     With neither, someone who has an account sees Log in first and a new visitor sees Sign up. */
   let known = false;
   try { known = !!localStorage.getItem("exile_has_account"); } catch (_) {}
-  setMode(known && !/[?&]new=1/.test(location.search) ? "in" : "up");
+  setMode(/[?&]in=1/.test(location.search) ? "in" : /[?&]new=1/.test(location.search) ? "up" : known ? "in" : "up");
 })();

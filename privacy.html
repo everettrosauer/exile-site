@@ -8,7 +8,7 @@
 <meta property="og:title" content="Privacy | Exile">
 <meta property="og:description" content="What the Exile site collects today, how it is used, and how to have it deleted.">
 <meta property="og:image" content="https://www.joinexile.com/og.png">
-<meta name="theme-color" content="#070C16">
+<meta name="theme-color" content="#0B1229">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -27,7 +27,11 @@
       <a class="link" href="index.html#firms">For firms</a>
       <a class="link" href="index.html#who">About</a>
     </nav>
-    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
+    <div class="top__acts">
+      <a class="btn btn--ghost btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="btn btn--small when-out" href="/account?new=1">Sign up</a>
+      <a class="btn btn--small when-in" href="/dashboard">Dashboard</a>
+    </div>
   </div>
 </header>
 
@@ -57,7 +61,7 @@
 <li><b>Server logs.</b> Like most sites, our host records technical details of each visit, such as IP address and browser type, to keep the site running and safe.</li>
 <li><b>The old waitlist.</b> An earlier version of this site had a waitlist. If you joined it, we still hold your email address, whether you said you were a trader or a trading firm, the markets you picked, and the time you signed up.</li>
 </ul>
-<p>When you sign in, your browser keeps a sign in token in its own storage so you stay signed in. It is not an advertising cookie and it is removed when you sign out. Your browser also keeps a one word note that this device has used an Exile account, so the button on each page can read Your account. It holds nothing about you and it stays on your device.</p>
+<p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is not an advertising cookie and it is removed when you log out. Your browser also keeps a one word note that this device has used an Exile account, so the button on each page can read Your account. It holds nothing about you and it stays on your device.</p>
 <p>We do not collect broker passwords or payment details. If you link an account, what is read and what is kept is listed under <a href="#linking">Linked accounts</a> below.</p>
 
 <h2>How we use it</h2>
@@ -76,14 +80,14 @@
 <p>Four companies process data for us. Vercel hosts the site. Supabase stores accounts, profiles, photos, the old waitlist and, if you link an account, the link's secret and your record. SnapTrade connects brokerage and crypto exchange accounts, if you link one. ImprovMX forwards any email you send to a joinexile.com address on to our inbox at Google. We do not sell your details or share them with advertisers.</p>
 
 <h2>How long we keep it</h2>
-<p>You can delete your profile and photo yourself, at any time, from the <a href="/account">profile page</a>. They come off the site right away. To remove your sign in as well, write to us.</p>
+<p>You can delete your profile and photo yourself, at any time, from the <a href="/account">profile page</a>. They come off the site right away. To remove your login as well, write to us.</p>
 <p>A linked account and its record stay until you unlink it on the profile page. Unlinking deletes both right away.</p>
 <p>We keep old waitlist details until you ask us to delete them or until Exile shuts down. To be removed, write to <span data-contact="Remove me from the waitlist"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. We will delete your details within 30 days.</p>
 
 <h2 id="linking">Linked accounts</h2>
 <p>Account linking is in a small beta. Linking is your choice. If you link an account, this is exactly what happens.</p>
 <ul class="ticks">
-<li><b>Brokerage and crypto exchange accounts.</b> These link through SnapTrade, a company that connects apps to brokers. You sign in at your broker inside SnapTrade's window. Exile never sees or stores your broker password. The link is read only: Exile cannot place a trade or move money.</li>
+<li><b>Brokerage and crypto exchange accounts.</b> These link through SnapTrade, a company that connects apps to brokers. You log in at your broker inside SnapTrade's window. Exile never sees or stores your broker password. The link is read only: Exile cannot place a trade or move money.</li>
 <li><b>Kalshi (private beta).</b> You give Exile a Key ID and a private key that you made in your Kalshi settings. Exile checks with Kalshi that the key is read only, and refuses it if it can trade or move money. The key is stored encrypted in our database provider's vault and is used only to read your trades.</li>
 <li><b>What is read.</b> Your accounts, your positions and your trade history. For brokerage accounts, also the account's value and the return your broker reports.</li>
 <li><b>What is kept.</b> The link, the secret needed to read it, and a record of your closed trades: the market or symbol, the side, the entry and exit price, the percent return, the dates, and each trade's share of the money in that record as a percent. Brokerage records also keep the percent return your broker reports, when the broker gives one. Unit counts, balances and dollar amounts are used to work out these percentages and are not stored.</li>

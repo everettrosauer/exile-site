@@ -25,7 +25,7 @@
   async function call(fn, body){
     const got = await sb.auth.getSession();
     const token = got && got.data && got.data.session && got.data.session.access_token;
-    if (!token) throw new Error("Your sign in ran out. Sign in again, then retry.");
+    if (!token) throw new Error("Your login ran out. Log in again, then retry.");
     let res;
     try {
       res = await fetch(cfg.url + "/functions/v1/" + fn, {method:"POST", headers:{"Content-Type":"application/json", "apikey":cfg.key, "Authorization":"Bearer " + token}, body: JSON.stringify(body)});

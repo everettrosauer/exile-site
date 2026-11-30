@@ -13,18 +13,22 @@ Static site for Exile. No build step. Vercel serves the files as they are.
 ## Shared files
 - `site.css` loaded by every page: colours, type, buttons, the labels that say where a number comes from, and the record kit
 - `pages.css` layouts for the inside pages
-- `site.js` the account button ("Create your profile" for a new visitor, "Your account" for anyone who has one)
-- `record.js` the record: box score, record chart, source panels and trade ledger. Used by the profile, the dashboard and the sample on the home page
+- `site.js` keeps the top right buttons in step: "Log in" and "Sign up" when signed out, "Dashboard" when signed in
+- `record.js` the record: box score, record chart with its time range buttons (1D, 1W, 1M, 3M, 1Y, All), source panels and trade ledger. Used by the profile, the dashboard and the sample on the home page
 - `chart.js` the day by day chart used for sample months
 - `data.js` all sample data. Nobody in it is a real person
 - `config.js` contact email, LinkedIn, Supabase project
 - `vendor/` the pinned Supabase browser library, used by the account page and the dashboard
 - `vercel.json` clean URLs, the `/t/<handle>` rewrite, shortcuts, security headers
 
-## The one design rule
-On public pages, numbers read from an account sit on a dark surface. Words written by people sit on paper. Anything made up is dashed, hatched and says so.
+## The look
+One family of colours on every page. The values live at the top of `site.css`.
+- Public pages (home, profiles, report, rules, privacy, terms) are deep navy with light blue grey and white sections.
+- Signed in pages (dashboard, account) are light: white surfaces on the same blue grey, navy text (`body.light`, `.tone-light`).
+- One blue (`--stamp`) for the main button, the active tab, the chart line and "Verified". Green and red are only for gains and losses, at equal contrast.
+- Headlines use the condensed display face. Numbers, labels and buttons use Barlow, in sentence case.
+- Anything made up is dashed, hatched and says so.
 
-The dashboard is the exception: it is the owner's own workspace, so it is a light page (`body.light`, `.tone-light`). White surfaces on a blue grey ground, navy text, the cobalt for the main button, the active tab and the chart line. Green and red are kept for gains and losses there, with equal contrast.
 Four labels, used the same way everywhere:
 - **Verified** (solid blue, with a tick): read from a linked account
 - **Sample** (dashed and hatched): made up numbers
