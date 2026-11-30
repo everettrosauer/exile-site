@@ -12,11 +12,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__exileReveal)document.documentElement.classList.remove("js")},2500);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="pages.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the terms</a>
 
 <header class="top">
   <div class="top__in">
@@ -26,12 +27,12 @@
       <a class="link" href="index.html#firms">For firms</a>
       <a class="link" href="index.html#who">About</a>
     </nav>
-    <a class="btn btn--small" href="account.html">Create your profile</a>
+    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
   </div>
 </header>
 
-<main>
-<section class="brick tone-paper2 page is-in">
+<main id="main">
+<section class="brick tone-paper2 page">
 <article class="doc">
 <h1>Terms</h1>
 <p class="doc__date cap">Last updated November 29, 2026</p>
@@ -39,8 +40,8 @@
 <h2>The short version</h2>
 <ul class="ticks">
 <li>This site is an early version of Exile. Account linking is in a small beta.</li>
-<li>The board, the chart and the scouting report are sample data. They are not real people or real results.</li>
-<li>Profiles in the Traders section are real people. They wrote their own, and Exile has not checked them.</li>
+<li>The board, the sample profile and the scouting report are sample data. They are not real people or real results.</li>
+<li>Profiles are real people. They wrote their own words, and Exile has not checked those. Only a record marked Verified was read from an account.</li>
 <li>Nothing here is investment advice.</li>
 <li>A profile is free. It does not promise an interview, a job or money to trade.</li>
 </ul>
@@ -84,7 +85,7 @@
 <ul class="ticks">
 <li>Link only accounts that are your own.</li>
 <li>Links are read only. Exile cannot place a trade or move money.</li>
-<li>Your closed trades show on your public profile in percent. The <a href="privacy.html#linking">privacy page</a> lists what is read and what is kept.</li>
+<li>Your closed trades show on your public profile in percent, with each trade's share of the money in the record. No dollar amount and no balance is shown or stored. The <a href="privacy.html#linking">privacy page</a> lists what is read and what is kept.</li>
 <li>The Kalshi link is a private test that Kalshi has not approved. Kalshi's developer terms limit its API to a member's own trading, so linking could put your Kalshi account at risk. You link at your own risk.</li>
 <li>A record shows what was read from the accounts you linked. It can be late, incomplete or wrong, and it cannot show an account you did not link.</li>
 <li>A record is not advice and is not a recommendation to copy anyone.</li>

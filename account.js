@@ -17,6 +17,9 @@
   const LINKEDIN = /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]{3,100}\/?$/;
 
   let me = null, profile = null, newPhoto = null, dropPhoto = false, previewURL = null;
+  let fresh = null;        /* "up" or "in" right after this page signed someone in, so they can be sent on */
+  let linked = 0;          /* how many accounts are linked, told to us by link.js */
+  const signedIn = on => { if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(on); };
 
   /* ---------- sign in or create an account ---------- */
   const auth = $("auth"), auEmail = $("au-email"), auPass = $("au-pass"), auAdult = $("au-adult"), auStatus = $("au-status"), auSubmit = $("au-submit");
@@ -29,6 +32,8 @@
     $("au-adult-row").hidden = m !== "up";
     auPass.autocomplete = m === "up" ? "new-password" : "current-password";
     auSubmit.textContent = m === "up" ? "Create account" : "Sign in";
+    $("au-title").textContent = m === "up" ? "Create your account" : "Sign in";
+    $("au-lead").textContent = m === "up" ? "Free for traders. An email and a password is all it takes to start." : "Welcome back. Sign in to open your dashboard.";
     say(auStatus, "");
   }
   $("mode-up").addEventListener("click", () => setMode("up"));
@@ -56,7 +61,8 @@
     try {
       const res = mode === "up" ? await sb.auth.signUp({email, password}) : await sb.auth.signInWithPassword({email, password});
       if (res.error){ say(auStatus, authError(res.error.message), true); return; }
-      if (!res.data.session){ say(auStatus, "Almost there. Check your email for a confirmation link, then come back and sign in."); setMode("in"); return; }
+      if (!res.data.session){ setMode("in"); say(auStatus, "Almost there. Check your email for a confirmation link, then come back and sign in."); return; }
+      fresh = mode;
       auPass.value = "";
     } catch (err) {
       say(auStatus, "Could not reach the server. Check your connection and try again.", true);
@@ -92,14 +98,27 @@
     if (previewURL){ URL.revokeObjectURL(previewURL); previewURL = null; }
     countHeadline(); countAbout(); paintAvatar();
     $("who-line").textContent = profile
-      ? (profile.listed ? "Your profile is live and shown on the home page." : "Your profile is live at its own link. It shows on the home page once it has been approved.")
+      ? (profile.listed ? "Your profile is live at its own link and shown on the home page." : "Your profile is live at its own link. It is not on the home page, so only people with the link can find it.")
       : "Signed in as " + me.email + ". Fill this in and save to make your profile.";
+    steps();
+    $("dash-link").hidden = !profile;
     viewLink.hidden = !profile;
     if (profile) viewLink.href = "/t/" + profile.handle;
     $("danger").hidden = !profile;
     edSave.textContent = profile ? "Save changes" : "Create profile";
     tell();
   }
+
+  /* The three steps of signing up. Shown until the last one is done. */
+  function steps(){
+    const two = $("ac-step-2"), three = $("ac-step-3"), hasProfile = !!profile, hasLink = linked > 0;
+    two.className = hasProfile ? "is-done" : "is-now";
+    $("ac-step-2-s").textContent = hasProfile ? "Done." : "Fill in the form below and save.";
+    three.className = hasLink ? "is-done" : hasProfile ? "is-now" : "";
+    $("ac-step-3-s").textContent = hasLink ? "Done." : "Further down this page. Read only.";
+    $("ac-steps").hidden = !me || (hasProfile && hasLink);
+  }
+  document.addEventListener("exile:links", ev => { linked = (ev.detail && ev.detail.active) || 0; if (me) steps(); });
 
   /* Crop to a square and shrink to 512 px. Drawing to a canvas also drops the location data a phone adds to photos. */
   async function squareJPEG(file){
@@ -162,10 +181,12 @@
         : sb.from("profiles").insert(Object.assign({id: me.id}, row));
       const res = await q.select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").single();
       if (res.error) throw {where:"row", error:res.error};
+      const first = !profile;
       profile = res.data;
       if (old && (uploaded || dropPhoto)) sb.storage.from("avatars").remove([old]);   /* tidy up the old photo; fine if it fails */
       fill();
-      say(edStatus, "Saved. Your profile is at joinexile.com/t/" + profile.handle);
+      say(edStatus, "Saved. Your profile is at joinexile.com/t/" + profile.handle + (first ? ". Next: link an account, just below." : ""));
+      if (first){ const l = $("links"); if (l && l.scrollIntoView) l.scrollIntoView({block:"start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
     } catch (x) {
       if (uploaded) sb.storage.from("avatars").remove([uploaded]);
       const code = x && x.error && x.error.code, msg = String((x && x.error && x.error.message) || "");
@@ -197,15 +218,21 @@
 
   /* ---------- which view ---------- */
   async function enter(session){
-    if (!session){ me = null; profile = null; show("out"); tell(); return; }
+    if (!session){ me = null; profile = null; signedIn(false); show("out"); tell(); return; }
     if (me && me.id === session.user.id && !vIn.hidden) return;
-    me = session.user;
+    me = session.user; signedIn(true);
     const res = await sb.from("profiles").select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").eq("id", me.id).maybeSingle();
     profile = res.error ? null : res.data;
+    /* Signing in with a profile already made: the dashboard is the place to land. */
+    if (fresh === "in" && profile && !res.error){ location.replace("/dashboard"); return; }
+    fresh = null;
     fill(); show("in");
     if (res.error) say(edStatus, "Your profile could not be loaded. Reload the page before you edit.", true);
   }
   sb.auth.onAuthStateChange((event, session) => { setTimeout(() => enter(session), 0); });
   sb.auth.getSession().then(({data}) => enter(data.session)).catch(() => show("out"));
-  setMode("up");
+  /* Someone who has an account sees Sign in first. A new visitor sees Create account. */
+  let known = false;
+  try { known = !!localStorage.getItem("exile_has_account"); } catch (_) {}
+  setMode(known && !/[?&]new=1/.test(location.search) ? "in" : "up");
 })();

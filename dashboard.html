@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your dashboard | Exile</title>
+<meta name="description" content="Your Exile dashboard: your record, your linked accounts and your public profile.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#070C16">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/pages.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to your dashboard</a>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link" href="/dashboard" aria-current="page">Dashboard</a>
+      <a class="link" href="/account">Profile and links</a>
+      <a class="link" href="/#board">The board</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<section class="brick tone-dark page" id="dash">
+  <noscript><p class="lead">The dashboard needs JavaScript. Turn it on and reload this page.</p></noscript>
+
+  <div class="pf__wait" id="d-wait" role="status" aria-label="Loading your dashboard">
+    <span class="skel" style="width:min(380px,70%);height:56px"></span>
+    <span class="skel" style="width:100%;height:58px;margin-top:14px"></span>
+    <span class="skel" style="width:100%;height:180px;margin-top:14px"></span>
+  </div>
+
+  <div class="oops" id="d-oops" role="alert" hidden>
+    <p><b>Your dashboard could not be loaded.</b></p>
+    <p id="d-oops-d">Check your connection and reload. Nothing was changed.</p>
+    <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="d-reload">Reload</button></div>
+  </div>
+
+  <!-- Signed out -->
+  <div id="d-out" hidden>
+    <h1>Your dashboard</h1>
+    <p class="lead">Sign in to see your record, your linked accounts and your public profile in one place.</p>
+    <div class="actions"><a class="btn" href="/account">Sign in</a><a class="btn btn--ghost" href="/account?new=1">Create an account</a></div>
+  </div>
+
+  <!-- Signed in, no profile yet -->
+  <div id="d-new" hidden>
+    <h1>Welcome to Exile</h1>
+    <p class="lead" id="d-new-who"></p>
+    <ol class="steps3">
+      <li class="is-done"><b>Create your account</b><span>Done.</span></li>
+      <li class="is-now"><b>Write your profile</b><span>A name, a handle and a short bio. It gets its own link.</span></li>
+      <li><b>Link an account</b><span>Read only. Your closed trades then show on your profile in percent.</span></li>
+    </ol>
+    <div class="actions" style="margin-top:24px"><a class="btn" href="/account">Write your profile</a><button class="btn btn--ghost" type="button" data-signout>Sign out</button></div>
+  </div>
+
+  <!-- Signed in, with a profile -->
+  <div id="d-in" hidden>
+    <div class="dash__top">
+      <div class="dash__who">
+        <div class="avatar" id="d-avatar" aria-hidden="true"></div>
+        <div>
+          <h1>Dashboard</h1>
+          <p class="fine" id="d-sub"></p>
+        </div>
+      </div>
+      <div class="actions">
+        <a class="btn btn--small" id="d-view">View public profile</a>
+        <a class="btn btn--ghost btn--small" href="/account">Edit profile</a>
+        <button class="btn btn--ghost btn--small" type="button" data-signout>Sign out</button>
+      </div>
+    </div>
+
+    <dl class="strip" id="d-strip">
+      <div><dt>Public profile</dt><dd id="d-s-profile"></dd></div>
+      <div><dt>Home page</dt><dd id="d-s-listed"></dd></div>
+      <div><dt>Linked</dt><dd id="d-s-linked"></dd></div>
+      <div><dt>Last read</dt><dd id="d-s-read"></dd></div>
+    </dl>
+
+    <section class="dash__rec" aria-labelledby="d-rec-h">
+      <div class="sec">
+        <div class="sec__t"><h2 class="h" id="d-rec-h">Your record</h2><span class="tag tag--ok" id="d-rec-tag" hidden>Verified</span></div>
+        <p class="fine" id="d-rec-note">This is what a visitor sees on your profile.</p>
+      </div>
+      <div id="d-rec-wait" role="status" aria-label="Loading your record"><span class="skel" style="width:100%;height:120px"></span></div>
+      <div id="d-score" hidden></div>
+      <div class="empty" id="d-rec-none" hidden>
+        <p><b>No record yet.</b> Link a brokerage, a crypto exchange or a prediction market account. Exile reads your closed trades, read only, and shows them here and on your profile in percent.</p>
+        <a class="btn btn--small" href="/account#links">Link an account</a>
+      </div>
+      <div class="empty" id="d-rec-zero" hidden>
+        <p><b>Linked, with no closed trades yet.</b> A trade enters your record when it closes. A new brokerage link can take up to a day before its history arrives, and Exile reads again every night.</p>
+        <a class="btn btn--ghost btn--small" href="/account#links">See your links</a>
+      </div>
+      <div class="oops" id="d-rec-oops" role="alert" hidden>
+        <p><b>Your record could not be loaded.</b></p>
+        <p>Your links and your profile are fine. Check your connection and try again.</p>
+        <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="d-rec-retry">Try again</button></div>
+      </div>
+    </section>
+
+    <div class="dash__grid">
+      <div class="dash__main">
+        <section aria-label="Record charts" id="d-books-wrap" hidden>
+          <div class="books" id="d-books"></div>
+        </section>
+
+        <section aria-labelledby="d-month-h" id="d-month" hidden>
+          <div class="sec">
+            <h2 class="h" id="d-month-h"></h2>
+            <p class="fine">The monthly board has not started. This is the month you would be posting.</p>
+          </div>
+          <div class="tally" id="d-tally"></div>
+          <table class="mini" id="d-month-table"></table>
+        </section>
+
+        <div class="empty" id="d-main-none" hidden>
+          <p><b>Your charts and your month show here</b> once an account is linked and a trade has closed.</p>
+        </div>
+      </div>
+
+      <aside class="dash__side" aria-label="Your profile and links">
+        <section class="side" aria-labelledby="d-share-h">
+          <h2 class="h" id="d-share-h">Share your record</h2>
+          <div class="share"><a id="d-url"></a></div>
+          <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="d-copy">Copy link</button></div>
+          <p class="fine" id="d-copy-s" role="status" aria-live="polite"></p>
+          <p class="fine" id="d-listed-note"></p>
+        </section>
+
+        <section class="side" aria-labelledby="d-links-h">
+          <h2 class="h" id="d-links-h">Linked accounts</h2>
+          <ul class="srcs" id="d-links"></ul>
+          <p class="fine" id="d-links-s" role="status" aria-live="polite"></p>
+          <p class="fine"><a href="/account#links">Add or remove a link</a></p>
+        </section>
+
+        <section class="side" aria-labelledby="d-todo-h">
+          <h2 class="h" id="d-todo-h">Before you share it</h2>
+          <p class="fine" id="d-todo-n"></p>
+          <ul class="todo" id="d-todo"></ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="brick tone-dark" id="d-trades-brick" hidden aria-labelledby="d-trades-h">
+  <div class="sec">
+    <h2 class="h" id="d-trades-h">Closed trades</h2>
+    <p class="fine">Every closed trade in your record, exactly as your profile shows it.</p>
+  </div>
+  <div id="d-ledger"></div>
+</section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div><a class="wordmark" href="/">Exile</a></div>
+    <div>
+      <ul class="foot__links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/rules">Rules</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+      <p>Exile is not a broker, an exchange or an investment adviser. Nothing on this site is investment advice.</p>
+      <p>Contact: <span data-contact="Exile dashboard"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
+    </div>
+  </div>
+</footer>
+
+<script src="/config.js"></script>
+<script src="/site.js"></script>
+<script src="/vendor/supabase-2.119.2.js"></script>
+<script src="/record.js"></script>
+<script src="/dashboard.js"></script>
+</body>
+</html>

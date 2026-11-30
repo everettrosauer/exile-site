@@ -1,8 +1,8 @@
 /* Home page. Settings shared by every page (contact, LinkedIn, the profile database) live in config.js. */
 
-/* The sample traders and the year long record live in data.js,
+/* The sample traders, their sample month and the sample record live in data.js,
    so this page and the sample report always show the same numbers. Index 100 = the start of the sample month. */
-const {LINE, DAY0, TRADERS, YEAR} = window.EXILE_SAMPLE;
+const {DAY0, TRADERS, RECORD} = window.EXILE_SAMPLE;
 const TOP = 5;   /* ranks shown before "show the rest" */
 
 /* ---------- maths ---------- */
@@ -10,66 +10,54 @@ function stat(t){
   let peak = t.curve[0], maxdd = 0;
   for (const v of t.curve){ peak = Math.max(peak, v); maxdd = Math.max(maxdd, (1 - v/peak)*100); }
   const last = t.curve[t.curve.length-1];
-  const out = t.curve.length < 29;
-  return {ret:last-100, maxdd, nowdd:(1-last/peak)*100, out, day:t.curve.length-1, score:(last-100)/Math.max(maxdd,1)};
+  return {ret:last-100, maxdd, score:(last-100)/Math.max(maxdd,1)};
 }
 TRADERS.forEach(t => t.s = stat(t));
-const ACTIVE = TRADERS.filter(t => !t.s.out).sort((a,b) => b.s.score - a.s.score);
-const OUT = TRADERS.filter(t => t.s.out).sort((a,b) => b.s.day - a.s.day);
-ACTIVE.forEach((t,i) => t.rank = i+1);
+const RANKED = TRADERS.slice().sort((a,b) => b.s.score - a.s.score || a.s.maxdd - b.s.maxdd);
+RANKED.forEach((t,i) => t.rank = i+1);
 const byHandle = Object.fromEntries(TRADERS.map(t => [t.h, t]));
 
-const M = "−";
+const M = "\u2212";
 const pct = (x,d=1) => (x<0?M:"+") + Math.abs(x).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d}) + "%";
 const sc = x => (x<0?M:"+") + Math.abs(x).toFixed(2);
 const cls = x => x<0 ? "neg" : "pos";
-const dayLabel = d => "Jan " + (3+d);
 const markets = t => t.mix.map(m => m[0]).join(", ").replace(/^./, c => c.toUpperCase()).replace(/, (.)/g, (m,c) => ", " + c.toLowerCase());
 const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- hero: one record, a year in ---------- */
-ExileChart.mount(document.getElementById("hero-chart"), {
-  values: YEAR, start: DAY0, range: "1Y", years: false,
-  ranges: [
-    {key:"1W", label:"1W", days:7, say:"past week"},
-    {key:"1M", label:"1M", days:28, say:"past month"},
-    {key:"3M", label:"3M", days:84, say:"past 3 months"},
-    {key:"6M", label:"6M", days:168, say:"past 6 months"},
-    {key:"1Y", label:"1Y", days:364, say:"past year"}
-  ]
-});
+/* ---------- hero: one sample profile, drawn by the same code that draws a real one ---------- */
+(function(){
+  const R = window.ExileRecord, slot = document.getElementById("hero-chart");
+  if (!R || !slot || !RECORD) return;
+  const book = R.build([RECORD.summary], RECORD.trades)[0], F = R.fmt;
+  document.getElementById("hero-who").textContent = RECORD.handle;
+  const ret = document.getElementById("hero-ret");
+  ret.textContent = F.pct(book.ret); ret.className = F.tone(book.ret);
+  document.getElementById("hero-what").textContent = book.name + ", " + F.dmonth(new Date(book.first).toISOString()) + " to " + F.dmonth(new Date(book.last).toISOString());
+  const dl = document.getElementById("hero-facts");
+  [["Closed trades", String(book.total)], ["Won", book.wins + " of " + book.total], ["Lost the full stake", book.lostAll + " of " + book.total], ["Deepest drop", book.drop.toFixed(1) + "\u00a0pts"]]
+    .forEach(f => { const d = document.createElement("div"), dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = f[0]; dd.textContent = f[1]; d.append(dt, dd); dl.appendChild(d); });
+  R.chart(slot, book, {sample:true});
+})();
 
-/* ---------- board ---------- */
-function proRow(t, i, n){
+/* ---------- board: a sample month ---------- */
+function row(t, n){
   const s = t.s;
-  if (s.out){
-    return `<tr class="row row--out" data-h="${t.h}" style="--n:${n}">
-      <td class="rank">${M}</td>
-      <td><button class="who" type="button" data-h="${t.h}">${t.h}</button><span class="sub">${markets(t)}</span></td>
-      <td class="num">${pct(s.ret)}</td>
-      <td class="num hide-s">${pct(-s.maxdd)}</td>
-      <td class="num" colspan="2"><span class="stamp stamp--out">Exiled</span> <span class="hide-s">&nbsp;${dayLabel(s.day)}</span></td>
-    </tr>`;
-  }
-  const left = Math.max(0, LINE - s.nowdd);
-  const fill = Math.min(100, s.nowdd / LINE * 100);
-  return `<tr class="row${t.rank > TOP ? " row--more" : ""}" data-h="${t.h}" style="--n:${Math.min(n, TOP + 1)}"${t.rank > TOP ? " hidden" : ""}>
+  return `<tr class="row${t.rank > TOP ? " row--more" : ""}" data-h="${t.h}"${t.rank > TOP ? " hidden" : ""}>
     <td class="rank">${t.rank}</td>
     <td><button class="who" type="button" data-h="${t.h}">${t.h}</button><span class="sub">${markets(t)}</span></td>
     <td class="num big ${cls(s.ret)}">${pct(s.ret)}</td>
     <td class="num hide-s">${pct(-s.maxdd)}</td>
     <td class="num big">${sc(s.score)}</td>
-    <td class="num hide-s"><span class="gauge${fill>=75?" gauge--hot":""}" aria-hidden="true"><i style="width:${fill.toFixed(0)}%"></i></span>${left.toFixed(1)} pts</td>
+    <td class="num hide-s">${t.trades}</td>
+    <td class="num hide-s">${t.win}%</td>
   </tr>`;
 }
-const cutRow = (span, n) => `<tr class="cut" style="--n:${n}"><td colspan="${span}"><div class="cut__bar"></div><div class="cut__label"><b>The line</b><span>Fall 15% from your peak and you are off the board until next month</span></div></td></tr>`;
-
-/* Top ranks first. One row opens the rest, then the line, then the exiled. */
+/* Top ranks first. One row opens the rest. */
 function renderBoard(){
-  const a = ACTIVE.length, rest = a - TOP;
-  const more = rest > 0 ? `<tr class="more" style="--n:${TOP}"><td colspan="6"><button type="button" id="board-more">Show ranks ${TOP + 1} to ${a}</button></td></tr>` : "";
-  return `<thead><tr><th scope="col"><span class="sr">Rank</span></th><th scope="col">Trader</th><th scope="col" class="num">Return</th><th scope="col" class="num hide-s">Worst drop</th><th scope="col" class="num">Score</th><th scope="col" class="num hide-s">Room to the line</th></tr></thead>
-  <tbody>${ACTIVE.map((t,i) => proRow(t,i,i)).join("")}${more}${cutRow(6,TOP+2)}${OUT.map((t,i) => proRow(t,i,TOP+3+i)).join("")}</tbody>`;
+  const a = RANKED.length, rest = a - TOP;
+  const more = rest > 0 ? `<tr class="more"><td colspan="7"><button type="button" id="board-more">Show ranks ${TOP + 1} to ${a}</button></td></tr>` : "";
+  return `<thead><tr><th scope="col"><span class="sr">Rank</span></th><th scope="col">Trader</th><th scope="col" class="num">Return</th><th scope="col" class="num hide-s">Worst drop</th><th scope="col" class="num">Score</th><th scope="col" class="num hide-s">Trades</th><th scope="col" class="num hide-s">Win rate</th></tr></thead>
+  <tbody>${RANKED.map(row).join("")}${more}</tbody>`;
 }
 const table = document.getElementById("board-table");
 table.innerHTML = renderBoard();
@@ -82,7 +70,7 @@ table.addEventListener("click", e => {
   if (first) first.focus();
 });
 
-/* ---------- profile ---------- */
+/* ---------- a sample trader's month, in a side sheet ---------- */
 const MONTH_RANGES = [
   {key:"1W", label:"1W", days:7, say:"past week"},
   {key:"2W", label:"2W", days:14, say:"past two weeks"},
@@ -91,31 +79,25 @@ const MONTH_RANGES = [
 const tradeRows = list => list.map(([d,what,mkt,res]) => `<tr><td>${d}</td><td><b>${what}</b><span class="sub">${mkt}</span></td><td class="${cls(res)}">${pct(res, Math.abs(res) < 10 && res % 1 ? 1 : 0)}</td></tr>`).join("");
 
 function profileHTML(h){
-  const close = `<div class="profile__bar"><span class="cap">Sample trader</span><button class="btn btn--ghost btn--small" type="button" id="profile-close">Close</button></div>`;
-  const fine = `<p class="profile__fine">This is a sample trader made for this page. Not a real person or real results.</p>`;
-  const t = byHandle[h];
-  const s = t.s;
-  const tags = s.out ? `<div class="profile__tags"><span class="stamp stamp--out">Exiled ${dayLabel(s.day)}</span></div>` : "";
-  const cap = s.out
-    ? `Fell ${s.nowdd.toFixed(1)}% from the peak on ${dayLabel(s.day)} and crossed the line. Off the board for the rest of the month, ${s.ret>=0?"while still up":"down"} ${Math.abs(s.ret).toFixed(1)}% overall.`
-    : `The red line trails 15% below the highest point so far. Right now this trader has ${(LINE-s.nowdd).toFixed(1)} points of room. Drag across the chart to read any day.`;
-  return `${close}<h2 id="profile-name">${h}</h2>
-    ${tags}
+  const t = byHandle[h], s = t.s;
+  return `<div class="profile__bar"><span class="tag tag--sample">Sample trader</span><button class="btn btn--ghost btn--small" type="button" id="profile-close">Close</button></div>
+    <h2 id="profile-name">${h}</h2>
     <p class="profile__style">${t.style}</p>
-    <p class="profile__since">One month of a sample record. A real record starts the day you link, and older trades are marked as history.</p>
+    <p class="profile__since">Rank ${t.rank} of ${RANKED.length} in the sample month. A made up trader, not a real person or real results.</p>
     <dl class="stats">
       <div><dt class="cap">Return</dt><dd class="${cls(s.ret)}">${pct(s.ret)}</dd></div>
       <div><dt class="cap">Worst drop</dt><dd>${pct(-s.maxdd)}</dd></div>
-      <div><dt class="cap">${s.out?"Lasted":"Score"}</dt><dd>${s.out ? s.day+" days" : sc(s.score)}</dd></div>
+      <div><dt class="cap">Score</dt><dd>${sc(s.score)}</dd></div>
       <div><dt class="cap">Win rate</dt><dd>${t.win}%</dd></div>
     </dl>
     <div class="chart" id="profile-chart"></div>
-    <p class="chart__cap">${cap}</p>
+    <p class="chart__cap">The month, day by day. Move across the chart to read any day.</p>
     <h3>Where the trades were</h3>
     <div class="mix" aria-hidden="true">${t.mix.map(m => `<i style="width:${m[1]}%"></i>`).join("")}</div>
     <p class="mix__key">${t.mix.map(m => m[0]+" "+m[1]+"%").join(", ")}. ${t.trades} trades this month.</p>
-    <h3>Latest verified trades</h3>
-    <table class="trades"><tbody>${tradeRows(t.recent)}</tbody></table>${fine}`;
+    <h3>A few of the trades <span class="tag tag--pick">Highlight</span></h3>
+    <p class="profile__pick">${t.recent.length} of this month's ${t.trades} trades, picked to show the range. Not the whole month.</p>
+    <table class="ptrades"><tbody>${tradeRows(t.recent)}</tbody></table>`;
 }
 
 const dlg = document.getElementById("profile");
@@ -127,7 +109,7 @@ function openProfile(h, from){
   dlg.scrollTop = 0;
   if (typeof dlg.showModal === "function") { if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open","");
   const t = byHandle[h], slot = document.getElementById("profile-chart");
-  if (slot) ExileChart.mount(slot, {values:t.curve, start:DAY0, ranges:MONTH_RANGES, range:"M", line:LINE, height:230, out:t.s.out});
+  if (slot) ExileChart.mount(slot, {values:t.curve, start:DAY0, ranges:MONTH_RANGES, range:"M", height:230});
   document.getElementById("profile-close").focus();
 }
 function closeProfile(){ if (typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
@@ -139,9 +121,9 @@ dlg.addEventListener("click", e => {
 });
 document.addEventListener("click", e => {
   if (dlg.contains(e.target)) return;
-  const row = e.target.closest("tr.row");
-  if (!row || !byHandle[row.dataset.h]) return;
-  openProfile(row.dataset.h, row.querySelector(".who"));
+  const r = e.target.closest("tr.row");
+  if (!r || !byHandle[r.dataset.h]) return;
+  openProfile(r.dataset.h, r.querySelector(".who"));
 });
 
 /* ---------- photo stack ---------- */
@@ -156,7 +138,7 @@ let turning = false;
 function layStack(){
   order.forEach((p,pos) => prints[p].dataset.pos = pos);
   const p = PHOTOS[order[0]];
-  capEl.innerHTML = `<b>${p.t}${p.v ? ' <span class="stamp stamp--ok">Verified</span>' : ""}</b>${p.c}`;
+  capEl.innerHTML = `<b>${p.t}${p.v ? ' <span class="tag tag--plain">Signed by the head pro</span>' : ""}</b>${p.c}`;
   document.getElementById("stack-n").textContent = `Photo ${order[0]+1} of ${PHOTOS.length}`;
 }
 function turn(dir){

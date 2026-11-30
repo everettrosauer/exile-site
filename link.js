@@ -150,6 +150,7 @@
     (res.error ? [] : res.data || []).forEach(r => { by[r.venue] = r; });
     $("lk-need").hidden = !!profile;
     paintBroker(by.snaptrade); paintKalshi(by.kalshi);
+    document.dispatchEvent(new CustomEvent("exile:links", {detail:{active: Object.keys(by).filter(k => by[k].status !== "pending").length}}));
     if (res.error) say(bStatus, "Your links could not be loaded. Reload the page.", true);
     return by;
   }

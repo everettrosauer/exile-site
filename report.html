@@ -13,7 +13,7 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__exileReveal)document.documentElement.classList.remove("js")},2500);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="pages.css">
 <style>
@@ -22,6 +22,8 @@
 .pre .ticks{gap:9px;font-size:.9375rem}
 .report{max-width:1040px;margin:clamp(22px,3.4vw,40px) auto 0;border:1.5px solid var(--rule);border-radius:22px;background:var(--raise);overflow:hidden}
 .report > *{padding:clamp(18px,3vw,30px) clamp(16px,3.4vw,38px)}
+.report > .sample__band{padding-block:9px 8px;border-bottom-style:dashed}
+.report h2 .tag{margin-left:6px}
 .report > * + *{border-top:1px solid var(--rule-soft)}
 .report h2{margin:0 0 .6em;font-family:var(--ui);font-weight:700;font-size:1.25rem;line-height:1.2;text-transform:none;letter-spacing:0}
 .report p:last-child{margin-bottom:0}
@@ -30,7 +32,6 @@
 .rhead__kind{margin:0 0 8px}
 .rhead h2{margin:0 0 10px;font-family:var(--display);font-weight:900;font-size:clamp(3rem,10vw,5.4rem);line-height:.82;overflow-wrap:anywhere}
 .rhead__meta{margin:0;font-weight:600}
-.rhead__stamps{display:flex;flex-wrap:wrap;gap:12px;padding-top:6px}
 
 .read p{font-size:1.125rem;max-width:40em}
 
@@ -69,7 +70,7 @@
 
 .ledger{width:100%;border-collapse:collapse;font-size:.9375rem;font-variant-numeric:tabular-nums}
 .ledger caption{padding:0 0 8px;text-align:left;font-weight:700;font-size:1rem}
-.ledger th{padding:6px 8px 6px 0;text-align:left;font-weight:600;font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);border-bottom:1px solid var(--rule);white-space:nowrap}
+.ledger th{padding:6px 8px 6px 0;text-align:left;font-weight:600;font-size:.8125rem;color:var(--mute);border-bottom:1px solid var(--rule);white-space:nowrap}
 .ledger td{padding:9px 8px 8px 0;vertical-align:top;border-top:1px solid var(--rule-soft)}
 .ledger tr:first-child td{border-top:0}
 .ledger .num{text-align:right;white-space:nowrap;padding-right:0;padding-left:8px}
@@ -106,6 +107,7 @@
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to the report</a>
 
 <header class="top">
   <div class="top__in">
@@ -116,11 +118,12 @@
       <a class="link" href="index.html#who">About</a>
       <a class="link" href="rules.html">Rules</a>
     </nav>
+    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
   </div>
 </header>
 
-<main>
-<section class="brick tone-paper2 page is-in">
+<main id="main">
+<section class="brick tone-paper2 page">
   <div class="pre">
     <div>
       <h1>Sample scouting report</h1>
@@ -133,7 +136,7 @@
     <div class="box box--dash">
       <h2>Before you read it</h2>
       <ul class="ticks">
-        <li>Nothing is live yet. No real trader has linked an account, and no firm has signed on.</li>
+        <li>This report is a sample. No real report has been made or sent, and no firm has signed on.</li>
         <li>Account linking is in a small beta. A real report will cover at least one full month of a verified record.</li>
         <li>One month is a behavior screen, not a track record.</li>
         <li>Exile is run by Everett Rosauer, a senior at Lafayette College. <a href="https://www.linkedin.com/in/everett-rosauer-70479b1b5/" rel="noopener">LinkedIn</a>, <a href="mailto:everett@joinexile.com?subject=Exile%20scouting%20report">everett@joinexile.com</a>.</li>
@@ -142,13 +145,13 @@
   </div>
 
   <article class="report" aria-labelledby="r-name">
+    <div class="sample__band"><b>Sample report</b><span>basis_pt is a made up trader. None of these numbers are real.</span></div>
     <header class="rhead">
       <div>
         <p class="rhead__kind cap">Exile scouting report</p>
         <h2 id="r-name">basis_pt</h2>
         <p class="rhead__meta" id="r-meta">Sample month, Jan 4 to Jan 31.</p>
       </div>
-      <div class="rhead__stamps"><span class="stamp stamp--plain">Sample data</span></div>
     </header>
 
     <section class="read">
@@ -198,12 +201,12 @@
     </section>
 
     <section>
-      <h2>Biggest wins and losses</h2>
+      <h2>Biggest wins and losses <span class="tag tag--pick">Highlight</span></h2>
       <div class="two two--even">
         <table class="ledger" id="r-wins"></table>
         <table class="ledger" id="r-losses"></table>
       </div>
-      <p class="note">Size is the money in the trade as a share of the account. Result is what the trade did to that money. Hit is what it did to the whole account. The full ledger of <span id="r-n"></span> trades comes with the report.</p>
+      <p class="note">These are 10 of the month's <span id="r-n"></span> trades, picked because they moved the account most. The full ledger comes with the report. Size is the money in the trade as a share of the account. Result is what the trade did to that money. Hit is what it did to the whole account.</p>
     </section>
 
     <section>
@@ -267,7 +270,7 @@
    for one made up trader. The ledger adds up, day by day, to the curve, so the report cannot disagree with itself
    or with the board on the home page. */
 const WHO = "basis_pt";
-const {LINE, DAY0, TRADERS} = window.EXILE_SAMPLE;
+const {DAY0, TRADERS} = window.EXILE_SAMPLE;
 const CURVE = TRADERS.find(t => t.h === WHO).curve;
 const LEDGER = window.EXILE_SAMPLE.LEDGER[WHO];
 const MKT = {S:"Stocks", O:"Options", P:"Prediction markets", C:"Crypto"};
@@ -280,8 +283,8 @@ const day = d => "Jan " + (3+d);
 const $ = id => document.getElementById(id);
 
 /* rank, worked out the same way the board does it */
-const score1 = c => { let pk=c[0], dd=0; for (const v of c){ pk=Math.max(pk,v); dd=Math.max(dd,(1-v/pk)*100); } return {score:(c[c.length-1]-100)/Math.max(dd,1), out:c.length<29}; };
-const active = TRADERS.map(t => ({h:t.h, ...score1(t.curve)})).filter(t => !t.out).sort((a,b) => b.score-a.score);
+const score1 = c => { let pk=c[0], dd=0; for (const v of c){ pk=Math.max(pk,v); dd=Math.max(dd,(1-v/pk)*100); } return {score:(c[c.length-1]-100)/Math.max(dd,1), dd}; };
+const active = TRADERS.map(t => ({h:t.h, ...score1(t.curve)})).sort((a,b) => b.score-a.score || a.dd-b.dd);
 const RANK = active.findIndex(t => t.h === WHO) + 1, FIELD = TRADERS.length;
 
 const T = LEDGER.map(([d,m,what,s,r]) => ({d,m,what,s,r,hit:s*r/100}));
@@ -332,7 +335,7 @@ $("r-meta").textContent = `Sample month, Jan 4 to Jan 31. Rank ${RANK} of ${FIEL
 $("r-n").textContent = N;
 const upWeeks = weeks.filter(x => x>0).length;
 $("r-read").textContent =
-  `Made ${plain(ret)} with a worst drop of ${plain(maxdd)}, so the line was never close. ` +
+  `Made ${plain(ret)} with a worst drop of ${plain(maxdd)}. ` +
   `Green on ${upDays} of ${daily.length} trading days, and the best day was ${ratio.toFixed(1)} times the typical losing day. ` +
   `No single trade made the month. The best one was ${plain(top1,0)} of the profit, and the record is still up ${plain(retEx3)} without the best three. ` +
   `Sizes down after losing: ${plain(sizeL)} of the account in the next trade after a loss, ${plain(sizeW)} after a win. ` +
@@ -349,9 +352,9 @@ $("r-stats").innerHTML = [
 ].map(([k,val]) => `<div><dt class="cap">${k}</dt><dd>${val}</dd></div>`).join("");
 
 /* the same chart as the board: pick a range, then move across it to read any day */
-ExileChart.mount($("r-chart"), {values:CURVE, start:DAY0, line:LINE, range:"M", height:220,
+ExileChart.mount($("r-chart"), {values:CURVE, start:DAY0, range:"M", height:220,
   ranges:[{key:"1W",label:"1W",days:7,say:"past week"},{key:"2W",label:"2W",days:14,say:"past two weeks"},{key:"M",label:"Month",days:999,say:"this month"}]});
-$("r-chartcap").textContent = `The red line trails 15% below the highest point so far. The low came on ${day(ddDay)}, with ${(LINE-maxdd).toFixed(1)} points of room left. The account is flat on weekends and on Jan 18, when the market was closed.`;
+$("r-chartcap").textContent = `The worst drop from a high was ${plain(maxdd)}, and it bottomed on ${day(ddDay)}. The account is flat on weekends and on Jan 18, when the market was closed.`;
 
 /* day by day */
 const dMax = Math.max(...daily.map(x => Math.abs(x.r)));
@@ -370,7 +373,7 @@ $("r-risk").innerHTML =
   row("Typical position", plain(median), "Median money in a trade, as a share of the account") +
   row("Largest position", plain(biggest.s), `${biggest.what}, ${day(biggest.d)}`) +
   row("Worst single trade", pct(worstTrade.hit,2), `Hit to the account. ${worstTrade.what}, ${day(worstTrade.d)}`) +
-  row("Closest to the line", (LINE-maxdd).toFixed(1)+" pts left", `On ${day(ddDay)}, after a ${plain(maxdd)} drop`);
+  row("Worst drop from a high", plain(maxdd), `It bottomed on ${day(ddDay)}`);
 
 const sMax = Math.max(sizeL,sizeW);
 $("r-after").innerHTML =

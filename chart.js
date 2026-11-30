@@ -1,4 +1,5 @@
-/* Exile record chart.
+/* Exile day by day chart. Used for the sample months on the board and in the sample report.
+   (The record on a real profile is drawn by record.js, one step per closed trade.)
    Percent only, never dollars. Pick a time range, then move across the chart with a mouse,
    a finger or the arrow keys to read any day. The big number is the return since the record began.
    The line under it is the change over the range on screen.
@@ -8,9 +9,7 @@
      start:  Date.UTC(2027, 0, 3),     the day of values[0]
      ranges: [{key:"1M", label:"1M", days:28, say:"past month"}, ...],
      range:  "1M",                     range shown first
-     years:  false,                    optional: leave the year off the labels of a long record
-     line:   15,                       optional: draw the Exile line this many percent under the peak
-     out:    true                      optional: the record ended at the line, so the last point is drawn red
+     years:  false                     optional: leave the year off the labels of a long record
    }) */
 (function(){
   "use strict";
@@ -28,10 +27,6 @@
     const dateAt = (i, year) => { const d = new Date(opt.start + i * DAY); return MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + (year ? ", " + d.getUTCFullYear() : ""); };
     const since = i => (vals[i] / vals[0] - 1) * 100;
 
-    /* The Exile line trails the highest point so far. */
-    let trail = null;
-    if (opt.line){ trail = []; let pk = vals[0]; for (const v of vals){ pk = Math.max(pk, v); trail.push(pk * (1 - opt.line / 100)); } }
-
     el.classList.add("rc");
     el.innerHTML = `
       <div class="rc__head">
@@ -45,7 +40,6 @@
         <svg class="rc__svg" aria-hidden="true" focusable="false">
           <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="rc__g0"/><stop offset="1" class="rc__g1"/></linearGradient></defs>
           <line class="rc__base"/>
-          <path class="rc__trail"/>
           <path class="rc__area" fill="url(#${id})"/>
           <path class="rc__line"/>
           <line class="rc__cur"/>
@@ -53,7 +47,6 @@
           <circle class="rc__dot" r="5.5"/>
         </svg>
         <div class="rc__tip num" data-tip aria-hidden="true"></div>
-        ${trail ? `<div class="rc__linetag" data-linetag>The line</div>` : ""}
       </div>
       <div class="rc__axis cap" aria-hidden="true"><span data-a0></span><span data-a1></span><span data-a2></span></div>
       <div class="rc__ranges" role="group" aria-label="Time range">
@@ -62,10 +55,8 @@
 
     const $ = s => el.querySelector(s);
     const plot = $(".rc__plot"), svg = $(".rc__svg");
-    const pLine = $(".rc__line"), pArea = $(".rc__area"), pTrail = $(".rc__trail"), base = $(".rc__base");
+    const pLine = $(".rc__line"), pArea = $(".rc__area"), base = $(".rc__base");
     const cur = $(".rc__cur"), dot = $(".rc__dot"), end = $(".rc__end"), tip = $("[data-tip]");
-    const lineTag = $("[data-linetag]");
-    if (opt.out) el.classList.add("rc--out");
     const tVal = $("[data-val]"), tChg = $("[data-chg]"), tWhen = $("[data-when]");
     const buttons = [...el.querySelectorAll(".rc__range")];
 
@@ -82,7 +73,6 @@
       i0 = Math.max(0, i1 - range.days);
       let a = Infinity, b = -Infinity;
       for (let i = i0; i <= i1; i++){ a = Math.min(a, vals[i]); b = Math.max(b, vals[i]); }
-      if (trail && i0 === 0) for (let i = i0; i <= i1; i++) a = Math.min(a, trail[i]);
       const pad = Math.max((b - a) * .08, .4);
       lo = a - pad; hi = b + pad;
       buttons.forEach(bn => bn.setAttribute("aria-pressed", bn.dataset.key === range.key));
@@ -114,14 +104,6 @@
     function statics(){
       const by = Y(vals[i0]);
       base.setAttribute("x1", 0); base.setAttribute("x2", W); base.setAttribute("y1", by); base.setAttribute("y2", by);
-      if (trail){
-        let d = "";
-        for (let i = i0; i <= i1; i++) d += i > i0 ? `H${X(i).toFixed(1)}V${Y(trail[i]).toFixed(1)}` : `M${X(i).toFixed(1)} ${Y(trail[i]).toFixed(1)}`;
-        pTrail.setAttribute("d", d);
-        const ty = Y(trail[i0]);
-        lineTag.style.top = Math.min(H - 20, ty + 5) + "px";
-        lineTag.hidden = ty > H - 6;
-      }
       end.setAttribute("cx", X(i1)); end.setAttribute("cy", Y(vals[i1]));
     }
     function draw(animate){

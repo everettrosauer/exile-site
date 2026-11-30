@@ -12,11 +12,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__exileReveal)document.documentElement.classList.remove("js")},2500);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="site.css">
 <link rel="stylesheet" href="pages.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the rules</a>
 
 <header class="top">
   <div class="top__in">
@@ -26,12 +27,12 @@
       <a class="link" href="index.html#firms">For firms</a>
       <a class="link" href="index.html#who">About</a>
     </nav>
-    <a class="btn btn--small" href="account.html">Create your profile</a>
+    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
   </div>
 </header>
 
-<main>
-<section class="brick tone-paper2 page is-in">
+<main id="main">
+<section class="brick tone-paper2 page">
 <article class="doc">
 <h1>Rules</h1>
 <p class="doc__date cap">Last updated November 29, 2026</p>
@@ -40,7 +41,7 @@
 <ul class="ticks">
 <li>Exile is free for traders. There is no entry fee and no cash prize.</li>
 <li>You link your real accounts, read only. Your record starts that day and keeps going.</li>
-<li>Every month, linked traders are ranked on one board. Fall 15% from your peak in a month and you are off that month's board.</li>
+<li>Every month, linked traders are ranked on one board. It resets on the first.</li>
 <li>Everything is shown in percent. Nobody sees your balance.</li>
 <li>Do not take more risk because of a leaderboard. Most traders lose money.</li>
 </ul>
@@ -48,6 +49,7 @@
 
 <h2>Where things stand</h2>
 <p>Account linking is in a small beta, and a linked account already shows a record on its owner's profile. The monthly board has not started. These are the rules the board will run on.</p>
+<p>An earlier version of these rules took a trader off the board for the month after a 15% drop. That rule is gone. Everyone who is ranked stays on the board all month.</p>
 
 <h2>Who can join</h2>
 <p>Adults 18 and over who live in the United States. One person, one record.</p>
@@ -59,6 +61,7 @@
 <h2>Your record</h2>
 <ul class="ticks">
 <li>A record starts on the day you link. Trades from before that day are shown on a profile as history, marked, and never count on the board.</li>
+<li>A profile shows closed trades. Each one shows its return and its share of the money in the record, both in percent. Open positions are counted, not valued, until they close.</li>
 <li>It counts stock and options accounts, crypto accounts and wallets, and prediction market accounts that are in your own name.</li>
 <li>The list of supported venues will be posted here when linking opens to everyone.</li>
 <li>Prediction market trades on sports do not count on the board.</li>
@@ -74,7 +77,6 @@
 <li><b>Return</b> is the percent change across all your linked accounts together, for the month. Deposits and withdrawals are taken out, so adding money is not profit.</li>
 <li><b>Worst drop</b> is the largest fall from a high point during the month.</li>
 <li><b>Score</b> is return divided by worst drop. If your worst drop is under 1%, we use 1%.</li>
-<li><b>The line</b> sits 15% below your highest point of the month so far. Cross it and you are exiled from that month's board. Your record keeps going, and you are back on the board next month.</li>
 <li>You need at least 10 closed trades in the month to hold a rank.</li>
 <li>If two scores tie, the smaller worst drop ranks higher.</li>
 </ul>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trader profile | Exile</title>
-<meta name="description" content="A trader profile on Exile. The profile is written by the trader. A record, when there is one, is read straight from a linked account.">
+<meta name="description" content="A trader profile on Exile. The record, when there is one, is read straight from linked accounts and shown in percent. The rest is written by the trader.">
 <meta property="og:title" content="Trader profile | Exile">
 <meta property="og:description" content="A trader profile on Exile.">
 <meta property="og:image" content="https://www.joinexile.com/og.png">
@@ -12,11 +12,12 @@
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__exileReveal)document.documentElement.classList.remove("js")},2500);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/pages.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to the profile</a>
 
 <header class="top">
   <div class="top__in">
@@ -26,52 +27,105 @@
       <a class="link" href="/#roster">Traders</a>
       <a class="link" href="/#who">About</a>
     </nav>
-    <a class="btn btn--small" href="/account">My profile</a>
+    <a class="btn btn--small" href="/account" data-acct><span class="when-new">Create your profile</span><span class="when-acct">Your account</span></a>
   </div>
 </header>
 
-<main>
-<section class="brick tone-dark page is-in" id="hero">
-  <p class="lead" id="state">Loading profile.</p>
+<main id="main">
+<section class="brick tone-dark page" id="hero">
   <noscript><p class="lead">Profiles need JavaScript. Turn it on and reload this page.</p></noscript>
-  <div class="tp" id="tp" hidden>
-    <div class="avatar avatar--xl" id="tp-avatar" aria-hidden="true"></div>
-    <div>
-      <h1 id="tp-name"></h1>
-      <p class="tp__handle" id="tp-handle"></p>
-      <div class="tp__tags" id="tp-tags"><span class="stamp stamp--plain">Profile only</span><span class="stamp stamp--plain">No account linked yet</span></div>
-      <p class="tp__headline" id="tp-headline"></p>
-      <div class="tp__links">
-        <a class="btn btn--ghost btn--small" id="tp-linkedin" rel="noopener nofollow" hidden>LinkedIn</a>
-        <ul class="tp__mkts" id="tp-mkts" aria-label="Markets"></ul>
+
+  <!-- While the profile loads: grey bars the size of what is coming. -->
+  <div class="pf__wait" id="pf-wait" role="status" aria-label="Loading the profile">
+    <span class="skel" style="width:min(420px,70%);height:64px"></span>
+    <span class="skel" style="width:min(260px,50%);height:18px"></span>
+    <span class="skel" style="width:100%;height:120px;margin-top:18px"></span>
+  </div>
+
+  <div class="oops" id="pf-oops" role="alert" hidden>
+    <p><b id="pf-oops-t"></b></p>
+    <p id="pf-oops-d"></p>
+    <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="pf-retry">Reload</button><a class="btn btn--ghost btn--small" href="/">Go to the home page</a></div>
+  </div>
+
+  <div id="pf" hidden>
+    <div class="pf__top">
+      <div class="avatar avatar--l" id="pf-avatar" aria-hidden="true"></div>
+      <div class="pf__id">
+        <h1 id="pf-name"></h1>
+        <p class="pf__handle" id="pf-handle"></p>
+        <p class="pf__bio" id="pf-bio" hidden></p>
+        <div class="pf__links"><a class="btn btn--ghost btn--small" id="pf-linkedin" rel="noopener nofollow" hidden>LinkedIn</a></div>
       </div>
+      <div class="seal seal--none" id="pf-seal">
+        <span class="seal__mark" aria-hidden="true"></span>
+        <b id="pf-seal-t">Checking for a record</b>
+        <p id="pf-seal-d"></p>
+        <p id="pf-seal-l" hidden><a href="/#verified">What verified means</a></p>
+      </div>
+    </div>
+
+    <div class="pf__score" id="pf-rec" hidden>
+      <div class="sec">
+        <h2 class="h">The record</h2>
+        <p class="fine" id="pf-rec-note">Closed trades only, in percent. Each linked source is scored on its own.</p>
+      </div>
+      <div id="pf-score"></div>
+    </div>
+
+    <div class="pf__score" id="pf-rec-wait" role="status" aria-label="Loading the record">
+      <span class="skel" style="width:100%;height:96px"></span>
+    </div>
+
+    <div class="pf__score empty" id="pf-rec-none" hidden>
+      <p><b>No record yet.</b> A record starts when this trader links an account. Until then, everything on this page was written by the trader, and Exile has not checked it.</p>
+    </div>
+
+    <div class="pf__score oops" id="pf-rec-oops" role="alert" hidden>
+      <p><b>The record could not be loaded.</b></p>
+      <p>The profile above loaded, but the record did not. That says nothing about whether this trader has one. Check your connection and reload.</p>
+      <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="pf-rec-retry">Try again</button></div>
     </div>
   </div>
 </section>
 
+<section class="brick tone-dark" id="books" hidden aria-label="Record charts">
+  <div class="books" id="pf-books"></div>
+  <details class="how">
+    <summary>How these numbers are worked out</summary>
+    <dl>
+      <div><dt>Return on money risked</dt><dd>The total profit on closed trades divided by the money put into them, entry fees included. A trade that loses everything is exactly minus 100%.</dd></div>
+      <div><dt>The running result</dt><dd>The line on the chart. Each closed trade moves it by its return times its share of the money. It ends at the return on money risked.</dd></div>
+      <div><dt>Deepest drop</dt><dd>The furthest the running result fell from its highest point, in points of return on money risked.</dd></div>
+      <div><dt>Lost the full stake</dt><dd>Trades that ended at minus 100%: a prediction that settled the other way, or an option that expired worthless.</dd></div>
+      <div><dt>Share of the money</dt><dd>How big a trade was next to the rest of the record, as a percent. Exile never stores or shows a dollar amount or a balance.</dd></div>
+      <div><dt>One score for each source</dt><dd>Sources are not added together, because Exile keeps no dollar amounts to weigh one against another. Open positions are counted, not valued, until they close.</dd></div>
+    </dl>
+  </details>
+</section>
+
+<section class="brick tone-dark" id="trades" hidden aria-labelledby="trades-h">
+  <div class="sec">
+    <h2 class="h" id="trades-h">Closed trades</h2>
+    <p class="fine">Every closed trade in the record. Open one to see when it was made, how long it was held and how big it was.</p>
+  </div>
+  <div id="pf-ledger"></div>
+</section>
+
 <section class="brick tone-paper2" id="more" hidden>
-  <div class="tp2">
+  <div class="pf2">
     <div>
-      <h2>About me</h2>
-      <p class="about" id="tp-about"></p>
+      <h2 class="h">About</h2>
+      <p class="fine" id="pf-by"></p>
+      <p class="about" id="pf-about"></p>
+      <ul class="says" id="pf-mkts" aria-label="Markets this trader says they trade" hidden></ul>
     </div>
-    <div class="box box--dash" id="rec-box">
-      <h2>Record</h2>
-      <div id="rec">
-        <p>No record yet. A record starts when this trader links an account.</p>
-        <p style="margin:0">Everything on this page was written by the trader. Exile has not checked it.</p>
-      </div>
+    <div>
+      <h2 class="h" id="pf-limits-h">What this record cannot tell you</h2>
+      <ul class="ticks" id="pf-limits"></ul>
     </div>
   </div>
-  <div class="trades" id="trades" hidden>
-    <h2>Closed trades</h2>
-    <div class="trades__wrap"><table>
-      <thead><tr><th scope="col">Trade</th><th scope="col">Side</th><th scope="col" class="r">In</th><th scope="col" class="r">Out</th><th scope="col" class="r">Return</th><th scope="col" class="r">Closed</th></tr></thead>
-      <tbody id="trades-body"></tbody>
-    </table></div>
-    <p class="form__fine" id="trades-note"></p>
-  </div>
-  <p class="report-link">Something wrong with this profile? <a id="tp-report">Report it</a>. Is this you? <a href="/account">Edit your profile</a>.</p>
+  <p class="report-link">Something wrong with this profile? <a id="pf-report">Report it</a>. Is this you? <a href="/account">Edit your profile</a>.</p>
 </section>
 </main>
 
@@ -93,112 +147,109 @@
 
 <script src="/config.js"></script>
 <script src="/site.js"></script>
+<script src="/record.js"></script>
 <script>
-/* A public profile. Read only. Everything the trader wrote is placed with textContent, never as HTML. */
+/* A public profile. Read only. Everything a trader wrote is placed with textContent, never as HTML. */
 (function(){
-  const cfg = window.EXILE.supabase, $ = id => document.getElementById(id);
-  const state = $("state");
+  "use strict";
+  const cfg = window.EXILE.supabase, R = window.ExileRecord, F = R.fmt, $ = id => document.getElementById(id);
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
   const m = location.pathname.match(/^\/t\/([A-Za-z0-9_]{3,20})\/?$/);
   const handle = ((m && m[1]) || new URLSearchParams(location.search).get("h") || "").toLowerCase();
   const MK = {stocks:"Stocks and options", crypto:"Crypto", prediction:"Prediction markets"};
-  const fail = text => { state.textContent = text; state.hidden = false; };
-  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return fail("No profile at this address.");
+  const framed = window.self !== window.top;
 
-  /* ---------- the record: read from linked accounts, percent only ---------- */
-  const VENUE = {kalshi:"Prediction markets", snaptrade:"Stocks, options and crypto"};
-  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
-  const pct = v => (v === null || v === undefined) ? "n/a" : (v > 0 ? "+" : "") + Number(v).toLocaleString(undefined, {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 1}) + "%";
-  const tone = v => (v === null || v === undefined || Number(v) === 0) ? "" : (Number(v) > 0 ? "pos" : "neg");
-  const dshort = iso => { try { return new Date(iso).toLocaleDateString(undefined, {month:"short", day:"numeric", year:"numeric"}); } catch (_) { return ""; } };
-  const price = (t, v) => {
-    if (v === null || v === undefined) return "";
-    const n = Number(v);
-    if (t.asset === "prediction") return Math.round(n * 100) + "\u00a2";
-    return "$" + n.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: n < 1 ? 4 : 2});
-  };
-  const get = path => fetch(cfg.url + "/rest/v1/" + path, {headers:{apikey: cfg.key}}).then(r => r.ok ? r.json() : []).catch(() => []);
+  function fail(title, detail, canRetry){
+    $("pf-wait").hidden = true; $("pf").hidden = true;
+    $("pf-oops-t").textContent = title; $("pf-oops-d").textContent = detail;
+    $("pf-retry").hidden = !canRetry; $("pf-oops").hidden = false;
+  }
+  $("pf-retry").addEventListener("click", () => location.reload());
+  if (!/^[a-z0-9_]{3,20}$/.test(handle)) return fail("No profile at this address.", "A profile address looks like joinexile.com/t/name. Check the link you were given.", false);
 
-  function showRecord(sums, trades){
-    if (!sums.length) return;
-    const tags = $("tp-tags"); tags.textContent = "";
-    tags.appendChild(el("span", "stamp stamp--ok", "Verified record"));
-    sums.forEach(s => tags.appendChild(el("span", "stamp stamp--plain", VENUE[s.venue] || "Linked account")));
-    const box = $("rec-box"); box.classList.remove("box--dash");
-    const rec = $("rec"); rec.textContent = ""; rec.className = "rec";
-    const linked = {};
-    sums.forEach(s => {
-      linked[s.venue] = s.linked_at;
-      const v = el("div", "rec__venue");
-      v.appendChild(el("h3", "", VENUE[s.venue] || "Linked account"));
-      const dl = el("dl", "rec__stats");
-      const stat = (k, val, cls) => { const d = el("div"); d.appendChild(el("dt", "", k)); d.appendChild(el("dd", cls || "", val)); dl.appendChild(d); };
-      stat("Closed trades", String(s.closed_trades));
-      stat("Won", s.closed_trades ? s.wins + " of " + s.closed_trades : "n/a");
-      stat("Return on money risked", pct(s.return_on_risk_pct), tone(s.return_on_risk_pct));
-      stat("Open now", String(s.open_positions));
-      stat("Best trade", pct(s.best_pct), tone(s.best_pct));
-      stat("Worst trade", pct(s.worst_pct), tone(s.worst_pct));
-      v.appendChild(dl);
-      const br = s.broker_returns || {}, parts = [["1M","1 month"],["YTD","This year"],["1Y","1 year"],["ALL","All time"]].filter(x => typeof br[x[0]] === "number").map(x => x[1] + " " + pct(br[x[0]]));
-      if (parts.length) v.appendChild(el("p", "form__fine", "Whole account return, as the broker reports it: " + parts.join(", ") + "."));
-      if (s.skipped) v.appendChild(el("p", "form__fine", s.skipped + (s.venue === "kalshi" ? " fills could not be read and are left out." : " symbols are left out because their history did not add up to what the account holds.")));
-      v.appendChild(el("p", "form__fine", "Linked " + dshort(s.linked_at) + ". Last read " + dshort(s.updated_at) + "."));
-      rec.appendChild(v);
-    });
-    rec.appendChild(el("p", "form__fine", "Return on money risked is the total profit on closed trades divided by the money put into them. The record is read straight from the linked account. The rest of this page was written by the trader. Exile cannot see accounts this trader did not link."));
+  function seal(kind, title, detail){
+    $("pf-seal").classList.toggle("seal--none", kind !== "ok");
+    $("pf-seal-t").textContent = title; $("pf-seal-d").textContent = detail;
+    $("pf-seal-l").hidden = kind !== "ok";
+  }
 
-    if (!trades.length) return;
-    const body = $("trades-body"); let old = 0;
-    trades.forEach(t => {
-      const tr = el("tr");
-      const name = el("td"); name.appendChild(document.createTextNode(t.title || t.ref));
-      const before = linked[t.venue] && t.opened_at < linked[t.venue];
-      if (before){ old++; name.appendChild(el("span", "tagmini", "Before link")); }
-      if (t.asset !== "prediction" && t.title !== t.ref) name.appendChild(el("small", "", t.ref));
-      tr.appendChild(name);
-      tr.appendChild(el("td", "", t.side === "yes" ? "Yes" : t.side === "no" ? "No" : t.side === "long" ? "Long" : "Short"));
-      tr.appendChild(el("td", "r", price(t, t.entry_price)));
-      const out = el("td", "r", price(t, t.exit_price));
-      if (t.outcome !== "sold") out.appendChild(el("small", "", t.outcome === "expired" ? "Expired" : "Settled"));
-      tr.appendChild(out);
-      tr.appendChild(el("td", "r " + tone(t.return_pct), pct(t.return_pct)));
-      tr.appendChild(el("td", "r", dshort(t.closed_at)));
-      body.appendChild(tr);
-    });
-    $("trades-note").textContent = "The latest " + trades.length + " closed trades. Sizes and balances are never shown." + (old ? " Trades marked Before link were opened before this trader linked the account." : "") + " This is a record, not advice, and not a reason to copy anyone.";
+  function limits(name, books){
+    const ul = $("pf-limits"); ul.textContent = "";
+    const add = (b, text) => { const li = el("li"); li.append(el("b", "", b + " "), document.createTextNode(text)); ul.appendChild(li); };
+    if (!books.length){
+      $("pf-limits-h").textContent = "Nothing here is verified yet";
+      add("No account is linked.", "Exile has not read a single trade for this profile.");
+      add("The words are the trader's own.", "The name, the bio and the about text were typed in by the trader.");
+      return;
+    }
+    add("Accounts that were not linked.", "Exile sees only what this trader connected. Results somewhere else do not show here.");
+    if (books.some(b => b.history > 0)) add("How the trader chose when to link.", "Trades from before the link date were read from account history. The trader linked knowing how they had turned out.");
+    add("What open positions are worth.", "They are counted, not valued. A trade enters the record when it closes.");
+    add("Whether it lasts.", "A record describes what happened. It does not predict what happens next.");
+    add("Why a trade was made.", "Exile records the trade, not the thinking behind it.");
+    ul.appendChild(el("li", "", "This is a record, not advice, and not a reason to copy anyone."));
+  }
+
+  function showRecord(p, data){
+    const books = R.build(data.sums, data.trades);
+    $("pf-rec-wait").hidden = true;
+    limits(p.display_name, books);
+    if (!books.length){
+      seal("none", "Profile only", "No account is linked. Nothing on this page has been checked by Exile.");
+      $("pf-rec-none").hidden = false;
+      (p.markets || []).forEach(k => { if (MK[k]) $("pf-mkts").appendChild(el("li", "", MK[k])); });
+      $("pf-mkts").hidden = !$("pf-mkts").children.length;
+      return;
+    }
+    const read = Math.max.apply(null, books.map(b => b.read || 0));
+    seal("ok", "Verified record", "Read straight from " + (books.length === 1 ? "a linked account" : books.length + " linked sources") + ", read only." + (read ? " Last read " + F.dshort(new Date(read).toISOString()) + "." : ""));
+    R.score($("pf-score"), books);
+    const hist = books.reduce((a, b) => a + b.history, 0), total = books.reduce((a, b) => a + b.rows.length, 0);
+    $("pf-rec-note").textContent = "Closed trades only, in percent." + (books.length > 1 ? " Each linked source is scored on its own." : "") + (hist && hist === total ? " All of it is history from before the link date." : "");
+    $("pf-rec").hidden = false;
+
+    let list = null;
+    R.panels($("pf-books"), books, {onOpen: t => { if (list) list.open(t); }});
+    $("books").hidden = false;
+    list = R.ledger($("pf-ledger"), books, {});
     $("trades").hidden = false;
   }
-  function loadRecord(id){
-    if (!/^[0-9a-f-]{36}$/.test(id || "")) return;
-    Promise.all([
-      get("record_summary?select=venue,closed_trades,wins,return_on_risk_pct,best_pct,worst_pct,open_positions,skipped,broker_returns,linked_at,updated_at&user_id=eq." + id + "&order=venue"),
-      get("record_trades?select=venue,asset,ref,title,side,entry_price,exit_price,outcome,return_pct,opened_at,closed_at&user_id=eq." + id + "&order=closed_at.desc&limit=60")
-    ]).then(r => { try { showRecord(Array.isArray(r[0]) ? r[0] : [], Array.isArray(r[1]) ? r[1] : []); } catch (_) {} });
+
+  function loadRecord(p){
+    $("pf-rec-wait").hidden = false; $("pf-rec-oops").hidden = true;
+    R.load(p.id).then(data => showRecord(p, data))
+      .catch(err => {
+        if (window.console && err && err.message && err.message.indexOf("read") !== 0) console.error(err);   /* a bug in this page, not a failed read */
+        $("pf-rec-wait").hidden = true; $("pf-rec-oops").hidden = false;
+        seal("none", "Record not loaded", "The record could not be read just now. Reload to try again.");
+        limits(p.display_name, []); $("pf-limits-h").textContent = "About this page";
+        $("pf-limits").textContent = ""; $("pf-limits").appendChild(el("li", "", "The record did not load, so this page shows only what the trader wrote."));
+      });
   }
 
   fetch(cfg.url + "/rest/v1/profiles?select=id,handle,display_name,headline,about,linkedin_url,markets,avatar_path&handle=eq." + encodeURIComponent(handle) + "&limit=1", {headers:{apikey: cfg.key}})
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(rows => {
       const p = rows[0];
-      if (!p) return fail("No profile called " + handle + ". It may have been renamed or deleted.");
+      if (!p) return fail("No profile called " + handle + ".", "It may have been renamed or deleted. Ask the trader for their current link.", false);
       document.title = p.display_name + " | Exile";
-      $("tp-name").textContent = p.display_name;
-      $("tp-handle").textContent = "@" + p.handle;
-      $("tp-headline").textContent = p.headline || "";
-      $("tp-headline").hidden = !p.headline;
-      const av = $("tp-avatar");
+      $("pf-name").textContent = p.display_name;
+      $("pf-handle").textContent = "@" + p.handle;
+      $("pf-bio").textContent = p.headline || ""; $("pf-bio").hidden = !p.headline;
+      const av = $("pf-avatar");
       if (p.avatar_path && /^[0-9a-f-]{36}\/[0-9]{10,14}\.jpg$/.test(p.avatar_path)){
         const img = new Image(); img.alt = ""; img.src = cfg.url + "/storage/v1/object/public/avatars/" + p.avatar_path; av.appendChild(img);
       } else av.textContent = p.display_name.trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("") || "?";
-      const li = $("tp-linkedin");
+      const li = $("pf-linkedin");
       if (p.linkedin_url && /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]{3,100}\/?$/.test(p.linkedin_url)){ li.href = p.linkedin_url; li.hidden = false; }
-      (p.markets || []).forEach(k => { if (MK[k]){ const el = document.createElement("li"); el.textContent = MK[k]; $("tp-mkts").appendChild(el); } });
-      $("tp-about").textContent = p.about || "This trader has not written an about me yet.";
-      $("tp-report").href = "mailto:" + window.EXILE.contactEmail + "?subject=" + encodeURIComponent("Report profile: " + p.handle);
-      state.hidden = true; $("tp").hidden = false; $("more").hidden = false;
-      loadRecord(p.id);
+      $("pf-by").textContent = "Written by " + p.display_name + ". Exile has not checked it.";
+      $("pf-about").textContent = p.about || "This trader has not written an about me yet.";
+      $("pf-report").href = "mailto:" + window.EXILE.contactEmail + "?subject=" + encodeURIComponent("Report profile: " + p.handle);
+      $("pf-wait").hidden = true; $("pf").hidden = false; $("more").hidden = false;
+      $("pf-rec-retry").addEventListener("click", () => loadRecord(p));
+      loadRecord(p);
     })
-    .catch(() => fail(window.self !== window.top ? "This preview cannot load profiles. They work on the live site." : "This profile could not be loaded. Check your connection and reload."));
+    .catch(() => fail("This profile could not be loaded.", framed ? "This preview cannot load profiles. They work on the live site." : "Check your connection and reload.", !framed));
 })();
 </script>
 </body>

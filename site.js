@@ -1,15 +1,27 @@
-/* Shared by every page: bricks rise in as they enter the screen. */
+/* Shared by every page.
+   The account button: a line in the head of each page has already set "has-acct" and "signed-in" on <html>
+   from what this browser remembers, so the label is right before the first paint. This file points it at the right page. */
 (function(){
   "use strict";
-  window.__exileReveal = true;
-  const bricks = [...document.querySelectorAll(".brick")];
-  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const show = b => { if (!b.classList.contains("is-in")) b.classList.add("is-in"); };
-  if (still || !("IntersectionObserver" in window)){ bricks.forEach(show); return; }
-  const io = new IntersectionObserver(entries => {
-    entries.forEach(e => { if (e.isIntersecting){ show(e.target); io.unobserve(e.target); } });
-  }, {rootMargin:"0px 0px -8% 0px", threshold:.03});
-  bricks.forEach(b => io.observe(b));
-  /* Printing and very tall jumps: never leave a brick hidden. */
-  window.addEventListener("beforeprint", () => bricks.forEach(show));
+  var root = document.documentElement;
+  function point(){
+    var signedIn = root.classList.contains("signed-in");
+    document.querySelectorAll("[data-acct]").forEach(function(a){ a.setAttribute("href", signedIn ? "/dashboard" : "/account"); });
+  }
+  point();
+  /* Signing in or out in another tab changes the button here too. */
+  window.addEventListener("storage", function(e){
+    if (!e.key || e.key.indexOf("-auth-token") < 0) return;
+    var on = !!e.newValue;
+    root.classList.toggle("signed-in", on);
+    if (on) root.classList.add("has-acct");
+    point();
+  });
+  window.EXILE = window.EXILE || {};
+  /* Pages that sign people in or out call this so the button follows without a reload. */
+  window.EXILE.setSignedIn = function(on){
+    root.classList.toggle("signed-in", !!on);
+    if (on){ root.classList.add("has-acct"); try { localStorage.setItem("exile_has_account", "1"); } catch (_) {} }
+    point();
+  };
 })();

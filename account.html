@@ -3,69 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your profile | Exile</title>
-<meta name="description" content="Make or edit your Exile trader profile.">
+<title>Your account | Exile</title>
+<meta name="description" content="Create your Exile account, write your trader profile and link your accounts.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#070C16">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>document.documentElement.classList.add("js");setTimeout(function(){if(!window.__exileReveal)document.documentElement.classList.remove("js")},2500);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/pages.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to your account</a>
 
 <header class="top">
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
+      <a class="link only-in" href="/dashboard">Dashboard</a>
+      <a class="link only-in" href="/account" aria-current="page">Profile and links</a>
       <a class="link" href="/#board">The board</a>
-      <a class="link" href="/#roster">Traders</a>
-      <a class="link" href="/#who">About</a>
+      <a class="link only-out" href="/#roster">Traders</a>
+      <a class="link only-out" href="/#who">About</a>
     </nav>
   </div>
 </header>
 
-<main>
-<section class="brick tone-paper2 page is-in">
+<main id="main">
+<section class="brick tone-paper2 page">
   <div class="acct">
 
     <p class="lead" id="view-load">Loading.</p>
     <noscript><p class="lead">Profiles need JavaScript. Turn it on and reload this page.</p></noscript>
 
-    <!-- Signed out -->
+    <!-- Signed out: create an account or sign in -->
     <div id="view-out" hidden>
-      <h1>Your profile</h1>
-      <p class="lead">Add a short bio, an about me, your LinkedIn and a photo. Your profile is public. Link an account and your verified record shows on it.</p>
-      <div class="seg" role="group" aria-label="Create an account or sign in">
-        <button type="button" id="mode-up" aria-pressed="true">Create account</button>
-        <button type="button" id="mode-in" aria-pressed="false">Sign in</button>
+      <div class="join2">
+        <div>
+          <h1 id="au-title">Create your account</h1>
+          <p class="lead" id="au-lead">Free for traders. An email and a password is all it takes to start.</p>
+          <div class="seg" role="group" aria-label="Create an account or sign in">
+            <button type="button" id="mode-up" aria-pressed="true">Create account</button>
+            <button type="button" id="mode-in" aria-pressed="false">Sign in</button>
+          </div>
+          <form id="auth" novalidate>
+            <label class="field" for="au-email">Email
+              <input type="email" id="au-email" autocomplete="email" placeholder="you@email.com" required>
+            </label>
+            <label class="field" for="au-pass">Password
+              <input type="password" id="au-pass" autocomplete="new-password" minlength="8" required aria-describedby="au-fine">
+            </label>
+            <label class="check" id="au-adult-row"><input type="checkbox" id="au-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
+            <div class="form__row"><button class="btn" type="submit" id="au-submit">Create account</button></div>
+            <p class="form__status" id="au-status" role="status" aria-live="polite"></p>
+            <p class="form__fine" id="au-fine">Use at least 8 characters. Forgot your password? Write to <a href="mailto:hello@joinexile.com?subject=Password%20reset">hello@joinexile.com</a> from the email on your account.</p>
+          </form>
+        </div>
+        <div>
+          <h2 class="h" style="margin-bottom:12px">What happens next</h2>
+          <ol class="steps3">
+            <li><b>Create your account</b><span>An email and a password. Nothing to pay and nothing to install.</span></li>
+            <li><b>Write your profile</b><span>A name, a handle, a short bio and a photo if you like. It gets its own link.</span></li>
+            <li><b>Link an account</b><span>Read only. Exile reads your closed trades and shows them on your profile in percent.</span></li>
+          </ol>
+          <p class="form__fine" style="margin-top:16px">Exile never trades for you and never holds your money. It stores no dollar amount and no balance.</p>
+        </div>
       </div>
-      <form id="auth" novalidate>
-        <label class="field" for="au-email">Email
-          <input type="email" id="au-email" autocomplete="email" placeholder="you@email.com" required>
-        </label>
-        <label class="field" for="au-pass">Password
-          <input type="password" id="au-pass" autocomplete="new-password" minlength="8" required>
-        </label>
-        <label class="check" id="au-adult-row"><input type="checkbox" id="au-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
-        <div class="form__row"><button class="btn" type="submit" id="au-submit">Create account</button></div>
-        <p class="form__status" id="au-status" role="status" aria-live="polite"></p>
-        <p class="form__fine" id="au-fine">Use at least 8 characters. Forgot your password? Write to <a href="mailto:hello@joinexile.com?subject=Password%20reset">hello@joinexile.com</a> from the email on your account.</p>
-      </form>
     </div>
 
     <!-- Signed in -->
     <div id="view-in" hidden>
       <div class="acct__head">
-        <h1>Edit your profile</h1>
+        <h1>Your profile</h1>
         <div class="actions">
-          <a class="btn btn--ghost btn--small" id="view-link" hidden>View my profile</a>
+          <a class="btn btn--small" href="/dashboard" id="dash-link" hidden>Dashboard</a>
+          <a class="btn btn--ghost btn--small" id="view-link" hidden>View public profile</a>
           <button class="btn btn--ghost btn--small" type="button" id="signout">Sign out</button>
         </div>
       </div>
       <p class="lead" id="who-line"></p>
+      <ol class="steps3" id="ac-steps" hidden>
+        <li class="is-done"><b>Create your account</b><span>Done.</span></li>
+        <li id="ac-step-2"><b>Write your profile</b><span id="ac-step-2-s">Fill in the form below and save.</span></li>
+        <li id="ac-step-3"><b>Link an account</b><span id="ac-step-3-s">Further down this page. Read only.</span></li>
+      </ol>
 
       <form id="editor" novalidate>
         <div class="photo">
@@ -111,12 +133,12 @@
 
         <div class="form__row"><button class="btn" type="submit" id="ed-save">Save profile</button></div>
         <p class="form__status" id="ed-status" role="status" aria-live="polite"></p>
-        <p class="form__fine">Your profile shows a "no account linked yet" tag until you link one below. It appears on the home page once it has been approved. Do not post anything you would not want public.</p>
+        <p class="form__fine">Your profile is public at its own link. It says "Profile only" until you link an account below. Do not post anything you would not want public.</p>
       </form>
 
       <section class="links" id="links" hidden>
         <h2>Linked accounts</h2>
-        <p class="lead">Link an account and Exile reads your trades straight from the source. Your profile then shows your closed trades in percent. Sizes and balances are never shown and never stored. What is read and kept is on the <a href="/privacy#linking">privacy page</a>.</p>
+        <p class="lead">Link an account and Exile reads your trades straight from the source. Your profile then shows your closed trades in percent, with each trade's share of the money in your record. Dollar amounts and balances are never shown and never stored. What is read and kept is on the <a href="/privacy#linking">privacy page</a>.</p>
         <p class="form__status is-error" id="lk-need" hidden>Create your profile first. Your record shows on your profile.</p>
 
         <div class="box lk" id="lk-broker">
@@ -132,14 +154,14 @@
         </div>
 
         <div class="box lk" id="lk-kalshi">
-          <h3>Kalshi <span class="stamp stamp--plain">Private beta</span></h3>
+          <h3>Kalshi <span class="tag tag--plain">Private beta</span></h3>
           <p class="lk__state" id="lk-kalshi-state">Not linked.</p>
           <div id="lk-kalshi-new">
             <div class="lk__warn">
               <p><b>Read this first.</b> This is a small private test. Kalshi has not approved it. Kalshi's developer terms limit its API to your own trading, so linking here could put your Kalshi account at risk. Only link if you accept that.</p>
               <ul class="ticks">
                 <li>Use a key with read access only. Exile checks with Kalshi and refuses any key that can trade or move money.</li>
-                <li>Your closed trades show on your public profile in percent, sports included. Sizes and dollars never show.</li>
+                <li>Your closed trades show on your public profile in percent, sports included. Dollar amounts never show.</li>
                 <li>Unlink at any time. Your key and your record are deleted right away. Delete the key in Kalshi too.</li>
               </ul>
             </div>
