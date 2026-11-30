@@ -79,6 +79,26 @@
     await call("snaptrade", {action:"unlink"}); await load(); say(bStatus, "Unlinked. Your brokerage record is deleted.");
   });
 
+  /* People often copy only the middle of a key and leave off the BEGIN and END lines.
+     Work out which kind of key it is from its first bytes and put those lines back.
+     Returns null when the text is not a private key at all. */
+  function fixKey(text){
+    const t = String(text || "").trim();
+    if (t.indexOf("-----BEGIN") >= 0) return t.indexOf("PRIVATE KEY-----") >= 0 ? t : null;
+    const body = t.replace(/[^A-Za-z0-9+/=]/g, "");
+    if (body.length < 40) return null;
+    let bin;
+    try { bin = atob(body); } catch (_) { return null; }
+    if (bin.charCodeAt(0) !== 0x30) return null;                       /* every key file starts with a sequence */
+    const len = bin.charCodeAt(1);
+    const i = 2 + ((len & 0x80) ? (len & 0x7f) : 0);                   /* skip the length bytes */
+    if (bin.charCodeAt(i) !== 0x02 || bin.charCodeAt(i + 1) !== 0x01) return null;   /* then a version number */
+    const next = bin.charCodeAt(i + 3);
+    const label = next === 0x30 ? "PRIVATE KEY" : next === 0x02 ? "RSA PRIVATE KEY" : null;
+    if (!label) return null;
+    return "-----BEGIN " + label + "-----\n" + body.match(/.{1,64}/g).join("\n") + "\n-----END " + label + "-----";
+  }
+
   /* ---------- Kalshi (private beta) ---------- */
   const kState = $("lk-kalshi-state"), kNew = $("lk-kalshi-new"), kOn = $("lk-kalshi-on"), kForm = $("lk-kalshi-f"), kId = $("lk-kid"), kPem = $("lk-pem"), kFile = $("lk-pem-file"), kOk = $("lk-ok"), kGo = $("lk-kalshi-go"), kSync = $("lk-kalshi-sync"), kOff = $("lk-kalshi-off"), kStatus = $("lk-kalshi-status");
   function paintKalshi(c){
@@ -99,10 +119,10 @@
   });
   kForm.addEventListener("submit", async e => {
     e.preventDefault();
-    const key_id = kId.value.trim(), private_key = kPem.value.trim();
+    const key_id = kId.value.trim(), private_key = fixKey(kPem.value);
     if (!profile){ say(kStatus, "Create your profile first.", true); return; }
     if (!/^[0-9a-fA-F-]{16,64}$/.test(key_id)){ say(kStatus, "Paste the Key ID from the API Keys list in your Kalshi settings.", true); kId.focus(); return; }
-    if (private_key.indexOf("PRIVATE KEY-----") < 0){ say(kStatus, "Paste the whole private key, including the BEGIN and END lines.", true); kPem.focus(); return; }
+    if (!private_key){ say(kStatus, "That does not look like a Kalshi private key. Paste the whole private key, or choose the key file.", true); kPem.focus(); return; }
     if (!kOk.checked){ say(kStatus, "Tick the box to confirm you read the notice.", true); kOk.focus(); return; }
     kGo.disabled = true; say(kStatus, "Checking the key with Kalshi and reading your trades. This can take a minute.");
     try {
