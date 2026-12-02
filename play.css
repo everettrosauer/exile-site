@@ -1,0 +1,95 @@
+/* The board: five slots a week, and the sheet that adds a play from a screenshot.
+   Loaded only by play.html, after site.css and pages.css. Same colours and type as the dashboard.
+   Built for a phone first, because that is where the screenshots are. */
+
+.board .dh .btn{padding-inline:26px}
+
+/* which week */
+.wk{display:grid;gap:10px;margin-top:16px}
+.wk .seg{justify-self:start;background:var(--bg)}
+.wk__line{margin:0;max-width:44em;font-size:.9375rem;line-height:1.45;color:var(--mute)}
+.wk__line b{color:var(--fg)}
+.board .status{margin-top:12px}
+.board .form__status{margin-top:12px}
+.board .form__status:empty{display:none}
+.board .form__status.is-good{color:var(--stamp);font-weight:700}
+
+/* the five slots */
+.slots{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.slot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:start;padding:16px clamp(14px,2.2vw,22px);border:1px solid var(--rule-soft);border-radius:18px;background:var(--bg)}
+.slot__n{grid-row:1 / span 4;font-family:var(--display);font-weight:800;font-size:2.6rem;line-height:.86;color:#C2CBDB;min-width:.72em;text-align:center}
+.slot.is-captain{border-color:var(--stamp);box-shadow:inset 0 0 0 1px var(--stamp)}
+.slot.is-captain .slot__n{color:var(--stamp)}
+.slot__top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:26px}
+.slot__title{margin:2px 0 0;font-family:var(--ui);font-weight:700;font-size:1.25rem;line-height:1.2;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.slot__sub{margin:0;font-size:.9375rem;line-height:1.4;color:var(--mute);font-variant-numeric:tabular-nums}
+.slot__legs{margin:4px 0 0;padding:0 0 0 18px;font-size:.9375rem;line-height:1.4;color:var(--mute)}
+.slot__foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-top:8px}
+.slot__lock{margin:0;font-size:.875rem;font-weight:600;color:var(--mute)}
+.slot__lock.is-open{color:var(--fg)}
+.slot__acts{display:flex;gap:8px}
+.slot__acts .btn{padding:8px 13px;font-size:.875rem}
+
+.slot--empty{border-style:dashed;border-color:#A9B4C8;background:transparent}
+.slot--empty .slot__title{font-weight:600;font-size:1.0625rem;color:var(--mute)}
+.slot--empty .slot__sub{font-size:.875rem}
+
+/* small labels on a slot */
+.pill{display:inline-flex;align-items:center;font-weight:700;font-size:.8125rem;line-height:1;padding:5px 9px;border-radius:999px;background:#E6ECF7;color:var(--fg);white-space:nowrap}
+.pill--cap{background:var(--stamp);color:#fff}
+.pill--flag{background:transparent;box-shadow:inset 0 0 0 1.5px var(--mute);color:var(--mute)}
+
+/* what a hit and a miss are worth */
+.math{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.math span{display:inline-flex;align-items:baseline;gap:6px;padding:7px 12px 6px;border-radius:10px;background:var(--raise);font-size:.9375rem;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.math b{font-weight:700;font-size:1.0625rem}
+.math .pos b{color:var(--pos)}
+.math .neg b{color:var(--neg)}
+.math:empty{display:none}
+
+/* the explainer under the board */
+.how{margin-top:28px;padding:22px 2px 0;border-top:1px solid #CBD4E2;font-size:.9375rem;line-height:1.5;color:var(--mute)}
+.how h2{margin:0 0 10px;font-family:var(--ui);font-weight:700;font-size:1.0625rem;line-height:1.25;letter-spacing:0;text-transform:none;color:var(--fg)}
+.how ul{margin:0;padding:0 0 0 18px;display:grid;gap:6px;max-width:52em}
+.how b{color:var(--fg)}
+.how__beta{margin:14px 0 0;font-weight:600;color:var(--fg)}
+
+/* ---------- the sheet ---------- */
+.sheet{width:min(560px,100%);max-width:100%;max-height:min(92dvh,860px);margin:auto;padding:22px clamp(16px,4vw,28px) 26px;border:0;border-radius:22px;background:#fff;color:#0B1633;box-shadow:0 30px 80px -20px rgba(11,22,51,.45);overflow-y:auto;
+  --bg:#FFFFFF;--fg:#0B1633;--mute:#44516B;--rule-soft:#D9E0EC;--raise:#F5F7FB;--accent:var(--stamp);--pos:#0B7A47;--neg:#C9271B;--field:#FFFFFF;color-scheme:light}
+.sheet::backdrop{background:rgba(11,18,41,.55)}
+.sheet__top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sheet__x{border:0;background:none;padding:8px 2px;font:inherit;font-weight:700;font-size:.9375rem;color:var(--mute);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.sheet__x:hover{color:var(--fg)}
+.sheet form,.sheet #add-pick{display:grid;gap:14px}
+.sheet fieldset{margin:0;padding:0;border:0;display:grid;gap:10px}
+.sheet legend{padding:0;font-weight:600;font-size:.9375rem}
+.sheet label.field input{width:100%;min-height:48px;padding:11px 13px;border:1.5px solid #B7C1D4;border-radius:12px;background:#fff;color:var(--fg);font:inherit;font-size:1.0625rem;font-weight:600}
+.sheet label.field input:focus-visible{outline:3px solid var(--stamp);outline-offset:1px;border-color:var(--stamp)}
+.sheet .row2{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:12px}
+.sheet__kind{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0}
+.sheet__from{font-size:.875rem;color:var(--mute)}
+.sheet__tips{margin:0;font-size:.9375rem;color:var(--mute)}
+.sheet__wait{display:flex;align-items:center;gap:12px;margin:8px 0 12px;font-weight:600;font-size:1.0625rem}
+.sheet .form__status:empty{display:none}
+.sheet .chip span{padding:12px 16px 11px;font-size:1rem}
+.legs{margin:-4px 0 0;padding:0 0 0 18px;font-size:.9375rem;line-height:1.45;color:var(--mute)}
+
+/* the big button that opens the photo picker */
+.drop{display:grid;gap:6px;justify-items:center;text-align:center;padding:34px 18px;border:2px dashed var(--stamp);border-radius:18px;background:#F3F5FF;cursor:pointer;transition:background .18s}
+.drop:hover{background:#E9EDFF}
+.drop b{font-weight:700;font-size:1.25rem;color:var(--stamp)}
+.drop span{max-width:22em;font-size:.9375rem;line-height:1.4;color:var(--mute)}
+
+.spin{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid #D9E0EC;border-top-color:var(--stamp);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media (max-width:560px){
+  .sheet{width:100%;margin:auto 0 0;border-radius:22px 22px 0 0;max-height:94dvh}
+  .sheet .row2{grid-template-columns:minmax(0,1fr)}
+  .board .dh .btn{flex:1}
+  .board .dh .actions{flex:1 1 100%}
+  .slot__n{font-size:2.1rem}
+  .slot__foot{align-items:flex-start;flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s}.drop{transition:none}}
