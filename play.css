@@ -19,6 +19,11 @@
 .slot__meta{font-size:.8rem;color:var(--mute);margin:2px 0 0}
 .slot__more{font-size:.84rem;color:var(--mute);margin:8px 0 0}
 .slot__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.slot__legs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:.82rem;color:var(--mute)}
+.slot__legs li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:var(--glass-2);border:1px solid var(--line)}
+.slot__legs li span{font-weight:600;white-space:nowrap}
+.slot__legs .is-won{color:var(--ink)}.slot__legs .is-won span{color:var(--pos)}
+.slot__legs .is-lost span{color:var(--neg)}
 .slot__side{display:grid;gap:8px;justify-items:end;text-align:right}
 .slot__pts{font-size:1.25rem;font-weight:500;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
 .slot__pts small{display:block;font-size:.72rem;font-weight:400;letter-spacing:0;color:var(--mute)}

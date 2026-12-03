@@ -19,6 +19,8 @@
   const dlg = $("add"), STEPS = ["add-pick", "add-wait", "add-no", "add-form"];
   const HINT = {"Lock":"A favorite: 60% chance or better.", "Toss up":"A bet between 35% and 60%.", "Long shot":"Under 35%. Most parlays land here.", "Flex":"Any bet, stock, crypto or option."};
   const FEED_GRADES = ["moneyline", "spread", "total"];
+  const LEG = {won:"Hit", lost:"Miss", push:"Push"};
+  const move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   let me = null, board = null, skew = 0, tab = "live", got = null, busy = false, tick = null;
 
   async function call(body){
@@ -70,6 +72,12 @@
     if (c.same_slip_elsewhere) t.push(["Same slip on another board", ""]);
     if (c.cashed_out) t.push(["Cashed out", ""]);
     if (c.settled_by === "receipt") t.push(["Settled by screenshot", ""]);
+    if (c.rolled) t.push(["Rolled over", ""]);
+    if (c.auto_miss) t.push(["Never settled, counts as a miss", ""]);
+    if (c.no_result) t.push(["No final score", ""]);
+    if (c.no_price) t.push(["No public price", ""]);
+    if (c.push_dropped) t.push(["A pick pushed", ""]);
+    if (c.unreadable) t.push(["Could not be graded", ""]);
     return t;
   }
 
@@ -122,7 +130,7 @@
       return li;
     }
     if (p.captain) li.classList.add("is-cpt");
-    const side = el("div", "slot__side"), x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at);
+    const side = el("div", "slot__side"), x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at), c0 = p.checks || {};
     main.append(el("h3", null, p.label));
     main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
     let more = "";
@@ -130,13 +138,24 @@
     else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ". The chance is set at " + whenNY(p.starts_at) + ".";
     else if (p.starts_at) more = (started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".";
     if (more) main.append(el("p", "slot__more", more));
+    if (c0.rolled && p.open) main.append(el("p", "slot__more", "Carried over from last week. Take it off before it locks if you sold."));
+    const legs = Array.isArray(p.legs) ? p.legs.filter(l => l && l.label) : [];
+    if (legs.length > 1){
+      const ul = el("ul", "slot__legs");
+      legs.forEach(l => { const i = el("li", LEG[l.out] ? "is-" + l.out : "", l.label); i.append(el("span", null, LEG[l.out] || (started ? "Waiting" : ""))); ul.append(i); });
+      main.append(ul);
+    }
     const tags = tagsFor(p);
     if (tags.length){ const w = el("div", "slot__tags"); tags.forEach(t => w.append(el("span", ("pill " + t[1]).trim(), t[0]))); main.append(w); }
 
     const box = el("div", "slot__pts num");
     if (p.status !== "locked" && p.points !== null && p.points !== undefined){
       const v = Number(p.points);
-      box.textContent = pts(v); box.classList.add(v >= 0 ? "pos" : "neg"); box.append(el("small", null, DONE[p.status] || "Final"));
+      box.textContent = pts(v); box.classList.add(v >= 0 ? "pos" : "neg");
+      box.append(el("small", null, (DONE[p.status] || "Final") + (p.status === "final" && p.move_pct !== null ? ", " + move(p.move_pct) : "")));
+    } else if (HOLD.includes(p.kind) && p.points !== null && p.points !== undefined){
+      const v = Number(p.points);
+      box.textContent = pts(v); box.classList.add(v >= 0 ? "pos" : "neg"); box.append(el("small", null, "So far, " + move(p.move_pct)));
     } else if (p.hit !== null && p.hit !== undefined){
       box.textContent = pts(p.hit * x);
       box.append(el("small", null, "or " + pts(p.miss * x) + ", " + pct(Number(p.chance_fair)) + " chance"));
@@ -181,7 +200,8 @@
     else wk.append(el("b", null, "Next week"), el("span", null, "Starts Monday."), el("span", null, "Bets on next week's games can go on now."));
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
-    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled.";
+    const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
+    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled." + (scored.length ? " " + pts(sum) + " points so far." : "");
     $("b-foot").textContent = "Every play locks when it starts. Points land when it ends.";
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });
