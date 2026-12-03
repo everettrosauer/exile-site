@@ -4,126 +4,106 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Exile</title>
-<meta name="description" content="What the Exile site collects today, how it is used, and how to have it deleted.">
-<meta property="og:title" content="Privacy | Exile">
-<meta property="og:description" content="What the Exile site collects today, how it is used, and how to have it deleted.">
-<meta property="og:image" content="https://www.joinexile.com/og.png">
-<meta name="theme-color" content="#0B1229">
+<meta name="description" content="What Exile keeps and what it never sees: no dollar amounts, no logins, screenshots read once and dropped.">
+<meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="pages.css">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to the privacy page</a>
+<a class="skip" href="#main">Skip to the policy</a>
 
 <header class="top">
   <div class="top__in">
-    <a class="wordmark" href="index.html" aria-label="Exile, home">Exile</a>
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link" href="index.html#board">The board</a>
-      <a class="link" href="index.html#firms">For firms</a>
-      <a class="link" href="index.html#who">About</a>
+      <a class="link" href="/play">Board</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in" href="/account">Profile</a>
+      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
     </nav>
-    <div class="top__acts">
-      <a class="btn btn--ghost btn--small when-out" href="/account?in=1">Log in</a>
-      <a class="btn btn--small when-out" href="/account?new=1">Sign up</a>
-      <a class="btn btn--small when-in" href="/dashboard">Dashboard</a>
-    </div>
   </div>
 </header>
 
 <main id="main">
-<section class="brick tone-paper2 page">
-<article class="doc">
-<h1>Privacy</h1>
-<p class="doc__date cap">Last updated November 29, 2026</p>
-<div class="short">
-<h2>The short version</h2>
-<ul class="ticks">
-<li>This site collects your account and profile, if you make one, and a trading record if you choose to link an account.</li>
-<li>A profile is public. Your email and your password are not.</li>
-<li>We do not sell any of it.</li>
-<li>This site sets no cookies and runs no ad or analytics trackers.</li>
-<li>You can delete your profile yourself. Ask and we will delete everything else.</li>
-</ul>
-</div>
+<section class="page">
+  <article class="doc">
+    <h1>Privacy</h1>
+    <p class="doc__date">Last updated December 2, 2026</p>
+    <h2>The short version</h2>
+    <ul>
+      <li>Exile keeps your account, your profile if you make one, and the plays you lock.</li>
+      <li>A play is a pick, its odds and its points. <b>No dollar amount, stake, payout or balance is ever stored.</b></li>
+      <li>A screenshot is read once and dropped. It is never saved.</li>
+      <li>No broker, sportsbook or exchange login is ever connected.</li>
+      <li>This site sets no cookies and runs no ad or analytics trackers. We do not sell anything.</li>
+    </ul>
+    <h2>Who we are</h2>
+    <p>Exile is run by Everett Rosauer. It is an early project, not yet a company.</p>
+    <h2>What we collect</h2>
+    <ul>
+      <li><b>Account.</b> Your email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
+      <li><b>Profile.</b> Only what you add: a name, a handle, a short bio and a photo. The photo is cropped and shrunk on your device before it is sent, which also removes the location data a phone adds.</li>
+      <li><b>Plays.</b> For each play you lock: the app's name, a short label for the pick, the ticker or the teams, the odds or the price in cents, the fair chance, the start time, when you locked it, when the slip says it was placed, and flags such as Edited by you. For an option: the strike, the expiry date and the price for one share.</li>
+      <li><b>A fingerprint of the bet ID,</b> so the same slip cannot be used twice. The ID itself is not kept.</li>
+      <li><b>An age check.</b> The time you confirmed you are 21 or older, if you add a sportsbook slip.</li>
+      <li><b>A count</b> of how many screenshots you had read each day, to cap heavy use.</li>
+      <li><b>Server logs.</b> Like most sites, our host records technical details of each visit, such as IP address and browser type.</li>
+      <li><b>The old waitlist.</b> If you joined an earlier waitlist, we still hold that email address and what you picked.</li>
+    </ul>
+    <p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is removed when you log out.</p>
+    <h2>Screenshots</h2>
+    <ul>
+      <li>Your screenshot is shrunk on your device, sent to our server, read by an AI model, and dropped. It is never written to storage and never logged.</li>
+      <li>The reader is told to leave out dollar amounts, balances, share counts, names, emails and account numbers. Anything that looks like a dollar amount is also cut from every label.</li>
+      <li><b>One exception.</b> When a slip shows a cost and a payout but no odds, the reader divides one by the other to get the odds. The two numbers are thrown away right after and are never stored or shown.</li>
+      <li>Crop a screenshot before you upload it if it shows something you would rather not send.</li>
+    </ul>
+    <h2>Who else handles it</h2>
+    <ul>
+      <li><b>Vercel</b> hosts the site.</li>
+      <li><b>Supabase</b> stores accounts, profiles, photos and plays.</li>
+      <li><b>Anthropic</b> runs the AI model that reads each screenshot.</li>
+      <li><b>The Odds API</b> supplies game times and odds. It receives team names and pick types. It receives nothing about you.</li>
+      <li><b>ImprovMX</b> forwards email sent to a joinexile.com address.</li>
+    </ul>
+    <h2>Linked accounts are gone</h2>
+    <p>An earlier version let people link a brokerage or Kalshi account. That is closed. If you linked one, the link, its secret and its record are deleted when this version goes live. To have it removed sooner, write to us.</p>
+    <h2>Who can see what</h2>
+    <ul>
+      <li>Your email and password are never shown to anyone.</li>
+      <li>Your board is private to you today. When leagues open, the people in your league will see your plays, their odds, their flags and their points. They will never see amounts.</li>
+      <li>A profile, if you make one, is public.</li>
+    </ul>
+    <h2>How long we keep it</h2>
+    <p>You can delete your profile and photo yourself from the profile page. To delete your account and your plays, write to hello@joinexile.com and we will do it within 30 days.</p>
+    <h2>Age</h2>
+    <p>Exile is for adults 18 and over. Sportsbook slips are for people 21 and over. We do not knowingly collect details from anyone younger.</p>
+    <h2>Changes</h2>
+    <p>If this policy changes, the date at the top of this page changes with it.</p>
 
-<h2>Who we are</h2>
-<p>Exile is run by Everett Rosauer. It is an early project, not yet a company.</p>
-
-<h2>What we collect</h2>
-<ul class="ticks">
-<li><b>Account.</b> If you create one: your email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
-<li><b>Profile.</b> Only what you choose to add: your name, a handle, a short bio, an about me, a LinkedIn link, the markets you trade and a photo. Your photo is cropped and shrunk on your own device before it is sent, which also removes the location data a phone adds.</li>
-<li><b>Server logs.</b> Like most sites, our host records technical details of each visit, such as IP address and browser type, to keep the site running and safe.</li>
-<li><b>The old waitlist.</b> An earlier version of this site had a waitlist. If you joined it, we still hold your email address, whether you said you were a trader or a trading firm, the markets you picked, and the time you signed up.</li>
-</ul>
-<p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is not an advertising cookie and it is removed when you log out. Your browser also keeps a one word note that this device has used an Exile account, so the button on each page can read Your account. It holds nothing about you and it stays on your device.</p>
-<p>We do not collect broker passwords or payment details. If you link an account, what is read and what is kept is listed under <a href="#linking">Linked accounts</a> below.</p>
-
-<h2>How we use it</h2>
-<ul class="ticks">
-<li>To show your profile to anyone who opens its link, and in the Traders section of the home page once it has been approved.</li>
-<li>To write to you about Exile and your account.</li>
-<li>To see how many traders are interested, and in which markets.</li>
-<li>To show your record on your profile, if you link an account.</li>
-</ul>
-
-<h2>Profiles are public</h2>
-<p>Anyone on the internet can see a profile and its photo. Do not put anything in one that you want kept private. Your email address is never shown on your profile.</p>
-<p>A profile with no linked account carries a tag that says so. Exile does not check what people write in a profile. A record is different: it is read from the linked account, not typed by the trader.</p>
-
-<h2>Who else handles it</h2>
-<p>Four companies process data for us. Vercel hosts the site. Supabase stores accounts, profiles, photos, the old waitlist and, if you link an account, the link's secret and your record. SnapTrade connects brokerage and crypto exchange accounts, if you link one. ImprovMX forwards any email you send to a joinexile.com address on to our inbox at Google. We do not sell your details or share them with advertisers.</p>
-
-<h2>How long we keep it</h2>
-<p>You can delete your profile and photo yourself, at any time, from the <a href="/account">profile page</a>. They come off the site right away. To remove your login as well, write to us.</p>
-<p>A linked account and its record stay until you unlink it on the profile page. Unlinking deletes both right away.</p>
-<p>We keep old waitlist details until you ask us to delete them or until Exile shuts down. To be removed, write to <span data-contact="Remove me from the waitlist"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. We will delete your details within 30 days.</p>
-
-<h2 id="linking">Linked accounts</h2>
-<p>Account linking is in a small beta. Linking is your choice. If you link an account, this is exactly what happens.</p>
-<ul class="ticks">
-<li><b>Brokerage and crypto exchange accounts.</b> These link through SnapTrade, a company that connects apps to brokers. You log in at your broker inside SnapTrade's window. Exile never sees or stores your broker password. The link is read only: Exile cannot place a trade or move money.</li>
-<li><b>Kalshi (private beta).</b> You give Exile a Key ID and a private key that you made in your Kalshi settings. Exile checks with Kalshi that the key is read only, and refuses it if it can trade or move money. The key is stored encrypted in our database provider's vault and is used only to read your trades.</li>
-<li><b>What is read.</b> Your accounts, your positions and your trade history. For brokerage accounts, also the account's value and the return your broker reports.</li>
-<li><b>What is kept.</b> The link, the secret needed to read it, and a record of your closed trades: the market or symbol, the side, the entry and exit price, the percent return, the dates, and each trade's share of the money in that record as a percent. Brokerage records also keep the percent return your broker reports, when the broker gives one. Unit counts, balances and dollar amounts are used to work out these percentages and are not stored.</li>
-<li><b>Who can see it.</b> Your record is public on your profile, like the rest of your profile. Your dashboard shows you the same record, plus which accounts you linked and when they were last read. Only you can see that part. Your key and the link's secret are never shown to anyone.</li>
-<li><b>How often.</b> Exile reads a linked account when you link it, when you press Refresh, and once a night.</li>
-<li><b>Unlinking.</b> You can unlink on your account page at any time. The secret and the record are deleted right away. For a brokerage link, Exile also tells SnapTrade to delete the connection.</li>
-</ul>
-<p>Kalshi has not approved this beta. Its developer terms limit its API to a member's own trading, so linking a Kalshi account here could put that account at risk.</p>
-
-<h2>Age</h2>
-<p>Exile is for adults 18 and over. We do not knowingly collect details from anyone younger.</p>
-
-<h2>Changes</h2>
-<p>If this policy changes, the date at the top of this page changes with it.</p>
-</article>
+  </article>
 </section>
 </main>
 
 <footer>
   <div class="foot">
-    <div><a class="wordmark" href="index.html">Exile</a></div>
+    <div><a class="wordmark" href="/">Exile</a></div>
     <div>
       <ul class="foot__links">
-        <li><a href="index.html">Home</a></li>
-        <li><a href="rules.html">Rules</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="terms.html">Terms</a></li>
-        <li><a href="report.html">Sample report</a></li>
+        <li><a href="/rules">Rules</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is not a broker, an exchange or an investment adviser. Nothing on this site is investment advice. Trading involves risk, and most traders lose money.</p>
-      <p>Contact: <span data-contact="Exile privacy"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
+      <p>Exile is a free game of skill with no prizes. It holds no money and takes no bets. It is not a broker, a sportsbook or an investment adviser, and nothing here is advice.</p>
+      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
     </div>
   </div>
 </footer>
 
-<script src="config.js"></script>
-<script src="site.js"></script>
+<script src="/config.js"></script>
+<script src="/site.js"></script>
 </body>
 </html>

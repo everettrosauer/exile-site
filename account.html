@@ -6,32 +6,29 @@
 <title>Your account | Exile</title>
 <meta name="description" content="Create your Exile account, write your trader profile and link your accounts.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#EDF1F7">
+<meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="/site.css">
-<link rel="stylesheet" href="/pages.css">
 </head>
-<body class="light tone-light">
+<body>
 <a class="skip" href="#main">Skip to your account</a>
 
 <header class="top">
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-in" href="/dashboard">Dashboard</a>
-      <a class="link only-in" href="/account" aria-current="page">Profile and links</a>
-      <a class="link" href="/#board">The board</a>
-      <a class="link only-out" href="/#roster">Traders</a>
-      <a class="link only-out" href="/#who">About</a>
+      <a class="link" href="/play">Board</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in" href="/account" aria-current="page">Profile</a>
     </nav>
   </div>
 </header>
 
 <main id="main">
-<section class="brick tone-paper2 page">
+<section class="page">
   <div class="acct">
 
     <p class="lead" id="view-load">Loading.</p>
@@ -42,7 +39,7 @@
       <div class="join2">
         <div>
           <h1 id="au-title">Create your account</h1>
-          <p class="lead" id="au-lead">Free for traders. An email and a password is all it takes to start.</p>
+          <p class="lead" id="au-lead">Free. An email and a password is all it takes to start.</p>
           <div class="seg" role="group" aria-label="Sign up or log in">
             <button type="button" id="mode-up" aria-pressed="true">Sign up</button>
             <button type="button" id="mode-in" aria-pressed="false">Log in</button>
@@ -64,10 +61,10 @@
           <h2 class="h" style="margin-bottom:12px">What happens next</h2>
           <ol class="steps3">
             <li><b>Create your account</b><span>An email and a password. Nothing to pay and nothing to install.</span></li>
-            <li><b>Write your profile</b><span>A name, a handle, a short bio and a photo if you like. It gets its own link.</span></li>
-            <li><b>Link an account</b><span>Read only. Exile reads your closed trades and shows them on your profile in percent.</span></li>
+            <li><b>Write your profile</b><span>A name, a handle and a photo if you like. It is what your league sees.</span></li>
+            <li><b>Fill your board</b><span>Screenshot a bet or a trade you already made and lock it in. Five slots a week.</span></li>
           </ol>
-          <p class="form__fine" style="margin-top:16px">Exile never trades for you and never holds your money. It stores no dollar amount and no balance.</p>
+          <p class="form__fine" style="margin-top:16px">Exile never connects to your accounts and never holds your money. It stores no dollar amount and no balance.</p>
         </div>
       </div>
     </div>
@@ -77,8 +74,8 @@
       <div class="acct__head">
         <h1>Your profile</h1>
         <div class="actions">
-          <a class="btn btn--small" href="/dashboard" id="dash-link" hidden>Dashboard</a>
-          <a class="btn btn--ghost btn--small" id="view-link" hidden>View public profile</a>
+          <a class="btn btn--small" href="/play" id="dash-link">Your board</a>
+          <a class="btn btn--ghost btn--small" id="view-link" hidden>View profile</a>
           <button class="btn btn--ghost btn--small" type="button" id="signout">Log out</button>
         </div>
       </div>
@@ -86,7 +83,7 @@
       <ol class="steps3" id="ac-steps" hidden>
         <li class="is-done"><b>Create your account</b><span>Done.</span></li>
         <li id="ac-step-2"><b>Write your profile</b><span id="ac-step-2-s">Fill in the form below and save.</span></li>
-        <li id="ac-step-3"><b>Link an account</b><span id="ac-step-3-s">Further down this page. Read only.</span></li>
+        <li id="ac-step-3"><b>Fill your board</b><span id="ac-step-3-s">Screenshot a play and lock it in.</span></li>
       </ol>
 
       <form id="editor" novalidate>
@@ -106,16 +103,16 @@
         </label>
 
         <label class="field" for="ed-handle">Handle
-          <span class="handle"><span>joinexile.com/t/</span><input type="text" id="ed-handle" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required></span>
+          <span class="handle"><span>@</span><input type="text" id="ed-handle" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" required></span>
         </label>
         <p class="form__fine" style="margin-top:-10px">3 to 20 characters: small letters, numbers and underscores.</p>
 
         <label class="field" for="ed-headline">Short bio <span class="count" id="ed-headline-n"></span>
-          <input type="text" id="ed-headline" maxlength="120" placeholder="What you trade, in one line">
+          <input type="text" id="ed-headline" maxlength="120" placeholder="What you play, in one line">
         </label>
 
         <label class="field" for="ed-about">About me <span class="count" id="ed-about-n"></span>
-          <textarea id="ed-about" maxlength="1500" placeholder="How you got into trading, what you focus on, what you are working toward."></textarea>
+          <textarea id="ed-about" maxlength="1500" placeholder="Anything you want your league to know."></textarea>
         </label>
 
         <label class="field" for="ed-linkedin">LinkedIn
@@ -123,67 +120,18 @@
         </label>
 
         <fieldset>
-          <legend>Markets I trade</legend>
+          <legend>What I play</legend>
           <div class="chips">
             <label class="chip"><input type="checkbox" name="markets" value="stocks"><span>Stocks and options</span></label>
             <label class="chip"><input type="checkbox" name="markets" value="crypto"><span>Crypto</span></label>
-            <label class="chip"><input type="checkbox" name="markets" value="prediction"><span>Prediction markets</span></label>
+            <label class="chip"><input type="checkbox" name="markets" value="prediction"><span>Bets and prediction markets</span></label>
           </div>
         </fieldset>
 
         <div class="form__row"><button class="btn" type="submit" id="ed-save">Save profile</button></div>
         <p class="form__status" id="ed-status" role="status" aria-live="polite"></p>
-        <p class="form__fine">Your profile is public at its own link. It says "Profile only" until you link an account below. Do not post anything you would not want public.</p>
+        <p class="form__fine">Your name, handle and photo are what your league will see. Do not post anything you would not want public.</p>
       </form>
-
-      <section class="links" id="links" hidden>
-        <h2>Linked accounts</h2>
-        <p class="lead">Link an account and Exile reads your trades straight from the source. Your profile then shows your closed trades in percent, with each trade's share of the money in your record. Dollar amounts and balances are never shown and never stored. What is read and kept is on the <a href="/privacy#linking">privacy page</a>.</p>
-        <p class="form__status is-error" id="lk-need" hidden>Create your profile first. Your record shows on your profile.</p>
-
-        <div class="box lk" id="lk-broker">
-          <h3>Brokerage or crypto exchange</h3>
-          <p class="lk__state" id="lk-broker-state">Not linked.</p>
-          <p class="form__fine">Linked through SnapTrade, read only. You log in at your broker, not here. Exile never sees your broker password and cannot place a trade. Trades show up about a day after they happen, and a new link can take up to a day before its history arrives.</p>
-          <div class="actions">
-            <button class="btn btn--small" type="button" id="lk-broker-go">Link a brokerage</button>
-            <button class="btn btn--ghost btn--small" type="button" id="lk-broker-sync" hidden>Refresh now</button>
-            <button class="btn btn--danger btn--small" type="button" id="lk-broker-off" hidden>Unlink</button>
-          </div>
-          <p class="form__status" id="lk-broker-status" role="status" aria-live="polite"></p>
-        </div>
-
-        <div class="box lk" id="lk-kalshi">
-          <h3>Kalshi <span class="tag tag--plain">Private beta</span></h3>
-          <p class="lk__state" id="lk-kalshi-state">Not linked.</p>
-          <div id="lk-kalshi-new">
-            <div class="lk__warn">
-              <p><b>Read this first.</b> This is a small private test. Kalshi has not approved it. Kalshi's developer terms limit its API to your own trading, so linking here could put your Kalshi account at risk. Only link if you accept that.</p>
-              <ul class="ticks">
-                <li>Use a key with read access only. Exile checks with Kalshi and refuses any key that can trade or move money.</li>
-                <li>Your closed trades show on your public profile in percent, sports included. Dollar amounts never show.</li>
-                <li>Unlink at any time. Your key and your record are deleted right away. Delete the key in Kalshi too.</li>
-              </ul>
-            </div>
-            <form id="lk-kalshi-f" novalidate autocomplete="off">
-              <label class="field" for="lk-kid">Key ID
-                <input type="text" id="lk-kid" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="64" placeholder="Looks like a952bcbe-ec3b-4b5b-b8f9-11dae589608c">
-              </label>
-              <label class="field" for="lk-pem">Private key
-                <textarea id="lk-pem" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste the private key. With or without the BEGIN and END lines."></textarea>
-              </label>
-              <div class="actions"><label class="btn btn--ghost btn--small filebtn">Or choose the key file<input type="file" id="lk-pem-file" accept=".txt,.key,.pem,text/plain"></label></div>
-              <label class="check"><input type="checkbox" id="lk-ok"><span>I read the notice above. This is my own Kalshi account, and this key is read only.</span></label>
-              <div class="form__row"><button class="btn" type="submit" id="lk-kalshi-go">Link Kalshi</button></div>
-            </form>
-          </div>
-          <div class="actions" id="lk-kalshi-on" hidden>
-            <button class="btn btn--ghost btn--small" type="button" id="lk-kalshi-sync">Refresh now</button>
-            <button class="btn btn--danger btn--small" type="button" id="lk-kalshi-off">Unlink</button>
-          </div>
-          <p class="form__status" id="lk-kalshi-status" role="status" aria-live="polite"></p>
-        </div>
-      </section>
 
       <div class="danger" id="danger" hidden>
         <p>Deleting removes your profile and your photo from the site right away. Your login stays, so you can make a new profile later. To remove your login too, write to <a href="mailto:hello@joinexile.com?subject=Delete%20my%20account">hello@joinexile.com</a>.</p>
@@ -205,13 +153,12 @@
     <div><a class="wordmark" href="/">Exile</a></div>
     <div>
       <ul class="foot__links">
-        <li><a href="/">Home</a></li>
         <li><a href="/rules">Rules</a></li>
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is not a broker, an exchange or an investment adviser. Nothing on this site is investment advice.</p>
-      <p>Contact: <span data-contact="Exile profile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
+      <p>Exile is a free game of skill with no prizes. It holds no money and takes no bets. It is not a broker, a sportsbook or an investment adviser, and nothing here is advice.</p>
+      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
     </div>
   </div>
 </footer>
@@ -220,6 +167,5 @@
 <script src="/site.js"></script>
 <script src="/vendor/supabase-2.119.2.js"></script>
 <script src="/account.js"></script>
-<script src="/link.js"></script>
 </body>
 </html>

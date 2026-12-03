@@ -3,18 +3,43 @@
   "trailingSlash": false,
   "redirects": [
     {
-      "source": "/firms",
-      "destination": "/#firms",
+      "source": "/profile",
+      "destination": "/account",
+      "permanent": false
+    },
+    {
+      "source": "/board",
+      "destination": "/play",
+      "permanent": false
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/play",
+      "permanent": false
+    },
+    {
+      "source": "/report",
+      "destination": "/",
       "permanent": false
     },
     {
       "source": "/sample-report",
-      "destination": "/report",
+      "destination": "/",
       "permanent": false
     },
     {
-      "source": "/profile",
-      "destination": "/account",
+      "source": "/firms",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/trader",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/t/:handle",
+      "destination": "/",
       "permanent": false
     }
   ],
@@ -44,12 +69,6 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/t/:handle",
-      "destination": "/trader"
     }
   ]
 }

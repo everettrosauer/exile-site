@@ -1,6 +1,6 @@
 /* The board: your five slots for the week, and adding a play from a screenshot.
-   The server decides everything that matters: what the screenshot says, which week a play belongs to,
-   when it locks and what it is worth. This file shows that and collects your confirmation.
+   The server decides everything that matters: what the screenshot says, which game it is, the odds it scores at,
+   which week it belongs to and when it locks. This file shows that and collects your confirmation.
    The image is shrunk on your device, sent once to be read, and never stored. */
 (function(){
   "use strict";
@@ -12,14 +12,16 @@
   if (!window.supabase || !cfg){ $("b-oops-d").textContent = "A file this page needs did not load. Reload the page, or write to hello@joinexile.com."; show("b-oops"); return; }
 
   const sb = window.supabase.createClient(cfg.url, cfg.key);
-  const KIND = {stock:"Stock", etf:"Fund", crypto:"Crypto", bet:"Bet", parlay:"Parlay", contract:"Contract", holdings:"Holdings"};
-  const HOLD = ["stock", "etf", "crypto"];
+  const KIND = {stock:"Stock", etf:"Fund", crypto:"Crypto", bet:"Bet", parlay:"Parlay", contract:"Contract", option:"Option", holdings:"Positions"};
+  const DONE = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final"};
+  const HOLD = ["stock", "etf", "crypto"], YESNO = ["bet", "parlay", "contract"];
   const PREDICTION_APP = /kalshi|polymarket|predict|event contract|forecast/i;
-  let me = null, board = null, skew = 0, tab = "next", read = null, note = null, busy = false, tick = null;
+  const dlg = $("add"), STEPS = ["add-pick", "add-wait", "add-no", "add-form"];
+  let me = null, board = null, skew = 0, tab = "next", got = null, busy = false, tick = null;
 
   async function call(body){
-    const got = await sb.auth.getSession();
-    const token = got && got.data && got.data.session && got.data.session.access_token;
+    const s = await sb.auth.getSession();
+    const token = s && s.data && s.data.session && s.data.session.access_token;
     if (!token) throw new Error("Your login ran out. Log in again, then retry.");
     let res;
     try { res = await fetch(cfg.url + "/functions/v1/receipts", {method:"POST", headers:{"Content-Type":"application/json", "apikey":cfg.key, "Authorization":"Bearer " + token}, body: JSON.stringify(body)}); }
@@ -34,8 +36,9 @@
   const NY = "America/New_York";
   const dNY = new Intl.DateTimeFormat("en-US", {timeZone:NY, weekday:"short", month:"short", day:"numeric"});
   const tNY = new Intl.DateTimeFormat("en-US", {timeZone:NY, hour:"numeric", minute:"2-digit"});
+  const dayNY = iso => dNY.format(new Date(iso));
   const whenNY = iso => { const d = new Date(iso); return dNY.format(d) + ", " + tNY.format(d).toLowerCase() + " ET"; };
-  const whenLocal = iso => new Date(iso).toLocaleString("en-US", {weekday:"short", month:"short", day:"numeric", hour:"numeric", minute:"2-digit"}).replace(/\s?([AP])M$/, (m, a) => " " + a.toLowerCase() + "m");
+  const weekName = id => new Date(id + "T12:00:00Z").toLocaleDateString("en-US", {timeZone:"UTC", month:"short", day:"numeric"});
   const nowMs = () => Date.now() + skew;
   function until(iso){
     let mins = Math.round((Date.parse(iso) - nowMs()) / 60000);
@@ -47,151 +50,114 @@
     return "in " + s(m, "minute");
   }
   const trim = n => (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
-  const pts = n => (n > 0 ? "+" : n < 0 ? "−" : "") + trim(Math.abs(n));
-  const oddsText = o => (o > 0 ? "+" : "−") + Math.abs(o);
+  const pts = n => (n > 0 ? "+" : n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
   const pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
-
-  /* The same sums the server does, so the sheet can show what a play is worth while you check it.
-     The server's numbers are the ones that count. */
-  function chanceFromOdds(o){ return !Number.isInteger(o) || Math.abs(o) < 100 || Math.abs(o) > 100000 ? null : (o < 0 ? -o / (-o + 100) : 100 / (o + 100)); }
-  function mathFor(kind, odds, price, legs){
-    let fair = null;
-    if (kind === "contract" && price !== null && price >= 1 && price <= 99) fair = price / 100;
-    else {
-      const b = odds === null ? null : chanceFromOdds(odds);
-      if (b !== null) fair = Math.min(0.99, Math.max(0.01, b / Math.pow(1.0476, kind === "parlay" ? Math.max(2, legs || 2) : kind === "contract" ? 0 : 1)));
-    }
-    return fair === null ? null : {fair, hit: 10 * (1 - fair), miss: -10 * fair};
-  }
-  function parseOdds(s){
-    const m = String(s || "").trim().replace(/−/g, "-").match(/^([+-]?)(\d{3,6})$/);
-    if (!m) return null;
-    const n = parseInt(m[2], 10);
-    return m[1] === "-" ? -n : n;
-  }
-  function mathRow(host, hit, miss, double){
-    host.textContent = "";
-    const k = double ? 2 : 1;
-    const a = el("span", "pos"); a.append("Hits ", el("b", "", pts(hit * k)));
-    const b = el("span", "neg"); b.append("Misses ", el("b", "", pts(miss * k)));
-    host.append(a, b);
-  }
+  const take = b => { board = b; skew = Date.parse(b.now) - Date.now(); };
+  const say = (text, bad) => { const s = $("b-status"); s.textContent = text || ""; s.classList.toggle("is-error", !!bad); };
 
   /* ---------- the board ---------- */
-  function say(text, kind){ const s = $("b-status"); s.textContent = text || ""; s.classList.toggle("is-error", kind === "error"); s.classList.toggle("is-good", kind === "good"); }
-
-  function slotCard(n, p){
-    const li = el("li", "slot" + (p ? "" : " slot--empty") + (p && p.captain ? " is-captain" : ""));
-    const num = el("span", "slot__n", String(n)); num.setAttribute("aria-hidden", "true");
-    li.append(num, el("span", "sr", "Slot " + n + ". "));
-    if (!p){
-      const body = el("div");
-      body.append(el("h3", "slot__title", "Empty slot"), el("p", "slot__sub", "Left empty, it scores as the S&P 500's week."));
-      li.appendChild(body);
-      return li;
-    }
-    const open = nowMs() < Date.parse(p.locks_at), holding = HOLD.includes(p.kind), body = el("div");
-
-    const top = el("div", "slot__top");
-    top.append(el("span", "pill", KIND[p.kind] || "Play"), el("span", "tag tag--plain", "Receipt"));
-    if (p.captain) top.appendChild(el("span", "pill pill--cap", "Captain, counts double"));
-    const ch = p.checks || {};
-    if (Array.isArray(ch.edited) && ch.edited.length) top.appendChild(el("span", "pill pill--flag", "Edited by you"));
-    if (ch.boost) top.appendChild(el("span", "pill pill--flag", "Boost not counted"));
-    body.appendChild(top);
-    body.appendChild(el("h3", "slot__title", p.label));
-
-    let sub;
-    if (holding) sub = "1 point for every " + trim(Number(p.scale)) + "% it moves this week" + (p.platform ? ". From " + p.platform : "") + ".";
-    else {
-      const price = p.odds_american !== null ? oddsText(p.odds_american) : trim(Number(p.price_cents)) + "¢";
-      sub = price + ", fair chance " + pct(Number(p.chance_fair)) + (p.starts_at ? ". Starts " + whenLocal(p.starts_at) : "") + ".";
-    }
-    body.appendChild(el("p", "slot__sub", sub));
-    if (Array.isArray(p.legs) && p.legs.length){ const ul = el("ul", "slot__legs"); p.legs.forEach(l => ul.appendChild(el("li", "", l.label))); body.appendChild(ul); }
-
-    if (p.points !== null && p.points !== undefined){
-      const m = el("div", "math"), sp = el("span", Number(p.points) >= 0 ? "pos" : "neg"); sp.append("Scored ", el("b", "", pts(Number(p.points)))); m.appendChild(sp); body.appendChild(m);
-    } else if (!holding && p.hit !== null){ const m = el("div", "math"); mathRow(m, p.hit, p.miss, p.captain); body.appendChild(m); }
-
-    const foot = el("div", "slot__foot");
-    foot.appendChild(el("p", "slot__lock" + (open ? " is-open" : ""), open ? "You can change this until " + (holding ? whenNY(p.locks_at) : whenLocal(p.locks_at)) + "." : "Locked in."));
-    if (open){
-      const acts = el("div", "slot__acts");
-      const cap = el("button", "btn btn--ghost btn--small", p.captain ? "Remove captain" : "Make captain"); cap.type = "button";
-      cap.setAttribute("aria-label", (p.captain ? "Remove captain from " : "Make captain: ") + p.label);
-      cap.addEventListener("click", () => act({action:"captain", id:p.id, on:!p.captain}, cap, p.captain ? "Captain removed." : p.label + " is your captain. Its points count double."));
-      const rm = el("button", "btn btn--danger btn--small", "Remove"); rm.type = "button";
-      rm.setAttribute("aria-label", "Remove " + p.label);
-      rm.addEventListener("click", () => act({action:"remove", id:p.id}, rm, p.label + " was taken off your board."));
-      acts.append(cap, rm); foot.appendChild(acts);
-    }
-    body.appendChild(foot);
-    li.appendChild(body);
-    return li;
+  function tagsFor(p){
+    const t = [], c = p.checks || {};
+    if (p.captain) t.push(["Captain, counts double", "pill--blue"]);
+    if (c.odds === "feed") t.push(["Exile's line", ""]);
+    else if (c.odds === "mixed") t.push(["Exile's line and slip", ""]);
+    else if (c.odds === "slip" || c.odds === "standard cut") t.push(["Slip odds", ""]);
+    if (c.edited && c.edited.length) t.push(["Edited by you", ""]);
+    if (c.old_slip) t.push(["Old slip", ""]);
+    if (c.boost) t.push(["Boosted", ""]);
+    if (c.same_slip_elsewhere) t.push(["Same slip on another board", ""]);
+    return t;
   }
 
-  async function act(body, btn, done){
+  async function act(body, done){
     if (busy) return;
-    busy = true; btn.disabled = true; say("");
-    try { const out = await call(body); take(out.board); paint(); say(done, "good"); }
-    catch (e) { say(e.message, "error"); btn.disabled = false; }
+    busy = true; say("");
+    try { const out = await call(body); take(out.board); paint(); say(done); }
+    catch (e) { say(e.message, true); }
     finally { busy = false; }
   }
 
-  function take(b){ board = b; skew = Date.parse(b.now) - Date.now(); }
+  function slotCard(n, p){
+    const li = el("li", "slot");
+    li.append(el("span", "slot__n", String(n)));
+    if (!p){
+      li.classList.add("is-empty");
+      li.append(el("p", null, "Empty. Scores as the S&P 500's week."));
+      const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet); li.append(b);
+      return li;
+    }
+    if (p.captain) li.classList.add("is-cpt");
+    const main = el("div"), side = el("div", "slot__side"), x = p.captain ? 2 : 1;
+    main.append(el("h3", null, p.label));
+    main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
+    let more = "";
+    if (HOLD.includes(p.kind)) more = "1 point for every " + trim(Number(p.scale)) + "% it moves, starting " + whenNY(p.starts_at) + ".";
+    else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.starts_at) + ". The chance is set at the lock.";
+    else if (p.starts_at) more = "Starts " + whenNY(p.starts_at) + ".";
+    if (more) main.append(el("p", "slot__more", more));
+    const tags = tagsFor(p);
+    if (tags.length){ const w = el("div", "slot__tags"); tags.forEach(t => w.append(el("span", ("pill " + t[1]).trim(), t[0]))); main.append(w); }
+
+    const box = el("div", "slot__pts num");
+    if (p.status !== "locked" && p.points !== null && p.points !== undefined){
+      const v = Number(p.points);
+      box.textContent = pts(v); box.classList.add(v >= 0 ? "pos" : "neg"); box.append(el("small", null, DONE[p.status] || "Final"));
+    } else if (p.hit !== null && p.hit !== undefined){
+      box.textContent = pts(p.hit * x);
+      box.append(el("small", null, "or " + pts(p.miss * x) + ", " + pct(Number(p.chance_fair)) + " chance"));
+    } else {
+      box.textContent = "Open";
+      box.append(el("small", null, p.kind === "option" ? "Odds set at the lock" : "Scores at week end"));
+    }
+    side.append(box);
+    if (p.open){
+      const acts = el("div", "slot__acts");
+      const c = el("button", "mini", p.captain ? "Remove Captain" : "Make Captain"); c.type = "button";
+      c.addEventListener("click", () => act({action:"captain", id:p.id, on:!p.captain}, p.captain ? "Captain removed." : "Captain set."));
+      const r = el("button", "mini mini--no", "Remove"); r.type = "button";
+      r.addEventListener("click", () => { if (r.dataset.sure){ act({action:"remove", id:p.id}, "Removed."); } else { r.dataset.sure = "1"; r.textContent = "Tap again to remove"; setTimeout(() => { delete r.dataset.sure; r.textContent = "Remove"; }, 4000); } });
+      acts.append(c, r); side.append(acts);
+      side.append(el("span", "cap", "Open " + (until(p.locks_at) ? "for " + until(p.locks_at).replace(/^in /, "") : "")));
+    } else side.append(el("span", "cap", "Locked"));
+    li.append(main, side);
+    return li;
+  }
 
   function paint(){
     if (!board) return;
     const w = board.weeks[tab], plays = board.plays[tab] || [];
-    $("b-tab-live").setAttribute("aria-pressed", String(tab === "live"));
-    $("b-tab-next").setAttribute("aria-pressed", String(tab === "next"));
-    const line = $("b-line"); line.textContent = "";
+    $("tab-live").setAttribute("aria-selected", String(tab === "live"));
+    $("tab-next").setAttribute("aria-selected", String(tab === "next"));
+    const wk = $("b-week"); wk.replaceChildren();
     if (tab === "next"){
-      const left = until(w.lock);
-      line.append("Locks ", el("b", "", whenNY(w.lock)), left ? ", " + left + "." : ".", " Stocks and crypto have to be on it by then. Bets for that weekend can be added until the market opens after it.");
+      wk.append(el("b", null, "Locks " + whenNY(w.lock)), el("span", null, until(w.lock)), el("span", null, "Bets for this board close " + whenNY(w.bets_close) + "."));
     } else {
-      line.append("Running until ", el("b", "", whenNY(w.end)), ". ", board.bets_open ? "Bets can still be added until " + whenNY(w.bets_close) + "." : "Bets for this week are closed. Stocks and crypto for it locked at the bell.");
+      wk.append(el("b", null, "Live now"), el("span", null, "Ends " + whenNY(w.end) + ", " + until(w.end) + "."),
+        el("span", null, board.bets_open ? "Bets can still go on until " + whenNY(w.bets_close) + "." : "Bets for this week are closed."));
     }
-    $("b-s-lock").textContent = whenNY(w.lock);
-    $("b-s-bets").textContent = whenNY(w.bets_close);
-    $("b-s-slots").textContent = plays.length + " of " + board.slots;
-    const ol = $("b-slots"); ol.textContent = "";
-    for (let n = 1; n <= board.slots; n++) ol.appendChild(slotCard(n, plays.find(p => p.slot === n) || null));
-    const add = $("b-add");
-    add.disabled = board.reads_left <= 0;
-    add.title = board.reads_left <= 0 ? "That is a lot of screenshots for one day. Try again tomorrow." : "";
+    const list = $("b-slots"); list.replaceChildren();
+    for (let n = 1; n <= board.slots; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
+    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.slots + " slots filled.";
+    $("b-foot").textContent = "Points fill in once scoring goes live. Until then every play shows what it is worth.";
   }
+  $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });
+  $("tab-next").addEventListener("click", () => { tab = "next"; paint(); });
 
-  $("b-tab-live").addEventListener("click", () => { tab = "live"; say(""); paint(); });
-  $("b-tab-next").addEventListener("click", () => { tab = "next"; say(""); paint(); });
-
-  async function load(){
-    const b = await call({action:"board"});
-    take(b);
-    /* Open on the week where something can still be done: the live one if it has plays or still takes bets. */
-    tab = (b.plays.live.length || b.bets_open) && !b.plays.next.length ? "live" : "next";
-    paint();
-  }
+  async function load(){ take(await call({action:"board"})); paint(); }
 
   /* ---------- adding a play ---------- */
-  const dlg = $("add"), STEPS = ["add-pick", "add-wait", "add-no", "add-yn", "add-hold"];
-  const step = id => STEPS.forEach(x => { $(x).hidden = x !== id; });
+  const step = id => STEPS.forEach(s => { $(s).hidden = s !== id; });
   function openSheet(){
-    read = null; note = null; $("add-file").value = ""; $("add-pick-s").textContent = ""; $("add-pick-s").classList.remove("is-error");
+    got = null; $("add-file").value = ""; $("add-pick-status").textContent = ""; $("add-status").textContent = "";
+    $("add-left").textContent = board ? board.reads_left + " reads left today." : "";
     step("add-pick");
-    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    if (typeof dlg.showModal === "function"){ if (!dlg.open) dlg.showModal(); } else dlg.setAttribute("open", "");
   }
   function closeSheet(){ if (dlg.open && typeof dlg.close === "function") dlg.close(); else dlg.removeAttribute("open"); }
-  function again(){ read = null; note = null; $("add-file").value = ""; $("add-pick-s").textContent = ""; step("add-pick"); }
   $("b-add").addEventListener("click", openSheet);
-  $("add-x").addEventListener("click", closeSheet);
-  $("add-again").addEventListener("click", again);
-  dlg.querySelectorAll("[data-again]").forEach(b => b.addEventListener("click", again));
-  dlg.addEventListener("click", e => { if (e.target === dlg) closeSheet(); });   // a tap on the dimmed backdrop
+  $("add-again").addEventListener("click", openSheet);
+  $("add-other").addEventListener("click", openSheet);
 
-  /* Shrink the image on the device and turn it into a JPG. That keeps the upload small
-     and drops the hidden data a phone adds to a picture, such as where it was taken. */
   function shrink(file){
     return new Promise((resolve, reject) => {
       if (file.size > 25e6) return reject(new Error("That image is too large. Try a normal screenshot."));
@@ -211,130 +177,132 @@
     });
   }
 
-  $("add-file").addEventListener("change", async e => {
-    const file = e.target.files && e.target.files[0];
+  function legsList(ul, line){
+    ul.replaceChildren();
+    ((line && line.legs) || []).forEach(l => {
+      const li = el("li", l.game ? null : "is-off");
+      li.append(el("span", null, l.label), el("em", null, l.fair !== null && l.fair !== undefined ? pct(l.fair) : ""));
+      li.append(el("small", null, l.game ? l.game + ". " + whenNY(l.starts) + (l.src === "feed" ? ". Priced by Exile." : ". Slip odds.") : "Game not found. Scored from the slip."));
+      ul.append(li);
+    });
+    ul.hidden = !ul.children.length;
+  }
+
+  function lineBox(chance, x){
+    const box = $("got-line");
+    if (chance === null || chance === undefined){ box.hidden = true; return; }
+    box.hidden = false;
+    $("got-chance").textContent = pct(chance);
+    $("got-hit").textContent = pts(10 * (1 - chance) * x);
+    $("got-miss").textContent = pts(-10 * chance * x);
+  }
+  const shownChance = () => {
+    if (got && got.math) return got.math.chance;
+    const r = got && got.read; if (!r) return null;
+    if (!$("f-price").hidden){ const c = Number($("in-price").value); return c >= 1 && c <= 99 ? c / 100 : null; }
+    if (!$("f-odds").hidden){
+      const o = parseOdds($("in-odds").value); if (o === null) return null;
+      const book = o < 0 ? -o / (-o + 100) : 100 / (o + 100);
+      const cuts = PREDICTION_APP.test(r.platform) ? 0 : r.kind === "parlay" ? Math.max(2, r.legs.length || 2) : 1;
+      return Math.min(0.99, Math.max(0.01, book / Math.pow(1.0476, cuts)));
+    }
+    return null;
+  };
+  function parseOdds(v){
+    const m = String(v || "").trim().replace(/−/g, "-").match(/^([+-]?)(\d{3,6})$/);
+    if (!m) return null;
+    const n = Number(m[2]) * (m[1] === "-" ? -1 : 1);
+    return Math.abs(n) >= 100 ? n : null;
+  }
+  const repaintLine = () => lineBox(shownChance(), $("in-captain").checked ? 2 : 1);
+  ["in-odds", "in-price"].forEach(id => $(id).addEventListener("input", repaintLine));
+  $("in-captain").addEventListener("change", repaintLine);
+
+  function fill(out){
+    const r = out.read, line = out.line, k = r.kind, yn = YESNO.includes(k);
+    const names = $("got-names"); names.replaceChildren(); names.hidden = true;
+    $("got-kind").textContent = [KIND[k] || "Play", r.platform].filter(Boolean).join(", ");
+    $("got-label").textContent = r.label || r.ticker || "Your play";
+    let sub = "", src = "", where = "";
+    const next = board.weeks.next, free = board.slots - (board.plays.next || []).length;
+    if (k === "holdings"){
+      sub = "Pick the names to put on your board. " + (free > 0 ? free + " " + (free === 1 ? "slot is" : "slots are") + " free." : "Your next board is full.");
+      r.holdings.forEach((h, i) => {
+        const lab = el("label", "chip"), box = el("input"); box.type = "checkbox"; box.value = h.ticker; box.checked = i < free;
+        lab.append(box, el("span", null, h.ticker)); names.append(lab);
+      });
+      names.hidden = false;
+      where = "Goes on the board for the week of " + weekName(next.id) + ". Locks " + whenNY(next.lock) + ". You can swap until then.";
+    } else if (HOLD.includes(k)){
+      sub = r.ticker + " scores 1 point for every " + (k === "crypto" ? "3" : "1") + "% it moves in the week.";
+      where = "Goes on the board for the week of " + weekName(next.id) + ". Locks " + whenNY(next.lock) + ". You can swap until then.";
+    } else if (k === "option"){
+      const o = r.opt;
+      sub = "Hits if " + r.ticker + " closes " + (o.type === "put" ? "below " : "above ") + trim(o.strike) + " on " + (out.where ? dayNY(out.where.starts_at) : o.expiry) + ".";
+      src = "The chance is set when the board locks, from that day's closing price. Then it scores like a bet.";
+      if (out.where) where = "Goes on the board for the week of " + weekName(out.where.week) + ". Locks " + whenNY(out.where.locks_at) + ".";
+    } else if (yn){
+      sub = r.side || "";
+      if (line && line.source === "feed") src = "Priced by Exile from live sportsbook odds, with the house cut taken out.";
+      else if (line && line.source === "mixed") src = "Game picks are priced by Exile. Picks the feed cannot price use the slip.";
+      else if (r.odds_from === "payout") src = "Odds worked out from the slip, " + (r.odds_american > 0 ? "+" : "−") + Math.abs(r.odds_american) + ".";
+      else if (r.odds_american !== null || r.price_cents !== null) src = "Scored from the slip" + (PREDICTION_APP.test(r.platform) || k === "contract" ? "." : ", with the house cut taken out.");
+      if (out.where) where = "Goes on the board for the week of " + weekName(out.where.week) + ". You can take it back until " + whenNY(out.where.locks_at) + ".";
+    }
+    $("got-sub").textContent = sub; $("got-src").textContent = src;
+    $("got-where").textContent = where; $("got-where").hidden = !where;
+    legsList($("got-legs"), yn ? line : null);
+    $("f-odds").hidden = !(yn && k !== "contract" && r.odds_american === null);
+    $("f-price").hidden = !(k === "contract" && r.price_cents === null);
+    $("f-start").hidden = !(yn && k !== "contract" && !(line && line.starts_at));
+    $("in-odds").value = ""; $("in-price").value = ""; $("in-start").value = "";
+    $("f-captain").hidden = k === "holdings"; $("in-captain").checked = false;
+    $("f-adult").hidden = !((k === "bet" || k === "parlay") && !PREDICTION_APP.test(r.platform) && !board.adult21); $("in-adult").checked = false;
+    $("add-status").textContent = "";
+    repaintLine();
+    step("add-form");
+  }
+
+  $("add-file").addEventListener("change", async ev => {
+    const file = ev.target.files && ev.target.files[0];
     if (!file || busy) return;
     busy = true; step("add-wait");
     try {
       const img = await shrink(file);
-      let tz = "America/New_York"; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (_) {}
-      const out = await call({action:"read", image: img.data, media_type: img.type, tz});
-      if (typeof out.reads_left === "number") board.reads_left = out.reads_left;
-      if (!out.ok){ $("add-no-why").textContent = out.blocked || "That does not look like a bet, a trade or a position."; step("add-no"); $("add-again").focus(); return; }
-      read = out.read; note = out.note;
-      if (read.kind === "holdings" || HOLD.includes(read.kind)) fillHold(); else fillYN();
-    } catch (err) {
-      step("add-pick"); $("add-file").value = "";
-      const s = $("add-pick-s"); s.classList.add("is-error"); s.textContent = err.message;
-    } finally { busy = false; }
+      const out = await call({action:"read", image: img.data, media_type: img.type, tz: Intl.DateTimeFormat().resolvedOptions().timeZone});
+      got = out;
+      if (board && typeof out.reads_left === "number") board.reads_left = out.reads_left;
+      if (!out.ok){ $("add-no-why").textContent = out.blocked || "That screenshot could not be used."; legsList($("add-no-legs"), out.line); step("add-no"); }
+      else fill(out);
+    } catch (e) { step("add-pick"); $("add-pick-status").textContent = e.message; }
+    finally { busy = false; }
   });
 
-  /* a bet, a parlay or a contract */
-  function ynValues(){
-    const usePrice = !$("yn-price-wrap").hidden;
-    const odds = usePrice ? null : parseOdds($("yn-odds").value);
-    const p = usePrice ? parseFloat($("yn-price").value) : NaN;
-    return {usePrice, odds, price: isFinite(p) ? p : null};
-  }
-  function ynMath(){
-    const v = ynValues(), m = mathFor(read.kind, v.odds, v.price, read.legs.length), host = $("yn-math");
-    if (!m){ host.textContent = ""; return; }
-    mathRow(host, m.hit, m.miss, $("yn-cap").checked);
-    const c = el("span"); c.append("Fair chance ", el("b", "", pct(m.fair))); host.appendChild(c);
-  }
-  function fillYN(){
-    $("yn-kind").textContent = KIND[read.kind] || "Play";
-    $("yn-from").textContent = read.platform ? "from " + read.platform : "";
-    $("yn-label").value = read.label || "";
-    const legs = $("yn-legs"); legs.textContent = ""; legs.hidden = !read.legs.length;
-    read.legs.forEach(l => legs.appendChild(el("li", "", l.label + (l.odds_american ? " (" + oddsText(l.odds_american) + ")" : ""))));
-    const usePrice = read.kind === "contract" && (read.price_cents !== null || read.odds_american === null);
-    $("yn-price-wrap").hidden = !usePrice; $("yn-odds-wrap").hidden = usePrice;
-    $("yn-price").value = read.price_cents !== null ? String(read.price_cents) : "";
-    $("yn-odds").value = read.odds_american !== null ? (read.odds_american > 0 ? "+" : "-") + Math.abs(read.odds_american) : "";
-    $("yn-start").value = read.event_start_local || "";
-    $("yn-start-note").textContent = read.kind === "contract" ? "optional" : (read.event_start_local ? "check it" : "not on the slip, add it");
-    $("yn-cap").checked = false;
-    $("yn-21").checked = false;
-    $("yn-21-row").hidden = !(read.kind !== "contract" && !board.adult21 && !PREDICTION_APP.test(read.platform || ""));
-    const s = $("yn-status"); s.classList.remove("is-error");
-    s.textContent = read.has_boost ? "This slip shows a boost. Boosts are not counted. The play scores at the normal odds."
-      : read.confidence === "low" ? "Parts of this were hard to read. Check every field against your slip." : "";
-    ynMath();
-    step("add-yn"); $("yn-label").focus();
-  }
-  ["yn-odds", "yn-price"].forEach(id => $(id).addEventListener("input", ynMath));
-  $("yn-cap").addEventListener("change", ynMath);
-
-  $("add-yn").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (busy || !read) return;
-    const s = $("yn-status"), fail = (t, focus) => { s.classList.add("is-error"); s.textContent = t; if (focus) $(focus).focus(); };
-    const label = $("yn-label").value.trim(), v = ynValues(), startRaw = $("yn-start").value;
-    if (!label) return fail("Give the play a short name.", "yn-label");
-    if (v.usePrice ? !(v.price >= 1 && v.price <= 99) : v.odds === null) return fail(v.usePrice ? "Add the price you paid, from 1 to 99 cents." : "Add the odds from the slip, like +150 or -110.", v.usePrice ? "yn-price" : "yn-odds");
-    let starts = null;
-    if (startRaw){ const d = new Date(startRaw); if (isNaN(d.getTime())) return fail("That start time could not be read.", "yn-start"); starts = d.toISOString(); }
-    else if (read.kind !== "contract") return fail("Add when it starts. A play has to be locked in before then.", "yn-start");
-    const needs21 = !$("yn-21-row").hidden;
-    if (needs21 && !$("yn-21").checked) return fail("Tick the box to confirm you are 21 or older.", "yn-21");
-    busy = true; $("yn-go").disabled = true; s.classList.remove("is-error"); s.textContent = "Locking it in.";
+  $("add-form").addEventListener("submit", async ev => {
+    ev.preventDefault();
+    if (busy || !got || !got.note) return;
+    const r = got.read, status = $("add-status"), body = {action:"lock", note: got.note, play: {label: r.label}, captain: $("in-captain").checked};
+    status.textContent = "";
+    if (!$("f-odds").hidden){ const o = parseOdds($("in-odds").value); if (o === null){ status.textContent = "Type the odds like -110 or +150."; return; } body.play.odds_american = o; }
+    if (!$("f-price").hidden){ const c = Number($("in-price").value); if (!(c >= 1 && c <= 99)){ status.textContent = "The price is between 1 and 99 cents."; return; } body.play.price_cents = c; }
+    if (!$("f-start").hidden){ const t = new Date($("in-start").value); if (isNaN(t)){ status.textContent = "Add when the game starts."; return; } body.play.starts_at = t.toISOString(); }
+    if (r.kind === "holdings"){
+      body.tickers = Array.from($("got-names").querySelectorAll("input:checked")).map(i => i.value);
+      if (!body.tickers.length){ status.textContent = "Pick at least one name."; return; }
+    }
+    if (!$("f-adult").hidden){ if (!$("in-adult").checked){ status.textContent = "Confirm you are 21 or older to add a sportsbook slip."; return; } body.adult21 = true; }
+    busy = true; $("add-lock").disabled = true;
     try {
-      const out = await call({action:"lock", note, play:{kind:read.kind, label, odds_american:v.odds, price_cents:v.price, starts_at:starts}, captain:$("yn-cap").checked, adult21: needs21 ? true : undefined});
+      const out = await call(body);
       take(out.board); tab = out.week === board.weeks.live.id ? "live" : "next";
-      closeSheet(); paint(); say("Locked in. You have 10 minutes to take it back.", "good");
-    } catch (err) {
-      if (err.status === 428) $("yn-21-row").hidden = false;
-      fail(err.message);
-    } finally { busy = false; $("yn-go").disabled = false; }
+      paint(); closeSheet(); say("Locked in.");
+    } catch (e) {
+      if (e.status === 428) $("f-adult").hidden = false;
+      status.textContent = e.message;
+    } finally { busy = false; $("add-lock").disabled = false; }
   });
 
-  /* one holding, or several from a portfolio screenshot */
-  function fillHold(){
-    const list = read.kind === "holdings" ? read.holdings : [{ticker: read.ticker, name: "", kind: read.kind}];
-    const onBoard = new Set((board.plays.next || []).map(p => p.ticker).filter(Boolean));
-    const free = board.slots - (board.plays.next || []).length;
-    $("hold-from").textContent = read.platform ? "from " + read.platform : "";
-    const host = $("hold-list"); host.textContent = "";
-    let picked = 0;
-    list.forEach(h => {
-      const lab = el("label", "chip"), box = el("input"); box.type = "checkbox"; box.name = "ticker"; box.value = h.ticker;
-      const have = onBoard.has(h.ticker);
-      box.disabled = have;
-      if (!have && picked < free){ box.checked = true; picked++; }
-      lab.append(box, el("span", "", h.ticker + (have ? ", already on it" : "")));
-      if (h.name) lab.title = h.name;
-      host.appendChild(lab);
-    });
-    $("hold-legend").textContent = list.length > 1 ? "Pick up to " + Math.max(free, 0) + " for next week's board" : "This goes on next week's board";
-    $("hold-note").textContent = "Locks " + whenNY(board.weeks.next.lock) + ". You can swap it out until then. A holding scores on how the price moves over the week, not on what you paid.";
-    const s = $("hold-status"); s.classList.remove("is-error"); s.textContent = "";
-    $("hold-go").disabled = free <= 0;
-    if (free <= 0){ s.classList.add("is-error"); s.textContent = "Next week's board is full. Take a play off first."; }
-    host.onchange = ev => {
-      const on = host.querySelectorAll("input:checked");
-      if (on.length > free){ ev.target.checked = false; s.classList.add("is-error"); s.textContent = "That board has room for " + free + ". Untick one to pick another."; }
-      else { s.classList.remove("is-error"); s.textContent = ""; }
-    };
-    step("add-hold");
-    const first = host.querySelector("input:not(:disabled)"); if (first) first.focus();
-  }
-
-  $("add-hold").addEventListener("submit", async e => {
-    e.preventDefault();
-    if (busy || !read) return;
-    const s = $("hold-status"), tickers = Array.from($("hold-list").querySelectorAll("input:checked")).map(b => b.value);
-    if (!tickers.length){ s.classList.add("is-error"); s.textContent = "Pick at least one."; return; }
-    busy = true; $("hold-go").disabled = true; s.classList.remove("is-error"); s.textContent = "Adding.";
-    try {
-      const out = await call({action:"lock", note, tickers});
-      take(out.board); tab = "next";
-      closeSheet(); paint(); say(tickers.join(", ") + (tickers.length > 1 ? " are" : " is") + " on next week's board. You can swap until it locks.", "good");
-    } catch (err) { s.classList.add("is-error"); s.textContent = err.message; }
-    finally { busy = false; $("hold-go").disabled = false; }
-  });
-
-  /* ---------- which view ---------- */
+  /* ---------- who is here ---------- */
   async function enter(session){
     if (!session){ me = null; board = null; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(false); if (tick) clearInterval(tick); closeSheet(); show("b-out"); return; }
     if (me && me.id === session.user.id) return;

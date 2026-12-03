@@ -3,287 +3,292 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exile | A verified track record for traders</title>
-<meta name="description" content="Exile turns your real trading account into a verified track record you can show anyone. Link your accounts, read only. Percent only, never your balance.">
-<meta property="og:title" content="Exile | A verified track record for traders">
-<meta property="og:description" content="Exile turns your real trading account into a verified track record you can show anyone. Stocks, crypto and prediction markets in one record.">
+<title>Exile | Your plays, your friends, one board</title>
+<meta name="description" content="Screenshot any bet or trade you already made. Exile reads it, locks it before it starts, and scores it against your friends. Stocks, crypto, options, parlays and prediction markets on one board.">
+<meta property="og:title" content="Exile | Your plays, your friends, one board">
+<meta property="og:description" content="Screenshot any bet or trade. Exile locks it before it starts and scores it against your friends.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/">
 <meta property="og:image" content="https://www.joinexile.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0B1229">
+<meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="fonts/big-shoulders-display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="home.css">
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");var t=new URLSearchParams(location.search).get("theme");if(t==="night"||t==="day")localStorage.setItem("exile_theme",t);if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/home.css">
 </head>
 <body>
 <a class="skip" href="#top">Skip to the page</a>
 
 <header class="top">
   <div class="top__in">
-    <a class="wordmark" href="#top" aria-label="Exile, back to top">Exile</a>
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link" href="#how">How it works</a>
-      <a class="link" href="#board">The board</a>
-      <a class="link" href="#firms">For firms</a>
-      <a class="link" href="#roster">Traders</a>
-      <a class="link" href="#who">About</a>
-    </nav>
-    <div class="top__acts">
+      <button class="link linkbtn" type="button" data-pop="p-how">How it works</button>
+      <a class="link" href="/rules">Rules</a>
       <a class="btn btn--ghost btn--small when-out" href="/account?in=1">Log in</a>
       <a class="btn btn--small when-out" href="/account?new=1">Sign up</a>
-      <a class="btn btn--small when-in" href="/dashboard">Dashboard</a>
-    </div>
+      <a class="btn btn--small when-in" href="/play">Your board</a>
+    </nav>
   </div>
 </header>
 
 <main id="top">
 
-<section class="brick tone-dark hero">
-  <div class="aura" aria-hidden="true"></div>
-  <div class="hero__grid">
-    <div class="hero__copy">
-      <p class="status cap"><i aria-hidden="true"></i>Early access. The record and the board on this page are sample data.</p>
-      <h1><span class="ln"><span>Outside</span></span> <span class="ln"><span>the system.</span></span> <span class="ln"><span>On the</span></span> <span class="ln"><span>record.</span></span></h1>
-      <div class="hero__line" aria-hidden="true"></div>
-      <p class="hero__what">A verified track record for traders.</p>
-      <p class="lede">Link your real accounts, read only. Exile turns everything you trade, from stocks to crypto to prediction markets, into one record you can show anyone. Percent only, never your balance.</p>
-      <div class="hero__cta">
-        <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
-        <a class="btn btn--ghost" href="#firms">I hire traders</a>
-      </div>
-      <p class="hero__note">Account linking is in a small beta. Create a profile now, and your record starts the day you link.</p>
-    </div>
-    <div class="card sample" id="hero-card">
-      <div class="sample__band"><b>Sample profile</b><span>A made up trader and made up numbers.</span></div>
-      <div class="card__in">
-        <div class="card__top">
-          <div class="card__who"><span id="hero-who">lowtide</span><small id="hero-what">Prediction markets, stocks and crypto</small></div>
-        </div>
-        <div id="hero-chart"></div>
-        <dl class="facts2 card__facts" id="hero-facts"></dl>
-        <p class="card__foot">This is what a profile shows once an account is linked: every closed trade, in percent. Pick a time range, or move across the chart to read one trade.</p>
-        <noscript><p class="card__foot">The sample chart needs JavaScript to draw.</p></noscript>
-      </div>
+<section class="hero">
+  <div class="hero__say">
+    <p class="pill">Early build. Scoring goes live next.</p>
+    <h1>Your plays.<br>Your friends.<br>One board.</h1>
+    <p class="lead">Screenshot any bet or trade you already made. Exile reads it, locks it before it starts, and scores it against your friends.</p>
+    <div class="actions">
+      <a class="btn when-out" href="/account?new=1">Start your board</a>
+      <a class="btn when-in" href="/play">Open your board</a>
+      <button class="btn btn--ghost" type="button" data-pop="p-how">How it works</button>
     </div>
   </div>
-</section>
 
-<section class="brick tone-paper" id="how">
-  <h2>How it works</h2>
-  <p class="intro">Three steps. Free for traders.</p>
-  <ol class="steps">
-    <li><h3>Link your accounts</h3><p>Stocks and options, crypto, and prediction markets. Exile will read your record. It never trades for you or holds your money.</p></li>
-    <li><h3>Trade as usual</h3><p>Your record starts the day you link, and Exile reads it again every night. Trades from before that day are marked as history. Every linked account counts, so nobody shows only the one that won.</p></li>
-    <li><h3>Share your record</h3><p>One page with your return on the money you risked and every closed trade, all in percent. Put the link on a resume or LinkedIn, or send it to a firm.</p></li>
-  </ol>
-</section>
-
-<section class="brick tone-dark" id="board">
-  <h2>The board</h2>
-  <p class="intro">Every month, linked traders are ranked on one board. It resets on the first, so anyone can take the top spot. Pick a trader to open their month.</p>
-  <div class="board sample">
-    <div class="sample__band"><b>Sample month</b><span>Made up traders and made up numbers. The real board has not started.</span></div>
-    <table class="sheet" id="board-table" aria-label="Sample board"></table>
-    <p class="board__foot">Score is the month's return divided by the worst drop from a high. Controlling risk counts as much as making money.</p>
-  </div>
-  <noscript><p>The sample board needs JavaScript to draw.</p></noscript>
-</section>
-
-<section class="brick tone-paper" id="verified">
-  <div class="proof">
-    <div>
-      <h2>What verified means</h2>
-      <span class="proof__stamp" aria-hidden="true">Verified</span>
+  <div class="hero__show" aria-label="A sample board">
+    <div class="slip glass" aria-hidden="true">
+      <span class="slip__app">Screenshot</span>
+      <i></i><i></i><i class="s"></i><i></i><i class="s"></i>
+      <span class="slip__scan"></span>
     </div>
-    <ul class="ticks">
-      <li>Every number in a record comes straight from the linked account. Screenshots are not accepted.</li>
-      <li>A record starts the day you link. Older trades are marked as history.</li>
-      <li>Results are shown in percent. Your balance stays private.</li>
-      <li>Before any report goes to a firm, the trader passes an identity and statement check.</li>
-    </ul>
-  </div>
-  <p class="proof__say">Verified tells you the trades are real. Time tells you whether the trader is any good.</p>
-  <div class="boxes">
-    <div class="box" id="status">
-      <h3>What exists today</h3>
-      <h4 class="cap">Built</h4>
-      <ul class="ticks yes">
-        <li>This site and trader profiles.</li>
-        <li>The <a href="rules.html">rules</a>.</li>
-        <li>Account linking, in a small beta.</li>
-        <li>A dashboard for your own record.</li>
-        <li>A <a href="report.html">sample report</a>, made from sample data.</li>
-      </ul>
-      <h4 class="cap">Not yet</h4>
-      <ul class="ticks no">
-        <li>A real board. Every name and number on the board is sample data.</li>
-        <li>Any trading firm. None has signed on.</li>
-        <li>A company. Exile is run by one person today.</li>
-      </ul>
-      <p class="box__date">Last updated Nov 30, 2026.</p>
-    </div>
-    <div class="box box--dash" id="limits">
-      <h3>What we can't verify</h3>
-      <ul class="ticks">
-        <li><b>Accounts you never link.</b> We see what you connect. Someone could keep their losses somewhere else. That is why a trader hands over statements before a report goes to a firm.</li>
-        <li><b>Skill, from a short record.</b> One month shows how someone handles risk and losses. It does not prove they will keep winning. The longer the record, the more it says.</li>
-        <li><b>Who is behind a wallet.</b> A crypto wallet proves control, not identity. That is what the identity check is for.</li>
-        <li><b>Why a trade was made.</b> We record what happened, not the thinking behind it. That is what a firm's interview is for.</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section class="brick tone-dark firms" id="firms">
-  <div class="aura aura--soft" aria-hidden="true"></div>
-  <div class="firms__grid">
-    <div>
-      <h2>For trading firms</h2>
-      <p class="lead">Trading contests test puzzles and simulated markets. Exile will show you what a person did with real money, day after day, including what they did after a loss.</p>
-      <p class="lead">Account linking is in a small beta. A record needs time before it means anything, so the first reports will cover at least one full month.</p>
-      <div class="firms__cta">
-        <a class="btn btn--solid" href="report.html">See a sample report</a>
-        <a class="btn btn--ghost" href="mailto:everett@joinexile.com?subject=Exile%20for%20firms">Email Everett</a>
+    <div class="demo glass">
+      <div class="demo__top">
+        <div><b>Week of Dec 4</b><span class="cap">Sample board. Made up plays and results.</span></div>
+        <span class="pill pill--blue">5 of 5</span>
       </div>
-    </div>
-    <div class="firms__lists">
-      <div>
-        <h3>What you would get</h3>
-        <ul class="ticks">
-          <li>A one page report on each trader who chooses to share theirs with you.</li>
-          <li>What the report reads: sizing, risk control, and what they did after a loss.</li>
-          <li>The record behind it: every linked account and every trade.</li>
-          <li>Identity and statements checked before any report reaches you.</li>
-        </ul>
-      </div>
-      <div>
-        <h3>What we ask</h3>
-        <ul class="ticks">
-          <li>One thing: look at the reports that reach you.</li>
-          <li>Tell us what gets a new trader cut at your desk. The report will measure it.</li>
-          <li>There is no fee today.</li>
-        </ul>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="brick tone-paper2" id="roster">
-  <div class="roster__head">
-    <div>
-      <h2>Traders</h2>
-      <p class="intro">Real people, not sample data. Each one wrote their own profile. A record marked Verified was read from a linked account. Everything else is the trader's own words.</p>
-    </div>
-    <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
-  </div>
-  <ul class="people" id="people" hidden></ul>
-  <p class="roster__empty" id="people-empty"><b>No profiles are shown here yet.</b> Profiles are added to this section by hand. Create yours and it gets its own link right away.</p>
-</section>
-
-<section class="brick tone-paper" id="who">
-  <div class="who__grid">
-    <div>
-      <h2>Who is behind this</h2>
-      <p class="who__name">Everett Rosauer <span>founder</span></p>
-      <dl class="record">
-        <div><dt class="cap">School</dt><dd>Lafayette College, economics</dd></div>
-        <div><dt class="cap">Last job</dt><dd>Financial analysis intern at Primergy, summer 2026</dd></div>
-        <div><dt class="cap">Home</dt><dd>Mill Valley, California</dd></div>
-        <div><dt class="cap">Holes in one</dt><dd>1, signed off by the head pro</dd></div>
-      </dl>
-      <div class="who__say">
-        <p>I've been invested in Nvidia since 2019 and Bitcoin since 2016. Today you have to take my word for that. Exile exists so you don't have to.</p>
-        <p>Right now a record means nothing. Anyone can post a screenshot, hide the losses, or show only the account that won. Real skill gets lost in the noise, and the firms that hire traders have no clean way to find it.</p>
-        <p>Exile will read the record straight from the account, across stocks, crypto and prediction markets, so what you see is what happened.</p>
-        <p>If you hire traders, or you want to be one of the first to link, message me.</p>
-      </div>
-      <div class="who__links">
-        <a class="btn btn--ghost btn--small" id="founder-mail" href="mailto:everett@joinexile.com?subject=Exile">everett@joinexile.com</a>
-        <a class="btn btn--ghost btn--small" href="https://www.linkedin.com/in/everett-rosauer-70479b1b5/" rel="noopener">Everett on LinkedIn</a>
-      </div>
-    </div>
-    <div class="stack" id="stack">
-      <ol class="prints" aria-label="Photos of Everett">
-        <li class="print" data-pos="0"><img src="img/everett-0.jpg" width="640" height="800" loading="lazy" alt="Headshot of Everett Rosauer in a navy blazer and a light blue shirt"></li>
-        <li class="print" data-pos="1"><img src="img/everett-1.jpg" width="760" height="950" loading="lazy" alt="Everett Rosauer on a golf green at sunset, holding a white flag that reads hole in one"></li>
-        <li aria-hidden="true"><button class="prints__tap" type="button" id="stack-tap" tabindex="-1"></button></li>
+      <ol class="demo__slots">
+        <li><span class="n">1</span><div><b>NVDA</b><small>Stock, Robinhood</small></div><span class="pill">+3.4%</span><strong class="pos num">+3.4</strong></li>
+        <li><span class="n">2</span><div><b>BTC</b><small>Crypto, Coinbase</small></div><span class="pill">+5.1%</span><strong class="pos num">+1.7</strong></li>
+        <li class="cpt"><span class="n">3</span><div><b>Rams, Lions, 49ers and 2 more</b><small>Combo, Kalshi. Captain, counts double</small></div><span class="pill pill--pos">Hit</span><strong class="pos num">+18.4</strong></li>
+        <li><span class="n">4</span><div><b>Chiefs −3.5</b><small>Bet, DraftKings</small></div><span class="pill pill--neg">Miss</span><strong class="neg num">−5.0</strong></li>
+        <li><span class="n">5</span><div><b>AAPL 370 call</b><small>Option, expires Wednesday</small></div><span class="pill">Open</span><strong class="num mute">0.0</strong></li>
       </ol>
-      <div class="stack__bar">
-        <span class="cap" id="stack-n"></span>
-        <div class="stack__ctl">
-          <button class="btn btn--ghost btn--small" type="button" id="stack-next">Other photo</button>
-        </div>
+      <div class="demo__vs">
+        <div><span class="cap">You</span><b class="num">18.5</b></div>
+        <div class="bar" aria-hidden="true"><i style="width:62%"></i></div>
+        <div class="r"><span class="cap">Jake</span><b class="num">11.2</b></div>
       </div>
-      <p class="stack__cap" id="stack-cap" aria-live="polite"></p>
     </div>
   </div>
 </section>
 
-<section class="brick tone-blue" id="join">
-  <div class="join">
-    <div>
-      <h2>Be one of the first</h2>
-      <p><span class="when-out">Create your profile now. </span>Account linking is in a small beta, and your record starts the day you link.</p>
-    </div>
-    <div class="join__act">
-      <a class="btn when-out" href="/account?new=1">Create your profile</a><a class="btn when-in" href="/dashboard">Open your dashboard</a>
-      <p>Hiring traders? <a href="mailto:everett@joinexile.com?subject=Exile%20for%20firms">Email Everett</a>.</p>
-    </div>
+<section class="more" aria-label="Learn more">
+  <div class="chips">
+    <button class="chip" type="button" data-pop="p-score">How points work</button>
+    <button class="chip" type="button" data-pop="p-play">What you can play</button>
+    <button class="chip" type="button" data-pop="p-clock">The weekly clock</button>
+    <button class="chip" type="button" data-pop="p-fake">Why faking is pointless</button>
+    <button class="chip" type="button" data-pop="p-privacy">What Exile never sees</button>
+    <button class="chip" type="button" data-pop="p-league">Leagues</button>
   </div>
 </section>
 
-<section class="brick tone-paper2 faq" id="faq">
-  <h2>Questions</h2>
-  <details><summary>Is anything live yet?</summary><p>Profiles are, and account linking is in a small beta. The board and the sample profile at the top of this page are still made up. See <a href="#status">what exists today</a>.</p></details>
-  <details><summary>When does it start?</summary><p>Your record starts the day you link and keeps going. There is no start date and no deadline. The board resets at the start of each month.</p></details>
-  <details><summary>Can Exile trade in my account?</summary><p>No. Exile will only read your record. It will not place trades, move money or hold funds.</p></details>
-  <details><summary>Does anyone see my balance?</summary><p>No. Everything on Exile is shown in percent, and Exile stores no dollar amount and no balance.</p></details>
-  <details><summary>How does the board rank people?</summary><p>By score: the month's return divided by the worst drop from a high. A steady month can beat a wild one. The board resets on the first of each month.</p></details>
-  <details><summary>Which markets count?</summary><p>Stocks and options, crypto, and prediction markets. One profile holds all of them. Prediction market trades on sports show on a profile but do not count on the board.</p></details>
-  <details><summary>What does it cost?</summary><p>Nothing. Exile is free for traders.</p></details>
-  <details><summary>Is this investment advice?</summary><p>No. Exile keeps score. It does not tell anyone what to trade, and a high rank is not a recommendation to copy anyone.</p></details>
-  <details><summary>Who can join?</summary><p>Adults 18 and over in the United States.</p></details>
-  <details><summary>Where are the full rules?</summary><p>On the <a href="rules.html">rules page</a>. They cover scoring, fair play and reports for firms.</p></details>
-  <details><summary>Who runs Exile?</summary><p>Everett Rosauer, an economics student at Lafayette College. See <a href="#who">who is behind this</a>.</p></details>
+<section class="steps" aria-label="How it works, in three steps">
+  <button class="step glass" type="button" data-pop="p-how">
+    <span class="step__n">1</span>
+    <h3>Screenshot it</h3>
+    <p>Any bet, trade or position, from any app you already use.</p>
+  </button>
+  <button class="step glass" type="button" data-pop="p-clock">
+    <span class="step__n">2</span>
+    <h3>Lock it</h3>
+    <p>Before it starts. Exile reads the slip and finds the game for you.</p>
+  </button>
+  <button class="step glass" type="button" data-pop="p-score">
+    <span class="step__n">3</span>
+    <h3>Score it</h3>
+    <p>Every play turns into points on the same scale. Best week wins.</p>
+  </button>
+</section>
+
+<section class="facts" aria-label="Built to be fair">
+  <button class="fact glass" type="button" data-pop="p-fair">
+    <b class="num">47 to 52%</b>
+    <span>How often each play style won a matchup in our 400,000 week test. Stocks, bets and mixed boards all land near a coin flip.</span>
+  </button>
+  <button class="fact glass" type="button" data-pop="p-fake">
+    <b class="num">0</b>
+    <span>Points a fake slip gains. Every play is scored at Exile's own odds, set the moment you lock.</span>
+  </button>
+  <button class="fact glass" type="button" data-pop="p-privacy">
+    <b class="num">$0</b>
+    <span>Dollar amounts stored. No stakes, no balances, no payouts. Percent and points only.</span>
+  </button>
+</section>
+
+<section class="band glass">
+  <div>
+    <h2>Run it back every week.</h2>
+    <p class="lead">Five slots. One Captain. Friday at the closing bell, the board locks.</p>
+  </div>
+  <div class="actions">
+    <a class="btn when-out" href="/account?new=1">Start your board</a>
+    <a class="btn when-in" href="/play">Open your board</a>
+    <button class="btn btn--ghost" type="button" data-pop="p-about">Who is behind this</button>
+  </div>
 </section>
 
 </main>
 
 <footer>
   <div class="foot">
-    <div><span class="wordmark">Exile</span></div>
+    <div><a class="wordmark" href="/">Exile</a></div>
     <div>
       <ul class="foot__links">
-        <li><a href="rules.html">Rules</a></li>
-        <li><a href="privacy.html">Privacy</a></li>
-        <li><a href="terms.html">Terms</a></li>
-        <li><a href="report.html">Sample report</a></li>
-        <li class="when-out"><a href="/account?in=1">Log in</a></li>
-        <li class="when-out"><a href="/account?new=1">Sign up</a></li>
-        <li class="when-in"><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/rules">Rules</a></li>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is not a broker, an exchange or an investment adviser. Nothing on this site is investment advice. Trading involves risk, and most traders lose money.</p>
-      <p>The board, the sample profile and the sample traders on this page are made up. They are not real people or real results. Profiles in the Traders section are real people. They wrote their own words, and only a record marked Verified was read from an account.</p>
+      <p>Exile is a free game of skill with no prizes. It holds no money and takes no bets. It is not a broker, a sportsbook or an investment adviser, and nothing here is advice.</p>
+      <p>Sportsbook slips are for people 21 and over. Problem with gambling? Call 1-800-GAMBLER.</p>
       <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
     </div>
   </div>
 </footer>
 
-<dialog class="profile tone-dark" id="profile" aria-labelledby="profile-name">
-  <div class="profile__in" id="profile-in"></div>
-</dialog>
+<!-- Popups. One per question. -->
+<dialog class="pop" id="p-how" aria-labelledby="p-how-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-how-t">How it works</h2>
+  <ol class="steps3">
+    <li><b>Make your play like normal</b><span>Buy the stock, place the bet, take the contract. Use whatever app you already use. Exile never touches your money.</span></li>
+    <li><b>Screenshot it and upload</b><span>The confirmation, your open bets or your positions. Exile reads the pick, finds the game and fills in the odds and start time.</span></li>
+    <li><b>Lock it on your board</b><span>You get five slots a week. Make one your Captain and it counts double.</span></li>
+    <li><b>Watch the points land</b><span>Stocks score on the week's move. Bets score on hit or miss at fair odds. Everything is on one scale.</span></li>
+  </ol>
+</div></dialog>
 
-<script src="config.js"></script>
-<script src="site.js"></script>
-<script src="chart.js"></script>
-<script src="record.js"></script>
-<script src="data.js"></script>
-<script src="home.js"></script>
+<dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-score-t">How points work</h2>
+  <p>Every slot can win or lose up to 10 points. The scales are set so no play type has an edge.</p>
+  <h3>Stocks, funds and crypto</h3>
+  <ul class="rows">
+    <li><span>Stock or fund moves 1% in the week</span><span>1 point</span></li>
+    <li><span>Leveraged fund moves 2%</span><span>1 point</span></li>
+    <li><span>Crypto moves 3%</span><span>1 point</span></li>
+  </ul>
+  <h3>Bets, parlays and contracts</h3>
+  <p>Points are 10 times the result minus the fair chance. Long shots pay more and cost less.</p>
+  <ul class="rows">
+    <li><span>Coin flip (50% chance)</span><span>+5 or −5</span></li>
+    <li><span>Favorite (75% chance)</span><span>+2.5 or −7.5</span></li>
+    <li><span>Long shot parlay (10% chance)</span><span>+9 or −1</span></li>
+  </ul>
+  <h3>Options</h3>
+  <p>A call hits if the stock closes above the strike on expiry day. A put hits if it closes below. Scored like a bet at fair odds.</p>
+  <h3>Extras</h3>
+  <ul class="ticks">
+    <li><b>Captain:</b> one slot a week counts double.</li>
+    <li><b>Empty slot:</b> scores as the S&amp;P 500's week, so nobody is punished for playing less.</li>
+  </ul>
+</div></dialog>
+
+<dialog class="pop" id="p-play" aria-labelledby="p-play-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-play-t">What you can play</h2>
+  <ul class="ticks">
+    <li><b>Stocks and funds.</b> One order or your whole positions screen.</li>
+    <li><b>Crypto.</b> Any coin with a public price.</li>
+    <li><b>Options.</b> Calls and puts you bought. The expiry date has to show.</li>
+    <li><b>Sports bets.</b> Moneylines, spreads, totals, props.</li>
+    <li><b>Parlays.</b> Same game parlays included.</li>
+    <li><b>Prediction markets.</b> Single contracts and combos.</li>
+  </ul>
+  <h3>Not on the board yet</h3>
+  <p>Live bets, options you sold, pick'em apps and bets that settle months out.</p>
+  <h3>You do not need to play everything</h3>
+  <p>All stocks, all bets or a mix. The scoring is balanced so each style wins about half the time.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-clock-t">The weekly clock</h2>
+  <p>Exile runs on one clock. Yours and your phone's do not count.</p>
+  <ul class="rows">
+    <li><span>Board locks. Stocks, crypto and options must be in</span><span>Fri 4:00 pm ET</span></li>
+    <li><span>Bets must be in, and before their game starts</span><span>Mon 9:30 am ET</span></li>
+    <li><span>Week ends and points are final</span><span>Next Fri 4:00 pm ET</span></li>
+  </ul>
+  <h3>Why bets close Monday morning</h3>
+  <p>So nobody waits to see how the stock players are doing, then picks a bet to match. In our test, one late slot turned a fair matchup into a 62% edge.</p>
+  <h3>Changed your mind?</h3>
+  <p>Stocks can be swapped until the lock. A bet can be taken back for 10 minutes, then it stays.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-fake-t">Why faking is pointless</h2>
+  <p>A screenshot only tells Exile <b>what</b> you played. Public data decides <b>how</b> it scores. So a fake slip is just a normal pick at fair odds.</p>
+  <ul class="ticks">
+    <li><b>Exile's odds, not the slip's.</b> Each pick is priced from a dozen sportsbooks the moment you lock. Typing in better odds gets you nothing.</li>
+    <li><b>Exile's clock.</b> A play has to lock before the game starts. The start time comes from the sports feed, not from you.</li>
+    <li><b>Placed slips only.</b> A slip with a Place Bet button still on it is turned away.</li>
+    <li><b>One slip, once.</b> The bet ID is fingerprinted, so the same slip cannot be used twice.</li>
+    <li><b>Edits show.</b> Anything you change by hand is marked on the play for your league to see.</li>
+  </ul>
+  <h3>The honest limit</h3>
+  <p>Exile cannot prove you put real money down. It can make sure that lying about it never wins you a point.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-privacy" aria-labelledby="p-privacy-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-privacy-t">What Exile never sees</h2>
+  <ul class="ticks">
+    <li><b>Your logins.</b> No broker, sportsbook or exchange is ever connected.</li>
+    <li><b>Your money.</b> Exile holds no funds and places no bets or trades.</li>
+    <li><b>Your amounts.</b> Stakes, balances and payouts are never stored or shown.</li>
+    <li><b>Your screenshots.</b> Each one is read once and dropped. It is never saved.</li>
+  </ul>
+  <h3>The one exception, in plain words</h3>
+  <p>When a slip prints a cost and a payout but no odds, the reader divides one by the other to get the odds. The two numbers are thrown away right after.</p>
+  <p><a href="/privacy">Read the full privacy page</a></p>
+</div></dialog>
+
+<dialog class="pop" id="p-fair" aria-labelledby="p-fair-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-fair-t">Is it fair?</h2>
+  <p>We ran 400,000 made up weeks before building anything. These are test results built on assumptions, not real league data.</p>
+  <ul class="rows">
+    <li><span>Any play style against any other</span><span>47 to 52%</span></li>
+    <li><span>A sharp bettor, weekly win rate</span><span>57%</span></li>
+    <li><span>Raw percent returns (the broken way)</span><span>98% bettor decides</span></li>
+  </ul>
+  <h3>What that means</h3>
+  <p>Luck swings a single week. Over a season, the player who picks better wins more. That is the same deal fantasy football gives you.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-league" aria-labelledby="p-league-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-league-t">Leagues</h2>
+  <p class="pill">Coming next</p>
+  <ul class="ticks">
+    <li><b>Private leagues.</b> One invite link for your group chat.</li>
+    <li><b>Head to head.</b> A new matchup every week, like fantasy.</li>
+    <li><b>Your league, your format.</b> Everything, markets only or bets only.</li>
+    <li><b>Last place gets exiled.</b> What that means is up to your league.</li>
+  </ul>
+  <p>Your board works today. Start filling it and you are ready when leagues open.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-about" aria-labelledby="p-about-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-about-t">Who is behind this</h2>
+  <p>Exile is built by Everett Rosauer, an economics student at Lafayette College who trades stocks, crypto and prediction markets and wanted one scoreboard for all of it.</p>
+  <p>It is free, has no prizes and makes no money from your plays.</p>
+  <div class="actions">
+    <a class="btn btn--small" href="mailto:hello@joinexile.com?subject=Exile">hello@joinexile.com</a>
+    <a class="btn btn--ghost btn--small" href="https://www.linkedin.com/in/everett-rosauer-70479b1b5/" rel="noopener">LinkedIn</a>
+  </div>
+</div></dialog>
+
+<script src="/config.js"></script>
+<script src="/site.js"></script>
+<script src="/home.js"></script>
 </body>
 </html>

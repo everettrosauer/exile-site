@@ -6,16 +6,15 @@
 <title>Your board | Exile</title>
 <meta name="description" content="Your Exile board: five slots a week, filled from screenshots of the bets and trades you already made.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#EDF1F7">
+<meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="/site.css">
-<link rel="stylesheet" href="/pages.css">
 <link rel="stylesheet" href="/play.css">
 </head>
-<body class="light tone-light">
+<body>
 <a class="skip" href="#main">Skip to your board</a>
 
 <header class="top">
@@ -23,160 +22,187 @@
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
       <a class="link" href="/play" aria-current="page">Board</a>
-      <a class="link only-in" href="/dashboard">Dashboard</a>
-      <a class="link only-in" href="/account">Profile and links</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in" href="/account">Profile</a>
+      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
     </nav>
   </div>
 </header>
 
-<main id="main" class="dash board">
+<main id="main" class="board">
   <noscript><div class="card"><p>The board needs JavaScript. Turn it on and reload this page.</p></div></noscript>
 
-  <div class="dash__wait" id="b-wait" role="status" aria-label="Loading your board">
-    <span class="skel" style="width:200px;height:34px"></span>
-    <span class="skel" style="width:min(520px,90%);height:40px;margin-top:14px;border-radius:999px"></span>
-    <span class="skel" style="width:100%;height:112px;margin-top:16px;border-radius:18px"></span>
-    <span class="skel" style="width:100%;height:112px;margin-top:10px;border-radius:18px"></span>
-    <span class="skel" style="width:100%;height:112px;margin-top:10px;border-radius:18px"></span>
+  <div id="b-wait" role="status" aria-label="Loading your board">
+    <span class="skel" style="width:220px;height:40px"></span>
+    <span class="skel" style="width:100%;height:84px;margin-top:22px;border-radius:22px"></span>
+    <span class="skel" style="width:100%;height:84px;margin-top:10px;border-radius:22px"></span>
+    <span class="skel" style="width:100%;height:84px;margin-top:10px;border-radius:22px"></span>
   </div>
 
-  <div class="card card--narrow" id="b-oops" role="alert" hidden>
-    <h1 class="headline">Your board</h1>
-    <p><b>Your board could not be loaded.</b></p>
-    <p id="b-oops-d">Check your connection and reload. Nothing was changed.</p>
-    <div class="actions"><button class="btn btn--small" type="button" id="b-reload">Reload</button></div>
+  <div class="card" id="b-oops" hidden>
+    <h1>The board did not load</h1>
+    <p class="lead" id="b-oops-d">Check your connection and try again.</p>
+    <button class="btn" type="button" id="b-reload">Reload</button>
   </div>
 
-  <!-- Signed out -->
-  <div class="card card--narrow" id="b-out" hidden>
-    <h1 class="headline">Your board</h1>
-    <p class="lead">Five slots a week. Fill them with the bets and trades you already made, from a screenshot. Log in to start yours.</p>
-    <div class="actions"><a class="btn" href="/account?in=1">Log in</a><a class="btn btn--ghost" href="/account?new=1">Sign up</a></div>
+  <div class="card" id="b-out" hidden>
+    <h1>Your board</h1>
+    <p class="lead">Five slots a week, filled from screenshots of plays you already made. Log in to start.</p>
+    <div class="actions">
+      <a class="btn" href="/account?new=1">Create an account</a>
+      <a class="btn btn--ghost" href="/account?in=1">Log in</a>
+    </div>
   </div>
 
-  <!-- Signed in -->
   <div id="b-in" hidden>
-    <div class="dh">
-      <h1>Your board</h1>
-      <div class="actions"><button class="btn" type="button" id="b-add">Add a play</button></div>
-    </div>
-
-    <div class="wk">
-      <div class="seg" role="group" aria-label="Which week">
-        <button type="button" id="b-tab-live" aria-pressed="false">This week</button>
-        <button type="button" id="b-tab-next" aria-pressed="true">Next week</button>
+    <div class="bhead">
+      <div>
+        <h1>Your board</h1>
+        <p class="cap" id="b-sub"></p>
       </div>
-      <p class="wk__line" id="b-line"></p>
+      <button class="btn" type="button" id="b-add">Add a play</button>
     </div>
 
-    <dl class="status" id="b-strip">
-      <div><dt>Stocks and crypto lock</dt><dd id="b-s-lock"></dd></div>
-      <div><dt>Bets close</dt><dd id="b-s-bets"></dd></div>
-      <div><dt>Slots filled</dt><dd id="b-s-slots"></dd></div>
-    </dl>
+    <div class="bbar">
+      <div class="seg" role="tablist" aria-label="Which week">
+        <button type="button" role="tab" id="tab-live" aria-selected="false">This week</button>
+        <button type="button" role="tab" id="tab-next" aria-selected="true">Next week</button>
+      </div>
+      <div class="chips">
+        <button class="chip" type="button" data-pop="p-score">Points</button>
+        <button class="chip" type="button" data-pop="p-clock">The clock</button>
+        <button class="chip" type="button" data-pop="p-fake">Exile's line</button>
+      </div>
+    </div>
 
+    <div class="wk glass" id="b-week" aria-live="polite"></div>
     <p class="form__status" id="b-status" role="status" aria-live="polite"></p>
     <ol class="slots" id="b-slots" aria-label="Your five slots"></ol>
-
-    <section class="how" aria-labelledby="b-how-h">
-      <h2 id="b-how-h">How a slot scores</h2>
-      <ul>
-        <li><b>Stocks and funds:</b> 1 point for every 1% the price moves, from Friday's close to the next Friday's close. Crypto is 1 point per 3%.</li>
-        <li><b>Bets, parlays and contracts:</b> 10 points times how far you beat the odds. A coin flip is plus 5 or minus 5. A long shot wins more and loses less.</li>
-        <li><b>Every slot</b> tops out at 10 points up or down. An empty slot scores as the S&amp;P 500's week.</li>
-        <li><b>Never dollars.</b> The screenshot is read once and deleted. Stakes, payouts and balances are not kept.</li>
-      </ul>
-      <p class="how__beta">Early build. Plays lock in now. Points are worked out once the scoring job ships.</p>
-    </section>
+    <p class="cap" id="b-foot"></p>
   </div>
 </main>
-
-<!-- Add a play: choose a screenshot, check what was read, lock it in. -->
-<dialog class="sheet" id="add" aria-labelledby="add-h">
-  <div class="sheet__top">
-    <h2 class="card__t" id="add-h">Add a play</h2>
-    <button class="sheet__x" type="button" id="add-x" aria-label="Close">Close</button>
-  </div>
-
-  <div id="add-pick">
-    <label class="drop filebtn">
-      <b>Choose a screenshot</b>
-      <span>A placed bet, a parlay, an order, a position, or your list of holdings.</span>
-      <input type="file" id="add-file" accept="image/png,image/jpeg,image/webp,image/*">
-    </label>
-    <ul class="ticks sheet__tips">
-      <li>Upload it before the game or the week starts.</li>
-      <li>It is read once and deleted. Dollar amounts are never kept.</li>
-    </ul>
-    <p class="form__status" id="add-pick-s" role="status" aria-live="polite"></p>
-  </div>
-
-  <div id="add-wait" role="status" hidden>
-    <p class="sheet__wait"><span class="spin" aria-hidden="true"></span>Reading your screenshot.</p>
-  </div>
-
-  <div id="add-no" hidden>
-    <div class="oops"><p><b>That one cannot go on the board.</b></p><p id="add-no-why"></p></div>
-    <div class="actions" style="margin-top:16px"><button class="btn btn--small" type="button" id="add-again">Try another screenshot</button></div>
-  </div>
-
-  <!-- A bet, a parlay or a prediction market contract -->
-  <form id="add-yn" novalidate hidden>
-    <p class="sheet__kind"><span class="pill" id="yn-kind"></span><span class="tag tag--plain">Receipt</span><span class="sheet__from" id="yn-from"></span></p>
-    <label class="field" for="yn-label">The play
-      <input type="text" id="yn-label" maxlength="120" required>
-    </label>
-    <ul class="legs" id="yn-legs" hidden></ul>
-    <div class="row2">
-      <label class="field" for="yn-odds" id="yn-odds-wrap">Odds
-        <input type="text" id="yn-odds" inputmode="text" autocomplete="off" placeholder="+150 or -110" maxlength="8">
-      </label>
-      <label class="field" for="yn-price" id="yn-price-wrap" hidden>Price you paid, in cents
-        <input type="number" id="yn-price" inputmode="decimal" min="1" max="99" step="0.1" placeholder="62">
-      </label>
-      <label class="field" for="yn-start">Starts <span class="count" id="yn-start-note"></span>
-        <input type="datetime-local" id="yn-start">
-      </label>
-    </div>
-    <div class="math" id="yn-math" aria-live="polite"></div>
-    <label class="check" id="yn-cap-row"><input type="checkbox" id="yn-cap"><span>Make this my captain. A captain's points count double.</span></label>
-    <label class="check" id="yn-21-row" hidden><input type="checkbox" id="yn-21"><span>I am 21 or older. Sportsbook slips need this once.</span></label>
-    <p class="form__status" id="yn-status" role="status" aria-live="polite"></p>
-    <div class="form__row"><button class="btn" type="submit" id="yn-go">Lock it in</button><button class="btn btn--ghost" type="button" data-again>Use a different screenshot</button></div>
-    <p class="form__fine">After 10 minutes a bet stays on your board. That stops anyone keeping only the bets whose odds moved their way.</p>
-  </form>
-
-  <!-- One holding, or several picked from a portfolio screenshot -->
-  <form id="add-hold" novalidate hidden>
-    <p class="sheet__kind"><span class="pill">Holdings</span><span class="tag tag--plain">Receipt</span><span class="sheet__from" id="hold-from"></span></p>
-    <fieldset>
-      <legend id="hold-legend">Pick what goes on your board</legend>
-      <div class="chips" id="hold-list"></div>
-    </fieldset>
-    <p class="form__fine" id="hold-note"></p>
-    <p class="form__status" id="hold-status" role="status" aria-live="polite"></p>
-    <div class="form__row"><button class="btn" type="submit" id="hold-go">Add to my board</button><button class="btn btn--ghost" type="button" data-again>Use a different screenshot</button></div>
-  </form>
-</dialog>
 
 <footer>
   <div class="foot">
     <div><a class="wordmark" href="/">Exile</a></div>
     <div>
       <ul class="foot__links">
-        <li><a href="/">Home</a></li>
         <li><a href="/rules">Rules</a></li>
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is not a broker, a sportsbook, an exchange or an investment adviser. It holds no money and takes no bets. Nothing on this site is advice.</p>
-      <p>Contact: <span data-contact="Exile board"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
+      <p>Exile is a free game with no prizes. It holds no money and takes no bets. Nothing here is advice.</p>
     </div>
   </div>
 </footer>
 
+<!-- Add a play: choose a screenshot, check what was read, lock it in. -->
+<dialog class="pop sheet" id="add" aria-labelledby="add-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="add-t">Add a play</h2>
+
+  <div id="add-pick">
+    <label class="drop">
+      <input type="file" id="add-file" accept="image/png,image/jpeg,image/webp">
+      <b>Choose a screenshot</b>
+      <span>The confirmation, your open bets or your positions.</span>
+    </label>
+    <p class="form__fine">It is read once and never saved. Dollar amounts are never stored. <span id="add-left"></span></p>
+    <p class="form__status is-error" id="add-pick-status" role="status"></p>
+  </div>
+
+  <div id="add-wait" hidden>
+    <div class="reading"><span class="spin" aria-hidden="true"></span><div><b>Reading your screenshot</b><span id="add-wait-d">Finding the game and the odds.</span></div></div>
+  </div>
+
+  <div id="add-no" hidden>
+    <div class="nope"><b>This one cannot go on the board</b><p id="add-no-why"></p></div>
+    <ul class="legs" id="add-no-legs"></ul>
+    <div class="actions"><button class="btn" type="button" id="add-again">Try another screenshot</button></div>
+  </div>
+
+  <form id="add-form" hidden novalidate>
+    <div class="got">
+      <span class="pill" id="got-kind"></span>
+      <b id="got-label"></b>
+      <span class="cap" id="got-sub"></span>
+    </div>
+    <ul class="legs" id="got-legs"></ul>
+    <div class="chips" id="got-names" hidden></div>
+
+    <div class="linebox" id="got-line" hidden>
+      <div><span class="cap">Fair chance</span><b class="num" id="got-chance"></b></div>
+      <div><span class="cap">If it hits</span><b class="num pos" id="got-hit"></b></div>
+      <div><span class="cap">If it misses</span><b class="num neg" id="got-miss"></b></div>
+    </div>
+    <p class="cap" id="got-src"></p>
+
+    <label class="field" id="f-odds" hidden>Odds on the slip
+      <input type="text" id="in-odds" inputmode="text" autocomplete="off" placeholder="Like -110 or +150">
+    </label>
+    <label class="field" id="f-price" hidden>Price you paid, in cents
+      <input type="number" id="in-price" min="1" max="99" step="0.1" inputmode="decimal" placeholder="1 to 99">
+    </label>
+    <label class="field" id="f-start" hidden>When does it start? (your time)
+      <input type="datetime-local" id="in-start">
+    </label>
+
+    <p class="where" id="got-where"></p>
+    <label class="check" id="f-captain"><input type="checkbox" id="in-captain"><span>Make this my Captain. It counts double, win or lose.</span></label>
+    <label class="check" id="f-adult" hidden><input type="checkbox" id="in-adult"><span>I am 21 or older. Sportsbook slips are for people 21 and over.</span></label>
+    <p class="form__status is-error" id="add-status" role="status" aria-live="polite"></p>
+    <div class="actions">
+      <button class="btn" type="submit" id="add-lock">Lock it in</button>
+      <button class="btn btn--ghost" type="button" id="add-other">Different screenshot</button>
+    </div>
+  </form>
+</div></dialog>
+
+<dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-score-t">How points work</h2>
+  <p>Every slot can win or lose up to 10 points.</p>
+  <ul class="rows">
+    <li><span>Stock or fund moves 1%</span><span>1 point</span></li>
+    <li><span>Leveraged fund moves 2%</span><span>1 point</span></li>
+    <li><span>Crypto moves 3%</span><span>1 point</span></li>
+    <li><span>Coin flip bet</span><span>+5 or −5</span></li>
+    <li><span>10% long shot</span><span>+9 or −1</span></li>
+  </ul>
+  <ul class="ticks">
+    <li><b>Options</b> score like a bet: the stock has to close past the strike on expiry day.</li>
+    <li><b>Captain</b> counts double.</li>
+    <li><b>An empty slot</b> scores as the S&amp;P 500's week.</li>
+  </ul>
+</div></dialog>
+
+<dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-clock-t">The weekly clock</h2>
+  <ul class="rows">
+    <li><span>Stocks, crypto and options must be in</span><span>Fri 4:00 pm ET</span></li>
+    <li><span>Bets must be in, and before the game starts</span><span>Mon 9:30 am ET</span></li>
+    <li><span>Week ends</span><span>Next Fri 4:00 pm ET</span></li>
+  </ul>
+  <p>Stocks can be swapped until the lock. A bet can be taken back for 10 minutes, then it stays.</p>
+  <p>An option has to expire inside the board's week, so it goes on the board that locks the Friday before.</p>
+</div></dialog>
+
+<dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-fake-t">Exile's line</h2>
+  <p>Your screenshot says <b>what</b> you played. Exile decides the odds it scores at.</p>
+  <ul class="ticks">
+    <li>Each pick is matched to a real game and priced from a dozen sportsbooks, with the house cut taken out.</li>
+    <li>If the slip's own odds are worse for you than that, the slip's odds are used.</li>
+    <li>Picks the feed cannot price, like most player props, use the slip and say so.</li>
+  </ul>
+  <p>So odds that look too good on a slip gain nothing.</p>
+</div></dialog>
+
 <script src="/config.js"></script>
 <script src="/site.js"></script>
+<script src="/home.js"></script>
 <script src="/vendor/supabase-2.119.2.js"></script>
 <script src="/play.js"></script>
 </body>

@@ -10,7 +10,7 @@
 
   if (!window.supabase || !cfg){ vLoad.textContent = "Profiles could not load. Reload the page, or write to hello@joinexile.com."; return; }
   const sb = window.supabase.createClient(cfg.url, cfg.key);
-  window.EXILE.sb = sb;   /* link.js uses the same signed in client */
+  window.EXILE.sb = sb;
   const tell = () => document.dispatchEvent(new CustomEvent("exile:account", {detail:{user: me, profile: profile}}));
   const photoURL = path => cfg.url + "/storage/v1/object/public/avatars/" + path;
   const HANDLE = /^[a-z0-9_]{3,20}$/;
@@ -18,7 +18,7 @@
 
   let me = null, profile = null, newPhoto = null, dropPhoto = false, previewURL = null;
   let fresh = null;        /* "up" or "in" right after this page signed someone in, so they can be sent on */
-  let linked = 0;          /* how many accounts are linked, told to us by link.js */
+  let linked = 0;
   const signedIn = on => { if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(on); };
 
   /* ---------- sign up or log in ---------- */
@@ -33,7 +33,7 @@
     auPass.autocomplete = m === "up" ? "new-password" : "current-password";
     auSubmit.textContent = m === "up" ? "Sign up" : "Log in";
     $("au-title").textContent = m === "up" ? "Create your account" : "Log in";
-    $("au-lead").textContent = m === "up" ? "Free for traders. An email and a password is all it takes to start." : "Welcome back. Log in to open your dashboard.";
+    $("au-lead").textContent = m === "up" ? "Free. An email and a password is all it takes to start." : "Welcome back. Log in to open your board.";
     say(auStatus, "");
   }
   $("mode-up").addEventListener("click", () => setMode("up"));
@@ -98,12 +98,10 @@
     if (previewURL){ URL.revokeObjectURL(previewURL); previewURL = null; }
     countHeadline(); countAbout(); paintAvatar();
     $("who-line").textContent = profile
-      ? (profile.listed ? "Your profile is live at its own link and shown on the home page." : "Your profile is live at its own link. It is not on the home page, so only people with the link can find it.")
+      ? "Logged in as " + me.email + ". This is what your league sees."
       : "Logged in as " + me.email + ". Fill this in and save to make your profile.";
     steps();
-    $("dash-link").hidden = !profile;
-    viewLink.hidden = !profile;
-    if (profile) viewLink.href = "/t/" + profile.handle;
+    viewLink.hidden = true;
     $("danger").hidden = !profile;
     edSave.textContent = profile ? "Save changes" : "Create profile";
     tell();
@@ -114,9 +112,8 @@
     const two = $("ac-step-2"), three = $("ac-step-3"), hasProfile = !!profile, hasLink = linked > 0;
     two.className = hasProfile ? "is-done" : "is-now";
     $("ac-step-2-s").textContent = hasProfile ? "Done." : "Fill in the form below and save.";
-    three.className = hasLink ? "is-done" : hasProfile ? "is-now" : "";
-    $("ac-step-3-s").textContent = hasLink ? "Done." : "Further down this page. Read only.";
-    $("ac-steps").hidden = !me || (hasProfile && hasLink);
+    three.className = hasProfile ? "is-now" : "";
+    $("ac-steps").hidden = !me || hasProfile;
   }
   document.addEventListener("exile:links", ev => { linked = (ev.detail && ev.detail.active) || 0; if (me) steps(); });
 
@@ -185,8 +182,7 @@
       profile = res.data;
       if (old && (uploaded || dropPhoto)) sb.storage.from("avatars").remove([old]);   /* tidy up the old photo; fine if it fails */
       fill();
-      say(edStatus, "Saved. Your profile is at joinexile.com/t/" + profile.handle + (first ? ". Next: link an account, just below." : ""));
-      if (first){ const l = $("links"); if (l && l.scrollIntoView) l.scrollIntoView({block:"start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+      say(edStatus, first ? "Saved. Next: fill your board." : "Saved.");
     } catch (x) {
       if (uploaded) sb.storage.from("avatars").remove([uploaded]);
       const code = x && x.error && x.error.code, msg = String((x && x.error && x.error.message) || "");
@@ -223,8 +219,8 @@
     me = session.user; signedIn(true);
     const res = await sb.from("profiles").select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").eq("id", me.id).maybeSingle();
     profile = res.error ? null : res.data;
-    /* Signing in with a profile already made: the dashboard is the place to land. */
-    if (fresh === "in" && profile && !res.error){ location.replace("/dashboard"); return; }
+    /* Signing in with a profile already made: the board is the place to land. */
+    if (fresh === "in" && profile && !res.error){ location.replace("/play"); return; }
     fresh = null;
     fill(); show("in");
     if (res.error) say(edStatus, "Your profile could not be loaded. Reload the page before you edit.", true);
