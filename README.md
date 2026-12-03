@@ -2,18 +2,23 @@
 
 Static site for Exile. No build step. Vercel serves the files as they are.
 
-Exile is a free game: friends fill a weekly board with plays they already made in any app (stocks, crypto, options, bets, parlays, prediction markets), each one read from a screenshot and scored on one scale.
+Exile is a free fantasy league for friends. Each manager fills a weekly lineup with plays they already made in any app (bets, parlays, prediction markets, stocks, crypto, options). Every play is read from a screenshot, followed from public data and scored on one scale. Managers face off head to head each week.
 
 ## Pages
-- `index.html` home page (`home.css`). One sample board, and popups for everything else
-- `play.html` + `play.css` + `play.js` the board, at `/play`: five slots a week, filled from screenshots
+- `index.html` home page (`home.css`). One sample matchup, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
+- `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: the score, both lineups slot by slot, what changed, what can still change it. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
+- `play.html` + `play.css` + `play.js` your lineup, at `/play`: five slots a week, filled from screenshots
+- `league.html` + `league.js` (`league.css`) your leagues, starting one, standings, schedule, awards, the invite link and the commissioner's controls, at `/league`
+- `join.html` + `join.js` an invite link, at `/join?code=...`. Shows the league before anyone signs in
+- `manager.html` + `manager.js` a manager's page, at `/manager?user=...`. Only league mates can open it
 - `account.html` + `account.js` sign up, log in and edit your profile, at `/account`
 - `rules.html`, `privacy.html`, `terms.html` plain pages
 
 ## Shared files
-- `site.css` the whole look: colour tokens, type, glass panels, buttons, chips, forms, popups, the plain page sheet
-- `home.js` opens and closes popups. Any button with `data-pop="some-id"` opens the `<dialog class="pop" id="some-id">`. Loaded by the home page and the board
-- `site.js` keeps the Log in and Your board buttons in step with who is signed in
+- `site.css` the whole look: colour tokens, type, glass panels, buttons, chips, forms, popups, the phone tab bar, the live dot, the plain page sheet
+- `app.js` shared by the app pages: calling the server, dates, points, avatars, toasts, sharing
+- `home.js` opens and closes popups. Any button with `data-pop="some-id"` opens the `<dialog class="pop" id="some-id">`
+- `site.js` keeps the nav in step with who is signed in
 - `config.js` contact addresses and the public Supabase settings
 - `vendor/` the pinned Supabase browser library
 - `vercel.json` clean URLs, redirects from old pages, security headers
@@ -25,11 +30,13 @@ Exile is a free game: friends fill a weekly board with plays they already made i
 - Detail lives in popups, not on the page.
 
 ## Data
-- Profiles live in the `profiles` table and photos in the `avatars` bucket.
-- Plays live in the `plays` table. Odds, cents, percents and points only. No dollar amount, no stake, no balance, no unit count.
-- Two Supabase Edge Functions do the work. Their source is not in this repo.
-  - `receipts` reads a screenshot, decides which week a play belongs to and when it locks, and is the only thing that writes plays. The screenshot is read once and never stored.
-  - `feed` matches each pick to a real game and prices it from a sports data feed. Only `receipts` may call it.
+- Nothing on a page decides a score. The server does, and the pages show what it sends.
+- Every table is server only. Pages reach data through Supabase Edge Functions, whose source is kept in a private repository.
+  - `receipts` reads a screenshot, works out which week a play belongs to and when it locks, and writes plays. The screenshot is read once and never stored.
+  - `feed` matches each pick to a real game and prices it from a sports data feed.
+  - `grade` runs on a timer. It follows every pick from public scores, box scores and prices, and settles it.
+  - `league` leagues, invites, matchups, standings and profiles.
+- Plays hold odds, cents, percents and points only. No dollar amount, no stake, no balance, no unit count.
 - No secret may ever be put in this repo. It is public.
 
 To change the contact email, edit `contactEmail` in `config.js`.

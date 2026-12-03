@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your league | Exile</title>
+<meta name="description" content="Your Exile league: standings, this week's matchups, the schedule and the invite link.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#D3DEFF">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/league.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
+      <a class="link only-in in-tabs" href="/play">Lineup</a>
+      <a class="link only-in in-tabs" href="/league" aria-current="page">League</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in in-tabs" href="/account">Me</a>
+      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="app lg">
+  <noscript><div class="card"><p>Leagues need JavaScript. Turn it on and reload this page.</p></div></noscript>
+  <div id="l-wait" role="status" aria-label="Loading">
+    <span class="skel" style="width:240px;height:38px"></span>
+    <span class="skel" style="width:100%;height:120px;margin-top:16px;border-radius:22px"></span>
+    <span class="skel" style="width:100%;height:220px;margin-top:10px;border-radius:22px"></span>
+  </div>
+  <div class="card empty" id="l-oops" hidden><h2>That did not load</h2><p id="l-oops-d"></p><div class="actions"><button class="btn" type="button" id="l-reload">Try again</button></div></div>
+  <div class="card empty" id="l-out" hidden>
+    <h2>Leagues are for you and your friends</h2>
+    <p>Log in to start a league or open one you were invited to.</p>
+    <div class="actions"><a class="btn" href="/account?in=1&amp;next=%2Fleague">Log in</a><a class="btn btn--ghost" href="/account?new=1&amp;next=%2Fleague">Sign up</a></div>
+  </div>
+
+  <div id="l-list" hidden>
+    <h1>Leagues</h1>
+    <p class="lead" id="l-list-d">A league is you and your friends, one matchup a week.</p>
+    <ul class="lg__list" id="l-mine"></ul>
+    <div class="actions" id="l-list-acts"><button class="btn" type="button" id="l-new-open">Start a league</button></div>
+    <form class="card lg__form" id="l-new" hidden novalidate>
+      <h2>Start a league</h2>
+      <label class="field" id="f-you" hidden>Your name, as friends will see it<input id="in-you" type="text" maxlength="40" autocomplete="nickname" placeholder="Your first name works"></label>
+      <label class="field">League name<input id="in-name" type="text" maxlength="40" placeholder="Sunday Sweats" required></label>
+      <fieldset class="lg__set"><legend>What counts</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="format" value="everything" checked>Everything</label>
+          <label class="chip"><input type="radio" name="format" value="bets">Bets only</label>
+          <label class="chip"><input type="radio" name="format" value="markets">Stocks, crypto and options only</label>
+        </div>
+        <p class="cap" id="format-d">Bets, parlays, prediction markets, stocks, crypto and options all score.</p>
+      </fieldset>
+      <label class="field">Season length<select id="in-weeks"><option value="2">2 weeks</option><option value="4" selected>4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></label>
+      <label class="field">What does last place have to do? <span class="count">optional</span><input id="in-pun" type="text" maxlength="80" placeholder="Wears the jersey for a week. No money."></label>
+      <p class="form__status" id="l-new-status" role="status"></p>
+      <div class="actions"><button class="btn" type="submit" id="l-new-go">Create the league</button><button class="btn btn--ghost" type="button" id="l-new-x">Cancel</button></div>
+    </form>
+  </div>
+
+  <div id="l-in" hidden>
+    <a class="cap lg__back" href="/league">All leagues</a>
+    <h1 id="l-name"></h1>
+    <p class="lg__meta" id="l-meta"></p>
+    <div class="card lg__end" id="l-end" hidden></div>
+
+    <section class="card lg__start" id="l-joined" hidden>
+      <h2>You are in</h2>
+      <p>Next: add a play. Screenshot a bet or a trade you already made. If the season starts this week, it counts.</p>
+      <div class="actions"><a class="btn" href="/play?add=1">Add a play</a><a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a></div>
+    </section>
+
+    <section class="card lg__invite" id="l-invite" hidden>
+      <h2>Invite your friends</h2>
+      <p>Send this link to the group chat. Anyone who opens it sees the league and can join.</p>
+      <div class="lg__link"><input id="l-link" type="text" readonly aria-label="Invite link"><button class="btn btn--small" type="button" id="l-copy">Copy</button><button class="btn btn--ghost btn--small" type="button" id="l-share">Share</button></div>
+      <p class="cap" id="l-invite-d"></p>
+    </section>
+
+    <section class="card lg__start" id="l-start" hidden>
+      <h2 id="l-start-t">Start the season</h2>
+      <p id="l-start-d"></p>
+      <div class="actions"><button class="btn" type="button" id="l-start-this">Start this week</button><button class="btn btn--ghost" type="button" id="l-start-next">Start next Monday</button><button class="btn btn--ghost" type="button" id="l-ask" hidden>Ask them to start</button></div>
+      <p class="form__status" id="l-start-status" role="status"></p>
+    </section>
+
+    <section class="card lg__start" id="l-started" hidden>
+      <h2>The season is on</h2>
+      <p>Exile sends no notifications. Tell the group chat it started.</p>
+      <div class="actions"><button class="btn" type="button" id="l-started-go">Tell the group chat</button></div>
+    </section>
+
+    <section id="l-now-wrap" hidden><h2 class="lg__h" id="l-now-t">This week</h2><ul class="lg__games" id="l-now"></ul></section>
+    <section id="l-recap-wrap" hidden><h2 class="lg__h" id="l-recap-t">Last week</h2><div class="card lg__recap" id="l-recap"></div></section>
+    <section id="l-table-wrap" hidden>
+      <h2 class="lg__h">Standings</h2>
+      <div class="card lg__tablewrap"><table class="lg__table"><thead><tr><th scope="col"><span class="sr">Rank</span></th><th scope="col">Manager</th><th scope="col">Record</th><th scope="col">Points</th><th scope="col" class="lg__run">Run</th></tr></thead><tbody id="l-table"></tbody></table></div>
+      <p class="cap" id="l-pun"></p>
+      <div class="actions lg__post"><button class="btn btn--ghost btn--small" type="button" id="l-post">Post the standings</button></div>
+    </section>
+    <section id="l-sched-wrap" hidden><h2 class="lg__h">Schedule</h2><div id="l-sched"></div></section>
+    <section><h2 class="lg__h" id="l-mem-t">Managers</h2><ul class="lg__members" id="l-members"></ul></section>
+
+    <section class="card lg__boss" id="l-boss" hidden>
+      <h2>Commissioner</h2>
+      <label class="field">League name<input id="b-name" type="text" maxlength="40"></label>
+      <label class="field">What does last place have to do?<input id="b-pun" type="text" maxlength="80" placeholder="No money. Keep it funny."></label>
+      <div id="b-pre">
+        <label class="field">Season length<select id="b-weeks"><option value="2">2 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></label>
+        <label class="field">What counts<select id="b-format"><option value="everything">Everything</option><option value="bets">Bets only</option><option value="markets">Stocks, crypto and options only</option></select></label>
+      </div>
+      <p class="form__status" id="b-status" role="status"></p>
+      <div class="actions"><button class="btn btn--ghost btn--small" type="button" id="b-save">Save</button><button class="btn btn--ghost btn--small" type="button" id="b-code">Make a new invite link</button></div>
+      <p class="cap">To rule on a pick no feed could grade, open the matchup and tap the pick.</p>
+    </section>
+    <div class="actions" id="l-leave-wrap" hidden><button class="btn btn--ghost btn--small" type="button" id="l-leave">Leave this league</button></div>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="App">
+  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
+  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
+  <a href="/league" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+</nav>
+
+<script src="/config.js"></script>
+<script src="/site.js"></script>
+<script src="/home.js"></script>
+<script src="/vendor/supabase-2.119.2.js"></script>
+<script src="/app.js"></script>
+<script src="/league.js"></script>
+</body>
+</html>

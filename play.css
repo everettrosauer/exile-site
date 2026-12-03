@@ -1,7 +1,7 @@
 /* The board page: five glass slots and one sheet for adding a play. */
-.board{max-width:calc(880px + 2 * clamp(12px,3vw,28px));margin:0 auto;padding:clamp(22px,4vw,44px) clamp(12px,3vw,28px) 60px}
+.board{max-width:calc(980px + 2 * clamp(12px,3vw,28px));margin:0 auto;padding:clamp(14px,3vw,34px) clamp(12px,3vw,28px) 90px}
 .bhead{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:20px}
-.bhead h1{font-size:clamp(2rem,4.4vw,3rem);font-weight:300;letter-spacing:-.045em}
+.bhead h1{font-size:clamp(1.6rem,5vw,2.3rem);font-weight:400;letter-spacing:-.03em}
 .bbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .bbar .seg{margin:0}
 .bbar .chip{min-height:36px;padding:0 13px;font-size:.82rem}
@@ -11,26 +11,28 @@
 
 .slots{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
 .slot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;border-radius:22px;background:var(--glass);border:1px solid var(--edge);box-shadow:var(--shadow);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
-.slot.is-cpt{border-color:var(--blue)}
 .slot.is-empty{background:none;border:1.5px dashed var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;align-items:center}
-.slot__spot{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--blue);color:var(--on-blue);font-size:.72rem;font-weight:600}
+.slot__spot{display:inline-block;margin-bottom:8px;padding:3px 10px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:.72rem;font-weight:600}
 .is-empty .slot__spot{background:var(--glass-2);color:var(--mute);border:1px solid var(--line);margin-bottom:4px}
 .slot h3{font-size:1.02rem;font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere}
 .slot__meta{font-size:.8rem;color:var(--mute);margin:2px 0 0}
 .slot__more{font-size:.84rem;color:var(--mute);margin:8px 0 0}
+.slot__foot{grid-column:1/-1;min-width:0;margin-top:-4px}
+.slot__foot>:first-child{margin-top:0}
 .slot__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .slot__legs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:.82rem;color:var(--mute)}
 .slot__legs li{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-radius:10px;background:var(--glass-2);border:1px solid var(--line)}
 .slot__legs li span{font-weight:600;white-space:nowrap}
 .slot__legs .is-won{color:var(--ink)}.slot__legs .is-won span{color:var(--pos)}
 .slot__legs .is-lost span{color:var(--neg)}
+.slot__legs .is-live span{color:var(--blue)}
+.slot__live{color:var(--blue)}
+#got-legs small.is-auto{color:var(--pos)}
+#got-legs small.is-manual{color:var(--ink);font-weight:500}
 .slot__side{display:grid;gap:8px;justify-items:end;text-align:right}
 .slot__pts{font-size:1.25rem;font-weight:500;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
 .slot__pts small{display:block;font-size:.72rem;font-weight:400;letter-spacing:0;color:var(--mute)}
 .slot__acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-.mini{min-height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--glass-2);color:var(--ink);font:500 .78rem/1 var(--ui);cursor:pointer}
-.mini:hover{border-color:var(--blue)}
-.mini--no:hover{border-color:var(--neg);color:var(--neg)}
 .slot.is-empty p{margin:0;font-size:.9rem;color:var(--mute)}
 
 /* The add sheet. On a phone it sits at the bottom like a drawer. */
@@ -54,6 +56,9 @@
 .legs li small{grid-column:1/-1;font-size:.76rem;color:var(--mute)}
 .legs li em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;color:var(--blue)}
 .legs li.is-off small{color:var(--neg)}
+.legs li.legs__sum{display:block;padding:2px 4px;background:none;border:0}
+.legs li.legs__sum small{color:var(--pos);font-weight:500}
+#add-form .actions{position:sticky;bottom:calc(-1 * clamp(22px,4vw,34px));z-index:2;margin:0 calc(-1 * clamp(22px,4vw,34px)) calc(-1 * clamp(22px,4vw,34px));padding:14px clamp(22px,4vw,34px) calc(16px + env(safe-area-inset-bottom,0px));background:var(--ground-2);border-top:1px solid var(--line)}
 .linebox{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
 .linebox div{padding:12px 14px;border-radius:16px;background:var(--glass);border:1px solid var(--line)}
 .linebox b{display:block;font-size:1.3rem;font-weight:500;letter-spacing:-.03em}
@@ -66,3 +71,12 @@
   .linebox b{font-size:1.1rem}
   .bbar .chips{display:none}
 }
+
+.slot__pts .live{font-size:.84rem;font-weight:600;letter-spacing:0}
+.slot__pts .pill{margin-top:6px;font-size:.72rem;font-weight:500;letter-spacing:0}
+
+.attn{margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--blue);background:var(--glass)}
+.attn b{display:block;font-size:.86rem;margin-bottom:4px}
+.attn ul{margin:0;padding-left:18px;font-size:.84rem;color:var(--ink)}
+.attn li{margin:3px 0}
+.attn li.attn__fix{color:var(--mute);list-style:none;margin-left:-18px}

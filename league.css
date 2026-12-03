@@ -1,0 +1,97 @@
+/* League, invite and manager pages. */
+.lg__back{display:inline-block;margin:0 2px 8px;text-decoration:none}
+.lg__back::before{content:"\2039  "}
+.lg__meta{color:var(--mute);margin:0 2px 18px}
+.lg__h{font-size:1.05rem;margin:28px 2px 10px}
+.lg__list,.lg__games,.lg__members,.mg__picks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lg__list a,.lg__list div.glass{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:20px;color:var(--ink);text-decoration:none}
+.lg__list a>span:first-child{display:grid;gap:2px;min-width:0}
+.lg__list small{color:var(--mute);font-size:.82rem}
+.lg__form{margin-top:20px;max-width:560px}
+.lg__form h2{margin:0 0 16px}
+.lg__set{border:0;padding:0;margin:0 0 18px}
+.lg__set legend{padding:0;margin-bottom:8px;font-size:.86rem;font-weight:500;color:var(--mute)}
+.lg__set .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.lg__invite h2,.lg__start h2,.lg__boss h2,.lg__end h2{margin:0 0 6px;font-size:1.2rem}
+.lg__invite p,.lg__start p,.lg__end p{color:var(--mute);margin:0 0 12px}
+.lg__invite,.lg__start,.lg__end{margin-bottom:12px}
+.lg__end{border-color:var(--blue)}
+.lg__link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px}
+.lg__link input{min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font:500 .86rem/1.2 var(--ui)}
+.lg__game{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:14px 16px;border-radius:18px;color:var(--ink);text-decoration:none}
+.lg__game.is-mine{border-color:var(--blue)}
+.lg__n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.lg__n--r{text-align:right}
+.lg__n.is-win{color:var(--ink);font-weight:600}
+.lg__pts{display:flex;align-items:center;gap:10px}
+.lg__pts b{font-weight:500;color:var(--mute);min-width:3.2ch;text-align:right}
+.lg__pts b:last-child{text-align:left}
+.lg__pts b.is-up{font-weight:700;color:var(--ink)}
+.lg__pts i{width:1px;height:16px;background:var(--line)}
+.lg__pts small{color:var(--mute);font-size:.8rem}
+.lg__tag{grid-column:1/-1;justify-self:center;font-size:.76rem}
+.lg__recap{display:grid;gap:2px;padding:8px 18px 16px}
+.lg__aw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
+.lg__aw>span{display:grid;gap:1px;min-width:0}
+.lg__aw small{font-size:.74rem;color:var(--mute)}
+.lg__aw b{font-weight:600}
+.lg__aw span span{font-size:.84rem;color:var(--mute);overflow-wrap:anywhere}
+.lg__aw em{font-style:normal;font-size:1.15rem;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.lg__recap .actions{margin-top:12px}
+.lg__post{margin-top:10px}
+.lg__tablewrap{padding:6px 8px;overflow-x:auto}
+.lg__table{width:100%;border-collapse:collapse;font-size:.92rem}
+.lg__table th{padding:10px 10px 8px;text-align:left;font-size:.74rem;font-weight:500;color:var(--mute)}
+.lg__table td{padding:12px 10px;border-top:1px solid var(--line);white-space:nowrap}
+.lg__table td a{color:var(--ink);font-weight:600;text-decoration:none}
+.lg__table td a:hover{text-decoration:underline}
+.lg__table tr.is-me td{background:var(--glass-2)}
+.lg__table td:first-child{width:28px;color:var(--mute)}
+.lg__week{margin-bottom:8px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.lg__week summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none}
+.lg__week summary::-webkit-details-marker{display:none}
+.lg__week .lg__games{padding:0 10px 10px}
+.lg__members li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:18px}
+.lg__members a{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink);text-decoration:none}
+.lg__members a span:last-child{display:grid;min-width:0}
+.lg__members small{color:var(--mute);font-size:.8rem}
+.lg__boss{margin-top:28px;max-width:560px}
+
+.jn{max-width:620px}
+.jn__card{padding:clamp(22px,5vw,40px)}
+.jn__card h1{font-size:clamp(1.9rem,7vw,2.8rem);margin:2px 0 14px}
+.jn__card h2{font-size:1rem;margin:22px 0 10px}
+.jn__facts{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:6px;color:var(--mute)}
+.jn__facts li{position:relative;padding-left:16px}
+.jn__facts li::before{content:"";position:absolute;left:0;top:.62em;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.jn__pun{margin:12px 0 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--line);color:var(--ink)}
+.jn__card .actions{margin-top:8px}
+
+.mg__head{display:grid;gap:16px}
+.mg__id{display:flex;align-items:center;gap:16px}
+.mg__id h1{margin:0}
+.mg__titles{display:flex;flex-wrap:wrap;gap:6px}
+.mg__titles:empty{display:none}
+.mg__stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.mg__stats div{padding:12px 14px;border-radius:16px;background:var(--glass-2);border:1px solid var(--line)}
+.mg__stats dt{font-size:.74rem;color:var(--mute)}
+.mg__stats dd{margin:2px 0 0;font-size:1.1rem;font-weight:600;letter-spacing:-.02em}
+.mg__vs{margin:0;font-weight:500}
+.mg__picks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:18px}
+.mg__picks li>div:first-child{display:grid;gap:2px;min-width:0}
+.mg__picks small{color:var(--mute);font-size:.78rem}
+.mg__r{display:flex;align-items:center;gap:10px;flex:none}
+.mg__stats .is-wide{grid-column:span 2}
+.mg__stats dd small{display:block;margin-top:2px;font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--mute);white-space:normal}
+@media (max-width:520px){ .lg__link{grid-template-columns:1fr 1fr} .lg__link input{grid-column:1/-1} .lg__run{display:none} .lg__table th,.lg__table td{padding-left:8px;padding-right:8px} .mg__stats{grid-template-columns:1fr 1fr} }
+
+/* round 9: design review */
+.lg__list + .actions{margin-top:16px}
+.lg__boss .cap{margin:12px 0 0}
+.lg__back{padding:11px 0;margin-bottom:0}
+.lg__n{color:var(--ink)}
+.lg__n.is-win{font-weight:600}
+.lg__table th:nth-child(n+3),.lg__table td:nth-child(n+3){width:1%;padding-left:24px;text-align:right}
+.lg__list .live{font-size:.84rem}
+.jn__card .form__fine{margin:14px 0 0}
+@media (min-width:900px){ .lg__game .lg__n:first-child{text-align:right} .lg__game .lg__n--r{text-align:left} .lg__game{column-gap:22px} }

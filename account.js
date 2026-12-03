@@ -32,8 +32,13 @@
     $("au-adult-row").hidden = m !== "up";
     auPass.autocomplete = m === "up" ? "new-password" : "current-password";
     auSubmit.textContent = m === "up" ? "Sign up" : "Log in";
-    $("au-title").textContent = m === "up" ? "Create your account" : "Log in";
-    $("au-lead").textContent = m === "up" ? "Free. An email and a password is all it takes to start." : "Welcome back. Log in to open your board.";
+    const forLeague = (new URLSearchParams(location.search).get("for") || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 40);
+    $("au-title").textContent = forLeague ? (m === "up" ? "Join " + forLeague : "Log in to join " + forLeague) : m === "up" ? "Create your account" : "Log in";
+    $("au-next").hidden = /[?&]next=%2Fjoin/i.test(location.search);
+    $("au-forgot").hidden = m === "up";
+    const invited = /[?&]next=%2Fjoin/i.test(location.search);       /* came from an invite link */
+    $("au-lead").textContent = invited ? (m === "up" ? "Free. An email and a password, then you are in." : "Log in and you are back at your invite.")
+      : m === "up" ? "Free. An email and a password is all it takes to start." : "Welcome back. Log in to open your matchup.";
     say(auStatus, "");
   }
   $("mode-up").addEventListener("click", () => setMode("up"));
@@ -59,7 +64,7 @@
     if (mode === "up" && !auAdult.checked){ say(auStatus, "Tick the box to confirm you are 18 or older and agree to the terms.", true); auAdult.focus(); return; }
     auSubmit.disabled = true; say(auStatus, mode === "up" ? "Creating your account." : "Logging in.");
     try {
-      const res = mode === "up" ? await sb.auth.signUp({email, password}) : await sb.auth.signInWithPassword({email, password});
+      const res = mode === "up" ? await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + "/account"}}) : await sb.auth.signInWithPassword({email, password});
       if (res.error){ say(auStatus, authError(res.error.message), true); return; }
       if (!res.data.session){ setMode("in"); say(auStatus, "Almost there. Check your email for a confirmation link, then come back and log in."); return; }
       fresh = mode;
@@ -182,7 +187,7 @@
       profile = res.data;
       if (old && (uploaded || dropPhoto)) sb.storage.from("avatars").remove([old]);   /* tidy up the old photo; fine if it fails */
       fill();
-      say(edStatus, first ? "Saved. Next: fill your board." : "Saved.");
+      say(edStatus, first ? "Saved. Next: start or join a league." : "Saved.");
     } catch (x) {
       if (uploaded) sb.storage.from("avatars").remove([uploaded]);
       const code = x && x.error && x.error.code, msg = String((x && x.error && x.error.message) || "");
@@ -212,6 +217,21 @@
 
   $("signout").addEventListener("click", async () => { await sb.auth.signOut(); });
 
+  /* ---------- where to go after logging in ---------- */
+  const okPath = p => typeof p === "string" && /^\/[a-z]/.test(p) && !p.startsWith("//") && p.length < 200;
+  const nextParam = new URLSearchParams(location.search).get("next"), cameWithNext = okPath(nextParam);
+  /* Arriving from the confirmation email counts as just having signed in, so an invite is not lost on the way. */
+  const fromEmail = /(^|[#&?])(access_token|code|token_hash)=/.test(location.hash + "&" + location.search);
+  try { if (cameWithNext) localStorage.setItem("exile_next", JSON.stringify({path: nextParam, at: Date.now()})); } catch (_) {}
+  function takeNext(){
+    try {
+      const n = JSON.parse(localStorage.getItem("exile_next") || "null");
+      if (!n || !okPath(n.path) || Date.now() - n.at > 3600e3) { localStorage.removeItem("exile_next"); return null; }
+      if (fresh || cameWithNext || fromEmail) localStorage.removeItem("exile_next");
+      return n.path;
+    } catch (_) { return null; }
+  }
+
   /* ---------- which view ---------- */
   async function enter(session){
     if (!session){ me = null; profile = null; signedIn(false); show("out"); tell(); return; }
@@ -219,8 +239,11 @@
     me = session.user; signedIn(true);
     const res = await sb.from("profiles").select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").eq("id", me.id).maybeSingle();
     profile = res.error ? null : res.data;
-    /* Signing in with a profile already made: the board is the place to land. */
-    if (fresh === "in" && profile && !res.error){ location.replace("/play"); return; }
+    /* Someone who came from an invite link, or any page that asked them to log in, goes straight back there.
+       Otherwise, signing in with a profile already made lands on the matchup. */
+    const back = takeNext();
+    if (back && (fresh || cameWithNext || fromEmail)){ location.replace(back); return; }
+    if (fresh === "in" && profile && !res.error){ location.replace("/matchup"); return; }
     fresh = null;
     fill(); show("in");
     if (res.error) say(edStatus, "Your profile could not be loaded. Reload the page before you edit.", true);

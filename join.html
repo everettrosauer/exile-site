@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join a league | Exile</title>
+<meta name="description" content="You were invited to an Exile league.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#D3DEFF">
+<meta property="og:title" content="You are invited to an Exile league">
+<meta property="og:description" content="A fantasy league for the bets and trades we already make. One matchup a week. Last place gets exiled.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og.png?v=2">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/league.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
+      <a class="link only-in in-tabs" href="/play">Lineup</a>
+      <a class="link only-in in-tabs" href="/league" aria-current="page">League</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in in-tabs" href="/account">Me</a>
+      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="app jn">
+  <noscript><div class="card"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <div id="j-wait" role="status" aria-label="Loading"><span class="skel" style="width:100%;height:260px;border-radius:26px"></span></div>
+  <div class="card empty" id="j-oops" hidden><h2 id="j-oops-t">That invite did not open</h2><p id="j-oops-d"></p><div class="actions"><a class="btn" href="/league">Your leagues</a></div></div>
+  <div class="card jn__card" id="j-in" hidden>
+    <p class="cap" id="j-by"></p>
+    <h1 id="j-name"></h1>
+    <ul class="jn__facts" id="j-facts"></ul>
+    <p class="jn__pun" id="j-pun" hidden></p>
+    <label class="field" id="j-you-f" hidden>Your name, as friends will see it<input id="j-you" type="text" maxlength="40" autocomplete="nickname" placeholder="Your first name works"></label>
+    <p class="form__status" id="j-status" role="status"></p>
+    <div class="actions" id="j-acts"></div>
+    <div id="j-how">
+      <h2>How it works</h2>
+      <ol class="steps3">
+        <li><b>Play like you already do</b><span>Bets, parlays, stocks, crypto. In whatever app you use.</span></li>
+        <li><b>Screenshot it</b><span>Exile reads the slip and locks it before the game starts. No amounts are kept.</span></li>
+        <li><b>Beat one friend a week</b><span>Five slots each. Exile follows every pick live and keeps the score.</span></li>
+      </ol>
+    </div>
+    <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. Sportsbook slips are for people 21 and over.</p>
+  </div>
+</main>
+
+<nav class="tabs" aria-label="App">
+  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
+  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
+  <a href="/league" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+</nav>
+
+<script src="/config.js"></script>
+<script src="/site.js"></script>
+<script src="/home.js"></script>
+<script src="/vendor/supabase-2.119.2.js"></script>
+<script src="/app.js"></script>
+<script src="/join.js"></script>
+</body>
+</html>

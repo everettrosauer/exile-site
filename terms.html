@@ -19,9 +19,11 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link" href="/play">Board</a>
+      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
+      <a class="link only-in in-tabs" href="/play">Lineup</a>
+      <a class="link only-in in-tabs" href="/league">League</a>
       <a class="link" href="/rules">Rules</a>
-      <a class="link only-in" href="/account">Profile</a>
+      <a class="link only-in in-tabs" href="/account">Me</a>
       <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
     </nav>
   </div>
@@ -31,16 +33,16 @@
 <section class="page">
   <article class="doc">
     <h1>Terms</h1>
-    <p class="doc__date">Last updated December 2, 2026</p>
+    <p class="doc__date">Last updated December 3, 2026</p>
     <h2>The short version</h2>
     <ul>
       <li>Exile is a free game. No entry fee, no prizes, no money held.</li>
       <li>It is an early version. Features, rules and scores can change or be wrong.</li>
       <li>Nothing here is advice. Do not bet or trade because of anything on this site.</li>
-      <li>The sample board on the home page is made up.</li>
+      <li>The sample matchup on the home page and the demo page are made up.</li>
     </ul>
     <h2>What Exile is</h2>
-    <p>Exile is run by Everett Rosauer. It turns screenshots of plays you already made elsewhere into points on a board, so friends can compare. It does not place bets or trades, hold money, pay out anything, or take a cut of anything.</p>
+    <p>Exile is run by Everett Rosauer. It turns screenshots of plays you already made elsewhere into points, and matches friends head to head in private leagues. It does not place bets or trades, hold money, pay out anything, or take a cut of anything.</p>
     <h2>Not advice, not a broker, not a sportsbook</h2>
     <p>Exile is not a broker, an exchange, a sportsbook or an investment adviser. Nothing on this site is a suggestion to buy, sell or bet on anything, or to copy anyone. Trading and betting involve risk, and most people lose money.</p>
     <h2>Age and where you live</h2>
@@ -58,7 +60,15 @@
       <li>Exile's clock, Exile's odds and Exile's scoring decide every play. We can correct or void a play that was read wrong or breaks the rules.</li>
     </ul>
     <h2>No money through Exile</h2>
-    <p>Exile has no entry fees and no prizes. Do not use it to run paid contests. Exile does not handle, track or enforce any payment between people.</p>
+    <p>Exile has no entry fees and no prizes. Do not use it to run paid contests, league dues or side bets. Exile does not handle, track or enforce any payment between people.</p>
+    <h2>Leagues</h2>
+    <ul>
+      <li>The people in your league can see your plays, results, record and profile. Join only leagues of people you are fine sharing that with.</li>
+      <li>The person who starts a league is its commissioner. A commissioner can start the season, remove a manager before it starts, and rule on a pick that no public feed can grade. Rulings are shown to the whole league.</li>
+      <li>The last place sentence is the league's own joke. Keep it harmless and free. Exile does not enforce it.</li>
+      <li>Reactions and matchup lines are for the picks, not for going after a person. We can remove them, or the person posting them.</li>
+      <li>Live scores and stats come from free public sources. They can lag or be corrected, and a score can change after a correction.</li>
+    </ul>
     <h2>Profiles</h2>
     <ul>
       <li>Use your own name or a handle. Do not pretend to be someone else.</li>
@@ -98,6 +108,13 @@
     </div>
   </div>
 </footer>
+
+<nav class="tabs" aria-label="App">
+  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
+  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
+  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+</nav>
 
 <script src="/config.js"></script>
 <script src="/site.js"></script>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your matchup | Exile</title>
+<meta name="description" content="Your Exile matchup: both lineups side by side, the score, and what is still in play.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#D3DEFF">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/matchup.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to your matchup</a>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-in in-tabs" href="/matchup" aria-current="page">Matchup</a>
+      <a class="link only-in in-tabs" href="/play">Lineup</a>
+      <a class="link only-in in-tabs" href="/league">League</a>
+      <a class="link" href="/rules">Rules</a>
+      <a class="link only-in in-tabs" href="/account">Me</a>
+      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="app mu">
+  <noscript><div class="card"><p>The matchup needs JavaScript. Turn it on and reload this page.</p></div></noscript>
+
+  <div id="m-wait" role="status" aria-label="Loading your matchup">
+    <span class="skel" style="width:180px;height:18px"></span>
+    <span class="skel" style="width:100%;height:170px;margin-top:14px;border-radius:26px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:12px;border-radius:18px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:8px;border-radius:18px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:8px;border-radius:18px"></span>
+  </div>
+
+  <div class="card empty" id="m-oops" hidden>
+    <h2>That did not load</h2>
+    <p id="m-oops-d">Something went wrong on our side.</p>
+    <div class="actions"><button class="btn" type="button" id="m-reload">Try again</button></div>
+  </div>
+
+  <div class="card empty" id="m-out" hidden>
+    <h2>Your matchup lives here</h2>
+    <p>Log in to see who you are playing this week, who is ahead, and which pick could flip it.</p>
+    <div class="actions"><a class="btn" id="m-login" href="/account?in=1&amp;next=%2Fmatchup">Log in</a><a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a></div>
+  </div>
+
+  <div id="m-none" hidden>
+    <h1>No matchup yet</h1>
+    <p class="lead" id="m-none-d">A matchup needs a league. Start one and send the link to your group chat, or open an invite a friend sent you.</p>
+    <div class="actions" id="m-none-acts">
+      <a class="btn" id="m-none-new" href="/league?new=1">Start a league</a>
+      <a class="btn btn--ghost" id="m-none-fill" href="/play?add=1">Fill your lineup</a>
+      <a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a>
+    </div>
+    <ul class="mu__leagues" id="m-none-leagues"></ul>
+  </div>
+
+  <div id="m-in" hidden>
+    <p class="demo-flag" id="m-demo" hidden>Sample matchup. Every name, pick and score on this page is made up.</p>
+    <div class="mu__meta"><a id="m-league" href="/league"></a><span id="m-week"></span><span id="m-state"></span></div>
+
+    <section class="sb glass" aria-label="Score">
+      <div class="sb__row">
+        <a class="sb__who" id="sb-l-who" href="#"></a>
+        <button class="sb__score" type="button" id="sb-score" aria-label="How the score adds up">
+          <b class="num" id="sb-l-pts">0.0</b><i aria-hidden="true"></i><b class="num" id="sb-r-pts">0.0</b>
+          <small>How it adds up</small>
+        </button>
+        <a class="sb__who sb__who--r" id="sb-r-who" href="#"></a>
+      </div>
+      <div class="sb__bar" aria-hidden="true"><i id="sb-bar"></i></div>
+      <div class="sb__says" id="sb-says"></div>
+      <p class="sb__look" id="sb-look"></p>
+      <p class="sb__look sb__look--them" id="sb-look2"></p>
+      <p class="sb__next" id="sb-next" hidden></p>
+      <div class="sb__acts">
+        <a class="btn btn--small" id="m-add" href="/play?add=1">Add a play</a>
+        <button class="btn btn--ghost btn--small" type="button" id="m-share">Share the score</button>
+        <a class="btn btn--small" id="m-demo-go" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1" hidden>Start a league</a>
+      </div>
+      <p class="cap sb__foot" id="m-foot"></p>
+    </section>
+
+    <section aria-label="Lineups, slot by slot">
+      <div class="mu__names" aria-hidden="true"><span id="col-l"></span><span></span><span id="col-r"></span></div>
+      <ol class="mu__slots" id="m-slots"></ol>
+    </section>
+
+    <section class="mu__talk" id="m-talk" hidden>
+      <label class="field" for="m-say">Say something <span class="count" id="m-say-n">0/80</span>
+        <textarea id="m-say" rows="2" maxlength="80" placeholder="Jenkins carried you. Rams are not saving it." autocomplete="off"></textarea>
+      </label>
+      <button class="btn btn--ghost btn--small" type="button" id="m-say-go">Post it</button>
+      <p class="cap mu__talk-d">Shows on the scoreboard for this week. About the picks, not the person.</p>
+    </section>
+
+    <section aria-labelledby="m-story-t">
+      <h2 class="mu__h" id="m-story-t">What changed</h2>
+      <ol class="mu__story" id="m-story"></ol>
+      <p class="cap" id="m-story-none" hidden>Nothing yet. Picks show up here as they lock, hit and miss.</p>
+    </section>
+  </div>
+</main>
+
+<dialog class="pop" id="p-pick" aria-labelledby="p-pick-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <div id="p-pick-body"></div>
+</div></dialog>
+
+<dialog class="pop" id="p-sum" aria-labelledby="p-sum-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <h2 id="p-sum-t">How the score adds up</h2>
+  <div id="p-sum-body"></div>
+  <p class="cap">Bets score 10 times the result minus the fair chance. Stocks and funds score 1 point for each 1% they move, crypto 1 point for each 3%. A Captain counts double. Size never matters: there are no dollar amounts anywhere in Exile.</p>
+</div></dialog>
+
+<nav class="tabs" aria-label="App">
+  <a href="/matchup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
+  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
+  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+</nav>
+
+<script src="/config.js"></script>
+<script src="/site.js"></script>
+<script src="/home.js"></script>
+<script src="/vendor/supabase-2.119.2.js"></script>
+<script src="/app.js"></script>
+<script src="/demo.js"></script>
+<script src="/matchup.js"></script>
+</body>
+</html>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Your board | Exile</title>
-<meta name="description" content="Your Exile board: five slots a week, filled from screenshots of the bets and trades you already made.">
+<title>Your lineup | Exile</title>
+<meta name="description" content="Your Exile lineup: five slots a week, filled from screenshots of the bets and trades you already made.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -15,24 +15,26 @@
 <link rel="stylesheet" href="/play.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to your board</a>
+<a class="skip" href="#main">Skip to your lineup</a>
 
 <header class="top">
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link" href="/play" aria-current="page">Board</a>
+      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
+      <a class="link only-in in-tabs" href="/play" aria-current="page">Lineup</a>
+      <a class="link only-in in-tabs" href="/league">League</a>
       <a class="link" href="/rules">Rules</a>
-      <a class="link only-in" href="/account">Profile</a>
+      <a class="link only-in in-tabs" href="/account">Me</a>
       <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
     </nav>
   </div>
 </header>
 
 <main id="main" class="board">
-  <noscript><div class="card"><p>The board needs JavaScript. Turn it on and reload this page.</p></div></noscript>
+  <noscript><div class="card"><p>Your lineup needs JavaScript. Turn it on and reload this page.</p></div></noscript>
 
-  <div id="b-wait" role="status" aria-label="Loading your board">
+  <div id="b-wait" role="status" aria-label="Loading your lineup">
     <span class="skel" style="width:220px;height:40px"></span>
     <span class="skel" style="width:100%;height:84px;margin-top:22px;border-radius:22px"></span>
     <span class="skel" style="width:100%;height:84px;margin-top:10px;border-radius:22px"></span>
@@ -40,24 +42,24 @@
   </div>
 
   <div class="card" id="b-oops" hidden>
-    <h1>The board did not load</h1>
+    <h1>Your lineup did not load</h1>
     <p class="lead" id="b-oops-d">Check your connection and try again.</p>
     <button class="btn" type="button" id="b-reload">Reload</button>
   </div>
 
   <div class="card" id="b-out" hidden>
-    <h1>Your board</h1>
+    <h1>Your lineup</h1>
     <p class="lead">Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Fill them from screenshots of plays you already made.</p>
     <div class="actions">
-      <a class="btn" href="/account?new=1">Create an account</a>
-      <a class="btn btn--ghost" href="/account?in=1">Log in</a>
+      <a class="btn" href="/account?new=1&amp;next=%2Fplay">Create an account</a>
+      <a class="btn btn--ghost" href="/account?in=1&amp;next=%2Fplay">Log in</a>
     </div>
   </div>
 
   <div id="b-in" hidden>
     <div class="bhead">
       <div>
-        <h1>Your board</h1>
+        <h1>Your lineup</h1>
         <p class="cap" id="b-sub"></p>
       </div>
       <button class="btn" type="button" id="b-add">Add a play</button>
@@ -116,7 +118,7 @@
   </div>
 
   <div id="add-no" hidden>
-    <div class="nope"><b>This one cannot go on the board</b><p id="add-no-why"></p></div>
+    <div class="nope"><b>This one cannot go in your lineup</b><p id="add-no-why"></p></div>
     <ul class="legs" id="add-no-legs"></ul>
     <div class="actions"><button class="btn" type="button" id="add-again">Try another screenshot</button></div>
   </div>
@@ -127,6 +129,7 @@
       <b id="got-label"></b>
       <span class="cap" id="got-sub"></span>
     </div>
+    <div class="attn" id="got-attn" hidden><b>Check before you lock</b><ul id="got-attn-list"></ul></div>
     <ul class="legs" id="got-legs"></ul>
     <div class="chips" id="got-names" hidden></div>
 
@@ -188,9 +191,10 @@
   </ul>
   <ul class="ticks">
     <li>A bet can be taken back for 10 minutes. Then it stays.</li>
-    <li>Stocks stop counting at Friday's close. <b>Cash out</b> stops one early and keeps its points.</li>
+    <li>Stocks stop counting at Friday's close. <b>Stop counting</b> ends one early and keeps its points.</li>
     <li>An option has to expire in the week you play it.</li>
-    <li>Bets with player picks are finished with a screenshot of the settled slip.</li>
+    <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip.</li>
+    <li>There is no lineup deadline. Hold a slot and fill it later in the week if you want. Each pick only has to be in before its own game starts.</li>
   </ul>
 </div></dialog>
 
@@ -206,10 +210,18 @@
   <p>So odds that look too good on a slip gain nothing.</p>
 </div></dialog>
 
+<nav class="tabs" aria-label="App">
+  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
+  <a href="/play" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
+  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
+  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+</nav>
+
 <script src="/config.js"></script>
 <script src="/site.js"></script>
 <script src="/home.js"></script>
 <script src="/vendor/supabase-2.119.2.js"></script>
+<script src="/app.js"></script>
 <script src="/play.js"></script>
 </body>
 </html>
