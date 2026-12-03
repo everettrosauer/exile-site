@@ -17,7 +17,9 @@
   const HOLD = ["stock", "etf", "crypto"], YESNO = ["bet", "parlay", "contract"];
   const PREDICTION_APP = /kalshi|polymarket|predict|event contract|forecast/i;
   const dlg = $("add"), STEPS = ["add-pick", "add-wait", "add-no", "add-form"];
-  let me = null, board = null, skew = 0, tab = "next", got = null, busy = false, tick = null;
+  const HINT = {"Lock":"A favorite: 60% chance or better.", "Toss up":"A bet between 35% and 60%.", "Long shot":"Under 35%. Most parlays land here.", "Flex":"Any bet, stock, crypto or option."};
+  const FEED_GRADES = ["moneyline", "spread", "total"];
+  let me = null, board = null, skew = 0, tab = "live", got = null, busy = false, tick = null;
 
   async function call(body){
     const s = await sb.auth.getSession();
@@ -66,6 +68,8 @@
     if (c.old_slip) t.push(["Old slip", ""]);
     if (c.boost) t.push(["Boosted", ""]);
     if (c.same_slip_elsewhere) t.push(["Same slip on another board", ""]);
+    if (c.cashed_out) t.push(["Cashed out", ""]);
+    if (c.settled_by === "receipt") t.push(["Settled by screenshot", ""]);
     return t;
   }
 
@@ -77,23 +81,54 @@
     finally { busy = false; }
   }
 
+  /* Where a play would land: the slot for its risk if that is free, else a Flex. Mirrors the server. */
+  function landing(chance, weekId){
+    const key = weekId === board.weeks.live.id ? "live" : weekId === board.weeks.next.id ? "next" : null;
+    const taken = new Set(((key && board.plays[key]) || []).map(p => p.slot)), L = board.lineup;
+    const tier = chance === null || chance === undefined ? null : chance >= 0.6 ? "Lock" : chance >= 0.35 ? "Toss up" : "Long shot";
+    if (tier){ const s = L.indexOf(tier) + 1; if (s && !taken.has(s)) return {name: tier, tier, own: true}; }
+    let flex = 0;
+    for (let s = 1; s <= L.length; s++) if (L[s - 1] === "Flex" && !taken.has(s)) flex++;
+    return {name: flex ? "Flex" : null, tier, own: false, flex};
+  }
+  const feedGrades = legs => Array.isArray(legs) && legs.length > 0 && legs.every(l => l && l.event_id && FEED_GRADES.includes(l.market));
+  const twoTap = (btn, label, go) => btn.addEventListener("click", () => {
+    if (btn.dataset.sure) return go();
+    btn.dataset.sure = "1"; btn.textContent = "Tap again to confirm";
+    setTimeout(() => { delete btn.dataset.sure; btn.textContent = label; }, 4000);
+  });
+
+  function settle(p){
+    const pick = el("input"); pick.type = "file"; pick.accept = "image/png,image/jpeg,image/webp";
+    pick.addEventListener("change", async () => {
+      const file = pick.files && pick.files[0];
+      if (!file || busy) return;
+      busy = true; say("Reading the settled slip.");
+      try { const img = await shrink(file); const out = await call({action:"settle", id:p.id, image:img.data, media_type:img.type}); take(out.board); paint(); say("Settled."); }
+      catch (e) { say(e.message, true); }
+      finally { busy = false; }
+    });
+    pick.click();
+  }
+
   function slotCard(n, p){
-    const li = el("li", "slot");
-    li.append(el("span", "slot__n", String(n)));
+    const li = el("li", "slot"), spot = board.lineup[n - 1], main = el("div");
+    main.append(el("span", "slot__spot", spot));
     if (!p){
       li.classList.add("is-empty");
-      li.append(el("p", null, "Empty. Scores as the S&P 500's week."));
-      const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet); li.append(b);
+      main.append(el("p", null, HINT[spot] || ""));
+      const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet);
+      li.append(main, b);
       return li;
     }
     if (p.captain) li.classList.add("is-cpt");
-    const main = el("div"), side = el("div", "slot__side"), x = p.captain ? 2 : 1;
+    const side = el("div", "slot__side"), x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at);
     main.append(el("h3", null, p.label));
     main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
     let more = "";
-    if (HOLD.includes(p.kind)) more = "1 point for every " + trim(Number(p.scale)) + "% it moves, starting " + whenNY(p.starts_at) + ".";
-    else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.starts_at) + ". The chance is set at the lock.";
-    else if (p.starts_at) more = "Starts " + whenNY(p.starts_at) + ".";
+    if (HOLD.includes(p.kind)) more = "1 point for every " + trim(Number(p.scale)) + "% it moves. Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".";
+    else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ". The chance is set at " + whenNY(p.starts_at) + ".";
+    else if (p.starts_at) more = (started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".";
     if (more) main.append(el("p", "slot__more", more));
     const tags = tagsFor(p);
     if (tags.length){ const w = el("div", "slot__tags"); tags.forEach(t => w.append(el("span", ("pill " + t[1]).trim(), t[0]))); main.append(w); }
@@ -106,19 +141,32 @@
       box.textContent = pts(p.hit * x);
       box.append(el("small", null, "or " + pts(p.miss * x) + ", " + pct(Number(p.chance_fair)) + " chance"));
     } else {
-      box.textContent = "Open";
-      box.append(el("small", null, p.kind === "option" ? "Odds set at the lock" : "Scores at week end"));
+      box.textContent = started ? "Live" : "Set";
+      box.append(el("small", null, p.kind === "option" ? "Chance set at the bell" : "Points land when it ends"));
     }
     side.append(box);
+    const acts = el("div", "slot__acts");
     if (p.open){
-      const acts = el("div", "slot__acts");
       const c = el("button", "mini", p.captain ? "Remove Captain" : "Make Captain"); c.type = "button";
       c.addEventListener("click", () => act({action:"captain", id:p.id, on:!p.captain}, p.captain ? "Captain removed." : "Captain set."));
       const r = el("button", "mini mini--no", "Remove"); r.type = "button";
-      r.addEventListener("click", () => { if (r.dataset.sure){ act({action:"remove", id:p.id}, "Removed."); } else { r.dataset.sure = "1"; r.textContent = "Tap again to remove"; setTimeout(() => { delete r.dataset.sure; r.textContent = "Remove"; }, 4000); } });
-      acts.append(c, r); side.append(acts);
-      side.append(el("span", "cap", "Open " + (until(p.locks_at) ? "for " + until(p.locks_at).replace(/^in /, "") : "")));
-    } else side.append(el("span", "cap", "Locked"));
+      twoTap(r, "Remove", () => act({action:"remove", id:p.id}, "Removed."));
+      acts.append(c, r);
+    } else if (p.status === "locked" && HOLD.includes(p.kind) && p.ends_at && now < Date.parse(p.ends_at) && !(p.checks && p.checks.cashed_out)){
+      const c = el("button", "mini", "Cash out"); c.type = "button";
+      twoTap(c, "Cash out", () => act({action:"cashout", id:p.id}, "Cashed out. It stops counting at the next bell."));
+      acts.append(c);
+    } else if (p.status === "locked" && YESNO.includes(p.kind) && started && !feedGrades(p.legs)){
+      const c = el("button", "mini", "Settle with a screenshot"); c.type = "button";
+      c.addEventListener("click", () => settle(p));
+      acts.append(c);
+    }
+    if (acts.children.length) side.append(acts);
+    let state = "Locked";
+    if (p.open) state = "Open " + (until(p.locks_at) ? "for " + until(p.locks_at).replace(/^in /, "") : "");
+    else if (p.status !== "locked") state = "Final";
+    else if (YESNO.includes(p.kind) && started) state = feedGrades(p.legs) ? "Exile grades this from the final score" : "Needs the settled slip";
+    side.append(el("span", "cap", state));
     li.append(main, side);
     return li;
   }
@@ -129,16 +177,12 @@
     $("tab-live").setAttribute("aria-selected", String(tab === "live"));
     $("tab-next").setAttribute("aria-selected", String(tab === "next"));
     const wk = $("b-week"); wk.replaceChildren();
-    if (tab === "next"){
-      wk.append(el("b", null, "Locks " + whenNY(w.lock)), el("span", null, until(w.lock)), el("span", null, "Bets for this board close " + whenNY(w.bets_close) + "."));
-    } else {
-      wk.append(el("b", null, "Live now"), el("span", null, "Ends " + whenNY(w.end) + ", " + until(w.end) + "."),
-        el("span", null, board.bets_open ? "Bets can still go on until " + whenNY(w.bets_close) + "." : "Bets for this week are closed."));
-    }
+    if (tab === "live") wk.append(el("b", null, "This week"), el("span", null, "Runs through Sunday night."), el("span", null, "Stocks stop counting " + whenNY(w.last_close) + "."));
+    else wk.append(el("b", null, "Next week"), el("span", null, "Starts Monday."), el("span", null, "Bets on next week's games can go on now."));
     const list = $("b-slots"); list.replaceChildren();
-    for (let n = 1; n <= board.slots; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
-    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.slots + " slots filled.";
-    $("b-foot").textContent = "Points fill in once scoring goes live. Until then every play shows what it is worth.";
+    for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
+    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled.";
+    $("b-foot").textContent = "Every play locks when it starts. Points land when it ends.";
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });
   $("tab-next").addEventListener("click", () => { tab = "next"; paint(); });
@@ -224,30 +268,35 @@
     $("got-kind").textContent = [KIND[k] || "Play", r.platform].filter(Boolean).join(", ");
     $("got-label").textContent = r.label || r.ticker || "Your play";
     let sub = "", src = "", where = "";
-    const next = board.weeks.next, free = board.slots - (board.plays.next || []).length;
+    const w = out.where, land = landing(out.math ? out.math.chance : null, w ? w.week : board.weeks.live.id);
+    const flexLine = land.name ? "Goes in a Flex slot. " : "No room: both Flex slots are taken that week. ";
     if (k === "holdings"){
-      sub = "Pick the names to put on your board. " + (free > 0 ? free + " " + (free === 1 ? "slot is" : "slots are") + " free." : "Your next board is full.");
+      const free = Math.min(2, land.flex || 0);
+      sub = "Pick one or two names. Stocks and crypto go in your Flex slots. " + (free ? free + " " + (free === 1 ? "is" : "are") + " free." : "Both are taken this week.");
       r.holdings.forEach((h, i) => {
         const lab = el("label", "chip"), box = el("input"); box.type = "checkbox"; box.value = h.ticker; box.checked = i < free;
         lab.append(box, el("span", null, h.ticker)); names.append(lab);
       });
       names.hidden = false;
-      where = "Goes on the board for the week of " + weekName(next.id) + ". Locks " + whenNY(next.lock) + ". You can swap until then.";
+      where = "Each name starts counting at the next opening or closing bell. You can remove it until then.";
     } else if (HOLD.includes(k)){
-      sub = r.ticker + " scores 1 point for every " + (k === "crypto" ? "3" : "1") + "% it moves in the week.";
-      where = "Goes on the board for the week of " + weekName(next.id) + ". Locks " + whenNY(next.lock) + ". You can swap until then.";
+      sub = r.ticker + " scores 1 point for every " + (k === "crypto" ? "3" : "1") + "% it moves.";
+      if (w) where = flexLine + "Counts from " + whenNY(w.starts_at) + " to " + whenNY(w.ends_at) + ". You can remove it until it starts.";
     } else if (k === "option"){
       const o = r.opt;
-      sub = "Hits if " + r.ticker + " closes " + (o.type === "put" ? "below " : "above ") + trim(o.strike) + " on " + (out.where ? dayNY(out.where.starts_at) : o.expiry) + ".";
-      src = "The chance is set when the board locks, from that day's closing price. Then it scores like a bet.";
-      if (out.where) where = "Goes on the board for the week of " + weekName(out.where.week) + ". Locks " + whenNY(out.where.locks_at) + ".";
+      sub = "Hits if " + r.ticker + " closes " + (o.type === "put" ? "below " : "above ") + trim(o.strike) + " on " + (w ? dayNY(w.ends_at) : o.expiry) + ".";
+      src = "The chance is set at the next closing bell, from that day's close. Then it scores like a bet.";
+      if (w) where = flexLine + "Locks " + whenNY(w.locks_at) + ".";
     } else if (yn){
       sub = r.side || "";
       if (line && line.source === "feed") src = "Priced by Exile from live sportsbook odds, with the house cut taken out.";
       else if (line && line.source === "mixed") src = "Game picks are priced by Exile. Picks the feed cannot price use the slip.";
-      else if (r.odds_from === "payout") src = "Odds worked out from the slip, " + (r.odds_american > 0 ? "+" : "−") + Math.abs(r.odds_american) + ".";
+      else if (r.odds_from === "payout") src = "Odds worked out from the slip, " + (r.odds_american > 0 ? "+" : "\u2212") + Math.abs(r.odds_american) + ".";
       else if (r.odds_american !== null || r.price_cents !== null) src = "Scored from the slip" + (PREDICTION_APP.test(r.platform) || k === "contract" ? "." : ", with the house cut taken out.");
-      if (out.where) where = "Goes on the board for the week of " + weekName(out.where.week) + ". You can take it back until " + whenNY(out.where.locks_at) + ".";
+      if (w){
+        const spot = land.own ? "Lands in your " + land.name + " slot" : land.name ? (land.tier ? "Your " + land.tier + " slot is taken, so this goes in a Flex" : "Goes in a Flex slot") : "No room: your " + land.tier + " slot and both Flex slots are taken";
+        where = spot + ", week of " + weekName(w.week) + ". You can take it back until " + whenNY(w.locks_at) + ".";
+      }
     }
     $("got-sub").textContent = sub; $("got-src").textContent = src;
     $("got-where").textContent = where; $("got-where").hidden = !where;

@@ -52,6 +52,7 @@ main{max-width:calc(var(--w) + 2 * clamp(12px,3vw,28px));margin:0 auto;padding:0
 @media (max-width:900px){
   .hero{grid-template-columns:1fr}
   .slip{left:auto;right:10px;top:-58px}
+  .demo__top .pill{display:none}
   .hero__show{margin-top:48px}
   .steps,.facts{grid-template-columns:1fr}
   .step__n{margin-bottom:14px}

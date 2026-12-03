@@ -47,7 +47,7 @@
 
   <div class="card" id="b-out" hidden>
     <h1>Your board</h1>
-    <p class="lead">Five slots a week, filled from screenshots of plays you already made. Log in to start.</p>
+    <p class="lead">Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Fill them from screenshots of plays you already made.</p>
     <div class="actions">
       <a class="btn" href="/account?new=1">Create an account</a>
       <a class="btn btn--ghost" href="/account?in=1">Log in</a>
@@ -65,8 +65,8 @@
 
     <div class="bbar">
       <div class="seg" role="tablist" aria-label="Which week">
-        <button type="button" role="tab" id="tab-live" aria-selected="false">This week</button>
-        <button type="button" role="tab" id="tab-next" aria-selected="true">Next week</button>
+        <button type="button" role="tab" id="tab-live" aria-selected="true">This week</button>
+        <button type="button" role="tab" id="tab-next" aria-selected="false">Next week</button>
       </div>
       <div class="chips">
         <button class="chip" type="button" data-pop="p-score">Points</button>
@@ -160,32 +160,38 @@
 
 <dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-score-t">How points work</h2>
-  <p>Every slot can win or lose up to 10 points.</p>
+  <h2 id="p-score-t">Your lineup and your points</h2>
   <ul class="rows">
-    <li><span>Stock or fund moves 1%</span><span>1 point</span></li>
-    <li><span>Leveraged fund moves 2%</span><span>1 point</span></li>
-    <li><span>Crypto moves 3%</span><span>1 point</span></li>
-    <li><span>Coin flip bet</span><span>+5 or −5</span></li>
-    <li><span>10% long shot</span><span>+9 or −1</span></li>
+    <li><span><b>Lock.</b> A favorite, 60% or better</span><span>+4 or less</span></li>
+    <li><span><b>Toss up.</b> Between 35% and 60%</span><span>about +5 or &minus;5</span></li>
+    <li><span><b>Long shot.</b> Under 35%</span><span>up to +9.9</span></li>
+    <li><span><b>Flex, twice.</b> Anything</span><span>up to 10</span></li>
   </ul>
+  <p>Exile drops your slip into the right slot. If that slot is taken, it goes in a Flex.</p>
   <ul class="ticks">
-    <li><b>Options</b> score like a bet: the stock has to close past the strike on expiry day.</li>
-    <li><b>Captain</b> counts double.</li>
-    <li><b>An empty slot</b> scores as the S&amp;P 500's week.</li>
+    <li><b>Bets:</b> 10 times the result minus the fair chance. A hit at 10% is +9. A miss is &minus;1.</li>
+    <li><b>Stocks and funds:</b> 1 point for every 1% they move. Crypto: 1 point for every 3%.</li>
+    <li><b>Options:</b> scored like a bet. The stock has to close past the strike on expiry day.</li>
+    <li><b>Captain</b> counts double. <b>An empty slot</b> scores 0.</li>
   </ul>
 </div></dialog>
 
 <dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-clock-t">The weekly clock</h2>
+  <h2 id="p-clock-t">The clock</h2>
+  <p>A week runs Monday to Sunday, New York time. Every play locks when it starts.</p>
   <ul class="rows">
-    <li><span>Stocks, crypto and options must be in</span><span>Fri 4:00 pm ET</span></li>
-    <li><span>Bets must be in, and before the game starts</span><span>Mon 9:30 am ET</span></li>
-    <li><span>Week ends</span><span>Next Fri 4:00 pm ET</span></li>
+    <li><span>A bet</span><span>locks at kickoff</span></li>
+    <li><span>A stock or fund</span><span>starts at the next bell</span></li>
+    <li><span>Crypto</span><span>starts on the next hour</span></li>
+    <li><span>An option</span><span>locks at the next close</span></li>
   </ul>
-  <p>Stocks can be swapped until the lock. A bet can be taken back for 10 minutes, then it stays.</p>
-  <p>An option has to expire inside the board's week, so it goes on the board that locks the Friday before.</p>
+  <ul class="ticks">
+    <li>A bet can be taken back for 10 minutes. Then it stays.</li>
+    <li>Stocks stop counting at Friday's close. <b>Cash out</b> stops one early and keeps its points.</li>
+    <li>An option has to expire in the week you play it.</li>
+    <li>Bets with player picks are finished with a screenshot of the settled slip.</li>
+  </ul>
 </div></dialog>
 
 <dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">

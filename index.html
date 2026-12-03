@@ -58,19 +58,19 @@
     </div>
     <div class="demo glass">
       <div class="demo__top">
-        <div><b>Week of Dec 4</b><span class="cap">Sample board. Made up plays and results.</span></div>
+        <div><b>Week of Nov 30</b><span class="cap">Sample board. Made up plays and results.</span></div>
         <span class="pill pill--blue">5 of 5</span>
       </div>
       <ol class="demo__slots">
-        <li><span class="n">1</span><div><b>NVDA</b><small>Stock, Robinhood</small></div><span class="pill">+3.4%</span><strong class="pos num">+3.4</strong></li>
-        <li><span class="n">2</span><div><b>BTC</b><small>Crypto, Coinbase</small></div><span class="pill">+5.1%</span><strong class="pos num">+1.7</strong></li>
-        <li class="cpt"><span class="n">3</span><div><b>Rams, Lions, 49ers and 2 more</b><small>Combo, Kalshi. Captain, counts double</small></div><span class="pill pill--pos">Hit</span><strong class="pos num">+18.4</strong></li>
-        <li><span class="n">4</span><div><b>Chiefs −3.5</b><small>Bet, DraftKings</small></div><span class="pill pill--neg">Miss</span><strong class="neg num">−5.0</strong></li>
-        <li><span class="n">5</span><div><b>AAPL 370 call</b><small>Option, expires Wednesday</small></div><span class="pill">Open</span><strong class="num mute">0.0</strong></li>
+        <li><span class="n">1</span><div><b>Bills to win</b><small>Lock. Bet, DraftKings</small></div><span class="pill pill--pos">Hit</span><strong class="pos num">+3.2</strong></li>
+        <li><span class="n">2</span><div><b>Chiefs −3.5</b><small>Toss up. Bet, FanDuel</small></div><span class="pill pill--neg">Miss</span><strong class="neg num">−5.0</strong></li>
+        <li class="cpt"><span class="n">3</span><div><b>Rams, Lions, 49ers and 2 more</b><small>Long shot. Combo, Kalshi. Captain, counts double</small></div><span class="pill pill--pos">Hit</span><strong class="pos num">+18.4</strong></li>
+        <li><span class="n">4</span><div><b>NVDA</b><small>Flex. Stock, Robinhood</small></div><span class="pill">+3.4%</span><strong class="pos num">+3.4</strong></li>
+        <li><span class="n">5</span><div><b>BTC</b><small>Flex. Crypto, Coinbase</small></div><span class="pill">+5.1%</span><strong class="pos num">+1.7</strong></li>
       </ol>
       <div class="demo__vs">
-        <div><span class="cap">You</span><b class="num">18.5</b></div>
-        <div class="bar" aria-hidden="true"><i style="width:62%"></i></div>
+        <div><span class="cap">You</span><b class="num">21.7</b></div>
+        <div class="bar" aria-hidden="true"><i style="width:66%"></i></div>
         <div class="r"><span class="cap">Jake</span><b class="num">11.2</b></div>
       </div>
     </div>
@@ -108,8 +108,8 @@
 
 <section class="facts" aria-label="Built to be fair">
   <button class="fact glass" type="button" data-pop="p-fair">
-    <b class="num">47 to 52%</b>
-    <span>How often each play style won a matchup in our 400,000 week test. Stocks, bets and mixed boards all land near a coin flip.</span>
+    <b class="num">48 to 52%</b>
+    <span>How often each board style won a matchup in our 400,000 week test, with no skill on either side. Bets, stocks and mixed boards all land near a coin flip.</span>
   </button>
   <button class="fact glass" type="button" data-pop="p-fake">
     <b class="num">0</b>
@@ -124,7 +124,7 @@
 <section class="band glass">
   <div>
     <h2>Run it back every week.</h2>
-    <p class="lead">Five slots. One Captain. Friday at the closing bell, the board locks.</p>
+    <p class="lead">Five slots. One Captain. A fresh board every Monday.</p>
   </div>
   <div class="actions">
     <a class="btn when-out" href="/account?new=1">Start your board</a>
@@ -158,21 +158,23 @@
   <ol class="steps3">
     <li><b>Make your play like normal</b><span>Buy the stock, place the bet, take the contract. Use whatever app you already use. Exile never touches your money.</span></li>
     <li><b>Screenshot it and upload</b><span>The confirmation, your open bets or your positions. Exile reads the pick, finds the game and fills in the odds and start time.</span></li>
-    <li><b>Lock it on your board</b><span>You get five slots a week. Make one your Captain and it counts double.</span></li>
-    <li><b>Watch the points land</b><span>Stocks score on the week's move. Bets score on hit or miss at fair odds. Everything is on one scale.</span></li>
+    <li><b>Lock it on your board</b><span>Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Make one play your Captain and it counts double.</span></li>
+    <li><b>Watch the points land</b><span>Bets score on hit or miss at fair odds. Stocks score on how far they move. Everything is on one scale.</span></li>
   </ol>
 </div></dialog>
 
 <dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-score-t">How points work</h2>
-  <p>Every slot can win or lose up to 10 points. The scales are set so no play type has an edge.</p>
-  <h3>Stocks, funds and crypto</h3>
+  <p>Every slot can win or lose up to 10 points. The scales are set so no kind of play has an edge.</p>
+  <h3>Your lineup</h3>
   <ul class="rows">
-    <li><span>Stock or fund moves 1% in the week</span><span>1 point</span></li>
-    <li><span>Leveraged fund moves 2%</span><span>1 point</span></li>
-    <li><span>Crypto moves 3%</span><span>1 point</span></li>
+    <li><span><b>Lock.</b> A favorite, 60% or better</span><span>1 slot</span></li>
+    <li><span><b>Toss up.</b> Between 35% and 60%</span><span>1 slot</span></li>
+    <li><span><b>Long shot.</b> Under 35%</span><span>1 slot</span></li>
+    <li><span><b>Flex.</b> Any bet, stock, crypto or option</span><span>2 slots</span></li>
   </ul>
+  <p>Exile sorts each bet by its fair chance. If its own slot is taken, it goes in a Flex.</p>
   <h3>Bets, parlays and contracts</h3>
   <p>Points are 10 times the result minus the fair chance. Long shots pay more and cost less.</p>
   <ul class="rows">
@@ -180,12 +182,18 @@
     <li><span>Favorite (75% chance)</span><span>+2.5 or −7.5</span></li>
     <li><span>Long shot parlay (10% chance)</span><span>+9 or −1</span></li>
   </ul>
+  <h3>Stocks, funds and crypto</h3>
+  <ul class="rows">
+    <li><span>Stock or fund moves 1%</span><span>1 point</span></li>
+    <li><span>Leveraged fund moves 2%</span><span>1 point</span></li>
+    <li><span>Crypto moves 3%</span><span>1 point</span></li>
+  </ul>
   <h3>Options</h3>
   <p>A call hits if the stock closes above the strike on expiry day. A put hits if it closes below. Scored like a bet at fair odds.</p>
   <h3>Extras</h3>
   <ul class="ticks">
-    <li><b>Captain:</b> one slot a week counts double.</li>
-    <li><b>Empty slot:</b> scores as the S&amp;P 500's week, so nobody is punished for playing less.</li>
+    <li><b>Captain:</b> one play a week counts double.</li>
+    <li><b>Empty slot:</b> scores 0.</li>
   </ul>
 </div></dialog>
 
@@ -203,22 +211,25 @@
   <h3>Not on the board yet</h3>
   <p>Live bets, options you sold, pick'em apps and bets that settle months out.</p>
   <h3>You do not need to play everything</h3>
-  <p>All stocks, all bets or a mix. The scoring is balanced so each style wins about half the time.</p>
+  <p>Bets can fill any slot. Stocks, crypto and options go in your two Flex slots. In our test, no board style won more than 52% of the time.</p>
 </div></dialog>
 
 <dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-clock-t">The weekly clock</h2>
-  <p>Exile runs on one clock. Yours and your phone's do not count.</p>
+  <p>A week runs Monday to Sunday, New York time. Add plays any day. Each one locks when it starts.</p>
   <ul class="rows">
-    <li><span>Board locks. Stocks, crypto and options must be in</span><span>Fri 4:00 pm ET</span></li>
-    <li><span>Bets must be in, and before their game starts</span><span>Mon 9:30 am ET</span></li>
-    <li><span>Week ends and points are final</span><span>Next Fri 4:00 pm ET</span></li>
+    <li><span>A bet</span><span>locks when its game starts</span></li>
+    <li><span>A stock or fund</span><span>starts at the next bell</span></li>
+    <li><span>Crypto</span><span>starts on the next hour</span></li>
+    <li><span>An option</span><span>locks at the next close</span></li>
   </ul>
-  <h3>Why bets close Monday morning</h3>
-  <p>So nobody waits to see how the stock players are doing, then picks a bet to match. In our test, one late slot turned a fair matchup into a 62% edge.</p>
+  <h3>Exile's clock, not yours</h3>
+  <p>Game times come from a sports feed and prices come from the market. What your phone or the slip says does not count.</p>
+  <h3>How long a play counts</h3>
+  <p>Stocks and funds count until Friday's closing bell. Crypto counts until the end of Sunday. Cash out stops one early and keeps its points. An option is played in the week it expires.</p>
   <h3>Changed your mind?</h3>
-  <p>Stocks can be swapped until the lock. A bet can be taken back for 10 minutes, then it stays.</p>
+  <p>Take anything off before it locks. A bet can be taken back for 10 minutes, then it stays.</p>
 </div></dialog>
 
 <dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">
@@ -253,11 +264,10 @@
 <dialog class="pop" id="p-fair" aria-labelledby="p-fair-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-fair-t">Is it fair?</h2>
-  <p>We ran 400,000 made up weeks before building anything. These are test results built on assumptions, not real league data.</p>
+  <p>We ran 400,000 made up weeks on this lineup. These are test results built on assumptions, not real league data.</p>
   <ul class="rows">
-    <li><span>Any play style against any other</span><span>47 to 52%</span></li>
-    <li><span>A sharp bettor, weekly win rate</span><span>57%</span></li>
-    <li><span>Raw percent returns (the broken way)</span><span>98% bettor decides</span></li>
+    <li><span>Any board style against any other, no skill</span><span>48 to 52%</span></li>
+    <li><span>A better picker, weekly win rate</span><span>about 54%</span></li>
   </ul>
   <h3>What that means</h3>
   <p>Luck swings a single week. Over a season, the player who picks better wins more. That is the same deal fantasy football gives you.</p>

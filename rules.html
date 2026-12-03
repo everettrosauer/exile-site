@@ -31,13 +31,15 @@
 <section class="page">
   <article class="doc">
     <h1>Rules</h1>
-    <p class="doc__date">Last updated December 2, 2026</p>
+    <p class="doc__date">Last updated December 3, 2026</p>
     <p class="lead">How a week of Exile works, in plain words. The clock and the odds are Exile's, not yours and not the slip's.</p>
     <h2>The board</h2>
     <ul>
-      <li><b>Five slots a week.</b> Fill them with plays you already made in any app.</li>
-      <li><b>One Captain.</b> Pick one slot to count double, win or lose. Choose before that play locks.</li>
-      <li><b>An empty slot</b> scores as the S&amp;P 500's week. A board with no plays at all is a forfeit.</li>
+      <li><b>Five slots a week:</b> a Lock, a Toss up, a Long shot and two Flex. Fill them with plays you already made in any app.</li>
+      <li><b>Exile sorts each bet by its fair chance.</b> A Lock is 60% or better. A Toss up is 35% to 60%. A Long shot is under 35%. If its own slot is taken, the bet goes in a Flex.</li>
+      <li><b>Stocks, funds, crypto and options</b> go in the Flex slots.</li>
+      <li><b>One Captain.</b> Pick one play to count double, win or lose. Choose before that play locks.</li>
+      <li><b>An empty slot</b> scores 0.</li>
       <li><b>One slot for each name.</b> The same stock cannot fill two slots, and the same slip cannot be used twice.</li>
     </ul>
     <h2>What you can play</h2>
@@ -56,19 +58,27 @@
       <li>It is read once and never saved.</li>
       <li>Anything you type in by hand is marked <b>Edited by you</b> on the play.</li>
     </ul>
-    <h2>The weekly clock</h2>
-    <ul class="rows"><li><span>The board locks. Stocks, crypto and options must be in</span><span>Friday 4:00 pm ET</span></li><li><span>Bets must be in, and always before their game starts</span><span>Monday 9:30 am ET</span></li><li><span>The week ends</span><span>Next Friday 4:00 pm ET</span></li></ul>
+    <h2>The clock</h2>
+    <p>A week runs Monday to Sunday, New York time. You can add plays any day. Each one locks when it starts.</p>
+    <ul class="rows"><li><span>A bet, parlay or contract locks</span><span>When its first game starts</span></li><li><span>A stock or fund starts counting</span><span>Next opening or closing bell</span></li><li><span>Crypto starts counting</span><span>Next full hour</span></li><li><span>An option locks</span><span>Next closing bell</span></li></ul>
     <ul>
-      <li>Market holidays move the lock to the last trading day of the week.</li>
-      <li>Stocks and crypto can be swapped until the lock.</li>
-      <li>A bet can be taken back for 10 minutes after you lock it. Then it stays, so nobody keeps only the bets whose odds moved their way.</li>
-      <li>Every game in a parlay has to start inside the same board week.</li>
-      <li>An option has to expire inside the board's week. It goes on the board that locks the Friday before.</li>
+      <li>Game times come from a sports data feed. Prices come from the market. The time on your phone or on the slip does not count.</li>
+      <li>Stocks and funds count until the week's last closing bell, most weeks Friday at 4:00 pm. Crypto counts until the end of Sunday.</li>
+      <li><b>Cash out</b> stops a stock, fund or crypto at the next bell, or the next full hour for crypto. The points it made by then are kept.</li>
+      <li>Anything can be taken off before it locks. A bet can be taken back for 10 minutes after you lock it. Then it stays, so nobody keeps only the bets whose odds moved their way.</li>
+      <li>Every game in a parlay has to start inside the same week.</li>
+      <li>An option is played in the week it expires, and it has to be on the board at least one closing bell before that.</li>
     </ul>
     <h2>Points</h2>
     <p>Every slot can win or lose up to 10 points.</p>
-    <ul class="rows"><li><span>A stock or fund moves 1% from lock to lock</span><span>1 point</span></li><li><span>A leveraged fund moves 2%</span><span>1 point</span></li><li><span>Crypto moves 3%</span><span>1 point</span></li><li><span>A bet, parlay, contract or option</span><span>10 &times; (result &minus; fair chance)</span></li></ul>
+    <ul class="rows"><li><span>A stock or fund moves 1% while it counts</span><span>1 point</span></li><li><span>A leveraged fund moves 2%</span><span>1 point</span></li><li><span>Crypto moves 3%</span><span>1 point</span></li><li><span>A bet, parlay, contract or option</span><span>10 &times; (result &minus; fair chance)</span></li></ul>
     <p>For a yes or no play, the result is 1 for a hit and 0 for a miss. A coin flip is worth +5 or &minus;5. A 10% long shot is worth +9 or &minus;1. A push or a voided bet scores 0.</p>
+    <h2>Results</h2>
+    <ul>
+      <li>Moneylines, spreads and totals are graded from the final score.</li>
+      <li>Picks Exile cannot grade from the score, like player props, are settled with a second screenshot that shows the result and the same bet ID. The play is marked so your league can see how it was settled.</li>
+      <li>A cashed out bet is scored by how the game ends, not by the cash out.</li>
+    </ul>
     <h2>Exile's line</h2>
     <ul>
       <li>Each pick is matched to a real game from a sports data feed. That sets the start time.</li>
@@ -80,7 +90,7 @@
     <h2>Options</h2>
     <ul>
       <li>A call hits if the stock closes above the strike on expiry day. A put hits if it closes below.</li>
-      <li>The fair chance is set when the board locks, from that day's closing price and how much the stock has been moving.</li>
+      <li>The fair chance is set when the option locks, from that day's closing price and how much the stock has been moving.</li>
       <li>The price you paid does not change the score.</li>
     </ul>
     <h2>Fair play</h2>
