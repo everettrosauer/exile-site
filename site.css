@@ -156,6 +156,7 @@ main{display:block}
 .doc p b,.doc li b{color:var(--ink)}
 .doc ul,.doc ol{padding-left:20px}
 .doc__date{font-size:.82rem;color:var(--mute);margin-bottom:22px}
+.doc__sum{padding:14px 16px;margin:0 0 18px}
 .short{max-width:52ch}
 .acct{max-width:980px;margin:0 auto}
 .acct__head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:10px}
@@ -237,3 +238,7 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
   .top .link{padding:12px 10px}
   .pop__x{width:44px;height:44px;top:12px;right:12px}
 }
+
+.nw{white-space:nowrap}
+#j-status:not(.is-error){color:var(--mute)}
+@media (max-width:760px){.chip{min-height:44px}}

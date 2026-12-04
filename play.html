@@ -49,7 +49,7 @@
 
   <div class="card" id="b-out" hidden>
     <h1>Your lineup</h1>
-    <p class="lead">Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Fill them from screenshots of plays you already made.</p>
+    <p class="lead">Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Fill them from screenshots of plays you already made. Exile reads each one and picks the slot.</p>
     <div class="actions">
       <a class="btn" href="/account?new=1&amp;next=%2Fplay">Create an account</a>
       <a class="btn btn--ghost" href="/account?in=1&amp;next=%2Fplay">Log in</a>
@@ -62,7 +62,7 @@
         <h1>Your lineup</h1>
         <p class="cap" id="b-sub"></p>
       </div>
-      <button class="btn" type="button" id="b-add">Add a play</button>
+      <button class="btn" type="button" id="b-add">Add a screenshot</button>
     </div>
 
     <div class="bbar">
@@ -101,7 +101,7 @@
 <!-- Add a play: choose a screenshot, check what was read, lock it in. -->
 <dialog class="pop sheet" id="add" aria-labelledby="add-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="add-t">Add a play</h2>
+  <h2 id="add-t">Add a screenshot</h2>
 
   <div id="add-pick">
     <label class="drop">
@@ -165,9 +165,9 @@
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-score-t">Your lineup and your points</h2>
   <ul class="rows">
-    <li><span><b>Lock.</b> A favorite, 60% or better</span><span>+4 or less</span></li>
-    <li><span><b>Toss up.</b> Between 35% and 60%</span><span>about +5 or &minus;5</span></li>
-    <li><span><b>Long shot.</b> Under 35%</span><span>up to +9.9</span></li>
+    <li><span><b>Lock.</b> A heavy favorite, 60% or better</span><span>+4 or less</span></li>
+    <li><span><b>Toss up.</b> Close to even, 35% to 60%</span><span>about +5 or &minus;5</span></li>
+    <li><span><b>Long shot.</b> An underdog or parlay, under 35%</span><span>up to +9.9</span></li>
     <li><span><b>Flex, twice.</b> Anything</span><span>up to 10</span></li>
   </ul>
   <p>Exile drops your slip into the right slot. If that slot is taken, it goes in a Flex.</p>
@@ -191,7 +191,7 @@
   </ul>
   <ul class="ticks">
     <li>A bet can be taken back for 10 minutes. Then it stays.</li>
-    <li>Stocks stop counting at Friday's close. <b>Stop counting</b> ends one early and keeps its points.</li>
+    <li>Stocks stop counting at Friday's close. <b>End early</b> stops one sooner and keeps its points.</li>
     <li>An option has to expire in the week you play it.</li>
     <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip.</li>
     <li>There is no lineup deadline. Hold a slot and fill it later in the week if you want. Each pick only has to be in before its own game starts.</li>

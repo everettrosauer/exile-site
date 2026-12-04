@@ -23,7 +23,7 @@
       const stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       stat("Record", rec(p.record)); stat("Hit rate", p.stats.hit_rate === null ? "None yet" : p.stats.hit_rate + "%");
       stat("Average week", p.stats.avg_week === null ? "None yet" : score(p.stats.avg_week)); stat("Best week", p.stats.best_week === null ? "None yet" : score(p.stats.best_week));
-      if (p.stats.best_play){ stat("Best pick", pts(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, p.stats.best_play.label)); }
+      if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", pts(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, p.stats.best_play.label)); }
       const vs = $("g-vs"); vs.hidden = !p.versus || !(p.versus.w + p.versus.l + p.versus.t);
       if (!vs.hidden) vs.textContent = "You are " + rec(p.versus) + " against " + p.user.name.split(" ")[0] + ".";
       $("g-acts").hidden = !p.self;

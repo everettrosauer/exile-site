@@ -18,7 +18,7 @@
       $("j-name").textContent = L.name;
       const f = $("j-facts"); f.replaceChildren();
       const host = (L.commissioner || "").split(" ")[0];
-      const whoIn = !host ? L.players + " in so far" : L.players <= 1 ? host + " is in. You would be second." : host + " and " + (L.players - 1) + " more " + (L.players === 2 ? "is" : "are") + " in.";
+      const whoIn = !host ? L.players + " in so far" : L.players <= 1 ? host + " is in. You would be second." : host + " and " + (L.players - 1) + " more are in.";
       [whoIn, L.season_weeks + " week season, one matchup a week", FORMAT[L.format]].forEach(t => f.append(el("li", null, t)));
       $("j-pun").hidden = !L.punishment; $("j-pun").textContent = L.punishment ? "Last place: " + L.punishment : "";
       const btn = (text, href, ghost) => { const a = el("a", "btn" + (ghost ? " btn--ghost" : ""), text); a.href = href; acts.append(a); return a; };

@@ -17,7 +17,7 @@
   const HOLD = ["stock", "etf", "crypto"], YESNO = ["bet", "parlay", "contract"];
   const PREDICTION_APP = /kalshi|polymarket|predict|event contract|forecast/i;
   const dlg = $("add"), STEPS = ["add-pick", "add-wait", "add-no", "add-form"];
-  const HINT = {"Lock":"A favorite: 60% chance or better.", "Toss up":"A bet between 35% and 60%.", "Long shot":"Under 35%. Most parlays land here.", "Flex":"Any bet, stock, crypto or option."};
+  const HINT = {"Lock":"A heavy favorite, like −200.", "Toss up":"Close to even, like −120 or +130.", "Long shot":"An underdog or a parlay, like +250.", "Flex":"Any bet, stock, crypto or option."};
   const STAT = (window.EX && EX.STAT) || {}, PERIOD = (window.EX && EX.PERIOD) || {};
   const LEG = {won:"Hit", lost:"Miss", push:"Push"};
   const move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
@@ -156,7 +156,7 @@
     const legs = Array.isArray(p.legs) ? p.legs.filter(l => l && l.label) : [];
     if (legs.length > 1){
       const ul = el("ul", "slot__legs");
-      legs.forEach(l => { const [word, cls] = legWord(l), i = el("li", cls, l.label); i.append(el("span", null, word || (started ? "Waiting" : ""))); ul.append(i); });
+      legs.forEach(l => { const [word, cls] = legWord(l), i = el("li", cls, l.label); i.append(el("span", null, word || (["won", "lost", "push", "void"].includes(p.status) ? "Not needed" : started ? "Waiting" : ""))); ul.append(i); });
       foot.append(ul);
     } else if (legs.length === 1 && legs[0].live && legs[0].live.state !== "pre" && p.status === "locked"){
       const v = legs[0].live;
@@ -192,8 +192,8 @@
       twoTap(r, "Remove", () => act({action:"remove", id:p.id}, "Removed."));
       acts.append(c, r);
     } else if (p.status === "locked" && HOLD.includes(p.kind) && p.ends_at && now < Date.parse(p.ends_at) && !(p.checks && p.checks.cashed_out)){
-      const c = el("button", "mini", "Stop counting"); c.type = "button";
-      twoTap(c, "Stop counting", () => act({action:"cashout", id:p.id}, "Stopped. It counts until the next bell."));
+      const c = el("button", "mini", "End early"); c.type = "button";
+      twoTap(c, "End early", () => act({action:"cashout", id:p.id}, "Stopped. It counts until the next bell."));
       acts.append(c);
     } else if (p.status === "locked" && YESNO.includes(p.kind) && started && !feedGrades(p.legs)){
       const c = el("button", "mini", "Settle with a screenshot"); c.type = "button";
@@ -223,7 +223,7 @@
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
     const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
-    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled." + (scored.length ? " " + pts(sum) + " points so far." : "");
+    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled." + (scored.length ? " " + pts(sum) + " points so far." : "") + (plays.length < board.lineup.length ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
     $("b-foot").textContent = "Every play locks when it starts. Points land when it ends.";
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });

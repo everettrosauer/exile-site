@@ -107,9 +107,11 @@
     const me = M.me, whoHas = g => { const mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0; return !me ? "" : mine && theirs ? " You both have a pick on it." : mine ? " You have a pick on it." : " " + first(other(me)) + " has a pick on it."; };
     const live = [...on.values()];
     n.classList.toggle("is-live", live.length > 0);
-    if (live.length){                                    /* a game is on: say so, with the score, before anything still to come */
-      const g = live[0];
-      n.textContent = "Live now: " + g.name + "." + (g.text ? " " + g.text + (g.clock ? ", " + clock(g.clock) : "") + "." : "") + whoHas(g) + (live.length > 1 ? " " + (live.length - 1) + " more " + (live.length === 2 ? "game is" : "games are") + " live." : "");
+    if (live.length){                                    /* a game is on: the score first, short enough for a phone */
+      const g = live[0], mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0;
+      const whose = !me ? "" : mine && theirs ? " You both have a pick." : mine ? " Your pick." : " " + first(other(me)) + "'s pick.";
+      n.textContent = "";
+      n.append(el("b", null, "Live now"), ": " + (g.text ? g.text + (g.clock ? ". " + clock(g.clock) : "") : g.name) + "." + whose + (live.length > 1 ? " " + (live.length - 1) + " more live." : ""));
       n.hidden = false; return;
     }
     const next = [...games.values()].sort((x, y) => x.t - y.t)[0];
@@ -139,7 +141,8 @@
     else n.textContent = "";
     if (s.points === null && s.hit !== null) n.classList.add("is-maybe");
     top.append(n);
-    t.append(top, el("span", "tile__label", s.label));
+    const cut = s.legs.length > 1 ? s.label.indexOf(": ") : -1, name = el("span", "tile__label", cut > 0 ? s.label.slice(0, cut) : s.label); name.title = s.label;
+    t.append(top, name);
     const one = s.legs.length === 1 ? s.legs[0] : null, lv = one && !one.out && one.live && one.live.state !== "pre" ? one.live : null;
     const waiting = s.status === "locked" && s.starts_at && Date.parse(s.starts_at) > nowMs();
     const onNow = !lv && s.legs.length > 1 && s.status === "locked" ? s.legs.filter(l => !l.out && l.live && l.live.state === "in") : [];
@@ -158,7 +161,9 @@
       if (HOLD.has(s.kind) && s.move_pct !== null) sub.push(move(s.move_pct));
       if (waiting) sub.push("starts " + shortNY(s.starts_at));
     }
-    t.append(el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""), sub.join(", ")));
+    const subEl = el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""));
+    sub.forEach((x, i) => { subEl.append(el("span", "nw", x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
+    t.append(subEl);
     if (s.legs.length > 1){
       const dots = el("span", "tile__legs"); dots.setAttribute("aria-hidden", "true");
       s.legs.forEach(l => dots.append(el("i", legState(l, s).cls)));
@@ -194,7 +199,7 @@
     const b = $("p-pick-body"); b.replaceChildren();
     const owner = who(k), c = chip(s);
     const h = el("h2", null, s.label); h.id = "p-pick-t";
-    b.append(el("p", "cap", owner + (owner === "You" ? "r " : "'s ") + s.spot + " slot" + (s.captain ? ". Captain, counts double" : "")), h);
+    b.append(el("p", "cap pk__kick", owner + (owner === "You" ? "r " : "'s ") + s.spot + " slot" + (s.captain ? ". Captain, counts double" : "")), h);
     const head = el("div", "pk__head");
     const pill = el("span", c.cls === "is-livepill" ? "pill live" : ("pill " + c.cls).trim(), c.word);
     head.append(pill, el("span", "cap", [KIND[s.kind] || "Play", s.platform].filter(Boolean).join(", ")));
@@ -301,6 +306,7 @@
   function paintStory(){
     const list = $("m-story"); list.replaceChildren();
     const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
+    let flips = 0;                                            /* the list is newest first: only the newest lead change is still true */
     (M.story || []).forEach(e => {
       if (e.kind === "leg"){ const at = e.text.lastIndexOf("Part of "); if (at > -1 && singles.has(e.side + "|" + e.text.slice(at + 8))) return; }
       const li = el("li", (e.flip ? "is-flip " : "") + (e.out === "won" ? "is-won" : e.out === "lost" ? "is-lost" : ""));
@@ -309,7 +315,7 @@
       li.append(t);
       const r = el("div", "mu__story-r");
       if (e.pts !== null) r.append(el("b", "num " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
-      if (e.flip){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? "You lead" : first(lead) + " leads")); }
+      if (e.flip){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0; r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
       li.append(r); list.append(li);
     });
     $("m-story-none").hidden = !!(M.story || []).length;
