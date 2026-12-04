@@ -39,7 +39,7 @@
   EX.pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
   EX.move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   /* a game clock in words: "8:23 - 1st" reads "8:23 left in the 1st". The short form for small tiles is "8:23 1st". */
-  EX.clock = c => { const m = /^(\d+:\d+)\s+-\s+(.+)$/.exec(String(c || "")); return m ? m[1] + " left in the " + m[2] : String(c || ""); };
+  EX.clock = c => { const m = /^(\d+(?::\d+)?(?:\.\d+)?)\s+-\s+(.+)$/.exec(String(c || "")); return m ? m[1] + (/OT$/.test(m[2]) ? " left in " : " left in the ") + m[2] : String(c || ""); };
   EX.clockShort = c => String(c || "").replace(/\s+-\s+/, " ");
   EX.an = s => (/^(8|11[.%]|18[.%])/.test(String(s)) ? "an " : "a ") + s;
   EX.rec = r => r ? r.w + "–" + r.l + (r.t ? "–" + r.t : "") : "0–0";

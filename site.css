@@ -242,3 +242,4 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 .nw{white-space:nowrap}
 #j-status:not(.is-error){color:var(--mute)}
 @media (max-width:760px){.chip{min-height:44px}}
+.app,.board,.pop__in{overflow-wrap:anywhere}

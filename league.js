@@ -103,7 +103,7 @@
       };
       if (rc.top) row("Top score", rc.top.user, "", score(rc.top.pts), "");
       if (rc.best) row("Pick of the week", rc.best.user, rc.best.label, pts(rc.best.pts), "pos");
-      if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", a " + pct(rc.shot.chance) + " chance" : ""), pts(rc.shot.pts), "pos");
+      if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
       if (rc.worst) row("Worst miss", rc.worst.user, rc.worst.label, pts(rc.worst.pts), "neg");
       if (rc.low && rc.top && rc.low.user !== rc.top.user) row("Low score", rc.low.user, "", score(rc.low.pts), "");
       const sh = el("button", "btn btn--ghost btn--small", "Share the awards"); sh.type = "button";

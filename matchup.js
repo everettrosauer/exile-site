@@ -35,7 +35,7 @@
     } else if (l.market === "total" && v && v.v !== null && l.line !== null) bits.push("Total " + v.v + ". The line is " + l.line + ".");
     if (l.period && PERIOD[l.period]) bits.push("Counts the " + PERIOD[l.period] + " only.");
     if (v && v.text) bits.push(v.text + (v.clock ? ", " + clock(v.clock) : "") + ".");
-    else if (l.starts && !l.out) bits.push((l.game ? l.game + ". " : "") + "Starts " + whenNY(l.starts) + ".");
+    else if (l.starts && !l.out) bits.push((l.game ? l.game + ". " : "") + (Date.parse(l.starts) <= nowMs() ? "Started " : "Starts ") + whenNY(l.starts) + ".");
     if (l.wait) bits.push(l.wait);
     return bits.join(" ");
   }
@@ -105,13 +105,13 @@
       const g = games.get(key) || {name: l.game || l.label, at: l.starts, t, a:0, b:0}; g[k]++; games.set(key, g);
     }); }); });
     const me = M.me, whoHas = g => { const mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0; return !me ? "" : mine && theirs ? " You both have a pick on it." : mine ? " You have a pick on it." : " " + first(other(me)) + " has a pick on it."; };
-    const live = [...on.values()];
+    const live = [...on.values()].sort((x, y) => (me ? (y[me] > 0) - (x[me] > 0) : 0));   /* a game you have a pick on comes first */
     n.classList.toggle("is-live", live.length > 0);
     if (live.length){                                    /* a game is on: the score first, short enough for a phone */
       const g = live[0], mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0;
       const whose = !me ? "" : mine && theirs ? " You both have a pick." : mine ? " Your pick." : " " + first(other(me)) + "'s pick.";
       n.textContent = "";
-      n.append(el("b", null, "Live now"), ": " + (g.text ? g.text + (g.clock ? ". " + clock(g.clock) : "") : g.name) + "." + whose + (live.length > 1 ? " " + (live.length - 1) + " more live." : ""));
+      n.append(el("b", null, "Live now"), ": " + (g.text ? g.text.replace(/^.* in that part\. /, "") + (g.clock ? ". " + clock(g.clock) : "") : g.name) + "." + whose + (live.length > 1 ? " " + (live.length - 1) + " more live." : ""));
       n.hidden = false; return;
     }
     const next = [...games.values()].sort((x, y) => x.t - y.t)[0];
@@ -162,7 +162,7 @@
       if (waiting) sub.push("starts " + shortNY(s.starts_at));
     }
     const subEl = el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""));
-    sub.forEach((x, i) => { subEl.append(el("span", "nw", x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
+    sub.forEach((x, i) => { subEl.append(el("span", x.length < 16 ? "nw" : null, x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
     t.append(subEl);
     if (s.legs.length > 1){
       const dots = el("span", "tile__legs"); dots.setAttribute("aria-hidden", "true");
@@ -211,16 +211,16 @@
       const big = el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)); box.append(big);
       let how = "";
       if (s.chance !== null && (s.status === "won" || s.status === "lost")){
-        const won = s.status === "won", base = won ? 10 * (1 - s.chance) : -10 * s.chance, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
-        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + (x > 1 ? two(base) + ". Captain doubles it to " + pts(s.points) : pts(base)) + ". The math: 10 × (" + (won ? "1" : "0") + " − " + String(+s.chance.toFixed(3)) + ")" + (x > 1 ? " × 2" : "") + " = " + two(base * x) + ".";
+        const won = s.status === "won", base = s.points / x, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), ch = String(+s.chance.toFixed(4));
+        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + two(base) + "." + (x > 1 ? " Captain doubles it to " + two(s.points) + "." : "") + " The math: 10 × (" + (won ? "1" : "0") + " − " + ch + ") = " + two(base) + (x > 1 ? ", times 2 = " + two(s.points) : "") + ".";
       }
-      else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (s.scale === 1 ? "1 point for each 1%" : "1 point for each " + s.scale + "%") + (x > 1 ? ", doubled for Captain" : "") + "." + (s.status === "locked" ? " Still counting." : "");
+      else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (s.scale === 1 ? "1 point for each 1%" : "1 point for each " + s.scale + "%") + (x > 1 ? ", doubled for Captain" : "") + "." + (Math.abs(s.move_pct / (s.scale || 1)) > 10 ? " Capped at " + (10 * x) + "." : "") + (s.status === "locked" ? " Still counting." : "");
       else if (s.status === "push" || s.status === "void") how = s.status === "push" ? "A push hands the pick back. No points either way." : "Void. No points either way.";
       box.append(el("p", null, how));
     } else if (s.hit !== null){
       box.append(el("b", "num", pts(s.hit) + " or " + pts(s.miss)));
       box.append(el("p", null, "Exile gave this " + an(pct(s.chance)) + " chance. Hit: " + pts(s.hit) + ". Miss: " + pts(s.miss) + "." + (x > 1 ? " Captain is already counted." : "")));
-      box.append(el("p", "cap", "The math: 10 × (1 − " + s.chance.toFixed(2) + ") for a hit, 10 × (0 − " + s.chance.toFixed(2) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
+      box.append(el("p", "cap", "The math: 10 × (1 − " + String(+s.chance.toFixed(4)) + ") for a hit, 10 × (0 − " + String(+s.chance.toFixed(4)) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
     } else {
       const begun = s.starts_at && Date.parse(s.starts_at) <= Date.parse(M.now || new Date().toISOString());
       box.append(el("b", "num", s.kind === "option" ? "Waiting for the bell" : begun ? "Getting the first price" : "Not counting yet"));
@@ -306,6 +306,7 @@
   function paintStory(){
     const list = $("m-story"); list.replaceChildren();
     const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
+    const pa = Number(M.a && M.a.points) || 0, pb = Number(M.b && M.b.points) || 0, nowLead = pa > pb ? "a" : pb > pa ? "b" : null;
     let flips = 0;                                            /* the list is newest first: only the newest lead change is still true */
     (M.story || []).forEach(e => {
       if (e.kind === "leg"){ const at = e.text.lastIndexOf("Part of "); if (at > -1 && singles.has(e.side + "|" + e.text.slice(at + 8))) return; }
@@ -315,7 +316,7 @@
       li.append(t);
       const r = el("div", "mu__story-r");
       if (e.pts !== null) r.append(el("b", "num " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
-      if (e.flip){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0; r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
+      if (e.flip){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0 || (!!lead && lead !== nowLead); r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
       li.append(r); list.append(li);
     });
     $("m-story-none").hidden = !!(M.story || []).length;
