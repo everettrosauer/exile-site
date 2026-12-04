@@ -160,7 +160,7 @@
       foot.append(ul);
     } else if (legs.length === 1 && legs[0].live && legs[0].live.state !== "pre" && p.status === "locked"){
       const v = legs[0].live;
-      main.append(el("p", "slot__more slot__live", (v.v !== null && v.v !== undefined && legs[0].line !== null && legs[0].line !== undefined ? v.v + " so far, the line is " + legs[0].line + ". " : "") + v.text + (v.clock ? ", " + v.clock : "") + "."));
+      main.append(el("p", "slot__more slot__live", (v.v !== null && v.v !== undefined && legs[0].line !== null && legs[0].line !== undefined ? v.v + " so far, the line is " + legs[0].line + ". " : "") + v.text + (v.clock ? ", " + EX.clock(v.clock) : "") + "."));
     }
     const waits = legs.filter(l => l.wait && !l.out).map(l => (legs.length > 1 ? l.label + ": " : "") + l.wait);
     if (waits.length && p.status === "locked") foot.append(el("p", "slot__more", waits.join(" ")));

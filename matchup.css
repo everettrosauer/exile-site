@@ -60,6 +60,9 @@ button.tile:hover,a.tile:hover{border-color:var(--blue);transform:translateY(-1p
 .row .tile:last-child:not(:first-child) .tile__c{left:auto;right:12px}
 .tile__pts{flex:none;white-space:nowrap;text-align:right;line-height:1.15}
 .sb__next{margin:10px 0 0;font-size:.84rem;color:var(--ink)}
+.sb__next.is-live{font-weight:500}
+.sb__next.is-live::before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--blue);vertical-align:middle;animation:live 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){.sb__next.is-live::before{animation:none}}
 .sb__foot{margin:10px 0 0}
 .sb__foot:empty{display:none}
 .mu__talk-d{grid-column:1/-1;margin:-4px 2px 0}

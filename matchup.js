@@ -3,7 +3,7 @@
    This page shows it, and checks again while games are on. */
 (function(){
   "use strict";
-  const {$, el, call, pts, score, pct, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, STAT, PERIOD} = EX;
+  const {$, el, call, pts, score, pct, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, STAT, PERIOD, clock, clockShort, an} = EX;
   const VIEWS = ["m-wait", "m-oops", "m-out", "m-none", "m-in"], show = id => EX.show(VIEWS, id);
   const demo = EX.q.get("demo") === "1";
   let M = null, timer = null, last = null, openPick = null;
@@ -34,7 +34,7 @@
       bits.push((v && v.v !== null && v.v !== undefined ? v.v + " so far. Needs " : "Needs ") + need + " " + STAT[l.stat] + ".");
     } else if (l.market === "total" && v && v.v !== null && l.line !== null) bits.push("Total " + v.v + ". The line is " + l.line + ".");
     if (l.period && PERIOD[l.period]) bits.push("Counts the " + PERIOD[l.period] + " only.");
-    if (v && v.text) bits.push(v.text + (v.clock ? ", " + v.clock : "") + ".");
+    if (v && v.text) bits.push(v.text + (v.clock ? ", " + clock(v.clock) : "") + ".");
     else if (l.starts && !l.out) bits.push((l.game ? l.game + ". " : "") + "Starts " + whenNY(l.starts) + ".");
     if (l.wait) bits.push(l.wait);
     return bits.join(" ");
@@ -96,13 +96,25 @@
 
   /* What to come back for: the next game either lineup has a pick on. */
   function paintNext(){
-    const n = $("sb-next"), now = nowMs(), games = new Map();
-    ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (x.empty || x.status !== "locked") return; x.legs.forEach(l => { const t = l.starts ? Date.parse(l.starts) : NaN; if (l.out || !(t > now)) return; const key = (l.game || l.label) + "|" + l.starts; const g = games.get(key) || {name: l.game || l.label, at: l.starts, t, a:0, b:0}; g[k]++; games.set(key, g); }); }); });
+    const n = $("sb-next"), now = nowMs(), games = new Map(), on = new Map();
+    ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (x.empty || x.status !== "locked") return; x.legs.forEach(l => {
+      if (l.out) return;
+      const key = (l.game || l.label) + "|" + l.starts;
+      if (l.live && l.live.state === "in"){ const g = on.get(key) || {name: l.game || l.label, text: l.live.text || "", clock: l.live.clock || "", a:0, b:0}; g[k]++; on.set(key, g); return; }
+      const t = l.starts ? Date.parse(l.starts) : NaN; if (!(t > now)) return;
+      const g = games.get(key) || {name: l.game || l.label, at: l.starts, t, a:0, b:0}; g[k]++; games.set(key, g);
+    }); }); });
+    const me = M.me, whoHas = g => { const mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0; return !me ? "" : mine && theirs ? " You both have a pick on it." : mine ? " You have a pick on it." : " " + first(other(me)) + " has a pick on it."; };
+    const live = [...on.values()];
+    n.classList.toggle("is-live", live.length > 0);
+    if (live.length){                                    /* a game is on: say so, with the score, before anything still to come */
+      const g = live[0];
+      n.textContent = "Live now: " + g.name + "." + (g.text ? " " + g.text + (g.clock ? ", " + clock(g.clock) : "") + "." : "") + whoHas(g) + (live.length > 1 ? " " + (live.length - 1) + " more " + (live.length === 2 ? "game is" : "games are") + " live." : "");
+      n.hidden = false; return;
+    }
     const next = [...games.values()].sort((x, y) => x.t - y.t)[0];
     if (!next){ n.hidden = true; return; }
-    const me = M.me, mine = me ? next[me] : 0, theirs = me ? next[other(me)] : 0;
-    const whoHas = !me ? "" : mine && theirs ? " You both have a pick on it." : mine ? " You have a pick on it." : " " + first(other(me)) + " has a pick on it.";
-    n.textContent = "Next: " + next.name + ", " + shortNY(next.at) + "." + whoHas; n.hidden = false;
+    n.textContent = "Next: " + next.name + ", " + shortNY(next.at) + "." + whoHas(next); n.hidden = false;
   }
 
   /* ---------- the slots, side by side ---------- */
@@ -130,17 +142,23 @@
     t.append(top, el("span", "tile__label", s.label));
     const one = s.legs.length === 1 ? s.legs[0] : null, lv = one && !one.out && one.live && one.live.state !== "pre" ? one.live : null;
     const waiting = s.status === "locked" && s.starts_at && Date.parse(s.starts_at) > nowMs();
+    const onNow = !lv && s.legs.length > 1 && s.status === "locked" ? s.legs.filter(l => !l.out && l.live && l.live.state === "in") : [];
     const sub = [];
     if (lv){                                             /* one pick, game on: the number, the score, the clock */
       if (lv.v !== null && lv.v !== undefined && (one.market === "player_prop" || one.market === "total")) sub.push(lv.v + " so far");
-      if (lv.text) sub.push(lv.text); if (lv.clock) sub.push(lv.clock);
+      if (lv.text) sub.push(lv.text); if (lv.clock) sub.push(clockShort(lv.clock));
+    } else if (onNow.length){                            /* several picks, one of them on right now: its score comes first */
+      const g = onNow[0].live, more = new Set(onNow.map(l => l.game || l.label)).size - 1;
+      if (g.text) sub.push(g.text); if (g.clock) sub.push(clockShort(g.clock));
+      if (more > 0) sub.push(more + " more live");
+      const lc = legCount(s); if (lc) sub.push(lc);
     } else {
       sub.push(KIND[s.kind] || "Play");
       const lc = legCount(s); if (lc && !waiting) sub.push(lc); else if (s.legs.length > 1) sub.push(s.legs.length + " picks");
       if (HOLD.has(s.kind) && s.move_pct !== null) sub.push(move(s.move_pct));
       if (waiting) sub.push("starts " + shortNY(s.starts_at));
     }
-    t.append(el("small", "tile__sub" + (lv ? " is-live" : ""), sub.join(", ")));
+    t.append(el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""), sub.join(", ")));
     if (s.legs.length > 1){
       const dots = el("span", "tile__legs"); dots.setAttribute("aria-hidden", "true");
       s.legs.forEach(l => dots.append(el("i", legState(l, s).cls)));
@@ -187,13 +205,16 @@
     if (s.points !== null){
       const big = el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)); box.append(big);
       let how = "";
-      if (s.chance !== null && (s.status === "won" || s.status === "lost")) how = "Exile gave this a " + pct(s.chance) + " chance. A " + (s.status === "won" ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + pts((s.status === "won" ? 10 * (1 - s.chance) : -10 * s.chance)) + (x > 1 ? ", doubled for Captain" : "") + ". The math: 10 × (" + (s.status === "won" ? "1" : "0") + " − " + s.chance.toFixed(2) + ")" + (x > 1 ? " × 2" : "") + ".";
+      if (s.chance !== null && (s.status === "won" || s.status === "lost")){
+        const won = s.status === "won", base = won ? 10 * (1 - s.chance) : -10 * s.chance, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + (x > 1 ? two(base) + ". Captain doubles it to " + pts(s.points) : pts(base)) + ". The math: 10 × (" + (won ? "1" : "0") + " − " + String(+s.chance.toFixed(3)) + ")" + (x > 1 ? " × 2" : "") + " = " + two(base * x) + ".";
+      }
       else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (s.scale === 1 ? "1 point for each 1%" : "1 point for each " + s.scale + "%") + (x > 1 ? ", doubled for Captain" : "") + "." + (s.status === "locked" ? " Still counting." : "");
       else if (s.status === "push" || s.status === "void") how = s.status === "push" ? "A push hands the pick back. No points either way." : "Void. No points either way.";
       box.append(el("p", null, how));
     } else if (s.hit !== null){
       box.append(el("b", "num", pts(s.hit) + " or " + pts(s.miss)));
-      box.append(el("p", null, "Exile gave this a " + pct(s.chance) + " chance. Hit: " + pts(s.hit) + ". Miss: " + pts(s.miss) + "." + (x > 1 ? " Captain is already counted." : "")));
+      box.append(el("p", null, "Exile gave this " + an(pct(s.chance)) + " chance. Hit: " + pts(s.hit) + ". Miss: " + pts(s.miss) + "." + (x > 1 ? " Captain is already counted." : "")));
       box.append(el("p", "cap", "The math: 10 × (1 − " + s.chance.toFixed(2) + ") for a hit, 10 × (0 − " + s.chance.toFixed(2) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
     } else {
       const begun = s.starts_at && Date.parse(s.starts_at) <= Date.parse(M.now || new Date().toISOString());
