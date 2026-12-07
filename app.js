@@ -102,6 +102,137 @@
     });
     return {weeks: out, tally, last: out[out.length - 1] || null};
   };
+  /* ---------- streaks and badges ----------
+     Worked out from finished games in the league view. Nothing is stored and no points move.
+     A game counts once it is final and has two players. A week off never counts for or against anyone. */
+  const byWeek = weeks => [...(weeks || [])].sort((x, y) => String(x.week).localeCompare(String(y.week)));
+  const finals = w => (w.games || []).filter(g => g.b && g.status === "final");
+  const wonBy = g => { const ap = Number(g.a_points) || 0, bp = Number(g.b_points) || 0; return g.winner === g.a || g.winner === g.b ? g.winner : ap > bp ? g.a : bp > ap ? g.b : null; };
+  /* the number a player sees for a week, as a number: badge rules about margins go by what is printed */
+  const shown = n => Number(EX.week(n).replace("−", "-"));
+
+  /* Win streak: matchup wins in a row in one league. A win adds one. A loss ends it. A tie or a week off holds it.
+     Gives a Map of player id to wins in a row right now. Losing runs are never counted. */
+  EX.streaks = weeks => {
+    const run = new Map();
+    byWeek(weeks).forEach(w => finals(w).forEach(g => { const win = wonBy(g); if (!win) return; run.set(win, (run.get(win) || 0) + 1); run.set(win === g.a ? g.b : g.a, 0); }));
+    return run;
+  };
+
+  /* The badges, in shelf order. `rule` is exact and shows on a badge not yet earned. `line` shows once it is earned.
+     `season` badges are earned once a season. `mark` is drawn in a 24 by 24 box: `p` are lines, `f` are filled shapes. */
+  const CROWN = "M4.5 8.6l3.6 3.3L12 5.5l3.9 6.4 3.6-3.3-1.4 8.4H5.9z", FLAME = "M12 2.6c.7 3.5 5.4 5.5 5.4 10.9a5.4 5.4 0 0 1-10.8 0c0-2.2 1-3.6 2.1-4.7.2 1.7.8 2.7 1.8 3.2C10.3 8.9 10.8 5.4 12 2.6z";
+  EX.BADGES = [
+    {key:"crown", name:"Crown", rule:"Post the top score of a finished week. Needs 3 players who scored. A tie for the top means no Crown.", line:"Top score in the league. Heavy is the head.",
+      mark:{p:[CROWN, "M6.4 19.6h11.2"]}},
+    {key:"escaped", name:"Escaped", rule:"Win your matchup the week after you were On the Block.", line:"Off the Block and out the door.",
+      mark:{p:["M6.2 11h11.6a1.2 1.2 0 0 1 1.2 1.2v6.6a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 18.8v-6.6A1.2 1.2 0 0 1 6.2 11z", "M8.4 11V7.4a3.6 3.6 0 0 1 6.9-1.4"], f:["M12 14.1a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"]}},
+    {key:"heater", name:"Heater", rule:"Win 3 matchups in a row.", line:"Three straight. Somebody get a hose.",
+      mark:{p:[FLAME], f:["M12 17.4a2 2 0 0 0 2-2c0-1.3-1.2-1.9-2-3.2-.8 1.3-2 1.9-2 3.2a2 2 0 0 0 2 2z"]}},
+    {key:"breaker", name:"Streak Breaker", rule:"Beat a player who had won 3 or more in a row.", line:"The streak stops here.",
+      mark:{p:[FLAME, "M4.6 19.4L19.4 4.6"]}},
+    {key:"slayer", name:"Giant Slayer", rule:"Beat the first place player while you sit in the bottom half of the table. Needs 3 or more players.", line:"The table said no chance. The table was wrong.",
+      mark:{p:["M12 2.8l1.9 2.8v8.6h-3.8V5.6z", "M7.8 14.2h8.4", "M12 14.2v4.6"], f:["M12 18.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"]}},
+    {key:"photo", name:"Photo Finish", rule:"Win a week by less than 1.0 points.", line:"Won by a hair. Counts the same.",
+      mark:{p:["M6 3.4v17.2", "M6 4.6h12.4v8.2H6"], f:["M6 4.6h4.1v4.1H6z", "M14.3 4.6h4.1v4.1h-4.1z", "M10.1 8.7h4.2v4.1h-4.2z"]}},
+    {key:"revenge", name:"Revenge", rule:"Beat the player who beat you the last time you two played.", line:"Same matchup. Different ending.",
+      mark:{p:["M9 14.6L4.4 10 9 5.4", "M4.6 10H14a5 5 0 0 1 0 10h-3.4"]}},
+    {key:"triple", name:"Triple Crown", season:true, rule:"Take 3 Crowns in one season.", line:"Three Crowns in one season. Leave some for the rest.",
+      mark:{p:["M4.5 10.4l3.6 3.1L12 7.6l3.9 5.9 3.6-3.1-1.4 7.4H5.9z", "M6.4 20.6h11.2"], f:["M4.5 6.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z", "M12 3.2a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z", "M19.5 6.3a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"]}},
+    {key:"houdini", name:"Houdini", season:true, rule:"Escape twice in one season.", line:"Off the Block twice. No lock holds.",
+      mark:{p:["M4 18.4h16", "M8.2 18.4L7.4 7h9.2l-.8 11.4", "M7.9 14.2h8.2"], f:["M19.4 1.6l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"]}},
+    {key:"sweep", name:"Clean Sweep", season:true, rule:"Beat every other player in your league at least once in one season. Needs 4 or more players.", line:"Every player in the league, beaten at least once.",
+      mark:{p:["M20.2 3.8l-7.6 7.6", "M10.6 9.4l4 4-4.2 7.2-7-7z", "M10.4 13.6l-3.2 3.2"]}},
+  ];
+  EX.FLAME = FLAME;
+  EX.badgeOf = key => EX.BADGES.find(b => b.key === key) || null;
+
+  /* Every badge earned in one league season: a list of {key, id, week, round, vs}, oldest first.
+     `table` is the league table (who is in the league now). Without it, everyone on the schedule counts.
+       Crown           top score of a finished week (EX.honors)
+       Escaped         On the Block, then won the next week (EX.honors)
+       Heater          the week a win streak reaches 3
+       Streak Breaker  beat a player who came in with 3 or more wins in a row
+       Giant Slayer    beat the clear first place player while in the bottom half of the table going into that week (3 or more players)
+       Photo Finish    won, and the printed scores are less than 1.0 apart
+       Revenge         beat the player who won the last meeting of the two (a tied meeting clears it)
+       Triple Crown    the third Crown of the season
+       Houdini         the second escape of the season
+       Clean Sweep     the week a player has beaten every other player now in the league (4 or more players) */
+  EX.badges = (weeks, table) => {
+    const hz = EX.honors(weeks), list = [], give = (key, id, w, vs) => list.push({key, id, week: w.week, round: w.round, vs: vs || null});
+    const all = byWeek(weeks), run = new Map(), rec = new Map(), lastWin = new Map(), beat = new Map(), crowns = new Map(), outs = new Map(), swept = new Set();
+    const seen = new Set(); all.forEach(w => (w.games || []).forEach(g => { seen.add(g.a); if (g.b) seen.add(g.b); }));
+    const here = table && table.length ? table.map(r => r.id) : [...seen];
+    const row = id => { if (!rec.has(id)) rec.set(id, {w:0, t:0, played:0, pf:0}); return rec.get(id); };
+    const rate = r => (r.played ? (r.w + r.t / 2) / r.played : 0), perGame = r => (r.played ? r.pf / r.played : 0), pair = (x, y) => (x < y ? x + "|" + y : y + "|" + x);
+    all.forEach(w => {
+      const hw = hz.weeks.find(x => x.week === w.week), games = finals(w);
+      if (hw && hw.crown){ give("crown", hw.crown, w); const n = (crowns.get(hw.crown) || 0) + 1; crowns.set(hw.crown, n); if (n === 3) give("triple", hw.crown, w); }
+      if (hw && hw.escaped){ give("escaped", hw.escaped, w); const n = (outs.get(hw.escaped) || 0) + 1; outs.set(hw.escaped, n); if (n === 2) give("houdini", hw.escaped, w); }
+      /* the table going into this week, in the same order the league page uses: share of games won, then points a game */
+      const order = here.map(id => ({id, r: row(id)})).sort((x, y) => rate(y.r) - rate(x.r) || perGame(y.r) - perGame(x.r) || String(x.id).localeCompare(String(y.id)));
+      const clear = order.length >= 3 && order[0].r.played > 0 && (rate(order[0].r) > rate(order[1].r) || perGame(order[0].r) > perGame(order[1].r));
+      const top = clear ? order[0].id : null, low = new Set(order.slice(Math.ceil(order.length / 2)).map(x => x.id));
+      const res = games.map(g => { const win = wonBy(g); return {g, win, lose: win ? (win === g.a ? g.b : g.a) : null}; });
+      res.forEach(({g, win, lose}) => {
+        if (!win) return;
+        const wp = win === g.a ? g.a_points : g.b_points, lp = win === g.a ? g.b_points : g.a_points;
+        if (Math.round((shown(wp) - shown(lp)) * 10) < 10) give("photo", win, w, lose);
+        if (lastWin.get(pair(win, lose)) === lose) give("revenge", win, w, lose);
+        if ((run.get(lose) || 0) >= 3) give("breaker", win, w, lose);
+        if (top === lose && low.has(win)) give("slayer", win, w, lose);
+      });
+      res.forEach(({g, win, lose}) => {
+        const a = row(g.a), b = row(g.b); a.played++; b.played++; a.pf += Number(g.a_points) || 0; b.pf += Number(g.b_points) || 0;
+        lastWin.set(pair(g.a, g.b), win);
+        if (!win){ a.t++; b.t++; return; }
+        row(win).w++; run.set(lose, 0);
+        const n = (run.get(win) || 0) + 1; run.set(win, n); if (n === 3) give("heater", win, w);
+        if (!beat.has(win)) beat.set(win, new Set()); beat.get(win).add(lose);
+        if (here.length >= 4 && here.includes(win) && !swept.has(win) && here.every(id => id === win || beat.get(win).has(id))){ swept.add(win); give("sweep", win, w); }
+      });
+    });
+    return list;
+  };
+  /* One player's shelf from a list of earned badges: every badge in order, with how many times and the times it was earned. */
+  EX.shelf = (list, id) => EX.BADGES.map(b => { const got = (list || []).filter(x => x.id === id && x.key === b.key); return {badge: b, n: got.length, got}; });
+  /* The newest badge a player holds. In the same week the rarer badge wins. */
+  EX.newest = (list, id) => { let best = null, rank = k => EX.BADGES.findIndex(b => b.key === k);
+    (list || []).forEach(x => { if (x.id !== id) return; if (!best || String(x.week) > String(best.week) || (String(x.week) === String(best.week) && rank(x.key) > rank(best.key))) best = x; });
+    return best; };
+  /* Drawing. Marks are built node by node from the path data above: no innerHTML, no image files. */
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (box, cls) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); return s; };
+  const path = (d, cls) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); if (cls) p.setAttribute("class", cls); return p; };
+  const draw = (into, mark) => { (mark.p || []).forEach(d => into.append(path(d, "mk__l"))); (mark.f || []).forEach(d => into.append(path(d, "mk__f"))); return into; };
+  /* A bare mark, for small places like a standings row. */
+  EX.mark = (key, cls) => { const b = EX.badgeOf(key); return b ? draw(svg("0 0 24 24", "mk" + (cls ? " " + cls : "")), b.mark) : null; };
+  /* The full badge: a six sided medal with the mark inside. `on` false draws the faint outline of a badge not yet earned. */
+  EX.badge = (key, on) => {
+    const b = EX.badgeOf(key); if (!b) return null;
+    const s = svg("0 0 48 48", "bdg" + (b.season ? " bdg--s" : "") + (on === false ? " bdg--no" : "")), g = document.createElementNS(NS, "g");
+    g.setAttribute("transform", "translate(12 12)");
+    s.append(path("M24 5l16.5 9.5v19L24 43 7.5 33.5v-19z", "bdg__bg"), path("M24 5l16.5 9.5V24h-33v-9.5z", "bdg__top"), path("M24 8.4l13.5 7.8v15.6L24 39.6l-13.5-7.8V16.2z", "bdg__in"), draw(g, b.mark));
+    return s;
+  };
+  /* The win streak chip: a flame and the number of wins in a row. Only ever made for 2 or more. */
+  EX.flame = n => {
+    const c = EX.el("span", "flame"), s = svg("0 0 24 24", "fl");
+    s.append(path(FLAME, "fl__o"), path("M12 18.4a2.6 2.6 0 0 0 2.6-2.6c0-1.7-1.5-2.5-2.6-4.2-1.1 1.7-2.6 2.5-2.6 4.2a2.6 2.6 0 0 0 2.6 2.6z", "fl__i"));
+    c.append(s, EX.el("b", null, String(n))); c.title = "Won " + n + " in a row"; c.setAttribute("aria-label", "Win streak, " + n + " in a row");
+    return c;
+  };
+  /* Remember small things on this device (a card already shown, a pick already celebrated). Storage can be off or full, so every use is wrapped.
+     `visit` keeps it for this visit only. If storage fails it is remembered until the page is closed. */
+  const mem = new Map();
+  const box = visit => { try { return visit ? window.sessionStorage : window.localStorage; } catch (_) { return null; } };
+  EX.seen = (name, id, visit) => { const k = "exile_" + name, v = String(id); if ((mem.get(k) || []).includes(v)) return true; try { return JSON.parse(box(visit).getItem(k) || "[]").map(String).includes(v); } catch (_) { return false; } };
+  EX.remember = (name, id, visit) => {
+    const k = "exile_" + name, v = String(id); mem.set(k, (mem.get(k) || []).concat(v));
+    try { const b = box(visit), list = JSON.parse(b.getItem(k) || "[]").map(String).filter(x => x !== v); list.push(v); b.setItem(k, JSON.stringify(list.slice(-200))); } catch (_) {}
+  };
+  EX.calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
   EX.login = () => { location.href = "/account?in=1&next=" + encodeURIComponent(location.pathname + location.search); };
   EX.show = (views, id) => views.forEach(v => { const n = EX.$(v); if (n) n.hidden = v !== id; });
 })();

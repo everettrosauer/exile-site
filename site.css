@@ -258,3 +258,25 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 
 /* opened from the home screen: it is an app, so the site footer goes */
 html.is-app footer{display:none}
+
+/* ---------- marks, badges and the win streak flame (drawn by EX.mark, EX.badge and EX.flame) ---------- */
+.mk{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mk .mk__f{fill:currentColor;stroke:none}
+.bdg{display:block;width:52px;height:52px;flex:none;overflow:visible;filter:drop-shadow(0 6px 8px rgba(22,38,130,.28))}
+.bdg__bg{fill:var(--blue);stroke:var(--blue);stroke-width:3.4;stroke-linejoin:round}
+.bdg__top{fill:#fff;opacity:.13}
+.bdg__in{fill:none;stroke:#fff;stroke-opacity:.42;stroke-width:1;stroke-linejoin:round}
+.bdg .mk__l{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bdg .mk__f{fill:#fff}
+.bdg--s .bdg__bg{fill:#0A1440;stroke:#0A1440}                    /* a season badge: navy, with a brighter ring */
+.bdg--s .bdg__in{stroke:#8EA4FF;stroke-opacity:1;stroke-width:1.3}
+.bdg--no{filter:none}
+.bdg--no .bdg__bg{fill:none;stroke:var(--mute);stroke-opacity:.5;stroke-width:1.3;stroke-dasharray:2.6 3.2;stroke-linecap:round}
+.bdg--no .bdg__top,.bdg--no .bdg__in{display:none}
+.bdg--no .mk__l{stroke:var(--mute);stroke-opacity:.55}
+.bdg--no .mk__f{fill:var(--mute);fill-opacity:.55}
+.flame{display:inline-flex;align-items:center;gap:2px;padding:2px 8px 2px 5px;border-radius:999px;background:var(--glass-2);border:1px solid var(--line);color:var(--blue);font-size:.76rem;line-height:1.2;white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}
+.flame b{font-weight:700}
+.fl{width:14px;height:14px;flex:none}
+.fl__o{fill:var(--blue)}
+.fl__i{fill:#fff;opacity:.9}
