@@ -57,7 +57,7 @@
             <label class="check" id="au-adult-row"><input type="checkbox" id="au-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
             <div class="form__row"><button class="btn" type="submit" id="au-submit">Sign up</button></div>
             <p class="form__status" id="au-status" role="status" aria-live="polite"></p>
-            <p class="form__fine" id="au-fine">Use at least 8 characters. <span id="au-forgot">Forgot your password? Write to <a href="mailto:hello@joinexile.com?subject=Password%20reset">hello@joinexile.com</a> from the email on your account.</span></p>
+            <p class="form__fine" id="au-fine">Use at least 8 characters. <span id="au-forgot"><button type="button" class="linkbtn" id="au-reset">Forgot your password?</button></span></p>
           </form>
         </div>
         <div id="au-next">
@@ -69,6 +69,22 @@
           </ol>
           <p class="form__fine" style="margin-top:16px">Exile never connects to your accounts and never holds your money. It stores no dollar amount and no balance.</p>
         </div>
+      </div>
+    </div>
+
+    <!-- A reset link was opened: choose a new password -->
+    <div id="view-reset" hidden>
+      <div class="card" style="max-width:460px">
+        <h1>Set a new password</h1>
+        <p class="lead">Pick a new password for your account. You stay logged in after.</p>
+        <form id="reset" novalidate>
+          <label class="field" for="rs-pass">New password
+            <input type="password" id="rs-pass" autocomplete="new-password" minlength="8" required>
+          </label>
+          <div class="form__row"><button class="btn" type="submit" id="rs-save">Save password</button><button class="btn btn--ghost" type="button" id="rs-skip">Not now</button></div>
+          <p class="form__status" id="rs-status" role="status" aria-live="polite"></p>
+          <p class="form__fine">Use at least 8 characters.</p>
+        </form>
       </div>
     </div>
 

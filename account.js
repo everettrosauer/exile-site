@@ -6,7 +6,8 @@
   const cfg = window.EXILE.supabase;
   const $ = id => document.getElementById(id);
   const vLoad = $("view-load"), vOut = $("view-out"), vIn = $("view-in");
-  const show = v => { vLoad.hidden = true; vOut.hidden = v !== "out"; vIn.hidden = v !== "in"; };
+  const vReset = document.getElementById("view-reset");
+  const show = v => { vLoad.hidden = true; vOut.hidden = v !== "out"; vIn.hidden = v !== "in"; vReset.hidden = v !== "reset"; };
 
   if (!window.supabase || !cfg){ vLoad.textContent = "Profiles could not load. Reload the page, or write to hello@joinexile.com."; return; }
   const sb = window.supabase.createClient(cfg.url, cfg.key);
@@ -73,6 +74,39 @@
       say(auStatus, "Could not reach the server. Check your connection and try again.", true);
     } finally { auSubmit.disabled = false; }
   });
+
+  /* ---------- password reset ---------- */
+  const rsPass = $("rs-pass"), rsSave = $("rs-save"), rsStatus = $("rs-status"), auReset = $("au-reset");
+  const recovering = () => { try { return sessionStorage.getItem("exile_recovery") === "1"; } catch (_) { return false; } };
+  const doneRecovering = () => { try { sessionStorage.removeItem("exile_recovery"); } catch (_) {} };
+  auReset.addEventListener("click", async () => {
+    const email = auEmail.value.trim().toLowerCase();
+    if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say(auStatus, "Type your email above first, then tap Forgot your password again.", true); auEmail.focus(); return; }
+    auReset.disabled = true; say(auStatus, "Sending a reset link.");
+    try {
+      const res = await sb.auth.resetPasswordForEmail(email, {redirectTo: location.origin + "/account"});
+      if (res.error){
+        const m = String(res.error.message || "").toLowerCase();
+        say(auStatus, m.includes("rate limit") || m.includes("too many") || m.includes("security purposes") ? "A link was just sent. Wait a minute before asking again." : "The reset email could not be sent. Write to hello@joinexile.com and we will sort it out.", true); return;
+      }
+      say(auStatus, "If that email has an account, a reset link is on its way. It can take a minute. Check spam too.");
+    } catch (err) { say(auStatus, "Could not reach the server. Check your connection and try again.", true); }
+    finally { auReset.disabled = false; }
+  });
+  $("reset").addEventListener("submit", async e => {
+    e.preventDefault();
+    const password = rsPass.value;
+    if (password.length < 8){ say(rsStatus, "Use a password with at least 8 characters.", true); rsPass.focus(); return; }
+    rsSave.disabled = true; say(rsStatus, "Saving your new password.");
+    try {
+      const res = await sb.auth.updateUser({password});
+      if (res.error){ const m = String(res.error.message || "").toLowerCase(); say(rsStatus, m.includes("different") ? "Pick a password you have not used here before." : authError(res.error.message), true); return; }
+      doneRecovering(); rsPass.value = ""; fresh = "in";
+      const {data} = await sb.auth.getSession(); enter(data.session);
+    } catch (err) { say(rsStatus, "Could not reach the server. Check your connection and try again.", true); }
+    finally { rsSave.disabled = false; }
+  });
+  $("rs-skip").addEventListener("click", async () => { doneRecovering(); const {data} = await sb.auth.getSession(); enter(data.session); });
 
   /* ---------- the editor ---------- */
   const ed = $("editor"), edName = $("ed-name"), edHandle = $("ed-handle"), edHeadline = $("ed-headline"), edAbout = $("ed-about"), edLinked = $("ed-linkedin");
@@ -234,6 +268,11 @@
 
   /* ---------- which view ---------- */
   async function enter(session){
+    if (recovering()){                                   /* a reset link was opened: the only thing to do here is choose a new password */
+      if (session){ me = session.user; signedIn(true); show("reset"); rsPass.focus(); return; }
+      doneRecovering(); me = null; profile = null; signedIn(false); setMode("in"); show("out"); tell();
+      say(auStatus, "That reset link did not work or has expired. Ask for a new one below.", true); return;
+    }
     if (!session){ me = null; profile = null; signedIn(false); show("out"); tell(); return; }
     if (me && me.id === session.user.id && !vIn.hidden) return;
     me = session.user; signedIn(true);
@@ -248,7 +287,7 @@
     fill(); show("in");
     if (res.error) say(edStatus, "Your profile could not be loaded. Reload the page before you edit.", true);
   }
-  sb.auth.onAuthStateChange((event, session) => { setTimeout(() => enter(session), 0); });
+  sb.auth.onAuthStateChange((event, session) => { if (event === "PASSWORD_RECOVERY"){ try { sessionStorage.setItem("exile_recovery", "1"); } catch (_) {} } setTimeout(() => enter(session), 0); });
   sb.auth.getSession().then(({data}) => enter(data.session)).catch(() => show("out"));
   /* "Log in" and "Sign up" in the top bar say which form to open (?in=1, ?new=1).
      With neither, someone who has an account sees Log in first and a new visitor sees Sign up. */

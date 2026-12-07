@@ -243,3 +243,5 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 #j-status:not(.is-error){color:var(--mute)}
 @media (max-width:760px){.chip{min-height:44px}}
 .app,.board,.pop__in{overflow-wrap:anywhere}
+.linkbtn{background:none;border:0;padding:10px 0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
+.linkbtn:disabled{opacity:.6;cursor:default}

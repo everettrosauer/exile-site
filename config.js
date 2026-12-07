@@ -33,3 +33,11 @@ window.EXILE.contactHTML = function (subject) {
 document.querySelectorAll("[data-contact]").forEach(function (el) {
   el.innerHTML = window.EXILE.contactHTML(el.getAttribute("data-contact") || "Exile");
 });
+
+/* A password reset link can land on any page. Remember that it was one, and carry it to the account page. */
+try {
+  if (/[#&]type=recovery/.test(location.hash)) {
+    sessionStorage.setItem("exile_recovery", "1");
+    if (!/^\/account/.test(location.pathname)) location.replace("/account" + location.hash);
+  }
+} catch (_) {}
