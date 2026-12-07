@@ -31,7 +31,7 @@ window.EXILE_DEMO = function(){
       play(15, 5, "Flex", {label:"Kelce 60+ receiving yards", chance:0.45, hit:5.5, miss:-4.5, proof:{read:"high", price:"none", result:null}, legs:[leg("Kelce 60+ receiving yards", {market:"player_prop", player:"Travis Kelce", stat:"receiving_yards", ou:"over", line:59.5, game:"Kansas City Chiefs at Los Angeles Rams", live:live(41, "KC 17, LAR 13", "4:12 - 3rd", "lost", false)})]}),
     ],
   };
-  /* The made up league around this matchup: four players, three finished weeks. It feeds the streaks, the tale of the tape and the badges. */
+  /* The made up league around this matchup: four players, three finished weeks. It feeds the streaks and the badges. */
   const wkId = d => new Date(now - d * 864e5).toISOString().slice(0, 10);
   const fin = (id, x, xp, y, yp) => ({id, a:x, b:y, a_points:xp, b_points:yp, status:"final", winner: xp > yp ? x : yp > xp ? y : null, waiting:0});
   const A = "demo-a", B = "demo-b", C = "demo-c", D = "demo-d";
