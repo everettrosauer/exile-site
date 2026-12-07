@@ -234,3 +234,16 @@ dialog.tape[open] .tape__vs{animation:tape-vs .45s .12s var(--ease) both}
   .tape__notes li{font-size:.82rem}
   .tape__go{margin-top:10px}
 }
+
+/* hit pop: your own pick hit. The tile flips to green once, and a small burst plays above the page without taking taps */
+.tile.is-hit{border-color:var(--pos);background:linear-gradient(var(--pos-bg),var(--pos-bg)),var(--glass-2);box-shadow:0 14px 28px -18px var(--pos)}
+.tile.is-pop{animation:hitpop .72s var(--ease) both;z-index:3}
+@keyframes hitpop{
+  0%{transform:perspective(700px) rotateX(0);background:var(--glass-2);border-color:var(--edge)}
+  38%{transform:perspective(700px) rotateX(-90deg);background:var(--glass-2);border-color:var(--edge)}
+  39%{transform:perspective(700px) rotateX(90deg)}
+  74%{transform:perspective(700px) rotateX(0) scale(1.07)}
+  100%{transform:perspective(700px) rotateX(0) scale(1)}
+}
+.burst{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
+@media (prefers-reduced-motion:reduce){ .tile.is-pop{animation:none} .burst{display:none} }

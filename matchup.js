@@ -80,6 +80,7 @@
     [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say"); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
     whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R(), true);
     const lp = l ? l.points : 0, rp = r ? r.points : 0;
+    counting++;                                              /* a fresh score ends any count that is still running */
     const set = (id, v, key) => { const n = $(id); const was = last && last[key]; n.textContent = EX.week(v); if (was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); } };
     set("sb-l-pts", lp, "lp"); set("sb-r-pts", rp, "rp");
     $("sb-score").classList.toggle("is-solo", !r); $("sb-bar").parentElement.hidden = !r;
@@ -132,7 +133,8 @@
       return t;
     }
     const t = el("button", "tile" + (s.captain ? " is-cpt" : "") + (s.counts ? "" : " is-off") + (key ? " is-key" : "")), c = chip(s);
-    t.type = "button";
+    t.type = "button"; t.dataset.pick = s.id; t.dataset.side = k;
+    if (M.me === k && hitIds.has(s.id)) t.classList.add("is-hit");
     const top = el("span", "tile__top"), pill = el("span", ("pill " + c.cls).trim(), c.word);
     if (c.cls === "is-livepill"){ pill.className = "pill live"; }
     top.append(pill);
@@ -430,6 +432,67 @@
     if (openTape()) EX.remember("tape", id, demo);
   }
 
+  /* ---------- hit pop: the first look at one of your own picks that hit ----------
+     Once per pick, remembered on this device. Only for the viewer's own picks, only for a hit, only on this page.
+     The tile flips to green, the week score counts up from where it was, and one small burst plays for a second.
+     With reduced motion there is no flip, count or burst: the tile is green and the score is right. */
+  const hitIds = new Set(); let popping = false, counting = 0;
+  const popKey = s => (demo ? "sample" : s.id);
+  function hitsDue(){
+    if (!M.me || !(Date.parse(M.week.end) + 7 * 864e5 > nowMs())) return [];          /* not for weeks long gone */
+    const list = sideOf(M.me).slots.filter(s => !s.empty && s.status === "won" && s.counts && s.points > 0 && !EX.seen("pop", popKey(s), demo));
+    return demo ? list.slice(0, 1) : list;
+  }
+  function countUp(node, from, to, ms){
+    const mine = ++counting, t0 = performance.now();
+    const step = now => {
+      if (mine !== counting) return;
+      const t = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - t, 3);
+      node.textContent = EX.week(t < 1 ? from + (to - from) * e : to);
+      if (t < 1) requestAnimationFrame(step); else { node.classList.remove("bump"); void node.offsetWidth; node.classList.add("bump"); }
+    };
+    node.textContent = EX.week(from); requestAnimationFrame(step);
+    setTimeout(() => { if (mine === counting) node.textContent = EX.week(to); }, ms + 400);      /* a hidden tab pauses frames: the score still ends right */
+  }
+  function burst(from){
+    const r = from.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, w = window.innerWidth, h = window.innerHeight;
+    const c = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1), g = c.getContext && c.getContext("2d"); if (!g) return;
+    c.className = "burst"; c.width = w * dpr; c.height = h * dpr; c.setAttribute("aria-hidden", "true"); document.body.append(c); g.scale(dpr, dpr);
+    const css = getComputedStyle(document.documentElement), col = ["--blue", "--pos", "--blue-2", "--ink"].map(v => css.getPropertyValue(v).trim() || "#2437C9").concat("#FFFFFF");
+    const bits = Array.from({length: 28}, (_, i) => { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 140 + Math.random() * 240; return {vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: col[i % col.length], dot: i % 3 === 0}; });
+    const t0 = performance.now(), LIFE = 1000;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / LIFE), dt = t * LIFE / 1000; g.clearRect(0, 0, w, h);
+      if (t >= 1){ c.remove(); return; }
+      bits.forEach(b => { g.save(); g.globalAlpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4; g.translate(x0 + b.vx * dt, y0 + b.vy * dt + 430 * dt * dt); g.rotate(b.r + b.vr * dt); g.fillStyle = b.c;
+        if (b.dot){ g.beginPath(); g.arc(0, 0, b.s / 2, 0, 6.3); g.fill(); } else g.fillRect(-b.s / 2, -b.s / 3, b.s, b.s * 0.66); g.restore(); });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step); setTimeout(() => c.remove(), LIFE + 120);
+  }
+  function hitPop(){
+    if (popping || !M || document.querySelector("dialog[open]")) return;       /* a popup is in the way: this runs again when it closes */
+    const list = hitsDue(); if (!list.length) return;
+    popping = true;
+    list.forEach(s => { EX.remember("pop", popKey(s), demo); hitIds.add(s.id); });
+    const tiles = list.map(s => document.querySelector('#m-slots .tile[data-side="' + M.me + '"][data-pick="' + s.id + '"]')).filter(Boolean);
+    tiles.forEach(t => t.classList.add("is-hit"));
+    const gain = list.reduce((n, s) => n + s.points, 0);
+    EX.toast(list.length === 1 ? "Hit. " + list[0].label + ", " + pts(gain) + "." : list.length + " picks hit. " + pts(gain) + ".");
+    if (EX.calm()){ popping = false; return; }
+    const inView = t => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; };
+    const flip = t => { t.classList.add("is-pop"); setTimeout(() => t.classList.remove("is-pop"), 900); };
+    const seenTile = tiles.find(inView), total = Number(sideOf(M.me).points) || 0;
+    tiles.forEach(t => {                                   /* a tile below the fold flips when it is scrolled to, so the flip is seen */
+      if (inView(t) || !window.IntersectionObserver) return flip(t);
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)){ io.disconnect(); flip(t); } }, {threshold: 0.6}); io.observe(t);
+    });
+    countUp($("sb-l-pts"), total - gain, total, 900);
+    burst(seenTile || $("sb-l-pts"));                       /* from the tile if it is on screen, from the score if not */
+    try { if (navigator.vibrate) navigator.vibrate(20); } catch (_) {}
+    setTimeout(() => { popping = false; }, 1200);
+  }
+
   /* Everything that needs the league view. Called on every paint, and once more when the view lands. */
   function paintFun(){ if (!M) return; paintStreak(); $("m-tape").hidden = !M.b; if ($("p-tape").open) paintTape(); }
   function loadView(){
@@ -448,7 +511,7 @@
     st.className = M.status === "final" ? "pill" : M.week.state === "live" ? "live" : "pill";
     st.textContent = M.status === "final" ? "Final" : M.week.state === "live" ? "Live" : M.week.state === "next" ? "Starts " + dayNY(M.week.start) : M.waiting ? "Waiting on " + M.waiting + " pick" + (M.waiting > 1 ? "s" : "") : "Wrapping up";
     paintScore(); paintSlots(); paintStory(); paintSum(); paintMoment(); paintStamp(); logOpen();
-    paintFun(); tapeFirst(); setTimeout(loadView, 0);
+    paintFun(); tapeFirst(); setTimeout(loadView, 0); setTimeout(hitPop, 450);
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
     $("m-share").hidden = demo; $("m-demo-go").hidden = !demo;
@@ -490,6 +553,7 @@
   $("sb-score").addEventListener("click", () => $("p-sum").showModal());
   $("p-pick").addEventListener("close", () => { openPick = null; });
   $("m-tape").addEventListener("click", openTape);
+  ["p-tape", "p-pick", "p-sum"].forEach(id => $(id).addEventListener("close", () => setTimeout(hitPop, 250)));
   $("m-say").addEventListener("input", () => { $("m-say-n").textContent = $("m-say").value.length + "/80"; });
   $("m-say-go").addEventListener("click", async () => {
     try { await call("league", {action:"say", league:M.league.id, text:$("m-say").value}); EX.toast("Posted."); $("m-say").blur(); await load(); } catch (e) { EX.toast(e.message, true); }

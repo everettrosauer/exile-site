@@ -205,6 +205,7 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 @keyframes live{0%{box-shadow:0 0 0 0 rgba(36,55,201,.5)}100%{box-shadow:0 0 0 9px rgba(36,55,201,0)}}
 .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,20px);max-width:min(92vw,460px);padding:12px 18px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:.9rem;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .25s var(--ease);text-align:center}
 .toast.is-on{opacity:1;transform:translate(-50%,0)}
+.toast{width:max-content}          /* without this a longer note wraps at half the screen, because the pill starts at the middle */
 .toast.is-bad{background:var(--neg);color:#fff}
 .demo-flag{display:block;margin:0 0 14px;padding:10px 14px;border-radius:var(--r-s);border:1px dashed var(--blue);color:var(--blue);font-size:.86rem;font-weight:500;text-align:center}
 .app{max-width:calc(980px + 2 * clamp(12px,3vw,28px));margin:0 auto;padding:clamp(14px,3vw,34px) clamp(12px,3vw,28px) 90px}
