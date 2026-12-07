@@ -113,14 +113,16 @@
     }
     /* standings */
     $("l-table-wrap").hidden = open;
-    const tb = $("l-table"); tb.replaceChildren();
+    const tb = $("l-table"), runs = EX.streaks(V.weeks); tb.replaceChildren();
     V.table.forEach((r, i) => {
       const tr = el("tr", r.id === V.me.id ? "is-me" : ""), last = !open && V.table.length > 1 && i === V.table.length - 1 && r.played > 0;
       const who = el("td"), a = el("a", null, r.id === V.me.id ? "You" : r.name); a.href = "/manager?user=" + r.id + "&back=" + encodeURIComponent("/league?id=" + L.id);
-      who.append(a); if (last) who.append(el("span", "tag", "Hot seat"));
+      who.className = "lg__who"; who.append(a);
+      if (runs.get(r.id) >= 2) who.append(" ", EX.flame(runs.get(r.id)));            /* win streaks only, from 2 up */
+      if (last) who.append(el("span", "tag", "Hot seat"));
       if (hz.last && hz.last.crown === r.id) who.append(el("span", "tag tag--crown", "Crown"));
       if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
-      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)), el("td", "lg__run", /^W[2-9]|^W\d\d/.test(r.streak || "") ? "Won " + r.streak.slice(1) : ""));
+      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)));
       tb.append(tr);
     });
     $("l-note").hidden = !(V.weeks || []).some(w => w.state === "live");

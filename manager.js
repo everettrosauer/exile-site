@@ -15,12 +15,13 @@
       const lgs = p.leagues.filter(l => (l.shared || p.self) && l.status !== "open").slice(0, 3);
       if (!lgs.length) return;
       const views = (await Promise.all(lgs.map(l => call("league", {action:"league", id:l.id}).catch(() => null)))).filter(Boolean);
-      const id = p.user.id, rows = [], tot = {crown:0, block:0, escaped:0}; let streak = "", pf = 0, played = 0, many = views.length > 1;
+      const id = p.user.id, rows = [], tot = {crown:0, block:0, escaped:0}; let streak = 0, pf = 0, played = 0, many = views.length > 1;
       views.forEach(V => {
         const nm = uid => { const x = V.members.find(y => y.id === uid); return x ? x.name.split(" ")[0] : "a former player"; };
         const t = EX.honors(V.weeks).tally.get(id); if (t){ tot.crown += t.crown; tot.block += t.block; tot.escaped += t.escaped; }
         const hz = EX.honors(V.weeks);
-        const row = V.table.find(r => r.id === id); if (row){ pf += row.pf; played += row.played; if (!streak) streak = row.streak; }
+        const row = V.table.find(r => r.id === id); if (row){ pf += row.pf; played += row.played; }
+        streak = Math.max(streak, EX.streaks(V.weeks).get(id) || 0);          /* wins in a row, worked out from the games. The best run across shared leagues. */
         V.weeks.forEach(w => { if (w.state === "next") return; w.games.forEach(g => {
           if (g.a !== id && g.b !== id) return;
           const mine = g.a === id ? g.a_points : g.b_points, theirs = g.a === id ? g.b_points : g.a_points, opp = g.a === id ? g.b : g.a, hw = hz.weeks.find(x => x.week === w.week);
@@ -32,7 +33,8 @@
       if (tot.escaped) tl.append(el("span", "pill pill--blue", "Escaped" + (tot.escaped > 1 ? " x" + tot.escaped : "")));
       if (tot.block) tl.append(el("span", "pill", "On the Block" + (tot.block > 1 ? " x" + tot.block : "")));
       const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
-      if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); const m = /^([WLT])(\d+)$/.exec(streak || ""); if (m && m[1] === "W" && Number(m[2]) >= 2) stat("Win streak", m[2] + " weeks"); }
+      if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); if (streak >= 2) stat("Win streak", streak + " weeks"); }
+      if (streak >= 2){ const h = document.querySelector("#g-id h1"); if (h && !h.querySelector(".flame")) h.append(EX.flame(streak)); }
       rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
       const ul = $("g-weeks"); ul.replaceChildren();
       rows.forEach(r => {

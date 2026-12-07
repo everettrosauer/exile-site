@@ -31,7 +31,23 @@ window.EXILE_DEMO = function(){
       play(15, 5, "Flex", {label:"Kelce 60+ receiving yards", chance:0.45, hit:5.5, miss:-4.5, proof:{read:"high", price:"none", result:null}, legs:[leg("Kelce 60+ receiving yards", {market:"player_prop", player:"Travis Kelce", stat:"receiving_yards", ou:"over", line:59.5, game:"Kansas City Chiefs at Los Angeles Rams", live:live(41, "KC 17, LAR 13", "4:12 - 3rd", "lost", false)})]}),
     ],
   };
+  /* The made up league around this matchup: four players, three finished weeks. It feeds the streaks, the tale of the tape and the badges. */
+  const wkId = d => new Date(now - d * 864e5).toISOString().slice(0, 10);
+  const fin = (id, x, xp, y, yp) => ({id, a:x, b:y, a_points:xp, b_points:yp, status:"final", winner: xp > yp ? x : yp > xp ? y : null, waiting:0});
+  const A = "demo-a", B = "demo-b", C = "demo-c", D = "demo-d";
+  const view = {
+    league:{id:"demo", name:"Sunday Sweats", format:"everything", season_weeks:4, status:"live"}, me:{id:A, role:"player"},
+    members:[{id:A, name:"Maya", handle:"maya", avatar:null, role:"player"}, {id:B, name:"Jake", handle:"jake", avatar:null, role:"commissioner"}, {id:C, name:"Priya", handle:"priya", avatar:null, role:"player"}, {id:D, name:"Theo", handle:"theo", avatar:null, role:"player"}],
+    table:[{id:B, name:"Jake", w:3, l:0, t:0, pf:22.4, played:3, rank:1}, {id:A, name:"Maya", w:2, l:1, t:0, pf:12.2, played:3, rank:2}, {id:C, name:"Priya", w:1, l:2, t:0, pf:7.6, played:3, rank:3}, {id:D, name:"Theo", w:0, l:3, t:0, pf:-3.1, played:3, rank:4}],
+    weeks:[
+      {week:wkId(24), round:1, state:"past", games:[fin(-1, A, 3.1, B, 8.4), fin(-2, C, 5, D, -2.2)]},
+      {week:wkId(17), round:2, state:"past", games:[fin(-3, A, 6.2, C, 1.4), fin(-4, B, 4.4, D, -3)]},
+      {week:wkId(10), round:3, state:"past", games:[fin(-5, A, 2.9, D, 2.1), fin(-6, B, 9.6, C, 1.2)]},
+      {week:wkId(3), round:4, state:"live", games:[{id:0, a:A, b:B, a_points:6.6, b_points:11.2, status:"live", winner:null, waiting:0}, {id:-7, a:C, b:D, a_points:1.8, b_points:4, status:"live", winner:null, waiting:0}]},
+    ],
+  };
   return {
+    view,
     id:0, league:{id:"demo", name:"Sunday Sweats", format:"everything", status:"live"}, week:{id:new Date(now - 3 * 864e5).toISOString().slice(0, 10), start:iso(now - 3 * 864e5), end:iso(now + 4 * 864e5), last_close:iso(now + 20 * H), state:"live"},
     round:4, of:4, status:"live", winner:null, waiting:0, me:"a", boss:false, lineup:["Lock", "Toss up", "Long shot", "Flex", "Flex"], a, b,
     gap:-4.6, leader:"b", outlook:{a:"Behind by 4.6. Chiefs minus 3.5 hitting (+5.0) flips it. 1 open slot left. A stock or coin is still moving.", b:"Ahead by 4.6. A miss on Over 47.5, Chiefs at Rams (−5.2) gives it back. A stock or coin is still moving."},

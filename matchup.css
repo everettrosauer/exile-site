@@ -172,3 +172,9 @@ a.tile--empty{cursor:pointer}
 .sb__stamp{margin-top:6px;font-size:.74rem;opacity:.8}
 .sb__stamp:empty{display:none}
 @media (max-width:380px){ .sb__score b{font-size:6vw} .sb__name small{font-size:.7rem} }
+
+/* win streak: the flame under a name, and the line that says a streak is at stake */
+.sb__run{display:block;margin-top:3px;line-height:1}
+.sb__streak{display:flex;align-items:flex-start;gap:6px;margin:8px 0 0;font-size:.8rem;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
+.sb__streak .mk{width:15px;height:15px;margin-top:.18em;color:var(--blue)}
+@media (max-width:640px){ .sb__who{align-self:start} }     /* one name can be a line taller than the other: keep both avatars level */

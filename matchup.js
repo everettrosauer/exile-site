@@ -7,6 +7,7 @@
   const VIEWS = ["m-wait", "m-oops", "m-out", "m-none", "m-in"], show = id => EX.show(VIEWS, id);
   const demo = EX.q.get("demo") === "1";
   let M = null, timer = null, last = null, openPick = null;
+  let V = null, viewFor = null;          /* the league view, for streaks and the tale of the tape. It loads after the first paint and may never arrive. */
 
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final"};
   const sideOf = k => (k === "a" ? M.a : M.b);
@@ -71,7 +72,8 @@
       const nm = el("b"); if (M.me === k) nm.textContent = "You"; else { const parts = s.user.name.split(" "); nm.append(parts[0]); if (parts.length > 1) nm.append(el("span", "sb__rest", " " + parts.slice(1).join(" "))); }
       t.append(nm, el("small", null, rec(s.record) + (s.record.rank ? ", " + ord(s.record.rank) : "")));
       const slots = el("small", "sb__open", s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : "Lineup full");
-      t.append(slots);
+      const run = el("small", "sb__run"); run.dataset.side = k; run.hidden = true;      /* the win streak flame lands here once the league view is in */
+      t.append(slots, run);
       node.append(avatar(s.user), t);
     };
     const says = $("sb-says"); says.replaceChildren();
@@ -372,6 +374,26 @@
     try { EX.sb.from("page_opens").insert({page: "matchup"}).then(() => {}, () => {}); } catch (_) {}
   };
 
+  /* ---------- win streaks: from the league view, so they wait for it ---------- */
+  const runOf = k => { const s = sideOf(k); return (V && s && EX.streaks(V.weeks).get(s.user.id)) || 0; };
+  function paintStreak(){
+    document.querySelectorAll(".sb__run").forEach(n => { const c = runOf(n.dataset.side); n.replaceChildren(); n.hidden = c < 2; if (c >= 2) n.append(EX.flame(c)); });
+    const line = $("sb-streak"), l = L(), r = R(), ln = runOf(l), rn = runOf(r);
+    const onLine = !!M.b && M.status !== "final" && M.week.state !== "next" && (ln >= 2 || rn >= 2);
+    line.hidden = !onLine; if (!onLine) return;
+    const mine = k => (M.me === k ? "Your " : first(k) + "'s ") , run = (k, c) => mine(k) + c + " week streak";
+    const text = ln >= 2 && rn >= 2 ? run(l, ln) + " and " + run(r, rn).replace(/^Your /, "your ") + " are on the line." : (ln >= 2 ? run(l, ln) : run(r, rn)) + " is on the line.";
+    line.replaceChildren(EX.mark("heater"), el("span", null, text));
+  }
+  /* Everything that needs the league view. Called on every paint, and once more when the view lands. */
+  function paintFun(){ if (!M) return; paintStreak(); }
+  function loadView(){
+    const key = M.league.id + "|" + M.id + "|" + M.status;
+    if (viewFor === key) return; viewFor = key;
+    if (demo){ V = M.view || null; paintFun(); return; }
+    call("league", {action:"league", id: M.league.id}).then(v => { if (v && v.weeks){ V = v; paintFun(); } }).catch(() => {});      /* not in this league, or offline: the page is fine without it */
+  }
+
   function paint(m){
     M = m; loadedAt = Date.now();
     $("m-demo").hidden = !demo;
@@ -381,6 +403,7 @@
     st.className = M.status === "final" ? "pill" : M.week.state === "live" ? "live" : "pill";
     st.textContent = M.status === "final" ? "Final" : M.week.state === "live" ? "Live" : M.week.state === "next" ? "Starts " + dayNY(M.week.start) : M.waiting ? "Waiting on " + M.waiting + " pick" + (M.waiting > 1 ? "s" : "") : "Wrapping up";
     paintScore(); paintSlots(); paintStory(); paintSum(); paintMoment(); paintStamp(); logOpen();
+    paintFun(); setTimeout(loadView, 0);
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
     $("m-share").hidden = demo; $("m-demo-go").hidden = !demo;

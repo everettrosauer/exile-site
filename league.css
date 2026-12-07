@@ -83,7 +83,7 @@
 .mg__r{display:flex;align-items:center;gap:10px;flex:none}
 .mg__stats .is-wide{grid-column:span 2}
 .mg__stats dd small{display:block;margin-top:2px;font-size:.8rem;font-weight:500;letter-spacing:0;color:var(--mute);white-space:normal}
-@media (max-width:520px){ .lg__link{grid-template-columns:1fr 1fr} .lg__link input{grid-column:1/-1} .lg__run{display:none} .lg__table th,.lg__table td{padding-left:8px;padding-right:8px} .mg__stats{grid-template-columns:1fr 1fr} }
+@media (max-width:520px){ .lg__link{grid-template-columns:1fr 1fr} .lg__link input{grid-column:1/-1} .lg__table th,.lg__table td{padding-left:8px;padding-right:8px} .mg__stats{grid-template-columns:1fr 1fr} }
 
 /* round 9: design review */
 .lg__list + .actions{margin-top:16px}
@@ -104,3 +104,11 @@
 .mg__picks li>a.mg__wk b{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
 .tag--crown{border-color:transparent;background:var(--blue);color:var(--on-blue)}
 .tag--block{border-color:var(--ink);color:var(--ink)}
+
+/* standings: the name cell may wrap, so the flame, the newest badge and the tags never push Points off a small phone */
+.lg__table td.lg__who{white-space:normal;line-height:1.9}
+.lg__who a{overflow-wrap:anywhere}
+.lg__who .flame{margin-left:4px}
+.lg__who .tag{margin-left:6px;white-space:nowrap}
+.mg__id h1 .flame{margin-left:10px;font-size:.8rem;letter-spacing:0}
+@media (max-width:380px){ .lg__table th:nth-child(n+3),.lg__table td:nth-child(n+3){padding-left:12px} }
