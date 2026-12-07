@@ -242,6 +242,7 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 .nw{white-space:nowrap}
 #j-status:not(.is-error){color:var(--mute)}
 @media (max-width:760px){.chip{min-height:44px}}
-.app,.board,.pop__in{overflow-wrap:anywhere}
+/* long words that people type (names, slip labels) may break; everything else keeps whole words */
+.pop__in h2,.pop__in p,.pop__in li,.tile__label,.mu__story,.sb__next,.sb__look,.app h1,.board h1,.board h2,.board h3{overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;padding:10px 0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
 .linkbtn:disabled{opacity:.6;cursor:default}

@@ -80,3 +80,5 @@
 .attn ul{margin:0;padding-left:18px;font-size:.84rem;color:var(--ink)}
 .attn li{margin:3px 0}
 .attn li.attn__fix{color:var(--mute);list-style:none;margin-left:-18px}
+
+@media (min-width:900px){ .board{max-width:calc(760px + 2 * clamp(12px,3vw,28px))} }

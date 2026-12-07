@@ -120,13 +120,15 @@
       tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", score(r.pf)), el("td", "lg__run", r.streak));
       tb.append(tr);
     });
+    $("l-note").hidden = !(V.weeks || []).some(w => w.state === "live");
     $("l-pun").textContent = L.punishment ? "Last place: " + L.punishment : "";
     /* schedule */
     $("l-sched-wrap").hidden = !V.weeks.length;
     const sc = $("l-sched"); sc.replaceChildren();
     V.weeks.forEach(w => {
-      const d = el("details", "lg__week"); if (w.state === "live") d.open = true;
-      const s = el("summary"); s.append(el("b", null, "Week " + w.round), el("span", "cap", weekName(w.week) + (w.state === "live" ? ", this week" : "")));
+      const d = el("details", "lg__week");
+      const mine = w.games.find(g => g.a === V.me.id || g.b === V.me.id), opp = mine ? (mine.a === V.me.id ? mine.b : mine.a) : null;
+      const s = el("summary"); s.append(el("b", null, "Week " + w.round), el("span", "cap", weekName(w.week) + (w.state === "live" ? ", this week" : "") + (mine ? (opp ? ". You play " + name(opp) + "." : ". Your week off.") : "")));
       const ul = el("ul", "lg__games"); w.games.forEach(g => ul.append(game(g, w)));
       d.append(s, ul); sc.append(d);
     });

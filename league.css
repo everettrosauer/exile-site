@@ -95,3 +95,6 @@
 .lg__list .live{font-size:.84rem}
 .jn__card .form__fine{margin:14px 0 0}
 @media (min-width:900px){ .lg__game .lg__n:first-child{text-align:right} .lg__game .lg__n--r{text-align:left} .lg__game{column-gap:22px} }
+
+/* on a wide screen the league reads as one calm column, not a stretched phone */
+@media (min-width:900px){ .lg{max-width:calc(760px + 2 * clamp(12px,3vw,28px))} .lg__boss{max-width:none} }
