@@ -21,7 +21,7 @@ window.EXILE = {
   contactEmail: "hello@joinexile.com",
   founderEmail: "everett@joinexile.com",
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
-  phoneAuth: false,
+  phoneAuth: true,
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
     key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"

@@ -16,7 +16,7 @@
     const list = $("l-mine"); list.replaceChildren();
     home.leagues.forEach(l => {
       const li = el("li"), a = el("a", "glass"); a.href = "/league?id=" + l.id;
-      const t = el("span"); t.append(el("b", null, l.name), el("small", null, l.players + " manager" + (l.players === 1 ? "" : "s") + (l.status === "open" ? ". Not started" : l.status === "done" ? ". Season over" : l.record ? ". You are " + rec(l.record) + ", " + ord(l.record.rank) : "")));
+      const t = el("span"); t.append(el("b", null, l.name), el("small", null, l.players + " player" + (l.players === 1 ? "" : "s") + (l.status === "open" ? ". Not started" : l.status === "done" ? ". Season over" : l.record ? ". You are " + rec(l.record) + ", " + ord(l.record.rank) : "")));
       a.append(t, el("span", l.status === "live" ? "live" : "pill", l.status === "open" ? "Not started" : l.status === "done" ? "Done" : "Live"));
       li.append(a); list.append(li);
     });
@@ -91,7 +91,7 @@
     /* last week, wrapped up */
     const rc = V.recap; $("l-recap-wrap").hidden = !rc;
     if (rc){
-      const real = uid => { const m = V.members.find(x => x.id === uid); return m ? m.name : "A former manager"; };
+      const real = uid => { const m = V.members.find(x => x.id === uid); return m ? m.name : "A former player"; };
       const box = $("l-recap"), lines = []; box.replaceChildren();
       $("l-recap-t").textContent = "Week " + rc.round + " awards";
       const row = (title, uid, what, num, cls) => {
@@ -133,7 +133,7 @@
       d.append(s, ul); sc.append(d);
     });
     /* managers */
-    $("l-mem-t").textContent = "Managers (" + V.members.length + ")";
+    $("l-mem-t").textContent = "Players (" + V.members.length + ")";
     const ml = $("l-members"); ml.replaceChildren();
     V.members.forEach(m => {
       const li = el("li", "glass"), a = el("a"); a.href = "/manager?user=" + m.id + "&back=" + encodeURIComponent("/league?id=" + L.id);

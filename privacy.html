@@ -27,7 +27,7 @@
       <a class="link only-in in-tabs" href="/matchup">Matchup</a>
       <a class="link only-in in-tabs" href="/play">Lineup</a>
       <a class="link only-in in-tabs" href="/league">League</a>
-      <a class="link" href="/rules">Rules</a>
+      <a class="link" href="/rules">How it works</a>
       <a class="link only-in in-tabs" href="/account">Me</a>
       <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
     </nav>
@@ -51,7 +51,7 @@
     <p>Exile is run by Everett Rosauer. It is an early project, not yet a company.</p>
     <h2>What we collect</h2>
     <ul>
-      <li><b>Account.</b> Your email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
+      <li><b>Account.</b> Your mobile number. We text it a code when you sign in. Accounts made before phone sign in also have an email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
       <li><b>Visits.</b> When you open your matchup, we note the time. That is how we count how often people come back. We note nothing about your device.</li>
       <li><b>Profile.</b> Only what you add: a name, a handle, a short bio and a photo. The photo is cropped and shrunk on your device before it is sent, which also removes the location data a phone adds.</li>
       <li><b>Plays.</b> For each play you lock: the app's name, a short label for the pick, the ticker or the teams, the odds or the price in cents, the fair chance, the start time, when you locked it, when the slip says it was placed, and flags such as Edited by hand. For an option: the strike, the expiry date and the price for one share.</li>
@@ -78,6 +78,7 @@
       <li><b>Anthropic</b> runs the AI model that reads each screenshot.</li>
       <li><b>The Odds API</b> supplies game times and odds. It receives team names and pick types. It receives nothing about you.</li>
       <li><b>Public scoreboards and price feeds</b> (ESPN for scores and player stats, Yahoo Finance and Coinbase for prices) are read for results. They receive a game or a ticker. They receive nothing about you.</li>
+      <li><b>Twilio</b> sends the sign in code by text. It receives your mobile number and the code.</li>
       <li><b>ImprovMX</b> forwards email sent to a joinexile.com address.</li>
       <li><b>Resend</b> sends account email from Exile, such as a password reset link. It receives your email address and that message.</li>
     </ul>
@@ -85,7 +86,7 @@
     <p>An earlier version let people link a brokerage or Kalshi account. That is gone. Every link was removed and its records were deleted on December 3, 2026. Exile reads screenshots and nothing else.</p>
     <h2>Who can see what</h2>
     <ul>
-      <li>Your email and password are never shown to anyone.</li>
+      <li>Your mobile number, your email and your password are never shown to anyone.</li>
       <li><b>The people in your leagues see your lineup:</b> your plays, each pick in them, their odds, their flags, their results and points, and when each screenshot reached Exile. They also see your record, your profile page, your reactions and the line you post in a matchup. They never see amounts, and they never see the screenshot.</li>
       <li>Outside your leagues, nobody sees your plays.</li>
       <li>Anyone with an invite link can see the league's name, its size, its format and the commissioner's name.</li>
@@ -107,7 +108,7 @@
     <div><a class="wordmark" href="/">Exile</a></div>
     <div>
       <ul class="foot__links">
-        <li><a href="/rules">Rules</a></li>
+        <li><a href="/rules">How it works</a></li>
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
