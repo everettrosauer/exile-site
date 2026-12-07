@@ -129,7 +129,7 @@
     if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return "Too many tries. Wait a minute and try again.";
     if (m.includes("signups not allowed")) return "No account uses that number yet. Choose Sign up.";
     if (m.includes("already") && m.includes("registered")) return "That number already belongs to another account.";
-    if (m.includes("provider") || m.includes("disabled") || m.includes("error sending") || m.includes("sms")) return "Text codes are not switched on yet. Try again soon.";
+    if (m.includes("provider") || m.includes("disabled") || m.includes("error sending") || m.includes("sms")) return "We could not text that number right now. Try again in a bit, or write to hello@joinexile.com.";
     if (m.includes("phone")) return "That number was not accepted. Use a 10 digit US mobile number.";
     return "That did not work. Try again, or write to hello@joinexile.com.";
   };
