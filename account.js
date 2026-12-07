@@ -35,7 +35,7 @@
     auSubmit.textContent = m === "up" ? "Sign up" : "Log in";
     const forLeague = (new URLSearchParams(location.search).get("for") || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 40);
     $("au-title").textContent = forLeague ? (m === "up" ? "Join " + forLeague : "Log in to join " + forLeague) : m === "up" ? "Create your account" : "Log in";
-    $("au-next").hidden = /[?&]next=%2Fjoin/i.test(location.search);
+    $("au-next").hidden = m !== "up" || /[?&]next=%2Fjoin/i.test(location.search);
     $("au-forgot").hidden = m === "up";
     const invited = /[?&]next=%2Fjoin/i.test(location.search);       /* came from an invite link */
     if (PHONE_ON && m === "up") byEmail = false;                      /* new accounts are made with a phone number only */

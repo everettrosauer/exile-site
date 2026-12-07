@@ -120,7 +120,7 @@
       who.append(a); if (last) who.append(el("span", "tag", "Hot seat"));
       if (hz.last && hz.last.crown === r.id) who.append(el("span", "tag tag--crown", "Crown"));
       if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
-      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)), el("td", "lg__run", r.streak));
+      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)), el("td", "lg__run", /^W[2-9]|^W\d\d/.test(r.streak || "") ? "Won " + r.streak.slice(1) : ""));
       tb.append(tr);
     });
     $("l-note").hidden = !(V.weeks || []).some(w => w.state === "live");
@@ -131,7 +131,7 @@
     V.weeks.forEach(w => {
       const d = el("details", "lg__week");
       const mine = w.games.find(g => g.a === V.me.id || g.b === V.me.id), opp = mine ? (mine.a === V.me.id ? mine.b : mine.a) : null;
-      const s = el("summary"); s.append(el("b", null, "Week " + w.round), el("span", "cap", weekName(w.week) + (w.state === "live" ? ", this week" : "") + (mine ? (opp ? ". You play " + name(opp) + "." : ". Your week off.") : "")));
+      const s = el("summary"); s.append(el("b", null, "Week " + w.round), el("span", "cap", weekName(w.week) + (w.state === "live" ? ", this week" : "") + (mine ? (!opp ? ". Your week off." : mine.status === "final" ? (mine.winner === V.me.id ? ". You won " : mine.winner ? ". You lost " : ". You tied ") + EX.week(mine.a === V.me.id ? mine.a_points : mine.b_points) + " to " + EX.week(mine.a === V.me.id ? mine.b_points : mine.a_points) + " against " + name(opp) + "." : ". You play " + name(opp) + ".") : "")));
       const ul = el("ul", "lg__games"); w.games.forEach(g => ul.append(game(g, w)));
       d.append(s, ul); sc.append(d);
     });

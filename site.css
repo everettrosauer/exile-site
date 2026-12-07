@@ -255,3 +255,6 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 .install b{font-weight:600}
 .install span{font-size:.84rem;color:var(--mute)}
 .install__acts{display:flex;gap:8px;flex:none}
+
+/* opened from the home screen: it is an app, so the site footer goes */
+html.is-app footer{display:none}

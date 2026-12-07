@@ -32,7 +32,7 @@
       if (tot.escaped) tl.append(el("span", "pill pill--blue", "Escaped" + (tot.escaped > 1 ? " x" + tot.escaped : "")));
       if (tot.block) tl.append(el("span", "pill", "On the Block" + (tot.block > 1 ? " x" + tot.block : "")));
       const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
-      if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); const m = /^([WLT])(\d+)$/.exec(streak || ""); if (m) stat("Streak", (m[1] === "W" ? "Won " : m[1] === "L" ? "Lost " : "Tied ") + m[2]); }
+      if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); const m = /^([WLT])(\d+)$/.exec(streak || ""); if (m && m[1] === "W" && Number(m[2]) >= 2) stat("Win streak", m[2] + " weeks"); }
       rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
       const ul = $("g-weeks"); ul.replaceChildren();
       rows.forEach(r => {
