@@ -49,7 +49,7 @@
     if (g.b) a.href = "/matchup?id=" + g.id;
     const who = (uid, win, right) => el("span", "lg__n" + (right ? " lg__n--r" : "") + (win ? " is-win" : ""), name(uid));
     const mid = el("span", "lg__pts num"), scored = g.b && g.a_points !== null && g.b_points !== null;
-    if (scored) mid.append(el("b", g.a_points > g.b_points ? "is-up" : "", score(g.a_points)), el("i"), el("b", g.b_points > g.a_points ? "is-up" : "", score(g.b_points)));
+    if (scored) mid.append(el("b", g.a_points > g.b_points ? "is-up" : "", EX.week(g.a_points)), el("i"), el("b", g.b_points > g.a_points ? "is-up" : "", EX.week(g.b_points)));
     else mid.append(el("small", null, g.b ? "vs" : ""));
     a.append(who(g.a, g.winner === g.a || (!g.winner && scored && g.a_points > g.b_points)), mid, who(g.b, g.b && (g.winner === g.b || (!g.winner && scored && g.b_points > g.a_points)), true));
     const tag = g.status === "final" ? "Final" : week.state === "live" ? "Live" : week.state === "past" ? (g.waiting ? "Waiting on " + g.waiting + " pick" + (g.waiting > 1 ? "s" : "") : "Wrapping up") : "";
@@ -101,12 +101,12 @@
         d.append(t, el("em", "num " + cls, num)); box.append(d);
         lines.push(title + ": " + real(uid) + (what ? ", " + what : "") + (num ? " (" + num + ")" : ""));
       };
-      if (rc.top) row(hw && hw.crown === rc.top.user ? "Crown" : "Top score", rc.top.user, hw && hw.crown === rc.top.user ? "Top score of the week" : "", score(rc.top.pts), "");
+      if (rc.top) row(hw && hw.crown === rc.top.user ? "Crown" : "Top score", rc.top.user, hw && hw.crown === rc.top.user ? "Top score of the week" : "", EX.week(rc.top.pts), "");
       if (hw && hw.escaped) row("Escaped", hw.escaped, "Was on the Block. Won the week.", "", "pos");
       if (rc.best) row("Pick of the week", rc.best.user, rc.best.label, pts(rc.best.pts), "pos");
       if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
       if (rc.worst) row("Worst miss", rc.worst.user, rc.worst.label, pts(rc.worst.pts), "neg");
-      if (rc.low && rc.top && rc.low.user !== rc.top.user) row(hw && hw.block === rc.low.user ? "On the Block" : "Low score", rc.low.user, hw && hw.block === rc.low.user ? "Lowest score of the week" : "", score(rc.low.pts), "");
+      if (rc.low && rc.top && rc.low.user !== rc.top.user) row(hw && hw.block === rc.low.user ? "On the Block" : "Low score", rc.low.user, hw && hw.block === rc.low.user ? "Lowest score of the week" : "", EX.week(rc.low.pts), "");
       const sh = el("button", "btn btn--ghost btn--small", "Share the awards"); sh.type = "button";
       sh.addEventListener("click", () => EX.share({title:"Exile", text: L.name + ", week " + rc.round + " awards\n" + lines.join("\n"), url: location.origin + "/"}));
       const acts = el("div", "actions"); acts.append(sh); box.append(acts);
@@ -120,7 +120,7 @@
       who.append(a); if (last) who.append(el("span", "tag", "Hot seat"));
       if (hz.last && hz.last.crown === r.id) who.append(el("span", "tag tag--crown", "Crown"));
       if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
-      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", score(r.pf)), el("td", "lg__run", r.streak));
+      tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)), el("td", "lg__run", r.streak));
       tb.append(tr);
     });
     $("l-note").hidden = !(V.weeks || []).some(w => w.state === "live");
@@ -168,7 +168,7 @@
   $("l-ask").addEventListener("click", () => EX.share({title:"Exile", text: "Everyone in for " + V.league.name + "? Start the season when you are ready.", url: location.origin + "/league?id=" + V.league.id}));
   $("l-post").addEventListener("click", () => {
     const wk = V.weeks.find(w => w.state === "live"), last = V.table.length - 1;
-    const rows = V.table.map((r, i) => r.rank + ". " + r.name + "  " + rec(r) + "  " + score(r.pf) + (i === last && V.table.length > 1 && r.played > 0 ? "  (hot seat)" : ""));
+    const rows = V.table.map((r, i) => r.rank + ". " + r.name + "  " + rec(r) + "  " + EX.season(r.pf, r.played) + (i === last && V.table.length > 1 && r.played > 0 ? "  (hot seat)" : ""));
     EX.share({title:"Exile", text: V.league.name + (wk ? ", week " + wk.round : "") + " standings\n" + rows.join("\n") + (V.league.punishment ? "\nLast place: " + V.league.punishment : ""), url: location.origin + "/league?id=" + V.league.id});
   });
   $("b-save").addEventListener("click", () => {

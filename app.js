@@ -35,6 +35,10 @@
   EX.whenNY = iso => { const d = new Date(iso); return dNY.format(d) + ", " + tNY.format(d).toLowerCase() + " ET"; };
   EX.weekName = id => new Date(id + "T12:00:00Z").toLocaleDateString("en-US", {timeZone:"UTC", month:"short", day:"numeric"});
   EX.pts = n => (n > 0 ? "+" : n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
+  /* A week starts at 100, and picks add to it or take from it. Stored points stay as they are. */
+  EX.BASE = 100;
+  EX.week = n => EX.score(EX.BASE + (Number(n) || 0));
+  EX.season = (pf, played) => EX.score(EX.BASE * (Number(played) || 0) + (Number(pf) || 0));
   EX.score = n => (n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
   EX.pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
   EX.move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };

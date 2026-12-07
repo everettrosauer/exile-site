@@ -78,7 +78,7 @@
     [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say"); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
     whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R(), true);
     const lp = l ? l.points : 0, rp = r ? r.points : 0;
-    const set = (id, v, key) => { const n = $(id); const was = last && last[key]; n.textContent = score(v); if (was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); } };
+    const set = (id, v, key) => { const n = $(id); const was = last && last[key]; n.textContent = EX.week(v); if (was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); } };
     set("sb-l-pts", lp, "lp"); set("sb-r-pts", rp, "rp");
     $("sb-score").classList.toggle("is-solo", !r); $("sb-bar").parentElement.hidden = !r;
     $("sb-l-pts").classList.toggle("is-lead", lp > rp); $("sb-r-pts").classList.toggle("is-lead", rp > lp);
@@ -295,10 +295,11 @@
     const b = $("p-sum-body"); b.replaceChildren();
     [L(), R()].forEach(k => {
       const s = sideOf(k); if (!s) return;
-      b.append(el("h3", null, who(k) + ": " + score(s.points)));
+      b.append(el("h3", null, who(k) + ": " + EX.week(s.points)));
       const ul = el("ul", "rows");
+      { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "num", "100.0")); ul.append(li); }
       s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, x.label), el("span", "num", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
-      if (!ul.children.length){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", null, "0.0")); ul.append(li); }
+      if (ul.children.length < 2){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", null, "0.0")); ul.append(li); }
       b.append(ul);
     });
   }
@@ -330,13 +331,13 @@
     moment = null;
     if (!l || !r){ box.hidden = true; return; }
     const lp = Number(l.points) || 0, rp = Number(r.points) || 0, lead = lp > rp ? L() : rp > lp ? R() : null;
-    const board = first(L()) + " " + score(lp) + ", " + first(R()) + " " + score(rp) + ".";
+    const board = first(L()) + " " + EX.week(lp) + ", " + first(R()) + " " + EX.week(rp) + ".";
     let kick, line, sub = board;
     if (M.status === "final"){
       const w = M.winner ? (M.winner === M.a.user.id ? "a" : "b") : null;
       kick = "Final";
-      line = !w ? "A tie at " + score(lp) + "."
-        : (M.me === w ? "You beat " + first(other(w)) : M.me ? first(w) + " beat you" : first(w) + " beat " + first(other(w))) + ", " + score(sideOf(w).points) + " to " + score(sideOf(other(w)).points) + ".";
+      line = !w ? "A tie at " + EX.week(lp) + "."
+        : (M.me === w ? "You beat " + first(other(w)) : M.me ? first(w) + " beat you" : first(w) + " beat " + first(other(w))) + ", " + EX.week(sideOf(w).points) + " to " + EX.week(sideOf(other(w)).points) + ".";
       sub = M.league.name + ", week " + M.round + ".";
     } else {
       const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
@@ -427,7 +428,7 @@
   $("m-share").addEventListener("click", () => {
     const sq = s => s.slots.map(x => x.empty ? "⬜" : x.status === "won" || (x.points !== null && x.points > 0 && x.status !== "locked") ? "🟩" : x.status === "lost" || (x.points !== null && x.points < 0 && x.status !== "locked") ? "🟥" : "🟦").join("");
     const l = sideOf(L()), r = sideOf(R());
-    let text = M.league.name + ", week " + M.round + "\n" + first(L()) + " " + score(l.points) + "  " + sq(l) + (r ? "\n" + first(R()) + " " + score(r.points) + "  " + sq(r) : "");
+    let text = M.league.name + ", week " + M.round + "\n" + first(L()) + " " + EX.week(l.points) + "  " + sq(l) + (r ? "\n" + first(R()) + " " + EX.week(r.points) + "  " + sq(r) : "");
     if (r && M.status === "final") text += "\nFinal. " + (M.winner ? first(M.winner === M.a.user.id ? "a" : "b") + " takes the week." : "A tie.");
     else if (r){
       const key = (M.keys || []).find(x => x.kind === "hit") || (M.keys || [])[0];
