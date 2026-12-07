@@ -57,7 +57,6 @@
       });
       const tl = $("g-titles");
       if (views.length || p.self) shelf(p, earned, many);            /* Crowns and escapes now sit on the shelf with the other badges */
-      if (tot.block) tl.append(el("span", "pill", "On the Block" + (tot.block > 1 ? " x" + tot.block : "")));
       const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); if (streak >= 2) stat("Win streak", streak + " weeks"); }
       if (streak >= 2){ const h = document.querySelector("#g-id h1"); if (h && !h.querySelector(".flame")) h.append(EX.flame(streak)); }
