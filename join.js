@@ -27,7 +27,7 @@
       else if (!token){
         const tail = "&next=" + encodeURIComponent(here) + "&for=" + encodeURIComponent(L.name);
         btn("Sign up to join", "/account?new=1" + tail); btn("I have an account", "/account?in=1" + tail, true); btn("See a sample matchup", "/matchup?demo=1", true);
-        say("Free. An email and a password. Nothing to install.");
+        say(window.EXILE && window.EXILE.phoneAuth ? "Free. Your phone number and a text code. Nothing to install." : "Free. An email and a password. Nothing to install.");
       }
       else {
         const h = await call("league", {action:"home"});

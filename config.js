@@ -7,6 +7,11 @@
                  Both addresses forward to Everett's inbox through ImprovMX
                  (catch-all on joinexile.com). Receiving only, no sending.
    linkedin      The founder's public profile.
+   phoneAuth     false: sign up and log in with an email and a password.
+                 true: sign up and log in with a phone number and a text
+                 code, no password. Turn it on only after the text provider
+                 is connected in the database settings. Any build can be
+                 previewed with /account?phone=1.
    supabase      Sign in and trader profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -16,6 +21,7 @@ window.EXILE = {
   contactEmail: "hello@joinexile.com",
   founderEmail: "everett@joinexile.com",
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
+  phoneAuth: false,
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
     key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"

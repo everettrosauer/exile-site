@@ -38,9 +38,15 @@
     $("au-next").hidden = /[?&]next=%2Fjoin/i.test(location.search);
     $("au-forgot").hidden = m === "up";
     const invited = /[?&]next=%2Fjoin/i.test(location.search);       /* came from an invite link */
-    $("au-lead").textContent = invited ? (m === "up" ? "Free. An email and a password, then you are in." : "Log in and you are back at your invite.")
+    if (PHONE_ON && m === "up") byEmail = false;                      /* new accounts are made with a phone number only */
+    const byPhone = PHONE_ON && !byEmail;
+    $("au-lead").textContent = byPhone
+      ? (invited ? (m === "up" ? "Free. Your phone number and a text code, then you are in." : "Log in and you are back at your invite.")
+        : m === "up" ? "Free. Your phone number and a text code. No password to remember." : "Welcome back. We text you a code and you are in.")
+      : invited ? (m === "up" ? "Free. An email and a password, then you are in." : "Log in and you are back at your invite.")
       : m === "up" ? "Free. An email and a password is all it takes to start." : "Welcome back. Log in to open your matchup.";
     say(auStatus, "");
+    if (PHONE_ON) paintPhone();
   }
   $("mode-up").addEventListener("click", () => setMode("up"));
   $("mode-in").addEventListener("click", () => setMode("in"));
@@ -108,6 +114,125 @@
   });
   $("rs-skip").addEventListener("click", async () => { doneRecovering(); const {data} = await sb.auth.getSession(); enter(data.session); });
 
+  /* ---------- phone sign in: a text code, no password ----------
+     Off until window.EXILE.phoneAuth is true. Opening the page with ?phone=1 previews it.
+     The code box is ONE input with autocomplete="one-time-code": that is what lets an iPhone offer the code
+     straight from Messages. Six separate boxes would break that. */
+  const PHONE_ON = !!window.EXILE.phoneAuth || /[?&]phone=1/.test(location.search);
+  let byEmail = !PHONE_ON, outCode = false;
+  const usPhone = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? "+1" + d : null; };
+  const showPhone = p => "(" + p.slice(2, 5) + ") " + p.slice(5, 8) + " " + p.slice(8);
+  const whoami = () => me.email ? "Logged in as " + me.email : me.phone ? "Logged in with the number ending in " + String(me.phone).slice(-4) : "Logged in";
+  const otpError = msg => {
+    const m = String(msg || "").toLowerCase();
+    if (m.includes("expired") || (m.includes("invalid") && (m.includes("token") || m.includes("otp") || m.includes("code")))) return "That code is wrong or has expired. Check it, or send a new one.";
+    if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return "Too many tries. Wait a minute and try again.";
+    if (m.includes("signups not allowed")) return "No account uses that number yet. Choose Sign up.";
+    if (m.includes("already") && m.includes("registered")) return "That number already belongs to another account.";
+    if (m.includes("provider") || m.includes("disabled") || m.includes("error sending") || m.includes("sms")) return "Text codes are not switched on yet. Try again soon.";
+    if (m.includes("phone")) return "That number was not accepted. Use a 10 digit US mobile number.";
+    return "That did not work. Try again, or write to hello@joinexile.com.";
+  };
+
+  /* One flow, used twice: logging in with a number, and adding a number to an account made with an email. */
+  function phoneFlow(o){
+    let phone = null, timer = null;
+    const cool = () => {
+      let left = 60; clearInterval(timer); o.again.disabled = true;
+      const tick = () => { o.again.textContent = left > 0 ? "Send a new code in " + left + "s" : "Send a new code"; if (left-- <= 0){ clearInterval(timer); o.again.disabled = false; } };
+      tick(); timer = setInterval(tick, 1000);
+    };
+    async function send(first){
+      const status = first ? o.status : o.codeStatus, btn = first ? o.sendBtn : o.again;
+      let sent = false;
+      btn.disabled = true; say(status, "Texting you a code.");
+      try {
+        const res = await o.send(phone);
+        if (res.error){ say(status, otpError(res.error.message), true); return; }
+        sent = true;
+        o.sent.textContent = "Sent to " + showPhone(phone) + ".";
+        say(o.status, ""); say(o.codeStatus, ""); o.otp.value = ""; o.stage(true); cool(); o.otp.focus();
+      } catch (err) { say(status, "Could not reach the server. Check your connection and try again.", true); }
+      finally { if (first || !sent) btn.disabled = false; }
+    }
+    o.form.addEventListener("submit", e => {
+      e.preventDefault();
+      phone = usPhone(o.num.value);
+      if (!phone){ say(o.status, "Enter a 10 digit US mobile number, like 555 555 0123.", true); o.num.focus(); return; }
+      if (o.check && !o.check()) return;
+      send(true);
+    });
+    o.again.addEventListener("click", () => { if (phone) send(false); });
+    o.back.addEventListener("click", () => { clearInterval(timer); say(o.status, ""); say(o.codeStatus, ""); o.stage(false); o.num.focus(); });
+    o.otp.addEventListener("input", () => {
+      const v = o.otp.value.replace(/\D/g, "").slice(0, 6);
+      if (v !== o.otp.value) o.otp.value = v;
+      if (v.length === 6 && !o.verifyBtn.disabled){ if (o.codeForm.requestSubmit) o.codeForm.requestSubmit(); else o.verifyBtn.click(); }
+    });
+    o.codeForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const token = o.otp.value.replace(/\D/g, "");
+      if (!phone || token.length !== 6){ say(o.codeStatus, "Enter the 6 digit code from the text.", true); o.otp.focus(); return; }
+      if (o.verifyBtn.disabled) return;
+      o.verifyBtn.disabled = true; say(o.codeStatus, "Checking the code.");
+      try {
+        const res = await o.verify(phone, token);
+        if (res.error){ say(o.codeStatus, otpError(res.error.message), true); o.otp.select(); return; }
+        clearInterval(timer); o.otp.value = ""; o.num.value = ""; say(o.codeStatus, "");
+        await o.done(res, phone);
+      } catch (err) { say(o.codeStatus, "Could not reach the server. Check your connection and try again.", true); }
+      finally { o.verifyBtn.disabled = false; }
+    });
+  }
+
+  /* Logged out: which of the three forms is on show. */
+  function paintPhone(){
+    const byPhone = PHONE_ON && !byEmail;
+    auth.hidden = byPhone;
+    $("ph").hidden = !byPhone || outCode;
+    $("ph-code").hidden = !byPhone || !outCode;
+    $("au-seg").hidden = byPhone && outCode;
+    $("ph-adult-row").hidden = mode !== "up";
+    $("ph-alt").hidden = mode === "up";
+    $("au-back-phone").hidden = !(PHONE_ON && byEmail);
+    if (byPhone && outCode){ $("au-title").textContent = "Check your texts"; $("au-lead").textContent = "Enter the 6 digit code. On an iPhone it shows up above the keyboard."; }
+    $("au-step1").textContent = PHONE_ON ? "Your phone number and a text code. Nothing to pay and nothing to install." : "An email and a password. Nothing to pay and nothing to install.";
+  }
+  $("ph-email").addEventListener("click", () => { byEmail = true; setMode("in"); auEmail.focus(); });
+  $("au-phone").addEventListener("click", () => { byEmail = false; setMode("in"); $("ph-num").focus(); });
+  phoneFlow({
+    form: $("ph"), codeForm: $("ph-code"), num: $("ph-num"), otp: $("ph-otp"), sendBtn: $("ph-send"), verifyBtn: $("ph-verify"),
+    again: $("ph-again"), back: $("ph-back"), sent: $("ph-sent"), status: $("ph-status"), codeStatus: $("ph-code-status"),
+    stage: code => { outCode = code; setMode(mode); },
+    check: () => {
+      if (mode === "up" && !$("ph-adult").checked){ say($("ph-status"), "Tick the box to confirm you are 18 or older and agree to the terms.", true); $("ph-adult").focus(); return false; }
+      return true;
+    },
+    /* Log in never makes a new account, so a typo in the number cannot create an empty one. */
+    send: phone => sb.auth.signInWithOtp({phone, options: {shouldCreateUser: mode === "up"}}),
+    /* "fresh" is set before the call: the signed in event can fire before the call returns. */
+    verify: async (phone, token) => { fresh = "in"; const res = await sb.auth.verifyOtp({phone, token, type: "sms"}); if (res.error || !res.data || !res.data.session) fresh = null; return res; },
+    done: async res => {
+      if (!res.data || !res.data.session){ say($("ph-code-status"), "That did not work. Send a new code and try again.", true); return; }
+      outCode = false; setMode(mode);
+    }
+  });
+
+  /* Logged in with an email and no number yet: offer to add one. */
+  function paintAdd(){ if (!$("pa-done").hidden) return; $("ph-add").hidden = !(PHONE_ON && me && !me.phone); }
+  phoneFlow({
+    form: $("pa"), codeForm: $("pa-code"), num: $("pa-num"), otp: $("pa-otp"), sendBtn: $("pa-send"), verifyBtn: $("pa-verify"),
+    again: $("pa-again"), back: $("pa-back"), sent: $("pa-sent"), status: $("pa-status"), codeStatus: $("pa-code-status"),
+    stage: code => { $("pa").hidden = code; $("pa-code").hidden = !code; },
+    send: phone => sb.auth.updateUser({phone}),
+    verify: (phone, token) => sb.auth.verifyOtp({phone, token, type: "phone_change"}),
+    done: async (res, phone) => {
+      if (res.data && res.data.user) me = res.data.user;
+      $("pa").hidden = true; $("pa-code").hidden = true; $("pa-why").hidden = true;
+      const d = $("pa-done"); d.hidden = false; d.textContent = "Done. Next time, log in with a text code to " + showPhone(phone) + ".";
+    }
+  });
+
   /* ---------- the editor ---------- */
   const ed = $("editor"), edName = $("ed-name"), edHandle = $("ed-handle"), edHeadline = $("ed-headline"), edAbout = $("ed-about"), edLinked = $("ed-linkedin");
   const edStatus = $("ed-status"), edSave = $("ed-save"), edAvatar = $("ed-avatar"), edFile = $("ed-file"), edNoPhoto = $("ed-nophoto"), viewLink = $("view-link");
@@ -136,9 +261,8 @@
     newPhoto = null; dropPhoto = false;
     if (previewURL){ URL.revokeObjectURL(previewURL); previewURL = null; }
     countHeadline(); countAbout(); paintAvatar();
-    $("who-line").textContent = profile
-      ? "Logged in as " + me.email + ". This is what your league sees."
-      : "Logged in as " + me.email + ". Fill this in and save to make your profile.";
+    $("who-line").textContent = whoami() + (profile ? ". This is what your league sees." : ". Fill this in and save to make your profile.");
+    paintAdd();
     steps();
     viewLink.hidden = true;
     $("danger").hidden = !profile;

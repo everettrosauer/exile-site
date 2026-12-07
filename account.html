@@ -48,7 +48,7 @@
         <div>
           <h1 id="au-title">Create your account</h1>
           <p class="lead" id="au-lead">Free. An email and a password is all it takes to start.</p>
-          <div class="seg" role="group" aria-label="Sign up or log in">
+          <div class="seg" id="au-seg" role="group" aria-label="Sign up or log in">
             <button type="button" id="mode-up" aria-pressed="true">Sign up</button>
             <button type="button" id="mode-in" aria-pressed="false">Log in</button>
           </div>
@@ -62,13 +62,32 @@
             <label class="check" id="au-adult-row"><input type="checkbox" id="au-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
             <div class="form__row"><button class="btn" type="submit" id="au-submit">Sign up</button></div>
             <p class="form__status" id="au-status" role="status" aria-live="polite"></p>
-            <p class="form__fine" id="au-fine">Use at least 8 characters. <span id="au-forgot"><button type="button" class="linkbtn" id="au-reset">Forgot your password?</button></span></p>
+            <p class="form__fine" id="au-fine">Use at least 8 characters. <span id="au-forgot"><button type="button" class="linkbtn" id="au-reset">Forgot your password?</button></span> <span id="au-back-phone" hidden><button type="button" class="linkbtn" id="au-phone">Log in with a text code instead</button></span></p>
+          </form>
+
+          <!-- Phone sign in. Hidden until it is switched on in config.js. -->
+          <form id="ph" novalidate hidden>
+            <label class="field" for="ph-num">Mobile number
+              <span class="handle"><span>+1</span><input type="tel" id="ph-num" inputmode="tel" autocomplete="tel-national" placeholder="555 555 0123" maxlength="20" required aria-describedby="ph-fine"></span>
+            </label>
+            <label class="check" id="ph-adult-row"><input type="checkbox" id="ph-adult"><span>I am 18 or older, and I agree to the <a href="/terms">terms</a> and the <a href="/privacy">privacy page</a>.</span></label>
+            <div class="form__row"><button class="btn" type="submit" id="ph-send">Text me a code</button></div>
+            <p class="form__status" id="ph-status" role="status" aria-live="polite"></p>
+            <p class="form__fine" id="ph-fine">We text you a 6 digit code. No password. US numbers for now. Your carrier's message rates may apply. Your number is never shown to anyone. <span id="ph-alt"><button type="button" class="linkbtn" id="ph-email">Log in with email instead</button></span></p>
+          </form>
+          <form id="ph-code" novalidate hidden>
+            <label class="field" for="ph-otp">6 digit code
+              <input class="otp" type="text" id="ph-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="000000" required aria-describedby="ph-sent">
+            </label>
+            <div class="form__row"><button class="btn" type="submit" id="ph-verify">Continue</button></div>
+            <p class="form__status" id="ph-code-status" role="status" aria-live="polite"></p>
+            <p class="form__fine"><span id="ph-sent"></span> <button type="button" class="linkbtn" id="ph-again">Send a new code</button> <button type="button" class="linkbtn" id="ph-back">Use a different number</button></p>
           </form>
         </div>
         <div id="au-next">
           <h2 class="h" style="margin-bottom:12px">What happens next</h2>
           <ol class="steps3">
-            <li><b>Create your account</b><span>An email and a password. Nothing to pay and nothing to install.</span></li>
+            <li><b>Create your account</b><span id="au-step1">An email and a password. Nothing to pay and nothing to install.</span></li>
             <li><b>Write your profile</b><span>A name, a handle and a photo if you like. It is what your league sees.</span></li>
             <li><b>Join a league and fill your lineup</b><span>Screenshot a bet or a trade you already made and lock it in. Five slots a week, against one friend.</span></li>
           </ol>
@@ -105,6 +124,28 @@
         </div>
       </div>
       <p class="lead" id="who-line"></p>
+
+      <!-- An account made with an email can add a phone number and move to text codes. -->
+      <div class="card" id="ph-add" hidden style="margin:18px 0 6px;max-width:560px">
+        <h2 class="h" style="margin-bottom:8px">Switch to phone sign in</h2>
+        <p class="form__fine" id="pa-why">Exile now logs you in with a text code. Add your mobile number once and you never need your password again.</p>
+        <form id="pa" novalidate>
+          <label class="field" for="pa-num">Mobile number
+            <span class="handle"><span>+1</span><input type="tel" id="pa-num" inputmode="tel" autocomplete="tel-national" placeholder="555 555 0123" maxlength="20" required></span>
+          </label>
+          <div class="form__row"><button class="btn btn--small" type="submit" id="pa-send">Text me a code</button></div>
+          <p class="form__status" id="pa-status" role="status" aria-live="polite"></p>
+        </form>
+        <form id="pa-code" novalidate hidden>
+          <label class="field" for="pa-otp">6 digit code
+            <input class="otp" type="text" id="pa-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" placeholder="000000" required>
+          </label>
+          <div class="form__row"><button class="btn btn--small" type="submit" id="pa-verify">Continue</button></div>
+          <p class="form__status" id="pa-code-status" role="status" aria-live="polite"></p>
+          <p class="form__fine"><span id="pa-sent"></span> <button type="button" class="linkbtn" id="pa-again">Send a new code</button> <button type="button" class="linkbtn" id="pa-back">Use a different number</button></p>
+        </form>
+        <p class="form__status" id="pa-done" role="status" aria-live="polite" hidden></p>
+      </div>
       <ol class="steps3" id="ac-steps" hidden>
         <li class="is-done"><b>Create your account</b><span>Done.</span></li>
         <li id="ac-step-2"><b>Write your profile</b><span id="ac-step-2-s">Fill in the form below and save.</span></li>
