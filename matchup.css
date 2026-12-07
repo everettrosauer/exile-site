@@ -199,9 +199,8 @@ dialog.tape{width:min(440px,calc(100vw - 24px))}
 .tape__rows .flame{font-size:.9rem;padding:3px 10px 3px 6px}
 .tape__rows .fl{width:16px;height:16px}
 .tape__notes{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
-.tape__notes li{display:flex;justify-content:center;align-items:flex-start;gap:6px;font-size:.88rem;color:var(--ink);text-align:left}
-.tape .tape__notes li{color:var(--ink)}
-.tape__notes .mk{width:15px;height:15px;margin-top:.2em;color:var(--blue)}
+.tape .tape__notes li{font-size:.88rem;color:var(--ink);text-align:center;text-wrap:balance}
+.tape__notes .mk{display:inline-block;width:15px;height:15px;margin-right:5px;vertical-align:-2px;color:var(--blue)}
 .tape__go{width:100%;margin-top:20px}
 dialog.tape[open] .tape__face{animation:tape-l .5s var(--ease) both}
 dialog.tape[open] .tape__face--r{animation-name:tape-r}
@@ -231,7 +230,7 @@ dialog.tape[open] .tape__vs{animation:tape-vs .45s .12s var(--ease) both}
   .tape__rows li{min-height:34px;padding:3px 0}
   .tape__rows li b{font-size:1.05rem}
   .tape__notes{margin-top:8px;gap:3px}
-  .tape__notes li{font-size:.82rem}
+  .tape .tape__notes li{font-size:.82rem}
   .tape__go{margin-top:10px}
 }
 
@@ -247,3 +246,4 @@ dialog.tape[open] .tape__vs{animation:tape-vs .45s .12s var(--ease) both}
 }
 .burst{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
 @media (prefers-reduced-motion:reduce){ .tile.is-pop{animation:none} .burst{display:none} }
+.tape__sub{text-wrap:balance}
