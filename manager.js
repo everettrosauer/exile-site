@@ -8,6 +8,45 @@
   if (back && /^\/[a-z]/.test(back) && !back.startsWith("//")) $("g-back").href = back;
   $("g-back").addEventListener("click", e => { if (!back && history.length > 1){ e.preventDefault(); history.back(); } });
 
+  /* Every past week in the leagues you share: who they played, the score, and a link to that matchup.
+     Also their Crowns, Blocks and escapes, their streak and their season points. Read from the league view, so nothing new is stored. */
+  async function history(p){
+    try {
+      const lgs = p.leagues.filter(l => (l.shared || p.self) && l.status !== "open").slice(0, 3);
+      if (!lgs.length) return;
+      const views = (await Promise.all(lgs.map(l => call("league", {action:"league", id:l.id}).catch(() => null)))).filter(Boolean);
+      const id = p.user.id, rows = [], tot = {crown:0, block:0, escaped:0}; let streak = "", pf = 0, many = views.length > 1;
+      views.forEach(V => {
+        const nm = uid => { const x = V.members.find(y => y.id === uid); return x ? x.name.split(" ")[0] : "a former player"; };
+        const t = EX.honors(V.weeks).tally.get(id); if (t){ tot.crown += t.crown; tot.block += t.block; tot.escaped += t.escaped; }
+        const hz = EX.honors(V.weeks);
+        const row = V.table.find(r => r.id === id); if (row){ pf += row.pf; if (!streak) streak = row.streak; }
+        V.weeks.forEach(w => { if (w.state === "next") return; w.games.forEach(g => {
+          if (g.a !== id && g.b !== id) return;
+          const mine = g.a === id ? g.a_points : g.b_points, theirs = g.a === id ? g.b_points : g.a_points, opp = g.a === id ? g.b : g.a, hw = hz.weeks.find(x => x.week === w.week);
+          rows.push({week: w.week, round: w.round, gid: g.id, opp: opp ? nm(opp) : null, mine, theirs, final: g.status === "final", out: g.status !== "final" ? "" : !opp ? "" : g.winner === id ? "W" : g.winner ? "L" : "T", league: many ? V.league.name : "", crown: hw && hw.crown === id, block: hw && hw.block === id, escaped: hw && hw.escaped === id});
+        }); });
+      });
+      const tl = $("g-titles");
+      if (tot.crown) tl.prepend(el("span", "pill pill--pos", "Crown" + (tot.crown > 1 ? " x" + tot.crown : "")));
+      if (tot.escaped) tl.append(el("span", "pill pill--blue", "Escaped" + (tot.escaped > 1 ? " x" + tot.escaped : "")));
+      if (tot.block) tl.append(el("span", "pill", "On the Block" + (tot.block > 1 ? " x" + tot.block : "")));
+      const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
+      if (rows.some(r => r.final && r.opp)){ stat("Season points", score(pf)); const m = /^([WLT])(\d+)$/.exec(streak || ""); if (m) stat("Streak", (m[1] === "W" ? "Won " : m[1] === "L" ? "Lost " : "Tied ") + m[2]); }
+      rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
+      const ul = $("g-weeks"); ul.replaceChildren();
+      rows.forEach(r => {
+        const li = el("li", "glass"), a = el(r.opp ? "a" : "div", "mg__wk");
+        if (r.opp) a.href = "/matchup?id=" + r.gid;
+        a.append(el("b", null, "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", null, weekName(String(r.week)) + (r.league ? ", " + r.league : "") + (r.crown ? ". Crown" : "") + (r.block ? ". On the Block" : "") + (r.escaped ? ". Escaped" : "")));
+        const d = el("div", "mg__r");
+        if (r.opp){ d.append(el("span", "pill" + (r.out === "W" ? " pill--pos" : r.out === "L" ? " pill--neg" : ""), r.out === "W" ? "Won" : r.out === "L" ? "Lost" : r.out === "T" ? "Tie" : "Live")); d.append(el("b", "num", score(Number(r.mine) || 0) + " to " + score(Number(r.theirs) || 0))); }
+        li.append(a, d); ul.append(li);
+      });
+      $("g-weeks-wrap").hidden = !rows.length;
+    } catch (_) {}
+  }
+
   async function load(){
     try {
       if (!(await EX.token())) return EX.login();
@@ -39,6 +78,7 @@
       });
       $("g-none").hidden = !!p.recent.length;
       show("g-in");
+      history(p);
     } catch (e) { $("g-oops-d").textContent = e.message; show("g-oops"); }
   }
   load();

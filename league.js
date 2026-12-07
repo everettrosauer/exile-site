@@ -89,7 +89,7 @@
     $("l-now-wrap").hidden = !cur;
     if (cur){ $("l-now-t").textContent = wk ? "This week" : "First up, week of " + weekName(cur.week); const n = $("l-now"); n.replaceChildren(); [...cur.games].sort((x, y) => (y.a === V.me.id || y.b === V.me.id) - (x.a === V.me.id || x.b === V.me.id)).forEach(g => n.append(game(g, cur))); }
     /* last week, wrapped up */
-    const rc = V.recap; $("l-recap-wrap").hidden = !rc;
+    const rc = V.recap, hz = EX.honors(V.weeks), hw = rc ? hz.weeks.find(x => x.week === rc.week) : null; $("l-recap-wrap").hidden = !rc;
     if (rc){
       const real = uid => { const m = V.members.find(x => x.id === uid); return m ? m.name : "A former player"; };
       const box = $("l-recap"), lines = []; box.replaceChildren();
@@ -99,13 +99,14 @@
         t.append(el("small", null, title), el("b", null, name(uid)));
         if (what) t.append(el("span", null, what));
         d.append(t, el("em", "num " + cls, num)); box.append(d);
-        lines.push(title + ": " + real(uid) + (what ? ", " + what : "") + " (" + num + ")");
+        lines.push(title + ": " + real(uid) + (what ? ", " + what : "") + (num ? " (" + num + ")" : ""));
       };
-      if (rc.top) row("Top score", rc.top.user, "", score(rc.top.pts), "");
+      if (rc.top) row(hw && hw.crown === rc.top.user ? "Crown" : "Top score", rc.top.user, hw && hw.crown === rc.top.user ? "Top score of the week" : "", score(rc.top.pts), "");
+      if (hw && hw.escaped) row("Escaped", hw.escaped, "Was on the Block. Won the week.", "", "pos");
       if (rc.best) row("Pick of the week", rc.best.user, rc.best.label, pts(rc.best.pts), "pos");
       if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
       if (rc.worst) row("Worst miss", rc.worst.user, rc.worst.label, pts(rc.worst.pts), "neg");
-      if (rc.low && rc.top && rc.low.user !== rc.top.user) row("Low score", rc.low.user, "", score(rc.low.pts), "");
+      if (rc.low && rc.top && rc.low.user !== rc.top.user) row(hw && hw.block === rc.low.user ? "On the Block" : "Low score", rc.low.user, hw && hw.block === rc.low.user ? "Lowest score of the week" : "", score(rc.low.pts), "");
       const sh = el("button", "btn btn--ghost btn--small", "Share the awards"); sh.type = "button";
       sh.addEventListener("click", () => EX.share({title:"Exile", text: L.name + ", week " + rc.round + " awards\n" + lines.join("\n"), url: location.origin + "/"}));
       const acts = el("div", "actions"); acts.append(sh); box.append(acts);
@@ -117,6 +118,8 @@
       const tr = el("tr", r.id === V.me.id ? "is-me" : ""), last = !open && V.table.length > 1 && i === V.table.length - 1 && r.played > 0;
       const who = el("td"), a = el("a", null, r.id === V.me.id ? "You" : r.name); a.href = "/manager?user=" + r.id + "&back=" + encodeURIComponent("/league?id=" + L.id);
       who.append(a); if (last) who.append(el("span", "tag", "Hot seat"));
+      if (hz.last && hz.last.crown === r.id) who.append(el("span", "tag tag--crown", "Crown"));
+      if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
       tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", score(r.pf)), el("td", "lg__run", r.streak));
       tb.append(tr);
     });

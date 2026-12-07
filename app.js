@@ -76,6 +76,28 @@
     try { await navigator.clipboard.writeText([data.text, data.url].filter(Boolean).join("\n")); EX.toast("Copied."); return "copied"; }
     catch (_) { EX.toast("Could not copy. Select the text and copy it by hand.", true); return "no"; }
   };
+  /* Weekly honors, worked out from finished weeks. Status only: no points move.
+     Crown: the week's top score. On the Block: the week's lowest score. Escaped: on the Block, then won the next week.
+     A week counts once every game in it is final. It needs 3 players who scored that week (an empty lineup is exactly 0 and sits out).
+     A tie for a spot means nobody gets it. */
+  EX.honors = weeks => {
+    const done = (weeks || []).filter(w => w.games.length && w.games.every(g => g.status === "final")).sort((x, y) => String(x.week).localeCompare(String(y.week)));
+    const out = [], tally = new Map(), bump = (id, k) => { const t = tally.get(id) || {crown:0, block:0, escaped:0}; t[k]++; tally.set(id, t); };
+    let prevBlock = null;
+    done.forEach(w => {
+      const rows = [];
+      w.games.forEach(g => { if (!g.b) return; rows.push({id: g.a, pts: Number(g.a_points) || 0, won: g.winner === g.a}, {id: g.b, pts: Number(g.b_points) || 0, won: g.winner === g.b}); });
+      const escaped = prevBlock && rows.some(r => r.id === prevBlock && r.won) ? prevBlock : null;
+      if (escaped) bump(escaped, "escaped");
+      const inPlay = rows.filter(r => r.pts !== 0).sort((x, y) => y.pts - x.pts), n = inPlay.length;
+      let crown = null, block = null;
+      if (n >= 3){ if (inPlay[0].pts > inPlay[1].pts) crown = inPlay[0].id; if (inPlay[n - 1].pts < inPlay[n - 2].pts) block = inPlay[n - 1].id; }
+      if (crown) bump(crown, "crown");
+      if (block) bump(block, "block");
+      out.push({week: w.week, round: w.round, crown, block, escaped}); prevBlock = block;
+    });
+    return {weeks: out, tally, last: out[out.length - 1] || null};
+  };
   EX.login = () => { location.href = "/account?in=1&next=" + encodeURIComponent(location.pathname + location.search); };
   EX.show = (views, id) => views.forEach(v => { const n = EX.$(v); if (n) n.hidden = v !== id; });
 })();
