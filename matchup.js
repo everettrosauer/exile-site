@@ -322,15 +322,64 @@
     $("m-story-none").hidden = !!(M.story || []).length;
   }
 
+  /* ---------- the moment: the newest thing that happened, ready to send to the group chat ----------
+     Only things that already happened to locked picks. Points only. Never a hint to add a pick. */
+  let moment = null, loadedAt = 0, logged = false;
+  function paintMoment(){
+    const box = $("m-moment"), l = sideOf(L()), r = sideOf(R());
+    moment = null;
+    if (!l || !r){ box.hidden = true; return; }
+    const lp = Number(l.points) || 0, rp = Number(r.points) || 0, lead = lp > rp ? L() : rp > lp ? R() : null;
+    const board = first(L()) + " " + score(lp) + ", " + first(R()) + " " + score(rp) + ".";
+    let kick, line, sub = board;
+    if (M.status === "final"){
+      const w = M.winner ? (M.winner === M.a.user.id ? "a" : "b") : null;
+      kick = "Final";
+      line = !w ? "A tie at " + score(lp) + "."
+        : (M.me === w ? "You beat " + first(other(w)) : M.me ? first(w) + " beat you" : first(w) + " beat " + first(other(w))) + ", " + score(sideOf(w).points) + " to " + score(sideOf(other(w)).points) + ".";
+      sub = M.league.name + ", week " + M.round + ".";
+    } else {
+      const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
+      const e = (M.story || []).find(x => { if (x.kind === "locked" || !x.out) return false; if (x.kind === "leg"){ const at = x.text.lastIndexOf("Part of "); if (at > -1 && singles.has(x.side + "|" + x.text.slice(at + 8))) return false; } return true; });
+      if (!e){ box.hidden = true; return; }
+      const label = e.text.replace(/:\s*(Hit|Miss|Missed|Won|Lost)\b.*$/i, "");
+      const mineE = M.me === e.side, did = e.out === "won" ? " hit" : " missed";
+      const whose = e.kind === "leg" ? "A leg of " + (mineE ? "your" : first(e.side) + "'s") + " parlay" + did : (mineE ? "Your pick" : first(e.side) + "'s pick") + did;
+      const madeLead = e.flip ? (e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side))) : null;
+      if (madeLead && madeLead === lead){
+        kick = "Lead change";
+        line = (M.me === lead ? "You lead " + first(other(lead)) : first(lead) + " leads " + (M.me ? "you" : first(other(lead)))) + " by " + Math.abs(lp - rp).toFixed(1) + ".";
+        sub = whose + ": " + label + (e.pts !== null ? ", " + pts(e.pts) : "") + ". " + board;
+      } else {
+        kick = whose;
+        line = label + (e.pts !== null ? ", " + pts(e.pts) : "") + ".";
+      }
+    }
+    $("mo-kick").textContent = kick; $("mo-line").textContent = line; $("mo-sub").textContent = sub;
+    moment = {text: kick + ". " + line + "\n" + sub};
+    box.hidden = false;
+  }
+  const paintStamp = () => {
+    const n = $("m-stamp");
+    if (!M || demo || M.status === "final" || M.week.state !== "live"){ n.textContent = ""; return; }
+    const m = Math.floor((Date.now() - loadedAt) / 60000);
+    n.textContent = "Scores refresh every 2 minutes. Checked " + (m < 1 ? "just now" : m + " min ago") + ".";
+  };
+  /* One quiet row per visit, so we can count how many days a week people come back. No device details. */
+  const logOpen = () => {
+    if (logged || demo || !M || !M.me || !EX.sb) return; logged = true;
+    try { EX.sb.from("page_opens").insert({page: "matchup"}).then(() => {}, () => {}); } catch (_) {}
+  };
+
   function paint(m){
-    M = m;
+    M = m; loadedAt = Date.now();
     $("m-demo").hidden = !demo;
     const lg = $("m-league"); lg.textContent = M.league.name; lg.href = demo ? "#" : "/league?id=" + M.league.id;
     $("m-week").textContent = "Week " + M.round + " of " + M.of + ", " + weekName(M.week.id);
     const st = $("m-state");
     st.className = M.status === "final" ? "pill" : M.week.state === "live" ? "live" : "pill";
     st.textContent = M.status === "final" ? "Final" : M.week.state === "live" ? "Live" : M.week.state === "next" ? "Starts " + dayNY(M.week.start) : M.waiting ? "Waiting on " + M.waiting + " pick" + (M.waiting > 1 ? "s" : "") : "Wrapping up";
-    paintScore(); paintSlots(); paintStory(); paintSum();
+    paintScore(); paintSlots(); paintStory(); paintSum(); paintMoment(); paintStamp(); logOpen();
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
     $("m-share").hidden = demo; $("m-demo-go").hidden = !demo;
@@ -386,6 +435,8 @@
     }
     EX.share({title:"Exile", text, url: location.origin + "/matchup?id=" + M.id});
   });
+  $("mo-send").addEventListener("click", () => { if (moment) EX.share({title:"Exile", text: moment.text, url: location.origin + (demo ? "/matchup?demo=1" : "/matchup?id=" + M.id)}); });
+  setInterval(paintStamp, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && M && !demo) load(); });
   timer = setInterval(() => { if (!document.hidden && M && !demo && M.week.state === "live") load(); }, 45000);
   load(true);

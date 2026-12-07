@@ -162,3 +162,12 @@ a.tile--empty{cursor:pointer}
 
 .pk__kick{margin-right:52px}
 @media (max-width:760px){.rx{min-height:44px}}
+
+/* the moment card: the newest thing that happened */
+.moment{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 0;padding:14px 16px;border-radius:var(--r)}
+.moment__t{min-width:0;flex:1 1 220px}
+.moment__t b{display:block;font-size:.8rem;font-weight:600;color:var(--blue)}
+.moment__t p{margin:2px 0 3px;font-size:1.05rem;font-weight:600;line-height:1.25;color:var(--ink);overflow-wrap:anywhere}
+.moment__t small{display:block;font-size:.8rem;color:var(--mute);overflow-wrap:anywhere}
+.sb__stamp{margin-top:6px;font-size:.74rem;opacity:.8}
+.sb__stamp:empty{display:none}
