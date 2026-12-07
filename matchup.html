@@ -96,6 +96,7 @@
       </div>
       <p class="cap sb__foot" id="m-foot"></p>
       <p class="cap sb__stamp" id="m-stamp"></p>
+      <button class="linkbtn sb__tape" type="button" id="m-tape" hidden>Tale of the tape</button>
     </section>
 
     <!-- The newest thing that happened, ready to send to the group chat. -->
@@ -129,6 +130,20 @@
 <dialog class="pop" id="p-pick" aria-labelledby="p-pick-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <div id="p-pick-body"></div>
+</div></dialog>
+
+<!-- The face off card: shown once per matchup, and again from the link under the scoreboard. -->
+<dialog class="pop tape" id="p-tape" aria-labelledby="tp-t"><div class="pop__in">
+  <h2 class="tape__kick" id="tp-t">Tale of the tape</h2>
+  <p class="cap tape__sub" id="tp-sub"></p>
+  <div class="tape__faces">
+    <div class="tape__face" id="tp-l"></div>
+    <span class="tape__vs" aria-hidden="true">vs</span>
+    <div class="tape__face tape__face--r" id="tp-r"></div>
+  </div>
+  <ul class="tape__rows" id="tp-rows"></ul>
+  <ul class="tape__notes" id="tp-notes"></ul>
+  <button class="btn tape__go" type="button" id="tp-go" data-close autofocus>Let's go</button>
 </div></dialog>
 
 <dialog class="pop" id="p-sum" aria-labelledby="p-sum-t"><div class="pop__in">

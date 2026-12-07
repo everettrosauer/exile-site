@@ -378,15 +378,60 @@
   const runOf = k => { const s = sideOf(k); return (V && s && EX.streaks(V.weeks).get(s.user.id)) || 0; };
   function paintStreak(){
     document.querySelectorAll(".sb__run").forEach(n => { const c = runOf(n.dataset.side); n.replaceChildren(); n.hidden = c < 2; if (c >= 2) n.append(EX.flame(c)); });
-    const line = $("sb-streak"), l = L(), r = R(), ln = runOf(l), rn = runOf(r);
-    const onLine = !!M.b && M.status !== "final" && M.week.state !== "next" && (ln >= 2 || rn >= 2);
-    line.hidden = !onLine; if (!onLine) return;
-    const mine = k => (M.me === k ? "Your " : first(k) + "'s ") , run = (k, c) => mine(k) + c + " week streak";
-    const text = ln >= 2 && rn >= 2 ? run(l, ln) + " and " + run(r, rn).replace(/^Your /, "your ") + " are on the line." : (ln >= 2 ? run(l, ln) : run(r, rn)) + " is on the line.";
-    line.replaceChildren(EX.mark("heater"), el("span", null, text));
+    const line = $("sb-streak"), text = streakLine();
+    line.hidden = !text; if (text) line.replaceChildren(EX.mark("heater"), el("span", null, text));
   }
+  const streakLine = () => {
+    const l = L(), r = R(), ln = runOf(l), rn = runOf(r);
+    if (!M.b || M.status === "final" || M.week.state === "next" || (ln < 2 && rn < 2)) return "";
+    const run = (k, c) => (M.me === k ? "Your " : first(k) + "'s ") + c + " week streak";
+    return ln >= 2 && rn >= 2 ? run(l, ln) + " and " + run(r, rn).replace(/^Your /, "your ") + " are on the line." : (ln >= 2 ? run(l, ln) : run(r, rn)) + " is on the line.";
+  };
+
+  /* ---------- tale of the tape: the face off card ----------
+     Shown by itself the first time a player opens their matchup in a live week, and from the link under the scoreboard after that.
+     It starts with what the matchup already knows. The streaks, the last meeting and the Crown fill in when the league view lands. */
+  function paintTape(){
+    const l = sideOf(L()), r = sideOf(R()); if (!l || !r) return;
+    $("tp-sub").textContent = M.league.name + ", week " + M.round + " of " + M.of + (demo ? ". A sample." : ".");
+    const hz = V ? EX.honors(V.weeks).last : null;
+    const face = (node, s, k) => {
+      node.replaceChildren(avatar(s.user, "avatar--lg"), el("b", "tape__name", M.me === k ? "You" : s.user.name.split(" ")[0]));
+      if (hz && hz.crown === s.user.id){ const t = el("span", "tag tag--crown"); t.append(EX.mark("crown"), "Crown"); node.append(t); }
+      if (hz && hz.block === s.user.id) node.append(el("span", "tag tag--block", "On the Block"));
+    };
+    face($("tp-l"), l, L()); face($("tp-r"), r, R());
+    const rows = $("tp-rows"); rows.replaceChildren();
+    const row = (label, a, b) => { const li = el("li"), x = el("b", "num"), y = el("b", "num"); x.append(a); y.append(b); li.append(x, el("span", null, label), y); rows.append(li); };
+    row("Record", rec(l.record), rec(r.record));
+    const ln = runOf(L()), rn = runOf(R());
+    if (ln >= 2 || rn >= 2) row("Win streak", ln >= 2 ? EX.flame(ln) : "", rn >= 2 ? EX.flame(rn) : "");
+    const rv = M.rivalry || {a:0, b:0}, met = rv.a + rv.b > 0;
+    if (met) row("All time wins", String(rv[L()]), String(rv[R()]));
+    const notes = $("tp-notes"); notes.replaceChildren();
+    const note = (t, mark) => { const li = el("li"); if (mark) li.append(EX.mark(mark)); li.append(el("span", null, t)); notes.append(li); };
+    /* the last finished game between these two in this league, from the league view */
+    let lastG = null, lastW = null;
+    if (V) [...V.weeks].sort((x, y) => String(x.week).localeCompare(String(y.week))).forEach(w => { if (String(w.week) >= String(M.week.id)) return; w.games.forEach(g => { if (g.status === "final" && g.b && [g.a, g.b].includes(l.user.id) && [g.a, g.b].includes(r.user.id)){ lastG = g; lastW = w; } }); });
+    if (lastG){
+      const lp = lastG.a === l.user.id ? lastG.a_points : lastG.b_points, rp = lastG.a === l.user.id ? lastG.b_points : lastG.a_points, k = lastG.winner === l.user.id ? L() : lastG.winner === r.user.id ? R() : null;
+      note("Last time, week " + lastW.round + ": " + (!k ? "a tie at " + EX.week(lp) + "." : (M.me === k ? "you" : first(k)) + " won " + EX.week(Math.max(lp, rp)) + " to " + EX.week(Math.min(lp, rp)) + "."));
+    } else if (!met && (V || M.round === 1)) note("First time these two play each other.");
+    const sl = streakLine(); if (sl) note(sl, "heater");
+    notes.hidden = !notes.children.length;
+  }
+  function openTape(){ const d = $("p-tape"); if (!M || !M.b || !d.showModal || document.querySelector("dialog[open]")) return false; paintTape(); d.showModal(); return true; }
+  let tapeTried = null;
+  function tapeFirst(){
+    if (tapeTried === M.id) return; tapeTried = M.id;
+    if (!M.me || !M.b || M.status === "final" || M.week.state !== "live") return;
+    const id = demo ? "sample" : M.id;
+    if (EX.seen("tape", id, demo)) return;
+    if (openTape()) EX.remember("tape", id, demo);
+  }
+
   /* Everything that needs the league view. Called on every paint, and once more when the view lands. */
-  function paintFun(){ if (!M) return; paintStreak(); }
+  function paintFun(){ if (!M) return; paintStreak(); $("m-tape").hidden = !M.b; if ($("p-tape").open) paintTape(); }
   function loadView(){
     const key = M.league.id + "|" + M.id + "|" + M.status;
     if (viewFor === key) return; viewFor = key;
@@ -403,7 +448,7 @@
     st.className = M.status === "final" ? "pill" : M.week.state === "live" ? "live" : "pill";
     st.textContent = M.status === "final" ? "Final" : M.week.state === "live" ? "Live" : M.week.state === "next" ? "Starts " + dayNY(M.week.start) : M.waiting ? "Waiting on " + M.waiting + " pick" + (M.waiting > 1 ? "s" : "") : "Wrapping up";
     paintScore(); paintSlots(); paintStory(); paintSum(); paintMoment(); paintStamp(); logOpen();
-    paintFun(); setTimeout(loadView, 0);
+    paintFun(); tapeFirst(); setTimeout(loadView, 0);
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
     $("m-share").hidden = demo; $("m-demo-go").hidden = !demo;
@@ -444,6 +489,7 @@
   $("m-reload").addEventListener("click", () => { show("m-wait"); load(true); });
   $("sb-score").addEventListener("click", () => $("p-sum").showModal());
   $("p-pick").addEventListener("close", () => { openPick = null; });
+  $("m-tape").addEventListener("click", openTape);
   $("m-say").addEventListener("input", () => { $("m-say-n").textContent = $("m-say").value.length + "/80"; });
   $("m-say-go").addEventListener("click", async () => {
     try { await call("league", {action:"say", league:M.league.id, text:$("m-say").value}); EX.toast("Posted."); $("m-say").blur(); await load(); } catch (e) { EX.toast(e.message, true); }

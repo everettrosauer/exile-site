@@ -178,3 +178,59 @@ a.tile--empty{cursor:pointer}
 .sb__streak{display:flex;align-items:flex-start;gap:6px;margin:8px 0 0;font-size:.8rem;font-weight:500;color:var(--ink);overflow-wrap:anywhere}
 .sb__streak .mk{width:15px;height:15px;margin-top:.18em;color:var(--blue)}
 @media (max-width:640px){ .sb__who{align-self:start} }     /* one name can be a line taller than the other: keep both avatars level */
+
+/* tale of the tape: the face off card */
+.sb__tape{display:block;min-height:44px;margin:2px 0 -10px;padding:10px 0;font-size:.84rem;font-weight:500}
+dialog.tape{width:min(440px,calc(100vw - 24px))}
+.tape .pop__in{padding:clamp(20px,5vw,30px) clamp(16px,5vw,30px);text-align:center}
+.tape .pop__in>h2.tape__kick{margin:0;font-size:.82rem;font-weight:600;letter-spacing:.01em;color:var(--blue)}
+.tape__sub{margin:2px 0 18px;overflow-wrap:anywhere}
+.tape__faces{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
+.tape__face{display:grid;justify-items:center;gap:6px;min-width:0}
+.tape__face .avatar{width:68px;height:68px;font-size:1.5rem;box-shadow:0 0 0 4px var(--glass-2),0 14px 26px -14px var(--blue)}
+.tape__name{max-width:100%;font-size:1.15rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tape__face .tag{margin:0;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.tape__face .tag .mk{width:13px;height:13px}
+.tape__vs{align-self:start;margin-top:20px;padding:5px 11px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:.72rem;font-weight:600;line-height:1.2}
+.tape__rows{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid var(--line)}
+.tape__rows li{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-height:46px;padding:8px 0;border-bottom:1px solid var(--line)}
+.tape__rows li span{font-size:.76rem;color:var(--mute)}
+.tape__rows li b{font-size:1.15rem;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+.tape__rows .flame{font-size:.9rem;padding:3px 10px 3px 6px}
+.tape__rows .fl{width:16px;height:16px}
+.tape__notes{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.tape__notes li{display:flex;justify-content:center;align-items:flex-start;gap:6px;font-size:.88rem;color:var(--ink);text-align:left}
+.tape .tape__notes li{color:var(--ink)}
+.tape__notes .mk{width:15px;height:15px;margin-top:.2em;color:var(--blue)}
+.tape__go{width:100%;margin-top:20px}
+dialog.tape[open] .tape__face{animation:tape-l .5s var(--ease) both}
+dialog.tape[open] .tape__face--r{animation-name:tape-r}
+dialog.tape[open] .tape__vs{animation:tape-vs .45s .12s var(--ease) both}
+@keyframes tape-l{from{opacity:0;transform:translateX(-22px)}}
+@keyframes tape-r{from{opacity:0;transform:translateX(22px)}}
+@keyframes tape-vs{from{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){ dialog.tape[open] .tape__face,dialog.tape[open] .tape__vs{animation:none} }
+@media (max-height:720px){   /* short phones: the whole card and its button fit without scrolling */
+  .tape .pop__in{padding-top:18px;padding-bottom:18px}
+  .tape__sub{margin-bottom:12px}
+  .tape__face .avatar{width:52px;height:52px;font-size:1.2rem}
+  .tape__vs{margin-top:13px}
+  .tape__rows{margin-top:12px}
+  .tape__rows li{min-height:40px;padding:5px 0}
+  .tape__notes{margin-top:10px}
+  .tape__go{margin-top:14px}
+}
+@media (max-height:600px){
+  .tape .pop__in{padding-top:14px;padding-bottom:14px}
+  .tape__sub{margin-bottom:8px}
+  .tape__face{gap:3px}
+  .tape__face .avatar{width:44px;height:44px;font-size:1.05rem}
+  .tape__vs{margin-top:9px}
+  .tape__name{font-size:1.02rem}
+  .tape__rows{margin-top:8px}
+  .tape__rows li{min-height:34px;padding:3px 0}
+  .tape__rows li b{font-size:1.05rem}
+  .tape__notes{margin-top:8px;gap:3px}
+  .tape__notes li{font-size:.82rem}
+  .tape__go{margin-top:10px}
+}
