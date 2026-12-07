@@ -10,27 +10,53 @@
 
   /* Every past week in the leagues you share: who they played, the score, and a link to that matchup.
      Also their Crowns, Blocks and escapes, their streak and their season points. Read from the league view, so nothing new is stored. */
+  /* The badge shelf. Earned badges in full color, with a count when there is more than one: tap one for its line and the weeks it was earned.
+     Badges not earned yet are faint outlines with their rule, so everyone can see what to chase. */
+  function openBadge(badge, when, many){
+    $("pb-art").replaceChildren(EX.badge(badge.key)); $("pb-t").textContent = badge.name; $("pb-line").textContent = badge.line; $("pb-rule").textContent = "How it is earned: " + badge.rule;
+    const ul = $("pb-when"); ul.replaceChildren();
+    [...when].sort((x, y) => String(y.week).localeCompare(String(x.week))).forEach(x => { const li = el("li"); li.append(el("span", null, "Week " + x.round + ", " + weekName(String(x.week)) + (many && x.league ? ", " + x.league : "")), el("span", null, x.vsName ? "vs " + x.vsName : "")); ul.append(li); });
+    const d = $("p-badge"); if (d.showModal && !d.open) d.showModal();
+  }
+  function shelf(p, earned, many){
+    const got = $("g-got"), chase = $("g-chase"); got.replaceChildren(); chase.replaceChildren();
+    EX.shelf(earned, p.user.id).forEach(({badge, n, got: when}) => {
+      const li = el("li");
+      if (n){
+        const bt = el("button", "bs__b"); bt.type = "button"; bt.append(EX.badge(badge.key), el("b", null, badge.name)); if (n > 1) bt.append(el("span", "bs__n", "x" + n));
+        bt.setAttribute("aria-label", badge.name + (n > 1 ? ", earned " + n + " times" : "") + ". See when.");
+        bt.addEventListener("click", () => openBadge(badge, when, many));
+        li.append(bt); got.append(li);
+      } else { const t = el("div"); t.append(el("b", null, badge.name), el("span", null, badge.rule)); li.append(EX.badge(badge.key, false), t); chase.append(li); }
+    });
+    got.hidden = !got.children.length; $("g-got-none").hidden = !got.hidden;
+    $("g-got-none").textContent = p.self ? "No badges yet. Here is what to chase." : "No badges yet.";
+    $("g-chase-t").textContent = p.self ? "Still to chase" : "Not earned yet"; $("g-chase-t").hidden = chase.hidden = !chase.children.length;
+    $("g-badges-wrap").hidden = false;
+  }
+
   async function history(p){
     try {
       const lgs = p.leagues.filter(l => (l.shared || p.self) && l.status !== "open").slice(0, 3);
-      if (!lgs.length) return;
+      if (!lgs.length){ if (p.self) shelf(p, [], false); return; }
       const views = (await Promise.all(lgs.map(l => call("league", {action:"league", id:l.id}).catch(() => null)))).filter(Boolean);
-      const id = p.user.id, rows = [], tot = {crown:0, block:0, escaped:0}; let streak = 0, pf = 0, played = 0, many = views.length > 1;
+      const id = p.user.id, rows = [], earned = [], tot = {crown:0, block:0, escaped:0}; let streak = 0, pf = 0, played = 0, many = views.length > 1;
       views.forEach(V => {
         const nm = uid => { const x = V.members.find(y => y.id === uid); return x ? x.name.split(" ")[0] : "a former player"; };
         const t = EX.honors(V.weeks).tally.get(id); if (t){ tot.crown += t.crown; tot.block += t.block; tot.escaped += t.escaped; }
         const hz = EX.honors(V.weeks);
+        const mineB = EX.badges(V.weeks, V.table).filter(x => x.id === id).map(x => Object.assign({}, x, {league: V.league.name, vsName: x.vs ? nm(x.vs) : ""}));
+        earned.push(...mineB);
         const row = V.table.find(r => r.id === id); if (row){ pf += row.pf; played += row.played; }
         streak = Math.max(streak, EX.streaks(V.weeks).get(id) || 0);          /* wins in a row, worked out from the games. The best run across shared leagues. */
         V.weeks.forEach(w => { if (w.state === "next") return; w.games.forEach(g => {
           if (g.a !== id && g.b !== id) return;
           const mine = g.a === id ? g.a_points : g.b_points, theirs = g.a === id ? g.b_points : g.a_points, opp = g.a === id ? g.b : g.a, hw = hz.weeks.find(x => x.week === w.week);
-          rows.push({week: w.week, round: w.round, gid: g.id, opp: opp ? nm(opp) : null, mine, theirs, final: g.status === "final", out: g.status !== "final" ? "" : !opp ? "" : g.winner === id ? "W" : g.winner ? "L" : "T", league: many ? V.league.name : "", crown: hw && hw.crown === id, block: hw && hw.block === id, escaped: hw && hw.escaped === id});
+          rows.push({week: w.week, round: w.round, gid: g.id, opp: opp ? nm(opp) : null, mine, theirs, final: g.status === "final", out: g.status !== "final" ? "" : !opp ? "" : g.winner === id ? "W" : g.winner ? "L" : "T", league: many ? V.league.name : "", block: hw && hw.block === id, badges: mineB.filter(x => x.week === w.week).map(x => EX.badgeOf(x.key).name)});
         }); });
       });
       const tl = $("g-titles");
-      if (tot.crown) tl.prepend(el("span", "pill pill--pos", "Crown" + (tot.crown > 1 ? " x" + tot.crown : "")));
-      if (tot.escaped) tl.append(el("span", "pill pill--blue", "Escaped" + (tot.escaped > 1 ? " x" + tot.escaped : "")));
+      if (views.length || p.self) shelf(p, earned, many);            /* Crowns and escapes now sit on the shelf with the other badges */
       if (tot.block) tl.append(el("span", "pill", "On the Block" + (tot.block > 1 ? " x" + tot.block : "")));
       const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); if (streak >= 2) stat("Win streak", streak + " weeks"); }
@@ -40,7 +66,7 @@
       rows.forEach(r => {
         const li = el("li", "glass"), a = el(r.opp ? "a" : "div", "mg__wk");
         if (r.opp) a.href = "/matchup?id=" + r.gid;
-        a.append(el("b", null, "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", null, weekName(String(r.week)) + (r.league ? ", " + r.league : "") + (r.crown ? ". Crown" : "") + (r.block ? ". On the Block" : "") + (r.escaped ? ". Escaped" : "")));
+        a.append(el("b", null, "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", null, weekName(String(r.week)) + (r.league ? ", " + r.league : "") + r.badges.map(x => ". " + x).join("") + (r.block ? ". On the Block" : "")));
         const d = el("div", "mg__r");
         if (r.opp){ d.append(el("span", "pill" + (r.out === "W" ? " pill--pos" : r.out === "L" ? " pill--neg" : ""), r.out === "W" ? "Won" : r.out === "L" ? "Lost" : r.out === "T" ? "Tie" : "Live")); d.append(el("b", "num", EX.week(r.mine) + " to " + EX.week(r.theirs))); }
         li.append(a, d); ul.append(li);

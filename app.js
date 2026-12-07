@@ -198,7 +198,8 @@
   /* One player's shelf from a list of earned badges: every badge in order, with how many times and the times it was earned. */
   EX.shelf = (list, id) => EX.BADGES.map(b => { const got = (list || []).filter(x => x.id === id && x.key === b.key); return {badge: b, n: got.length, got}; });
   /* The newest badge a player holds. In the same week the rarer badge wins. */
-  EX.newest = (list, id) => { let best = null, rank = k => EX.BADGES.findIndex(b => b.key === k);
+  const RARE = ["crown", "escaped", "photo", "revenge", "heater", "breaker", "slayer", "houdini", "triple", "sweep"];      /* common first */
+  EX.newest = (list, id) => { let best = null, rank = k => RARE.indexOf(k);
     (list || []).forEach(x => { if (x.id !== id) return; if (!best || String(x.week) > String(best.week) || (String(x.week) === String(best.week) && rank(x.key) > rank(best.key))) best = x; });
     return best; };
   /* Drawing. Marks are built node by node from the path data above: no innerHTML, no image files. */

@@ -49,11 +49,29 @@
       <p class="mg__vs" id="g-vs" hidden></p>
       <div class="actions" id="g-acts" hidden><a class="btn btn--ghost btn--small" href="/account">Edit your profile</a></div>
     </section>
+    <section id="g-badges-wrap" hidden>
+      <h2 class="lg__h">Badges</h2>
+      <div class="card bs">
+        <ul class="bs__got" id="g-got"></ul>
+        <p class="cap bs__none" id="g-got-none" hidden></p>
+        <h3 class="bs__h" id="g-chase-t">Still to chase</h3>
+        <ul class="bs__chase" id="g-chase"></ul>
+      </div>
+    </section>
     <section><h2 class="lg__h">Leagues</h2><ul class="lg__list" id="g-leagues"></ul></section>
     <section id="g-weeks-wrap" hidden><h2 class="lg__h">Week by week</h2><ul class="mg__picks" id="g-weeks"></ul></section>
     <section><h2 class="lg__h">Recent picks</h2><ul class="mg__picks" id="g-picks"></ul><p class="cap" id="g-none" hidden>No picks yet.</p></section>
   </div>
 </main>
+
+<dialog class="pop" id="p-badge" aria-labelledby="pb-t"><div class="pop__in bs__pop">
+  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+  <div class="bs__art" id="pb-art"></div>
+  <h2 id="pb-t"></h2>
+  <p class="bs__line" id="pb-line"></p>
+  <ul class="rows" id="pb-when"></ul>
+  <p class="cap" id="pb-rule"></p>
+</div></dialog>
 
 <nav class="tabs" aria-label="App">
   <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>

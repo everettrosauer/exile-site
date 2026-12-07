@@ -90,19 +90,26 @@
     if (cur){ $("l-now-t").textContent = wk ? "This week" : "First up, week of " + weekName(cur.week); const n = $("l-now"); n.replaceChildren(); [...cur.games].sort((x, y) => (y.a === V.me.id || y.b === V.me.id) - (x.a === V.me.id || x.b === V.me.id)).forEach(g => n.append(game(g, cur))); }
     /* last week, wrapped up */
     const rc = V.recap, hz = EX.honors(V.weeks), hw = rc ? hz.weeks.find(x => x.week === rc.week) : null; $("l-recap-wrap").hidden = !rc;
+    const earned = EX.badges(V.weeks, V.table);            /* every badge earned this season, worked out from the finished games */
     if (rc){
       const real = uid => { const m = V.members.find(x => x.id === uid); return m ? m.name : "A former player"; };
       const box = $("l-recap"), lines = []; box.replaceChildren();
       $("l-recap-t").textContent = "Week " + rc.round + " awards";
-      const row = (title, uid, what, num, cls) => {
-        const d = el("div", "lg__aw"), t = el("span");
+      const row = (title, uid, what, num, cls, art) => {
+        const d = el("div", "lg__aw" + (art ? " lg__aw--new" : "")), t = el("span");
         t.append(el("small", null, title), el("b", null, name(uid)));
         if (what) t.append(el("span", null, what));
-        d.append(t, el("em", "num " + cls, num)); box.append(d);
+        d.append(t, art ? EX.badge(art) : el("em", "num " + cls, num)); box.append(d);
         lines.push(title + ": " + real(uid) + (what ? ", " + what : "") + (num ? " (" + num + ")" : ""));
       };
       if (rc.top) row(hw && hw.crown === rc.top.user ? "Crown" : "Top score", rc.top.user, hw && hw.crown === rc.top.user ? "Top score of the week" : "", EX.week(rc.top.pts), "");
-      if (hw && hw.escaped) row("Escaped", hw.escaped, "Was on the Block. Won the week.", "", "pos");
+      if (hw && hw.escaped) row("Escaped", hw.escaped, "Was on the Block. Won the week.", "", "pos", "escaped");
+      /* badges earned last week. The Crown and an escape already have their own rows. */
+      earned.filter(x => x.week === rc.week && x.key !== "crown" && x.key !== "escaped" && V.members.some(m => m.id === x.id)).forEach(x => {
+        const bd = EX.badgeOf(x.key);
+        row("New: " + bd.name, x.id, bd.line, "", "", x.key);
+        lines[lines.length - 1] = "New: " + bd.name + ", " + real(x.id);
+      });
       if (rc.best) row("Pick of the week", rc.best.user, rc.best.label, pts(rc.best.pts), "pos");
       if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
       if (rc.worst) row("Worst miss", rc.worst.user, rc.worst.label, pts(rc.worst.pts), "neg");
@@ -119,8 +126,13 @@
       const who = el("td"), a = el("a", null, r.id === V.me.id ? "You" : r.name); a.href = "/manager?user=" + r.id + "&back=" + encodeURIComponent("/league?id=" + L.id);
       who.className = "lg__who"; who.append(a);
       if (runs.get(r.id) >= 2) who.append(" ", EX.flame(runs.get(r.id)));            /* win streaks only, from 2 up */
+      const crowned = !!(hz.last && hz.last.crown === r.id), nb = EX.newest(earned, r.id);
+      if (nb && !(crowned && nb.key === "crown" && nb.week === hz.last.week)){      /* the newest badge, as a small mark by the name */
+        const m = el("span", "lg__bdg"), label = "Newest badge: " + EX.badgeOf(nb.key).name + ", week " + nb.round;
+        m.append(EX.mark(nb.key)); m.title = label; m.setAttribute("role", "img"); m.setAttribute("aria-label", label); who.append(" ", m);
+      }
       if (last) who.append(el("span", "tag", "Hot seat"));
-      if (hz.last && hz.last.crown === r.id) who.append(el("span", "tag tag--crown", "Crown"));
+      if (crowned){ const t = el("span", "tag tag--crown"); t.append(EX.mark("crown"), "Crown"); who.append(t); }
       if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
       tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", EX.season(r.pf, r.played)));
       tb.append(tr);
