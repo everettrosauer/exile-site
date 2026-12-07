@@ -140,7 +140,7 @@ a.tile--empty{cursor:pointer}
   .sb .avatar{width:56px;height:56px;font-size:1.2rem}
 }
 @media (max-width:560px){ .sb__rest{display:none} .sb__look--them{display:none} }
-@media (max-width:420px){
+@media (max-width:640px){   /* every phone, big ones too: three digit scores need the middle of the row */
   .sb__score{padding:6px 0}
   .sb__row{gap:6px}
   .sb__who{grid-template-columns:minmax(0,1fr);justify-items:start;gap:6px}
@@ -171,3 +171,4 @@ a.tile--empty{cursor:pointer}
 .moment__t small{display:block;font-size:.8rem;color:var(--mute);overflow-wrap:anywhere}
 .sb__stamp{margin-top:6px;font-size:.74rem;opacity:.8}
 .sb__stamp:empty{display:none}
+@media (max-width:380px){ .sb__score b{font-size:6vw} .sb__name small{font-size:.7rem} }
