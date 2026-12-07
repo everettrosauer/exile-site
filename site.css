@@ -246,3 +246,10 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
 .pop__in h2,.pop__in p,.pop__in li,.tile__label,.mu__story,.sb__next,.sb__look,.app h1,.board h1,.board h2,.board h3{overflow-wrap:anywhere}
 .linkbtn{background:none;border:0;padding:10px 0;font:inherit;color:var(--blue);text-decoration:underline;cursor:pointer}
 .linkbtn:disabled{opacity:.6;cursor:default}
+
+/* the home screen card */
+.install{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 16px;margin:12px 0}
+.install>div:first-child{display:grid;gap:2px;min-width:0;flex:1 1 220px}
+.install b{font-weight:600}
+.install span{font-size:.84rem;color:var(--mute)}
+.install__acts{display:flex;gap:8px;flex:none}
