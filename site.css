@@ -282,3 +282,7 @@ html.is-app footer{display:none}
 .fl__o{fill:var(--blue)}
 .fl__i{fill:#fff;opacity:.9}
 .avatar--lg{width:68px;height:68px;font-size:1.5rem}
+:root[data-theme="night"] .bdg--s:not(.bdg--no) .bdg__bg{fill:#16235C;stroke:#16235C}      /* the night ground is navy too: lift the season badge off it */
+:root[data-theme="night"] .bdg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+:root[data-theme="night"] .bdg--no{filter:none}
+:root[data-theme="night"] .fl__i{fill:var(--ground)}
