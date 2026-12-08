@@ -269,3 +269,7 @@ html.how-on .hw:not(.is-seen) .hw-table em{opacity:0;transform:rotate(-20deg) sc
   html.how-on .hw:not(.is-seen) .hw-dots i{transform:none}
   html.how-on .hw:not(.is-seen) .hw-table em{opacity:1;transform:rotate(-7deg)}
 }
+
+/* v2: the one line that says this week still runs the old way */
+.hw__now{color:var(--ink);font-weight:500}
+.doc__now{margin:0 0 14px}

@@ -54,9 +54,11 @@
     return "in " + s(m, "minute");
   }
   const trim = n => (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, "");
-  const pts = n => (n > 0 ? "+" : n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
+  const pts = n => EX.pts(n);                 /* stored points in, page points out: the scale lives in app.js */
   const pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
-  const take = b => { board = b; skew = Date.parse(b.now) - Date.now(); };
+  const take = b => { EX.display(b.display); board = b; skew = Date.parse(b.now) - Date.now(); };
+  /* why this week's lineup can no longer change: "deadline", "locked_in", or null while it is open */
+  const shutOf = w => (w && w.shut) || (w && w.locked_in ? "locked_in" : null);
   const say = (text, bad) => { const s = $("b-status"); s.textContent = text || ""; s.classList.toggle("is-error", !!bad); };
 
   /* ---------- the board ---------- */
@@ -77,6 +79,10 @@
     if (c.corrected) t.push(["Corrected after a stat change", ""]);
     if (c.settled_by === "commissioner") t.push(["Ruled by the commissioner", ""]);
     if (c.no_result) t.push(["Never settled. Scores nothing", ""]);
+    if (c.no_slip) t.push(["No slip in 72 hours", ""]);
+    if (c.late_slip) t.push(["Settled by a late slip", ""]);
+    if (c.not_playable) t.push(["Not playable", ""]);
+    if (c.halted) t.push(["Scored at its last traded price", ""]);
     if (c.no_price) t.push(["No public price", ""]);
     if (c.push_dropped) t.push(["A pick pushed", ""]);
     if (c.unreadable) t.push(["Could not be graded", ""]);
@@ -137,6 +143,7 @@
     main.append(el("span", "slot__spot", spot));
     if (!p){
       li.classList.add("is-empty");
+      if (shutOf(board.weeks[tab])){ li.classList.add("is-shut"); main.append(el("p", null, "Closed")); li.append(main); return li; }      /* the lineup is locked: nothing can go here now */
       main.append(el("p", null, HINT[spot] || ""));
       const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet);
       li.append(main, b);
@@ -148,7 +155,7 @@
     main.append(el("h3", null, p.label));
     main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
     let more = "";
-    if (HOLD.includes(p.kind)) more = "1 point for every " + trim(Number(p.scale)) + "% it moves. Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".";
+    if (HOLD.includes(p.kind)) more = (c0.scale_pending ? "" : EX.rate(p) ? EX.rate(p) + ". " : "") + "Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".";
     else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ". The chance is set at " + whenNY(p.starts_at) + ".";
     else if (p.starts_at) more = (started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".";
     if (more) main.append(el("p", "slot__more", more));
@@ -185,17 +192,19 @@
     }
     side.append(box);
     const acts = el("div", "slot__acts");
-    if (p.open){
-      const c = el("button", "mini", p.captain ? "Remove Captain" : "Make Captain"); c.type = "button";
-      c.addEventListener("click", () => act({action:"captain", id:p.id, on:!p.captain}, p.captain ? "Captain removed." : "Captain set."));
-      const r = el("button", "mini mini--no", "Remove"); r.type = "button";
-      twoTap(r, "Remove", () => act({action:"remove", id:p.id}, "Removed."));
-      acts.append(c, r);
-    } else if (p.status === "locked" && HOLD.includes(p.kind) && p.ends_at && now < Date.parse(p.ends_at) && !(p.checks && p.checks.cashed_out)){
-      const c = el("button", "mini", "End early"); c.type = "button";
-      twoTap(c, "End early", () => act({action:"cashout", id:p.id}, "Stopped. It counts until the next bell."));
-      acts.append(c);
-    } else if (p.status === "locked" && YESNO.includes(p.kind) && started && !feedGrades(p.legs)){
+    const capOpen = p.captain_open === undefined ? !!p.open : !!p.captain_open;      /* newer servers say when the Captain can move */
+    if (p.open || capOpen){
+      if (capOpen){
+        const c = el("button", "mini", p.captain ? "Remove Captain" : "Make Captain"); c.type = "button";
+        c.addEventListener("click", () => act({action:"captain", id:p.id, on:!p.captain}, p.captain ? "Captain removed." : "Captain set."));
+        acts.append(c);
+      }
+      if (p.open){
+        const r = el("button", "mini mini--no", "Remove"); r.type = "button";
+        twoTap(r, "Remove", () => act({action:"remove", id:p.id}, "Removed."));
+        acts.append(r);
+      }
+    } else if ((p.status === "locked" && YESNO.includes(p.kind) && started && !feedGrades(p.legs)) || (p.status === "lost" && c0.no_slip)){      /* a miss for want of a slip can still be put right by the real one */
       const c = el("button", "mini", "Settle with a screenshot"); c.type = "button";
       c.addEventListener("click", () => settle(p));
       acts.append(c);
@@ -218,8 +227,17 @@
     $("tab-live").setAttribute("aria-selected", String(tab === "live"));
     $("tab-next").setAttribute("aria-selected", String(tab === "next"));
     const wk = $("b-week"); wk.replaceChildren();
-    if (tab === "live") wk.append(el("b", null, "This week"), el("span", null, "Runs through Sunday night."), el("span", null, "Stocks stop counting " + whenNY(w.last_close) + "."));
-    else wk.append(el("b", null, "Next week"), el("span", null, "Starts Monday."), el("span", null, "Bets on next week's games can go on now."));
+    const lastDay = EX.weekday(Date.parse(w.end) - 60000), shut = shutOf(w), before = w.deadline && Date.parse(w.deadline) > nowMs();
+    wk.append(el("b", null, tab === "live" ? "This week" : "Next week"), el("span", null, tab === "live" ? "Runs through " + lastDay + " night." : "Starts " + EX.weekday(Date.parse(w.start)) + "."));
+    if (shut) wk.append(el("span", "wk__lock", shut === "locked_in" ? "You locked in your lineup." : "Lineups are locked."));
+    else if (before) wk.append(el("span", "wk__lock", "Lineups lock " + EX.deadline(w.deadline) + "."));
+    /* lock in early: only this week, only while it is open, only in a week that has a deadline */
+    if (tab === "live" && w.deadline && !shut && before){
+      const b = el("button", "btn btn--small", "Lock in my lineup"); b.type = "button"; b.id = "b-lockin";
+      b.addEventListener("click", () => EX.lockIn(w.deadline, () => { call({action:"board"}).then(x => { take(x); paint(); say("Locked in."); }).catch(() => {}); }));
+      wk.append(b);
+    }
+    $("b-stocks").textContent = "Stocks stop counting " + whenNY(board.weeks.live.last_close) + ".";
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
     const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
@@ -332,10 +350,10 @@
         lab.append(box, el("span", null, h.ticker)); names.append(lab);
       });
       names.hidden = false;
-      where = "Each name starts counting at the next opening or closing bell. You can remove it until then.";
+      where = "Each name starts counting at the next opening or closing bell. You can remove it until then. After that it rides to the end of the week.";
     } else if (HOLD.includes(k)){
-      sub = r.ticker + " scores 1 point for every " + (k === "crypto" ? "3" : "1") + "% it moves.";
-      if (w) where = flexLine + "Counts from " + whenNY(w.starts_at) + " to " + whenNY(w.ends_at) + ". You can remove it until it starts.";
+      sub = out.hold && out.hold.rate_text ? out.hold.rate_text + "." : r.ticker + " is scored against its own normal week.";
+      if (w) where = flexLine + "Counts from " + whenNY(w.starts_at) + " to " + whenNY(w.ends_at) + ". You can remove it until it starts. After that it rides to the end of the week.";
     } else if (k === "option"){
       const o = r.opt;
       sub = "Hits if " + r.ticker + " closes " + (o.type === "put" ? "below " : "above ") + trim(o.strike) + " on " + (w ? dayNY(w.ends_at) : o.expiry) + ".";

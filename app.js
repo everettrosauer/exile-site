@@ -33,13 +33,29 @@
   const tNY = new Intl.DateTimeFormat("en-US", {timeZone:NY, hour:"numeric", minute:"2-digit"});
   EX.dayNY = iso => dNY.format(new Date(iso));
   EX.whenNY = iso => { const d = new Date(iso); return dNY.format(d) + ", " + tNY.format(d).toLowerCase() + " ET"; };
+  /* a deadline in plain words: "Sunday at 1:00 pm New York time" */
+  const wdNY = new Intl.DateTimeFormat("en-US", {timeZone:NY, weekday:"long"});
+  EX.deadline = iso => { const d = new Date(iso); return isNaN(d) ? "" : wdNY.format(d) + " at " + tNY.format(d).toLowerCase().replace(/\s+/g, " ") + " New York time"; };
+  EX.weekday = ms => wdNY.format(new Date(ms));
   EX.weekName = id => new Date(id + "T12:00:00Z").toLocaleDateString("en-US", {timeZone:"UTC", month:"short", day:"numeric"});
-  EX.pts = n => (n > 0 ? "+" : n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
-  /* A week starts at 100, and picks add to it or take from it. Stored points stay as they are. */
-  EX.BASE = 100;
-  EX.week = n => EX.score(EX.BASE + (Number(n) || 0));
-  EX.season = (pf, played) => EX.score(EX.BASE * (Number(played) || 0) + (Number(pf) || 0));
-  EX.score = n => (n < 0 ? "−" : "") + (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
+  /* ---------- the one place the page scale lives ----------
+     The server keeps stored points. The page shows a week as base + mult x stored, and a pick or a gap as mult x stored.
+     The server says which (`display: {base, mult}` on its answers). Until it does: 100 and 2.
+     Every number of points on every page goes through EX.week, EX.season, EX.pts or EX.gap. Sentences the server wrote
+     are already in page points and are printed as they come. */
+  EX.DISPLAY = {base: 100, mult: 2};
+  EX.display = d => { if (d && Number.isFinite(Number(d.base)) && Number(d.mult) > 0) EX.DISPLAY = {base: Number(d.base), mult: Number(d.mult)}; return EX.DISPLAY; };
+  const r1 = n => (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
+  const shownPts = n => Math.round((Number(n) || 0) * EX.DISPLAY.mult * 10) / 10;      /* stored points of a pick, as the page number */
+  EX.shown = shownPts;
+  EX.pts = n => { const v = shownPts(n); return (v > 0 ? "+" : v < 0 ? "−" : "") + r1(v); };       /* a pick: +10.0 */
+  EX.gap = n => r1(shownPts(Math.abs(Number(n) || 0)));                                            /* a gap between two scores: 4.6 */
+  EX.week = n => EX.score(EX.DISPLAY.base + EX.DISPLAY.mult * (Number(n) || 0));                 /* a week score: 104.6 */
+  EX.season = (pf, played) => EX.score(EX.DISPLAY.base * (Number(played) || 0) + EX.DISPLAY.mult * (Number(pf) || 0));
+  EX.score = n => (n < 0 ? "−" : "") + r1(n);
+  EX.capPts = x => r1(10 * EX.DISPLAY.mult * (x || 1)).replace(/\.0$/, "");                       /* the most one slot can win or lose, as printed */
+  /* a holding's rate in page points, the way the server writes it: "NVDA: 1.6 points per 1%" */
+  EX.rate = s => (s && s.rate_text) || (s && s.scale > 0 && (s.ticker || s.label) ? (s.ticker || s.label) + ": " + (EX.DISPLAY.mult / Number(s.scale)).toFixed(1) + " points per 1%" : "");
   EX.pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
   EX.move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   /* a game clock in words: "8:23 - 1st" reads "8:23 left in the 1st". The short form for small tiles is "8:23 1st". */
@@ -108,7 +124,7 @@
   const byWeek = weeks => [...(weeks || [])].sort((x, y) => String(x.week).localeCompare(String(y.week)));
   const finals = w => (w.games || []).filter(g => g.b && g.status === "final");
   const wonBy = g => { const ap = Number(g.a_points) || 0, bp = Number(g.b_points) || 0; return g.winner === g.a || g.winner === g.b ? g.winner : ap > bp ? g.a : bp > ap ? g.b : null; };
-  /* the number a player sees for a week, as a number: badge rules about margins go by what is printed */
+  /* the number a player sees for a week, as a number: badge rules about margins go by what is printed, in page points */
   const shown = n => Number(EX.week(n).replace("−", "-"));
 
   /* Win streak: matchup wins in a row in one league. A win adds one. A loss ends it. A tie or a week off holds it.
@@ -154,7 +170,7 @@
        Heater          the week a win streak reaches 3
        Streak Breaker  beat a player who came in with 3 or more wins in a row
        Giant Slayer    beat the clear first place player while in the bottom half of the table going into that week (3 or more players)
-       Photo Finish    won, and the printed scores are less than 1.0 apart
+       Photo Finish    won, and the printed scores (100 + 2 x stored) are less than 1.0 apart
        Revenge         beat the player who won the last meeting of the two (a tied meeting clears it)
        Triple Crown    the third Crown of the season
        Houdini         the second escape of the season
@@ -178,7 +194,7 @@
       res.forEach(({g, win, lose}) => {
         if (!win) return;
         const wp = win === g.a ? g.a_points : g.b_points, lp = win === g.a ? g.b_points : g.a_points;
-        if (Math.round((shown(wp) - shown(lp)) * 10) < 10) give("photo", win, w, lose);
+        if (Math.round((shown(wp) - shown(lp)) * 10) < 10) give("photo", win, w, lose);      /* both scores as printed, and the limit is 1.0 printed points: one scale */
         if (lastWin.get(pair(win, lose)) === lose) give("revenge", win, w, lose);
         if ((run.get(lose) || 0) >= 3) give("breaker", win, w, lose);
         if (top === lose && low.has(win)) give("slayer", win, w, lose);
@@ -232,6 +248,44 @@
   EX.remember = (name, id, visit) => {
     const k = "exile_" + name, v = String(id); mem.set(k, (mem.get(k) || []).concat(v));
     try { const b = box(visit), list = JSON.parse(b.getItem(k) || "[]").map(String).filter(x => x !== v); list.push(v); b.setItem(k, JSON.stringify(list.slice(-200))); } catch (_) {}
+  };
+  /* ---------- small popups made on the spot ----------
+     One shared dialog for short explanations, so pages can keep long sentences one tap away instead of on screen.
+     `lines` are strings (each a paragraph, set as text) or nodes. `acts` are buttons for the bottom row. */
+  EX.popup = (title, lines, acts) => {
+    let d = EX.$("p-info");
+    if (!d){
+      d = EX.el("dialog", "pop pop--info"); d.id = "p-info"; d.setAttribute("aria-labelledby", "p-info-t");
+      const inn = EX.el("div", "pop__in"), x = EX.el("button", "pop__x", "\u00d7"), h = EX.el("h2"), b = EX.el("div", "pop__body");
+      x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", () => d.close());
+      h.id = "p-info-t"; b.id = "p-info-b"; inn.append(x, h, b); d.append(inn); document.body.append(d);
+      d.addEventListener("click", e => { if (e.target !== d) return; const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close(); });
+    }
+    EX.$("p-info-t").textContent = title;
+    const b = EX.$("p-info-b"); b.replaceChildren();
+    (lines || []).forEach(t => { if (t) b.append(typeof t === "string" ? EX.el("p", null, t) : t); });
+    if (acts && acts.length){ const row = EX.el("div", "actions"); acts.forEach(a => row.append(a)); b.append(row); }
+    if (typeof d.showModal === "function"){ if (!d.open) d.showModal(); } else d.setAttribute("open", "");
+    return d;
+  };
+  /* A small button that keeps an explanation one tap away. */
+  EX.hint = (label, title, lines, cls) => { const b = EX.el("button", "hint" + (cls ? " " + cls : ""), label); b.type = "button"; b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); EX.popup(title, typeof lines === "function" ? lines() : lines); }); return b; };
+
+  /* ---------- lock in my lineup ----------
+     Final, so it asks first and says what it does. `deadline` is the week's deadline (ISO) or null. `done` runs after the server says yes. */
+  EX.lockIn = (deadline, done) => {
+    const go = EX.el("button", "btn", "Lock it in"), no = EX.el("button", "btn btn--ghost", "Not yet"), st = EX.el("p", "form__status is-error");
+    go.type = no.type = "button"; go.id = "lock-go"; no.id = "lock-no"; st.id = "lock-status"; st.setAttribute("role", "status");
+    const list = EX.el("ul", "ticks");
+    ["Your empty slots close for this week.", "Nothing can be added, taken off or made Captain after that.", "You see their lineup right away."].forEach(t => list.append(EX.el("li", null, t)));
+    const d = EX.popup("Lock in my lineup?", [list, "This is final. It cannot be undone." + (deadline ? " If you do nothing, lineups lock " + EX.deadline(deadline) + "." : ""), st], [go, no]);
+    no.addEventListener("click", () => d.close());
+    go.addEventListener("click", async () => {
+      go.disabled = true; st.textContent = "";
+      try { const out = await EX.call("league", {action:"lockin"}); d.close(); EX.toast("Locked in."); if (done) done(out); }
+      catch (e) { st.textContent = e.message; go.disabled = false; }
+    });
+    return d;
   };
   EX.calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
   EX.login = () => { location.href = "/account?in=1&next=" + encodeURIComponent(location.pathname + location.search); };

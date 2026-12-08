@@ -75,6 +75,13 @@
     <div class="mu__meta"><a id="m-league" href="/league"></a><span id="m-week"></span><span id="m-state"></span></div>
 
     <section class="sb glass" aria-label="Score">
+      <!-- Head to head win chance. Shown only when the server says so (both lineups closed). -->
+      <div class="wc" id="m-win" hidden>
+        <div class="wc__top"><b class="wc__line" id="wc-line"></b><button class="hint" type="button" id="wc-how">How this is worked out</button></div>
+        <div class="wc__bar" id="wc-bar" role="img"><span class="wc__seg wc__seg--me" id="wc-l"></span><span class="wc__seg wc__seg--tie" id="wc-t" hidden></span><span class="wc__seg wc__seg--them" id="wc-r"></span></div>
+        <div class="wc__names" aria-hidden="true"><span id="wc-ln"></span><span id="wc-rn"></span></div>
+        <p class="wc__proj" id="wc-proj"></p>
+      </div>
       <div class="sb__row">
         <a class="sb__who" id="sb-l-who" href="#"></a>
         <button class="sb__score" type="button" id="sb-score" aria-label="How the score adds up">
@@ -94,6 +101,10 @@
         <button class="btn btn--ghost btn--small" type="button" id="m-share">Share the score</button>
         <a class="btn btn--small" id="m-demo-go" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1" hidden>Start a league</a>
       </div>
+      <div class="lockrow" id="m-lock" hidden>
+        <button class="btn btn--small" type="button" id="m-lockin" hidden>Lock in my lineup</button>
+        <span class="lockrow__d" id="m-deadline"></span>
+      </div>
       <p class="cap sb__foot" id="m-foot"></p>
       <p class="cap sb__stamp" id="m-stamp"></p>
     </section>
@@ -106,6 +117,7 @@
     <div id="install-slot"></div>
 
     <section aria-label="Lineups, slot by slot">
+      <div class="veils" id="m-veil" hidden></div>
       <div class="mu__names" aria-hidden="true"><span id="col-l"></span><span></span><span id="col-r"></span></div>
       <ol class="mu__slots" id="m-slots"></ol>
     </section>
@@ -135,8 +147,7 @@
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-sum-t">How the score adds up</h2>
   <div id="p-sum-body"></div>
-  <p class="cap">A minus score is normal. A miss loses a little. A long shot that hits wins a lot.</p>
-  <p class="cap">Bets score 10 times the result minus the fair chance. Stocks and funds score 1 point for each 1% they move, crypto 1 point for each 3%. A Captain counts double. Size never matters: there are no dollar amounts anywhere in Exile.</p>
+  <p class="cap" id="p-sum-d"></p>
 </div></dialog>
 
 <nav class="tabs" aria-label="App">

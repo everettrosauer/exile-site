@@ -48,8 +48,13 @@
     const li = el("li"), a = el(g.b ? "a" : "div", "glass lg__game" + ((g.a === V.me.id || g.b === V.me.id) ? " is-mine" : ""));
     if (g.b) a.href = "/matchup?id=" + g.id;
     const who = (uid, win, right) => el("span", "lg__n" + (right ? " lg__n--r" : "") + (win ? " is-win" : ""), name(uid));
-    const mid = el("span", "lg__pts num"), scored = g.b && g.a_points !== null && g.b_points !== null;
+    const known = v => v !== null && v !== undefined;
+    const mid = el("span", "lg__pts num"), scored = g.b && known(g.a_points) && known(g.b_points);
     if (scored) mid.append(el("b", g.a_points > g.b_points ? "is-up" : "", EX.week(g.a_points)), el("i"), el("b", g.b_points > g.a_points ? "is-up" : "", EX.week(g.b_points)));
+    else if (g.b && g.hidden){                               /* scores the viewer may not see yet: their own shows, the rest say so */
+      const side = v => (known(v) ? el("b", "", EX.week(v)) : el("small", "lg__veil", "Hidden"));
+      mid.classList.add("is-veil"); mid.append(side(g.a_points), el("i"), side(g.b_points));
+    }
     else mid.append(el("small", null, g.b ? "vs" : ""));
     a.append(who(g.a, g.winner === g.a || (!g.winner && scored && g.a_points > g.b_points)), mid, who(g.b, g.b && (g.winner === g.b || (!g.winner && scored && g.b_points > g.a_points)), true));
     const tag = g.status === "final" ? "Final" : week.state === "live" ? "Live" : week.state === "past" ? (g.waiting ? "Waiting on " + g.waiting + " pick" + (g.waiting > 1 ? "s" : "") : "Wrapping up") : "";
@@ -57,12 +62,13 @@
     li.append(a); return li;
   }
   function paint(v){
+    EX.display(v.display);                                    /* the page scale, from the server when it says */
     V = v;
     const L = V.league, boss = V.me.role === "commissioner", open = L.status === "open";
     document.title = L.name + " | Exile";
     $("l-name").textContent = L.name;
     const wk = V.weeks.find(w => w.state === "live") || null;
-    $("l-meta").textContent = [FORMAT[L.format], open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), V.members.length + " manager" + (V.members.length === 1 ? "" : "s")].join(". ") + ".";
+    $("l-meta").textContent = [FORMAT[L.format], open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), V.members.length + " player" + (V.members.length === 1 ? "" : "s")].join(". ") + ".";
 
     const end = $("l-end"); end.hidden = !(L.status === "done" && L.final); end.replaceChildren();
     if (!end.hidden){
@@ -79,7 +85,7 @@
       const bossName = (V.members.find(m => m.role === "commissioner") || {name:"The commissioner"}).name.split(" ")[0];
       $("l-start-t").textContent = boss ? "Start the season" : "Season not started";
       $("l-ask").hidden = boss;
-      $("l-start-d").textContent = !boss ? bossName + " starts the season once everyone is in. Your lineup is open now, so you can already add plays." : ok ? "Everyone in? A " + L.season_weeks + " week season, one matchup a week. Starting this week counts plays from Monday through Sunday of the week we are in." : "A league needs at least 2 managers. Send the invite link first.";
+      $("l-start-d").textContent = !boss ? bossName + " starts the season once everyone is in. Your lineup is open now, so you can already add plays." : ok ? "Everyone in? A " + L.season_weeks + " week season, one matchup a week. Starting this week counts every play of the week we are in." : "A league needs at least 2 players. Send the invite link first.";
       $("l-start-this").hidden = $("l-start-next").hidden = !boss; $("l-start-this").disabled = $("l-start-next").disabled = !ok;
     }
     /* the season just started: one tap to tell the chat, since Exile sends no notifications */
@@ -87,6 +93,8 @@
     /* this week */
     const cur = wk || V.weeks.find(w => w.state === "next") || null;
     $("l-now-wrap").hidden = !cur;
+    const dl = $("l-deadline");
+    if (dl){ const on = cur && cur.deadline && Date.parse(cur.deadline) > Date.now(); dl.hidden = !on; dl.textContent = on ? "Lineups lock " + EX.deadline(cur.deadline) + (cur.games.some(g => g.hidden) ? ". Other scores stay hidden until you lock in." : ".") : ""; }
     if (cur){ $("l-now-t").textContent = wk ? "This week" : "First up, week of " + weekName(cur.week); const n = $("l-now"); n.replaceChildren(); [...cur.games].sort((x, y) => (y.a === V.me.id || y.b === V.me.id) - (x.a === V.me.id || x.b === V.me.id)).forEach(g => n.append(game(g, cur))); }
     /* last week, wrapped up */
     const rc = V.recap, hz = EX.honors(V.weeks), hw = rc ? hz.weeks.find(x => x.week === rc.week) : null; $("l-recap-wrap").hidden = !rc;
@@ -177,8 +185,8 @@
     await act({action:"start", id:V.league.id, when}, $("l-start-status"));
     if (V.league.status === "open") justStarted = false;
   });
-  startBtn($("l-start-this"), "this", "Start this week"); startBtn($("l-start-next"), "next", "Start next Monday");
-  $("l-started-go").addEventListener("click", () => EX.share({title:"Exile", text: V.league.name + " has started. Week 1 runs through Sunday. Add your plays before your games kick off.", url: location.origin + "/matchup"}));
+  startBtn($("l-start-this"), "this", "Start this week"); startBtn($("l-start-next"), "next", "Start next week");
+  $("l-started-go").addEventListener("click", () => EX.share({title:"Exile", text: V.league.name + " has started. Week 1 is on. Get your screenshots in before your games kick off.", url: location.origin + "/matchup"}));
   $("l-ask").addEventListener("click", () => EX.share({title:"Exile", text: "Everyone in for " + V.league.name + "? Start the season when you are ready.", url: location.origin + "/league?id=" + V.league.id}));
   $("l-post").addEventListener("click", () => {
     const wk = V.weeks.find(w => w.state === "live"), last = V.table.length - 1;

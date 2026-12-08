@@ -285,3 +285,11 @@ html.is-app footer{display:none}
 :root[data-theme="night"] .bdg{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 :root[data-theme="night"] .bdg--no{filter:none}
 :root[data-theme="night"] .fl__i{fill:var(--ground)}
+
+/* v2: a small button that keeps an explanation one tap away, and the shared popup it opens */
+.hint{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--blue);font:500 .8rem/1.2 var(--ui);text-align:left;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer}
+.hint:hover{text-decoration-style:solid}
+.hint--pill{padding:0 14px;border:1px solid var(--edge);border-radius:999px;background:var(--glass);color:var(--ink);text-decoration:none}
+.hint--pill:hover{border-color:var(--blue)}
+.pop--info .pop__body>p:first-child,.pop--info .pop__body>ul:first-child{margin-top:0}
+.pop--info .actions{margin-top:18px}

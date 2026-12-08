@@ -41,6 +41,7 @@
       if (!lgs.length){ if (p.self) shelf(p, [], false); return; }
       const views = (await Promise.all(lgs.map(l => call("league", {action:"league", id:l.id}).catch(() => null)))).filter(Boolean);
       const id = p.user.id, rows = [], earned = [], tot = {crown:0, block:0, escaped:0}; let streak = 0, pf = 0, played = 0, many = views.length > 1;
+      if (views[0]) EX.display(views[0].display);                 /* the page scale, from the server when it says */
       views.forEach(V => {
         const nm = uid => { const x = V.members.find(y => y.id === uid); return x ? x.name.split(" ")[0] : "a former player"; };
         const t = EX.honors(V.weeks).tally.get(id); if (t){ tot.crown += t.crown; tot.block += t.block; tot.escaped += t.escaped; }
@@ -78,6 +79,7 @@
     try {
       if (!(await EX.token())) return EX.login();
       const p = await call("league", {action:"profile", user: EX.q.get("user") || undefined});
+      EX.display(p.display);
       document.title = p.user.name + " | Exile";
       const idb = $("g-id"); idb.replaceChildren();
       const t = el("div"); t.append(el("h1", null, p.user.name), el("p", "cap", p.user.handle ? "@" + p.user.handle : ""));

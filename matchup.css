@@ -191,3 +191,41 @@ a.tile--empty{cursor:pointer}
 }
 .burst{position:fixed;inset:0;width:100%;height:100%;z-index:70;pointer-events:none}
 @media (prefers-reduced-motion:reduce){ .tile.is-pop{animation:none} .burst{display:none} }
+
+/* ---------- v2 ---------- */
+/* head to head win chance: one bold split bar, your side on the left */
+.wc{margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.wc__top{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.wc__line{font-size:1.15rem;font-weight:600;letter-spacing:-.02em;line-height:1.2;overflow-wrap:anywhere}
+.wc__bar{display:flex;gap:3px;height:38px;margin-top:6px;overflow:hidden;border-radius:12px}
+.wc__seg{display:flex;align-items:center;min-width:0;padding:0 10px;border-radius:10px;font-size:1rem;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;transition:flex-basis .6s var(--ease)}
+.wc__seg--me{flex:0 1 50%;background:var(--blue);color:var(--on-blue);border-radius:12px 6px 6px 12px}
+.wc__seg--them{flex:1 1 0;justify-content:flex-end;background:var(--glass-2);border:1px solid var(--line);color:var(--ink);font-weight:600;border-radius:6px 12px 12px 6px}
+.wc__seg--tie{flex:0 1 10%;justify-content:center;padding:0 4px;background:var(--line);color:var(--mute);font-size:.72rem;font-weight:600;border-radius:6px}
+.wc__names{display:flex;justify-content:space-between;gap:10px;margin-top:4px;font-size:.76rem;font-weight:600;color:var(--mute)}
+.wc__proj{display:flex;flex-wrap:wrap;gap:2px 16px;margin:8px 0 0;font-size:.84rem;color:var(--ink)}
+.wc__proj span{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){.wc__seg{transition:none}}
+
+/* a score the viewer may not see yet */
+.sb__score b.is-veil{font-size:.86rem;font-weight:600;letter-spacing:0;color:var(--mute);align-self:center}
+
+/* lock in, and the deadline in plain words */
+.lockrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.lockrow .btn{min-height:44px}
+.lockrow__d{font-size:.84rem;font-weight:500;color:var(--ink)}
+
+/* a hidden lineup: who, record, picks locked, and when it opens */
+.veils{display:grid;gap:10px;margin:22px 0 0}
+.veil{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:16px;border-radius:18px;border:1px dashed var(--line)}
+.veil__t{display:grid;min-width:0}
+.veil__name{font-size:1rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.veil__rec{font-size:.8rem;color:var(--mute)}
+.veil__facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.veil__line{grid-column:1/-1;margin:0;font-size:.9rem;font-weight:500;color:var(--ink)}
+.tile--empty.is-shut{border-style:solid;opacity:.75}
+.pk__rate{font-weight:600;color:var(--ink)}
+
+/* phones: every button and link on this page is a full 44 px target */
+.mu__meta a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:760px){ .mu .btn--small{min-height:44px} }

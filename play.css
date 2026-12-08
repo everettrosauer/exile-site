@@ -82,3 +82,10 @@
 .attn li.attn__fix{color:var(--mute);list-style:none;margin-left:-18px}
 
 @media (min-width:900px){ .board{max-width:calc(760px + 2 * clamp(12px,3vw,28px))} }
+
+/* v2: the deadline in plain words, the lock in button, and a slot that is closed */
+.wk{align-items:center}
+.wk__lock{color:var(--ink);font-weight:500}
+.wk .btn{min-height:44px}
+.slot.is-shut{border-style:solid;opacity:.8}
+.slot.is-shut p{font-weight:600}

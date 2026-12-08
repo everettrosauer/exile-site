@@ -169,16 +169,17 @@
 <dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-score-t">Your lineup and your points</h2>
+  <p>Every week starts at 100. Each pick adds points or takes them away.</p>
   <ul class="rows">
-    <li><span><b>Lock.</b> A heavy favorite, 60% or better</span><span>+4 or less</span></li>
-    <li><span><b>Toss up.</b> Close to even, 35% to 60%</span><span>about +5 or &minus;5</span></li>
-    <li><span><b>Long shot.</b> An underdog or parlay, under 35%</span><span>up to +9.9</span></li>
-    <li><span><b>Flex, twice.</b> Anything</span><span>up to 10</span></li>
+    <li><span><b>Lock.</b> A heavy favorite, 60% or better</span><span>+8 or less</span></li>
+    <li><span><b>Toss up.</b> Close to even, 35% to 60%</span><span>about +10 or &minus;10</span></li>
+    <li><span><b>Long shot.</b> An underdog or parlay, under 35%</span><span>up to +20</span></li>
+    <li><span><b>Flex, twice.</b> Anything</span><span>up to 20</span></li>
   </ul>
   <p>Exile drops your slip into the right slot. If that slot is taken, it goes in a Flex.</p>
   <ul class="ticks">
-    <li><b>Bets:</b> 10 times the result minus the fair chance. A hit at 10% is +9. A miss is &minus;1.</li>
-    <li><b>Stocks and funds:</b> 1 point for every 1% they move. Crypto: 1 point for every 3%.</li>
+    <li><b>Bets:</b> 20 times the result minus the fair chance. A hit at 10% is +18. A miss is &minus;2.</li>
+    <li><b>Stocks, funds and crypto:</b> scored against their own normal week, so every name swings about like a coin flip pick. Each one shows its rate, like 1.6 points per 1%.</li>
     <li><b>Options:</b> scored like a bet. The stock has to close past the strike on expiry day.</li>
     <li><b>Captain</b> counts double. <b>An empty slot</b> scores 0.</li>
   </ul>
@@ -187,7 +188,7 @@
 <dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-clock-t">The clock</h2>
-  <p>A week runs Monday to Sunday, New York time. Every play locks when it starts.</p>
+  <p>Every play locks when it starts. Points land when it ends.</p>
   <ul class="rows">
     <li><span>A bet</span><span>locks at kickoff</span></li>
     <li><span>A stock or fund</span><span>starts at the next bell</span></li>
@@ -195,11 +196,14 @@
     <li><span>An option</span><span>locks at the next close</span></li>
   </ul>
   <ul class="ticks">
-    <li>A bet can be taken back for 10 minutes. Then it stays.</li>
-    <li>Stocks stop counting at Friday's close. <b>End early</b> stops one sooner and keeps its points.</li>
+    <li>This week still ends Sunday night, as before, with no lineup deadline.</li>
+    <li>From the week of December 14, weeks run Tuesday to Tuesday, 12:00 am New York time.</li>
+    <li>From then on, lineups lock Sunday at 1:00 pm New York time. After that nothing can be added, taken off or made Captain.</li>
+    <li>You can lock in early. It is final. Your opponent's picks stay hidden until you lock in or the deadline passes.</li>
+    <li>A bet can be taken back for 10 minutes, and only before the lineup locks. Then it stays.</li>
+    <li>Stocks and coins ride to the end of the week. They cannot be ended early. <span id="b-stocks"></span></li>
     <li>An option has to expire in the week you play it.</li>
-    <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip.</li>
-    <li>There is no lineup deadline. Hold a slot and fill it later in the week if you want. Each pick only has to be in before its own game starts.</li>
+    <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip. With no slip in 72 hours, it counts as a miss.</li>
   </ul>
 </div></dialog>
 

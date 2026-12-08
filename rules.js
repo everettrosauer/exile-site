@@ -12,20 +12,25 @@
      ============================================================================================ */
   var RULES = {
     base: 100,                 /* every week starts here */
-    perPick: 10,               /* a bet scores perPick x (result minus fair chance) */
-    cap: 10,                   /* the most one slot can win or lose */
+    perPick: 20,               /* a bet scores perPick x (result minus fair chance): a 50% pick is +10 or minus 10 */
+    cap: 20,                   /* the most one slot can win or lose */
     captain: 2,                /* the Captain counts this many times */
     lineup: ["Lock", "Toss up", "Long shot", "Flex", "Flex"],
     lockMin: 60,               /* a Lock is this % or better */
     tossMin: 35,               /* a Toss up runs from this % to lockMin. Under it is a Long shot */
-    stockPct: 1,               /* a stock or fund scores 1 point for each stockPct % it moves */
-    leveragedPct: 2,           /* a leveraged fund: 1 point for each leveragedPct % */
-    cryptoPct: 3,              /* crypto: 1 point for each cryptoPct % */
+    /* stocks, funds and coins: scored against the name's own normal week. A move as big as its normal week is worth normalPts. */
+    normalPts: 12,
+    calmWeek: 3, jumpyWeek: 6, coinWeek: 8,      /* three sample names for the page: how far each moves in a normal week, in percent */
+    normalMin: 1,              /* a name that moves less than this % in a normal week cannot be played */
+    normalDays: 20,            /* and it needs this many days of prices */
     undoMinutes: 10,           /* how long a locked bet can be taken back */
-    weekFrom: "Monday", weekTo: "Sunday", zone: "New York time",
-    stocksEnd: "Friday at 4:00 pm",
+    /* the week, from newFrom on. The week that is live when this page ships still runs the old way (oldEnds). */
+    newFrom: "December 14", oldEnds: "Sunday night",
+    weekFrom: "Tuesday", weekTo: "Tuesday", weekAt: "12:00 am", zone: "New York time",
+    deadline: "Sunday at 1:00 pm",       /* lineups lock */
+    stocksEnd: "Monday at 4:00 pm",
     playersMin: 2, playersMax: 12, weeksMin: 2, weeksMax: 12,
-    recheckHours: 12, voidHours: 72, rulingDays: 7, sameGameLift: 15, slipAge: 21,
+    recheckHours: 12, missHours: 72, voidHours: 72, lateSlipDays: 7, rulingDays: 7, sameGameLift: 15, slipAge: 21,
     chanceMin: 5, chanceMax: 95,      /* the "try a pick" slider */
     amountMin: 1, amountMax: 1000     /* the amount slider. It changes nothing, which is the point */
   };
@@ -37,13 +42,14 @@
   var clamp = function(x){ return Math.max(-RULES.cap, Math.min(RULES.cap, x)); };
   var hit = function(p){ return clamp(RULES.perPick * (1 - p / 100)); };        /* p is the fair chance, in percent */
   var miss = function(p){ return clamp(RULES.perPick * (0 - p / 100)); };
-  var moved = function(kind, pct){ return clamp(pct / RULES[kind + "Pct"]); };
-  /* One sample result, written short: h70 a hit at 70%, m50 a miss at 50%, s2.4 a stock that moved 2.4%,
-     l for a leveraged fund, c for crypto, 0 for an empty slot. A star at the end makes it the Captain. */
+  var moved = function(kind, pct){ return clamp(RULES.normalPts * pct / RULES[kind + "Week"]); };        /* kind: calm, jumpy or coin */
+  var rate = function(kind){ return RULES.normalPts / RULES[kind + "Week"]; };                           /* points for each 1% */
+  /* One sample result, written short: h70 a hit at 70%, m50 a miss at 50%, s2.4 a calm stock that moved 2.4%,
+     l for a jumpy stock, c for a coin, 0 for an empty slot. A star at the end makes it the Captain. */
   function term(t){
     t = String(t || "0"); var cap = /\*$/.test(t); if (cap) t = t.slice(0, -1);
     var k = t.charAt(0), v = parseFloat(t.slice(1)) || 0;
-    var x = k === "h" ? hit(v) : k === "m" ? miss(v) : k === "s" ? moved("stock", v) : k === "l" ? moved("leveraged", v) : k === "c" ? moved("crypto", v) : 0;
+    var x = k === "h" ? hit(v) : k === "m" ? miss(v) : k === "s" ? moved("calm", v) : k === "l" ? moved("jumpy", v) : k === "c" ? moved("coin", v) : 0;
     return cap ? x * RULES.captain : x;
   }
   var sum = function(list){ return String(list).split(",").reduce(function(a, t){ return a + term(t); }, 0); };
@@ -68,6 +74,8 @@
     if (k === "cnt") return String(Math.round((a.charAt(0) === "h" ? parseFloat(a.slice(1)) : 100 - parseFloat(a.slice(1))) / 10));      /* of ten picks at that chance */
     if (k === "net"){ var p = parseFloat(a); return pts0((p / 10) * hit(p) + ((100 - p) / 10) * miss(p)); }
     if (k === "capCaptain") return plain(RULES.cap * RULES.captain);
+    if (k === "half") return plain(RULES.perPick / 2);                                   /* what a 50% pick wins or loses */
+    if (k === "rate") return (Math.round(rate(a) * 10) / 10).toFixed(1).replace(/\.0$/, "");      /* rate:calm is points for each 1% */
     if (k === "slotsWord") return word(RULES.lineup.length);
     if (k === "SlotsWord") return Word(RULES.lineup.length);
     if (k === "flexWord") return word(RULES.lineup.filter(function(s){ return s === "Flex"; }).length);
@@ -182,13 +190,13 @@
     paint(false);
   }
 
-  /* ---------- 6. stocks and crypto ---------- */
+  /* ---------- 6. stocks and crypto: the same move, three names, each against its own normal week ---------- */
   function markets(){
     var range = $("mk-range");
     function paint(){
       var v = Number(range.value);
       $("mk-move").textContent = sign(v) + Math.abs(v).toFixed(1).replace(/\.0$/, "") + "%";
-      [["mk-stock", "stock"], ["mk-lev", "leveraged"], ["mk-coin", "crypto"]].forEach(function(p){
+      [["mk-stock", "calm"], ["mk-lev", "jumpy"], ["mk-coin", "coin"]].forEach(function(p){
         var x = moved(p[1], v), n = $(p[0]); n.textContent = pts(x); n.className = "num needs-js" + (x > 0 ? " pos" : x < 0 ? " neg" : "");
       });
       range.setAttribute("aria-valuetext", "A move of " + $("mk-move").textContent);

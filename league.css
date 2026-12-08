@@ -143,3 +143,7 @@
 .bs__pop .rows{text-align:left}
 .bs__pop .rows li>span:first-child{color:var(--ink)}
 .bs__pop .rows li>span:last-child:empty{display:none}
+
+/* v2: scores the viewer may not see yet, and the deadline in plain words */
+.lg__pts.is-veil small.lg__veil{min-width:3.2ch;font-size:.76rem;font-weight:600}
+.lg__dl{margin:-4px 2px 10px;color:var(--ink);font-weight:500}

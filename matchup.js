@@ -11,6 +11,18 @@
 
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final"};
   const sideOf = k => (k === "a" ? M.a : M.b);
+  /* A lineup the viewer may not see yet: the server sends the name, the record and a count of picks, and nothing else. */
+  const veiled = s => !!(s && s.hidden);
+  const open2 = k => { const s = sideOf(k); return s && !veiled(s) ? s : null; };          /* a lineup that is there and can be read */
+  const num = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
+  const hiddenLine = () => (M.week && M.week.deadline ? "Hidden until you lock in, or " + EX.deadline(M.week.deadline) : "Hidden until you lock in, or the lineup deadline");
+  /* Sentences the server wrote are already in page points. A server from before the doubled scale sends no `display`:
+     only then are the point numbers in its outlook line brought up to the page scale. */
+  const look = t => {
+    if (M.display) return String(t || "");
+    const exact = n => { const k = (M.keys || []).find(x => Math.abs(Number(x.pts)).toFixed(1) === Number(n).toFixed(1)); return EX.gap(k ? k.pts : Number(n)); };      /* from the stored number when there is one, so nothing is rounded twice */
+    return String(t || "").replace(/\b(by )(\d+(?:\.\d+)?)/g, (_, w, n) => w + (num(M.gap) !== null && Math.abs(M.gap).toFixed(1) === Number(n).toFixed(1) ? EX.gap(M.gap) : EX.gap(Number(n)))).replace(/\(([+−-])(\d+(?:\.\d+)?)\)/g, (_, sg, n) => "(" + sg + exact(n) + ")");
+  };
   /* You are always on the left. Watching someone else's matchup, the first player is. */
   const L = () => (M.me === "b" ? "b" : "a"), R = () => (M.me === "b" ? "a" : "b");
   const who = k => (M.me === k ? "You" : sideOf(k) ? sideOf(k).user.name.split(" ")[0] : "");
@@ -71,7 +83,8 @@
       const t = el("span", "sb__name");
       const nm = el("b"); if (M.me === k) nm.textContent = "You"; else { const parts = s.user.name.split(" "); nm.append(parts[0]); if (parts.length > 1) nm.append(el("span", "sb__rest", " " + parts.slice(1).join(" "))); }
       t.append(nm, el("small", null, rec(s.record) + (s.record.rank ? ", " + ord(s.record.rank) : "")));
-      const slots = el("small", "sb__open", s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : "Lineup full");
+      const n = num(s.picks);
+      const slots = el("small", "sb__open", veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " locked" : "No picks yet") : s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : s.closed || s.locked_in ? "Lineup locked" : "Lineup full");
       const run = el("small", "sb__run"); run.dataset.side = k; run.hidden = true;      /* the win streak flame lands here once the league view is in */
       t.append(slots, run);
       node.append(avatar(s.user), t);
@@ -79,28 +92,79 @@
     const says = $("sb-says"); says.replaceChildren();
     [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say"); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
     whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R(), true);
-    const lp = l ? l.points : 0, rp = r ? r.points : 0;
+    const lp = l ? num(l.points) : 0, rp = r ? num(r.points) : 0, both = lp !== null && rp !== null;      /* null: that lineup is hidden */
     counting++;                                              /* a fresh score ends any count that is still running */
-    const set = (id, v, key) => { const n = $(id); const was = last && last[key]; n.textContent = EX.week(v); if (was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); } };
+    const set = (id, v, key) => {
+      const n = $(id), was = last && last[key]; n.classList.toggle("is-veil", v === null);
+      n.textContent = v === null ? "Hidden" : EX.week(v);
+      if (v !== null && was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); }
+    };
     set("sb-l-pts", lp, "lp"); set("sb-r-pts", rp, "rp");
-    $("sb-score").classList.toggle("is-solo", !r); $("sb-bar").parentElement.hidden = !r;
-    $("sb-l-pts").classList.toggle("is-lead", lp > rp); $("sb-r-pts").classList.toggle("is-lead", rp > lp);
-    const span = Math.max(6, Math.abs(lp) + Math.abs(rp)), share = Math.max(8, Math.min(92, 50 + (lp - rp) / span * 42));
-    $("sb-bar").style.width = share + "%";
+    const winOn = paintWin();
+    $("sb-score").classList.toggle("is-solo", !r); $("sb-bar").parentElement.hidden = !r || !both || winOn;      /* one bar at a time: the win chance bar replaces the score bar */
+    $("sb-l-pts").classList.toggle("is-lead", both && lp > rp); $("sb-r-pts").classList.toggle("is-lead", both && rp > lp);
+    if (both){ const span = Math.max(6, Math.abs(lp) + Math.abs(rp)), share = Math.max(8, Math.min(92, 50 + (lp - rp) / span * 42)); $("sb-bar").style.width = share + "%"; }
     const mine = M.me ? M.outlook[M.me] : M.outlook.a, theirs = M.me ? M.outlook[M.me === "a" ? "b" : "a"] : M.outlook.b;
-    $("sb-look").textContent = (M.me ? "" : who("a") + ": ") + tidy(mine);
-    $("sb-look2").textContent = r ? who(R()) + ": " + tidy(theirs) : "";
+    const hid = !!M.hidden || veiled(l) || veiled(r);         /* while a lineup is hidden its line sits on the hidden card, once */
+    const mineT = hid ? "" : look(tidy(mine)), theirsT = hid || !r ? "" : look(tidy(theirs));
+    $("sb-look").textContent = mineT ? (M.me ? "" : who("a") + ": ") + mineT : ""; $("sb-look").hidden = !mineT;
+    $("sb-look2").textContent = theirsT ? who(R()) + ": " + theirsT : ""; $("sb-look2").hidden = !theirsT;
     paintNext();
-    const leader = lp > rp ? "l" : rp > lp ? "r" : "";
+    const leader = !both ? "" : lp > rp ? "l" : rp > lp ? "r" : "";
     if (last && last.leader && leader && last.leader !== leader) EX.toast("Lead change. " + (leader === "l" ? who(L()) : who(R())) + (leader === "l" && M.me ? " are" : " is") + " in front.");
     last = {lp, rp, leader};
-    $("m-add").hidden = !(M.me && sideOf(M.me).open > 0) || demo;
+    const meSide = M.me ? sideOf(M.me) : null;
+    $("m-add").hidden = !(meSide && meSide.open > 0 && !meSide.closed) || demo;
+    paintLock();
+  }
+
+  /* ---------- head to head win chance ----------
+     Everything here comes from the server's `win` block. The page works nothing out: it draws the split and prints the lines.
+     Shown only when the server says so (both lineups closed). The notes sit behind a small button. */
+  const pctWord = (c, final) => { const p = Math.round(c * 100); return final ? p + "%" : c > 0.99 ? "99%+" : c < 0.01 ? "under 1%" : Math.max(1, Math.min(99, p)) + "%"; };
+  function paintWin(){
+    const box = $("m-win"), w = M.win;
+    const ok = !!(w && w.show && w.a && w.b && num(w.a.chance) !== null && num(w.b.chance) !== null && sideOf("b"));
+    box.hidden = !ok; if (!ok) return false;
+    const lk = L(), rk = R(), lc = num(w[lk].chance), rc = num(w[rk].chance), tie = num(w.tie) || 0, lines = w.lines || {};
+    $("wc-line").textContent = lines.win || (who(lk) === "You" ? "Win chance " : who(lk) + ": win chance ") + pctWord(lc, w.final);
+    const lseg = $("wc-l"), rseg = $("wc-r"), tseg = $("wc-t"), sum = lc + rc + tie || 1;
+    /* the split is true to the numbers, but each side keeps room for its own percent */
+    const tw = tie >= 0.005 ? Math.max(10, Math.min(64, tie / sum * 100)) : 0, room = 100 - tw;
+    const lw = Math.max(18, Math.min(room - 18, lc / (lc + rc || 1) * room));
+    lseg.style.flexBasis = lw + "%"; lseg.textContent = pctWord(lc, w.final);
+    rseg.textContent = pctWord(rc, w.final);
+    tseg.hidden = !tw; tseg.style.flexBasis = tw + "%"; tseg.textContent = tw ? "Tie" : "";
+    box.classList.toggle("is-final", !!w.final); box.classList.toggle("is-behind", rc > lc);
+    $("wc-ln").textContent = who(lk); $("wc-rn").textContent = who(rk);
+    $("wc-bar").setAttribute("aria-label", who(lk) + " " + pctWord(lc, w.final) + ", " + who(rk) + " " + pctWord(rc, w.final) + (lines.tie ? ", " + lines.tie : ""));
+    const proj = $("wc-proj"); proj.replaceChildren();
+    [w[lk].proj_text, w[rk].proj_text, lines.tie].filter(Boolean).forEach(t => proj.append(el("span", null, t)));
+    proj.hidden = !proj.children.length;
+    $("wc-how").hidden = !((lines.notes || []).length || w.basis);
+    return true;
+  }
+  function winNotes(){
+    const w = M.win || {}, lines = w.lines || {}, out = [];
+    out.push("Each side's chance to win this week, worked out from the picks that are locked and how their games are going right now.");
+    if ((lines.notes || []).length){ const ul = el("ul", "ticks"); lines.notes.forEach(t => ul.append(el("li", null, t))); out.push(ul); }
+    if (w.as_of) out.push("Worked out " + ago(w.as_of) + ".");
+    return out;
+  }
+
+  /* ---------- lock in my lineup, and the deadline in plain words ---------- */
+  function paintLock(){
+    const row = $("m-lock"), btn = $("m-lockin"), d = $("m-deadline"), wk = M.week || {};
+    const can = !!M.can_lock_in && !!M.me && !demo, before = wk.deadline && Date.parse(wk.deadline) > nowMs();
+    btn.hidden = !can;
+    d.textContent = M.locked_in && wk.state !== "over" ? "You locked in your lineup." : before && wk.state !== "over" ? "Lineups lock " + EX.deadline(wk.deadline) + "." : "";
+    row.hidden = !can && !d.textContent;
   }
 
   /* What to come back for: the next game either lineup has a pick on. */
   function paintNext(){
     const n = $("sb-next"), now = nowMs(), games = new Map(), on = new Map();
-    ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (x.empty || x.status !== "locked") return; x.legs.forEach(l => {
+    ["a", "b"].forEach(k => { const sd = open2(k); if (sd) sd.slots.forEach(x => { if (x.empty || x.status !== "locked") return; x.legs.forEach(l => {
       if (l.out) return;
       const key = (l.game || l.label) + "|" + l.starts;
       if (l.live && l.live.state === "in"){ const g = on.get(key) || {name: l.game || l.label, text: l.live.text || "", clock: l.live.clock || "", a:0, b:0}; g[k]++; on.set(key, g); return; }
@@ -126,10 +190,12 @@
   function tile(s, k){
     const key = (M.keys || []).find(x => !s.empty && x.side === k && x.id === s.id);
     if (s.empty){
-      const mine = M.me === k && s.open && !demo;
-      const t = el(mine ? "a" : "div", "tile tile--empty" + (s.open ? " is-open" : ""));
+      const shut = !!(sideOf(k) && sideOf(k).closed), isOpen = !!s.open && !shut;      /* a closed lineup: nothing can go in this slot any more */
+      const mine = M.me === k && isOpen && !demo;
+      const t = el(mine ? "a" : "div", "tile tile--empty" + (isOpen ? " is-open" : shut ? " is-shut" : ""));
       if (mine) t.href = "/play";
-      t.append(el("b", null, s.open ? "Open" : "Empty"), el("small", null, s.open ? (mine ? "Tap to add a play" : "Still has a move here") : "Not used"));
+      t.append(el("b", null, isOpen ? "Open" : shut ? "Closed" : "Empty"));
+      if (mine) t.append(el("small", null, "Tap to fill"));
       return t;
     }
     const t = el("button", "tile" + (s.captain ? " is-cpt" : "") + (s.counts ? "" : " is-off") + (key ? " is-key" : "")), c = chip(s);
@@ -184,15 +250,34 @@
     t.addEventListener("click", () => pick(s, k));
     return t;
   }
+  /* A hidden lineup: who it is, their record, how many picks are in, and when it opens. Never a blank board. */
+  function veilCard(s, k){
+    const c = el("div", "veil glass"), t = el("div", "veil__t"), n = num(s.picks) || 0;
+    c.dataset.side = k;
+    t.append(el("b", "veil__name", s.user.name), el("small", "veil__rec", rec(s.record) + (s.record && s.record.rank ? ", " + ord(s.record.rank) : "")));
+    const facts = el("div", "veil__facts");
+    facts.append(el("span", "pill veil__picks", n ? n + " pick" + (n > 1 ? "s" : "") + " locked" : "No picks yet"));
+    if (s.locked_in) facts.append(el("span", "pill", "Locked in"));
+    c.append(avatar(s.user), t, facts, el("p", "veil__line", hiddenLine() + "."));
+    return c;
+  }
   function paintSlots(){
     const list = $("m-slots"); list.replaceChildren();
-    const l = sideOf(L()), r = sideOf(R());
-    $("col-l").textContent = who(L()); $("col-r").textContent = r ? who(R()) : "";
-    list.classList.toggle("is-solo", !r);          /* a week off: one lineup, full width */
+    const l = sideOf(L()), r = sideOf(R()), lv = veiled(l), rv = veiled(r);
+    const veils = $("m-veil"); veils.replaceChildren();
+    [[l, L()], [r, R()]].forEach(([s, k]) => { if (veiled(s)) veils.append(veilCard(s, k)); });
+    veils.hidden = !veils.children.length;
+    $("col-l").textContent = lv ? "" : who(L()); $("col-r").textContent = r && !rv ? who(R()) : "";
+    document.querySelector(".mu__names").hidden = lv && (rv || !r);
+    list.hidden = lv && (rv || !r);                /* every lineup here is hidden: the cards above say so */
+    if (list.hidden) return;
+    const one = !r || lv || rv, left = lv ? null : l, right = lv ? r : rv ? null : r;      /* one readable lineup: full width */
+    list.classList.toggle("is-solo", one);
     M.lineup.forEach((spot, i) => {
-      const li = el("li", "row");
-      li.append(l ? tile(l.slots[i], L()) : el("div", "tile tile--empty"), el("span", "row__spot", spot));
-      if (r) li.append(tile(r.slots[i], R()));
+      const li = el("li", "row"), a = left || right, ka = left ? L() : R();
+      const slot = (sd, idx) => (sd.slots && sd.slots[idx]) || {slot: idx + 1, spot, empty: true, open: false};
+      li.append(a ? tile(slot(a, i), ka) : el("div", "tile tile--empty"), el("span", "row__spot", spot));
+      if (!one) li.append(tile(slot(right, i), R()));
       list.append(li);
     });
   }
@@ -215,20 +300,21 @@
       const big = el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)); box.append(big);
       let how = "";
       if (s.chance !== null && (s.status === "won" || s.status === "lost")){
-        const won = s.status === "won", base = s.points / x, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), ch = String(+s.chance.toFixed(4));
-        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + two(base) + "." + (x > 1 ? " Captain doubles it to " + two(s.points) + "." : "") + " The math: 10 × (" + (won ? "1" : "0") + " − " + ch + ") = " + two(base) + (x > 1 ? ", times 2 = " + two(s.points) : "") + ".";
+        const won = s.status === "won", k = EX.DISPLAY.mult, base = s.points / x * k, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), ch = String(+s.chance.toFixed(4));
+        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + two(base) + "." + (x > 1 ? " Captain doubles it to " + two(s.points * k) + "." : "") + " The math: " + (10 * k) + " × (" + (won ? "1" : "0") + " − " + ch + ") = " + two(base) + (x > 1 ? ", times 2 = " + two(s.points * k) : "") + ".";
       }
-      else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (s.scale === 1 ? "1 point for each 1%" : "1 point for each " + s.scale + "%") + (x > 1 ? ", doubled for Captain" : "") + "." + (Math.abs(s.move_pct / (s.scale || 1)) > 10 ? " Capped at " + (10 * x) + "." : "") + (s.status === "locked" ? " Still counting." : "");
+      else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (EX.rate(s) ? EX.rate(s) + (x > 1 ? ", doubled for Captain" : "") + "." : "") + (Math.abs(s.move_pct / (s.scale || 1)) > 10 ? " Capped at " + EX.capPts(x) + "." : "") + (s.status === "locked" ? " Still counting." : "");
       else if (s.status === "push" || s.status === "void") how = s.status === "push" ? "A push hands the pick back. No points either way." : "Void. No points either way.";
       box.append(el("p", null, how));
     } else if (s.hit !== null){
       box.append(el("b", "num", pts(s.hit) + " or " + pts(s.miss)));
       box.append(el("p", null, "Exile gave this " + an(pct(s.chance)) + " chance. Hit: " + pts(s.hit) + ". Miss: " + pts(s.miss) + "." + (x > 1 ? " Captain is already counted." : "")));
-      box.append(el("p", "cap", "The math: 10 × (1 − " + String(+s.chance.toFixed(4)) + ") for a hit, 10 × (0 − " + String(+s.chance.toFixed(4)) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
+      box.append(el("p", "cap", "The math: " + (10 * EX.DISPLAY.mult) + " × (1 − " + String(+s.chance.toFixed(4)) + ") for a hit, " + (10 * EX.DISPLAY.mult) + " × (0 − " + String(+s.chance.toFixed(4)) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
     } else {
       const begun = s.starts_at && Date.parse(s.starts_at) <= Date.parse(M.now || new Date().toISOString());
       box.append(el("b", "num", s.kind === "option" ? "Waiting for the bell" : begun ? "Getting the first price" : "Not counting yet"));
       box.append(el("p", null, s.kind === "option" ? "The chance is set at " + whenNY(s.starts_at) + ", from that day's closing price." : begun ? "It counts from " + whenNY(s.starts_at) + ". The first public price lands about 20 minutes after that." : "Starts counting " + whenNY(s.starts_at) + "."));
+      if (HOLD.has(s.kind) && EX.rate(s)) box.append(el("p", "pk__rate", EX.rate(s)));
     }
     b.append(box);
     const rxSpot = el("div"); b.append(rxSpot);
@@ -268,6 +354,7 @@
     if (pr.result === "feed") step(true, "Result", "Confirmed from public scores and stats.");
     else if (pr.result === "receipt") step(null, "Result", "From the player's settled slip.");
     else if (pr.result === "commissioner") step(null, "Result", "Ruled by the commissioner.");
+    else if (pr.result === "no_slip") step(false, "Result", "No final slip came in within 72 hours of the game, so it counts as a miss. A late slip can still settle it for a few days.");
     else step(null, "Result", YESNO.has(s.kind) && (s.legs.some(l => !l.auto) || !s.legs.length) ? "Exile cannot grade all of this. It needs the player's settled slip, or a ruling." : "Exile grades this itself when it ends.");
     b.append(proof, el("p", "cap", "A matching price shows the terms were real at that moment. It does not prove a bet was placed."));
     if (s.tags.length){ const w = el("div", "pk__tags"); s.tags.forEach(t => w.append(el("span", "pill", t))); b.append(w); }
@@ -281,7 +368,7 @@
       });
       rxSpot.append(rx);
       if (M.boss && s.can_rule){
-        b.append(el("h3", null, "Commissioner"), el("p", null, "No public feed can grade this pick. Check the player's settled slip, then rule on it. The ruling shows for the whole league."));
+        b.append(el("h3", null, "Commissioner"), el("p", null, (pr.result === "no_slip" ? "No final slip came in, so this counts as a miss for now." : "No public feed can grade this pick.") + " Check the player's settled slip, then rule on it. The ruling shows for the whole league."));
         const acts = el("div", "actions");
         [["won", "Rule it a hit"], ["lost", "Rule it a miss"], ["void", "Void it"]].forEach(([res, label]) => {
           const bt = el("button", "btn btn--ghost btn--small", label); bt.type = "button";
@@ -290,6 +377,7 @@
         });
         b.append(acts);
       }
+      if (M.me === k && s.status === "lost" && pr.result === "no_slip"){ const a = el("a", "btn btn--small", "Settle it with your final slip"); a.href = "/play"; b.append(el("div", "actions")); b.lastChild.append(a); }
       if (M.me === k && s.status === "locked"){ const ns = needsSlip(s), a = el("a", ns ? "btn btn--small" : "btn btn--ghost btn--small", ns ? "Settle it with your final slip" : "Open in your lineup"); a.href = "/play"; if (ns) b.append(el("p", "cap", "Screenshot the settled slip from your app and add it on your lineup. Or ask your commissioner to rule on it.")); b.append(el("div", "actions")); b.lastChild.append(a); }
     }
     const d = $("p-pick"); if (!d.open) d.showModal();
@@ -299,19 +387,22 @@
     const b = $("p-sum-body"); b.replaceChildren();
     [L(), R()].forEach(k => {
       const s = sideOf(k); if (!s) return;
+      if (veiled(s)){ b.append(el("h3", null, who(k) + ": hidden"), el("p", null, hiddenLine() + ".")); return; }
       b.append(el("h3", null, who(k) + ": " + EX.week(s.points)));
       const ul = el("ul", "rows");
-      { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "num", "100.0")); ul.append(li); }
+      { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "num", EX.score(EX.DISPLAY.base))); ul.append(li); }
       s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, x.label), el("span", "num", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
       if (ul.children.length < 2){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", null, "0.0")); ul.append(li); }
       b.append(ul);
     });
+    const half = EX.capPts() / 2;
+    $("p-sum-d").textContent = "A score under " + EX.DISPLAY.base + " is normal: a miss loses a little, and a long shot that hits wins a lot. A coin flip pick is +" + half + " or −" + half + ". One slot can win or lose " + EX.capPts() + " at most, and the Captain counts double. Amounts never matter: Exile shows none.";
   }
 
   function paintStory(){
     const list = $("m-story"); list.replaceChildren();
-    const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
-    const pa = Number(M.a && M.a.points) || 0, pb = Number(M.b && M.b.points) || 0, nowLead = pa > pb ? "a" : pb > pa ? "b" : null;
+    const singles = new Set(); ["a", "b"].forEach(k => { const sd = open2(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
+    const pa = Number(M.a && M.a.points) || 0, pb = Number(M.b && M.b.points) || 0, nowLead = M.hidden ? null : pa > pb ? "a" : pb > pa ? "b" : null;
     let flips = 0;                                            /* the list is newest first: only the newest lead change is still true */
     (M.story || []).forEach(e => {
       if (e.kind === "leg"){ const at = e.text.lastIndexOf("Part of "); if (at > -1 && singles.has(e.side + "|" + e.text.slice(at + 8))) return; }
@@ -321,7 +412,7 @@
       li.append(t);
       const r = el("div", "mu__story-r");
       if (e.pts !== null) r.append(el("b", "num " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
-      if (e.flip){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0 || (!!lead && lead !== nowLead); r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
+      if (e.flip && !M.hidden){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0 || (!!lead && lead !== nowLead); r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
       li.append(r); list.append(li);
     });
     $("m-story-none").hidden = !!(M.story || []).length;
@@ -333,7 +424,7 @@
   function paintMoment(){
     const box = $("m-moment"), l = sideOf(L()), r = sideOf(R());
     moment = null;
-    if (!l || !r){ box.hidden = true; return; }
+    if (!l || !r || veiled(l) || veiled(r) || M.hidden){ box.hidden = true; return; }        /* no word on who leads while a lineup is hidden */
     const lp = Number(l.points) || 0, rp = Number(r.points) || 0, lead = lp > rp ? L() : rp > lp ? R() : null;
     const board = first(L()) + " " + EX.week(lp) + ", " + first(R()) + " " + EX.week(rp) + ".";
     let kick, line, sub = board;
@@ -353,7 +444,7 @@
       const madeLead = e.flip ? (e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side))) : null;
       if (madeLead && madeLead === lead){
         kick = "Lead change";
-        line = (M.me === lead ? "You lead " + first(other(lead)) : first(lead) + " leads " + (M.me ? "you" : first(other(lead)))) + " by " + Math.abs(lp - rp).toFixed(1) + ".";
+        line = (M.me === lead ? "You lead " + first(other(lead)) : first(lead) + " leads " + (M.me ? "you" : first(other(lead)))) + " by " + EX.gap(lp - rp) + ".";
         sub = whose + ": " + label + (e.pts !== null ? ", " + pts(e.pts) : "") + ". " + board;
       } else {
         kick = whose;
@@ -398,7 +489,7 @@
   const popKey = s => (demo ? "sample" : s.id);
   function hitsDue(){
     if (!M.me || !(Date.parse(M.week.end) + 7 * 864e5 > nowMs())) return [];          /* not for weeks long gone */
-    const list = sideOf(M.me).slots.filter(s => !s.empty && s.status === "won" && s.counts && s.points > 0 && !EX.seen("pop", popKey(s), demo));
+    const list = (sideOf(M.me).slots || []).filter(s => !s.empty && s.status === "won" && s.counts && s.points > 0 && !EX.seen("pop", popKey(s), demo));
     return demo ? list.slice(0, 1) : list;
   }
   function countUp(node, from, to, ms){
@@ -461,6 +552,7 @@
   }
 
   function paint(m){
+    EX.display(m.display);                                    /* the page scale, from the server when it says */
     M = m; loadedAt = Date.now();
     $("m-demo").hidden = !demo;
     const lg = $("m-league"); lg.textContent = M.league.name; lg.href = demo ? "#" : "/league?id=" + M.league.id;
@@ -472,8 +564,9 @@
     paintFun(); setTimeout(loadView, 0); setTimeout(hitPop, 450);
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
-    $("m-share").hidden = demo; $("m-demo-go").hidden = !demo;
+    $("m-demo-go").hidden = !demo;
     $("m-talk").hidden = !M.me || !M.b || demo || M.week.state === "over";
+    $("m-share").hidden = demo || !!M.hidden;                 /* nothing to share while a score is hidden */
     if (M.me && document.activeElement !== $("m-say")){ $("m-say").value = sideOf(M.me).callout || ""; $("m-say-n").textContent = $("m-say").value.length + "/80"; }
     show("m-in");
     if (openPick && $("p-pick").open){ const s = sideOf(openPick.k); const again = s && s.slots.find(x => !x.empty && x.id === openPick.id); if (again) pick(again, openPick.k); }
@@ -518,6 +611,7 @@
   $("m-share").addEventListener("click", () => {
     const sq = s => s.slots.map(x => x.empty ? "⬜" : x.status === "won" || (x.points !== null && x.points > 0 && x.status !== "locked") ? "🟩" : x.status === "lost" || (x.points !== null && x.points < 0 && x.status !== "locked") ? "🟥" : "🟦").join("");
     const l = sideOf(L()), r = sideOf(R());
+    if (veiled(l) || veiled(r)) return;
     let text = M.league.name + ", week " + M.round + "\n" + first(L()) + " " + EX.week(l.points) + "  " + sq(l) + (r ? "\n" + first(R()) + " " + EX.week(r.points) + "  " + sq(r) : "");
     if (r && M.status === "final") text += "\nFinal. " + (M.winner ? first(M.winner === M.a.user.id ? "a" : "b") + " takes the week." : "A tie.");
     else if (r){
@@ -526,6 +620,8 @@
     }
     EX.share({title:"Exile", text, url: location.origin + "/matchup?id=" + M.id});
   });
+  $("m-lockin").addEventListener("click", () => EX.lockIn(M && M.week && M.week.deadline, () => load()));
+  $("wc-how").addEventListener("click", () => EX.popup("How this is worked out", winNotes()));
   $("mo-send").addEventListener("click", () => { if (moment) EX.share({title:"Exile", text: moment.text, url: location.origin + (demo ? "/matchup?demo=1" : "/matchup?id=" + M.id)}); });
   setInterval(paintStamp, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && M && !demo) load(); });
