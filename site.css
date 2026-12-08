@@ -293,3 +293,4 @@ html.is-app footer{display:none}
 .hint--pill:hover{border-color:var(--blue)}
 .pop--info .pop__body>p:first-child,.pop--info .pop__body>ul:first-child{margin-top:0}
 .pop--info .actions{margin-top:18px}
+.pop--info .pop__body>ul+p{margin-top:14px}
