@@ -106,7 +106,7 @@
         <span class="lockrow__d" id="m-deadline"></span>
       </div>
       <p class="cap sb__foot" id="m-foot"></p>
-      <p class="cap sb__stamp" id="m-stamp"></p>
+      <button class="hint sb__stamp" type="button" id="m-stamp" hidden></button>
     </section>
 
     <!-- The newest thing that happened, ready to send to the group chat. -->
@@ -123,17 +123,17 @@
     </section>
 
     <section class="mu__talk" id="m-talk" hidden>
-      <label class="field" for="m-say">Say something <span class="count" id="m-say-n">0/80</span>
-        <textarea id="m-say" rows="2" maxlength="80" placeholder="Jenkins carried you. Rams are not saving it." autocomplete="off"></textarea>
+      <label class="field" for="m-say">Send them a message <span class="count" id="m-say-n">0/80</span>
+        <textarea id="m-say" rows="2" maxlength="80" autocomplete="off"></textarea>
       </label>
-      <button class="btn btn--ghost btn--small" type="button" id="m-say-go">Post it</button>
-      <p class="cap mu__talk-d">Shows on the scoreboard for this week. About the picks, not the person.</p>
+      <button class="btn btn--ghost btn--small" type="button" id="m-say-go">Send</button>
+      <button class="hint mu__talk-how" type="button" id="m-say-how">Who sees it</button>
     </section>
 
     <section aria-labelledby="m-story-t">
       <h2 class="mu__h" id="m-story-t">What changed</h2>
       <ol class="mu__story" id="m-story"></ol>
-      <p class="cap" id="m-story-none" hidden>Nothing yet. Picks show up here as they lock, hit and miss.</p>
+      <p class="cap" id="m-story-none" hidden>Nothing yet.</p>
     </section>
   </div>
 </main>

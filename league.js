@@ -118,9 +118,10 @@
         row("New: " + bd.name, x.id, bd.line, "", "", x.key);
         lines[lines.length - 1] = "New: " + bd.name + ", " + real(x.id);
       });
-      if (rc.best) row("Pick of the week", rc.best.user, rc.best.label, pts(rc.best.pts), "pos");
-      if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, rc.shot.label + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
-      if (rc.worst) row("Worst miss", rc.worst.user, rc.worst.label, pts(rc.worst.pts), "neg");
+      const nm = label => EX.playName({label});              /* a parlay's long label is cut to its short front */
+      if (rc.best) row("Pick of the week", rc.best.user, nm(rc.best.label), pts(rc.best.pts), "pos");
+      if (rc.shot && !(rc.best && rc.shot.user === rc.best.user && rc.shot.label === rc.best.label)) row("Longest shot that hit", rc.shot.user, nm(rc.shot.label) + (rc.shot.chance !== null ? ", " + EX.an(pct(rc.shot.chance)) + " chance" : ""), pts(rc.shot.pts), "pos");
+      if (rc.worst) row("Worst miss", rc.worst.user, nm(rc.worst.label), pts(rc.worst.pts), "neg");
       if (rc.low && rc.top && rc.low.user !== rc.top.user) row(hw && hw.block === rc.low.user ? "On the Block" : "Low score", rc.low.user, hw && hw.block === rc.low.user ? "Lowest score of the week" : "", EX.week(rc.low.pts), "");
       const sh = el("button", "btn btn--ghost btn--small", "Share the awards"); sh.type = "button";
       sh.addEventListener("click", () => EX.share({title:"Exile", text: L.name + ", week " + rc.round + " awards\n" + lines.join("\n"), url: location.origin + "/"}));

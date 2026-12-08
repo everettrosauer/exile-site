@@ -3,7 +3,7 @@
    This page shows it, and checks again while games are on. */
 (function(){
   "use strict";
-  const {$, el, call, pts, score, pct, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, STAT, PERIOD, clock, clockShort, an} = EX;
+  const {$, el, call, pts, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, clock, clockShort} = EX;
   const VIEWS = ["m-wait", "m-oops", "m-out", "m-none", "m-in"], show = id => EX.show(VIEWS, id);
   const demo = EX.q.get("demo") === "1";
   let M = null, timer = null, last = null, openPick = null;
@@ -28,29 +28,55 @@
   const who = k => (M.me === k ? "You" : sideOf(k) ? sideOf(k).user.name.split(" ")[0] : "");
 
   /* ---------- one pick, in words ---------- */
+  /* One leg's state, in one word. `key` is the mark it gets on a tile: hit, miss, live or wait. */
   function legState(l, p){
-    if (l.out) return {word: WORD[l.out], cls: l.out === "won" ? "is-won" : l.out === "lost" ? "is-lost" : "is-flat"};
-    if (p && p.status !== "locked") return {word:"Not needed", cls:"is-wait"};
+    if (l.out) return {word: WORD[l.out], cls: l.out === "won" ? "is-won" : l.out === "lost" ? "is-lost" : "is-flat", key: l.out === "won" ? "hit" : l.out === "lost" ? "miss" : "wait"};
+    if (p && p.status !== "locked") return {word:"Not needed", cls:"is-wait", key:"wait"};
     const v = l.live;
     if (v && v.state !== "pre"){
-      if (v.sure && v.now === "won") return {word:"Hit", cls:"is-won"};
-      if (v.sure && v.now === "lost") return {word:"Miss", cls:"is-lost"};
-      return {word:"Live", cls:"is-live"};
+      if (v.sure && v.now === "won") return {word:"Hit", cls:"is-won", key:"hit"};
+      if (v.sure && v.now === "lost") return {word:"Miss", cls:"is-lost", key:"miss"};
+      return {word:"Live", cls:"is-live", key:"live"};
     }
-    if (!l.auto) return {word:"Needs the slip", cls:"is-wait"};
-    return {word: l.wait ? "Waiting" : "Not started", cls:"is-wait"};
+    if (!l.auto) return {word:"Needs the slip", cls:"is-wait", key:"wait"};
+    return {word: l.wait ? "Waiting" : "Not started", cls:"is-wait", key:"wait"};
   }
-  function legLine(l){
-    const v = l.live, bits = [];
-    if (l.market === "player_prop" && l.stat && STAT[l.stat] && l.line !== null){
-      const need = l.ou === "under" ? "under " + l.line : (Number.isInteger(l.line + 0.5) ? (l.line + 0.5) + " or more" : "over " + l.line);
-      bits.push((v && v.v !== null && v.v !== undefined ? v.v + " so far. Needs " : "Needs ") + need + " " + STAT[l.stat] + ".");
-    } else if (l.market === "total" && v && v.v !== null && l.line !== null) bits.push("Total " + v.v + ". The line is " + l.line + ".");
-    if (l.period && PERIOD[l.period]) bits.push("Counts the " + PERIOD[l.period] + " only.");
-    if (v && v.text) bits.push(v.text + (v.clock ? ", " + clock(v.clock) : "") + ".");
-    else if (l.starts && !l.out) bits.push((l.game ? l.game + ". " : "") + (Date.parse(l.starts) <= nowMs() ? "Started " : "Starts ") + whenNY(l.starts) + ".");
-    if (l.wait) bits.push(l.wait);
-    return bits.join(" ");
+  const n1 = v => String(Math.round(Number(v) * 10) / 10);
+  /* One leg, drawn with numbers: what it has now, what it needs, a bar between them, and its state.
+     A team pick shows the score. `withGame` is false when every leg is on the same game and the game is named once above. */
+  function legRow(l, p, withGame){
+    const st = legState(l, p), li = el("li", "lg " + st.cls), top = el("div", "lg__top"), v = l.live && l.live.state !== "pre" ? l.live : null;
+    top.append(el("b", "lg__name", EX.legText(l)), el("span", "lg__state" + (st.cls === "is-live" ? " live" : ""), st.word));
+    li.append(top);
+    const nums = EX.legNums(l), idle = st.word === "Not started" || st.word === "Waiting";
+    if (nums && (nums.now !== null || idle)){
+      const row = el("div", "lg__nums"), now = nums.now === null ? 0 : nums.now;
+      row.append(el("b", "lg__now num", n1(now)), el("span", "lg__need num", "/ " + (nums.dir === "under" ? "under " : "") + n1(nums.need)), el("span", "lg__unit", nums.unit));
+      const bar = el("span", "lg__bar" + (nums.dir === "under" ? " is-under" : "")), fill = el("i"); fill.style.width = (nums.now === null ? 0 : Math.max(nums.now > 0 ? 4 : 0, nums.fill)) + "%";
+      bar.setAttribute("role", "img"); bar.setAttribute("aria-label", n1(now) + " of " + (nums.dir === "under" ? "under " : "") + n1(nums.need) + " " + nums.unit);
+      bar.append(fill); li.append(row, bar);
+    } else if (v && v.text){
+      const row = el("div", "lg__nums"); row.append(el("b", "lg__now lg__now--score num", v.text)); li.append(row);
+    }
+    const sub = [];
+    if (withGame){                                       /* legs on different games: each says its own game, score and clock */
+      if (EX.legGame(l)) sub.push(EX.legGame(l));
+      if (nums && v && v.text) sub.push(v.text);
+      if (v && v.clock) sub.push(clock(v.clock));
+      else if (!l.out && l.starts && !(p && p.status !== "locked")) sub.push((Date.parse(l.starts) <= nowMs() ? "Started " : "Starts ") + shortNY(l.starts));
+    }
+    if (l.wait && !l.out) sub.push(l.wait);
+    if (sub.length){ const sm = el("small", "lg__sub"); sub.forEach(t => sm.append(el("span", null, t))); li.append(sm); }
+    return li;
+  }
+  /* The server's sentences carry stored labels. A parlay's long label becomes its short name, and a leg's label its own words. */
+  function short(t){
+    let out = String(t || ""); const pairs = [];
+    ["a", "b"].forEach(k => { const sd = open2(k); if (sd) sd.slots.forEach(x => { if (x.empty) return;
+      const nm = EX.playName(x); if (x.label && nm !== x.label) pairs.push([x.label, nm]);
+      (x.legs || []).forEach(l => { const lt = EX.legText(l); if (l.label && lt && lt !== l.label) pairs.push([l.label, lt]); }); }); });
+    pairs.sort((x, y) => y[0].length - x[0].length).forEach(([from, to]) => { out = out.split(from).join(to); });
+    return out;
   }
   function chip(p){
     if (p.status !== "locked") return {word: WORD[p.status] || "Final", cls: p.status === "won" || (p.status === "final" && p.points > 0) ? "pill--pos" : p.status === "lost" || (p.status === "final" && p.points < 0) ? "pill--neg" : ""};
@@ -72,6 +98,7 @@
   const ago = iso => { const m = Math.round((nowMs() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : dayNY(iso); };
   const tidy = t => String(t || "").replace(/\s?\d+ open slots? left\./, "").trim();      /* the open slot count already sits under each name */
   const legCount = p => { const t = p.legs.length, hit = p.legs.filter(l => legState(l).word === "Hit").length; return t > 1 ? hit + " of " + t + " hit" : ""; };
+  const markWords = p => { const c = {hit:0, live:0, miss:0, wait:0}; p.legs.forEach(l => c[legState(l, p).key]++); return [[c.hit, "hit"], [c.live, "live"], [c.miss, "missed"], [c.wait, "waiting"]].filter(x => x[0]).map(x => x[0] + " " + x[1]).join(", "); };
 
   /* ---------- the score ---------- */
   function paintScore(){
@@ -84,7 +111,7 @@
       const nm = el("b"); if (M.me === k) nm.textContent = "You"; else { const parts = s.user.name.split(" "); nm.append(parts[0]); if (parts.length > 1) nm.append(el("span", "sb__rest", " " + parts.slice(1).join(" "))); }
       t.append(nm, el("small", null, rec(s.record) + (s.record.rank ? ", " + ord(s.record.rank) : "")));
       const n = num(s.picks);
-      const slots = el("small", "sb__open", veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " locked" : "No picks yet") : s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : s.closed || s.locked_in ? "Lineup locked" : "Lineup full");
+      const slots = el("small", "sb__open", veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " in" : "No picks yet") : s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : s.closed || s.locked_in ? "Locked" : "Lineup full");      /* short: three digit scores need the middle of the row */
       const run = el("small", "sb__run"); run.dataset.side = k; run.hidden = true;      /* the win streak flame lands here once the league view is in */
       t.append(slots, run);
       node.append(avatar(s.user), t);
@@ -106,7 +133,7 @@
     if (both){ const span = Math.max(6, Math.abs(lp) + Math.abs(rp)), share = Math.max(8, Math.min(92, 50 + (lp - rp) / span * 42)); $("sb-bar").style.width = share + "%"; }
     const mine = M.me ? M.outlook[M.me] : M.outlook.a, theirs = M.me ? M.outlook[M.me === "a" ? "b" : "a"] : M.outlook.b;
     const hid = !!M.hidden || veiled(l) || veiled(r);         /* while a lineup is hidden its line sits on the hidden card, once */
-    const mineT = hid ? "" : look(tidy(mine)), theirsT = hid || !r ? "" : look(tidy(theirs));
+    const mineT = hid ? "" : short(look(tidy(mine))), theirsT = hid || !r ? "" : short(look(tidy(theirs)));
     $("sb-look").textContent = mineT ? (M.me ? "" : who("a") + ": ") + mineT : ""; $("sb-look").hidden = !mineT;
     $("sb-look2").textContent = theirsT ? who(R()) + ": " + theirsT : ""; $("sb-look2").hidden = !theirsT;
     paintNext();
@@ -211,42 +238,42 @@
     else n.textContent = "";
     if (s.points === null && s.hit !== null) n.classList.add("is-maybe");
     top.append(n);
-    const cut = s.legs.length > 1 ? s.label.indexOf(": ") : -1, name = el("span", "tile__label", cut > 0 ? s.label.slice(0, cut) : s.label); name.title = s.label;
+    const multi = s.legs.length > 1, name = el("span", "tile__label", EX.playName(s));       /* a parlay is "4 leg parlay": its legs are the marks below */
     t.append(top, name);
     const one = s.legs.length === 1 ? s.legs[0] : null, lv = one && !one.out && one.live && one.live.state !== "pre" ? one.live : null;
     const waiting = s.status === "locked" && s.starts_at && Date.parse(s.starts_at) > nowMs();
-    const onNow = !lv && s.legs.length > 1 && s.status === "locked" ? s.legs.filter(l => !l.out && l.live && l.live.state === "in") : [];
+    const onNow = !lv && multi && s.status === "locked" ? s.legs.filter(l => !l.out && l.live && l.live.state === "in") : [];
     const sub = [];
     if (lv){                                             /* one pick, game on: the number, the score, the clock */
-      if (lv.v !== null && lv.v !== undefined && (one.market === "player_prop" || one.market === "total")) sub.push(lv.v + " so far");
+      const nums = EX.legNums(one);
+      if (nums && nums.now !== null) sub.push(n1(nums.now) + " / " + (nums.dir === "under" ? "under " : "") + n1(nums.need));
       if (lv.text) sub.push(lv.text); if (lv.clock) sub.push(clockShort(lv.clock));
     } else if (onNow.length){                            /* several picks, one of them on right now: its score comes first */
-      const g = onNow[0].live, more = new Set(onNow.map(l => l.game || l.label)).size - 1;
+      const g = onNow[0].live, more = new Set(onNow.map(l => EX.legGame(l) || l.label)).size - 1;
       if (g.text) sub.push(g.text); if (g.clock) sub.push(clockShort(g.clock));
       if (more > 0) sub.push(more + " more live");
       const lc = legCount(s); if (lc) sub.push(lc);
     } else {
-      sub.push(KIND[s.kind] || "Play");
-      const lc = legCount(s); if (lc && !waiting) sub.push(lc); else if (s.legs.length > 1) sub.push(s.legs.length + " picks");
+      if (!multi) sub.push(KIND[s.kind] || "Play");
+      const lc = legCount(s); if (lc && !waiting) sub.push(lc);
       if (HOLD.has(s.kind) && s.move_pct !== null) sub.push(move(s.move_pct));
       if (waiting) sub.push("starts " + shortNY(s.starts_at));
     }
     const subEl = el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""));
     sub.forEach((x, i) => { subEl.append(el("span", x.length < 16 ? "nw" : null, x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
-    t.append(subEl);
-    if (s.legs.length > 1){
-      const dots = el("span", "tile__legs"); dots.setAttribute("aria-hidden", "true");
-      s.legs.forEach(l => dots.append(el("i", legState(l, s).cls)));
+    if (sub.length) t.append(subEl);
+    if (multi){
+      /* one small mark for each leg: hit, miss, live or waiting */
+      const dots = el("span", "tile__legs"); dots.setAttribute("role", "img"); dots.setAttribute("aria-label", markWords(s));
+      s.legs.forEach(l => dots.append(el("i", "is-" + legState(l, s).key)));
       t.append(dots);
       /* wide screens have room to list the picks right on the card */
       const more = el("span", "tile__list");
-      s.legs.slice(0, 6).forEach(l => { const st = legState(l, s), row = el("span", st.cls); row.append(el("span", null, l.label), el("em", null, st.word === "Live" && l.live && l.live.v !== null && l.live.v !== undefined ? "Live, " + l.live.v : st.word)); more.append(row); });
+      s.legs.slice(0, 6).forEach(l => { const st = legState(l, s), row = el("span", st.cls), nums = EX.legNums(l); row.append(el("span", null, EX.legText(l)), el("em", null, st.word === "Live" && nums && nums.now !== null ? "Live, " + n1(nums.now) : st.word)); more.append(row); });
       t.append(more);
     }
     if (key){ const lead = key.kind === "hit" ? k : other(k); t.append(el("small", "tile__key", (key.kind === "hit" ? "Hits, " : "Misses, ") + (M.me === lead ? "you lead" : first(lead) + " leads"))); }
     if (!s.counts) t.append(el("small", "tile__key", "Does not count in this league"));
-    const rx = Object.entries(s.reactions || {});
-    if (rx.length){ const r = el("span", "tile__rx"); rx.forEach(([e, c2]) => r.append(el("span", null, e + (c2 > 1 ? " " + c2 : "")))); t.append(r); }
     t.addEventListener("click", () => pick(s, k));
     return t;
   }
@@ -284,65 +311,56 @@
 
   /* ---------- one pick, opened up ---------- */
   function pick(s, k){
+    const b = $("p-pick-body"), keepOpen = !!(openPick && openPick.id === s.id && openPick.k === k && b.querySelector(".pk__more[open]"));      /* a refresh redraws an open popup: what was opened stays open */
     openPick = {id: s.id, k};
-    const b = $("p-pick-body"); b.replaceChildren();
-    const owner = who(k), c = chip(s);
-    const h = el("h2", null, s.label); h.id = "p-pick-t";
+    b.replaceChildren();
+    const owner = who(k), c = chip(s), legs = s.legs || [], multi = legs.length > 1, x = s.captain ? 2 : 1, pr = s.proof || {}, graded = s.status !== "locked";
+    const h = el("h2", null, EX.playName(s)); h.id = "p-pick-t";
     b.append(el("p", "cap pk__kick", owner + (owner === "You" ? "r " : "'s ") + s.spot + " slot" + (s.captain ? ". Captain, counts double" : "")), h);
     const head = el("div", "pk__head");
     const pill = el("span", c.cls === "is-livepill" ? "pill live" : ("pill " + c.cls).trim(), c.word);
     head.append(pill, el("span", "cap", [KIND[s.kind] || "Play", s.platform].filter(Boolean).join(", ")));
     b.append(head);
 
-    /* the score, and how it was worked out */
-    const box = el("div", "pk__score"), x = s.captain ? 2 : 1;
-    if (s.points !== null){
-      const big = el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)); box.append(big);
-      let how = "";
-      if (s.chance !== null && (s.status === "won" || s.status === "lost")){
-        const won = s.status === "won", k = EX.DISPLAY.mult, base = s.points / x * k, two = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2), ch = String(+s.chance.toFixed(4));
-        how = "Exile gave this " + an(pct(s.chance)) + " chance. A " + (won ? "hit" : "miss") + " at " + pct(s.chance) + " scores " + two(base) + "." + (x > 1 ? " Captain doubles it to " + two(s.points * k) + "." : "") + " The math: " + (10 * k) + " × (" + (won ? "1" : "0") + " − " + ch + ") = " + two(base) + (x > 1 ? ", times 2 = " + two(s.points * k) : "") + ".";
-      }
-      else if (s.move_pct !== null) how = "Moved " + move(s.move_pct) + ". " + (EX.rate(s) ? EX.rate(s) + (x > 1 ? ", doubled for Captain" : "") + "." : "") + (Math.abs(s.move_pct / (s.scale || 1)) > 10 ? " Capped at " + EX.capPts(x) + "." : "") + (s.status === "locked" ? " Still counting." : "");
-      else if (s.status === "push" || s.status === "void") how = s.status === "push" ? "A push hands the pick back. No points either way." : "Void. No points either way.";
-      box.append(el("p", null, how));
-    } else if (s.hit !== null){
-      box.append(el("b", "num", pts(s.hit) + " or " + pts(s.miss)));
-      box.append(el("p", null, "Exile gave this " + an(pct(s.chance)) + " chance. Hit: " + pts(s.hit) + ". Miss: " + pts(s.miss) + "." + (x > 1 ? " Captain is already counted." : "")));
-      box.append(el("p", "cap", "The math: " + (10 * EX.DISPLAY.mult) + " × (1 − " + String(+s.chance.toFixed(4)) + ") for a hit, " + (10 * EX.DISPLAY.mult) + " × (0 − " + String(+s.chance.toFixed(4)) + ") for a miss" + (x > 1 ? ", times 2." : ".")));
-    } else {
-      const begun = s.starts_at && Date.parse(s.starts_at) <= Date.parse(M.now || new Date().toISOString());
-      box.append(el("b", "num", s.kind === "option" ? "Waiting for the bell" : begun ? "Getting the first price" : "Not counting yet"));
-      box.append(el("p", null, s.kind === "option" ? "The chance is set at " + whenNY(s.starts_at) + ", from that day's closing price." : begun ? "It counts from " + whenNY(s.starts_at) + ". The first public price lands about 20 minutes after that." : "Starts counting " + whenNY(s.starts_at) + "."));
-      if (HOLD.has(s.kind) && EX.rate(s)) box.append(el("p", "pk__rate", EX.rate(s)));
+    /* two big numbers: the points, and the chance to hit. Once it is graded the result stands where the chance was. */
+    const box = el("div", "pk__score"), cell = (label, big, cls, small) => { const d = el("div", "pk__cell"); d.append(el("small", "pk__lab", label), el("b", ("pk__big num " + (cls || "")).trim(), big)); if (small) d.append(el("small", "pk__note", small)); box.append(d); return d; };
+    if (s.points !== null) cell("Points", pts(s.points), s.points > 0 ? "pos" : s.points < 0 ? "neg" : "", HOLD.has(s.kind) && !graded ? "So far" : "").classList.add("pk__cell--pts");
+    else if (s.hit !== null) cell("Points", pts(s.hit) + " or " + pts(s.miss), "", "").classList.add("pk__cell--pts");
+    else {
+      const begun = s.starts_at && Date.parse(s.starts_at) <= nowMs();
+      cell("Points", s.kind === "option" ? "Waiting for the bell" : begun ? "Getting the first price" : "Not counting yet", "pk__big--word", (s.kind === "option" ? "Chance set " : begun ? "Counting since " : "Starts ") + whenNY(s.starts_at)).classList.add("pk__cell--pts");
     }
+    const ch = EX.chanceOf(s);
+    if (HOLD.has(s.kind)){ if (s.move_pct !== null) cell("Moved", move(s.move_pct), "", Math.abs(s.move_pct / (s.scale || 1)) > 10 ? "Capped at " + EX.capPts(x) : ""); }
+    else if (graded) cell("Result", WORD[s.status] || "Final", s.status === "won" ? "pos" : s.status === "lost" ? "neg" : "").classList.add("pk__cell--res");
+    else if (ch) cell("Chance to hit", EX.pct0(ch.p), "", ch.basis === "live" ? "Live" : "Set at lock").classList.add("pk__cell--chance");
     b.append(box);
-    const rxSpot = el("div"); b.append(rxSpot);
+    if (HOLD.has(s.kind) && EX.rate(s)) b.append(el("p", "pk__rate", EX.rate(s)));
 
-    if (s.legs.length){
-      b.append(el("h3", null, s.legs.length > 1 ? "Every pick in it" : "The pick"));
+    if (legs.length){
+      b.append(el("h3", null, multi ? "Every pick in it" : "The pick"));
+      /* every leg on one game: the game is named once, not on each leg */
+      const games = legs.map(l => EX.legGame(l)), same = multi && !!games[0] && games.every(g => g === games[0]);
+      if (same){                                           /* the game, its score and its clock, once for all of them */
+        const g = el("p", "pk__game"), on = legs.map(l => l.live).find(v => v && v.state !== "pre" && (v.text || v.clock)), t0 = legs[0].starts;
+        g.append(el("b", null, games[0]));
+        if (on) g.append(el("span", null, [String(on.text || "").replace(/^.* in that part\. /, ""), on.clock ? clock(on.clock) : ""].filter(Boolean).join(". ") + "."));
+        else if (t0 && !graded) g.append(el("span", null, (Date.parse(t0) <= nowMs() ? "Started " : "Starts ") + shortNY(t0) + "."));
+        b.append(g);
+      }
       const ul = el("ul", "pk__legs");
-      s.legs.forEach(l => {
-        const st = legState(l, s), li = el("li", st.cls), top = el("div");
-        top.append(el("b", null, l.label), el("span", st.cls === "is-live" ? "live" : null, st.word));
-        li.append(top);
-        const line = legLine(l); if (line) li.append(el("p", null, line));
-        const v = l.live;
-        if (v && v.v !== null && v.v !== undefined && l.line && l.market === "player_prop" && !l.out){
-          const bar = el("span", "pk__bar"), fill = el("i"); fill.style.width = Math.max(4, Math.min(100, v.v / (l.line + 0.5) * 100)) + "%"; bar.append(fill); li.append(bar);
-        }
-        ul.append(li);
-      });
+      legs.forEach(l => ul.append(legRow(l, s, !same)));
       b.append(ul);
     } else if (s.kind === "option"){
       b.append(el("p", null, "Hits if " + s.ticker + " closes " + (s.side === "put" ? "below " : "above ") + s.strike + " on " + dayNY(s.ends_at) + "."));
     } else if (s.ends_at){
-      b.append(el("p", null, "Counts from " + whenNY(s.starts_at) + " to " + whenNY(s.ends_at) + "."));
+      b.append(el("p", "pk__when", "Counts from " + whenNY(s.starts_at) + " to " + whenNY(s.ends_at) + "."));
     }
+    if (s.tags.length){ const w = el("div", "pk__tags"); s.tags.forEach(t => w.append(el("span", "pill", t))); b.append(w); }
 
-    /* what Exile checked */
-    b.append(el("h3", null, "What Exile checked"));
-    const proof = el("ul", "pk__proof"), pr = s.proof || {};
+    /* what Exile checked: one tap away */
+    const more = el("details", "pk__more"), sm = el("summary", "hint", "What Exile checked"); more.append(sm);
+    const proof = el("ul", "pk__proof");
     const step = (ok, t, d) => { const li = el("li", ok === true ? "is-ok" : ok === false ? "is-no" : "is-wait"); li.append(el("b", null, t), el("span", null, d)); proof.append(li); };
     if (pr.read === "rolled") step(true, "Read", "Carried over from last week's lineup. It was read from a screenshot then.");
     else step(true, "Read", "Read from the screenshot" + (s.received_at ? ", received " + whenNY(s.received_at) : "") + ".");
@@ -356,17 +374,11 @@
     else if (pr.result === "commissioner") step(null, "Result", "Ruled by the commissioner.");
     else if (pr.result === "no_slip") step(false, "Result", "No final slip came in within 72 hours of the game, so it counts as a miss. A late slip can still settle it for a few days.");
     else step(null, "Result", YESNO.has(s.kind) && (s.legs.some(l => !l.auto) || !s.legs.length) ? "Exile cannot grade all of this. It needs the player's settled slip, or a ruling." : "Exile grades this itself when it ends.");
-    b.append(proof, el("p", "cap", "A matching price shows the terms were real at that moment. It does not prove a bet was placed."));
-    if (s.tags.length){ const w = el("div", "pk__tags"); s.tags.forEach(t => w.append(el("span", "pill", t))); b.append(w); }
+    more.append(proof, el("p", "cap", "A matching price shows the terms were real at that moment. It does not prove a bet was placed."));
+    more.open = keepOpen;
+    b.append(more);
 
     if (!demo){
-      const rx = el("div", "pk__rx");
-      (M.emoji || []).forEach(e => {
-        const n = (s.reactions || {})[e] || 0, bt = el("button", "rx" + (s.my_reaction === e ? " is-on" : ""), e + (n ? " " + n : "")); bt.type = "button"; bt.setAttribute("aria-label", "React " + e);
-        bt.addEventListener("click", async () => { try { await call("league", {action:"react", play:s.id, emoji:e}); await load(); } catch (err) { EX.toast(err.message, true); } });
-        rx.append(bt);
-      });
-      rxSpot.append(rx);
       if (M.boss && s.can_rule){
         b.append(el("h3", null, "Commissioner"), el("p", null, (pr.result === "no_slip" ? "No final slip came in, so this counts as a miss for now." : "No public feed can grade this pick.") + " Check the player's settled slip, then rule on it. The ruling shows for the whole league."));
         const acts = el("div", "actions");
@@ -378,7 +390,7 @@
         b.append(acts);
       }
       if (M.me === k && s.status === "lost" && pr.result === "no_slip"){ const a = el("a", "btn btn--small", "Settle it with your final slip"); a.href = "/play"; b.append(el("div", "actions")); b.lastChild.append(a); }
-      if (M.me === k && s.status === "locked"){ const ns = needsSlip(s), a = el("a", ns ? "btn btn--small" : "btn btn--ghost btn--small", ns ? "Settle it with your final slip" : "Open in your lineup"); a.href = "/play"; if (ns) b.append(el("p", "cap", "Screenshot the settled slip from your app and add it on your lineup. Or ask your commissioner to rule on it.")); b.append(el("div", "actions")); b.lastChild.append(a); }
+      if (M.me === k && s.status === "locked"){ const ns = needsSlip(s), a = el("a", ns ? "btn btn--small" : "btn btn--ghost btn--small", ns ? "Settle it with your final slip" : "Open in your lineup"); a.href = "/play"; b.append(el("div", "actions")); b.lastChild.append(a); }
     }
     const d = $("p-pick"); if (!d.open) d.showModal();
   }
@@ -391,7 +403,7 @@
       b.append(el("h3", null, who(k) + ": " + EX.week(s.points)));
       const ul = el("ul", "rows");
       { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "num", EX.score(EX.DISPLAY.base))); ul.append(li); }
-      s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, x.label), el("span", "num", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
+      s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, EX.playName(x)), el("span", "num", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
       if (ul.children.length < 2){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", null, "0.0")); ul.append(li); }
       b.append(ul);
     });
@@ -408,7 +420,7 @@
       if (e.kind === "leg"){ const at = e.text.lastIndexOf("Part of "); if (at > -1 && singles.has(e.side + "|" + e.text.slice(at + 8))) return; }
       const li = el("li", (e.flip ? "is-flip " : "") + (e.out === "won" ? "is-won" : e.out === "lost" ? "is-lost" : ""));
       const tm = el("small", null, ago(e.at)); tm.title = whenNY(e.at);
-      const t = el("div"); t.append(el("b", null, who(e.side)), tm, el("span", null, e.text));
+      const t = el("div"); t.append(el("b", null, who(e.side)), tm, el("span", null, short(e.text)));
       li.append(t);
       const r = el("div", "mu__story-r");
       if (e.pts !== null) r.append(el("b", "num " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
@@ -438,7 +450,7 @@
       const singles = new Set(); ["a", "b"].forEach(k => { const sd = sideOf(k); if (sd) sd.slots.forEach(x => { if (!x.empty && x.legs.length === 1) singles.add(k + "|" + x.label); }); });
       const e = (M.story || []).find(x => { if (x.kind === "locked" || !x.out) return false; if (x.kind === "leg"){ const at = x.text.lastIndexOf("Part of "); if (at > -1 && singles.has(x.side + "|" + x.text.slice(at + 8))) return false; } return true; });
       if (!e){ box.hidden = true; return; }
-      const label = e.text.replace(/:\s*(Hit|Miss|Missed|Won|Lost)\b.*$/i, "");
+      const label = short(e.text.replace(/:\s*(Hit|Miss|Missed|Won|Lost)\b.*$/i, ""));
       const mineE = M.me === e.side, did = e.out === "won" ? " hit" : " missed";
       const whose = e.kind === "leg" ? "A leg of " + (mineE ? "your" : first(e.side) + "'s") + " parlay" + did : (mineE ? "Your pick" : first(e.side) + "'s pick") + did;
       const madeLead = e.flip ? (e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side))) : null;
@@ -457,9 +469,9 @@
   }
   const paintStamp = () => {
     const n = $("m-stamp");
-    if (!M || demo || M.status === "final" || M.week.state !== "live"){ n.textContent = ""; return; }
+    if (!M || demo || M.status === "final" || M.week.state !== "live"){ n.hidden = true; n.textContent = ""; return; }
     const m = Math.floor((Date.now() - loadedAt) / 60000);
-    n.textContent = "Scores refresh every 2 minutes. Checked " + (m < 1 ? "just now" : m + " min ago") + ".";
+    n.textContent = "Checked " + (m < 1 ? "just now" : m + " min ago"); n.hidden = false;      /* what the refresh does sits behind this button */
   };
   /* One quiet row per visit, so we can count how many days a week people come back. No device details. */
   const logOpen = () => {
@@ -527,7 +539,7 @@
     const tiles = list.map(s => document.querySelector('#m-slots .tile[data-side="' + M.me + '"][data-pick="' + s.id + '"]')).filter(Boolean);
     tiles.forEach(t => t.classList.add("is-hit"));
     const gain = list.reduce((n, s) => n + s.points, 0);
-    EX.toast(list.length === 1 ? "Hit. " + list[0].label + ", " + pts(gain) + "." : list.length + " picks hit. " + pts(gain) + ".");
+    EX.toast(list.length === 1 ? "Hit. " + EX.playName(list[0]) + ", " + pts(gain) + "." : list.length + " picks hit. " + pts(gain) + ".");
     if (EX.calm()){ popping = false; return; }
     const inView = t => { const r = t.getBoundingClientRect(); return r.top >= 0 && r.bottom <= window.innerHeight; };
     const flip = t => { t.classList.add("is-pop"); setTimeout(() => t.classList.remove("is-pop"), 900); };
@@ -606,22 +618,26 @@
   ["p-pick", "p-sum"].forEach(id => $(id).addEventListener("close", () => setTimeout(hitPop, 250)));
   $("m-say").addEventListener("input", () => { $("m-say-n").textContent = $("m-say").value.length + "/80"; });
   $("m-say-go").addEventListener("click", async () => {
-    try { await call("league", {action:"say", league:M.league.id, text:$("m-say").value}); EX.toast("Posted."); $("m-say").blur(); await load(); } catch (e) { EX.toast(e.message, true); }
+    try { await call("league", {action:"say", league:M.league.id, text:$("m-say").value}); EX.toast("Sent."); $("m-say").blur(); await load(); } catch (e) { EX.toast(e.message, true); }
   });
   $("m-share").addEventListener("click", () => {
-    const sq = s => s.slots.map(x => x.empty ? "⬜" : x.status === "won" || (x.points !== null && x.points > 0 && x.status !== "locked") ? "🟩" : x.status === "lost" || (x.points !== null && x.points < 0 && x.status !== "locked") ? "🟥" : "🟦").join("");
+    /* a short count of each lineup in words: no symbols */
+    const sq = s => { const c = {hit:0, miss:0, live:0}; s.slots.forEach(x => { if (x.empty) return; if (x.status === "won" || (x.points !== null && x.points > 0 && x.status !== "locked")) c.hit++; else if (x.status === "lost" || (x.points !== null && x.points < 0 && x.status !== "locked")) c.miss++; else c.live++; });
+      const bits = [[c.hit, "hit"], [c.miss, "missed"], [c.live, "still on"]].filter(z => z[0]).map(z => z[0] + " " + z[1]); return bits.length ? "(" + bits.join(", ") + ")" : "(no picks)"; };
     const l = sideOf(L()), r = sideOf(R());
     if (veiled(l) || veiled(r)) return;
-    let text = M.league.name + ", week " + M.round + "\n" + first(L()) + " " + EX.week(l.points) + "  " + sq(l) + (r ? "\n" + first(R()) + " " + EX.week(r.points) + "  " + sq(r) : "");
+    let text = M.league.name + ", week " + M.round + "\n" + first(L()) + " " + EX.week(l.points) + " " + sq(l) + (r ? "\n" + first(R()) + " " + EX.week(r.points) + " " + sq(r) : "");
     if (r && M.status === "final") text += "\nFinal. " + (M.winner ? first(M.winner === M.a.user.id ? "a" : "b") + " takes the week." : "A tie.");
     else if (r){
       const key = (M.keys || []).find(x => x.kind === "hit") || (M.keys || [])[0];
-      if (key) text += "\n" + (key.kind === "hit" ? first(key.side) + " takes the lead if " + key.label + " hits." : first(key.side) + " loses the lead if " + key.label + " misses.");
+      if (key) text += "\n" + (key.kind === "hit" ? first(key.side) + " takes the lead if " + short(key.label) + " hits." : first(key.side) + " loses the lead if " + short(key.label) + " misses.");
     }
     EX.share({title:"Exile", text, url: location.origin + "/matchup?id=" + M.id});
   });
   $("m-lockin").addEventListener("click", () => EX.lockIn(M && M.week && M.week.deadline, () => load()));
   $("wc-how").addEventListener("click", () => EX.popup("How this is worked out", winNotes()));
+  $("m-stamp").addEventListener("click", () => EX.popup("Live scores", ["Scores refresh every 2 minutes while games are on.", "This page checks again by itself while it is open, and every time you come back to it."]));
+  $("m-say-how").addEventListener("click", () => EX.popup("Messages", ["Your message shows on the scoreboard for this week, for everyone in the league.", "Keep it about the picks, not the person. 80 letters at most."]));
   $("mo-send").addEventListener("click", () => { if (moment) EX.share({title:"Exile", text: moment.text, url: location.origin + (demo ? "/matchup?demo=1" : "/matchup?id=" + M.id)}); });
   setInterval(paintStamp, 20000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && M && !demo) load(); });

@@ -72,6 +72,74 @@
     stl_blk:"steals and blocks", goals:"goals", shots_on_goal:"shots on goal", saves:"saves"};
   EX.PERIOD = {first_half:"first half", second_half:"second half", q1:"1st quarter", q2:"2nd quarter", q3:"3rd quarter", q4:"4th quarter", p1:"1st period", p2:"2nd period", p3:"3rd period"};
 
+  /* ---------- one pick and one leg, in the same words on every page ----------
+     Works with what the server sends today and with the fields it is adding (chance_now, chance_lock, chance_basis on a pick;
+     now, need, dir, unit on a leg). Every new field is optional.
+     Stored labels can be cut off mid word (a leg label is cut at 60 letters, a pick label at 80). A cut word is never shown as
+     if it were whole: the text is built from the leg's own parts when they exist, and a cut label loses its broken last word. */
+  const isNum = v => v !== null && v !== undefined && v !== "" && Number.isFinite(Number(v));
+  const trimNum = n => String(Math.round(Number(n) * 10) / 10);
+  /* Was this label cut? Yes when it fills its limit, or when its last word is the front of a word these picks use ("receiving yar"). */
+  const FULL = new Set(("yard yards touchdown touchdowns point points rebound rebounds assist assists three threes steal steals block blocks turnover turnovers goal goals shot shots save saves sack sacks tackle tackles "
+    + "catch catches reception receptions completion completions interception interceptions attempt attempts pass passes passing rush rushing receiving kicking field win wins over under score scores scorer anytime first half quarter period game total moneyline spread parlay combo and or more the to of in on at a").split(" "));
+  EX.isCut = (label, cap) => {
+    const t = String(label || "").trim(); if (!t) return false;
+    if (cap && t.length >= cap) return true;
+    const w = ((/([A-Za-z]+)$/.exec(t) || [])[1] || "").toLowerCase(); if (w.length < 2 || FULL.has(w)) return false;
+    for (const x of FULL) if (x.length > w.length && x.startsWith(w)) return true;
+    return false;
+  };
+  /* a label that may have been cut: drop the broken last word and end with three dots */
+  EX.whole = (label, cap) => { const t = String(label || "").trim(); if (!EX.isCut(t, cap)) return t; const cut = t.replace(/\s+\S*$/, ""); return (cut && cut !== t ? cut : t).replace(/[\s,:;.]+$/, "") + "..."; };
+  const prefixOf = label => { const t = String(label || "").replace(/^no:\s+/i, ""), i = t.indexOf(": "); return i > 2 ? {game: t.slice(0, i), rest: t.slice(i + 2)} : {game: "", rest: t}; };
+  /* the number a player pick needs: "80" for a line of 79.5 (80 or more), the line itself for an under or a whole number line */
+  const needOf = l => { const n = Number(l.line); return l.ou === "under" || !Number.isInteger(n + 0.5) ? n : n + 0.5; };
+  /* One leg in words, without its game: "CeeDee Lamb 80+ receiving yards", "Seahawks to win", "Over 47.5". */
+  EX.legText = l => {
+    if (!l) return "";
+    const no = /^no:\s/i.test(String(l.label || "")) ? "No: " : "", stat = EX.STAT[l.stat], line = isNum(l.line) ? Number(l.line) : null, pick = String(l.pick || "").trim();
+    const part = l.period && EX.PERIOD[l.period] ? ", " + EX.PERIOD[l.period] : "";
+    if (l.market === "player_prop" && l.player && stat && line !== null) return no + l.player + " " + (l.ou === "under" ? "under " + trimNum(line) : Number.isInteger(line + 0.5) ? trimNum(line + 0.5) + "+" : "over " + trimNum(line)) + " " + stat + part;
+    if (l.market === "moneyline" && pick && pick.length < 58) return no + pick + (/\b(to win|wins?|moneyline)\b/i.test(pick) ? "" : " to win") + part;
+    if (l.market === "spread" && pick && pick.length < 58) return no + (/\d/.test(pick) || line === null ? pick : pick + " " + (line > 0 ? "+" : "−") + trimNum(Math.abs(line))) + part;
+    if (l.market === "total" && line !== null) return no + (/under/i.test(pick + " " + (l.dir || "")) ? "Under " : "Over ") + trimNum(line) + part;
+    const p = prefixOf(l.label), cut = EX.isCut(l.label, 60), rest = cut ? EX.whole(p.rest, 1) : p.rest;      /* no parts to build from: a cut label loses its broken last word */
+    return no + (rest || EX.whole(l.label, 60));
+  };
+  /* The game a leg is on: the feed's own name for it, or the front of the label ("DAL Cowboys vs SEA Seahawks"). */
+  EX.legGame = l => (l && (l.game || prefixOf(l.label).game)) || "";
+  /* Numbers for a leg that counts something: how much it has now, how much it needs, which way, and of what. null for a team pick. */
+  EX.legNums = l => {
+    if (!l) return null;
+    const v = l.live || null; let now = isNum(l.now) ? Number(l.now) : v && isNum(v.v) ? Number(v.v) : null, need = isNum(l.need) ? Number(l.need) : null, dir = l.dir || "", unit = l.unit || "";
+    if (l.market === "player_prop"){ if (need === null && isNum(l.line)) need = needOf(l); dir = dir || l.ou || "over"; unit = unit || EX.STAT[l.stat] || ""; }
+    else if (l.market === "total"){ if (need === null && isNum(l.line)) need = Number(l.line); dir = dir || (/under/i.test(String(l.pick)) ? "under" : "over"); unit = unit || "total"; }
+    if (need === null) return null;
+    return {now, need, dir: dir === "under" ? "under" : "over", unit, fill: now === null || !(need > 0) ? 0 : Math.max(0, Math.min(100, now / need * 100))};
+  };
+  /* A pick's short name. A parlay is never one long sentence of its legs: it is "4 leg parlay" and the legs speak for themselves. */
+  EX.playName = s => {
+    if (!s) return "";
+    const legs = Array.isArray(s.legs) ? s.legs.filter(l => l && l.label) : [], label = String(s.label || s.ticker || "");
+    if (legs.length > 1) return legs.length + " leg parlay";
+    if (/^(parlay|contract|bet)$/.test(s.kind || "") || !s.kind){        /* a combo whose legs are not here: keep its own short front, not the list after it */
+      const m = /^([^:]{3,48}\b(?:parlay|combo|legs?|picks?)\b[^:]{0,20}):\s+[^,]+,/i.exec(label); if (m) return m[1].trim();
+    }
+    if (legs.length === 1 && EX.isCut(label, 80)) return EX.legText(legs[0]);      /* a single pick whose own label was cut: say it from its parts */
+    return EX.whole(label, 80);
+  };
+  /* A pick's own chance to hit, from the newest field there is: {p, basis} with basis "live", "lock" or "final". null when the server sent none. */
+  EX.chanceOf = s => {
+    if (!s) return null;
+    const ok = v => isNum(v) && Number(v) >= 0 && Number(v) <= 1;
+    if (ok(s.chance_now)) return {p: Number(s.chance_now), basis: ["live", "lock", "final"].includes(s.chance_basis) ? s.chance_basis : "live"};
+    if (ok(s.chance_lock)) return {p: Number(s.chance_lock), basis: "lock"};
+    if (ok(s.chance)) return {p: Number(s.chance), basis: "lock"};
+    if (ok(s.chance_fair)) return {p: Number(s.chance_fair), basis: "lock"};
+    return null;
+  };
+  EX.pct0 = p => { const n = Math.round(Number(p) * 100); return (Number(p) > 0 && n < 1 ? "under 1" : Number(p) < 1 && n > 99 ? "over 99" : n) + "%"; };
+
   /* A person's photo, or their initial on a blue disc. */
   EX.avatar = (p, cls) => {
     const a = EX.el("span", "avatar" + (cls ? " " + cls : ""));

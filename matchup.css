@@ -66,14 +66,8 @@ button.tile:hover,a.tile:hover{border-color:var(--blue);transform:translateY(-1p
 @media (prefers-reduced-motion:reduce){.sb__next.is-live::before{animation:none}}
 .sb__foot{margin:10px 0 0}
 .sb__foot:empty{display:none}
-.mu__talk-d{grid-column:1/-1;margin:-4px 2px 0}
 .tile__key{font-size:.7rem;font-weight:600;color:var(--blue)}
-.tile__legs{display:flex;gap:4px;margin-top:2px}
-.tile__legs i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.tile__legs i.is-won{background:var(--pos)} .tile__legs i.is-lost{background:var(--neg)}
-.tile__legs i.is-live{background:var(--blue);animation:live 1.8s ease-out infinite}
 .tile__list{display:none}
-.tile__rx{display:flex;gap:6px;font-size:.8rem;margin-top:2px}
 .tile--empty{justify-content:center;align-items:center;text-align:center;background:none;border:1px dashed var(--line);box-shadow:none;cursor:default;color:var(--mute)}
 .tile--empty b{font-size:.86rem;font-weight:600}
 .tile--empty small{font-size:.7rem}
@@ -103,24 +97,13 @@ a.tile--empty{cursor:pointer}
 /* one pick, opened up */
 .pk__head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 14px}
 .pk__score{padding:14px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
-.pk__score b{display:block;font-size:1.7rem;font-weight:500;letter-spacing:-.03em;line-height:1.1}
-.pk__score p{margin:6px 0 0;font-size:.84rem}
 .pk__legs,.pk__proof{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .pk__legs li{padding:11px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--edge)}
-.pk__legs li>div{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.pk__legs li b{color:var(--ink);font-size:.9rem}
-.pk__legs li>div span{font-size:.78rem;font-weight:600;white-space:nowrap;color:var(--mute)}
-.pk__legs li.is-won>div span{color:var(--pos)} .pk__legs li.is-lost>div span{color:var(--neg)}
-.pk__legs li p{margin:4px 0 0;font-size:.8rem}
-.pk__bar{display:block;height:5px;margin-top:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.pk__bar i{display:block;height:100%;border-radius:99px;background:var(--blue);transition:width .6s var(--ease)}
 .pk__proof li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:baseline;font-size:.84rem}
 .pk__proof li b{font-size:.78rem}
 .pk__proof li b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--line)}
 .pk__proof li.is-ok b::before{background:var(--pos)} .pk__proof li.is-no b::before{background:var(--neg)}
-.pk__tags,.pk__rx{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.rx{min-width:46px;min-height:38px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:var(--glass-2);font:500 .95rem/1 var(--ui);color:var(--ink);cursor:pointer}
-.rx.is-on{border-color:var(--blue);background:var(--blue);color:var(--on-blue)}
+.pk__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
 
 @media (min-width:900px){
   .row{gap:76px}
@@ -131,7 +114,6 @@ a.tile--empty{cursor:pointer}
   .tile__label{font-size:1rem}
   .tile__pts.is-maybe::before{content:"up to ";display:inline}
   .row>.tile:last-child:not(:first-child) .tile__top{flex-direction:row-reverse}
-  .tile__legs{display:none}
   .tile__list{display:grid;gap:3px;margin-top:6px;font-size:.78rem;color:var(--mute)}
   .tile__list>span{display:flex;justify-content:space-between;gap:10px}
   .tile__list em{font-style:normal;font-weight:600;white-space:nowrap}
@@ -148,7 +130,7 @@ a.tile--empty{cursor:pointer}
   .sb__who--r .avatar{order:0}
   .sb .avatar{width:38px;height:38px}
 }
-@media (prefers-reduced-motion:reduce){.bump,.tile__legs i.is-live{animation:none}.sb__bar i,.pk__bar i{transition:none}}
+@media (prefers-reduced-motion:reduce){.bump{animation:none}.sb__bar i{transition:none}}
 
 /* round 9: three type steps for small text, and the Live word looks the same everywhere */
 .sb__open{white-space:nowrap}
@@ -161,7 +143,6 @@ a.tile--empty{cursor:pointer}
 .mu__talk .field textarea{min-height:0;resize:none}
 
 .pk__kick{margin-right:52px}
-@media (max-width:760px){.rx{min-height:44px}}
 
 /* the moment card: the newest thing that happened */
 .moment{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:14px 0 0;padding:14px 16px;border-radius:var(--r)}
@@ -229,3 +210,59 @@ a.tile--empty{cursor:pointer}
 /* phones: every button and link on this page is a full 44 px target */
 .mu__meta a{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:760px){ .mu .btn--small{min-height:44px} }
+
+/* ---------- v2, part B ---------- */
+/* a tile: one small mark for each leg of a parlay, on every screen */
+.tile__legs{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.tile__legs i{width:10px;height:10px;border-radius:50%;background:none;border:1.5px solid var(--mute);opacity:.55}
+.tile__legs i.is-hit{background:var(--pos);border-color:var(--pos);opacity:1}
+.tile__legs i.is-miss{background:var(--neg);border-color:var(--neg);opacity:1;border-radius:2px}
+.tile__legs i.is-live{background:var(--blue);border-color:var(--blue);opacity:1;animation:live 1.8s ease-out infinite}
+@media (prefers-reduced-motion:reduce){ .tile__legs i.is-live{animation:none} }
+
+/* the pick popup: two big numbers, then each leg with its own numbers */
+.pk__score{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start}
+.pk__cell{display:grid;gap:2px;min-width:0}
+.pk__cell--pts{flex:1 1 auto}
+.pk__lab{font-size:.74rem;font-weight:600;color:var(--mute)}
+.pk__score b.pk__big{display:block;font-size:1.7rem;font-weight:600;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
+.pk__score b.pk__big--word{font-size:1.15rem;white-space:normal}
+.pk__cell--chance b.pk__big,.pk__cell--res b.pk__big{font-size:2.1rem}
+.pk__note{font-size:.74rem;color:var(--mute)}
+.pk__cell--chance .pk__note{color:var(--blue);font-weight:600}
+.pk__rate{margin:10px 2px 0;font-size:.9rem}
+.pk__when{margin:10px 2px 0;font-size:.84rem}
+.pk__game{display:grid;gap:1px;margin:2px 0 0;font-size:.84rem}
+.pk__game b{font-weight:600}
+.pk__game span{color:var(--mute)}
+.pk__legs li.lg{display:grid;gap:5px;padding:12px 13px}
+.lg__top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.lg__name{font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.pk__legs li .lg__state{flex:none;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:.72rem;font-weight:700;white-space:nowrap;color:var(--mute)}
+.pk__legs li.is-won .lg__state{background:var(--pos-bg);border-color:transparent;color:var(--pos)}
+.pk__legs li.is-lost .lg__state{background:var(--neg-bg);border-color:transparent;color:var(--neg)}
+.pk__legs li.is-live .lg__state{border-color:var(--blue);color:var(--blue)}
+.lg__nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
+.pk__legs li b.lg__now{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.pk__legs li b.lg__now--score{font-size:1.1rem}
+.lg__need{font-size:1rem;font-weight:600;color:var(--mute)}
+.lg__unit{font-size:.8rem;color:var(--mute)}
+.lg__bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.lg__bar i{display:block;height:100%;border-radius:99px;background:var(--mute);transition:width .6s var(--ease)}
+.is-live .lg__bar i{background:var(--blue)} .is-won .lg__bar i{background:var(--pos)} .is-lost .lg__bar i{background:var(--neg)}
+.lg__sub{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:.76rem;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){ .lg__bar i{transition:none} }
+/* what Exile checked: closed until asked for */
+.pk__more{margin-top:8px}
+.pk__more summary{list-style:none;cursor:pointer;display:inline-flex}
+.pk__more summary::-webkit-details-marker{display:none}
+.pk__more summary::after{content:"+";margin-left:4px;text-decoration:none;display:inline-block}
+.pk__more[open] summary::after{content:"";}
+
+/* the message box, and the small buttons that keep explanations one tap away */
+.mu__talk{grid-template-columns:minmax(0,1fr) auto}
+.mu__talk-how{grid-column:1/-1;justify-self:start;margin-top:-8px}
+.sb__stamp{margin-top:2px;opacity:1;font-size:.76rem}
+.sb__stamp[hidden]{display:none}
+@media (min-width:900px){ .tile__legs{display:none} }      /* wide screens list the legs by name instead */
+@media (max-width:380px){ .sb__score b.is-veil{font-size:.72rem} .sb__score{column-gap:6px} }

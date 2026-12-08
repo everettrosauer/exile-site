@@ -109,13 +109,14 @@
   }
   const feedGrades = legs => Array.isArray(legs) && legs.length > 0 && legs.every(l => l && l.auto === true);
   /* one pick's state in a word, the same way the matchup page says it */
+  const n1 = v => String(Math.round(Number(v) * 10) / 10);
   const legWord = l => {
     if (LEG[l.out]) return [LEG[l.out], "is-" + l.out];
     const v = l.live;
     if (v && v.state !== "pre"){
       if (v.sure && v.now === "won") return ["Hit", "is-won"];
       if (v.sure && v.now === "lost") return ["Miss", "is-lost"];
-      return [v.v !== null && v.v !== undefined ? "Live, " + v.v : "Live", "is-live"];
+      return ["Live", "is-live"];
     }
     return [l.auto === false ? "Needs the slip" : "", ""];
   };
@@ -144,7 +145,7 @@
     if (!p){
       li.classList.add("is-empty");
       if (shutOf(board.weeks[tab])){ li.classList.add("is-shut"); main.append(el("p", null, "Closed")); li.append(main); return li; }      /* the lineup is locked: nothing can go here now */
-      main.append(el("p", null, HINT[spot] || ""));
+      main.replaceChildren(EX.hint(spot, spot + " slot", [HINT[spot] || "", "Exile reads your screenshot and puts it in the right slot. If that slot is taken, it goes in a Flex."], "hint--pill slot__what"));
       const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet);
       li.append(main, b);
       return li;
@@ -152,25 +153,32 @@
     if (p.captain) li.classList.add("is-cpt");
     const foot = el("div", "slot__foot");
     const side = el("div", "slot__side"), x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at), c0 = p.checks || {};
-    main.append(el("h3", null, p.label));
+    main.append(el("h3", null, EX.playName(p)));                  /* a parlay is "4 leg parlay": its legs are listed below, each in its own words */
     main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
-    let more = "";
-    if (HOLD.includes(p.kind)) more = (c0.scale_pending ? "" : EX.rate(p) ? EX.rate(p) + ". " : "") + "Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".";
-    else if (p.kind === "option") more = "Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ". The chance is set at " + whenNY(p.starts_at) + ".";
-    else if (p.starts_at) more = (started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".";
-    if (more) main.append(el("p", "slot__more", more));
-    if (c0.rolled && p.open) main.append(el("p", "slot__more", "Carried over from last week. Take it off before it locks if you sold."));
+    const notes = [];                                             /* the longer sentences: one tap away, behind Details */
+    if (HOLD.includes(p.kind)){
+      if (!c0.scale_pending && EX.rate(p)) main.append(el("p", "slot__more slot__rate", EX.rate(p)));
+      notes.push("Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".", "It rides to the end of the week. It cannot be ended early.");
+    }
+    else if (p.kind === "option") notes.push("Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ".", "The chance is set at " + whenNY(p.starts_at) + ".");
+    else if (p.starts_at) notes.push((started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".");
+    if (c0.rolled && p.open) notes.push("Carried over from last week. Take it off before it locks if you sold.");
     const legs = Array.isArray(p.legs) ? p.legs.filter(l => l && l.label) : [];
+    const nums = l => { const n = EX.legNums(l); return n && n.now !== null ? n1(n.now) + " / " + (n.dir === "under" ? "under " : "") + n1(n.need) : ""; };
     if (legs.length > 1){
+      const games = legs.map(l => EX.legGame(l)), same = !!games[0] && games.every(g => g === games[0]);
+      if (same) foot.append(el("p", "slot__game", games[0]));            /* every leg on one game: the game is named once */
       const ul = el("ul", "slot__legs");
-      legs.forEach(l => { const [word, cls] = legWord(l), i = el("li", cls, l.label); i.append(el("span", null, word || (["won", "lost", "push", "void"].includes(p.status) ? "Not needed" : started ? "Waiting" : ""))); ul.append(i); });
+      legs.forEach(l => { const [word, cls] = legWord(l), i = el("li", cls), t = el("b", null, EX.legText(l)), nn = nums(l);
+        i.append(t); if (nn && !LEG[l.out]) i.append(el("em", "num", nn));
+        i.append(el("span", null, word || (["won", "lost", "push", "void"].includes(p.status) ? "Not needed" : started ? "Waiting" : "Not started"))); ul.append(i); });
       foot.append(ul);
     } else if (legs.length === 1 && legs[0].live && legs[0].live.state !== "pre" && p.status === "locked"){
-      const v = legs[0].live;
-      main.append(el("p", "slot__more slot__live", (v.v !== null && v.v !== undefined && legs[0].line !== null && legs[0].line !== undefined ? v.v + " so far, the line is " + legs[0].line + ". " : "") + [v.text, v.clock ? EX.clock(v.clock) : ""].filter(Boolean).join(", ") + "."));
+      const v = legs[0].live, nn = nums(legs[0]);
+      main.append(el("p", "slot__more slot__live", [nn, v.text, v.clock ? EX.clock(v.clock) : ""].filter(Boolean).join(", ") + "."));
     }
-    const waits = legs.filter(l => l.wait && !l.out).map(l => (legs.length > 1 ? l.label + ": " : "") + l.wait);
-    if (waits.length && p.status === "locked") foot.append(el("p", "slot__more", waits.join(" ")));
+    const waits = legs.filter(l => l.wait && !l.out).map(l => (legs.length > 1 ? EX.legText(l) + ": " : "") + l.wait);
+    if (waits.length && p.status === "locked") notes.push(...waits);
     const tags = tagsFor(p);
     if (tags.length){ const w = el("div", "slot__tags"); tags.forEach(t => w.append(el("span", ("pill " + t[1]).trim(), t[0]))); foot.append(w); }
 
@@ -215,7 +223,8 @@
     else if (p.status !== "locked") state = "Final";
     else if (YESNO.includes(p.kind) && started) state = feedGrades(p.legs) ? "Exile is following this" : "Part of this needs the settled slip";
     else if (YESNO.includes(p.kind)) state = feedGrades(p.legs) ? "Locked. Exile grades it" : "Locked";
-    side.append(el("span", "cap", state));
+    side.append(el("span", "cap", state.trim()));
+    if (notes.length) side.append(EX.hint("Details", EX.playName(p), notes, "slot__how"));
     li.append(main, side);
     if (foot.children.length) li.append(foot);
     return li;
@@ -241,8 +250,9 @@
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
     const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
-    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " slots filled." + (scored.length ? " " + pts(sum) + " points so far." : "") + (plays.length < board.lineup.length ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
-    $("b-foot").textContent = "Every play locks when it starts. Points land when it ends.";
+    /* short on purpose. The one line of help shows only while the lineup is empty: after that it lives behind the buttons */
+    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " filled." + (scored.length ? " " + pts(sum) + " so far." : "") + (!plays.length && !shutOf(w) ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
+    $("b-foot").textContent = "";
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });
   $("tab-next").addEventListener("click", () => { tab = "next"; paint(); });
@@ -285,7 +295,7 @@
     ul.replaceChildren();
     ((line && line.legs) || []).forEach(l => {
       const li = el("li", l.game ? null : "is-off");
-      li.append(el("span", null, l.label), el("em", null, l.fair !== null && l.fair !== undefined ? pct(l.fair) : ""));
+      li.append(el("span", null, EX.legText(l)), el("em", null, l.fair !== null && l.fair !== undefined ? pct(l.fair) : ""));
       const bits = [];
       if (l.market === "player_prop" && l.player) bits.push(l.player + ", " + (STAT[l.stat] || "a stat Exile does not read") + (l.line !== null && l.line !== undefined && l.ou ? ", " + (l.ou === "under" ? "under " + l.line : Number.isInteger(l.line + 0.5) ? (l.line + 0.5) + " or more" : "over " + l.line) : "") + ".");
       if (l.period && PERIOD[l.period]) bits.push("The " + PERIOD[l.period] + " only.");
@@ -338,7 +348,7 @@
     const r = out.read, line = out.line, k = r.kind, yn = YESNO.includes(k);
     const names = $("got-names"); names.replaceChildren(); names.hidden = true;
     $("got-kind").textContent = [KIND[k] || "Play", r.platform].filter(Boolean).join(", ");
-    $("got-label").textContent = r.label || r.ticker || "Your play";
+    $("got-label").textContent = (yn && line && line.legs && line.legs.length > 1 ? line.legs.length + " leg parlay" : EX.whole(r.label, 80)) || r.ticker || "Your play";
     let sub = "", src = "", where = "";
     const w = out.where, land = landing(out.math ? out.math.chance : null, w ? w.week : board.weeks.live.id);
     const flexLine = land.name ? "Goes in a Flex slot. " : "No room: both Flex slots are taken that week. ";

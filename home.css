@@ -72,3 +72,4 @@ a.demo:hover{transform:translateY(-3px);border-color:var(--blue)}
 @media (max-width:480px){
   .top nav .linkbtn{display:none}
 }
+.mm__t small.neg{color:var(--neg);font-weight:600}

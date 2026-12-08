@@ -91,7 +91,7 @@
       const stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       stat("Record", rec(p.record)); stat("Hit rate", p.stats.hit_rate === null ? "None yet" : p.stats.hit_rate + "%");
       stat("Average week", p.stats.avg_week === null ? "None yet" : EX.week(p.stats.avg_week)); stat("Best week", p.stats.best_week === null ? "None yet" : EX.week(p.stats.best_week));
-      if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", pts(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, p.stats.best_play.label)); }
+      if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", pts(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, EX.playName({label: p.stats.best_play.label}))); }
       const vs = $("g-vs"); vs.hidden = !p.versus || !(p.versus.w + p.versus.l + p.versus.t);
       if (!vs.hidden) vs.textContent = "You are " + rec(p.versus) + " against " + p.user.name.split(" ")[0] + ".";
       $("g-acts").hidden = !p.self;
@@ -100,7 +100,7 @@
       const pk = $("g-picks"); pk.replaceChildren();
       p.recent.forEach(s => {
         const li = el("li", "glass"), a = el("div");
-        a.append(el("b", null, s.label), el("small", null, [s.spot, KIND[s.kind] || "Play", "week of " + weekName(String(s.week))].join(", ") + (s.captain ? ". Captain" : "")));
+        a.append(el("b", null, EX.playName(s)), el("small", null, [s.spot, KIND[s.kind] || "Play", "week of " + weekName(String(s.week))].join(", ") + (s.captain ? ". Captain" : "")));
         const r = el("div", "mg__r"); r.append(el("span", "pill" + (s.status === "won" ? " pill--pos" : s.status === "lost" ? " pill--neg" : ""), WORD[s.status] || "Final"));
         if (s.points !== null) r.append(el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)));
         li.append(a, r); pk.append(li);

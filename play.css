@@ -89,3 +89,18 @@
 .wk .btn{min-height:44px}
 .slot.is-shut{border-style:solid;opacity:.8}
 .slot.is-shut p{font-weight:600}
+
+/* v2, part B: fewer words on the page. Explanations sit behind small buttons, on phones too. */
+@media (max-width:640px){
+  .bbar .chips.bbar__how{display:flex;gap:6px;width:100%}
+  .bbar .bbar__how .chip{min-height:44px;flex:1 1 auto;justify-content:center;padding:0 10px}
+}
+.slot__what{font-size:.8rem;font-weight:600}
+.slot__how{justify-self:end}
+.slot__rate{font-weight:600;color:var(--ink)}
+.slot__game{margin:10px 0 0;font-size:.8rem;font-weight:600;color:var(--ink)}
+.slot__game+.slot__legs{margin-top:6px}
+.slot__legs li{align-items:baseline}
+.slot__legs li b{flex:1 1 auto;min-width:0;font-weight:500;color:inherit;overflow-wrap:anywhere}
+.slot__legs li em{font-style:normal;font-weight:700;color:var(--ink);white-space:nowrap}
+.slot .mini{min-height:44px}
