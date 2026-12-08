@@ -147,3 +147,17 @@
 /* v2: scores the viewer may not see yet, and the deadline in plain words */
 .lg__pts.is-veil small.lg__veil{min-width:3.2ch;font-size:.76rem;font-weight:600}
 .lg__dl{margin:-4px 2px 10px;color:var(--ink);font-weight:500}
+
+/* ---------- Mix 1: big numbers in the tall number face, and the week by week rows as ticket stubs ---------- */
+.lg__pts b{font-family:var(--num);font-weight:800;font-size:1.5rem;line-height:1;letter-spacing:-.01em;color:var(--mute)}
+.lg__pts b.is-up{font-weight:800;color:var(--ink)}
+.lg__aw em{font-family:var(--num);font-weight:800;font-size:1.5rem;line-height:1}
+.lg__table td.num:nth-child(n+3){font-family:var(--num);font-weight:800;font-size:1.3rem;line-height:1;letter-spacing:0}
+.lg__table td.num:first-child{font-family:var(--num);font-weight:600;font-size:1.05rem}
+.mg__stats dd{font-family:var(--num);font-weight:800;font-size:1.9rem;line-height:1.05;letter-spacing:-.01em}
+.mg__stats dd small{font-family:var(--ui)}
+.mg__r b.num{font-family:var(--num);font-weight:800;font-size:1.4rem;line-height:1}
+.bs__n{font-family:var(--num);font-weight:800;font-size:.86rem;line-height:1.15}
+.mg__picks li>a.mg__wk.tk b{text-decoration:none}
+.mg__picks li>.mg__wk.tk{display:grid;gap:0}
+.mg__wk.tk--off{min-height:56px}

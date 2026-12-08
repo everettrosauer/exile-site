@@ -64,12 +64,13 @@
       rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
       const ul = $("g-weeks"); ul.replaceChildren();
       rows.forEach(r => {
-        const li = el("li", "glass"), a = el(r.opp ? "a" : "div", "mg__wk");
+        /* each week as a ticket stub: how it went and who it was against on the left, the score on the stub */
+        const li = el("li"), a = el(r.opp ? "a" : "div", "mg__wk tk"), m = el("span", "tk__m"), st = el("span", "tk__s");
         if (r.opp) a.href = "/matchup?id=" + r.gid;
-        a.append(el("b", null, "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", null, weekName(String(r.week)) + (r.league ? ", " + r.league : "") + r.badges.map(x => ". " + x).join("") + (r.block ? ". On the Block" : "")));
-        const d = el("div", "mg__r");
-        if (r.opp){ d.append(el("span", "pill" + (r.out === "W" ? " pill--pos" : r.out === "L" ? " pill--neg" : ""), r.out === "W" ? "Won" : r.out === "L" ? "Lost" : r.out === "T" ? "Tie" : "Live")); d.append(el("b", "num", EX.week(r.mine) + " to " + EX.week(r.theirs))); }
-        li.append(a, d); ul.append(li);
+        if (r.opp) m.append(el("small", "tk__k" + (r.out === "W" ? " is-pos" : r.out === "L" ? " is-neg" : r.out === "T" ? " is-flat" : ""), r.out === "W" ? "Won" : r.out === "L" ? "Lost" : r.out === "T" ? "Tie" : "Live"));
+        m.append(el("b", "tk__name", "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", "tk__sub", weekName(String(r.week)) + (r.league ? ", " + r.league : "") + r.badges.map(x => ". " + x).join("") + (r.block ? ". On the Block" : "")));
+        if (r.opp) st.append(el("b", "tk__n d", EX.week(r.mine)), el("small", "tk__l", "to " + EX.week(r.theirs)));
+        a.append(m, st); li.append(a); ul.append(li);
       });
       $("g-weeks-wrap").hidden = !rows.length;
     } catch (_) {}
