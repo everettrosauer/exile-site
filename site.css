@@ -299,3 +299,79 @@ html.is-app footer{display:none}
 .pop--info .pop__body>p:first-child,.pop--info .pop__body>ul:first-child{margin-top:0}
 .pop--info .actions{margin-top:18px}
 .pop--info .pop__body>ul+p{margin-top:14px}
+
+/* ---------- Mix 1: ticket rows, the leg chain and small parts shared by the matchup and the lineup ----------
+   A pick is a ticket stub: what it is on the left, one big number on the stub, a dashed tear line with two notches between them.
+   The notches are real cut outs (a mask on the row's own background), so they sit right on any ground. */
+:root{--tk:#FFFFFF;--tk-line:#C9D2F2;--tk-dim:#6C79AB;--hit:#0E9B62;--stub:clamp(92px,27vw,116px)}
+:root[data-theme="night"]{--tk:#18245C;--tk-line:rgba(160,180,255,.32);--tk-dim:#A9B6E4;--hit:#2FBF82}
+.tks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.tk{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) var(--stub);width:100%;min-height:76px;margin:0;padding:0;border:0;border-radius:20px;background:none;color:var(--ink);font-family:var(--ui);text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tk::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:20px;background:var(--tk);--nx:calc(100% - var(--stub));
+  -webkit-mask:radial-gradient(circle 10px at var(--nx) 0,#0000 9.5px,#000 10px),radial-gradient(circle 10px at var(--nx) 100%,#0000 9.5px,#000 10px);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle 10px at var(--nx) 0,#0000 9.5px,#000 10px),radial-gradient(circle 10px at var(--nx) 100%,#0000 9.5px,#000 10px);mask-composite:intersect}
+button.tk,a.tk{cursor:pointer;transition:transform .15s var(--ease)}
+button.tk:hover,a.tk:hover{transform:translateY(-1px)}
+.tk:focus-visible{border-radius:20px;outline-offset:2px}
+.tk__m{display:grid;align-content:center;gap:2px;min-width:0;padding:13px 10px 13px 16px}
+.tk__m>*{min-width:0;overflow-wrap:anywhere}
+.tk__k{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;font-size:.72rem;font-weight:600;line-height:1.3;color:var(--blue)}
+.tk__k.is-pos{color:var(--pos)} .tk__k.is-neg{color:var(--neg)} .tk__k.is-flat{color:var(--mute)}
+.tk__c{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--tk);font-size:.62rem;font-weight:700;line-height:1}
+.tk__name{font-size:1rem;font-weight:600;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tk__sub{font-size:.74rem;line-height:1.35;color:var(--mute)}
+.tk__sub.is-live{color:var(--blue);font-weight:500}
+.tk__note{font-size:.72rem;font-weight:600;line-height:1.3;color:var(--blue)}
+.tk__s{position:relative;display:grid;place-content:center;justify-items:center;gap:3px;min-width:0;padding:8px 6px;text-align:center}
+.tk__s::before{content:"";position:absolute;left:-1px;top:13px;bottom:13px;border-left:2px dashed var(--tk-line)}
+.tk__n{font-size:clamp(30px,9.2vw,36px);white-space:nowrap;color:var(--ink)}
+.tk__n.is-blue{color:var(--blue)}
+.tk__n--word{font-family:var(--ui);font-size:.84rem;font-weight:600;letter-spacing:0;line-height:1.2;white-space:normal}
+.tk__l{font-size:.66rem;line-height:1.2;color:var(--mute)}
+.tk.is-off{opacity:.62}
+.tk.is-key::before{box-shadow:inset 0 0 0 2px var(--blue)}
+/* an empty slot: a slim dashed stub */
+.tk--empty{min-height:56px;cursor:default}
+.tk--empty::before{background:none;border:1.5px dashed var(--tk-line);-webkit-mask:none;mask:none}
+.tk--empty .tk__m{padding-top:8px;padding-bottom:8px}
+.tk--empty .tk__k{color:var(--mute)}
+.tk--empty .tk__name{font-size:.92rem;color:var(--mute)}
+.tk--empty .tk__s::before{display:none}
+.tk--empty .tk__l{font-size:.72rem;font-weight:600}
+a.tk--empty.is-open::before{border-color:var(--blue)}
+a.tk--empty.is-open .tk__name,a.tk--empty.is-open .tk__l{color:var(--blue)}
+.tk--empty.is-shut::before{border-style:solid}
+/* the leg chain: one small mark for each pick in a parlay, joined up. Hit, live, waiting, missed. */
+.chain{display:flex;flex-wrap:wrap;align-items:center;row-gap:6px;margin-top:6px;padding:2px 0}
+.chain i{position:relative;flex:none;display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--tk-line);background:var(--tk)}
+.chain i+i{margin-left:14px}
+.chain i+i::before{content:"";position:absolute;right:calc(100% + 2.5px);top:50%;width:14px;height:3px;margin-top:-1.5px;background:var(--tk-line)}
+.chain--many i+i{margin-left:5px}
+.chain--many i+i::before{width:5px}
+.chain i.is-hit{background:var(--hit);border-color:var(--hit)}
+.chain i.is-hit::before{background:var(--hit)}
+.chain i.is-hit::after{content:"";width:7px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg) translate(.5px,-1px)}
+.chain i.is-live{border-color:var(--blue);box-shadow:0 0 0 4px rgba(36,55,201,.16);animation:chainlive 1.8s ease-in-out infinite}
+.chain i.is-live::before{background:var(--blue)}
+.chain i.is-live::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.chain i.is-miss{background:var(--neg);border-color:var(--neg)}
+.chain i.is-miss::before{background:var(--neg)}
+.chain i.is-miss::after{content:"";width:8px;height:8px;background:linear-gradient(45deg,transparent 40%,#fff 40% 60%,transparent 60%),linear-gradient(-45deg,transparent 40%,#fff 40% 60%,transparent 60%)}
+@keyframes chainlive{0%,100%{box-shadow:0 0 0 3px rgba(36,55,201,.2)}50%{box-shadow:0 0 0 6px rgba(36,55,201,.08)}}
+:root[data-theme="night"] .chain i.is-live{box-shadow:0 0 0 4px rgba(91,118,255,.28)}
+@media (prefers-reduced-motion:reduce){ .chain i.is-live{animation:none} button.tk,a.tk{transition:none} }
+/* the message box: a label, one line to type in, Send */
+.say__top{display:flex;align-items:center;gap:4px 10px;min-height:28px;font-size:.84rem;font-weight:600;color:var(--ink)}
+.say__top label{margin-right:auto}
+.say__top .count{float:none;font-weight:400;font-size:.76rem;color:var(--mute);font-variant-numeric:tabular-nums}
+.say__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+.say__row input{min-width:0;height:48px;padding:0 14px;border:1.5px solid var(--tk-line);border-radius:14px;background:var(--tk);color:var(--ink);font:400 1rem/1.2 var(--ui)}
+.say__row input:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+.say__go.btn{min-height:48px;padding:0 22px;border-radius:14px;box-shadow:none}
+.say__how.hint{min-height:44px;margin:-8px 0;font-weight:500;white-space:nowrap}
+.say__top label,.say__top .count{white-space:nowrap}
+@media (max-width:359px){      /* a narrow phone: the words give way to a small "i" in a ring, same button */
+  .say__how.hint{justify-content:center;min-width:44px;text-decoration:none}
+  .say__how span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .say__how::before{content:"i";display:grid;place-items:center;width:20px;height:20px;border:1.6px solid currentColor;border-radius:50%;font-size:.72rem;font-weight:700;line-height:1}
+}

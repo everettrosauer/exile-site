@@ -1,12 +1,12 @@
-/* The matchup: you against one league mate for the week. Both lineups side by side, slot by slot,
-   the score, what changed it, and what could still change it. The server works all of that out.
-   This page shows it, and checks again while games are on. */
+/* The matchup: you against one league mate for the week. One dark scoreboard (the score, the win chance, what could
+   swing it), then both lineups as ticket stubs behind two tabs, and each pick opened up. The server works all of the numbers out. This page shows them, and checks again while games are on. */
 (function(){
   "use strict";
   const {$, el, call, pts, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, clock, clockShort} = EX;
   const VIEWS = ["m-wait", "m-oops", "m-out", "m-none", "m-in"], show = id => EX.show(VIEWS, id);
   const demo = EX.q.get("demo") === "1";
   let M = null, timer = null, last = null, openPick = null;
+  const SAY = [["m-say", "m-say-n", "m-say-go"]];      /* the message box */
   let V = null, viewFor = null;          /* the league view, for the win streaks. It loads after the first paint and may never arrive. */
 
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final"};
@@ -42,6 +42,13 @@
     return {word: l.wait ? "Waiting" : "Not started", cls:"is-wait", key:"wait"};
   }
   const n1 = v => String(Math.round(Number(v) * 10) / 10);
+  /* A team pick, when the server says which score is the picked team's: its own score, the other one, and the lead. */
+  const teamNums = l => {
+    const v = l.live; if (!v || v.state === "pre" || (l.on !== "home" && l.on !== "away") || num(v.hs) === null || num(v.as) === null) return null;
+    const own = l.on === "home" ? Number(v.hs) : Number(v.as), opp = l.on === "home" ? Number(v.as) : Number(v.hs);
+    return {own, opp, lead: own - opp, need: num(l.need)};
+  };
+  const signed = v => (v > 0 ? "+" : v < 0 ? "−" : "") + n1(Math.abs(v));
   /* One leg, drawn with numbers: what it has now, what it needs, a bar between them, and its state.
      A team pick shows the score. `withGame` is false when every leg is on the same game and the game is named once above. */
   function legRow(l, p, withGame){
@@ -97,28 +104,49 @@
   const shortNY = iso => { const d = new Date(iso); return dayT.format(d) + " " + hourT.format(d).toLowerCase() + " ET"; };
   const ago = iso => { const m = Math.round((nowMs() - Date.parse(iso)) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " hr ago" : dayNY(iso); };
   const tidy = t => String(t || "").replace(/\s?\d+ open slots? left\./, "").trim();      /* the open slot count already sits under each name */
-  const legCount = p => { const t = p.legs.length, hit = p.legs.filter(l => legState(l).word === "Hit").length; return t > 1 ? hit + " of " + t + " hit" : ""; };
   const markWords = p => { const c = {hit:0, live:0, miss:0, wait:0}; p.legs.forEach(l => c[legState(l, p).key]++); return [[c.hit, "hit"], [c.live, "live"], [c.miss, "missed"], [c.wait, "waiting"]].filter(x => x[0]).map(x => x[0] + " " + x[1]).join(", "); };
 
-  /* ---------- the score ---------- */
+  /* ---------- the scoreboard ---------- */
+  const NS = "http://www.w3.org/2000/svg";
+  const icon = (d, box) => { const s = document.createElementNS(NS, "svg"), p = document.createElementNS(NS, "path"); s.setAttribute("viewBox", box || "0 0 24 24"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); p.setAttribute("d", d); s.append(p); return s; };
+  const CUP = "M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3", CHECK = "M3.2 8.4l3 3 6.6-7", LOCK = "M4.5 7.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zM5.6 7.5V5.4a2.4 2.4 0 0 1 4.8 0v2.1";
+  /* a percent in the tall face: the digits big, the sign and any word small */
+  const big = (node, word) => { node.replaceChildren(); const m = /^(under |over )?(\d+)(%\+?)$/.exec(word); if (!m){ node.textContent = word; return; } if (m[1]) node.append(el("small", null, m[1])); node.append(m[2], el("small", null, m[3])); };
+  /* Is the week decided, and for whom? `key` is "a", "b" or null for a tie. */
+  function result(){
+    const w = M.win && M.win.show ? M.win : null, r = sideOf("b");
+    const done = !!r && !M.hidden && (M.status === "final" || !!(w && w.final));
+    if (!done) return {done: false, key: null, line: ""};
+    let key = null;
+    if (M.winner) key = M.winner === M.a.user.id ? "a" : "b";
+    else if (M.status !== "final" && w && w.a && w.b){ const ac = num(w.a.chance) || 0, bc = num(w.b.chance) || 0; key = ac > bc ? "a" : bc > ac ? "b" : null; }
+    const said = w && w.final && w.lines && w.lines.win;      /* the server's own sentence when it sends one */
+    return {done: true, key, line: said || (!key ? "A tie. Nobody takes the week" : (M.me === key ? "You" : first(key)) + " won the week")};
+  }
   function paintScore(){
-    const l = sideOf(L()), r = sideOf(R());
-    const whoBox = (node, s, k, right) => {
+    const l = sideOf(L()), r = sideOf(R()), wk = M.week || {}, res = result();
+    const whoBox = (node, s, k) => {
       node.replaceChildren();
-      if (!s){ node.append(el("b", null, "Week off")); node.removeAttribute("href"); return; }
+      if (!s){ node.className = "sb__who--off"; node.removeAttribute("href"); node.removeAttribute("title"); node.textContent = "Week off"; return; }
+      node.className = "sb__who" + (k === R() ? " sb__who--r" : "");
       node.href = demo ? "#" : "/manager?user=" + s.user.id + "&back=" + encodeURIComponent(location.pathname + location.search);
-      const t = el("span", "sb__name");
-      const nm = el("b"); if (M.me === k) nm.textContent = "You"; else { const parts = s.user.name.split(" "); nm.append(parts[0]); if (parts.length > 1) nm.append(el("span", "sb__rest", " " + parts.slice(1).join(" "))); }
-      t.append(nm, el("small", null, rec(s.record) + (s.record.rank ? ", " + ord(s.record.rank) : "")));
-      const n = num(s.picks);
-      const slots = el("small", "sb__open", veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " in" : "No picks yet") : s.open ? s.open + " open slot" + (s.open > 1 ? "s" : "") : M.week.state === "over" ? "" : s.closed || s.locked_in ? "Locked" : "Lineup full");      /* short: three digit scores need the middle of the row */
+      node.title = s.user.name;
+      const t = el("span", "sb__name"), sub = el("span", "sb__sub"), n = num(s.picks);
+      sub.append(el("small", "sb__rec", rec(s.record) + (s.record && s.record.rank ? ", " + ord(s.record.rank) : "")));
+      /* short, and only what the rows below do not already show: a hidden lineup's count, or that a lineup is locked */
+      const shut = x => !!(x && (x.closed || x.locked_in)), oneShut = shut(l) !== shut(r);      /* once both are locked the word says nothing new */
+      const state = veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " in" : "No picks yet") : wk.state !== "over" && M.status !== "final" && shut(s) && oneShut ? "Locked" : "";
+      if (state) sub.append(el("small", "sb__open", state));
       const run = el("small", "sb__run"); run.dataset.side = k; run.hidden = true;      /* the win streak flame lands here once the league view is in */
-      t.append(slots, run);
+      sub.append(run);
+      const nm = el("span", "sb__nm"); nm.append(el("b", null, M.me === k ? "You" : s.user.name.split(" ")[0]));
+      if (res.done && res.key === k){ const won = el("small", "sb__won"); won.append(icon(CHECK, "0 0 16 16"), "Won"); nm.append(won); }      /* the winner, said in a word as well as shown */
+      t.append(nm, sub);
       node.append(avatar(s.user), t);
     };
     const says = $("sb-says"); says.replaceChildren();
-    [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say"); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
-    whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R(), true);
+    [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say" + (k === R() ? " is-r" : "")); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
+    whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R());
     const lp = l ? num(l.points) : 0, rp = r ? num(r.points) : 0, both = lp !== null && rp !== null;      /* null: that lineup is hidden */
     counting++;                                              /* a fresh score ends any count that is still running */
     const set = (id, v, key) => {
@@ -127,56 +155,71 @@
       if (v !== null && was !== undefined && was !== null && was !== v){ n.classList.remove("bump"); void n.offsetWidth; n.classList.add("bump"); }
     };
     set("sb-l-pts", lp, "lp"); set("sb-r-pts", rp, "rp");
-    const winOn = paintWin();
-    $("sb-score").classList.toggle("is-solo", !r); $("sb-bar").parentElement.hidden = !r || !both || winOn;      /* one bar at a time: the win chance bar replaces the score bar */
-    $("sb-l-pts").classList.toggle("is-lead", both && lp > rp); $("sb-r-pts").classList.toggle("is-lead", both && rp > lp);
+    $("sb-row").classList.toggle("is-solo", !r);
+    /* final: the winner is the bright one, and one line says who took the week */
+    const sb = $("m-sb"); sb.classList.toggle("is-over", res.done); sb.classList.toggle("is-tied", res.done && !res.key);
+    $("sb-l-pts").classList.toggle("is-win", res.done && res.key === L()); $("sb-r-pts").classList.toggle("is-win", res.done && res.key === R());
+    const fin = $("sb-final"); fin.hidden = !res.done; fin.replaceChildren();
+    if (res.done){ fin.className = "sb__final" + (res.key && (!M.me || res.key === M.me) ? "" : " is-flat"); fin.append(icon(CUP), el("span", null, res.line)); }
+    const winOn = paintWin(res.done), swingOn = paintSwing(winOn);
+    $("sb-bar").parentElement.hidden = !r || !both || winOn || res.done;      /* one bar at a time: the win chance rope replaces the plain score bar */
     if (both){ const span = Math.max(6, Math.abs(lp) + Math.abs(rp)), share = Math.max(8, Math.min(92, 50 + (lp - rp) / span * 42)); $("sb-bar").style.width = share + "%"; }
-    const mine = M.me ? M.outlook[M.me] : M.outlook.a, theirs = M.me ? M.outlook[M.me === "a" ? "b" : "a"] : M.outlook.b;
+    const mine = M.me ? M.outlook[M.me] : M.outlook.a;
     const hid = !!M.hidden || veiled(l) || veiled(r);         /* while a lineup is hidden its line sits on the hidden card, once */
-    const mineT = hid ? "" : short(look(tidy(mine))), theirsT = hid || !r ? "" : short(look(tidy(theirs)));
-    $("sb-look").textContent = mineT ? (M.me ? "" : who("a") + ": ") + mineT : ""; $("sb-look").hidden = !mineT;
-    $("sb-look2").textContent = theirsT ? who(R()) + ": " + theirsT : ""; $("sb-look2").hidden = !theirsT;
+    const mineT = hid ? "" : short(look(tidy(mine)));
+    $("sb-look").textContent = mineT ? (M.me ? "" : who("a") + ": ") + mineT : "";
+    $("sb-look").hidden = !mineT || swingOn;                  /* the swing line says what could change it: the plain line then waits in How it adds up */
+    const w = M.win || {}, proj = winOn && w[L()] && w[L()].proj_text ? w[L()].proj_text : "";
+    $("wc-proj").textContent = proj; $("wc-proj").hidden = !proj;
     paintNext();
     const leader = !both ? "" : lp > rp ? "l" : rp > lp ? "r" : "";
     if (last && last.leader && leader && last.leader !== leader) EX.toast("Lead change. " + (leader === "l" ? who(L()) : who(R())) + (leader === "l" && M.me ? " are" : " is") + " in front.");
     last = {lp, rp, leader};
-    const meSide = M.me ? sideOf(M.me) : null;
-    $("m-add").hidden = !(meSide && meSide.open > 0 && !meSide.closed) || demo;
     paintLock();
   }
 
   /* ---------- head to head win chance ----------
-     Everything here comes from the server's `win` block. The page works nothing out: it draws the split and prints the lines.
-     Shown only when the server says so (both lineups closed). The notes sit behind a small button. */
+     Everything here comes from the server's `win` block. The page works nothing out: it draws the split and prints the numbers.
+     Shown only when the server says so, and never once the week is decided. The notes sit behind the small button in the middle. */
   const pctWord = (c, final) => { const p = Math.round(c * 100); return final ? p + "%" : c > 0.99 ? "99%+" : c < 0.01 ? "under 1%" : Math.max(1, Math.min(99, p)) + "%"; };
-  function paintWin(){
+  function paintWin(done){
     const box = $("m-win"), w = M.win;
-    const ok = !!(w && w.show && w.a && w.b && num(w.a.chance) !== null && num(w.b.chance) !== null && sideOf("b"));
+    const ok = !done && !!(w && w.show && w.a && w.b && num(w.a.chance) !== null && num(w.b.chance) !== null && sideOf("b"));
     box.hidden = !ok; if (!ok) return false;
-    const lk = L(), rk = R(), lc = num(w[lk].chance), rc = num(w[rk].chance), tie = num(w.tie) || 0, lines = w.lines || {};
-    $("wc-line").textContent = lines.win || (who(lk) === "You" ? "Win chance " : who(lk) + ": win chance ") + pctWord(lc, w.final);
-    const lseg = $("wc-l"), rseg = $("wc-r"), tseg = $("wc-t"), sum = lc + rc + tie || 1;
-    /* the split is true to the numbers, but each side keeps room for its own percent */
-    const tw = tie >= 0.005 ? Math.max(10, Math.min(64, tie / sum * 100)) : 0, room = 100 - tw;
-    const lw = Math.max(18, Math.min(room - 18, lc / (lc + rc || 1) * room));
-    lseg.style.flexBasis = lw + "%"; lseg.textContent = pctWord(lc, w.final);
-    rseg.textContent = pctWord(rc, w.final);
-    tseg.hidden = !tw; tseg.style.flexBasis = tw + "%"; tseg.textContent = tw ? "Tie" : "";
-    box.classList.toggle("is-final", !!w.final); box.classList.toggle("is-behind", rc > lc);
-    $("wc-ln").textContent = who(lk); $("wc-rn").textContent = who(rk);
-    $("wc-bar").setAttribute("aria-label", who(lk) + " " + pctWord(lc, w.final) + ", " + who(rk) + " " + pctWord(rc, w.final) + (lines.tie ? ", " + lines.tie : ""));
-    const proj = $("wc-proj"); proj.replaceChildren();
-    [w[lk].proj_text, w[rk].proj_text, lines.tie].filter(Boolean).forEach(t => proj.append(el("span", null, t)));
-    proj.hidden = !proj.children.length;
-    $("wc-how").hidden = !((lines.notes || []).length || w.basis);
+    const lk = L(), rk = R(), lc = num(w[lk].chance), rc = num(w[rk].chance), tie = num(w.tie) || 0, lines = w.lines || {}, sum = lc + rc + tie || 1;
+    const said = lines.win && !/win chance/i.test(lines.win) ? lines.win : "";      /* a sentence of its own from the server, like a clinched week */
+    box.classList.toggle("is-said", !!said); box.classList.toggle("is-behind", rc > lc);
+    $("wc-line").textContent = said || "Win chance";
+    big($("wc-l"), pctWord(lc, w.final)); big($("wc-r"), pctWord(rc, w.final));
+    /* the rope is true to the numbers; the knob only stays clear of the two ends */
+    const split = Math.max(3, Math.min(97, lc / sum * 100)), tw = tie >= 0.005 ? Math.min(100 - split, tie / sum * 100) : 0;
+    $("wc-fill").style.width = split + "%"; $("wc-knob").style.left = split + "%";
+    const band = $("wc-tb"); band.hidden = !tw; band.style.left = split + "%"; band.style.width = tw + "%";
+    const tl = $("wc-t"); tl.hidden = !tw; tl.textContent = tw ? lines.tie || "Tie " + pctWord(tie, false) : "";
+    const spoken = (lines.win ? lines.win + ". " : "") + who(lk) + " " + pctWord(lc, w.final) + ", " + who(rk) + " " + pctWord(rc, w.final) + (lines.tie ? ", " + lines.tie : "");
+    $("wc-bar").setAttribute("aria-label", spoken);
+    $("wc-how").setAttribute("aria-label", (said || "Win chance") + ". How this is worked out");
     return true;
   }
   function winNotes(){
     const w = M.win || {}, lines = w.lines || {}, out = [];
     out.push("Each side's chance to win this week, worked out from the picks that are locked and how their games are going right now.");
+    const proj = [w[L()] && w[L()].proj_text, w[R()] && w[R()].proj_text, lines.tie].filter(Boolean);
+    if (proj.length){ const ul = el("ul", "rows"); proj.forEach(t => { const li = el("li"); li.append(el("span", null, t)); ul.append(li); }); out.push(ul); }
     if ((lines.notes || []).length){ const ul = el("ul", "ticks"); lines.notes.forEach(t => ul.append(el("li", null, t))); out.push(ul); }
     if (w.as_of) out.push("Worked out " + ago(w.as_of) + ".");
     return out;
+  }
+  /* ---------- the live swing line ----------
+     What one open pick would do to the win chance, in the server's words (`win.swings`). The first one for the viewer's own side,
+     with its percent made bold. Nothing when the server sends none. */
+  function paintSwing(winOn){
+    const box = $("m-swing"), list = M.win && Array.isArray(M.win.swings) ? M.win.swings : [];
+    const it = winOn && M.me ? list.find(x => x && x.side === M.me && typeof x.text === "string" && x.text.trim()) : null;
+    box.hidden = !it; if (!it) return false;
+    const t = $("sw-text"); t.replaceChildren();
+    short(it.text.trim()).split(/(\d+(?:\.\d+)?%)/).forEach((part, i) => { if (part) t.append(i % 2 ? el("b", null, part) : part); });
+    return true;
   }
 
   /* ---------- lock in my lineup, and the deadline in plain words ---------- */
@@ -188,7 +231,7 @@
     row.hidden = !can && !d.textContent;
   }
 
-  /* What to come back for: the next game either lineup has a pick on. */
+  /* What to come back for: the game that is on, or the next game either lineup has a pick on. One dark strip. */
   function paintNext(){
     const n = $("sb-next"), now = nowMs(), games = new Map(), on = new Map();
     ["a", "b"].forEach(k => { const sd = open2(k); if (sd) sd.slots.forEach(x => { if (x.empty || x.status !== "locked") return; x.legs.forEach(l => {
@@ -198,115 +241,134 @@
       const t = l.starts ? Date.parse(l.starts) : NaN; if (!(t > now)) return;
       const g = games.get(key) || {name: l.game || l.label, at: l.starts, t, a:0, b:0}; g[k]++; games.set(key, g);
     }); }); });
-    const me = M.me, whoHas = g => { const mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0; return !me ? "" : mine && theirs ? " You both have a pick on it." : mine ? " You have a pick on it." : " " + first(other(me)) + " has a pick on it."; };
-    const live = [...on.values()].sort((x, y) => (me ? (y[me] > 0) - (x[me] > 0) : 0));   /* a game you have a pick on comes first */
-    n.classList.toggle("is-live", live.length > 0);
-    if (live.length){                                    /* a game is on: the score first, short enough for a phone */
-      const g = live[0], mine = me ? g[me] : 0, theirs = me ? g[other(me)] : 0;
-      const whose = !me ? "" : mine && theirs ? " You both have a pick." : mine ? " Your pick." : " " + first(other(me)) + "'s pick.";
-      n.textContent = "";
-      n.append(el("b", null, "Live now"), ": " + (g.text ? g.text.replace(/^.* in that part\. /, "") + (g.clock ? ". " + clock(g.clock) : "") : g.name) + "." + whose + (live.length > 1 ? " " + (live.length - 1) + " more live." : ""));
+    const me = M.me, live = [...on.values()].sort((x, y) => (me ? (y[me] > 0) - (x[me] > 0) : 0));   /* a game you have a pick on comes first */
+    n.replaceChildren(); n.classList.toggle("is-live", live.length > 0);
+    if (live.length){                                    /* a game is on: its score in the tall face, and the clock */
+      const g = live[0], score = g.text ? String(g.text).replace(/^.* in that part\. /, "") : "";
+      n.append(el("span", "tick__k", live.length > 1 ? live.length + " live" : "Live now"), el("b", score ? "tick__v d" : "tick__v tick__v--name", score || g.name));
+      if (g.clock) n.append(el("span", "tick__c", clockShort(g.clock)));
       n.hidden = false; return;
     }
     const next = [...games.values()].sort((x, y) => x.t - y.t)[0];
     if (!next){ n.hidden = true; return; }
-    n.textContent = "Next: " + next.name + ", " + shortNY(next.at) + "." + whoHas(next); n.hidden = false;
+    n.append(el("span", "tick__k", "Next"), el("b", "tick__v tick__v--name", next.name), el("span", "tick__c", shortNY(next.at)));
+    n.hidden = false;
   }
 
-  /* ---------- the slots, side by side ---------- */
-  function tile(s, k){
+  /* ---------- the picks: two tabs, and each pick as a ticket stub ---------- */
+  const pctShort = p => EX.pct0(p).replace("under 1%", "<1%").replace("over 99%", "99%+");
+  /* A pick's state in a word or two, for the small line on top of its ticket: "Long shot, live". */
+  function stateWord(s){
+    const c = chip(s);
+    if (s.status !== "locked") return {t: ({Hit:"hit", Miss:"missed", Push:"push", Void:"void"})[c.word] || "final", cls: c.cls === "pill--pos" ? "is-pos" : c.cls === "pill--neg" ? "is-neg" : "is-flat"};
+    if (c.word === "Needs the slip") return {t: "needs the slip", cls: ""};
+    if (c.word === "Starting") return {t: "starting", cls: ""};
+    if (c.word === "Live") return {t: "live", cls: ""};
+    if (c.word === "Can change") return {t: "can change", cls: ""};
+    return {t: s.starts_at && Date.parse(s.starts_at) > nowMs() ? "starts " + shortNY(s.starts_at) : "set", cls: ""};
+  }
+  /* The big number on the stub: points once it is graded, a holding's points so far, or the chance to hit while it is open. */
+  function stub(s){
+    const box = el("span", "tk__s"), graded = s.status !== "locked", hold = HOLD.has(s.kind), ch = EX.chanceOf(s), tone = v => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+    const put = (text, cls, label) => { box.append(el("b", ("tile__pts tk__n d " + (cls || "")).trim(), text)); if (label) box.append(el("small", "tk__l", label)); };
+    if (graded && s.points !== null) put(pts(s.points), tone(s.points), s.status === "push" ? "push" : s.status === "void" ? "void" : "points");
+    else if (graded) put(WORD[s.status] || "Final", "tk__n--word", "");
+    else if (hold && s.points !== null) put(pts(s.points), tone(s.points), "so far");
+    else if (!hold && ch) put(pctShort(ch.p), s.state === "live" ? "is-blue" : "", ch.basis === "lock" && s.state === "live" ? "at lock" : "to hit");
+    else if (s.hit !== null) put(pts(s.hit), "", "if it hits");
+    else put(hold ? "Starting" : "Set", "tk__n--word", "");
+    return box;
+  }
+  const ADD = $("m-add"), ADDBOX = ADD.parentElement;
+  function tile(s, k, spot){
     const key = (M.keys || []).find(x => !s.empty && x.side === k && x.id === s.id);
     if (s.empty){
       const shut = !!(sideOf(k) && sideOf(k).closed), isOpen = !!s.open && !shut;      /* a closed lineup: nothing can go in this slot any more */
       const mine = M.me === k && isOpen && !demo;
-      const t = el(mine ? "a" : "div", "tile tile--empty" + (isOpen ? " is-open" : shut ? " is-shut" : ""));
+      const t = el(mine ? "a" : "div", "tile tile--empty tk tk--empty" + (isOpen ? " is-open" : shut ? " is-shut" : "")), m = el("span", "tk__m");
       if (mine) t.href = "/play";
-      t.append(el("b", null, isOpen ? "Open" : shut ? "Closed" : "Empty"));
-      if (mine) t.append(el("small", null, "Tap to fill"));
+      m.append(el("small", "tk__k", s.spot || spot), el("b", "tk__name", isOpen ? "Open" : shut ? "Closed" : "Empty"));
+      t.append(m, el("span", "tk__s"));
+      if (mine) t.lastChild.append(el("small", "tk__l", "Tap to fill"));
       return t;
     }
-    const t = el("button", "tile" + (s.captain ? " is-cpt" : "") + (s.counts ? "" : " is-off") + (key ? " is-key" : "")), c = chip(s);
+    const t = el("button", "tile tk" + (s.captain ? " is-cpt" : "") + (s.counts ? "" : " is-off") + (key ? " is-key" : "")), m = el("span", "tk__m"), sw = stateWord(s);
     t.type = "button"; t.dataset.pick = s.id; t.dataset.side = k;
     if (M.me === k && hitIds.has(s.id)) t.classList.add("is-hit");
-    const top = el("span", "tile__top"), pill = el("span", ("pill " + c.cls).trim(), c.word);
-    if (c.cls === "is-livepill"){ pill.className = "pill live"; }
-    top.append(pill);
-    if (s.captain){ const cb = el("span", "tile__c", "C"); cb.title = "Captain, counts double"; cb.setAttribute("aria-label", "Captain, counts double"); t.append(cb); }
-    const n = el("b", "tile__pts num");
-    if (s.points !== null){ n.textContent = pts(s.points); if (s.points) n.classList.add(s.points > 0 ? "pos" : "neg"); }
-    else if (s.hit !== null) n.textContent = pts(s.hit);
-    else n.textContent = "";
-    if (s.points === null && s.hit !== null) n.classList.add("is-maybe");
-    top.append(n);
-    const multi = s.legs.length > 1, name = el("span", "tile__label", EX.playName(s));       /* a parlay is "4 leg parlay": its legs are the marks below */
-    t.append(top, name);
+    const kick = el("small", "tk__k " + sw.cls, (s.spot || spot) + ", " + sw.t);
+    if (s.captain){ const cb = el("span", "tk__c tile__c", "C"); cb.title = "Captain, counts double"; cb.setAttribute("role", "img"); cb.setAttribute("aria-label", "Captain, counts double"); kick.append(" ", cb); }
+    const multi = s.legs.length > 1;
+    m.append(kick, el("span", "tile__label tk__name", EX.playName(s)));       /* a parlay is "4 leg parlay": its legs are the chain below */
+    if (multi){
+      /* one small mark for each leg, joined up: hit, miss, live or waiting */
+      const dots = el("span", "tile__legs chain" + (s.legs.length > 7 ? " chain--many" : "")); dots.setAttribute("role", "img"); dots.setAttribute("aria-label", markWords(s));
+      s.legs.forEach(l => dots.append(el("i", "is-" + legState(l, s).key)));
+      m.append(dots);
+    }
     const one = s.legs.length === 1 ? s.legs[0] : null, lv = one && !one.out && one.live && one.live.state !== "pre" ? one.live : null;
-    const waiting = s.status === "locked" && s.starts_at && Date.parse(s.starts_at) > nowMs();
     const onNow = !lv && multi && s.status === "locked" ? s.legs.filter(l => !l.out && l.live && l.live.state === "in") : [];
     const sub = [];
     if (lv){                                             /* one pick, game on: the number, the score, the clock */
-      const nums = EX.legNums(one);
-      if (nums && nums.now !== null) sub.push(n1(nums.now) + " / " + (nums.dir === "under" ? "under " : "") + n1(nums.need));
+      const nums = EX.legNums(one), tm = teamNums(one);
+      if (nums && !tm && !/lead$/.test(nums.unit) && nums.now !== null) sub.push(n1(nums.now) + " / " + (nums.dir === "under" ? "under " : "") + n1(nums.need));
       if (lv.text) sub.push(lv.text); if (lv.clock) sub.push(clockShort(lv.clock));
     } else if (onNow.length){                            /* several picks, one of them on right now: its score comes first */
       const g = onNow[0].live, more = new Set(onNow.map(l => EX.legGame(l) || l.label)).size - 1;
       if (g.text) sub.push(g.text); if (g.clock) sub.push(clockShort(g.clock));
       if (more > 0) sub.push(more + " more live");
-      const lc = legCount(s); if (lc) sub.push(lc);
-    } else {
-      if (!multi) sub.push(KIND[s.kind] || "Play");
-      const lc = legCount(s); if (lc && !waiting) sub.push(lc);
-      if (HOLD.has(s.kind) && s.move_pct !== null) sub.push(move(s.move_pct));
-      if (waiting) sub.push("starts " + shortNY(s.starts_at));
+    } else if (HOLD.has(s.kind) && s.move_pct !== null) sub.push("Moved " + move(s.move_pct));
+    if (sub.length){
+      const subEl = el("small", "tile__sub tk__sub" + (lv || onNow.length ? " is-live" : ""));
+      sub.forEach((x, i) => { subEl.append(el("span", x.length < 16 ? "nw" : null, x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
+      m.append(subEl);
     }
-    const subEl = el("small", "tile__sub" + (lv || onNow.length ? " is-live" : ""));
-    sub.forEach((x, i) => { subEl.append(el("span", x.length < 16 ? "nw" : null, x + (i < sub.length - 1 ? "," : ""))); if (i < sub.length - 1) subEl.append(" "); });
-    if (sub.length) t.append(subEl);
-    if (multi){
-      /* one small mark for each leg: hit, miss, live or waiting */
-      const dots = el("span", "tile__legs"); dots.setAttribute("role", "img"); dots.setAttribute("aria-label", markWords(s));
-      s.legs.forEach(l => dots.append(el("i", "is-" + legState(l, s).key)));
-      t.append(dots);
-      /* wide screens have room to list the picks right on the card */
-      const more = el("span", "tile__list");
-      s.legs.slice(0, 6).forEach(l => { const st = legState(l, s), row = el("span", st.cls), nums = EX.legNums(l); row.append(el("span", null, EX.legText(l)), el("em", null, st.word === "Live" && nums && nums.now !== null ? "Live, " + n1(nums.now) : st.word)); more.append(row); });
-      t.append(more);
-    }
-    if (key){ const lead = key.kind === "hit" ? k : other(k); t.append(el("small", "tile__key", (key.kind === "hit" ? "Hits, " : "Misses, ") + (M.me === lead ? "you lead" : first(lead) + " leads"))); }
-    if (!s.counts) t.append(el("small", "tile__key", "Does not count in this league"));
+    if (key){ const lead = key.kind === "hit" ? k : other(k); m.append(el("small", "tile__key tk__note", (key.kind === "hit" ? "Hits, " : "Misses, ") + (M.me === lead ? "you lead" : first(lead) + " leads"))); }
+    if (!s.counts) m.append(el("small", "tile__key tk__note", "Does not count in this league"));
+    t.append(m, stub(s));
     t.addEventListener("click", () => pick(s, k));
     return t;
   }
   /* A hidden lineup: who it is, their record, how many picks are in, and when it opens. Never a blank board. */
   function veilCard(s, k){
-    const c = el("div", "veil glass"), t = el("div", "veil__t"), n = num(s.picks) || 0;
+    const c = el("div", "veil"), t = el("div", "veil__t"), n = num(s.picks) || 0;
     c.dataset.side = k;
     t.append(el("b", "veil__name", s.user.name), el("small", "veil__rec", rec(s.record) + (s.record && s.record.rank ? ", " + ord(s.record.rank) : "")));
     const facts = el("div", "veil__facts");
-    facts.append(el("span", "pill veil__picks", n ? n + " pick" + (n > 1 ? "s" : "") + " locked" : "No picks yet"));
-    if (s.locked_in) facts.append(el("span", "pill", "Locked in"));
-    c.append(avatar(s.user), t, facts, el("p", "veil__line", hiddenLine() + "."));
+    if (n){ const f = el("span", "veil__n veil__picks"); f.append(el("b", "d", String(n)), " pick" + (n > 1 ? "s" : "") + " locked"); facts.append(f); }
+    else facts.append(el("span", "pill veil__picks", "No picks yet"));
+    if (s.locked_in) facts.append(el("span", "pill pill--ink", "Locked in"));
+    const line = el("p", "veil__line"); line.append(icon(LOCK, "0 0 16 16"), el("span", null, hiddenLine() + "."));
+    c.append(avatar(s.user), t, facts, line);
     return c;
   }
+  let tabSide = "l";
+  function setTab(side, focus){
+    tabSide = side === "r" && sideOf(R()) ? "r" : "l";
+    [["l", "tab-l", "pan-l"], ["r", "tab-r", "pan-r"]].forEach(([s, t, p]) => { const on = s === tabSide; $(t).setAttribute("aria-selected", String(on)); $(t).tabIndex = on ? 0 : -1; $(p).classList.toggle("is-off", !on); });
+    if (focus) $(tabSide === "l" ? "tab-l" : "tab-r").focus();
+  }
   function paintSlots(){
-    const list = $("m-slots"); list.replaceChildren();
-    const l = sideOf(L()), r = sideOf(R()), lv = veiled(l), rv = veiled(r);
-    const veils = $("m-veil"); veils.replaceChildren();
-    [[l, L()], [r, R()]].forEach(([s, k]) => { if (veiled(s)) veils.append(veilCard(s, k)); });
-    veils.hidden = !veils.children.length;
-    $("col-l").textContent = lv ? "" : who(L()); $("col-r").textContent = r && !rv ? who(R()) : "";
-    document.querySelector(".mu__names").hidden = lv && (rv || !r);
-    list.hidden = lv && (rv || !r);                /* every lineup here is hidden: the cards above say so */
-    if (list.hidden) return;
-    const one = !r || lv || rv, left = lv ? null : l, right = lv ? r : rv ? null : r;      /* one readable lineup: full width */
-    list.classList.toggle("is-solo", one);
-    M.lineup.forEach((spot, i) => {
-      const li = el("li", "row"), a = left || right, ka = left ? L() : R();
-      const slot = (sd, idx) => (sd.slots && sd.slots[idx]) || {slot: idx + 1, spot, empty: true, open: false};
-      li.append(a ? tile(slot(a, i), ka) : el("div", "tile tile--empty"), el("span", "row__spot", spot));
-      if (!one) li.append(tile(slot(right, i), R()));
-      list.append(li);
-    });
+    const l = sideOf(L()), r = sideOf(R());
+    const lt = M.me ? "Your picks" : first(L()) + "'s picks", rt = r ? first(R()) + "'s picks" : "";
+    const panel = (node, s, k, title) => {
+      node.replaceChildren(); node.dataset.side = k;
+      if (!s) return;
+      node.append(el("h3", "pk-h", title));
+      if (veiled(s)){ node.append(veilCard(s, k)); return; }
+      const ol = el("ol", "tks");
+      M.lineup.forEach((spot, i) => { const li = el("li"); li.append(tile((s.slots && s.slots[i]) || {slot: i + 1, spot, empty: true, open: false}, k, spot)); ol.append(li); });
+      node.append(ol);
+      if (M.me === k) node.append(ADDBOX);                  /* Add a screenshot sits under your own picks */
+    };
+    ADDBOX.remove();
+    const meSide = M.me ? sideOf(M.me) : null;
+    ADD.hidden = ADDBOX.hidden = !(meSide && meSide.open > 0 && !meSide.closed) || demo;
+    panel($("pan-l"), l, L(), lt); panel($("pan-r"), r, R(), rt);
+    $("tab-l").textContent = lt; $("tab-r").textContent = rt;
+    $("pan-r").hidden = !r;
+    /* nothing to switch between in a week off, or when both lineups are hidden: then there are no tabs */
+    document.querySelector(".pk").classList.toggle("is-both", !r || (veiled(l) && veiled(r)));
+    setTab(tabSide);
   }
 
   /* ---------- one pick, opened up ---------- */
@@ -397,14 +459,17 @@
 
   function paintSum(){
     const b = $("p-sum-body"); b.replaceChildren();
+    const hid = !!M.hidden || veiled(M.a) || veiled(M.b);
     [L(), R()].forEach(k => {
       const s = sideOf(k); if (!s) return;
       if (veiled(s)){ b.append(el("h3", null, who(k) + ": hidden"), el("p", null, hiddenLine() + ".")); return; }
-      b.append(el("h3", null, who(k) + ": " + EX.week(s.points)));
+      const h = el("h3"); h.append(el("span", null, who(k) + ": "), el("b", "d", EX.week(s.points))); b.append(h);
+      const says = hid ? "" : short(look(tidy(M.outlook && M.outlook[k])));      /* where this side stands, in the server's words */
+      if (says) b.append(el("p", "sum__look", says));
       const ul = el("ul", "rows");
-      { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "num", EX.score(EX.DISPLAY.base))); ul.append(li); }
-      s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, EX.playName(x)), el("span", "num", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
-      if (ul.children.length < 2){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", null, "0.0")); ul.append(li); }
+      { const li = el("li"); li.append(el("span", null, "Every week starts at"), el("span", "d", EX.score(EX.DISPLAY.base))); ul.append(li); }
+      s.slots.filter(x => !x.empty && x.counts).forEach(x => { const li = el("li"); li.append(el("span", null, EX.playName(x)), el("span", x.points === null ? null : "d", x.points === null ? "Not scored yet" : pts(x.points))); ul.append(li); });
+      if (ul.children.length < 2){ const li = el("li"); li.append(el("span", null, "Nothing on the board yet"), el("span", "d", "0.0")); ul.append(li); }
       b.append(ul);
     });
     const half = EX.capPts() / 2;
@@ -423,7 +488,7 @@
       const t = el("div"); t.append(el("b", null, who(e.side)), tm, el("span", null, short(e.text)));
       li.append(t);
       const r = el("div", "mu__story-r");
-      if (e.pts !== null) r.append(el("b", "num " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
+      if (e.pts !== null) r.append(el("b", "d " + (e.pts > 0 ? "pos" : e.pts < 0 ? "neg" : ""), pts(e.pts)));
       if (e.flip && !M.hidden){ const lead = e.lead || (e.pts === null ? null : e.pts >= 0 ? e.side : other(e.side)); const was = flips++ > 0 || (!!lead && lead !== nowLead); r.append(el("span", "pill", !lead ? "Lead change" : M.me === lead ? (was ? "You led" : "You lead") : first(lead) + (was ? " led" : " leads"))); }
       li.append(r); list.append(li);
     });
@@ -568,18 +633,18 @@
     M = m; loadedAt = Date.now();
     $("m-demo").hidden = !demo;
     const lg = $("m-league"); lg.textContent = M.league.name; lg.href = demo ? "#" : "/league?id=" + M.league.id;
-    $("m-week").textContent = "Week " + M.round + " of " + M.of + ", " + weekName(M.week.id);
+    $("m-week").replaceChildren("Week " + M.round, el("span", "sb__of", M.of ? " of " + M.of : ""));
     const st = $("m-state");
-    st.className = M.status === "final" ? "pill" : M.week.state === "live" ? "live" : "pill";
+    st.className = "sb__state" + (M.status !== "final" && M.week.state === "live" ? " is-live" : "");
     st.textContent = M.status === "final" ? "Final" : M.week.state === "live" ? "Live" : M.week.state === "next" ? "Starts " + dayNY(M.week.start) : M.waiting ? "Waiting on " + M.waiting + " pick" + (M.waiting > 1 ? "s" : "") : "Wrapping up";
     paintScore(); paintSlots(); paintStory(); paintSum(); paintMoment(); paintStamp(); logOpen();
     paintFun(); setTimeout(loadView, 0); setTimeout(hitPop, 450);
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
-    $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "–" + theirs + " against " + who(R()) + " all time." : "";
+    $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "-" + theirs + " against " + who(R()) + " all time." : "";
     $("m-demo-go").hidden = !demo;
     $("m-talk").hidden = !M.me || !M.b || demo || M.week.state === "over";
     $("m-share").hidden = demo || !!M.hidden;                 /* nothing to share while a score is hidden */
-    if (M.me && document.activeElement !== $("m-say")){ $("m-say").value = sideOf(M.me).callout || ""; $("m-say-n").textContent = $("m-say").value.length + "/80"; }
+    if (M.me) SAY.forEach(([box, count]) => { if (document.activeElement !== $(box)){ $(box).value = sideOf(M.me).callout || ""; $(count).textContent = $(box).value.length + "/80"; } });
     show("m-in");
     if (openPick && $("p-pick").open){ const s = sideOf(openPick.k); const again = s && s.slots.find(x => !x.empty && x.id === openPick.id); if (again) pick(again, openPick.k); }
   }
@@ -588,7 +653,7 @@
     const list = $("m-none-leagues"); list.replaceChildren();
     if (h.leagues.length){
       const waitingToStart = h.leagues.some(l => l.status === "open");
-      $("m-none-d").textContent = waitingToStart ? "Your league has not started yet. Your lineup is open, so you can add plays now. They count if the season starts this week." : "No matchup this week.";
+      $("m-none-d").textContent = waitingToStart ? "Your league has not started yet. Your lineup is already open, and what is in it counts if the season starts this week." : "No matchup this week.";
       $("m-none-new").hidden = true; $("m-none-fill").className = "btn";
       h.leagues.forEach(l => { const li = el("li"), a = el("a", "glass", null); a.href = "/league?id=" + l.id; a.append(el("b", null, l.name), el("small", null, l.players + " player" + (l.players === 1 ? "" : "s") + (l.status === "open" ? ", waiting to start" : l.status === "done" ? ", season over" : ""))); li.append(a); list.append(li); });
     }
@@ -616,9 +681,20 @@
   $("sb-score").addEventListener("click", () => $("p-sum").showModal());
   $("p-pick").addEventListener("close", () => { openPick = null; });
   ["p-pick", "p-sum"].forEach(id => $(id).addEventListener("close", () => setTimeout(hitPop, 250)));
-  $("m-say").addEventListener("input", () => { $("m-say-n").textContent = $("m-say").value.length + "/80"; });
-  $("m-say-go").addEventListener("click", async () => {
-    try { await call("league", {action:"say", league:M.league.id, text:$("m-say").value}); EX.toast("Sent."); $("m-say").blur(); await load(); } catch (e) { EX.toast(e.message, true); }
+  /* the message box */
+  SAY.forEach(([box, count, go]) => {
+    const send = async () => {
+      try { await call("league", {action:"say", league:M.league.id, text:$(box).value}); EX.toast("Sent."); $(go).textContent = "Sent"; setTimeout(() => { $(go).textContent = "Send"; }, 1800); $(box).blur(); await load(); }
+      catch (e) { EX.toast(e.message, true); }
+    };
+    $(box).addEventListener("input", () => { $(count).textContent = $(box).value.length + "/80"; });
+    $(box).addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); send(); } });
+    $(go).addEventListener("click", send);
+  });
+  /* the two tabs: a tap, or the arrow keys */
+  [["tab-l", "l"], ["tab-r", "r"]].forEach(([id, side]) => {
+    $(id).addEventListener("click", () => setTab(side));
+    $(id).addEventListener("keydown", e => { const to = e.key === "ArrowRight" || e.key === "End" ? "r" : e.key === "ArrowLeft" || e.key === "Home" ? "l" : ""; if (to){ e.preventDefault(); setTab(to, true); } });
   });
   $("m-share").addEventListener("click", () => {
     /* a short count of each lineup in words: no symbols */

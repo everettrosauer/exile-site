@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your matchup | Exile</title>
-<meta name="description" content="Your Exile matchup: both lineups side by side, the score, and what is still in play.">
+<meta name="description" content="Your Exile matchup: the score, the win chance, both lineups, and what is still in play.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -41,11 +41,11 @@
   <noscript><div class="card"><p>The matchup needs JavaScript. Turn it on and reload this page.</p></div></noscript>
 
   <div id="m-wait" role="status" aria-label="Loading your matchup">
-    <span class="skel" style="width:180px;height:18px"></span>
-    <span class="skel" style="width:100%;height:170px;margin-top:14px;border-radius:26px"></span>
-    <span class="skel" style="width:100%;height:76px;margin-top:12px;border-radius:18px"></span>
-    <span class="skel" style="width:100%;height:76px;margin-top:8px;border-radius:18px"></span>
-    <span class="skel" style="width:100%;height:76px;margin-top:8px;border-radius:18px"></span>
+    <span class="skel skel--sb"></span>
+    <span class="skel" style="width:100%;height:46px;margin-top:14px;border-radius:16px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:10px;border-radius:20px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:10px;border-radius:20px"></span>
+    <span class="skel" style="width:100%;height:76px;margin-top:10px;border-radius:20px"></span>
   </div>
 
   <div class="card empty" id="m-oops" hidden>
@@ -60,7 +60,7 @@
     <div class="actions"><a class="btn" id="m-login" href="/account?in=1&amp;next=%2Fmatchup">Log in</a><a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a></div>
   </div>
 
-  <div id="m-none" hidden>
+  <div class="sb sb--none" id="m-none" hidden>
     <h1>No matchup yet</h1>
     <p class="lead" id="m-none-d">A matchup needs a league. Start one and send the link to your group chat, or open an invite a friend sent you.</p>
     <div class="actions" id="m-none-acts">
@@ -72,63 +72,81 @@
   </div>
 
   <div id="m-in" hidden>
-    <p class="demo-flag" id="m-demo" hidden>Sample matchup. Every name, pick and score on this page is made up.</p>
-    <div class="mu__meta"><a id="m-league" href="/league"></a><span id="m-week"></span><span id="m-state"></span></div>
+    <div class="demo-flag" id="m-demo" hidden><span>Sample matchup. Every name, pick and score on this page is made up.</span><a class="btn btn--small" id="m-demo-go" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1" hidden>Start a league</a></div>
 
-    <section class="sb glass" aria-label="Score">
-      <!-- Head to head win chance. Shown only when the server says so (both lineups closed). -->
-      <div class="wc" id="m-win" hidden>
-        <div class="wc__top"><b class="wc__line" id="wc-line"></b><button class="hint" type="button" id="wc-how">How this is worked out</button></div>
-        <div class="wc__bar" id="wc-bar" role="img"><span class="wc__seg wc__seg--me" id="wc-l"></span><span class="wc__seg wc__seg--tie" id="wc-t" hidden></span><span class="wc__seg wc__seg--them" id="wc-r"></span></div>
-        <div class="wc__names" aria-hidden="true"><span id="wc-ln"></span><span id="wc-rn"></span></div>
-        <p class="wc__proj" id="wc-proj"></p>
+    <div class="mu__grid">
+    <div class="mu__l">
+    <!-- The scoreboard: one dark card. League and week, both players, the two scores, the win chance, what could swing it, the game that is on. -->
+    <section class="sb" id="m-sb" aria-label="Score">
+      <div class="sb__top">
+        <span class="sb__lg"><a id="m-league" href="/league"></a><span id="m-week"></span></span>
+        <span class="sb__tr">
+          <span class="sb__state" id="m-state"></span>
+          <button class="sb__ico" type="button" id="m-share" aria-label="Share the score" title="Share the score"><span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 12.6V3.2M6.4 6.4 10 2.8l3.6 3.6M4.2 10.4v5a1.6 1.6 0 0 0 1.6 1.6h8.4a1.6 1.6 0 0 0 1.6-1.6v-5"/></svg></span></button>
+        </span>
       </div>
-      <div class="sb__row">
+      <div class="sb__row" id="sb-row">
         <a class="sb__who" id="sb-l-who" href="#"></a>
-        <button class="sb__score" type="button" id="sb-score" aria-label="How the score adds up">
-          <b class="num" id="sb-l-pts">0.0</b><i aria-hidden="true"></i><b class="num" id="sb-r-pts">0.0</b>
-          <small>How it adds up</small>
-        </button>
         <a class="sb__who sb__who--r" id="sb-r-who" href="#"></a>
+        <b class="sb__pts d" id="sb-l-pts">0.0</b>
+        <b class="sb__pts sb__pts--r d" id="sb-r-pts">0.0</b>
+      </div>
+      <div class="sb__says" id="sb-says"></div>
+      <p class="sb__final" id="sb-final" hidden></p>
+      <!-- Head to head win chance. Shown only when the server says so. -->
+      <div class="wc" id="m-win" hidden>
+        <div class="wc__n">
+          <b class="d wc__l" id="wc-l"></b>
+          <button class="wc__how" type="button" id="wc-how" aria-label="Win chance. How this is worked out"><span id="wc-line">Win chance</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v3.6M8 5.1v.2"/></svg></button>
+          <b class="d wc__r" id="wc-r"></b>
+        </div>
+        <div class="rope" id="wc-bar" role="img"><i id="wc-fill"></i><u id="wc-tb" hidden></u><b id="wc-knob"></b></div>
+        <p class="wc__tie" id="wc-t" hidden></p>
       </div>
       <div class="sb__bar" aria-hidden="true"><i id="sb-bar"></i></div>
-      <div class="sb__says" id="sb-says"></div>
+      <!-- The live swing line: what one open pick would do to the win chance. From the server, when it sends one. -->
+      <p class="swing" id="m-swing" hidden><svg viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M10.2 1 3 10.2h4.6L6.6 17l7.4-9.4H9.3z"/></svg><span id="sw-text"></span></p>
       <p class="sb__look" id="sb-look"></p>
-      <p class="sb__look sb__look--them" id="sb-look2"></p>
-      <p class="sb__next" id="sb-next" hidden></p>
       <p class="sb__streak" id="sb-streak" hidden></p>
-      <div class="sb__acts">
-        <a class="btn btn--small" id="m-add" href="/play?add=1">Add a screenshot</a>
-        <button class="btn btn--ghost btn--small" type="button" id="m-share">Share the score</button>
-        <a class="btn btn--small" id="m-demo-go" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1" hidden>Start a league</a>
+      <div class="sb__meta">
+        <span class="sb__proj" id="wc-proj"></span>
+        <button class="sb__chip" type="button" id="sb-score"><span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.2v3.6M8 5.1v.2"/></svg>How it adds up</span></button>
       </div>
+      <p class="tick" id="sb-next" hidden></p>
       <div class="lockrow" id="m-lock" hidden>
         <button class="btn btn--small" type="button" id="m-lockin" hidden>Lock in my lineup</button>
         <span class="lockrow__d" id="m-deadline"></span>
       </div>
-      <p class="cap sb__foot" id="m-foot"></p>
       <button class="hint sb__stamp" type="button" id="m-stamp" hidden></button>
     </section>
 
     <!-- The newest thing that happened, ready to send to the group chat. -->
-    <section class="moment glass" id="m-moment" hidden>
+    <section class="moment" id="m-moment" hidden>
       <div class="moment__t"><b id="mo-kick"></b><p id="mo-line"></p><small id="mo-sub"></small></div>
       <button class="btn btn--small" type="button" id="mo-send">Send to the group chat</button>
     </section>
     <div id="install-slot"></div>
+    </div>
 
-    <section aria-label="Lineups, slot by slot">
-      <div class="veils" id="m-veil" hidden></div>
-      <div class="mu__names" aria-hidden="true"><span id="col-l"></span><span></span><span id="col-r"></span></div>
-      <ol class="mu__slots" id="m-slots"></ol>
+    <div class="mu__r">
+    <section class="pk" aria-label="Lineups">
+      <div class="pk-tabs" id="m-tabs" role="tablist" aria-label="Whose picks">
+        <button type="button" role="tab" id="tab-l" aria-controls="pan-l" aria-selected="true"></button>
+        <button type="button" role="tab" id="tab-r" aria-controls="pan-r" aria-selected="false" tabindex="-1"></button>
+      </div>
+      <div class="pk-panels" id="m-slots">
+        <div class="pk-panel" id="pan-l" role="tabpanel" aria-labelledby="tab-l"></div>
+        <div class="pk-panel" id="pan-r" role="tabpanel" aria-labelledby="tab-r"></div>
+      </div>
+      <div class="pk-acts"><a class="btn btn--ghost btn--small" id="m-add" href="/play?add=1">Add a screenshot</a></div>
+      <p class="cap pk-foot" id="m-foot"></p>
     </section>
 
     <section class="mu__talk" id="m-talk" hidden>
-      <label class="field" for="m-say">Send them a message <span class="count" id="m-say-n">0/80</span>
-        <textarea id="m-say" rows="2" maxlength="80" autocomplete="off"></textarea>
-      </label>
-      <button class="btn btn--ghost btn--small" type="button" id="m-say-go">Send</button>
-      <button class="hint mu__talk-how" type="button" id="m-say-how">Who sees it</button>
+      <div class="say">
+        <div class="say__top"><label for="m-say">Send them a message</label><button class="hint say__how" type="button" id="m-say-how"><span>Who sees it</span></button><span class="count" id="m-say-n">0/80</span></div>
+        <div class="say__row"><input type="text" id="m-say" maxlength="80" autocomplete="off" enterkeyhint="send"><button class="btn say__go" type="button" id="m-say-go">Send</button></div>
+      </div>
     </section>
 
     <section aria-labelledby="m-story-t">
@@ -136,6 +154,8 @@
       <ol class="mu__story" id="m-story"></ol>
       <p class="cap" id="m-story-none" hidden>Nothing yet.</p>
     </section>
+    </div>
+    </div>
   </div>
 </main>
 
