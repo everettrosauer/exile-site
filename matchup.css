@@ -191,56 +191,120 @@
 .mu__leagues a{display:grid;gap:2px;padding:14px 16px;border-radius:18px;color:var(--ink);text-decoration:none}
 .mu__leagues small{color:var(--mute)}
 
-/* one pick, opened up */
-.pk__head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0 14px}
-.pk__score{padding:14px 16px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
-.pk__legs,.pk__proof{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
-.pk__legs li{padding:11px 13px;border-radius:14px;background:var(--glass);border:1px solid var(--edge)}
-.pk__proof li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:baseline;font-size:.84rem}
-.pk__proof li b{font-size:.78rem}
-.pk__proof li b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--line)}
-.pk__proof li.is-ok b::before{background:var(--pos)} .pk__proof li.is-no b::before{background:var(--neg)}
-.pk__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+/* ---------- one pick, opened up: a ticket in pieces, torn along dashed lines ---------- */
+dialog.pop--tix{background:none;border:0;border-radius:28px;box-shadow:none;filter:drop-shadow(0 30px 40px rgba(10,20,64,.45))}
+.pop--tix .pop__in{padding:0;border-radius:28px}
+.pop--tix .pop__x{z-index:3;top:14px;right:14px;display:grid;place-items:center;width:44px;height:44px;border:0;background:none}
+.pop--tix .pop__x svg{box-sizing:content-box;width:14px;height:14px;padding:13px;border-radius:50%;background:var(--tk);box-shadow:0 4px 14px -4px rgba(10,20,64,.45);fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round}
+.tix{--bite:11px;position:relative;padding:18px;background:var(--ground-2);
+  -webkit-mask:radial-gradient(circle var(--bite) at 0 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 0 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite));-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--bite) at 0 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 0 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite));mask-composite:intersect}
+.tix+.tix::before,#p-pick-body+.tix::before{content:"";position:absolute;left:20px;right:20px;top:-1px;border-top:2px dashed var(--tk-line)}
+/* the two ends of the ticket are plain round corners: only the tear lines get bites */
+#p-pick-body>.tix:first-child{border-radius:28px 28px 0 0;
+  -webkit-mask:radial-gradient(circle var(--bite) at 0 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite));-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--bite) at 0 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 100%,#0000 calc(var(--bite) - .5px),#000 var(--bite));mask-composite:intersect}
+.tix.is-last{border-radius:0 0 28px 28px;
+  -webkit-mask:radial-gradient(circle var(--bite) at 0 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 0,#0000 calc(var(--bite) - .5px),#000 var(--bite));-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle var(--bite) at 0 0,#0000 calc(var(--bite) - .5px),#000 var(--bite)),radial-gradient(circle var(--bite) at 100% 0,#0000 calc(var(--bite) - .5px),#000 var(--bite));mask-composite:intersect}
+#p-pick-body>.tix:first-child.is-last{border-radius:28px;-webkit-mask:none;mask:none}
+.pk__kick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 52px 0 0;font-size:.76rem;font-weight:600;color:var(--blue)}
+.pop--tix .pk__kick{color:var(--blue)}
+.pk__cap{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:99px;background:var(--ink);color:var(--ground-2);font-size:.68rem;font-weight:600}
+.pk__cap i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ground-2);color:var(--ink);font-style:normal;font-size:.6rem;font-weight:700}
+.pop--tix h2.pk__t{margin:3px 52px 0 0;font-family:var(--num);font-weight:800;font-size:clamp(34px,10vw,40px);line-height:1;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
+.pop--tix h2.pk__t--m{font-size:30px;line-height:1.05}
+.pop--tix h2.pk__t--l{font-size:25px;line-height:1.1}
+.pop--tix h2.pk__t--xl{font-size:21px;line-height:1.15}
+.pk__head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0}
+.pk__head .pill{background:var(--tk)}
 .pk__head .pill.live{background:none;border-color:transparent;padding-left:0}
-.pk__kick{margin-right:52px}
-.pk__rate{font-weight:600;color:var(--ink)}
-/* the pick popup: two big numbers, then each leg with its own numbers */
-.pk__score{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-start}
-.pk__cell{display:grid;gap:2px;min-width:0}
-.pk__cell--pts{flex:1 1 auto}
-.pk__lab{font-size:.74rem;font-weight:600;color:var(--mute)}
-.pk__score b.pk__big{display:block;font-size:1.7rem;font-weight:600;letter-spacing:-.03em;line-height:1.1;white-space:nowrap}
-.pk__score b.pk__big--word{font-size:1.15rem;white-space:normal}
-.pk__cell--chance b.pk__big,.pk__cell--res b.pk__big{font-size:2.1rem}
-.pk__note{font-size:.74rem;color:var(--mute)}
-.pk__cell--chance .pk__note{color:var(--blue);font-weight:600}
-.pk__rate{margin:10px 2px 0;font-size:.9rem}
-.pk__when{margin:10px 2px 0;font-size:.84rem}
-.pk__game{display:grid;gap:1px;margin:2px 0 0;font-size:.84rem}
-.pk__game b{font-weight:600}
-.pk__game span{color:var(--mute)}
-.pk__legs li.lg{display:grid;gap:5px;padding:12px 13px}
-.lg__top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.lg__name{font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
-.pk__legs li .lg__state{flex:none;padding:2px 9px;border-radius:999px;border:1px solid var(--line);font-size:.72rem;font-weight:700;white-space:nowrap;color:var(--mute)}
-.pk__legs li.is-won .lg__state{background:var(--pos-bg);border-color:transparent;color:var(--pos)}
-.pk__legs li.is-lost .lg__state{background:var(--neg-bg);border-color:transparent;color:var(--neg)}
-.pk__legs li.is-live .lg__state{border-color:var(--blue);color:var(--blue)}
-.lg__nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px}
-.pk__legs li b.lg__now{font-size:1.5rem;font-weight:700;letter-spacing:-.02em;line-height:1.05}
-.pk__legs li b.lg__now--score{font-size:1.1rem}
-.lg__need{font-size:1rem;font-weight:600;color:var(--mute)}
-.lg__unit{font-size:.8rem;color:var(--mute)}
-.lg__bar{display:block;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
-.lg__bar i{display:block;height:100%;border-radius:99px;background:var(--mute);transition:width .6s var(--ease)}
-.is-live .lg__bar i{background:var(--blue)} .is-won .lg__bar i{background:var(--pos)} .is-lost .lg__bar i{background:var(--neg)}
-.lg__sub{display:flex;flex-wrap:wrap;gap:1px 12px;font-size:.76rem;color:var(--mute)}
+.pk__game{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;margin:12px 0 0;padding:10px 14px;border-radius:16px;background:var(--tk)}
+.pk__game small{flex:1 0 100%;font-size:.72rem;color:var(--mute);overflow-wrap:anywhere}
+.pk__game b{font-size:clamp(22px,6.6vw,26px);overflow-wrap:anywhere;color:var(--ink)}
+.pk__game b.pk__game-n{font-family:var(--ui);font-size:.9rem;font-weight:600;letter-spacing:0;line-height:1.3}
+.pk__game span{padding:5px 10px;border-radius:99px;background:#0A1440;color:#fff;font-size:.74rem;font-weight:600;white-space:nowrap}
+/* the dark block: chance to hit, what it pays either way, and a meter. Once graded, the result stands here. */
+.pk__score{margin:12px 0 0;padding:14px 16px;border-radius:20px;color:#fff;background:radial-gradient(120% 90% at 0 0,#2A40D6 0,transparent 55%),linear-gradient(165deg,#0A1440,#141F66)}
+.hit__r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
+.pk__cell{display:grid;min-width:0}
+.pk__lab{font-size:.76rem;color:#C3CEFF}
+.pk__score .pk__big{display:block;font-size:clamp(60px,19vw,78px);line-height:.95;white-space:nowrap}
+.pk__score .pk__big sup{font-size:.45em;vertical-align:top;position:relative;top:.1em}
+.pk__score .pk__big small{font-size:.4em}
+.pk__note{margin-top:2px;font-size:.72rem;font-weight:600;color:#C3CEFF}
+.pk__cell--pts{gap:6px;justify-items:end;text-align:right}
+.pk__if{display:grid;justify-items:end}
+.pk__if b,.pk__cell--pts .pk__big{font-size:clamp(23px,6.6vw,26px);line-height:1}
+.pk__cell--pts small{font-size:.68rem;color:#DCE2FF}
+.pk__score .up{color:#7CF0B5} .pk__score .dn{color:#FF9D8F}
+.pk__score.is-word .pk__big{font-size:clamp(44px,13vw,54px);line-height:1}
+.pk__score.is-word .pk__cell--pts .pk__big{font-size:clamp(30px,9vw,38px)}
+.pk__score.is-won{background:radial-gradient(120% 90% at 0 0,#0E9B62 0,transparent 60%),linear-gradient(165deg,#062E22,#0A4A36)}
+.pk__score.is-lost{background:radial-gradient(120% 90% at 0 0,#8E2A22 0,transparent 60%),linear-gradient(165deg,#2A0F1E,#4A1722)}
+.pk__score.is-won .pk__lab,.pk__score.is-lost .pk__lab{color:#E6ECFF}
+.meter{height:10px;margin-top:12px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#5B76FF,#A9B8FF);transition:width .6s var(--ease)}
+/* a holding has no chance: its move so far and its points, on a light card */
+.pk__score.is-hold{color:var(--ink);background:var(--tk)}
+.pk__score.is-hold .pk__lab,.pk__score.is-hold .pk__note,.pk__score.is-hold .pk__cell--pts small{color:var(--mute)}
+.pk__score.is-hold .pk__big{font-size:clamp(44px,13vw,54px)}
+.pk__score.is-hold .pk__cell--pts .pk__big{font-size:clamp(30px,9vw,38px)}
+.pk__score.is-hold .up{color:var(--pos)} .pk__score.is-hold .dn{color:var(--neg)}
+.pk__score .pk__big--word{font-family:var(--ui);font-size:1.15rem !important;font-weight:600;letter-spacing:0;line-height:1.25;white-space:normal}
+.pk__rate{margin:10px 0 0;font-size:.86rem;font-weight:600;color:var(--ink)}
+.pk__when{margin:0;font-size:.86rem}
+.pop--tix .tix h3.pk__sub{margin:0 0 14px;font-size:.84rem;font-weight:600;letter-spacing:0;color:var(--ink)}
+/* every pick in it: a chain, one node for each */
+.pk__legs{list-style:none;margin:0;padding:0}
+.pk__legs li.lg{position:relative;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:0 12px;padding:0 0 18px}
+.pk__legs li.lg:last-child{padding-bottom:0}
+.pk__legs li.lg::before{content:"";position:absolute;left:13.5px;top:30px;bottom:0;width:3px;background:var(--tk-line)}
+.pk__legs li.lg:last-child::before{display:none}
+.pk__legs li.lg.to-hit::before{background:var(--hit)} .pk__legs li.lg.to-live::before{background:var(--blue)} .pk__legs li.lg.to-miss::before{background:var(--neg)}
+.nd{position:relative;z-index:1;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:3px solid var(--tk-line);background:var(--ground-2)}
+.is-won>.nd{background:var(--hit);border-color:var(--hit)}
+.is-won>.nd::after{content:"";width:11px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.is-live>.nd{border-color:var(--blue);box-shadow:0 0 0 5px rgba(36,55,201,.16)}
+.is-live>.nd::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.is-lost>.nd{background:var(--neg);border-color:var(--neg)}
+.is-lost>.nd::after{content:"";width:13px;height:13px;background:linear-gradient(45deg,transparent 39%,#fff 39% 61%,transparent 61%),linear-gradient(-45deg,transparent 39%,#fff 39% 61%,transparent 61%)}
+.is-skip>.nd{border-style:dashed}
+.is-flat>.nd::after{content:"";width:10px;height:3px;border-radius:2px;background:var(--tk-dim)}
+:root[data-theme="night"] .is-live>.nd{box-shadow:0 0 0 5px rgba(91,118,255,.28)}
+.lg__b{min-width:0;padding-top:1px}
+.pk__legs li b.lg__name{display:block;font-size:.92rem;font-weight:600;letter-spacing:-.01em;line-height:1.3;color:var(--ink);overflow-wrap:anywhere}
+.lg__st{margin:1px 0 0 !important;font-size:.74rem !important;line-height:1.4}
+.lg__state{font-style:normal;font-weight:700;color:var(--mute)}
+.is-won .lg__state{color:var(--pos)} .is-lost .lg__state{color:var(--neg)} .is-live .lg__state{color:var(--blue)}
+.lg__more{font-weight:600;color:var(--mute)}
+.is-live .lg__more{color:var(--blue)}
+.lg__bar{display:block;height:8px;margin-top:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.lg__bar i{display:block;height:100%;border-radius:4px;background:var(--tk-dim);transition:width .6s var(--ease)}
+.is-live .lg__bar i{background:var(--blue)} .is-won .lg__bar i{background:var(--hit)} .is-lost .lg__bar i{background:var(--neg)}
+.lg__sub{display:flex;flex-wrap:wrap;gap:1px 10px;margin-top:6px;font-size:.74rem;line-height:1.4;color:var(--mute)}
+.lg__q{min-width:34px;text-align:right;white-space:nowrap}
+.pk__legs li b.lg__now{display:block;font-size:clamp(34px,10vw,40px);line-height:.9;color:var(--ink)}
+.pk__legs li.is-wait b.lg__now,.pk__legs li.is-skip b.lg__now{color:var(--tk-dim)}
+.lg__need{display:block;margin-top:3px;font-size:.7rem;color:var(--mute)}
+.is-skip .lg__name{color:var(--mute) !important}
+.is-skip .lg__bar{opacity:.5}
+.pk__tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.pk__tags .pill{background:var(--tk)}
 /* what Exile checked: closed until asked for */
 .pk__more{margin-top:8px}
 .pk__more summary{list-style:none;cursor:pointer;display:inline-flex}
 .pk__more summary::-webkit-details-marker{display:none}
 .pk__more summary::after{content:"+";margin-left:4px;text-decoration:none;display:inline-block}
-.pk__more[open] summary::after{content:"";}
+.pk__more[open] summary::after{content:""}
+.pk__proof{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px}
+.pk__proof li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;align-items:baseline;font-size:.84rem}
+.pk__proof li b{font-size:.78rem}
+.pk__proof li b::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:var(--line)}
+.pk__proof li.is-ok b::before{background:var(--pos)} .pk__proof li.is-no b::before{background:var(--neg)}
+.pop--tix .tix h3{margin:16px 0 4px}
+.pop--tix .tix .actions{margin-top:12px}
+.pop--tix .tix .actions .btn{min-height:44px}
 
 /* How it adds up */
 #p-sum .rows li>span.d{font-family:var(--num);font-weight:800;font-size:1.25rem;line-height:1}

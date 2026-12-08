@@ -159,9 +159,15 @@
   </div>
 </main>
 
-<dialog class="pop" id="p-pick" aria-labelledby="p-pick-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
+<dialog class="pop pop--tix" id="p-pick" aria-labelledby="p-pick-t"><div class="pop__in">
+  <button class="pop__x" type="button" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
   <div id="p-pick-body"></div>
+  <div class="tix tix--say" id="p-pick-say" hidden>
+    <div class="say">
+      <div class="say__top"><label for="pk-say">Send them a message</label><span class="count" id="pk-say-n">0/80</span></div>
+      <div class="say__row"><input type="text" id="pk-say" maxlength="80" autocomplete="off" enterkeyhint="send"><button class="btn say__go" type="button" id="pk-say-go">Send</button></div>
+    </div>
+  </div>
 </div></dialog>
 
 <dialog class="pop" id="p-sum" aria-labelledby="p-sum-t"><div class="pop__in">
