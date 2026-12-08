@@ -31,6 +31,7 @@ html:not(.how-on) .hw-bar{display:none}
 .hw--hook .hw__next svg{animation:hw-bob 1.5s ease-in-out .9s 3}
 @keyframes hw-bob{50%{transform:translateY(5px)}}
 @media (max-width:760px){ html.signed-in .hw{min-height:calc(100vh - 164px);min-height:calc(100svh - 164px)} }
+@media (min-width:600px) and (max-width:899px){ .hw__in{width:100%;max-width:620px;margin:0 auto} .hw-fan{max-width:440px} }
 @media (min-width:900px){
   .hw__in{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(36px,6vw,88px);align-items:center}
   .hw--hook .hw__in{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
