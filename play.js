@@ -126,6 +126,7 @@
     setTimeout(() => { delete btn.dataset.sure; btn.textContent = label; }, 4000);
   });
 
+  const openLegs = new Set();           /* parlays whose picks are opened up: they stay open through a refresh */
   function settle(p){
     const pick = el("input"); pick.type = "file"; pick.accept = "image/png,image/jpeg,image/webp";
     pick.addEventListener("change", async () => {
@@ -139,66 +140,84 @@
     pick.click();
   }
 
+  /* One slot as a ticket stub: what the pick is on the left, one big number on the stub. A tap on the ticket opens the longer facts
+     (when it counts, what it waits on). A parlay's picks open with one tap underneath, beside the buttons that change the slot. */
   function slotCard(n, p){
-    const li = el("li", "slot"), spot = board.lineup[n - 1], main = el("div");
-    main.append(el("span", "slot__spot", spot));
+    const li = el("li", "slot"), spot = board.lineup[n - 1];
+    let row = el("div", "tk"), main = el("div", "tk__m"), stub = el("div", "tk__s");
     if (!p){
-      li.classList.add("is-empty");
-      if (shutOf(board.weeks[tab])){ li.classList.add("is-shut"); main.append(el("p", null, "Closed")); li.append(main); return li; }      /* the lineup is locked: nothing can go here now */
-      main.replaceChildren(EX.hint(spot, spot + " slot", [HINT[spot] || "", "Exile reads your screenshot and puts it in the right slot. If that slot is taken, it goes in a Flex."], "hint--pill slot__what"));
+      li.classList.add("is-empty"); row.classList.add("tk--empty");
+      if (shutOf(board.weeks[tab])){ li.classList.add("is-shut"); row.classList.add("is-shut"); main.append(el("small", "tk__k", spot), el("b", "tk__name", "Closed")); row.append(main, stub); li.append(row); return li; }      /* the lineup is locked: nothing can go here now */
+      main.append(EX.hint(spot, spot + " slot", [HINT[spot] || "", "Exile reads your screenshot and puts it in the right slot. If that slot is taken, it goes in a Flex."], "hint--pill slot__what"));
       const b = el("button", "mini", "Add"); b.type = "button"; b.addEventListener("click", openSheet);
-      li.append(main, b);
+      stub.append(b); row.append(main, stub); li.append(row);
       return li;
     }
     if (p.captain) li.classList.add("is-cpt");
+    /* a filled slot is one big button: a tap opens its details (when it counts, what it waits on) */
+    row = el("button", "tk slot__how"); row.type = "button"; main = el("span", "tk__m"); stub = el("span", "tk__s");
     const foot = el("div", "slot__foot");
-    const side = el("div", "slot__side"), x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at), c0 = p.checks || {};
-    main.append(el("h3", null, EX.playName(p)));                  /* a parlay is "4 leg parlay": its legs are listed below, each in its own words */
-    main.append(el("p", "slot__meta", [KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ")));
-    const notes = [];                                             /* the longer sentences: one tap away, behind Details */
-    if (HOLD.includes(p.kind)){
-      if (!c0.scale_pending && EX.rate(p)) main.append(el("p", "slot__more slot__rate", EX.rate(p)));
+    const x = p.captain ? 2 : 1, now = nowMs(), started = now >= Date.parse(p.starts_at), c0 = p.checks || {}, graded = p.status !== "locked", hold = HOLD.includes(p.kind);
+    const legs = Array.isArray(p.legs) ? p.legs.filter(l => l && l.label) : [];
+    /* the small line on top: the slot and where the pick stands, in a word or two */
+    const word = p.open ? "open " + (until(p.locks_at) ? "for " + until(p.locks_at).replace(/^in /, "") : "") : graded ? ({won:"hit", lost:"missed", push:"push", void:"void"})[p.status] || "final" : started ? "live" : "locked";
+    const kick = el("small", "tk__k" + (p.status === "won" ? " is-pos" : p.status === "lost" ? " is-neg" : graded ? " is-flat" : ""), spot + ", " + word.trim());
+    if (p.captain){ const cb = el("span", "tk__c", "C"); cb.title = "Captain, counts double"; cb.setAttribute("role", "img"); cb.setAttribute("aria-label", "Captain, counts double"); kick.append(" ", cb); }
+    main.append(kick, el("span", "tk__name", EX.playName(p)));       /* a parlay is "4 leg parlay": its picks are the chain below, each in its own words one tap away */
+    const notes = [[KIND[p.kind] || "Play", p.platform].filter(Boolean).join(", ") + "."];      /* the longer sentences: one tap away, behind Details */
+    if (hold){
+      if (!c0.scale_pending && EX.rate(p)) main.append(el("small", "tk__sub slot__rate", EX.rate(p)));
       notes.push("Counts from " + whenNY(p.starts_at) + (p.ends_at ? " to " + whenNY(p.ends_at) : "") + ".", "It rides to the end of the week. It cannot be ended early.");
     }
     else if (p.kind === "option") notes.push("Hits if " + p.ticker + " closes " + (p.side === "put" ? "below " : "above ") + trim(Number(p.strike)) + " on " + dayNY(p.ends_at || p.starts_at) + ".", "The chance is set at " + whenNY(p.starts_at) + ".");
     else if (p.starts_at) notes.push((started ? "Started " : "Starts ") + whenNY(p.starts_at) + ".");
     if (c0.rolled && p.open) notes.push("Carried over from last week. Take it off before it locks if you sold.");
-    const legs = Array.isArray(p.legs) ? p.legs.filter(l => l && l.label) : [];
-    const nums = l => { const n = EX.legNums(l); return n && n.now !== null ? n1(n.now) + " / " + (n.dir === "under" ? "under " : "") + n1(n.need) : ""; };
+    const nums = l => { const n = EX.legNums(l); return n && n.now !== null && !/lead$/.test(n.unit) ? n1(n.now) + " / " + (n.dir === "under" ? "under " : "") + n1(n.need) : ""; };
+    const key = l => { const [w] = legWord(l); return w === "Hit" ? "hit" : w === "Miss" ? "miss" : w === "Live" ? "live" : "wait"; };
     if (legs.length > 1){
+      const c = {hit:0, live:0, miss:0, wait:0}; legs.forEach(l => c[key(l)]++);
+      const dots = el("span", "chain" + (legs.length > 7 ? " chain--many" : "")); dots.setAttribute("role", "img");
+      dots.setAttribute("aria-label", [[c.hit, "hit"], [c.live, "live"], [c.miss, "missed"], [c.wait, "waiting"]].filter(z => z[0]).map(z => z[0] + " " + z[1]).join(", "));
+      legs.forEach(l => dots.append(el("i", "is-" + key(l)))); main.append(dots);
+      /* every pick in it, one tap away */
       const games = legs.map(l => EX.legGame(l)), same = !!games[0] && games.every(g => g === games[0]);
-      if (same) foot.append(el("p", "slot__game", games[0]));            /* every leg on one game: the game is named once */
+      const box = el("details", "slot__picks"), sm = el("summary", "mini", legs.length + " picks");
+      box.open = openLegs.has(p.id); box.addEventListener("toggle", () => { if (box.open) openLegs.add(p.id); else openLegs.delete(p.id); });
+      box.append(sm);
+      if (same) box.append(el("p", "slot__game", games[0]));            /* every leg on one game: the game is named once */
       const ul = el("ul", "slot__legs");
       legs.forEach(l => { const [word, cls] = legWord(l), i = el("li", cls), t = el("b", null, EX.legText(l)), nn = nums(l);
         i.append(t); if (nn && !LEG[l.out]) i.append(el("em", "num", nn));
         i.append(el("span", null, word || (["won", "lost", "push", "void"].includes(p.status) ? "Not needed" : started ? "Waiting" : "Not started"))); ul.append(i); });
-      foot.append(ul);
+      box.append(ul); foot.append(box);
     } else if (legs.length === 1 && legs[0].live && legs[0].live.state !== "pre" && p.status === "locked"){
       const v = legs[0].live, nn = nums(legs[0]);
-      main.append(el("p", "slot__more slot__live", [nn, v.text, v.clock ? EX.clock(v.clock) : ""].filter(Boolean).join(", ") + "."));
+      main.append(el("small", "tk__sub is-live slot__live", [nn, v.text, v.clock ? EX.clock(v.clock) : ""].filter(Boolean).join(", ") + "."));
     }
     const waits = legs.filter(l => l.wait && !l.out).map(l => (legs.length > 1 ? EX.legText(l) + ": " : "") + l.wait);
     if (waits.length && p.status === "locked") notes.push(...waits);
+
+    /* the stub: points once graded, a holding's points so far, or the chance to hit while it is open */
+    const put = (text, cls, label) => { stub.append(el("b", ("slot__pts tk__n d " + (cls || "")).trim(), text)); if (label) stub.append(el("small", "tk__l", label)); };
+    const tone = v => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+    if (graded && p.points !== null && p.points !== undefined){
+      const v = Number(p.points);
+      put(pts(v), tone(v), p.status === "final" ? "final" + (p.move_pct !== null && p.move_pct !== undefined ? ", " + move(p.move_pct) : "") : p.status === "push" ? "push" : p.status === "void" ? "void" : "points");
+    } else if (hold && p.points !== null && p.points !== undefined){
+      const v = Number(p.points); put(pts(v), tone(v), "so far, " + move(p.move_pct));
+    } else if (p.hit !== null && p.hit !== undefined){
+      const ch = EX.chanceOf(p);
+      if (ch) put(EX.pct0(ch.p).replace("under 1%", "<1%").replace("over 99%", "99%+"), started ? "is-blue" : "", "to hit"); else put(pts(p.hit * x), "", "if it hits");
+      main.append(el("small", "tk__sub slot__if", pts(p.hit * x) + " or " + pts(p.miss * x)));
+    } else {
+      put(started ? "Live" : "Set", "tk__n--word" + (started ? " is-blue" : ""), "");
+      notes.push(p.kind === "option" ? "The chance is set at the bell." : "Points land when it ends.");
+    }
+    if (YESNO.includes(p.kind) && !graded && !p.open) notes.push(started ? (feedGrades(p.legs) ? "Exile is following this." : "Part of this needs the settled slip.") : feedGrades(p.legs) ? "Locked. Exile grades it." : "Locked.");
+    row.append(main, stub); li.append(row);
+
     const tags = tagsFor(p);
     if (tags.length){ const w = el("div", "slot__tags"); tags.forEach(t => w.append(el("span", ("pill " + t[1]).trim(), t[0]))); foot.append(w); }
-
-    const box = el("div", "slot__pts num");
-    if (p.status !== "locked" && p.points !== null && p.points !== undefined){
-      const v = Number(p.points);
-      box.textContent = pts(v); if (v) box.classList.add(v > 0 ? "pos" : "neg");
-      if (p.status === "final") box.append(el("small", null, "Final" + (p.move_pct !== null ? ", " + move(p.move_pct) : "")));
-      else { const w = el("span", ("pill " + (p.status === "won" ? "pill--pos" : p.status === "lost" ? "pill--neg" : "")).trim(), DONE[p.status] || "Final"); box.append(el("br"), w); }
-    } else if (HOLD.includes(p.kind) && p.points !== null && p.points !== undefined){
-      const v = Number(p.points);
-      box.textContent = pts(v); if (v) box.classList.add(v > 0 ? "pos" : "neg"); box.append(el("small", null, "So far, " + move(p.move_pct)));
-    } else if (p.hit !== null && p.hit !== undefined){
-      box.textContent = pts(p.hit * x);
-      box.append(el("small", null, "or " + pts(p.miss * x) + ", " + pct(Number(p.chance_fair)) + " chance"));
-    } else {
-      if (started) box.append(el("span", "live", "Live")); else box.textContent = "Set";
-      box.append(el("small", null, p.kind === "option" ? "Chance set at the bell" : "Points land when it ends"));
-    }
-    side.append(box);
     const acts = el("div", "slot__acts");
     const capOpen = p.captain_open === undefined ? !!p.open : !!p.captain_open;      /* newer servers say when the Captain can move */
     if (p.open || capOpen){
@@ -217,15 +236,9 @@
       c.addEventListener("click", () => settle(p));
       acts.append(c);
     }
-    if (acts.children.length) side.append(acts);
-    let state = "Locked";
-    if (p.open) state = "Open " + (until(p.locks_at) ? "for " + until(p.locks_at).replace(/^in /, "") : "");
-    else if (p.status !== "locked") state = "Final";
-    else if (YESNO.includes(p.kind) && started) state = feedGrades(p.legs) ? "Exile is following this" : "Part of this needs the settled slip";
-    else if (YESNO.includes(p.kind)) state = feedGrades(p.legs) ? "Locked. Exile grades it" : "Locked";
-    side.append(el("span", "cap", state.trim()));
-    if (notes.length) side.append(EX.hint("Details", EX.playName(p), notes, "slot__how"));
-    li.append(main, side);
+    row.setAttribute("aria-haspopup", "dialog");
+    row.addEventListener("click", () => EX.popup(EX.playName(p), notes));
+    if (acts.children.length) foot.append(acts);
     if (foot.children.length) li.append(foot);
     return li;
   }
@@ -250,8 +263,11 @@
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
     const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
-    /* short on purpose. The one line of help shows only while the lineup is empty: after that it lives behind the buttons */
-    $("b-sub").textContent = "Week of " + weekName(w.id) + ". " + plays.length + " of " + board.lineup.length + " filled." + (scored.length ? " " + pts(sum) + " so far." : "") + (!plays.length && !shutOf(w) ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
+    /* two big numbers on top: how many slots are filled, and the points so far. The one line of help shows only while the lineup is empty */
+    $("b-fill").textContent = String(plays.length); $("b-of").textContent = " of " + board.lineup.length;
+    const sofar = $("b-pts"); sofar.textContent = scored.length ? pts(sum) : "0.0"; sofar.className = "d" + (scored.length && sum > 0 ? " up" : scored.length && sum < 0 ? " dn" : "");
+    $("b-pts-box").hidden = !scored.length;
+    $("b-sub").textContent = "Week of " + weekName(w.id) + "." + (!plays.length && !shutOf(w) ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
     $("b-foot").textContent = "";
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });

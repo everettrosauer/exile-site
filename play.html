@@ -63,10 +63,15 @@
   </div>
 
   <div id="b-in" hidden>
-    <div class="bhead">
-      <div>
+    <!-- The top of the lineup: one dark card, like the scoreboard. Slots filled, points so far, and the one button that adds a pick. -->
+    <div class="bhead" id="b-head">
+      <div class="bhead__t">
         <h1>Your lineup</h1>
-        <p class="cap" id="b-sub"></p>
+        <p id="b-sub"></p>
+      </div>
+      <div class="bhead__n">
+        <div><b class="d"><span id="b-fill">0</span><small id="b-of"> of 5</small></b><span>filled</span></div>
+        <div id="b-pts-box" hidden><b class="d" id="b-pts">0.0</b><span>so far</span></div>
       </div>
       <button class="btn" type="button" id="b-add">Add a screenshot</button>
     </div>
