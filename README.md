@@ -12,7 +12,8 @@ Exile is a free fantasy league for friends. Each manager fills a weekly lineup w
 - `join.html` + `join.js` an invite link, at `/join?code=...`. Shows the league before anyone signs in
 - `manager.html` + `manager.js` a manager's page, at `/manager?user=...`. Only league mates can open it
 - `account.html` + `account.js` sign up, log in and edit your profile, at `/account`
-- `rules.html`, `privacy.html`, `terms.html` plain pages
+- `rules.html` + `rules.css` + `rules.js` How it works, at `/rules`: nine short screens with things to poke, then the full rules in a closed block. Every rule number lives in the `RULES` object at the top of `rules.js`; the same numbers sit in `rules.html` inside `data-n` marks so the page reads right with JavaScript off
+- `privacy.html`, `terms.html` plain pages
 
 ## Shared files
 - `site.css` the whole look: colour tokens, type, glass panels, buttons, chips, forms, popups, the phone tab bar, the live dot, the plain page sheet
