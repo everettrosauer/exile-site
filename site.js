@@ -50,3 +50,15 @@
   window.EXILE.paintInstall = paintInstall;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintInstall); else paintInstall();
 })();
+/* The week changes shape on December 14, 2026 (12:00 am New York). Copy that explains the changeover retires itself then:
+   [data-old-week] goes away, [data-new-week] takes the sentence in that attribute, [data-new-week-show] appears. */
+(function(){
+  var AT = Date.parse("2026-12-14T05:00:00Z");
+  function turn(){
+    if (Date.now() < AT) return;
+    document.querySelectorAll("[data-old-week]").forEach(function(e){ e.hidden = true; });
+    document.querySelectorAll("[data-new-week]").forEach(function(e){ e.textContent = e.getAttribute("data-new-week"); });
+    document.querySelectorAll("[data-new-week-show]").forEach(function(e){ e.hidden = false; });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", turn); else turn();
+})();
