@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /play
+Disallow: /matchup
+Disallow: /league
+Disallow: /manager
+Disallow: /join
+
+Sitemap: https://www.joinexile.com/sitemap.xml
