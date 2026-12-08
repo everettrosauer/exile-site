@@ -130,6 +130,21 @@
 .sb--none .mu__leagues a{background:rgba(255,255,255,.1);border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff}
 .sb--none .mu__leagues small{color:#C3CEFF}
 
+/* ---------- the league ticker: one thin line, one other matchup at a time ---------- */
+.tkr{display:flex;align-items:center;min-height:44px;margin:2px 0 -2px;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tkr__in{display:flex;align-items:center;gap:10px;width:100%;min-width:0;height:32px;padding:0 10px 0 14px;border-radius:99px;background:var(--glass);border:1px solid var(--edge);font-size:.78rem;line-height:1;transition:border-color .15s}
+a.tkr[href]:hover .tkr__in{border-color:var(--blue)}
+.tkr:focus-visible{outline-offset:-4px;border-radius:99px}
+.tkr__k{flex:none;font-size:.7rem;font-weight:600;color:var(--blue);white-space:nowrap}
+.tkr__t{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;line-height:30px;transition:opacity .35s ease}
+.tkr__t.is-out{opacity:0}
+.tkr__t b{font-family:var(--num);font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;letter-spacing:0}
+.tkr__t .flame{padding:0 6px 0 3px;font-size:.66rem;line-height:1.5}
+.tkr__t .tkr__st{margin-left:4px;font-size:.68rem;font-weight:600;color:var(--mute)}
+.tkr__go{flex:none;width:14px;height:14px;fill:none;stroke:var(--mute);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tkr:not([href]) .tkr__go{display:none}
+@media (max-width:359px){ .tkr__k:not(.is-sample){display:none} }
+
 /* ---------- the moment card: the newest thing that happened ---------- */
 .moment{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:10px 0 0;padding:14px 16px;border-radius:20px;background:var(--tk)}
 .moment__t{min-width:0;flex:1 1 220px}
@@ -327,5 +342,5 @@ dialog.pop--tix{background:none;border:0;border-radius:28px;box-shadow:none;filt
 @media (prefers-reduced-motion:reduce){
   .bump,.tile.is-pop,.sb__state.is-live::before{animation:none}
   .burst{display:none}
-  .rope i,.rope b,.sb__bar i,.meter i,.lg__bar i{transition:none}
+  .rope i,.rope b,.sb__bar i,.meter i,.lg__bar i,.tkr__t{transition:none}
 }

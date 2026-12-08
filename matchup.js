@@ -1,5 +1,6 @@
 /* The matchup: you against one league mate for the week. One dark scoreboard (the score, the win chance, what could
-   swing it), then both lineups as ticket stubs behind two tabs, and each pick opened up. The server works all of the numbers out. This page shows them, and checks again while games are on. */
+   swing it), a thin line with the league's other matchups, then both lineups as ticket stubs behind two tabs, and each
+   pick opened up as a ticket. The server works all of the numbers out. This page shows them, and checks again while games are on. */
 (function(){
   "use strict";
   const {$, el, call, pts, whenNY, dayNY, weekName, move, rec, ord, avatar, KIND, clock, clockShort} = EX;
@@ -656,11 +657,49 @@
     setTimeout(() => { popping = false; }, 1200);
   }
 
+  /* ---------- the league ticker ----------
+     One thin line under the scoreboard: the other matchups in this league this week, one at a time, changing every 6 seconds
+     with a soft fade. A tap opens that matchup. It comes from the league view, so it waits for it and never holds up the page.
+     Still (the first one only) for people who ask for less motion. Gone when there is no other matchup or the scores are hidden.
+     It may show a win streak of 2 or more. It never shows a losing streak. */
+  const tk = {items: [], i: 0, sig: "", hold: false};
+  function tickerItems(){
+    if (!V || !Array.isArray(V.weeks) || M.hidden || M.week.state === "next") return [];
+    const wk = V.weeks.find(w => w.week === M.week.id); if (!wk) return [];
+    const names = new Map(); (V.members || []).concat(V.table || []).forEach(p => { if (p && p.id && p.name && !names.has(p.id)) names.set(p.id, String(p.name).split(" ")[0]); });
+    const runs = EX.streaks(V.weeks);
+    const us = new Set([M.a && M.a.user.id, M.b && M.b.user.id]);      /* never this matchup itself */
+    return (wk.games || []).filter(g => g && g.b && g.id !== M.id && !(us.has(g.a) && us.has(g.b)) && !g.hidden && num(g.a_points) !== null && num(g.b_points) !== null && names.has(g.a) && names.has(g.b))
+      .map(g => ({id: g.id, final: g.status === "final", sides: [[g.a, Number(g.a_points)], [g.b, Number(g.b_points)]].sort((x, y) => y[1] - x[1]).map(([id, p]) => ({name: names.get(id), pts: EX.week(p), run: runs.get(id) || 0}))}));
+  }
+  function drawTicker(){
+    const box = $("m-ticker"), t = $("tk-text"), it = tk.items[tk.i]; if (!it) return;
+    t.replaceChildren();
+    it.sides.forEach((sd, j) => { if (j) t.append(", "); t.append(sd.name + " "); if (sd.run >= 2) t.append(EX.flame(sd.run), " "); t.append(el("b", null, sd.pts)); });
+    if (it.final) t.append(" ", el("span", "tkr__st", "Final"));
+    const words = it.sides.map(sd => sd.name + " " + sd.pts + (sd.run >= 2 ? ", won " + sd.run + " in a row" : "")).join(", ") + (it.final ? ". Final" : "");
+    if (demo){ box.removeAttribute("href"); box.setAttribute("aria-label", "Sample league, another matchup: " + words); }
+    else { box.href = "/matchup?id=" + encodeURIComponent(it.id); box.setAttribute("aria-label", "Another matchup in your league: " + words + ". Open it"); }
+  }
+  function paintTicker(){
+    const box = $("m-ticker"), items = tickerItems(), sig = JSON.stringify(items);
+    $("tk-kick").textContent = demo ? "Sample league" : "Around the league"; $("tk-kick").classList.toggle("is-sample", demo);      /* on the sample page the label always shows */
+    if (sig !== tk.sig){ tk.sig = sig; tk.items = items; if (tk.i >= items.length) tk.i = 0; drawTicker(); }
+    box.hidden = !items.length;
+  }
+  function turnTicker(){
+    if (tk.items.length < 2 || tk.hold || document.hidden || EX.calm() || $("m-ticker").hidden) return;
+    const t = $("tk-text"); t.classList.add("is-out");
+    setTimeout(() => { tk.i = (tk.i + 1) % tk.items.length; drawTicker(); t.classList.remove("is-out"); }, 380);
+  }
+
   /* Everything that needs the league view. Called on every paint, and once more when the view lands. */
-  function paintFun(){ if (!M) return; paintStreak(); }
+  function paintFun(){ if (!M) return; paintStreak(); paintTicker(); }
+  let viewAt = 0;
   function loadView(){
     const key = M.league.id + "|" + M.id + "|" + M.status;
-    if (viewFor === key) return; viewFor = key;
+    /* once for a matchup, and again every two minutes while the week is live, so the ticker's scores keep up */
+    if (viewFor === key && (demo || M.week.state !== "live" || Date.now() - viewAt < 120000)) return; viewFor = key; viewAt = Date.now();
     if (demo){ V = M.view || null; paintFun(); return; }
     call("league", {action:"league", id: M.league.id}).then(v => { if (v && v.weeks){ V = v; paintFun(); } }).catch(() => {});      /* not in this league, or offline: the page is fine without it */
   }
@@ -733,6 +772,9 @@
     $(id).addEventListener("click", () => setTab(side));
     $(id).addEventListener("keydown", e => { const to = e.key === "ArrowRight" || e.key === "End" ? "r" : e.key === "ArrowLeft" || e.key === "Home" ? "l" : ""; if (to){ e.preventDefault(); setTab(to, true); } });
   });
+  { const box = $("m-ticker"), hold = on => () => { tk.hold = on; };
+    box.addEventListener("mouseenter", hold(true)); box.addEventListener("mouseleave", hold(false)); box.addEventListener("focus", hold(true)); box.addEventListener("blur", hold(false)); }
+  setInterval(turnTicker, 6000);
   $("m-share").addEventListener("click", () => {
     /* a short count of each lineup in words: no symbols */
     const sq = s => { const c = {hit:0, miss:0, live:0}; s.slots.forEach(x => { if (x.empty) return; if (x.status === "won" || (x.points !== null && x.points > 0 && x.status !== "locked")) c.hit++; else if (x.status === "lost" || (x.points !== null && x.points < 0 && x.status !== "locked")) c.miss++; else c.live++; });
