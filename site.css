@@ -3,6 +3,9 @@
    Green and red are only ever gains and losses. Detail lives in popups, not on the page.
    Colours are tokens, so the night theme is a second set of the same names. */
 @font-face{font-family:"Sora";src:url("fonts/sora.woff2") format("woff2");font-weight:100 800;font-display:swap}
+/* The number face: Saira Condensed (SIL Open Font License, fonts/saira-condensed-LICENSE.txt). Tall and tight, for scores, percents and points only. Words stay in Sora. */
+@font-face{font-family:"Saira Condensed";src:url("fonts/saira-condensed-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Saira Condensed";src:url("fonts/saira-condensed-latin-800-normal.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
 
 :root{
   --ground:#D3DEFF;          /* the page: light blue, never white */
@@ -23,6 +26,7 @@
   --pos:#08784A; --neg:#C22D1D;
   --pos-bg:rgba(8,120,74,.1); --neg-bg:rgba(194,45,29,.1);
   --ui:"Sora","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --num:"Saira Condensed","Arial Narrow","Avenir Next Condensed","Sora",system-ui,sans-serif;      /* big numbers */
   --ease:cubic-bezier(.2,.7,.1,1);
   --r:22px; --r-s:14px;
   --w:1120px;
@@ -52,6 +56,7 @@ b,strong{font-weight:600}
 :focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:6px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .num{font-variant-numeric:tabular-nums}
+.d{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}      /* a big number in the tall face */
 .skip{position:absolute;left:12px;top:-60px;z-index:60;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--ground);font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
 .lead{color:var(--mute);font-size:1.05rem;max-width:60ch}
