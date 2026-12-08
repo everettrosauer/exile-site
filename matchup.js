@@ -19,8 +19,9 @@
   const hiddenLine = () => (M.week && M.week.deadline ? "Hidden until you lock in, or " + EX.deadline(M.week.deadline) : "Hidden until you lock in, or the lineup deadline");
   /* Sentences the server wrote are already in page points. A server from before the doubled scale sends no `display`:
      only then are the point numbers in its outlook line brought up to the page scale. */
+  const level = t => (num(M.gap) !== null && EX.gap(M.gap) === "0.0" ? String(t || "").replace(/^(?:Ahead|Behind) by 0\.0\.(?: Nothing locked in can close it\.)?/, "Level.") : String(t || ""));      /* a gap too small to print is level */
   const look = t => {
-    if (M.display) return String(t || "");
+    if (M.display) return level(t);
     const exact = n => { const k = (M.keys || []).find(x => Math.abs(Number(x.pts)).toFixed(1) === Number(n).toFixed(1)); return EX.gap(k ? k.pts : Number(n)); };      /* from the stored number when there is one, so nothing is rounded twice */
     return String(t || "").replace(/\b(by )(\d+(?:\.\d+)?)/g, (_, w, n) => w + (num(M.gap) !== null && Math.abs(M.gap).toFixed(1) === Number(n).toFixed(1) ? EX.gap(M.gap) : EX.gap(Number(n)))).replace(/\(([+−-])(\d+(?:\.\d+)?)\)/g, (_, sg, n) => "(" + sg + exact(n) + ")");
   };
@@ -280,7 +281,7 @@
   }
   /* The big number on the stub: points once it is graded, a holding's points so far, or the chance to hit while it is open. */
   function stub(s){
-    const box = el("span", "tk__s"), graded = s.status !== "locked", hold = HOLD.has(s.kind), ch = EX.chanceOf(s), tone = v => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+    const box = el("span", "tk__s"), graded = s.status !== "locked", hold = HOLD.has(s.kind), ch = EX.chanceOf(s), tone = v => { v = EX.shown(v); return v > 0 ? "pos" : v < 0 ? "neg" : ""; };
     const put = (text, cls, label) => { box.append(el("b", ("tile__pts tk__n d " + (cls || "")).trim(), text)); if (label) box.append(el("small", "tk__l", label)); };
     if (graded && s.points !== null) put(pts(s.points), tone(s.points), s.status === "push" ? "push" : s.status === "void" ? "void" : "points");
     else if (graded) put(WORD[s.status] || "Final", "tk__n--word", "");
@@ -410,7 +411,7 @@
 
     /* the block: the chance to hit and what it pays either way. Once graded the result stands where the chance was.
        A stock or a coin has no chance: it shows how far it has moved, its points so far and its rate. */
-    const box = el("div", "pk__score"), row = el("div", "hit__r"), ch = EX.chanceOf(s), tone = v => (v > 0 ? "up" : v < 0 ? "dn" : "");
+    const box = el("div", "pk__score"), row = el("div", "hit__r"), ch = EX.chanceOf(s), tone = v => { v = EX.shown(v); return v > 0 ? "up" : v < 0 ? "dn" : ""; };
     const bigN = (text, cls) => el("b", ("pk__big d " + (cls || "")).trim(), text);
     const cell = (cls, label, node, note) => { const d = el("div", "pk__cell " + cls); d.append(el("small", "pk__lab", label), node); if (note) d.append(el("small", "pk__note", note)); row.append(d); return d; };
     const ptsCell = (v, label) => { const d = el("div", "pk__cell pk__cell--pts"), w = el("div", "pk__if"); w.append(bigN(pts(v), tone(v)), el("small", null, label)); d.append(w); row.append(d); };

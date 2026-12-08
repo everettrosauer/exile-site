@@ -20,7 +20,7 @@
   const HINT = {"Lock":"A heavy favorite, like −200.", "Toss up":"Close to even, like −120 or +130.", "Long shot":"An underdog or a parlay, like +250.", "Flex":"Any bet, stock, crypto or option."};
   const STAT = (window.EX && EX.STAT) || {}, PERIOD = (window.EX && EX.PERIOD) || {};
   const LEG = {won:"Hit", lost:"Miss", push:"Push"};
-  const move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
+  const move = v => { const n = Math.round(Number(v) * 10) / 10 || 0; return (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   let me = null, board = null, skew = 0, tab = "live", got = null, busy = false, tick = null;
 
   async function call(body){
@@ -199,7 +199,7 @@
 
     /* the stub: points once graded, a holding's points so far, or the chance to hit while it is open */
     const put = (text, cls, label) => { stub.append(el("b", ("slot__pts tk__n d " + (cls || "")).trim(), text)); if (label) stub.append(el("small", "tk__l", label)); };
-    const tone = v => (v > 0 ? "pos" : v < 0 ? "neg" : "");
+    const tone = v => { v = EX.shown(v); return v > 0 ? "pos" : v < 0 ? "neg" : ""; };
     if (graded && p.points !== null && p.points !== undefined){
       const v = Number(p.points);
       put(pts(v), tone(v), p.status === "final" ? "final" + (p.move_pct !== null && p.move_pct !== undefined ? ", " + move(p.move_pct) : "") : p.status === "push" ? "push" : p.status === "void" ? "void" : "points");
@@ -263,9 +263,9 @@
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= board.lineup.length; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
     const scored = plays.filter(p => p.points !== null && p.points !== undefined), sum = scored.reduce((a, p) => a + Number(p.points), 0);
-    /* two big numbers on top: how many slots are filled, and the points so far. The one line of help shows only while the lineup is empty */
+    /* two big numbers on top: how many slots are filled, and the week score (100 is level, the same number the matchup shows). The one line of help shows only while the lineup is empty */
     $("b-fill").textContent = String(plays.length); $("b-of").textContent = " of " + board.lineup.length;
-    const sofar = $("b-pts"); sofar.textContent = scored.length ? pts(sum) : "0.0"; sofar.className = "d" + (scored.length && sum > 0 ? " up" : scored.length && sum < 0 ? " dn" : "");
+    const sofar = $("b-pts"), shown = EX.shown(sum); sofar.textContent = EX.week(scored.length ? sum : 0); sofar.className = "d" + (scored.length && shown > 0 ? " up" : scored.length && shown < 0 ? " dn" : "");
     $("b-pts-box").hidden = !scored.length;
     $("b-sub").textContent = "Week of " + weekName(w.id) + "." + (!plays.length && !shutOf(w) ? " Screenshot a bet or trade from any app. Exile reads it and picks the slot." : "");
     $("b-foot").textContent = "";

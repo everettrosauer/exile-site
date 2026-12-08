@@ -57,7 +57,7 @@
   /* a holding's rate in page points, the way the server writes it: "NVDA: 1.6 points per 1%" */
   EX.rate = s => (s && s.rate_text) || (s && s.scale > 0 && (s.ticker || s.label) ? (s.ticker || s.label) + ": " + (EX.DISPLAY.mult / Number(s.scale)).toFixed(1) + " points per 1%" : "");
   EX.pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
-  EX.move = v => { const n = Number(v); return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
+  EX.move = v => { const n = Math.round(Number(v) * 10) / 10 || 0; return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   /* a game clock in words: "8:23 - 1st" reads "8:23 left in the 1st". The short form for small tiles is "8:23 1st". */
   EX.clock = c => { const m = /^(\d+(?::\d+)?(?:\.\d+)?)\s+-\s+(.+)$/.exec(String(c || "")); return m ? m[1] + (/OT$/.test(m[2]) ? " left in " : " left in the ") + m[2] : String(c || ""); };
   EX.clockShort = c => String(c || "").replace(/\s+-\s+/, " ");
