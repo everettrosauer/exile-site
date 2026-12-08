@@ -6,7 +6,7 @@ Exile is a free fantasy league for friends. Each manager fills a weekly lineup w
 
 ## Pages
 - `index.html` home page (`home.css`). One sample matchup, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
-- `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: the score, both lineups slot by slot, what changed, what can still change it. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
+- `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: one dark scoreboard (the score, the win chance, the live swing line), a thin ticker of the league's other matchups, both lineups as ticket stubs behind two tabs, each pick opened up as a ticket, and what changed. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
 - `play.html` + `play.css` + `play.js` your lineup, at `/play`: five slots a week, filled from screenshots
 - `league.html` + `league.js` (`league.css`) your leagues, starting one, standings, schedule, awards, the invite link and the commissioner's controls, at `/league`
 - `join.html` + `join.js` an invite link, at `/join?code=...`. Shows the league before anyone signs in
@@ -26,7 +26,7 @@ Exile is a free fantasy league for friends. Each manager fills a weekly lineup w
 
 ## The look
 - A light blue ground, frosted glass panels, deep navy text, one cobalt blue for actions. Green and red are only gains and losses.
-- One typeface, Sora, under the SIL Open Font License (see `fonts/`).
+- Two typefaces, both self hosted under the SIL Open Font License (see `fonts/`): Sora for words, and Saira Condensed (`--num`, class `.d`) for big numbers only: scores, percents, points.
 - Every colour is a token at the top of `site.css`. `data-theme="night"` on `<html>` swaps in the dark set. Add `?theme=night` or `?theme=day` to any address to switch and remember it.
 - Detail lives in popups, not on the page.
 

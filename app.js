@@ -62,7 +62,7 @@
   EX.clock = c => { const m = /^(\d+(?::\d+)?(?:\.\d+)?)\s+-\s+(.+)$/.exec(String(c || "")); return m ? m[1] + (/OT$/.test(m[2]) ? " left in " : " left in the ") + m[2] : String(c || ""); };
   EX.clockShort = c => String(c || "").replace(/\s+-\s+/, " ");
   EX.an = s => (/^(8|11[.%]|18[.%])/.test(String(s)) ? "an " : "a ") + s;
-  EX.rec = r => r ? r.w + "–" + r.l + (r.t ? "–" + r.t : "") : "0–0";
+  EX.rec = r => r ? r.w + "-" + r.l + (r.t ? "-" + r.t : "") : "0-0";      /* a record: 2-1, with a plain hyphen */
   EX.ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
   EX.KIND = {stock:"Stock", etf:"Fund", crypto:"Crypto", bet:"Bet", parlay:"Parlay", contract:"Contract", option:"Option"};
   EX.STAT = {touchdowns:"touchdowns", passing_yards:"passing yards", passing_tds:"touchdown passes", completions:"completions", pass_attempts:"pass attempts", interceptions:"interceptions",
@@ -217,7 +217,7 @@
       mark:{p:[FLAME, "M4.6 19.4L19.4 4.6"]}},
     {key:"slayer", name:"Giant Slayer", rule:"Beat the first place player while you sit in the bottom half of the table. Needs 3 or more players.", line:"The table said no chance. The table was wrong.",
       mark:{p:["M12 2.8l1.9 2.8v8.6h-3.8V5.6z", "M7.8 14.2h8.4", "M12 14.2v4.6"], f:["M12 18.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z"]}},
-    {key:"photo", name:"Photo Finish", rule:"Win a week by less than 1.0 points.", line:"Won by a hair. Counts the same.",
+    {key:"photo", name:"Photo Finish", rule:"Win a week by less than 2.0 points.", line:"Won by a hair. Counts the same.",
       mark:{p:["M6 3.4v17.2", "M6 4.6h12.4v8.2H6"], f:["M6 4.6h4.1v4.1H6z", "M14.3 4.6h4.1v4.1h-4.1z", "M10.1 8.7h4.2v4.1h-4.2z"]}},
     {key:"revenge", name:"Revenge", rule:"Beat the player who beat you the last time you two played.", line:"Same matchup. Different ending.",
       mark:{p:["M9 14.6L4.4 10 9 5.4", "M4.6 10H14a5 5 0 0 1 0 10h-3.4"]}},
@@ -238,7 +238,7 @@
        Heater          the week a win streak reaches 3
        Streak Breaker  beat a player who came in with 3 or more wins in a row
        Giant Slayer    beat the clear first place player while in the bottom half of the table going into that week (3 or more players)
-       Photo Finish    won, and the printed scores (100 + 2 x stored) are less than 1.0 apart
+       Photo Finish    won, and the printed scores (100 + 2 x stored) are less than 2.0 apart
        Revenge         beat the player who won the last meeting of the two (a tied meeting clears it)
        Triple Crown    the third Crown of the season
        Houdini         the second escape of the season
@@ -262,7 +262,7 @@
       res.forEach(({g, win, lose}) => {
         if (!win) return;
         const wp = win === g.a ? g.a_points : g.b_points, lp = win === g.a ? g.b_points : g.a_points;
-        if (Math.round((shown(wp) - shown(lp)) * 10) < 10) give("photo", win, w, lose);      /* both scores as printed, and the limit is 1.0 printed points: one scale */
+        if (Math.round((shown(wp) - shown(lp)) * 10) < 20) give("photo", win, w, lose);      /* both scores as printed. The line is 2.0 printed points: what 1.0 was before scores doubled, so every badge already earned is kept */
         if (lastWin.get(pair(win, lose)) === lose) give("revenge", win, w, lose);
         if ((run.get(lose) || 0) >= 3) give("breaker", win, w, lose);
         if (top === lose && low.has(win)) give("slayer", win, w, lose);
