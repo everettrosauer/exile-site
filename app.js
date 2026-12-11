@@ -94,6 +94,7 @@
   /* One leg in words, without its game: "CeeDee Lamb 80+ receiving yards", "Seahawks to win", "Over 47.5". */
   EX.legText = l => {
     if (!l) return "";
+    if (l.market === "special") return EX.whole(l.label, 60);      /* a house line reads whole: "First Sink: Everett", never just "Everett" */
     const no = /^no:\s/i.test(String(l.label || "")) ? "No: " : "", stat = EX.STAT[l.stat], line = isNum(l.line) ? Number(l.line) : null, pick = String(l.pick || "").trim();
     const part = l.period && EX.PERIOD[l.period] ? ", " + EX.PERIOD[l.period] : "";
     if (l.market === "player_prop" && l.player && stat && line !== null) return no + l.player + " " + (l.ou === "under" ? "under " + trimNum(line) : Number.isInteger(line + 0.5) ? trimNum(line + 0.5) + "+" : "over " + trimNum(line)) + " " + stat + part;

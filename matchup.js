@@ -18,6 +18,7 @@
   const sideOf = k => (k === "a" ? M.a : M.b);
   /* A lineup the viewer may not see yet: the server sends the name, the record and a count of picks, and nothing else. */
   const veiled = s => !!(s && s.hidden);
+  const ranked = r => !!(r && r.rank && (Number(r.w) || 0) + (Number(r.l) || 0) + (Number(r.t) || 0) > 0);      /* no place in the standings before anyone has finished a week */
   const open2 = k => { const s = sideOf(k); return s && !veiled(s) ? s : null; };          /* a lineup that is there and can be read */
   const num = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
   const hiddenLine = () => (M.week && M.week.deadline ? "Hidden until you lock in, or " + EX.deadline(M.week.deadline) : "Hidden until you lock in, or the lineup deadline");
@@ -187,7 +188,7 @@
       node.href = demo ? "#" : "/manager?user=" + s.user.id + "&back=" + encodeURIComponent(location.pathname + location.search);
       node.title = s.user.name;
       const t = el("span", "sb__name"), sub = el("span", "sb__sub"), n = num(s.picks);
-      sub.append(el("small", "sb__rec", rec(s.record) + (s.record && s.record.rank ? ", " + ord(s.record.rank) : "")));
+      sub.append(el("small", "sb__rec", rec(s.record) + (ranked(s.record) ? ", " + ord(s.record.rank) : "")));
       /* short, and only what the rows below do not already show: a hidden lineup's count, or that a lineup is locked */
       const shut = x => !!(x && (x.closed || x.locked_in)), oneShut = shut(l) !== shut(r);      /* once both are locked the word says nothing new */
       const state = veiled(s) ? (n ? n + " pick" + (n > 1 ? "s" : "") + " in" : "No picks yet") : wk.state !== "over" && M.status !== "final" && shut(s) && oneShut ? "Locked" : "";
@@ -414,7 +415,7 @@
   function veilCard(s, k){
     const c = el("div", "veil"), t = el("div", "veil__t"), n = num(s.picks) || 0;
     c.dataset.side = k;
-    t.append(el("b", "veil__name", s.user.name), el("small", "veil__rec", rec(s.record) + (s.record && s.record.rank ? ", " + ord(s.record.rank) : "")));
+    t.append(el("b", "veil__name", s.user.name), el("small", "veil__rec", rec(s.record) + (ranked(s.record) ? ", " + ord(s.record.rank) : "")));
     const facts = el("div", "veil__facts");
     if (n){ const f = el("span", "veil__n veil__picks"); f.append(el("b", "d", String(n)), " pick" + (n > 1 ? "s" : "") + " locked"); facts.append(f); }
     else facts.append(el("span", "pill veil__picks", "No picks yet"));
