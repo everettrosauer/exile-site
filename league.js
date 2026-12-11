@@ -1,6 +1,6 @@
 /* Leagues: the list of yours, starting one, and one league's page: this week's leaderboard, the standings, the games,
    the special event, the invite link while friends can still join, and the commissioner's controls.
-   Rule book 3: sports only, three picks a week, every pick scores 0 to 100, so a week is out of 300 (400 with a special event). */
+   Rule book 3: sports only, three picks a week, every pick scores 0 to 100, so a week is out of 300 (500 with a special event: two bets). */
 (function(){
   "use strict";
   const {$, el, call, weekName, rec, ord, avatar} = EX;
@@ -91,14 +91,14 @@
     if (offer){
       $("l-sp-k").textContent = "Special event";
       $("l-sp-t").textContent = "A game of your own?";
-      $("l-sp-d").textContent = "You have house powers. Set the lines for a game your friends are playing, and everyone gets one extra pick on it.";
+      $("l-sp-d").textContent = "You have house powers. Set the lines for a game your friends are playing, and everyone gets up to 2 extra bets on it.";
       when.textContent = ""; when.hidden = true;
       go.textContent = "Set up a special event"; go.href = "/special?league=" + L.id;
       return;
     }
     $("l-sp-k").textContent = "Special event, " + (now ? "this week" : "next week");
     $("l-sp-t").textContent = sp.title || "Special event";
-    $("l-sp-d").textContent = (sp.blurb ? sp.blurb + ". " : "").replace(/\.\. $/, ". ") + "One extra pick, scored 0 to 100 like the rest. Points only.";
+    $("l-sp-d").textContent = (sp.blurb ? sp.blurb + ". " : "").replace(/\.\. $/, ". ") + "Up to 2 extra bets, each scored 0 to 100 like the rest. Points only.";
     go.href = "/special?league=" + L.id + (now ? "" : "&week=" + sp.week);
     when.hidden = false;
     const line = () => {

@@ -1,4 +1,4 @@
-/* The special event page: one extra pick a week on a game the league runs itself.
+/* The special event page: up to two extra bets a week on a game the league runs itself. Each bet is its own pick, scored 0 to 100.
    No sportsbook, no slip, no money. A league mate with house powers sets the lines and enters the results.
    The server decides everything that matters: who is the house, what a pick is worth, when picks lock, what a result scores.
    This file shows that, builds the slip, and for the house collects the lines and the results. */
@@ -36,6 +36,11 @@
   let L = EX.q.get("league") || EX.q.get("id") || "", WEEK = /^\d{4}-\d{2}-\d{2}$/.test(EX.q.get("week") || "") ? EX.q.get("week") : null;
   let V = null, skew = 0, busy = false, timer = null, poll = null;
   let sel = new Map();                 /* the slip: line id to choice id */
+  let bet = EX.q.get("bet") === "2" ? 2 : 1;      /* which of my bets the slip is building: a player gets up to two on one event */
+  const maxBets = () => Math.max(1, Math.min(2, Number(V && V.max_bets) || 1));
+  /* my bets, one place for each (null where none is made). An older answer carries one pick only. */
+  const myPicks = () => { const a = (V && V.my_picks) || [(V && V.my_pick) || null], out = []; for (let i = 0; i < maxBets(); i++) out.push(a[i] || null); return out; };
+  const myBet = n => myPicks()[n - 1] || null;
   let draft = null, draftIsPreset = false, formOpen = false, gradeDirty = false;
   const now = () => Date.now() + skew;
   const here = () => "/special" + (L ? "?league=" + encodeURIComponent(L) + (WEEK ? "&week=" + WEEK : "") : "");
@@ -70,11 +75,12 @@
   function take(out){
     const keep = !!V && slipDirty();      /* a slip someone is building is never thrown away by a refresh */
     V = out; skew = Date.parse(out.now) - Date.now() || 0;
+    if (bet > maxBets()) bet = 1;
     /* the slip starts from the pick already made, and follows it after every save */
     if (!keep) sel = mineMap();
     paint(); show("s-in");
   }
-  const mineMap = () => new Map(((V && V.my_pick && V.my_pick.legs) || []).map(l => [l.m, l.o]));
+  const mineMap = () => new Map((((V && myBet(bet)) || {}).legs || []).map(l => [l.m, l.o]));
   const slipDirty = () => { const a = mineMap(); if (a.size !== sel.size) return true; for (const [k, v] of sel) if (a.get(k) !== v) return true; return false; };
 
   function signedOut(){
@@ -136,19 +142,59 @@
     return box;
   }
   function paintMine(){
-    const p = V.my_pick, ev = V.event;
-    $("s-mine").hidden = !p;
-    if (!p) return;
-    $("s-ticket").replaceChildren(ticket(p, true));
-    $("s-mine-acts").hidden = !ev || ev.locked;
+    const ev = V.event, list = myPicks(), any = list.some(Boolean), open = !!ev && !ev.locked, two = maxBets() > 1;
+    $("s-mine").hidden = !any;
+    if (!any) return;
+    $("s-mine-t").textContent = two ? "Your bets" : "Your pick";
+    $("s-ticket").replaceChildren(...list.map((p, i) => {
+      const n = i + 1, tag = n === 1 ? "" : "-" + n, box = el("div", "mybet" + (two && open && bet === n ? " is-on" : ""));
+      if (two) box.append(el("h3", "mybet__h", "Bet " + n));
+      if (p){
+        box.append(ticket(p, true));
+        if (open){
+          const acts = el("div", "sp__acts"), ch = el("button", "btn btn--ghost btn--small", "Change it"), rm = el("button", "btn btn--danger btn--small", "Remove it");
+          ch.type = "button"; ch.id = "s-change" + tag; rm.type = "button"; rm.id = "s-remove" + tag;
+          ch.addEventListener("click", () => { build(n); EX.toast("Tap the lines you want. Then press Change " + (two ? "bet " + n : "my pick") + "."); });
+          rm.addEventListener("click", () => remove(n, rm));
+          acts.append(ch, rm); box.append(acts);
+        }
+      } else if (open){
+        const add = el("button", "mybet__add"); add.type = "button"; add.id = "s-add" + tag;
+        add.append(el("b", null, "Add bet " + n), el("span", null, "Optional. A single or a parlay. It scores on its own, 0 to 100."));
+        add.addEventListener("click", () => { build(n); EX.toast("Tap the lines for bet " + n + ". Then press Lock in bet " + n + "."); });
+        box.append(add);
+      } else box.append(el("p", "sp__hint mybet__none", "No bet " + n + ". An empty bet scores 0."));
+      return box;
+    }));
+  }
+  /* point the slip at one of my bets and go to the board */
+  function build(n){
+    bet = n; sel = mineMap(); paintMine(); paintBoard(); paintSlip();
+    $("s-board-box").scrollIntoView({behavior: "smooth", block: "start"});
+  }
+  async function remove(n, btn){
+    if (busy) return;
+    busy = true; btn.disabled = true;
+    try { const out = await call("unpick", {bet: n}); sel = new Map(); V = null; take(out); EX.toast(maxBets() > 1 ? "Bet " + n + " is off." : "Your pick is off."); }
+    catch (e) { EX.toast(e.message, true); btn.disabled = false; }
+    busy = false;
   }
 
   function paintBoard(){
     const ev = V.event, box = $("s-board");
     $("s-board-box").hidden = !ev;
     if (!ev) return;
-    const open = !ev.locked, mine = mineMap(), myOut = new Map(((V.my_pick && V.my_pick.legs) || []).map(l => [l.m, l.out]));
-    $("s-board-d").textContent = open ? (V.my_pick ? "Tap to build a new pick. It replaces yours when you lock it in." : "Tap one line for a single pick, or up to " + V.max_picks + " for a parlay.") : ev.status === "final" ? "Every result is in." : "Picks are locked. Results show here as the house enters them.";
+    const open = !ev.locked, two = maxBets() > 1, cur = myBet(bet), key = (m, o) => m + ":" + o;
+    /* every line I am on, in either bet, with its result. And while picks are open: the lines my other bet already holds. */
+    const myOut = new Map(), other = new Map();
+    myPicks().forEach((p, i) => ((p && p.legs) || []).forEach(l => { myOut.set(key(l.m, l.o), l.out || null); if (i + 1 !== bet) other.set(key(l.m, l.o), i + 1); }));
+    $("s-board-d").textContent = open ? (two ? "Building bet " + bet + " of 2. " : "") + (cur ? "Tap to build a new one. It replaces " + (two ? "bet " + bet : "yours") + " when you lock it in." : "Tap one line for a single pick, or up to " + V.max_picks + " for a parlay.") : ev.status === "final" ? "Every result is in." : "Picks are locked. Results show here as the house enters them.";
+    const tabs = $("s-bets"); tabs.hidden = !(open && two);
+    if (!tabs.hidden) tabs.replaceChildren(...myPicks().map((p, i) => {
+      const b = el("button", "sbet" + (bet === i + 1 ? " is-on" : ""), "Bet " + (i + 1) + (p ? ": in" : ": empty")); b.type = "button"; b.id = "s-bet-" + (i + 1); b.setAttribute("aria-pressed", bet === i + 1 ? "true" : "false");
+      b.addEventListener("click", () => { if (busy || bet === i + 1) return; bet = i + 1; sel = mineMap(); paintMine(); paintBoard(); paintSlip(); });
+      return b;
+    }));
     const groups = [];
     ev.markets.forEach(m => { let g = groups.find(x => x.name === m.group); if (!g){ g = {name: m.group, list: []}; groups.push(g); } g.list.push(m); });
     box.replaceChildren(...groups.map(g => {
@@ -163,13 +209,14 @@
         if (head.childNodes.length) card.append(head);
         const opts = el("div", "smk__o smk__o--" + (m.options.length > 2 ? "many" : "two"));
         m.options.forEach(o => {
-          const on = open ? sel.get(m.id) === o.id : mine.get(m.id) === o.id;
+          const on = open ? sel.get(m.id) === o.id : myOut.has(key(m.id, o.id));
           const b = el(open ? "button" : "div", "opt" + (on ? " is-on" : "") + (m.result === o.id ? " is-result" : "") + (m.result && m.result !== o.id ? " is-out" : ""));
           if (open){ b.type = "button"; b.setAttribute("aria-pressed", on ? "true" : "false"); b.addEventListener("click", () => tap(m, o)); }
           const l = el("span", "opt__l", choiceText(m, o));
           const meta = el("span", "opt__m"); meta.append(el("span", "opt__odds", odds(o.odds)), el("span", "opt__p", fmt(o.hit) + " pts"));
           b.append(l, meta);
-          if (!open && on){ const out = myOut.get(m.id); b.append(el("span", "opt__tag" + (out === "won" ? " is-pos" : out === "lost" ? " is-neg" : ""), out ? "Your pick: " + DONE[out].toLowerCase() : "Your pick")); }
+          if (open && two && other.has(key(m.id, o.id))) b.append(el("span", "opt__tag", "In bet " + other.get(key(m.id, o.id))));
+          else if (!open && on){ const out = myOut.get(key(m.id, o.id)); b.append(el("span", "opt__tag" + (out === "won" ? " is-pos" : out === "lost" ? " is-neg" : ""), out ? "Your pick: " + DONE[out].toLowerCase() : "Your pick")); }
           else if (m.result === o.id) b.append(el("span", "opt__tag is-pos", "Result"));
           opts.append(b);
         });
@@ -201,27 +248,22 @@
     $("slip-odds").textContent = total === null ? "" : odds(total); $("slip-odds").hidden = total === null;
     $("slip-d").textContent = pct(p) + " chance" + (names.length > 1 ? ". Miss one and you still score for the ones that hit." : ". No money. Points only.");
     $("slip-pts").textContent = fmt(hitPts(p));
-    $("slip-go").textContent = V.my_pick ? "Change my pick" : "Lock in";
+    $("slip-go").textContent = maxBets() > 1 ? (myBet(bet) ? "Change bet " + bet : "Lock in bet " + bet) : myBet(1) ? "Change my pick" : "Lock in";
   }
   $("slip-clear").addEventListener("click", () => { sel = mineMap(); paintBoard(); paintSlip(); });
   $("slip-go").addEventListener("click", async () => {
     if (busy || !sel.size) return;
+    /* the two bets may share lines, but they cannot be the very same bet (the server refuses it too) */
+    const twin = myBet(bet === 1 ? 2 : 1), same = !!twin && twin.legs.length === sel.size && twin.legs.every(l => sel.get(l.m) === l.o);
+    if (same){ EX.toast("That is the same as your other bet. Change at least one line.", true); return; }
     busy = true; $("slip-go").disabled = true;
     try {
-      const out = await call("pick", {selections: [...sel].map(([m, o]) => ({m, o}))});
+      const n = bet, out = await call("pick", {bet: n, selections: [...sel].map(([m, o]) => ({m, o}))});
       sel = new Map(); V = null; take(out);
-      EX.toast("Your pick is in. You can change it until picks lock.");
+      EX.toast((maxBets() > 1 ? "Bet " + n : "Your pick") + " is in. You can change it until picks lock.");
       $("s-mine").scrollIntoView({behavior: "smooth", block: "center"});
     } catch (e) { EX.toast(e.message, true); if (e.status === 400) load(true); }
     busy = false; $("slip-go").disabled = false;
-  });
-  $("s-change").addEventListener("click", () => { $("s-board-box").scrollIntoView({behavior: "smooth", block: "start"}); EX.toast("Tap the lines you want. Then press Change my pick."); });
-  $("s-remove").addEventListener("click", async () => {
-    if (busy) return;
-    busy = true; $("s-remove").disabled = true;
-    try { const out = await call("unpick"); sel = new Map(); V = null; take(out); EX.toast("Your pick is off."); }
-    catch (e) { EX.toast(e.message, true); }
-    busy = false; $("s-remove").disabled = false;
   });
 
   function paintAll(){
@@ -231,10 +273,11 @@
     $("s-picks").replaceChildren(...list.map(p => {
       const li = el("li", "pk" + (p.mine ? " is-mine" : "")), who = el("div", "pk__who");
       who.append(EX.avatar(p.user), el("b", null, p.user.name + (p.mine ? " (you)" : "")));
+      if (maxBets() > 1 && list.filter(x => x.user.id === p.user.id).length > 1) who.append(el("span", "pk__bet", "Bet " + (p.bet || 1)));
       li.append(who, ticket(p, false));
       return li;
     }));
-    const none = V.members - list.length;
+    const none = V.members - new Set(list.map(p => p.user.id)).size;
     $("s-all-d").textContent = !list.length ? "Nobody made a pick on this one." : none > 0 ? none + (none === 1 ? " league mate" : " league mates") + " did not pick. An empty slot scores 0." : "";
     $("s-all-d").hidden = !$("s-all-d").textContent;
   }
@@ -247,7 +290,7 @@
     if (!V.house) return;
     const d = $("s-house-d");
     if (!ev){
-      d.textContent = "You are the house. Set the lines and the lock time. When you save, everyone in " + V.league.name + " gets one extra pick on it.";
+      d.textContent = "You are the house. Set the lines and the lock time. When you save, everyone in " + V.league.name + " gets up to 2 extra bets on it.";
       if (!formOpen){ draft = strip(V.preset || []); draftIsPreset = true; fillForm(PRESET.title, PRESET.blurb, Math.max(PRESET.lock, Math.ceil((now() + 3600e3) / 3600e3) * 3600e3)); formOpen = true; }
       $("h-form").hidden = false; $("h-open").hidden = true; $("h-grade").hidden = true; $("h-cancel").hidden = true;
       return;

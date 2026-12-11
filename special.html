@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Special event | Exile</title>
-<meta name="description" content="Your league's special event: one extra pick on a game your league runs itself. No money, points only.">
+<meta name="description" content="Your league's special event: up to 2 bets on a game your league runs itself. No money, points only.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -56,7 +56,7 @@
 
   <div class="card empty" id="s-out" hidden>
     <h2>Your league's special event</h2>
-    <p>One extra pick on a game your league runs itself. No sportsbook, no slip, no money. Log in to make your pick.</p>
+    <p>Up to 2 bets on a game your league runs itself. No sportsbook, no slip, no money. Log in to make your picks.</p>
     <div class="actions"><a class="btn" id="s-login" href="/account?in=1&amp;next=%2Fspecial">Log in</a><a class="btn btn--ghost" id="s-signup" href="/account?new=1&amp;next=%2Fspecial">Sign up</a></div>
   </div>
 
@@ -87,18 +87,14 @@
     <!-- No event yet, and the viewer is not the house. -->
     <div class="card empty" id="s-none" hidden>
       <h2>No special event yet</h2>
-      <p>When your league's house sets the lines, the board shows up here. You get one extra pick for it, on top of your three.</p>
+      <p>When your league's house sets the lines, the board shows up here. You get up to 2 bets on it, on top of your three picks.</p>
       <div class="actions"><a class="btn btn--ghost" id="s-none-league" href="/league">Back to the league</a></div>
     </div>
 
-    <!-- My pick, as a ticket. -->
+    <!-- My bets, each as a ticket with its own buttons. Up to two on one event. -->
     <section id="s-mine" hidden aria-labelledby="s-mine-t">
       <h2 class="sp__h" id="s-mine-t">Your pick</h2>
       <div id="s-ticket"></div>
-      <div class="sp__acts" id="s-mine-acts">
-        <button class="btn btn--ghost btn--small" type="button" id="s-change">Change it</button>
-        <button class="btn btn--danger btn--small" type="button" id="s-remove">Remove it</button>
-      </div>
     </section>
 
     <!-- The board: every line the house set. Tap to build a slip. -->
@@ -107,6 +103,7 @@
         <h2 class="sp__h" id="s-board-t">The board</h2>
         <p class="sp__hint" id="s-board-d"></p>
       </div>
+      <div class="sbets" id="s-bets" role="group" aria-label="Which bet you are building" hidden></div>
       <div id="s-board"></div>
       <p class="sp__money">No money here. Points only. The odds just say how hard a pick is.</p>
     </section>

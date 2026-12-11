@@ -157,3 +157,21 @@ html.has-slip .sp{padding-bottom:190px}
   .grp:has(.smk+.smk) .grp__h{grid-column:1/-1}
 }
 @media (prefers-reduced-motion:reduce){ button.opt{transition:none} }
+
+/* two bets on one event: each bet is its own block under "Your bets", and a switch over the board says which one the slip builds */
+#s-ticket{display:grid;gap:14px}
+.mybet{min-width:0}
+.mybet__h{margin:0 0 6px;font:700 .74rem/1 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mybet.is-on .mybet__h{color:var(--blue)}
+.mybet__add{display:grid;gap:4px;width:100%;padding:14px 16px;border-radius:16px;border:1.5px dashed var(--edge);background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.mybet__add:hover{border-color:var(--blue);background:var(--glass)}
+.mybet__add b{font-weight:700;font-size:.98rem}
+.mybet__add b::before{content:"+ ";color:var(--blue)}
+.mybet__add span{font-size:.82rem;line-height:1.4;color:var(--mute)}
+.mybet__none{padding:4px 2px}
+.sbets{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px;padding:4px;border-radius:14px;background:var(--tk)}
+.sbets[hidden]{display:none}
+.sbet{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:var(--mute);font:600 .88rem/1 var(--ui);cursor:pointer;transition:background .15s,color .15s}
+.sbet.is-on{background:var(--blue);color:var(--on-blue)}
+.sbet:focus-visible,.mybet__add:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.pk__bet{margin-left:auto;font:600 .72rem/1 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}

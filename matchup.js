@@ -1,6 +1,6 @@
 /* The matchup: you against one league mate for the week. One dark scoreboard (the score, the win chance, what could
    swing it), a thin line with the league's other matchups, then both lineups as ticket stubs behind two tabs, and each
-   pick opened up as a ticket. Three equal picks a side, and a fourth when the league runs a special event.
+   pick opened up as a ticket. Three equal picks a side, and up to two more when the league runs a special event.
    Every pick scores 0 to 100: the server works all of the numbers out. This page shows them, and checks again while games are on. */
 (function(){
   "use strict";
@@ -356,8 +356,9 @@
       if (s.special){                                      /* the special event slot: it has its own page, its own lock time and no slip */
         const canPick = !!s.open && !demo, mineS = M.me === k, link = !demo && (mineS || s.veiled || !s.open);
         const t = el(link ? "a" : "div", "tile tile--empty tk tk--empty tk--sp" + (mineS && canPick ? " is-open" : !s.open ? " is-shut" : "")), m = el("span", "tk__m");
-        if (link) t.href = specialUrl();
-        m.append(el("small", "tk__k", "Special event"), el("b", "tk__name", s.veiled ? "Pick is in" : mineS && canPick ? "Make your pick" : s.open ? "No pick yet" : "No pick"));
+        const second = Number(s.slot) === 5;                 /* a special event takes two bets: the second sits in slot 5 */
+        if (link) t.href = specialUrl() + (second ? "&bet=2" : "");
+        m.append(el("small", "tk__k", s.spot || "Special event"), el("b", "tk__name", s.veiled ? "Pick is in" : mineS && canPick ? (second ? "Add a second bet" : "Make your pick") : s.open ? "No pick yet" : "No pick"));
         if (s.veiled) m.append(el("small", "tk__sub", "Hidden until it locks"));
         else if (M.special && M.special.title) m.append(el("small", "tk__sub", M.special.title));
         t.append(m, el("span", "tk__s"));
@@ -369,7 +370,7 @@
       if (mine) t.href = "/play?add=1";
       m.append(el("small", "tk__k", s.spot || spot), el("b", "tk__name", isOpen ? "Open" : shut ? "Closed" : "Empty"));
       t.append(m, el("span", "tk__s"));
-      if (mine) t.lastChild.append(el("small", "tk__l", "Tap to fill"));
+      if (mine){ m.append(el("small", "tk__sub", "Any bet or parlay from any app on any sport")); t.lastChild.append(el("small", "tk__l", "Tap to fill")); }
       return t;
     }
     const sig = sigOf(s), prev = sigs.get(k + s.id); sigs.set(k + s.id, sig);

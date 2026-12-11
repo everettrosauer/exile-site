@@ -1,4 +1,4 @@
-/* The lineup: your three picks for the week, the special event when your league runs one, and adding a pick from a screenshot.
+/* The lineup: your three picks for the week, the special event (up to two bets) when your league runs one, and adding a pick from a screenshot.
    The server decides everything that matters: what the screenshot says, which game it is, the odds it scores at,
    which week it belongs to, when it locks and what it scores. This file shows that and collects your confirmation.
    The image is shrunk on your device, sent once to be read, and never stored. No stake is ever read, asked for or shown. */
@@ -83,11 +83,11 @@
   /* The special event for the week on screen: from my matchup, from a pick I already made, or asked once from each league. */
   function specialFor(key){
     if (!board) return null;
-    const w = board.weeks[key], pick = ((board.special && board.special[key]) || [])[0] || null;
+    const w = board.weeks[key], picks = ((board.special && board.special[key]) || []).slice().sort((a, b) => a.slot - b.slot), pick = picks[0] || null;      /* up to two bets on one event: slots 4 and 5 */
     const m = home && home.matchup;
-    if (m && m.special && m.special.week === w.id && m.league) return {league: m.league.id, name: m.league.name, ev: m.special, pick};
-    for (const id of Object.keys(spx)){ const x = spx[id]; if (x && x.ev && x.ev.week === w.id) return {league: id, name: x.name, ev: x.ev, pick: pick || null}; }
-    if (pick){ const lg = pick.checks && pick.checks.league; return lg ? {league: lg, name: "", ev: {title: "Special event", locks_at: pick.locks_at, status: graded(pick) ? "final" : "open", locked: nowMs() >= Date.parse(pick.locks_at)}, pick} : null; }
+    if (m && m.special && m.special.week === w.id && m.league) return {league: m.league.id, name: m.league.name, ev: m.special, picks};
+    for (const id of Object.keys(spx)){ const x = spx[id]; if (x && x.ev && x.ev.week === w.id) return {league: id, name: x.name, ev: x.ev, picks}; }
+    if (pick){ const lg = pick.checks && pick.checks.league; return lg ? {league: lg, name: "", ev: {title: "Special event", locks_at: pick.locks_at, status: graded(pick) ? "final" : "open", locked: nowMs() >= Date.parse(pick.locks_at)}, picks} : null; }
     return null;
   }
   /* Leagues that did not come with a matchup this week (not started yet, or more than one league): ask each once whether it runs an event. */
@@ -187,7 +187,7 @@
       li.classList.add("is-empty");
       if (shutOf(board.weeks[tab])){ row.classList.add("tk--empty", "is-shut"); li.classList.add("is-shut"); main.append(el("small", "tk__k", spot), el("b", "tk__name", "Closed")); row.append(main, stub); li.append(row); return li; }
       row = el("button", "tk tk--empty slot__add"); row.type = "button"; main = el("span", "tk__m"); stub = el("span", "tk__s");
-      main.append(el("small", "tk__k", spot), el("span", "tk__name", "Open. Any bet or parlay."));
+      main.append(el("small", "tk__k", spot), el("span", "tk__name", "Any bet or parlay from any app on any sport"));
       stub.append(el("span", "mini", "Add"));
       row.append(main, stub); row.addEventListener("click", openSheet); li.append(row);
       return li;
@@ -278,13 +278,14 @@
     return li;
   }
 
-  /* The fourth card: the league's own game. Lines come from the house, no slip. It is picked on its own page. */
-  function specialCard(sp){
+  /* The league's own game: two cards, one for each bet a player may put on it. Lines come from the house, no slip. Each is picked on the event's own page. */
+  const SP_BETS = 2, spPick = (sp, n) => sp.picks.find(p => Number(p.slot) === 3 + n) || null;
+  function specialCard(sp, n){
     const li = el("li", "slot slot--sp"), a = el("a", "tk tk--sp"), main = el("span", "tk__m"), stub = el("span", "tk__s");
-    a.href = "/special?league=" + encodeURIComponent(sp.league);
-    const ev = sp.ev, p = sp.pick, locked = !!ev.locked || nowMs() >= Date.parse(ev.locks_at), left = untilShort(ev.locks_at);
+    a.href = "/special?league=" + encodeURIComponent(sp.league) + (n > 1 ? "&bet=" + n : "");
+    const ev = sp.ev, p = spPick(sp, n), locked = !!ev.locked || nowMs() >= Date.parse(ev.locks_at), left = untilShort(ev.locks_at);
     const state = p && graded(p) ? ({won:"hit", lost:"missed", push:"push", void:"void"})[p.status] || "final" : locked ? (ev.status === "final" ? "final" : "locked") : left ? "locks " + left : "open";
-    main.append(el("small", "tk__k" + (p && p.status === "won" ? " is-pos" : p && p.status === "lost" ? " is-neg" : ""), "Special event, " + state));
+    main.append(el("small", "tk__k" + (p && p.status === "won" ? " is-pos" : p && p.status === "lost" ? " is-neg" : ""), "Special bet " + n + ", " + state));
     if (p){
       const legs = legsOf(p), chance = has(p.chance_fair) ? Number(p.chance_fair) : null;
       main.append(el("span", "tk__name", legs.length > 1 ? legs.length + " pick special" : EX.whole(p.label, 120)));
@@ -296,8 +297,8 @@
       }
     } else {
       main.append(el("span", "tk__name", ev.title || "Special event"));
-      main.append(el("small", "tk__sub", locked ? "Closed. You made no pick." : "The house set the lines. No slip needed. One pick or a parlay."));
-      stub.append(el("span", "mini" + (locked ? " is-off" : ""), locked ? "View" : "Pick"));
+      main.append(el("small", "tk__sub", locked ? (n > 1 ? "Closed. No second bet." : "Closed. You made no pick.") : n > 1 ? "A second bet on the same game, if you want one. A single or a parlay." : "The house set the lines. No slip needed. A single or a parlay."));
+      stub.append(el("span", "mini" + (locked ? " is-off" : ""), locked ? "View" : n > 1 ? "Add" : "Pick"));
       if (!locked) a.classList.add("is-open");
     }
     a.append(main, stub); li.append(a);
@@ -323,11 +324,11 @@
     }
     const list = $("b-slots"); list.replaceChildren();
     for (let n = 1; n <= slots; n++) list.append(slotCard(n, plays.find(p => p.slot === n) || null));
-    if (sp) list.append(specialCard(sp));
+    if (sp) for (let n = 1; n <= SP_BETS; n++) list.append(specialCard(sp, n));
     list.setAttribute("aria-label", tab === "live" ? "Your picks this week" : "Your picks next week");
     /* the two big numbers: the week so far, and how many picks are in */
-    const all = sp && sp.pick ? [...plays, sp.pick] : plays, scored = all.filter(p => has(p.points) && (graded(p) || legsOf(p).some(l => l.out === "lost")));
-    const sum = scored.reduce((a, p) => a + Number(p.points), 0), max = (slots + (sp ? 1 : 0)) * 100, of = slots + (sp ? 1 : 0), filled = plays.length + (sp && sp.pick ? 1 : 0);
+    const spIn = sp ? sp.picks.filter(p => Number(p.slot) > 3 && Number(p.slot) <= 3 + SP_BETS) : [], all = [...plays, ...spIn], scored = all.filter(p => has(p.points) && (graded(p) || legsOf(p).some(l => l.out === "lost")));
+    const sum = scored.reduce((a, p) => a + Number(p.points), 0), max = (slots + (sp ? SP_BETS : 0)) * 100, of = slots + (sp ? SP_BETS : 0), filled = plays.length + spIn.length;
     countTo($("b-pts"), sum, n1); $("b-max").textContent = " of " + max;
     $("b-fill").textContent = String(filled); $("b-of").textContent = " of " + of;
     const meter = $("b-meter-i"); meter.style.width = Math.max(0, Math.min(100, sum / max * 100)) + "%";
@@ -349,7 +350,7 @@
       const lg = leagues.find(l => l.id === EX.q.get("league")) || leagues[0], c = el("div", "hello glass");
       c.append(el("b", null, "You are in " + lg.name + "."));
       /* a special event that locks in the next two days comes first: it is the one a new friend can miss */
-      const spOpen = sp && !sp.pick && !sp.ev.locked && Date.parse(sp.ev.locks_at) > nowMs(), soon = spOpen && Date.parse(sp.ev.locks_at) - nowMs() < 48 * 3600e3 && untilShort(sp.ev.locks_at);
+      const spOpen = sp && !sp.picks.length && !sp.ev.locked && Date.parse(sp.ev.locks_at) > nowMs(), soon = spOpen && Date.parse(sp.ev.locks_at) - nowMs() < 48 * 3600e3 && untilShort(sp.ev.locks_at);
       c.append(el("span", null, soon ? "First: your special event pick. It locks " + soon + ". Then add your 3 picks." : "Next: add your 3 picks." + (spOpen ? " Then make your special event pick." : "")));
       const acts = el("div", "hello__acts"), a = el("a", "mini", soon ? "Make the pick" : "See the league"); a.href = soon ? "/special?league=" + encodeURIComponent(sp.league) : "/league?id=" + encodeURIComponent(lg.id); acts.append(a);
       c.append(acts); top.append(c);
