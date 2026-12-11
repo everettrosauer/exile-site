@@ -272,7 +272,7 @@
 
   function paintAll(){
     const ev = V.event, list = V.picks;
-    $("s-all").hidden = !ev || !ev.locked || !list;
+    $("s-all").hidden = !ev || !list || (!ev.locked && !ev.open_picks);      /* once it locks, or from the start in a league that shows picks early */
     if ($("s-all").hidden) return;
     $("s-picks").replaceChildren(...list.map(p => {
       const li = el("li", "pk" + (p.mine ? " is-mine" : "")), who = el("div", "pk__who");
@@ -282,7 +282,8 @@
       return li;
     }));
     const none = V.members - new Set(list.map(p => p.user.id)).size;
-    $("s-all-d").textContent = !list.length ? "Nobody made a pick on this one." : none > 0 ? none + (none === 1 ? " league mate" : " league mates") + " did not pick. An empty slot scores 0." : "";
+    $("s-all-d").textContent = !ev.locked ? (!list.length ? "Nobody has picked yet. Picks show here as they come in." : none > 0 ? none + (none === 1 ? " league mate has" : " league mates have") + " not picked yet." : "Everyone has a pick in.")
+      : !list.length ? "Nobody made a pick on this one." : none > 0 ? none + (none === 1 ? " league mate" : " league mates") + " did not pick. An empty slot scores 0." : "";
     $("s-all-d").hidden = !$("s-all-d").textContent;
   }
 
