@@ -347,7 +347,7 @@
   }
   /* What a pick looks like right now, as one short string. When it differs from the last paint, the pick pulses once. */
   const sigOf = s => [s.status, s.points, s.chance_now === undefined || s.chance_now === null ? "" : Math.round(s.chance_now * 100), (s.legs || []).map(l => (l.out || "") + ":" + (l.live ? (l.live.now || "") + (l.live.text || "") : "") + ":" + (l.now === undefined || l.now === null ? "" : l.now)).join("|")].join("~");
-  const ADD = $("m-add"), ADDBOX = ADD.parentElement;
+  const ADD = $("m-add"), ADDBOX = ADD.parentElement, SEND = $("m-send");      /* kept by name: the box leaves the page on a game you are not in */
   function tile(s, k, spot){
     const key = (M.keys || []).find(x => !s.empty && x.side === k && x.id === s.id);
     if (s.empty){
@@ -789,7 +789,7 @@
     $("m-demo-go").hidden = !demo;
     paintTalk();
     $("m-share").hidden = !!M.hidden;                         /* nothing to share while a score is hidden */
-    $("m-send").hidden = !!M.hidden;
+    SEND.hidden = !!M.hidden;
     show("m-in");
     plan();
     if (openPick && $("p-pick").open){ const s = sideOf(openPick.k); const again = s && s.slots.find(x => !x.empty && x.id === openPick.id); if (again) pick(again, openPick.k); }
