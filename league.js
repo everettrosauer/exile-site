@@ -53,7 +53,7 @@
     try {
       btn.disabled = true; say(st, "Creating…");
       if (!$("f-you").hidden) await call("league", {action:"name", name:$("in-you").value});
-      const out = await call("league", {action:"create", name:$("in-name").value, weeks:Number($("in-weeks").value), max_players:Number($("in-max").value), punishment:$("in-pun").value});
+      const out = await call("league", {action:"create", name:$("in-name").value, weeks:Number($("in-weeks").value), max_players:Number($("in-max").value)});
       history.replaceState(null, "", "/league?id=" + out.league.id); id = out.league.id; say(st, ""); paint(out);
     } catch (err) { say(st, err.message, true); }
     btn.disabled = false;
@@ -148,15 +148,7 @@
 
     const end = $("l-end"); end.hidden = !(L.status === "done" && L.final); end.replaceChildren();
     if (!end.hidden){
-      end.append(el("h2", null, "Season over"), el("p", null, name(L.final.champion) + (L.final.champion === V.me.id ? " take" : " takes") + " the title." + (L.final.exiled ? " " + name(L.final.exiled) + (L.final.exiled === V.me.id ? " are" : " is") + " exiled." + (L.punishment ? " The sentence: " + L.punishment : "") : "")));
-    }
-    /* on the hook: whoever sits last once a week has finished, with what last place has to do */
-    const lastRow = L.status === "live" && V.table.length > 1 ? V.table[V.table.length - 1] : null, hook = lastRow && lastRow.played > 0 ? lastRow : null;
-    $("l-hook").hidden = !hook;
-    if (hook){
-      const me = hook.id === V.me.id, togo = wk ? L.season_weeks - wk.round + 1 : 0;
-      $("l-hook-who").textContent = me ? "You" : hook.name;
-      $("l-hook-d").textContent = "Last place right now." + (L.punishment ? " Last place has to: " + L.punishment.replace(/[.!\s]+$/, "") + "." : "") + (togo > 0 ? " " + plural(togo, "week") + " left to climb." : "");
+      end.append(el("h2", null, "Season over"), el("p", null, name(L.final.champion) + (L.final.champion === V.me.id ? " take" : " takes") + " the title."));
     }
     $("l-joined").hidden = EX.q.get("joined") !== "1" || boss;
     /* invite: the link and the code stay up for as long as a friend can still join */
@@ -234,14 +226,12 @@
         const m = el("span", "lg__bdg"), label = "Newest badge: " + EX.badgeOf(nb.key).name + ", week " + nb.round;
         m.append(EX.mark(nb.key)); m.title = label; m.setAttribute("role", "img"); m.setAttribute("aria-label", label); who.append(" ", m);
       }
-      if (hook && hook.id === r.id) who.append(el("span", "tag tag--hook", "On the hook"));
       if (crowned){ const t = el("span", "tag tag--crown"); t.append(EX.mark("crown"), "Crown"); who.append(t); }
       if (hz.last && hz.last.block === r.id) who.append(el("span", "tag tag--block", "On the Block"));
       tr.append(el("td", "num", String(r.rank)), who, el("td", "num", rec(r)), el("td", "num", P(r.pf)));
       tb.append(tr);
     });
     $("l-note").hidden = !wk;
-    $("l-pun").textContent = L.punishment && !hook ? "Last place has to: " + L.punishment : "";
     /* schedule: a week that was open stays open across a refresh */
     $("l-sched-wrap").hidden = !V.weeks.length;
     const sc = $("l-sched"), wasOpen = new Set([...sc.querySelectorAll("details[open]")].map(d => d.dataset.week)); sc.replaceChildren();
@@ -268,7 +258,7 @@
     /* commissioner */
     $("l-boss").hidden = !boss;
     if (boss && !dirty){
-      $("b-name").value = L.name; $("b-pun").value = L.punishment || ""; $("b-pre").hidden = !open; $("b-weeks").value = String(L.season_weeks);
+      $("b-name").value = L.name; $("b-pre").hidden = !open; $("b-weeks").value = String(L.season_weeks);
       sizes($("b-max"), L.max_players, Math.max(2, V.members.length));
     }
     $("b-code").hidden = !L.joinable; $("b-special").hidden = L.status === "done"; $("b-special").href = "/special?league=" + L.id;
@@ -314,13 +304,13 @@
   $("l-started-go").addEventListener("click", () => EX.share({title:"Exile", text: V.league.name + " has started. Week 1 is on. Get your screenshots in before your games kick off.", url: location.origin + "/matchup"}));
   $("l-ask").addEventListener("click", () => EX.share({title:"Exile", text: "Everyone in for " + V.league.name + "? Start the season when you are ready.", url: location.origin + "/league?id=" + V.league.id}));
   $("l-post").addEventListener("click", () => {
-    const wk = V.weeks.find(w => w.state === "live"), last = V.table.length - 1;
-    const rows = V.table.map((r, i) => r.rank + ". " + r.name + "  " + rec(r) + "  " + P(r.pf) + (i === last && V.table.length > 1 && r.played > 0 && V.league.status === "live" ? "  (on the hook)" : ""));
-    EX.share({title:"Exile", text: V.league.name + (wk ? ", week " + wk.round : "") + " standings\n" + rows.join("\n") + (V.league.punishment ? "\nLast place has to: " + V.league.punishment : ""), url: location.origin + "/league?id=" + V.league.id});
+    const wk = V.weeks.find(w => w.state === "live");
+    const rows = V.table.map((r, i) => r.rank + ". " + r.name + "  " + rec(r) + "  " + P(r.pf));
+    EX.share({title:"Exile", text: V.league.name + (wk ? ", week " + wk.round : "") + " standings\n" + rows.join("\n"), url: location.origin + "/league?id=" + V.league.id});
   });
-  ["b-name", "b-pun", "b-weeks", "b-max"].forEach(k => $(k).addEventListener("input", () => { dirty = true; }));
+  ["b-name", "b-weeks", "b-max"].forEach(k => $(k).addEventListener("input", () => { dirty = true; }));
   $("b-save").addEventListener("click", async () => {
-    const body = {action:"update", id:V.league.id, name:$("b-name").value, punishment:$("b-pun").value};
+    const body = {action:"update", id:V.league.id, name:$("b-name").value};
     if (V.league.status === "open") body.weeks = Number($("b-weeks").value);
     if (Number($("b-max").value) !== V.league.max_players) body.max_players = Number($("b-max").value);
     const was = dirty; dirty = false;

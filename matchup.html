@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night");var u=navigator.userAgent||"";if(d.classList.contains("signed-in")&&(/iphone|ipod/i.test(u)||(/android/i.test(u)&&/mobile/i.test(u)))&&localStorage.getItem("exile_a2hs_closed")!=="1"&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&navigator.standalone!==true)d.classList.add("want-a2hs")}catch(e){}})(document.documentElement);</script>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
@@ -43,6 +43,7 @@
 <main id="main" class="app mu">
   <h1 class="sr">Your matchup</h1>
   <noscript><div class="card"><p>The matchup needs JavaScript. Turn it on and reload this page.</p></div></noscript>
+  <div id="install-slot"></div>
 
   <div id="m-wait" role="status" aria-label="Loading your matchup">
     <span class="skel skel--sb"></span>
@@ -135,7 +136,6 @@
       <div class="moment__t"><b id="mo-kick"></b><p id="mo-line"></p><small id="mo-sub"></small></div>
       <button class="btn btn--ghost btn--small" type="button" id="mo-send">Share this</button>
     </section>
-    <div id="install-slot"></div>
     </div>
 
     <div class="mu__r">

@@ -20,7 +20,7 @@
       const host = (L.commissioner || "").split(" ")[0];
       const whoIn = !host ? L.players + " in so far" : L.players <= 1 ? host + " is in. You would be second." : host + " and " + (L.players - 1) + " more are in.";
       [whoIn, L.season_weeks + " week season, one matchup a week", "3 sports picks a week, each scored 0 to 100", p.late && !p.member ? "The season just started. You can still join this week." : ""].filter(Boolean).forEach(t => f.append(el("li", null, t)));
-      $("j-pun").hidden = !L.punishment; $("j-pun").textContent = L.punishment ? "Last place: " + L.punishment : "";
+
       const btn = (text, href, ghost) => { const a = el("a", "btn" + (ghost ? " btn--ghost" : ""), text); a.href = href; acts.append(a); return a; };
       if (p.member){ say("You are already in this league."); btn("Add your picks", "/play"); btn("Open the league", "/league?id=" + p.id, true); }
       else if (!p.open){ say(L.players >= L.max_players && (L.status === "open" || p.late) ? "This league is full." : "This league is past its first week. Ask about the next season.", true); btn("Start your own league", "/league?new=1", true); }

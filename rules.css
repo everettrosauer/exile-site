@@ -234,7 +234,7 @@ html.how-on .hw:not(.is-seen) .hw-dots i{transform:scale(0)}
 .hw-never span{font-size:.9rem;line-height:1.4;color:var(--mute)}
 .hw-never b{display:block;font-size:clamp(1.3rem,6vw,1.6rem);font-weight:800;letter-spacing:-.045em;line-height:1.15;color:var(--ink)}
 
-/* ---------- the standings, last place, and the way in ---------- */
+/* ---------- the standings and the way in ---------- */
 .hw-table{list-style:none;margin:0;padding:8px;border-radius:26px;display:grid;gap:6px;counter-reset:r}
 .hw-table li{counter-increment:r;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 12px;padding:11px 14px;border-radius:18px}
 .hw-table__n::before{content:counter(r);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--glass-2);border:1px solid var(--line);font-size:.8rem;font-weight:700}
@@ -242,11 +242,6 @@ html.how-on .hw:not(.is-seen) .hw-dots i{transform:scale(0)}
 .hw-table b{font-size:1.05rem;font-weight:600;letter-spacing:-.02em;line-height:1.25}
 .hw-table li>i{font-style:normal;font-size:1.5rem}
 .hw-table small{font-size:.8rem;color:var(--mute)}
-.hw-table .is-out{position:relative;background:var(--ink);color:var(--ground)}
-.hw-table .is-out small{color:var(--ground);opacity:.8}
-.hw-table .is-out .hw-table__n::before{background:none;border-color:currentColor}
-.hw-table em{padding:5px 12px 6px;border:2px solid currentColor;border-radius:10px;font-style:normal;font-size:1rem;font-weight:800;letter-spacing:-.02em;line-height:1;transform:rotate(-7deg);transition:transform .5s var(--ease) .35s,opacity .3s linear .35s}
-html.how-on .hw:not(.is-seen) .hw-table em{opacity:0;transform:rotate(-20deg) scale(2.2)}
 .hw-join{margin-top:8px}
 .hw-join summary{display:inline-flex;align-items:center;min-height:44px;color:var(--blue);font-size:.92rem;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer;list-style:none}
 .hw-join summary::-webkit-details-marker{display:none}
@@ -287,7 +282,6 @@ html.how-on .hw:not(.is-seen) .hw-table em{opacity:0;transform:rotate(-20deg) sc
   .hw-tix,.hw-wk{animation:none}
   .hw--hook .hw__next svg{animation:none}
   html.how-on .hw:not(.is-seen) .hw-dots i{transform:none}
-  html.how-on .hw:not(.is-seen) .hw-table em{opacity:1;transform:rotate(-7deg)}
 }
 
 /* v2: the one line that says this week still runs the old way */

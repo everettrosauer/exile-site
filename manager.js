@@ -92,7 +92,6 @@
       idb.append(avatar(p.user, "avatar--xl"), t);
       const tl = $("g-titles"); tl.replaceChildren(); p.titles.forEach(x => tl.append(el("span", "pill pill--blue", x)));
       p.leagues.filter(l => l.champion).forEach(l => tl.append(el("span", "pill pill--pos", "Champion, " + l.name)));
-      p.leagues.filter(l => l.exiled).forEach(l => tl.append(el("span", "pill pill--neg", "Exiled from " + l.name)));
       const st = $("g-stats"); st.replaceChildren();
       const stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       stat("Record", rec(p.record)); stat("Hit rate", p.stats.hit_rate === null ? "None yet" : p.stats.hit_rate + "%");

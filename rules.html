@@ -58,7 +58,7 @@
     <div class="hw__say">
       <h1 class="hw__tag" id="hw-h1">How it works</h1>
       <p class="hw__hook hw__hook--xl"><b>Best pick wins.</b> Not the biggest bet.</p>
-      <p class="hw__sub">Three picks a week from real slips. Face one friend. Last place gets exiled.</p>
+      <p class="hw__sub">Three picks a week from real slips. Face one friend. Points only.</p>
       <div class="actions">
         <a class="btn" href="#league">Show me how</a>
         <a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a>
@@ -91,7 +91,7 @@
       <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Jake</b><small>3 wins, 0 losses</small></span><i class="d">598</i></li>
       <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>You</b><small>2 wins, 1 loss</small></span><i class="d">521</i></li>
       <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Priya</b><small>1 win, 2 losses</small></span><i class="d">455</i></li>
-      <li class="is-out"><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Theo</b><small>0 wins, 3 losses</small></span><em>Exiled</em></li>
+      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Theo</b><small>0 wins, 3 losses</small></span><i class="d">402</i></li>
     </ol>
   </div>
   <a class="hw__next" href="#picks"><svg aria-hidden="true"><use href="#i-down"/></svg>Three picks a week</a>
@@ -324,15 +324,15 @@
       <p class="hw-note">Exile never reads your stake and never stores it. The leaderboard can't see your wallet. Exile never tells you to bet, and more slips never help: <span data-n="slotsWord">three</span> picks is the whole week.</p>
     </div>
   </div>
-  <a class="hw__next" href="#exile"><svg aria-hidden="true"><use href="#i-down"/></svg>So who gets exiled?</a>
+  <a class="hw__next" href="#start"><svg aria-hidden="true"><use href="#i-down"/></svg>Ready to play?</a>
 </section>
 
-<!-- Last place gets exiled, and the way in -->
-<section class="hw hw--end" id="exile" aria-labelledby="hw-exile">
+<!-- Bragging rights only, and the way in -->
+<section class="hw hw--end" id="start" aria-labelledby="hw-start">
   <div class="hw__in">
     <div class="hw__say">
-      <h2 class="hw__hook" id="hw-exile"><b>Last place</b> gets exiled.</h2>
-      <p class="hw__sub">Your league decides what that means. No money. Keep it funny.</p>
+      <h2 class="hw__hook" id="hw-start"><b>Bragging rights</b> only.</h2>
+      <p class="hw__sub">No money. No prizes. Just you, your friends and the standings.</p>
       <div class="actions">
         <a class="btn when-out" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1">Start a league</a>
         <a class="btn when-in" href="/league?new=1">Start a league</a>
@@ -374,7 +374,7 @@
         <li><b>Late to the party?</b> Friends can still join during week 1, until the first result is in. The schedule is redrawn to fit them.</li>
         <li><b>Each week you face one league mate.</b> Your <span data-n="slotsWord">three</span> picks against theirs. More points wins the week. Equal points is a tie.</li>
         <li><b>Standings</b> go by the share of games won, then by points a game. A tie is half a win.</li>
-        <li><b>Last place gets exiled.</b> Your league decides what that means. Exile has no prizes, dues or entry fees, and leagues should not add any.</li>
+        <li><b>Bragging rights only.</b> Exile has no prizes, dues or entry fees, and leagues should not add any.</li>
         <li>You have one lineup a week. If you are in two leagues, the same three picks play in both.</li>
         <li>With an odd number of players, one player has the week off each week. A week off is not a win or a loss.</li>
       </ul>
@@ -461,7 +461,7 @@
       <h2>The commissioner</h2>
       <ul>
         <li>Starts the season, this week or next week.</li>
-        <li>Can change the league name and the last place sentence at any time, and the season length before the season starts.</li>
+        <li>Can change the league name at any time, and the season length before the season starts.</li>
         <li>Hands out house powers for a special event.</li>
         <li>Can rule a pick a hit, a miss or void when no feed can grade it, and can overrule a result that came from a player's slip. A ruling is marked on the pick for the whole league. Rulings close <span data-n="rulingDays">7</span> days after the week ends.</li>
         <li>Cannot change a result that came from public scores.</li>
