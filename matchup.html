@@ -80,7 +80,13 @@
   <div id="m-in" hidden>
     <div class="demo-flag" id="m-demo" hidden><span>Sample matchup. Every name, pick and score on this page is made up.</span><a class="btn btn--small" id="m-demo-go" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1" hidden>Start a league</a></div>
 
-    <div class="mu__grid">
+    <!-- Every matchup in the league this week: yours first. A tap on a name, or a swipe on the page, moves between them. -->
+    <nav class="mgames" id="m-games" aria-label="Matchups this week" hidden>
+      <div class="mgames__list" id="mg-list"></div>
+      <p class="mgames__hint" id="mg-hint" hidden>Swipe left to see the other matchups.</p>
+    </nav>
+
+    <div class="mu__grid" id="m-grid">
     <div class="mu__l">
     <!-- The scoreboard: one dark card. League and week, both players, the two scores, the win chance, what could swing it, the game that is on. -->
     <section class="sb" id="m-sb" aria-label="Score">

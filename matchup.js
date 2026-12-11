@@ -763,10 +763,75 @@
   }
 
   /* Everything that needs the league view. Called on every paint, and once more when the view lands. */
-  function paintFun(){ if (!M) return; paintStreak(); paintTicker(); }
+  function paintFun(){ if (!M) return; paintStreak(); paintTicker(); paintGames(); }
+
+  /* ---------- every matchup in the league this week ----------
+     Chips above the scoreboard, yours first. A tap on one, or a swipe on the page, shows that game here: both lineups,
+     each pick's chance, the win chance. `pin` is the game on screen once the viewer has moved, so a refresh stays on it. */
+  let pin = null, moving = false;
+  function gamesNow(){
+    if (demo || !M || !V || !Array.isArray(V.weeks)) return [];
+    const wk = V.weeks.find(w => w.week === M.week.id); if (!wk) return [];
+    const me = V.me && V.me.id, names = new Map();
+    (V.members || []).concat(V.table || []).forEach(p => { if (p && p.id && p.name && !names.has(p.id)) names.set(p.id, String(p.name).split(" ")[0]); });
+    const list = (wk.games || []).filter(g => g && g.id && names.has(g.a) && (!g.b || names.has(g.b))).map(g => {
+      const mine = !!me && (g.a === me || g.b === me), other = mine ? (g.a === me ? g.b : g.a) : null;
+      const label = mine ? (other ? "You vs " + names.get(other) : "Your week off") : g.b ? names.get(g.a) + " vs " + names.get(g.b) : names.get(g.a) + ", week off";
+      return {id: g.id, mine, label, off: !g.b};
+    });
+    return list.filter(g => g.mine).concat(list.filter(g => !g.mine && !g.off), list.filter(g => !g.mine && g.off));      /* yours first, then the league's games in its order, a week off last */
+  }
+  function paintGames(){
+    const box = $("m-games"); if (!box) return;             /* an older copy of the page without the row: nothing to paint */
+    const list = gamesNow();
+    box.hidden = list.length < 2; if (box.hidden) return;
+    const sig = JSON.stringify([M.id, list.map(g => [g.id, g.label])]);
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+    const row = $("mg-list"); row.replaceChildren();
+    list.forEach((g, i) => {
+      const on = g.id === M.id, b = el("button", "mgames__chip" + (on ? " is-on" : ""), g.label); b.type = "button";
+      if (on) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", () => go(i));
+      row.append(b);
+    });
+    const on = row.querySelector(".is-on"); if (on) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+    let seen = true; try { seen = localStorage.getItem("exile_swiped") === "1"; } catch (_) {}
+    $("mg-hint").hidden = seen || !("ontouchstart" in window);
+  }
+  async function go(i){
+    const list = gamesNow(), cur = list.findIndex(g => g.id === M.id), g = list[i];
+    if (!g || i === cur || moving || demo || !$("m-games")) return;
+    moving = true; $("m-games").classList.add("is-busy");
+    try {
+      const lg = M.league.id, wk = M.week.id;
+      const m = await call("league", g.mine ? {action:"matchup", league:lg, week:wk} : {action:"matchup", id:g.id, league:lg, week:wk});
+      pin = g.mine ? {own:true, league:lg, week:wk} : {id:g.id, league:lg, week:wk};
+      try { history.replaceState(null, "", g.mine ? "/matchup?league=" + encodeURIComponent(lg) : "/matchup?id=" + encodeURIComponent(g.id) + "&league=" + encodeURIComponent(lg) + "&week=" + encodeURIComponent(wk)); } catch (_) {}
+      if ($("p-pick").open) $("p-pick").close();
+      paint(m);
+      if (!EX.calm() && $("m-grid")){ const n = $("m-grid"), c = "is-in-" + (cur < 0 || i > cur ? "l" : "r"); n.classList.remove("is-in-l", "is-in-r"); void n.offsetWidth; n.classList.add(c); setTimeout(() => n.classList.remove(c), 340); }
+    } catch (e) { EX.toast(e.message, true); }
+    moving = false; $("m-games").classList.remove("is-busy");
+  }
+  /* the swipe: one finger, mostly sideways, not from the screen's edge (that is the phone's own back gesture), and not inside the chat or the chip row */
+  { let sx = 0, sy = 0, st = 0, ok = false; const n = $("m-in");
+    n.addEventListener("touchstart", e => {
+      const t = e.touches[0];
+      ok = e.touches.length === 1 && !!$("m-games") && !$("m-games").hidden && t.clientX > 24 && t.clientX < window.innerWidth - 24 && !(e.target.closest && e.target.closest(".mgames, .chat, input, textarea, select, dialog"));
+      sx = t.clientX; sy = t.clientY; st = Date.now();
+    }, {passive:true});
+    n.addEventListener("touchend", e => {
+      if (!ok) return; ok = false;
+      const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 2 || Date.now() - st > 800) return;
+      const list = gamesNow(), cur = list.findIndex(g => g.id === M.id);
+      try { localStorage.setItem("exile_swiped", "1"); } catch (_) {} if ($("mg-hint")) $("mg-hint").hidden = true;
+      go(dx < 0 ? cur + 1 : cur - 1);
+    }, {passive:true});
+    n.addEventListener("touchcancel", () => { ok = false; }, {passive:true}); }
   let viewAt = 0;
   function loadView(){
-    const key = M.league.id + "|" + M.id + "|" + M.status;
+    const key = M.league.id + "|" + M.week.id + "|" + M.status;      /* by week, not by game: moving between this week's games does not ask again */
     /* once for a matchup, and again every two minutes while the week is live, so the ticker's scores keep up */
     if (viewFor === key && (demo || M.week.state !== "live" || Date.now() - viewAt < 120000)) return; viewFor = key; viewAt = Date.now();
     if (demo){ V = M.view || null; paintFun(); return; }
@@ -835,10 +900,11 @@
         return paint(window.EXILE_DEMO());
       }
       if (!(await EX.token())) return show("m-out");
-      let m;
+      let m; const was = pin;
       /* A late join rebuilds the schedule and matchups get new ids. A link carries the league and the week too, to fall back on. */
       const byWeek = () => call("league", {action:"matchup", league:EX.q.get("league"), week:EX.q.get("week") || undefined});
-      if (M && !EX.q.get("id") && !EX.q.get("league")) m = await call("league", {action:"matchup", league:M.league.id, week:M.week.id});      /* a refresh asks for this matchup only */
+      if (pin) m = await call("league", pin.own ? {action:"matchup", league:pin.league, week:pin.week} : {action:"matchup", id:pin.id, league:pin.league, week:pin.week});      /* the game the viewer moved to */
+      else if (M && !EX.q.get("id") && !EX.q.get("league")) m = await call("league", {action:"matchup", league:M.league.id, week:M.week.id});      /* a refresh asks for this matchup only */
       else if (EX.q.get("id")){ try { m = await call("league", {action:"matchup", id:Number(EX.q.get("id"))}); } catch (e) { if (e.status === 404 && EX.q.get("league")) m = await byWeek(); else throw e; } }
       else if (EX.q.get("league")){
         try { m = await byWeek(); }
@@ -850,6 +916,7 @@
         }
       }
       else { const h = await call("league", {action:"home"}); if (!h.matchup) return none(h); m = h.matchup; }
+      if (pin !== was) return;                               /* the viewer moved to another game while this was on its way: that game is on screen, and it plans its own refresh */
       paint(m);
     } catch (e) {
       if (e.status === 401) return show("m-out");
