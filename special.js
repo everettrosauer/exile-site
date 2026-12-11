@@ -18,6 +18,17 @@
   const pct = p => EX.pct0(p);
   const hitPts = p => Math.round((100 - 50 * p) * 100) / 100;
   const clampP = p => Math.min(0.99, Math.max(0.01, p));
+  /* The total price of a pick: every line's odds multiplied together, written the way a sportsbook writes it (+1000).
+     A label only. It never moves the points, which come from the chance. */
+  const dec = a => a > 0 ? 1 + a / 100 : 1 + 100 / -a;
+  const totalOdds = list => {
+    if (!list.length || list.some(a => !Number.isFinite(a) || Math.abs(a) < 100)) return null;
+    const d = list.reduce((x, a) => x * dec(a), 1);
+    return d >= 2 ? Math.round((d - 1) * 100) : -Math.round(100 / (d - 1));
+  };
+  const boardOdds = (mid, oid) => { const m = market(mid), o = m && m.options.find(x => x.id === oid); return o ? Number(o.odds) : NaN; };
+  /* a pick already made carries the total it was made at; an older answer without one is worked out from the board */
+  const pickOdds = p => Number.isFinite(p.odds) && Math.abs(p.odds) >= 100 ? p.odds : totalOdds((p.legs || []).map(l => boardOdds(l.m, l.o)));
   const DONE = {won: "Hit", lost: "Miss", push: "Push"};
   /* the preset's own lock time: Friday December 11, 2026, 5:00 pm in New York */
   const PRESET = {title: "DKE cabbage finals, game 3", blurb: "Everett and Bos vs Mills and Stizza. Winner takes the series.", lock: Date.UTC(2026, 11, 11, 22, 0)};
@@ -111,6 +122,8 @@
     const name = el("h3", "tk__name", p.legs.length > 1 ? p.legs.length + " pick parlay" : p.legs[0] ? p.legs[0].label : p.label);
     const hitN = p.legs.filter(l => l.out === "won").length, inN = p.legs.filter(l => l.out).length;
     const sub = el("span", "tk__sub", graded && p.legs.length > 1 ? hitN + " of " + p.legs.length + " picks hit" : pct(p.chance) + " chance at lock" + (!graded && inN ? " · " + hitN + " of " + inN + " in so far" : ""));
+    const total = pickOdds(p);
+    if (total !== null){ const o = el("span", "tk__odds", odds(total)); o.title = p.legs.length > 1 ? "Total odds: every line multiplied together" : "The odds on this pick"; k.append(o); }
     m.append(k, name, sub);
     const n = el("b", "d tk__n" + (graded ? "" : " is-blue"), graded && p.points !== null ? fmt(p.points) : fmt(p.hit));
     s.append(n, el("span", "tk__l", graded ? "points" : "if it hits"));
@@ -179,11 +192,13 @@
     const ev = V.event, slip = $("slip"), on = !!ev && !ev.locked && sel.size > 0 && slipDirty();
     slip.hidden = !on; document.documentElement.classList.toggle("has-slip", on);
     if (!on) return;
-    let p = 1; const names = [];
-    for (const [mid, oid] of sel){ const m = market(mid), o = m && m.options.find(x => x.id === oid); if (!o){ sel.delete(mid); continue; } p *= o.fair; names.push(pickText(m, o)); }
+    let p = 1; const names = [], prices = [];
+    for (const [mid, oid] of sel){ const m = market(mid), o = m && m.options.find(x => x.id === oid); if (!o){ sel.delete(mid); continue; } p *= o.fair; names.push(pickText(m, o)); prices.push(Number(o.odds)); }
     if (!names.length){ slip.hidden = true; document.documentElement.classList.remove("has-slip"); return; }
     p = clampP(p);
+    const total = totalOdds(prices);
     $("slip-n").textContent = names.length === 1 ? names[0] : names.length + " pick parlay";
+    $("slip-odds").textContent = total === null ? "" : odds(total); $("slip-odds").hidden = total === null;
     $("slip-d").textContent = pct(p) + " chance" + (names.length > 1 ? ". Miss one and you still score for the ones that hit." : ". No money. Points only.");
     $("slip-pts").textContent = fmt(hitPts(p));
     $("slip-go").textContent = V.my_pick ? "Change my pick" : "Lock in";
