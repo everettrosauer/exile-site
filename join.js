@@ -19,7 +19,7 @@
       const f = $("j-facts"); f.replaceChildren();
       const host = (L.commissioner || "").split(" ")[0];
       const whoIn = !host ? L.players + " in so far" : L.players <= 1 ? host + " is in. You would be second." : host + " and " + (L.players - 1) + " more are in.";
-      [whoIn, L.season_weeks + " week season, one matchup a week", "3 sports picks a week, each scored 0 to 100", p.late && !p.member ? "The season just started. You can still join this week." : ""].filter(Boolean).forEach(t => f.append(el("li", null, t)));
+      [whoIn, (L.through === "superbowl" ? "Runs through the Super Bowl" : L.season_weeks + " week season") + ", one matchup a week", "3 sports picks a week, each scored 0 to 100", p.late && !p.member ? "The season just started. You can still join this week." : ""].filter(Boolean).forEach(t => f.append(el("li", null, t)));
 
       const btn = (text, href, ghost) => { const a = el("a", "btn" + (ghost ? " btn--ghost" : ""), text); a.href = href; acts.append(a); return a; };
       if (p.member){ say("You are already in this league."); btn("Add your picks", "/play"); btn("Open the league", "/league?id=" + p.id, true); }

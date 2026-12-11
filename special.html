@@ -145,6 +145,12 @@
         <div class="actions"><button class="btn" type="button" id="h-edit">Edit lines or lock time</button></div>
       </div>
 
+      <!-- Once this event has locked, the house can set up the next one: one event a week, with its own lines. -->
+      <div id="h-new" hidden>
+        <div class="actions"><button class="btn btn--ghost" type="button" id="h-new-go">Set up a new event</button></div>
+        <p class="house__note" id="h-new-d">One special event a week. A new one needs a lock time in a week that has no event yet.</p>
+      </div>
+
       <form id="h-grade" hidden novalidate>
         <div id="h-results"></div>
         <p class="house__err" id="h-grade-err" role="alert" hidden></p>

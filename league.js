@@ -9,6 +9,9 @@
   const P = v => { const n = Math.round((Number(v) || 0) * 10) / 10; return (n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, ""); };
   const pct = p => Math.round((Number(p) || 0) * 100) + "%";
   const SIZES = [2, 4, 6, 8, 10, 12, 16, 20, 24, 30, 40];
+  /* a season's length: a number of weeks, or through the Super Bowl (the server then counts the weeks itself) */
+  const lenOf = v => v === "superbowl" ? "superbowl" : Number(v);
+  const seasonSays = L => L.through === "superbowl" ? "Runs through the Super Bowl" : L.season_weeks + " week season";
   let V = null, home = null, id = EX.q.get("id"), justStarted = false, timer = null, ticker = null, sig = "", dirty = false;
   const seenPts = new Map();                                 /* each player's week score at the last paint, to pulse the row that moved */
   const say = (node, text, bad) => { node.textContent = text || ""; node.classList.toggle("is-error", !!bad); };
@@ -53,7 +56,7 @@
     try {
       btn.disabled = true; say(st, "Creating…");
       if (!$("f-you").hidden) await call("league", {action:"name", name:$("in-you").value});
-      const out = await call("league", {action:"create", name:$("in-name").value, weeks:Number($("in-weeks").value), max_players:Number($("in-max").value)});
+      const out = await call("league", {action:"create", name:$("in-name").value, weeks:lenOf($("in-weeks").value), max_players:Number($("in-max").value)});
       history.replaceState(null, "", "/league?id=" + out.league.id); id = out.league.id; say(st, ""); paint(out);
     } catch (err) { say(st, err.message, true); }
     btn.disabled = false;
@@ -144,7 +147,7 @@
     document.title = L.name + " | Exile";
     $("l-name").textContent = L.name;
     const wk = V.weeks.find(w => w.state === "live") || null;
-    $("l-meta").textContent = ["Sports only", "3 picks a week", open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), plural(V.members.length, "player")].join(". ") + ".";
+    $("l-meta").textContent = ["Sports only", "3 picks a week", open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), L.through === "superbowl" && L.status !== "done" ? "Runs through the Super Bowl" : "", plural(V.members.length, "player")].filter(Boolean).join(". ") + ".";
 
     const end = $("l-end"); end.hidden = !(L.status === "done" && L.final); end.replaceChildren();
     if (!end.hidden){
@@ -169,7 +172,7 @@
       const bossName = (V.members.find(m => m.role === "commissioner") || {name:"The commissioner"}).name.split(" ")[0];
       $("l-start-t").textContent = boss ? "Start the season" : "Season not started";
       $("l-ask").hidden = boss;
-      $("l-start-d").textContent = !boss ? bossName + " starts the season once everyone is in. Your lineup is open now, so you can already add picks." : ok ? L.season_weeks + " week season, one matchup a week. Start this week and every pick from this week counts. Friends can still join during week 1." : "A league needs at least 2 players. Send the invite link first.";
+      $("l-start-d").textContent = !boss ? bossName + " starts the season once everyone is in. Your lineup is open now, so you can already add picks." : ok ? seasonSays(L) + ", one matchup a week. Start this week and every pick from this week counts. Friends can still join during week 1." : "A league needs at least 2 players. Send the invite link first.";
       $("l-start-this").hidden = $("l-start-next").hidden = !boss; $("l-start-this").disabled = $("l-start-next").disabled = !ok;
     }
     /* the season just started: one tap to tell the chat, since Exile sends no notifications */
@@ -258,7 +261,7 @@
     /* commissioner */
     $("l-boss").hidden = !boss;
     if (boss && !dirty){
-      $("b-name").value = L.name; $("b-pre").hidden = !open; $("b-weeks").value = String(L.season_weeks);
+      $("b-name").value = L.name; $("b-pre").hidden = !open; $("b-weeks").value = L.through === "superbowl" ? "superbowl" : String(L.season_weeks);
       sizes($("b-max"), L.max_players, Math.max(2, V.members.length));
     }
     $("b-code").hidden = !L.joinable; $("b-special").hidden = L.status === "done"; $("b-special").href = "/special?league=" + L.id;
@@ -354,7 +357,7 @@
   ["b-name", "b-weeks", "b-max"].forEach(k => $(k).addEventListener("input", () => { dirty = true; }));
   $("b-save").addEventListener("click", async () => {
     const body = {action:"update", id:V.league.id, name:$("b-name").value};
-    if (V.league.status === "open") body.weeks = Number($("b-weeks").value);
+    if (V.league.status === "open") body.weeks = lenOf($("b-weeks").value);
     if (Number($("b-max").value) !== V.league.max_players) body.max_players = Number($("b-max").value);
     const was = dirty; dirty = false;
     if (!(await act(body, $("b-status"), "Saved."))) dirty = was;

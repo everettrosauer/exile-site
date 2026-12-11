@@ -42,6 +42,10 @@
   const myPicks = () => { const a = (V && V.my_picks) || [(V && V.my_pick) || null], out = []; for (let i = 0; i < maxBets(); i++) out.push(a[i] || null); return out; };
   const myBet = n => myPicks()[n - 1] || null;
   let draft = null, draftIsPreset = false, formOpen = false, gradeDirty = false;
+  let another = false;                 /* the house is setting up a new event while the one on screen is locked */
+  /* A blank board to start from: one winner line. The DKE cabbage preset is only for that game, until it locks. */
+  const starter = () => [{id: "winner", fresh: true, group: "Winner", label: "Winner", kind: "pick", line: null, options: [{id: "c1", label: "", odds: -110}, {id: "c2", label: "", odds: -110}]}];
+  const cabbage = () => /^dke$/i.test(String(V.league.name).trim()) && now() < PRESET.lock && (V.preset || []).length > 0;
   const now = () => Date.now() + skew;
   const here = () => "/special" + (L ? "?league=" + encodeURIComponent(L) + (WEEK ? "&week=" + WEEK : "") : "");
 
@@ -291,16 +295,26 @@
     const d = $("s-house-d");
     if (!ev){
       d.textContent = "You are the house. Set the lines and the lock time. When you save, everyone in " + V.league.name + " gets up to 2 extra bets on it.";
-      if (!formOpen){ draft = strip(V.preset || []); draftIsPreset = true; fillForm(PRESET.title, PRESET.blurb, Math.max(PRESET.lock, Math.ceil((now() + 3600e3) / 3600e3) * 3600e3)); formOpen = true; }
-      $("h-form").hidden = false; $("h-open").hidden = true; $("h-grade").hidden = true; $("h-cancel").hidden = true;
+      if (!formOpen){
+        const soon = Math.ceil((now() + 3600e3) / 3600e3) * 3600e3;
+        if (cabbage()){ draft = strip(V.preset); draftIsPreset = true; fillForm(PRESET.title, PRESET.blurb, Math.max(PRESET.lock, soon)); }
+        else { draft = starter(); draftIsPreset = false; fillForm("", "", soon + 23 * 3600e3); }
+        formOpen = true;
+      }
+      $("h-form").hidden = false; $("h-open").hidden = true; $("h-grade").hidden = true; $("h-cancel").hidden = true; $("h-new").hidden = true;
       return;
     }
     if (!ev.locked){
       d.textContent = "Picks are open. You can change lines, odds and the lock time until it locks. After that the lines are frozen and you enter results here.";
-      $("h-form").hidden = !formOpen; $("h-open").hidden = formOpen; $("h-grade").hidden = true; $("h-cancel").hidden = false;
+      another = false;
+      $("h-form").hidden = !formOpen; $("h-open").hidden = formOpen; $("h-grade").hidden = true; $("h-cancel").hidden = false; $("h-new").hidden = true;
       return;
     }
-    formOpen = false; $("h-form").hidden = true; $("h-open").hidden = true;
+    /* locked: results go in here. And the next event can be set up: one a week, in a week that has none yet. */
+    if (!another) formOpen = false;
+    $("h-form").hidden = !another; $("h-open").hidden = true; $("h-cancel").hidden = !another;
+    $("h-new").hidden = another;
+    $("h-new-go").textContent = ev.week === V.this_week ? "Set up next week's event" : "Set up a new event";
     $("h-grade").hidden = !ev.can_grade;
     d.textContent = ev.can_grade ? "Picks are locked. Enter each result as it is settled, then press Grade." : "This event is closed. Its results can no longer change.";
     if (ev.can_grade && !gradeDirty) fillGrade();
@@ -310,7 +324,14 @@
     draft = strip(ev.markets); draftIsPreset = false; fillForm(ev.title, ev.blurb, Date.parse(ev.locks_at)); formOpen = true; paintHouse();
     $("h-form").scrollIntoView({behavior: "smooth", block: "start"});
   });
-  $("h-cancel").addEventListener("click", () => { formOpen = false; paintHouse(); });
+  $("h-cancel").addEventListener("click", () => { formOpen = false; another = false; paintHouse(); });
+  $("h-new-go").addEventListener("click", () => {
+    const ev = V.event; if (!ev) return;
+    /* this week's event: the same day and time next week. An older one: about a day from now. */
+    const lock = ev.week === V.this_week ? Date.parse(ev.locks_at) + 7 * 864e5 : Math.ceil((now() + 3600e3) / 3600e3) * 3600e3 + 23 * 3600e3;
+    another = true; formOpen = true; draft = starter(); draftIsPreset = false; fillForm("", "", lock); paintHouse();
+    $("h-form").scrollIntoView({behavior: "smooth", block: "start"});
+  });
 
   function fillForm(title, blurb, lockMs){
     $("h-title").value = title || ""; $("h-blurb").value = blurb || ""; $("h-lock").value = toInput(lockMs);
@@ -327,7 +348,7 @@
   const freshId = (base, taken) => { let id = base, i = 2; while (taken.includes(id)) id = base.slice(0, 20) + "_" + i++; return id; };
   function paintDraft(){
     $("h-ph").hidden = !draftIsPreset;
-    $("h-save").textContent = V.event ? "Save changes" : "Save lines and open picks";
+    $("h-save").textContent = V.event && !another ? "Save changes" : "Save lines and open picks";
     $("h-markets").replaceChildren(...draft.map((m, i) => {
       const fs = el("fieldset", "hm"), top = el("div", "hm__top");
       const lg = el("legend", "sr", m.label || "Line " + (i + 1)); fs.append(lg);
@@ -398,11 +419,14 @@
     draft.forEach(m => { if (m.fresh) m.id = freshId(slug(m.label), draft.filter(x => x !== m).map(x => x.id)); });
     busy = true; $("h-save").disabled = true;
     try {
-      const out = await call("save", {title: $("h-title").value.trim(), blurb: $("h-blurb").value.trim(), locks_at: new Date(fromInput($("h-lock").value)).toISOString(), markets: strip(draft)});
-      formOpen = false; draftIsPreset = false; take(out);
+      const body = {title: $("h-title").value.trim(), blurb: $("h-blurb").value.trim(), locks_at: new Date(fromInput($("h-lock").value)).toISOString(), markets: strip(draft)};
+      /* a new event while another is on screen: no week is named, so the server files it under the week of its lock time */
+      const out = another ? await EX.call("special", Object.assign({action: "save", league: L}, body)) : await call("save", body);
+      if (another && out && out.event){ WEEK = out.event.week; sel = new Map(); history.replaceState(null, "", here()); }
+      formOpen = false; draftIsPreset = false; another = false; gradeDirty = false; take(out);
       EX.toast("Saved. Picks are open until the lock.");
       $("s-head").scrollIntoView({behavior: "smooth", block: "start"});
-    } catch (e2) { err.hidden = false; err.textContent = e2.message; }
+    } catch (e2) { err.hidden = false; err.textContent = another && /has locked|same week/.test(e2.message) ? "One special event a week, and this week already has one. Pick a lock time in a week that has none." : e2.message; }
     busy = false; $("h-save").disabled = false;
   });
 
