@@ -136,7 +136,7 @@
 a.tkr[href]:hover .tkr__in{border-color:var(--blue)}
 .tkr:focus-visible{outline-offset:-4px;border-radius:99px}
 .tkr__k{flex:none;font-size:.7rem;font-weight:600;color:var(--blue);white-space:nowrap}
-.tkr__t{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;line-height:30px;transition:opacity .35s ease}
+.tkr__t{position:relative;flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500;line-height:30px;transition:opacity .35s ease}
 .tkr__t.is-out{opacity:0}
 .tkr__t b{font-family:var(--num);font-weight:800;font-size:1.02rem;font-variant-numeric:tabular-nums;letter-spacing:0}
 .tkr__t .flame{padding:0 6px 0 3px;font-size:.66rem;line-height:1.5}
@@ -149,6 +149,7 @@ a.tkr[href]:hover .tkr__in{border-color:var(--blue)}
 .moment{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:10px 0 0;padding:14px 16px;border-radius:20px;background:var(--tk)}
 .moment__t{min-width:0;flex:1 1 220px}
 .moment__t b{display:block;font-size:.76rem;font-weight:600;color:var(--blue)}
+:root[data-theme="night"] .moment__t b{color:var(--blue-2)}
 .moment__t p{margin:2px 0 3px;font-size:1.02rem;font-weight:600;line-height:1.25;letter-spacing:-.015em;color:var(--ink);overflow-wrap:anywhere}
 .moment__t small{display:block;font-size:.78rem;color:var(--mute);overflow-wrap:anywhere}
 
@@ -164,8 +165,9 @@ a.tkr[href]:hover .tkr__in{border-color:var(--blue)}
 .pk-h{display:none;margin:0 2px 10px;font-size:.86rem;font-weight:600;color:var(--mute)}
 .pk.is-both .pk-tabs{display:none}
 .pk.is-both .pk-panel.is-off{display:block}
-.pk-acts{margin-top:12px}
+.pk-acts{display:grid;gap:8px;margin-top:12px}
 .pk-acts .btn{width:100%}
+.pk-acts .btn[hidden]{display:none}
 .pk-foot{margin:12px 2px 0}
 .pk-foot:empty{display:none}
 /* your own pick that hit: the ticket turns green once, and a small burst plays above the page without taking taps */
@@ -225,8 +227,6 @@ dialog.pop--tix{background:none;border:0;border-radius:28px;box-shadow:none;filt
 #p-pick-body>.tix:first-child.is-last{border-radius:28px;-webkit-mask:none;mask:none}
 .pk__kick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 52px 0 0;font-size:.76rem;font-weight:600;color:var(--blue)}
 .pop--tix .pk__kick{color:var(--blue)}
-.pk__cap{display:inline-flex;align-items:center;gap:5px;padding:3px 9px 3px 3px;border-radius:99px;background:var(--ink);color:var(--ground-2);font-size:.68rem;font-weight:600}
-.pk__cap i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:var(--ground-2);color:var(--ink);font-style:normal;font-size:.6rem;font-weight:700}
 .pop--tix h2.pk__t{margin:3px 52px 0 0;font-family:var(--num);font-weight:800;font-size:clamp(34px,10vw,40px);line-height:1;letter-spacing:-.01em;color:var(--ink);overflow-wrap:anywhere}
 .pop--tix h2.pk__t--m{font-size:30px;line-height:1.05}
 .pop--tix h2.pk__t--l{font-size:25px;line-height:1.1}
@@ -257,17 +257,11 @@ dialog.pop--tix{background:none;border:0;border-radius:28px;box-shadow:none;filt
 .pk__score.is-word .pk__cell--pts .pk__big{font-size:clamp(30px,9vw,38px)}
 .pk__score.is-won{background:radial-gradient(120% 90% at 0 0,#0E9B62 0,transparent 60%),linear-gradient(165deg,#062E22,#0A4A36)}
 .pk__score.is-lost{background:radial-gradient(120% 90% at 0 0,#8E2A22 0,transparent 60%),linear-gradient(165deg,#2A0F1E,#4A1722)}
-.pk__score.is-won .pk__lab,.pk__score.is-lost .pk__lab{color:#E6ECFF}
+.pk__score.is-near{background:radial-gradient(120% 90% at 0 0,#A86A00 0,transparent 60%),linear-gradient(165deg,#2B1D05,#4A3206)}
+.pk__score.is-won .pk__lab,.pk__score.is-lost .pk__lab,.pk__score.is-near .pk__lab{color:#E6ECFF}
 .meter{height:10px;margin-top:12px;border-radius:5px;background:rgba(255,255,255,.16);overflow:hidden}
 .meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#5B76FF,#A9B8FF);transition:width .6s var(--ease)}
-/* a holding has no chance: its move so far and its points, on a light card */
-.pk__score.is-hold{color:var(--ink);background:var(--tk)}
-.pk__score.is-hold .pk__lab,.pk__score.is-hold .pk__note,.pk__score.is-hold .pk__cell--pts small{color:var(--mute)}
-.pk__score.is-hold .pk__big{font-size:clamp(44px,13vw,54px)}
-.pk__score.is-hold .pk__cell--pts .pk__big{font-size:clamp(30px,9vw,38px)}
-.pk__score.is-hold .up{color:var(--pos)} .pk__score.is-hold .dn{color:var(--neg)}
 .pk__score .pk__big--word{font-family:var(--ui);font-size:1.15rem !important;font-weight:600;letter-spacing:0;line-height:1.25;white-space:normal}
-.pk__rate{margin:10px 0 0;font-size:.86rem;font-weight:600;color:var(--ink)}
 .pk__when{margin:0;font-size:.86rem}
 .pop--tix .tix h3.pk__sub{margin:0 0 14px;font-size:.84rem;font-weight:600;letter-spacing:0;color:var(--ink)}
 /* every pick in it: a chain, one node for each */
@@ -339,8 +333,27 @@ dialog.pop--tix{background:none;border:0;border-radius:28px;box-shadow:none;filt
 }
 @media (max-width:379px){ .sb{padding-left:14px;padding-right:14px} .sb__of{display:none} .sb__tr{margin-right:-8px} .tix{padding:16px 14px} }
 @media (max-width:760px){ .mu .btn--small{min-height:44px} }
+/* ---------- rule book 3: a close miss is amber, every result says why in one line ---------- */
+:root{--mid:#8A5A00;--mid-bg:rgba(200,140,0,.14)}
+:root[data-theme="night"]{--mid:#F2C14E;--mid-bg:rgba(242,193,78,.14)}
+.mid{color:var(--mid)}
+.tk__n.pos{color:var(--pos)} .tk__n.neg{color:var(--neg)} .tk__n.mid{color:var(--mid)}
+.tk__why{font-size:.74rem;font-weight:600;line-height:1.3;color:var(--mute)}
+.tk__why.pos{color:var(--pos)} .tk__why.neg{color:var(--neg)} .tk__why.mid{color:var(--mid)}
+.pk__why{margin:10px 0 0;padding:9px 12px;border-radius:14px;background:var(--tk);font-size:.86rem;font-weight:600;line-height:1.35;color:var(--ink)}
+.pk__why.pos{background:var(--pos-bg);color:var(--pos)} .pk__why.neg{background:var(--neg-bg);color:var(--neg)} .pk__why.mid{background:var(--mid-bg);color:var(--mid)}
+/* a pick that just changed: one soft ring, then it settles */
+.tile.is-new::before{animation:tkpulse 1.6s var(--ease) 1}
+@keyframes tkpulse{0%{box-shadow:inset 0 0 0 2px var(--blue),0 0 0 0 rgba(63,90,255,.45)}60%{box-shadow:inset 0 0 0 2px var(--blue),0 0 0 9px rgba(63,90,255,0)}100%{box-shadow:inset 0 0 0 0 transparent,0 0 0 0 rgba(63,90,255,0)}}
+/* the special event row and its link under the scoreboard */
+.tk--sp .tk__k{color:var(--mid)}
+.tk--sp.tk--empty::before{border-color:var(--mid)}
+a.tk--sp{text-decoration:none}
+.tkr--sp .tkr__k{color:var(--mid)}
+.tkr--sp+.tkr,.tkr+.tkr--sp{margin-top:-4px}
+@media (max-width:359px){ .tkr--sp .tkr__k{display:inline} }
 @media (prefers-reduced-motion:reduce){
-  .bump,.tile.is-pop,.sb__state.is-live::before{animation:none}
+  .bump,.tile.is-pop,.tile.is-new::before,.sb__state.is-live::before{animation:none}
   .burst{display:none}
   .rope i,.rope b,.sb__bar i,.meter i,.lg__bar i,.tkr__t{transition:none}
 }

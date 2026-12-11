@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | Exile</title>
-<meta name="description" content="How a week of Exile works. Screenshot bets you already made, fill five slots, face one friend. You compete on how good the pick was. The amount on it never matters.">
+<meta name="description" content="How Exile works. A private league with your friends. Three picks a week from real slips. Every pick scores 0 to 100, and the money on it never matters.">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js","how-on");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/rules.css">
 </head>
@@ -39,245 +39,295 @@
 
 <!--
   HOW THIS PAGE KEEPS ITS NUMBERS
-  Every rule number lives in the RULES object at the top of /rules.js.
-  Here in the page, each of those numbers sits in <span data-n="key">. The script writes the RULES value into every one,
+  Every rule number lives in the RULES object at the top of /rules.js, and the scoring rule itself is the function block under it.
+  Here in the page, each number that comes from a rule sits in <span data-n="key">. The script writes the value into every one,
   and the text typed here is what shows with JavaScript off. So: change RULES, then change the same data-n text here.
-  data-x marks a number that is not a rule: a made up pick, a sample chance, a date, a phone number.
-  tools/uitest/howcheck.mjs fails if a data-n text disagrees with RULES, or if a number in <main> carries neither mark.
 -->
 <svg class="hw-defs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
   <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></symbol>
+  <symbol id="i-yes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.5l2.8 2.8L16 9.5"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 3h6l-1 6 3 4H7l3-4zM12 13v8"/></symbol>
 </svg>
 
 <main id="main">
 
-<!-- 1. The hook -->
+<!-- The hook -->
 <section class="hw hw--hook" id="hook" aria-labelledby="hw-h1">
   <div class="hw__in">
     <div class="hw__say">
       <h1 class="hw__tag" id="hw-h1">How it works</h1>
       <p class="hw__hook hw__hook--xl"><b>Best pick wins.</b> Not the biggest bet.</p>
-      <p class="hw__sub">Screenshot bets you already made. Face one friend a week. Last place gets exiled.</p>
+      <p class="hw__sub">Three picks a week from real slips. Face one friend. Last place gets exiled.</p>
       <div class="actions">
-        <a class="btn" href="#week">Show me how</a>
+        <a class="btn" href="#league">Show me how</a>
         <a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a>
       </div>
-      <p class="hw__fine">Free. No prizes. No money held.</p>
+      <p class="hw__fine">Free. No prizes. No money on Exile, ever.</p>
     </div>
     <div class="hw-fan" aria-hidden="true">
-      <div class="hw-tix hw-tix--a"><span class="hw-tix__r"><small>Lock, hit</small><em class="pos num" data-n="pt:h70">+6.0</em></span><b>Celtics to win</b></div>
-      <div class="hw-tix hw-tix--b"><span class="hw-tix__r"><small>Toss up, miss</small><em class="neg num" data-n="pt:m50">&minus;10.0</em></span><b>Chiefs minus <span data-x>3.5</span></b></div>
-      <div class="hw-tix hw-tix--c"><span class="hw-tix__r"><small>Long shot, hit</small><em class="pos num" data-n="pt:h20">+16.0</em></span><b>Five leg parlay</b></div>
-      <div class="hw-wk"><small>Your week</small><b class="num" data-n="week:h70,m50,h20">112.0</b></div>
+      <div class="hw-tix hw-tix--a"><span class="hw-tix__r"><small>Hit</small><em class="pos d" data-n="hit:68">66</em></span><b>Celtics to win</b></div>
+      <div class="hw-tix hw-tix--b"><span class="hw-tix__r"><small>Missed by half a point</small><em class="d" data-n="close:50,0.5">49</em></span><b>Bills minus 6.5</b></div>
+      <div class="hw-tix hw-tix--c"><span class="hw-tix__r"><small>Parlay, 2 of 3 in</small><em class="d" data-n="par:2">67</em></span><b>Three leg parlay</b></div>
+      <div class="hw-wk"><small>Your week, out of <span data-n="weekMax">300</span></small><b class="d" data-n="sum:h68,c50/0.5,p2">182</b></div>
     </div>
   </div>
-  <a class="hw__next" href="#week"><svg aria-hidden="true"><use href="#i-down"/></svg>One week, three taps</a>
+  <a class="hw__next" href="#league"><svg aria-hidden="true"><use href="#i-down"/></svg>Start with a league</a>
 </section>
 
-<!-- 2. A week in three taps -->
-<section class="hw" id="week" aria-labelledby="hw-week">
+<!-- 1. Make a league -->
+<section class="hw" id="league" aria-labelledby="hw-league">
   <div class="hw__in">
     <div class="hw__say">
-      <h2 class="hw__hook" id="hw-week"><b>One week.</b> Three taps.</h2>
+      <p class="hw__step">1</p>
+      <h2 class="hw__hook" id="hw-league"><b>Make a league.</b> Send one link.</h2>
+      <p class="hw__sub">Private. Just your friends. Head to head every week, like fantasy.</p>
+      <div class="actions">
+        <a class="btn when-out" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1">Start a league</a>
+        <a class="btn when-in" href="/league?new=1">Start a league</a>
+      </div>
+    </div>
+    <ol class="hw-table glass" aria-label="Sample standings. Made up names.">
+      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Jake</b><small>3 wins, 0 losses</small></span><i class="d">598</i></li>
+      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>You</b><small>2 wins, 1 loss</small></span><i class="d">521</i></li>
+      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Priya</b><small>1 win, 2 losses</small></span><i class="d">455</i></li>
+      <li class="is-out"><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Theo</b><small>0 wins, 3 losses</small></span><em>Exiled</em></li>
+    </ol>
+  </div>
+  <a class="hw__next" href="#picks"><svg aria-hidden="true"><use href="#i-down"/></svg>Three picks a week</a>
+</section>
+
+<!-- 2. Three picks a week -->
+<section class="hw" id="picks" aria-labelledby="hw-picks">
+  <div class="hw__in">
+    <div class="hw__say">
+      <p class="hw__step">2</p>
+      <h2 class="hw__hook" id="hw-picks"><b><span data-n="SlotsWord">Three</span> picks</b> a week.</h2>
+      <p class="hw__sub">All <span data-n="slotsWord">three</span> count the same. Football and basketball first. Any sport works.</p>
       <p class="hw__sub">Weeks run <span data-n="weekFrom">Tuesday</span> to <span data-n="weekTo">Tuesday</span>. Lineups lock <span data-n="deadline">Sunday at 1:00 pm</span>, <span data-n="zone">New York time</span>.</p>
-      <p class="hw__fine hw__now" data-old-week>This week still ends <span data-n="oldEnds">Sunday night</span>, as before. The new week starts <span data-n="newFrom">December 14</span>.</p>
+      <p class="hw__fine hw__now" data-old-week>This week still ends <span data-n="oldEnds">Sunday night</span>. The new week starts <span data-n="newFrom">December 14</span>.</p>
     </div>
     <ol class="hw-steps" id="hw-steps">
       <li><button class="hw-step glass" type="button">
-        <span class="hw-step__t"><b>Screenshot it</b><span>A bet you already made. Any app.</span></span>
+        <span class="hw-step__t"><b>Screenshot it</b><span>A bet or parlay you already made. Any sportsbook or pick app.</span></span>
         <span class="hw-step__i hw-step__i--scan" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="11" y="5" width="26" height="38" rx="5"/><path d="M17 15h14M17 22h14M17 29h8"/></svg><i></i></span>
       </button></li>
       <li><button class="hw-step glass" type="button">
-        <span class="hw-step__t"><b>Lock it in</b><span>It locks when its game starts. You get <span data-n="undoMinutes">10</span> minutes to take a bet back.</span></span>
+        <span class="hw-step__t"><b>Lock it in</b><span>It locks when its game starts. You get <span data-n="undoMinutes">10</span> minutes to take a pick back.</span></span>
         <span class="hw-step__i hw-step__i--lock" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="hw-shackle" d="M16.5 22v-6.5a7.5 7.5 0 0 1 15 0V22"/><rect x="11" y="21" width="26" height="20" rx="5"/><path d="M24 29v4"/></svg></span>
       </button></li>
-      <li><button class="hw-step glass" type="button" id="hw-duel" data-weeks="h70,m50,h20|h80,m50,s4;m70,h50,0|h60,h35,m50;h50,m50|m50,h50">
-        <span class="hw-step__t"><b>Face a friend</b><span>Your <span data-n="slotsWord">five</span> picks against theirs. Theirs stay hidden until you lock in. Higher score wins the week.</span></span>
+      <li><button class="hw-step glass" type="button" id="hw-duel" data-weeks="h68,c50/0.5,p2|h72,h50,a52;h50,c50/14,p1|h80,c33/1,0;p3,h33,c50/7|h50,h50,h68">
+        <span class="hw-step__t"><b>Face a friend</b><span>Your <span data-n="slotsWord">three</span> picks against theirs. Theirs stay hidden until you lock in. Higher score wins the week.</span></span>
         <span class="hw-duel">
-          <span class="hw-duel__s is-win" id="hw-duel-a"><small>You</small><b class="num" id="hw-duel-ap" data-n="week:h70,m50,h20">112.0</b></span>
-          <span class="hw-duel__s" id="hw-duel-b"><small>Jake</small><b class="num" id="hw-duel-bp" data-n="week:h80,m50,s4">110.0</b></span>
+          <span class="hw-duel__s is-win" id="hw-duel-a"><small>You</small><b class="d" id="hw-duel-ap" data-n="sum:h68,c50/0.5,p2">182</b></span>
+          <span class="hw-duel__s" id="hw-duel-b"><small>Jake</small><b class="d" id="hw-duel-bp" data-n="sum:h72,h50,a52">163</b></span>
           <span class="hw-duel__v" id="hw-duel-v">You win the week.</span>
         </span>
         <span class="hw-step__more needs-js">Tap for another week</span>
       </button></li>
     </ol>
   </div>
-  <a class="hw__next" href="#pick"><svg aria-hidden="true"><use href="#i-down"/></svg>Try a pick</a>
+  <a class="hw__next" href="#points"><svg aria-hidden="true"><use href="#i-down"/></svg>How points work</a>
 </section>
 
-<!-- 3. Try a pick -->
-<section class="hw" id="pick" aria-labelledby="hw-pick">
+<!-- 3. How points work -->
+<section class="hw" id="points" aria-labelledby="hw-points">
   <div class="hw__in">
     <div class="hw__say">
-      <h2 class="hw__hook" id="hw-pick"><b>Long shots score big.</b> Favorites score small.</h2>
-      <p class="hw__sub">Every week starts at <span data-n="base">100</span>. Each pick adds or takes away.</p>
+      <p class="hw__step">3</p>
+      <h2 class="hw__hook" id="hw-points"><b>Every pick</b> scores 0 to <span data-n="max">100</span>.</h2>
+      <p class="hw__sub">Hit and you get <span data-n="hitMin">50</span> to <span data-n="max">100</span>. Harder picks pay more. Miss and you still score, by how close you came.</p>
     </div>
     <div class="hw-card glass">
       <div class="needs-js">
-        <label class="hw-dial" for="pk-range"><span>Chance your pick hits</span><b class="num" id="pk-chance" data-x>50%</b></label>
+        <label class="hw-dial" for="pk-range"><span>Chance your pick hits</span><b class="d" id="pk-chance">50%</b></label>
         <input class="hw-range" id="pk-range" type="range" min="5" max="95" step="1" value="50">
         <div class="hw-pre" role="group" aria-label="Quick picks">
-          <button type="button" data-p="20" aria-pressed="false">Long shot <b class="num"><span data-x>20</span>%</b></button>
-          <button type="button" data-p="50" aria-pressed="true">Coin flip <b class="num"><span data-x>50</span>%</b></button>
-          <button type="button" data-p="80" aria-pressed="false">Favorite <b class="num"><span data-x>80</span>%</b></button>
+          <button type="button" data-p="33" aria-pressed="false">+200 underdog <b class="num">33%</b></button>
+          <button type="button" data-p="50" aria-pressed="true">Coin flip <b class="num">50%</b></button>
+          <button type="button" data-p="80" aria-pressed="false">Favorite <b class="num">80%</b></button>
         </div>
         <div class="hw-out" role="group" aria-label="What it scores">
-          <button class="hw-res hw-res--hit" type="button" id="pk-hit-b" aria-pressed="true"><small>If it hits</small><b class="num" id="pk-hit" data-n="pt:h50">+10.0</b></button>
-          <button class="hw-res hw-res--miss" type="button" id="pk-miss-b" aria-pressed="false"><small>If it misses</small><b class="num" id="pk-miss" data-n="pt:m50">&minus;10.0</b></button>
+          <div class="hw-res hw-res--hit"><small>If it hits</small><b class="d" id="pk-hit" data-n="hit:50">75</b></div>
+          <div class="hw-res hw-res--miss"><small>If it misses</small><b class="d"><span data-n="zero">0</span> to <span id="pk-missmax" data-n="missmax:50">50</span></b></div>
         </div>
+        <label class="hw-dial hw-dial--s" for="pk-by"><span>Say it is a football spread. It loses by</span><b class="d" id="pk-by-t">7</b></label>
+        <input class="hw-range" id="pk-by" type="range" min="0.5" max="28" step="0.5" value="7">
         <div class="hw-meter">
-          <span class="hw-meter__l">Your week</span>
+          <span class="hw-meter__l">That miss scores</span>
           <span class="hw-meter__bar" aria-hidden="true"><i id="pk-mark"></i></span>
-          <b class="num" id="pk-week" data-n="week:h50">110.0</b>
+          <b class="d" id="pk-close" data-n="close:50,7">30</b>
         </div>
       </div>
       <ul class="hw-list no-js">
-        <li><span>A <span data-x>20</span>% long shot</span><b class="num"><span data-n="pt0:h20">+16</span> or <span data-n="pt0:m20">&minus;4</span></b></li>
-        <li><span>A <span data-x>50</span>% coin flip</span><b class="num"><span data-n="pt0:h50">+10</span> or <span data-n="pt0:m50">&minus;10</span></b></li>
-        <li><span>An <span data-x>80</span>% favorite</span><b class="num"><span data-n="pt0:h80">+4</span> or <span data-n="pt0:m80">&minus;16</span></b></li>
+        <li><span>A +200 underdog (33%)</span><b class="d">hit <span data-n="hit:33">83</span></b></li>
+        <li><span>A coin flip (50%)</span><b class="d">hit <span data-n="hit:50">75</span></b></li>
+        <li><span>An 80% favorite</span><b class="d">hit <span data-n="hit:80">60</span></b></li>
+        <li><span>A coin flip spread that loses by half a point</span><b class="d"><span data-n="close:50,0.5">49</span></b></li>
+        <li><span>The same spread, loses by 14</span><b class="d"><span data-n="close:50,14">15</span></b></li>
       </ul>
-      <p class="hw-note">Points = <span data-n="perPick">20</span> &times; (result &minus; chance). A hit is <span data-x>1</span>, a miss is <span data-x>0</span>. The chance comes from real odds with the house cut taken out.</p>
+      <p class="hw-note">A hit is <span data-n="max">100</span> minus half the chance. A miss runs from 0 up to <span data-n="max">100</span> minus the chance. The chance comes from real odds with the house cut taken out.</p>
     </div>
+  </div>
+  <a class="hw__next" href="#parlay"><svg aria-hidden="true"><use href="#i-down"/></svg>Now a parlay</a>
+</section>
+
+<!-- 3b. Parlays: every leg counts -->
+<section class="hw" id="parlay" aria-labelledby="hw-parlay">
+  <div class="hw__in">
+    <div class="hw__say">
+      <h2 class="hw__hook" id="hw-parlay"><b>Parlays.</b> Every leg counts.</h2>
+      <p class="hw__sub">One leg short still scores big. Two of three beats one of three. Zero of three gets you almost nothing.</p>
+      <p class="hw__sub needs-js">Tap a leg to flip it.</p>
+    </div>
+    <div class="hw-card glass">
+      <ol class="hw-legs" id="hw-legs">
+        <li><button class="hw-leg is-in" type="button" aria-pressed="true"><span>Chiefs to win</span><em>Hit</em></button></li>
+        <li><button class="hw-leg is-in" type="button" aria-pressed="true"><span>Over 47.5</span><em>Hit</em></button></li>
+        <li><button class="hw-leg" type="button" aria-pressed="false"><span>Kelce 60+ receiving yards</span><em>Miss</em></button></li>
+      </ol>
+      <div class="hw-capt">
+        <span class="hw-legs__c"><b id="hw-legs-k">2 of 3</b> legs in</span>
+        <span class="hw-total"><small>This parlay scores</small><b class="d" id="hw-legs-pts" data-n="par:2">67</b></span>
+      </div>
+      <ul class="hw-list hw-list--4">
+        <li><span>3 of 3</span><b class="d pos" data-n="par:3">93</b></li>
+        <li><span>2 of 3</span><b class="d" data-n="par:2">67</b></li>
+        <li><span>1 of 3</span><b class="d" data-n="par:1">29</b></li>
+        <li><span>0 of 3</span><b class="d neg" data-n="par:0">6</b></li>
+      </ul>
+      <p class="hw-note">Sample: three even legs, about a <span data-n="parlayChance">14</span>% chance together. A parlay with a missed leg keeps going until its last game ends.</p>
+    </div>
+  </div>
+  <a class="hw__next" href="#edge"><svg aria-hidden="true"><use href="#i-down"/></svg>Is there a cheat code?</a>
+</section>
+
+<!-- 3c. No cheat code -->
+<section class="hw" id="edge" aria-labelledby="hw-edge">
+  <div class="hw__in">
+    <div class="hw__say">
+      <h2 class="hw__hook" id="hw-edge"><b>No cheat code.</b> Every pick averages <span data-n="avg">50</span>.</h2>
+      <p class="hw__sub">Favorites, long shots, parlays. Same average. The only way up is picking better than the odds.</p>
+    </div>
+    <div class="hw-card glass">
+      <div class="hw-run">
+        <p><b>Ten favorites</b> at 80%</p>
+        <span class="hw-dots" aria-hidden="true" data-dots="80"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="m"></i><i class="m"></i></span>
+        <p class="hw-run__m num">8 hit at <span data-n="hit:80">60</span>. 2 miss, about <span data-n="missavg:80">10</span> each. <b>Average <span data-n="avg">50</span>.</b></p>
+      </div>
+      <div class="hw-run">
+        <p><b>Ten long shots</b> at 20%</p>
+        <span class="hw-dots" aria-hidden="true" data-dots="20"><i class="h"></i><i class="h"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i></span>
+        <p class="hw-run__m num">2 hit at <span data-n="hit:20">90</span>. 8 miss, about <span data-n="missavg:20">40</span> each. <b>Average <span data-n="avg">50</span>.</b></p>
+      </div>
+      <p class="hw-note">Stuffing a parlay with sure things gains nothing. Most of them hitting is what was expected, so it scores like it.</p>
+    </div>
+  </div>
+  <a class="hw__next" href="#live"><svg aria-hidden="true"><use href="#i-down"/></svg>Watch it live</a>
+</section>
+
+<!-- 4. Live tracker -->
+<section class="hw" id="live" aria-labelledby="hw-live">
+  <div class="hw__in">
+    <div class="hw__say">
+      <p class="hw__step">4</p>
+      <h2 class="hw__hook" id="hw-live"><b>Live tracker.</b> Sweat every leg.</h2>
+      <p class="hw__sub">Each pick shows its live chance of hitting. Each leg shows now against what it needs. The matchup shows your live win chance.</p>
+    </div>
+    <div class="hw-card glass">
+      <div class="hw-tk" id="hw-tk">
+        <div class="hw-tk__head"><span><b>4 leg parlay</b><small id="tk-clock">DAL 17, SEA 20. 9:40 left in the 3rd</small></span><span class="hw-tk__p"><b class="d" id="tk-chance">31%</b><small>to hit. 16% at lock</small></span></div>
+        <ol class="hw-tk__legs">
+          <li class="is-on" data-leg><span>Seahawks to win</span><em>Up by 3</em><i style="--w:70%"></i></li>
+          <li class="is-in" data-leg><span>Lamb 1+ touchdowns</span><em>Hit</em><i style="--w:100%"></i></li>
+          <li data-leg><span>Lamb 80+ receiving yards</span><em>62 of 80</em><i style="--w:77%"></i></li>
+          <li data-leg><span>Smith-Njigba 6+ catches</span><em>4 of 6</em><i style="--w:66%"></i></li>
+        </ol>
+        <div class="hw-tk__win"><span>Your win chance</span><span class="hw-tk__bar" aria-hidden="true"><i id="tk-bar" style="width:34%"></i></span><b class="d" id="tk-win">34%</b></div>
+        <p class="hw-tk__swing" id="tk-swing">If Smith-Njigba gets to 6 catches, your win chance goes to 47%.</p>
+      </div>
+      <div class="hw-capt needs-js"><button class="hw-cbtn" type="button" id="tk-next"><i aria-hidden="true">&#9654;</i><span>Play the next drive</span></button><span class="hw-legs__c" id="tk-step">Sample game. Made up.</span></div>
+      <p class="hw-note">Scores and stats come from public feeds. They can run a minute or two behind your TV. When Exile is waiting on a feed, the leg says so.</p>
+    </div>
+  </div>
+  <a class="hw__next" href="#special"><svg aria-hidden="true"><use href="#i-down"/></svg>Special events</a>
+</section>
+
+<!-- 5. Special events -->
+<section class="hw" id="special" aria-labelledby="hw-special">
+  <div class="hw__in">
+    <div class="hw__say">
+      <p class="hw__step">5</p>
+      <h2 class="hw__hook" id="hw-special"><b>Special events.</b> Your own big game.</h2>
+      <p class="hw__sub">The frat final. The golf trip. A friend plays the house and sets the lines. Everyone gets one extra slot. No slip, no money.</p>
+      <p class="hw__sub needs-js">Tap a line. Tap more to build a parlay.</p>
+    </div>
+    <div class="hw-card glass">
+      <p class="hw-sp__tag">Special event. Sample board</p>
+      <div class="hw-sp" id="hw-sp" role="group" aria-label="A sample board. Made up lines.">
+        <div class="hw-sp__m"><span>Winner</span><button type="button" data-c="56" aria-pressed="false">Team A <b>&minus;140</b></button><button type="button" data-c="44" aria-pressed="false">Team B <b>+120</b></button></div>
+        <div class="hw-sp__m"><span>First point</span><button type="button" data-c="50" aria-pressed="false">Team A <b>&minus;110</b></button><button type="button" data-c="50" aria-pressed="false">Team B <b>&minus;110</b></button></div>
+        <div class="hw-sp__m"><span>Goes to overtime</span><button type="button" data-c="25" aria-pressed="false">Yes <b>+280</b></button><button type="button" data-c="75" aria-pressed="false">No <b>&minus;330</b></button></div>
+        <div class="hw-sp__m"><span>Total points</span><button type="button" data-c="50" aria-pressed="false">Over 20.5 <b>&minus;110</b></button><button type="button" data-c="50" aria-pressed="false">Under 20.5 <b>&minus;110</b></button></div>
+      </div>
+      <div class="hw-capt needs-js">
+        <span class="hw-legs__c" id="sp-say">Tap a line to make your pick.</span>
+        <span class="hw-total"><small>A hit scores</small><b class="d" id="sp-pts">0</b></span>
+      </div>
+      <p class="hw-note">The house enters the result when the game ends. Exile scores it on the same 0 to <span data-n="max">100</span> scale. It counts only in the league that runs the event.</p>
+    </div>
+  </div>
+  <a class="hw__next" href="#fairplay"><svg aria-hidden="true"><use href="#i-down"/></svg>Can someone cheat?</a>
+</section>
+
+<!-- 6. Fair play -->
+<section class="hw" id="fairplay" aria-labelledby="hw-fairplay">
+  <div class="hw__in">
+    <div class="hw__say">
+      <p class="hw__step">6</p>
+      <h2 class="hw__hook" id="hw-fairplay"><b>Fair play.</b> A fake slip gains nothing.</h2>
+      <p class="hw__sub">The screenshot only says what you picked. Exile sets the odds, the clock and the result.</p>
+    </div>
+    <ul class="hw-never glass">
+      <li><svg aria-hidden="true"><use href="#i-yes"/></svg><span><b>Read by Exile.</b> Every leg, straight from the screenshot.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-yes"/></svg><span><b>Checked against the odds feed.</b> Scored at fair odds, not the slip's.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-yes"/></svg><span><b>One slip, once.</b> The same slip cannot be used twice.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-yes"/></svg><span><b>A commissioner.</b> Rules on any pick no feed can grade.</span></li>
+    </ul>
   </div>
   <a class="hw__next" href="#money"><svg aria-hidden="true"><use href="#i-down"/></svg>Now the money part</a>
 </section>
 
-<!-- 4. Money does not matter -->
+<!-- 7. Money never matters -->
 <section class="hw hw--ink" id="money" aria-labelledby="hw-money">
   <div class="hw__in">
     <div class="hw__say">
-      <h2 class="hw__hook" id="hw-money"><b>Big bet. Small bet.</b> Same points.</h2>
-      <p class="hw__sub">You compete on how good the pick was. Not how much was on it.</p>
+      <p class="hw__step">7</p>
+      <h2 class="hw__hook" id="hw-money"><b>Money never matters.</b> Bet small, brag big.</h2>
+      <p class="hw__sub">A $1 slip and a $100 slip score the same. We grade the pick, not the price tag.</p>
     </div>
     <div class="hw-card hw-card--ink">
       <div class="needs-js">
-        <label class="hw-dial" for="mn-range"><span>Amount on the bet</span><b class="num" id="mn-amt" data-x>100</b></label>
+        <label class="hw-dial" for="mn-range"><span>Amount on the bet</span><b class="d" id="mn-amt">$100</b></label>
         <input class="hw-range" id="mn-range" type="range" min="1" max="1000" step="1" value="100" aria-describedby="mn-same">
         <div class="hw-ends">
-          <button type="button" data-a="min" aria-label="Set the smallest amount"><span data-n="amountMin">1</span></button>
-          <button type="button" data-a="max" aria-label="Set the largest amount"><span data-n="amountMax">1,000</span></button>
+          <button type="button" data-a="min">$<span data-n="amountMin">1</span><span class="sr">, the smallest amount</span></button>
+          <button type="button" data-a="max">$<span data-n="amountMax">1,000</span><span class="sr">, the largest amount</span></button>
         </div>
       </div>
       <div class="hw-pinned" id="mn-pinned">
         <svg aria-hidden="true"><use href="#i-pin"/></svg>
-        <span class="hw-pinned__t"><small id="mn-pick" data-x>Same pick, 50% chance</small><b class="num"><span>Hit <span id="mn-hit" data-n="pt:h50">+10.0</span></span> <span>Miss <span id="mn-miss" data-n="pt:m50">&minus;10.0</span></span></b></span>
+        <span class="hw-pinned__t"><small id="mn-pick">Same pick, 50% chance</small><b class="d"><span>Hit <span id="mn-hit" data-n="hit:50">75</span></span> <span>Miss 0 to <span id="mn-miss" data-n="missmax:50">50</span></span></b></span>
       </div>
-      <p class="hw-note hw-tally needs-js" id="mn-same"><span>Amount changed <b class="num" id="mn-moves" data-x>0</b> times.</span> <span>Points changed <b class="num" data-x>0</b> times.</span></p>
-      <p class="hw-note no-js">An amount of <span data-n="amountMin">1</span> and an amount of <span data-n="amountMax">1,000</span> on the same pick score exactly the same.</p>
-      <p class="hw-note">The amount never changes your points or your chance to win the week. Exile never shows amounts and never keeps them.</p>
+      <p class="hw-note hw-tally needs-js" id="mn-same"><span>Amount moves: <b class="num" id="mn-moves">0</b>.</span> <span>Point changes: <b class="num">0</b>.</span></p>
+      <p class="hw-note no-js">A $<span data-n="amountMin">1</span> slip and a $<span data-n="amountMax">1,000</span> slip on the same pick score exactly the same.</p>
+      <p class="hw-note">Exile never reads your stake and never stores it. The leaderboard can't see your wallet. Exile never tells you to bet, and more slips never help: <span data-n="slotsWord">three</span> picks is the whole week.</p>
     </div>
-  </div>
-  <a class="hw__next" href="#slots"><svg aria-hidden="true"><use href="#i-down"/></svg>Build a lineup</a>
-</section>
-
-<!-- 5. Five slots and a Captain -->
-<section class="hw" id="slots" aria-labelledby="hw-slots">
-  <div class="hw__in">
-    <div class="hw__say">
-      <h2 class="hw__hook" id="hw-slots"><b><span data-n="SlotsWord">Five</span> slots.</b> One Captain.</h2>
-      <p class="hw__sub needs-js">Tap a slot. Then make it your Captain and watch it double.</p>
-      <p class="hw__sub no-js">A Lock, a Toss up, a Long shot and <span data-n="flexWord">two</span> Flex.</p>
-    </div>
-    <div class="hw-card glass">
-      <ol class="hw-slots" id="hw-slots-list">
-        <li class="is-sel" data-t="h70">
-          <button class="hw-slot" type="button" aria-pressed="true"><span>Lock</span><b class="num" data-n="pt:h70">+6.0</b></button>
-          <div class="hw-slot__d"><p><b>Lock.</b> A favorite, <span data-n="lockMin">60</span>% or better.</p><p class="hw-slot__s">Sample: Celtics to win. It hit.</p></div>
-        </li>
-        <li data-t="m50">
-          <button class="hw-slot" type="button" aria-pressed="false"><span>Toss up</span><b class="num" data-n="pt:m50">&minus;10.0</b></button>
-          <div class="hw-slot__d"><p><b>Toss up.</b> Close to even, <span data-n="tossMin">35</span>% to <span data-n="lockMin">60</span>%.</p><p class="hw-slot__s">Sample: Chiefs minus <span data-x>3.5</span>. It missed.</p></div>
-        </li>
-        <li data-t="h20">
-          <button class="hw-slot" type="button" aria-pressed="false"><span>Long shot</span><b class="num" data-n="pt:h20">+16.0</b></button>
-          <div class="hw-slot__d"><p><b>Long shot.</b> Under <span data-n="tossMin">35</span>%. A parlay is one pick, and every leg has to hit.</p><p class="hw-slot__s">Sample: a five leg parlay. It hit.</p></div>
-        </li>
-        <li data-t="l3">
-          <button class="hw-slot" type="button" aria-pressed="false"><span>Flex</span><b class="num" data-n="pt:l3">+6.0</b></button>
-          <div class="hw-slot__d"><p><b>Flex.</b> Anything goes: any bet, or a stock, fund, crypto or option.</p><p class="hw-slot__s">Sample: a stock up <span data-x>3</span>%, half of its normal week.</p></div>
-        </li>
-        <li data-t="0">
-          <button class="hw-slot" type="button" aria-pressed="false"><span>Flex</span><b class="num" data-n="pt:0">0.0</b></button>
-          <div class="hw-slot__d"><p><b>Flex.</b> A second one. Leave it empty and it scores <span data-n="pt0:0">0</span>.</p><p class="hw-slot__s">Sample: left empty.</p></div>
-        </li>
-      </ol>
-      <div class="hw-capt needs-js">
-        <button class="hw-cbtn" type="button" id="hw-cap" aria-pressed="false"><i aria-hidden="true">C</i><span id="hw-cap-t">Make it Captain</span></button>
-        <span class="hw-total"><small>Your week</small><b class="num" id="hw-total" data-n="week:h70,m50,h20,l3,0">118.0</b></span>
-      </div>
-      <p class="hw-note">The Captain counts double, win or lose. A slot can win or lose up to <span data-n="cap">20</span> points. The Captain, up to <span data-n="capCaptain">40</span>.</p>
-    </div>
-  </div>
-  <a class="hw__next" href="#markets"><svg aria-hidden="true"><use href="#i-down"/></svg>Stocks and crypto</a>
-</section>
-
-<!-- 6. Stocks and crypto -->
-<section class="hw" id="markets" aria-labelledby="hw-markets">
-  <div class="hw__in">
-    <div class="hw__say">
-      <h2 class="hw__hook" id="hw-markets"><b>Stocks and crypto</b> count too.</h2>
-      <p class="hw__sub">Each one is scored against its own normal week. So every name swings about like a coin flip pick.</p>
-    </div>
-    <div class="hw-card glass">
-      <div class="needs-js">
-        <label class="hw-dial" for="mk-range"><span>Say it moves</span><b class="num" id="mk-move" data-x>+3%</b></label>
-        <input class="hw-range hw-range--mid" id="mk-range" type="range" min="-15" max="15" step="0.5" value="3">
-      </div>
-      <ul class="hw-list">
-        <li><span class="hw-list__t"><b>A calm stock</b><small>Normal week <span data-n="calmWeek">3</span>%. <span data-n="rate:calm">4</span> points per <span data-x>1</span>%</small></span><b class="num needs-js" id="mk-stock" data-n="pt:s3">+12.0</b></li>
-        <li><span class="hw-list__t"><b>A jumpy stock</b><small>Normal week <span data-n="jumpyWeek">6</span>%. <span data-n="rate:jumpy">2</span> points per <span data-x>1</span>%</small></span><b class="num needs-js" id="mk-lev" data-n="pt:l3">+6.0</b></li>
-        <li><span class="hw-list__t"><b>A coin</b><small>Normal week <span data-n="coinWeek">8</span>%. <span data-n="rate:coin">1.5</span> points per <span data-x>1</span>%</small></span><b class="num needs-js" id="mk-coin" data-n="pt:c3">+4.5</b></li>
-      </ul>
-      <p class="hw-note">A normal week's move is worth <span data-n="normalPts">12</span> points. The limit is <span data-n="cap">20</span>, up or down. Locked to the end of the week: no selling off.</p>
-    </div>
-  </div>
-  <a class="hw__next" href="#fair"><svg aria-hidden="true"><use href="#i-down"/></svg>Is it fair?</a>
-</section>
-
-<!-- 7. Fair for everyone -->
-<section class="hw" id="fair" aria-labelledby="hw-fair">
-  <div class="hw__in">
-    <div class="hw__say">
-      <h2 class="hw__hook" id="hw-fair"><b>Favorites only?</b> No edge.</h2>
-      <p class="hw__sub">Ten favorites or ten long shots. On average, the same score.</p>
-    </div>
-    <div class="hw-card glass">
-      <div class="hw-run">
-        <p><b>Ten favorites</b> at <span data-x>80</span>%</p>
-        <span class="hw-dots" aria-hidden="true" data-dots="80"><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="h"></i><i class="m"></i><i class="m"></i></span>
-        <p class="hw-run__m num"><span data-n="cnt:h80">8</span> hit at <span data-n="pt0:h80">+4</span>. <span data-n="cnt:m80">2</span> miss at <span data-n="pt0:m80">&minus;16</span>. <b>Net <span data-n="net:80">0</span>.</b></p>
-      </div>
-      <div class="hw-run">
-        <p><b>Ten long shots</b> at <span data-x>20</span>%</p>
-        <span class="hw-dots" aria-hidden="true" data-dots="20"><i class="h"></i><i class="h"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i><i class="m"></i></span>
-        <p class="hw-run__m num"><span data-n="cnt:h20">2</span> hit at <span data-n="pt0:h20">+16</span>. <span data-n="cnt:m20">8</span> miss at <span data-n="pt0:m20">&minus;4</span>. <b>Net <span data-n="net:20">0</span>.</b></p>
-      </div>
-      <p class="hw-note">The only way up is picking better than the odds.</p>
-    </div>
-  </div>
-  <a class="hw__next" href="#never"><svg aria-hidden="true"><use href="#i-down"/></svg>What Exile never does</a>
-</section>
-
-<!-- 8. What Exile never does -->
-<section class="hw" id="never" aria-labelledby="hw-never">
-  <div class="hw__in">
-    <div class="hw__say">
-      <h2 class="hw__hook" id="hw-never"><b>Four things</b> Exile never does.</h2>
-      <p class="hw__sub">It only keeps score.</p>
-    </div>
-    <ul class="hw-never glass">
-      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>Holds money.</b> No balance, no wallet.</span></li>
-      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>Gives prizes.</b> No entry fee either.</span></li>
-      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>Shows amounts.</b> Points and percent only.</span></li>
-      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>Tells you to bet.</b> It scores bets you already made.</span></li>
-    </ul>
   </div>
   <a class="hw__next" href="#exile"><svg aria-hidden="true"><use href="#i-down"/></svg>So who gets exiled?</a>
 </section>
 
-<!-- 9. Last place gets exiled, and the way in -->
+<!-- Last place gets exiled, and the way in -->
 <section class="hw hw--end" id="exile" aria-labelledby="hw-exile">
   <div class="hw__in">
     <div class="hw__say">
@@ -297,12 +347,12 @@
         </form>
       </details>
     </div>
-    <ol class="hw-table glass" aria-label="Sample standings. Made up names.">
-      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Jake</b><small>Won three</small></span></li>
-      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>You</b><small>Won two</small></span></li>
-      <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Priya</b><small>Won one</small></span></li>
-      <li class="is-out"><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Theo</b><small>Won none</small></span><em>Exiled</em></li>
-    </ol>
+    <ul class="hw-never glass">
+      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>No money held.</b> No balance, no wallet.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>No prizes.</b> No entry fee either.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>No stakes shown.</b> Points and percent only.</span></li>
+      <li><svg aria-hidden="true"><use href="#i-no"/></svg><span><b>No "bet more".</b> It scores picks you already made.</span></li>
+    </ul>
   </div>
   <a class="hw__next" href="#full"><svg aria-hidden="true"><use href="#i-down"/></svg>The full rules</a>
 </section>
@@ -312,139 +362,122 @@
   <details id="hw-full">
     <summary><span>The full rules</span><small>Every detail, in plain words</small><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
     <article class="doc">
-      <p class="doc__date">Last updated <span data-x>December 7, 2026</span></p>
-      <p class="card doc__now" data-old-week><b>This week still ends <span data-n="oldEnds">Sunday night</span>, as before.</b> The new week, the lineup deadline and hidden lineups start with the week of <span data-n="newFrom">December 14</span>.</p>
-      <p class="card doc__sum"><b>The short version.</b> Screenshot plays you already made. <span data-n="SlotsWord">Five</span> slots a week. One Captain counts double. Every week starts at <span data-n="base">100</span>: above <span data-n="base">100</span> is a winning week, below <span data-n="base">100</span> is a losing one. Beat one friend each week. Last place gets exiled.</p>
+      <p class="doc__date">Last updated December 11, 2026</p>
+      <p class="card doc__now" data-old-week><b>This week still ends <span data-n="oldEnds">Sunday night</span>.</b> The Tuesday week, the lineup deadline and hidden lineups start with the week of <span data-n="newFrom">December 14</span>.</p>
+      <p class="card doc__sum"><b>The short version.</b> Exile is sports only. Screenshot bets you already made. <span data-n="SlotsWord">Three</span> picks a week, all equal. Every pick scores 0 to <span data-n="max">100</span>, so a week is out of <span data-n="weekMax">300</span>, or 400 when your league runs a special event. Beat one friend each week. Last place gets exiled. The money on a bet never matters.</p>
       <p>Exile sets the clock, the odds and the results. Not you, and not the slip.</p>
 
       <h2>Leagues and matchups</h2>
       <ul>
-        <li><b>A league</b> is <span data-n="playersMin">2</span> to <span data-n="playersMax">12</span> players. One person starts it and sends the invite link. That person is the commissioner.</li>
-        <li><b>A season</b> runs <span data-n="weeksMin">2</span> to <span data-n="weeksMax">12</span> weeks. The commissioner picks the length and what counts: everything, bets only, or stocks, crypto and options only.</li>
-        <li><b>Each week you face one league mate.</b> Your <span data-n="slotsWord">five</span> slots against theirs. More points wins the week. Equal points is a tie.</li>
-        <li><b>Every week starts at <span data-n="base">100</span>.</b> Each pick adds points or takes them away. Above <span data-n="base">100</span>, your picks beat their fair odds. Below <span data-n="base">100</span>, they did not. A week with no picks stays at <span data-n="base">100</span>.</li>
-        <li><b>Standings</b> go by the share of games won, then by points a game. A tie is half a win. When everyone has played the same number of games, that is just wins, then points.</li>
+        <li><b>A league</b> is a private group of friends, <span data-n="playersMin">2</span> to <span data-n="playersMax">40</span> players. One person starts it and sends the invite link. That person is the commissioner.</li>
+        <li><b>A season</b> runs <span data-n="weeksMin">1</span> to <span data-n="weeksMax">18</span> weeks. The commissioner picks the length.</li>
+        <li><b>Late to the party?</b> Friends can still join during week 1, until the first result is in. The schedule is redrawn to fit them.</li>
+        <li><b>Each week you face one league mate.</b> Your <span data-n="slotsWord">three</span> picks against theirs. More points wins the week. Equal points is a tie.</li>
+        <li><b>Standings</b> go by the share of games won, then by points a game. A tie is half a win.</li>
         <li><b>Last place gets exiled.</b> Your league decides what that means. Exile has no prizes, dues or entry fees, and leagues should not add any.</li>
-        <li>You have one lineup a week. If you are in two leagues, the same lineup plays in both.</li>
+        <li>You have one lineup a week. If you are in two leagues, the same three picks play in both.</li>
         <li>With an odd number of players, one player has the week off each week. A week off is not a win or a loss.</li>
       </ul>
 
-      <h2>Your lineup</h2>
+      <h2>Your three picks</h2>
       <ul>
-        <li><b><span data-n="SlotsWord">Five</span> slots a week:</b> a Lock, a Toss up, a Long shot and <span data-n="flexWord">two</span> Flex. Fill them with plays you already made in any app.</li>
-        <li><b>Exile sorts each bet by its fair chance.</b> A Lock is <span data-n="lockMin">60</span>% or better. A Toss up is <span data-n="tossMin">35</span>% to <span data-n="lockMin">60</span>%. A Long shot is under <span data-n="tossMin">35</span>%. If its own slot is taken, the bet goes in a Flex.</li>
-        <li><b>Stocks, funds, crypto and options</b> go in the Flex slots.</li>
-        <li><b>One Captain.</b> Pick one play to count double, win or lose. It has to go on a pick that has not started, before lineups lock.</li>
-        <li><b>An empty slot</b> scores <span data-n="pt0:0">0</span>.</li>
-        <li><b>One slot for each name.</b> The same stock cannot fill two slots, and the same slip cannot be used twice.</li>
+        <li><b><span data-n="SlotsWord">Three</span> slots a week, all the same.</b> Any pick goes in any slot. No slot counts double.</li>
+        <li><b>What counts:</b> moneylines, spreads, totals, player picks and parlays, same game parlays included. A parlay is one pick. Entries from pick apps count like parlays.</li>
+        <li><b>Any sport.</b> Football and basketball get the most live detail.</li>
+        <li><b>An empty slot</b> scores 0. You never have to fill all <span data-n="slotsWord">three</span>.</li>
+        <li><b>One slip, once.</b> The same slip cannot fill two slots.</li>
+        <li><b>Not in the game:</b> live bets, bets that settle months out, and anything that is not sports.</li>
       </ul>
-
-      <h2>What you can play</h2>
-      <ul>
-        <li><b>Sports bets:</b> moneylines, spreads, totals and player picks.</li>
-        <li><b>Parlays,</b> same game parlays included. A parlay is one pick.</li>
-        <li><b>Prediction markets:</b> contracts and combos on sports games.</li>
-        <li><b>Stocks and funds,</b> from one order or a positions screen.</li>
-        <li><b>Crypto.</b></li>
-        <li><b>Options:</b> calls and puts you bought. The expiry date has to show on the screenshot.</li>
-      </ul>
-      <p>Not in the game yet: live bets, options you sold, pick'em apps, contracts on news or politics, and bets that settle months out.</p>
 
       <h2>The screenshot</h2>
       <ul>
-        <li>It has to show a play that was <b>already made</b>: a confirmation, an open bet, a filled or submitted order, or a position. A slip that still has a Place Bet button is turned away.</li>
+        <li>It has to show a bet that was <b>already placed</b>: a confirmation or an open bet. A slip that still has a Place Bet button is turned away.</li>
         <li>Exile reads every pick on it and shows you what it read before anything counts. If a detail is unclear, it tells you which one.</li>
         <li>Exile records the moment the screenshot arrives. That time, not the one on your phone, decides if a pick was in before its game.</li>
-        <li>The image is read once and never saved. Amounts and balances are never stored.</li>
-        <li>Anything you type in by hand is marked <b>Edited by you</b> on the play.</li>
+        <li>The image is read once and never saved. <b>No stake is ever stored.</b> Amounts, payouts and balances are dropped.</li>
+        <li>Anything you type in by hand is marked <b>Edited by hand</b> on the pick.</li>
       </ul>
 
       <h2>The clock</h2>
-      <p><span data-old-week>From the week of <span data-n="newFrom">December 14</span>, weeks run</span><span data-new-week-show hidden>Weeks run</span> <span data-n="weekFrom">Tuesday</span> to <span data-n="weekTo">Tuesday</span>, <span data-n="weekAt">12:00 am</span> <span data-n="zone">New York time</span>. A game belongs to the week it starts in, so Monday night football counts for the week that began the Tuesday before. You can add plays any day until lineups lock. Each one locks when it starts.</p>
-      <ul class="rows"><li><span>A bet, parlay or contract locks</span><span>When its first game starts</span></li><li><span>A stock or fund starts counting</span><span>Next opening or closing bell</span></li><li><span>Crypto starts counting</span><span>Next full hour</span></li><li><span>An option locks</span><span>Next closing bell</span></li></ul>
+      <p><span data-old-week>From the week of <span data-n="newFrom">December 14</span>, weeks run</span><span data-new-week-show hidden>Weeks run</span> <span data-n="weekFrom">Tuesday</span> to <span data-n="weekTo">Tuesday</span>, <span data-n="weekAt">12:00 am</span> <span data-n="zone">New York time</span>. A game belongs to the week it starts in, so Monday night football counts for the week that began the Tuesday before.</p>
+      <ul class="rows"><li><span>A pick locks</span><span>When its game starts</span></li><li><span>A parlay locks</span><span>When its first game starts</span></li><li><span>A special event pick locks</span><span>At the time the house sets</span></li></ul>
       <ul>
-        <li><b>Lineups lock <span data-n="deadline">Sunday at 1:00 pm</span> <span data-n="zone">New York time</span>.</b> After that nothing can be added, taken off or made Captain for that week. A stock or coin uploaded later starts next week.</li>
+        <li><b>Lineups lock <span data-n="deadline">Sunday at 1:00 pm</span> <span data-n="zone">New York time</span>.</b> After that nothing can be added or taken off for that week.</li>
         <li><b>You can lock in early.</b> It is final: your empty slots close for the week.</li>
         <li><b>Your opponent's picks stay hidden</b> until you lock in, or until the deadline. You see how many picks they have, not what they are. So nobody gains by waiting to see the other lineup.</li>
-        <li>Game times come from a sports data feed. Prices come from the market.</li>
-        <li>Stocks and funds count until the week's last closing bell, most weeks <span data-n="stocksEnd">Monday at 4:00 pm</span>. Crypto counts until the end of the week.</li>
-        <li><b>Stocks and coins are locked to the end of the week.</b> There is no selling off early. If you sell in your own app, Exile still scores the name to the end of the week.</li>
-        <li>Anything can be taken off before it locks. A bet can be taken back for <span data-n="undoMinutes">10</span> minutes after you lock it, as long as lineups have not locked. Then it stays, so nobody keeps only the bets whose odds moved their way.</li>
+        <li>Game times come from a sports data feed.</li>
+        <li>A pick can be taken back for <span data-n="undoMinutes">10</span> minutes after you lock it, as long as its game has not started and lineups have not locked. Then it stays, so nobody keeps only the bets whose odds moved their way.</li>
         <li>Every game in a parlay has to start inside the same week.</li>
-        <li>An option is played in the week it expires, and it has to be on your lineup at least one closing bell before that.</li>
       </ul>
 
       <h2>Points</h2>
-      <p>Every slot can win or lose up to <span data-n="cap">20</span> points. The Captain can win or lose up to <span data-n="capCaptain">40</span>.</p>
-      <ul class="rows"><li><span>A bet, parlay, contract or option</span><span><span data-n="perPick">20</span> &times; (result &minus; fair chance)</span></li><li><span>A stock, fund or coin moves as far as its own normal week</span><span><span data-n="normalPts">12</span> points</span></li></ul>
-      <p>For a yes or no play, the result is <span data-x>1</span> for a hit and <span data-x>0</span> for a miss. A <span data-x>50</span>% coin flip is worth <span data-n="pt0:h50">+10</span> or <span data-n="pt0:m50">&minus;10</span>. A <span data-x>20</span>% long shot is worth <span data-n="pt0:h20">+16</span> or <span data-n="pt0:m20">&minus;4</span>. An <span data-x>80</span>% favorite is worth <span data-n="pt0:h80">+4</span> or <span data-n="pt0:m80">&minus;16</span>. A push or a voided bet scores <span data-n="pt0:0">0</span>. Tap any pick in a matchup to see its points.</p>
-      <p><b>Stocks, funds and coins</b> are scored against their own normal week: how far that name usually moves in a week, worked out from its recent prices and fixed when it locks. A calm stock that moves about <span data-n="calmWeek">3</span>% in a normal week scores <span data-n="rate:calm">4</span> points for each <span data-x>1</span>%. A coin that moves about <span data-n="coinWeek">8</span>% scores <span data-n="rate:coin">1.5</span>. So every name swings about like a coin flip pick, and no name is a shortcut. Each holding shows its own rate.</p>
+      <p>Every pick scores 0 to <span data-n="max">100</span>. Your score is the share of the ways the pick could have gone that your result beats. That is why the average pick is worth <span data-n="avg">50</span>, whatever it is.</p>
+      <ul class="rows"><li><span>A hit</span><span><span data-n="max">100</span> minus half the chance</span></li><li><span>A miss</span><span>0 up to <span data-n="max">100</span> minus the chance, by how close</span></li><li><span>A push</span><span><span data-n="pushPts">50</span></span></li><li><span>A game postponed past the week</span><span><span data-n="pushPts">50</span></span></li><li><span>An empty slot</span><span>0</span></li></ul>
       <ul>
-        <li>A name that moves less than <span data-n="normalMin">1</span>% in a normal week, or has under <span data-n="normalDays">20</span> days of prices, cannot be played.</li>
-        <li>Splits and dividends are not counted as moves.</li>
+        <li><b>Hits.</b> A coin flip hit is <span data-n="hit:50">75</span>. A +200 underdog is about <span data-n="hit:33">83</span>. An 80% favorite is <span data-n="hit:80">60</span>.</li>
+        <li><b>A straight miss</b> is scored by how far the result landed from the line. A coin flip football spread that loses by half a point scores about <span data-n="close:50,0.5">49</span>. By 14, about <span data-n="close:50,14">15</span>. A moneyline goes by the final margin. A player pick goes by how far the stat ended from its line.</li>
+        <li><b>A parlay miss</b> is scored by how many legs came in. With three even legs: 2 of 3 is about <span data-n="par:2">67</span>, 1 of 3 about <span data-n="par:1">29</span>, 0 of 3 about <span data-n="par:0">6</span>. A parlay with a missed leg keeps going until its last game ends. A pushed leg drops out.</li>
+        <li><b>No cheat code.</b> A parlay of near sure things that mostly hits scores below average, because mostly hitting was the expected result.</li>
+        <li><b>When closeness cannot be measured</b>, a miss scores the middle of its range: half of <span data-n="max">100</span> minus the chance. That covers sports Exile has no numbers for, yes or no picks like a first touchdown scorer, and player lines under 3.</li>
+        <li><b>The chance</b> is the fair chance from real odds, with the house cut taken out, fixed when you lock.</li>
       </ul>
-      <p><b>The amount never matters.</b> A small bet and a huge bet on the same pick score the same. You compete on how good the pick was, so the amount on it does not change your chance of winning. Exile shows no amounts anywhere.</p>
+      <p><b>The amount never matters.</b> A small bet and a huge bet on the same pick score the same. Exile shows no amounts anywhere and stores none.</p>
 
       <h2>Results and live tracking</h2>
       <ul>
         <li><b>Every leg is followed on its own,</b> from public scores and box scores. A parlay shows each leg as hit, miss, live or not started.</li>
+        <li><b>Live chance.</b> Each pick shows its chance of hitting right now, next to the chance it locked at. Each leg shows where it stands and what it needs.</li>
+        <li><b>Win chance.</b> The matchup shows each side's chance of winning the week, a projected score, and the open pick that would swing it most.</li>
         <li><b>Game lines:</b> moneylines, spreads and totals, for the full game, a half or a quarter. Men's college basketball has halves only.</li>
         <li><b>Player picks:</b> full game stats like points, rebounds, assists, yards, touchdowns and goals, in the NFL, NBA, WNBA, NHL and college football and basketball.</li>
-        <li>A leg is final only when its game, or its part of the game, is over. Before that it can show a live number, and a stat that can only go up is marked a hit as soon as it passes the line.</li>
-        <li><b>One missed leg ends a parlay.</b> Every leg has to hit. A pushed leg drops out and the rest still count.</li>
+        <li>A leg is final only when its game, or its part of the game, is over. A stat that can only go up is marked a hit as soon as it passes the line.</li>
         <li><b>When Exile is waiting, it says what for.</b> If a feed is late, the leg says so. Exile never makes up a stat or a result.</li>
-        <li><b>Picks no feed can grade,</b> like a first touchdown scorer or a stat for one quarter, are settled with a screenshot of your settled slip that shows the same bet ID. Your commissioner can also rule on them. The play shows how it was settled.</li>
-        <li>A player who did not play is not graded by Exile. Books treat that differently, so your slip or your commissioner settles it.</li>
-        <li><b>Corrections.</b> Results are rechecked for <span data-n="recheckHours">12</span> hours. If a stat is corrected, the play and the matchup score change with it, and the matchup says so. This holds even after a matchup is final.</li>
+        <li><b>Picks no feed can grade,</b> like a first touchdown scorer, are settled with a screenshot of your settled slip that shows the same bet ID. Your commissioner can also rule on them. The pick shows how it was settled.</li>
+        <li><b>Corrections.</b> Results are rechecked for <span data-n="recheckHours">12</span> hours. If a stat is corrected, the pick and the matchup score change with it.</li>
         <li><b>No slip in <span data-n="missHours">72</span> hours counts as a miss.</b> If only your slip can settle a pick and no final slip arrives within <span data-n="missHours">72</span> hours of the game, it is scored as a miss. The real slip can still put it right for <span data-n="lateSlipDays">7</span> days after the week ends.</li>
-        <li>A pick Exile set out to grade and could not, like a game the feed lost, is voided <span data-n="voidHours">72</span> hours after its week ends and scores <span data-n="pt0:0">0</span>.</li>
-        <li>A matchup is final when the week is over and every counted play in it is settled.</li>
+        <li>A matchup is final when the week is over and every pick in it is settled.</li>
         <li>A bet you closed early in your sportsbook is scored by how the game ends.</li>
       </ul>
 
-      <h2>Three checks on every play</h2>
+      <h2>Special events</h2>
       <ul>
-        <li><b>Read:</b> what Exile read from the screenshot, and when it arrived.</li>
-        <li><b>Price:</b> whether the slip's odds fit the market at that moment. A fit shows the terms were real. It does not prove a bet was made.</li>
-        <li><b>Result:</b> where the outcome came from: public scores and stats, your settled slip, or a commissioner's ruling.</li>
+        <li>A league can run one special event in a week: a game the league plays itself. It adds <b>one extra slot</b> for everyone in that league.</li>
+        <li><b>The house.</b> The commissioner gives house powers to one league mate. The house writes the board, sets the lines and the lock time, and enters the results.</li>
+        <li><b>Your pick.</b> One line from the board, or a parlay of lines. No slip, no sportsbook and no money.</li>
+        <li><b>Scoring</b> is the same 0 to <span data-n="max">100</span> scale, from the house's lines with the cut taken out. An over or under that misses is scored by how close it came.</li>
+        <li>A special event pick counts only in the league that runs the event.</li>
+        <li>People playing in the event can pick too. Keep it friendly.</li>
       </ul>
 
       <h2>Exile's line</h2>
       <ul>
         <li>Each pick is matched to a real game from a sports data feed. That sets the start time.</li>
         <li>Moneylines, and spreads and totals at the slip's exact number, are priced from about a dozen sportsbooks with the house cut taken out.</li>
-        <li>Picks the feed cannot price, like most player picks, use the slip's own odds with a standard cut taken out. Prediction market prices carry no cut.</li>
+        <li>Picks the feed cannot price, like most player picks, use the slip's own odds with a standard cut taken out.</li>
         <li>Legs in the same game tend to win together, so each extra leg in one game lifts the chance by <span data-n="sameGameLift">15</span>%.</li>
-        <li>If the slip's own odds give a higher chance than the feed, the slip is used. A higher chance means fewer points, so odds that look too good gain nothing.</li>
-      </ul>
-
-      <h2>Options</h2>
-      <ul>
-        <li>A call hits if the stock closes above the strike on expiry day. A put hits if it closes below.</li>
-        <li>The fair chance is set when the option locks, from that day's closing price and how much the stock has been moving.</li>
-        <li>The price you paid does not change the score.</li>
+        <li>If the slip's own odds give a higher chance than the feed, the slip is used. A higher chance means fewer points for a hit, so odds that look too good gain nothing.</li>
       </ul>
 
       <h2>The commissioner</h2>
       <ul>
-        <li>Starts the season, this week or next week. The invite link stops working once the season starts.</li>
-        <li>Can change the league name and the last place sentence at any time, and the format and length before the season starts.</li>
-        <li>Can rule a pick a hit, a miss or void when no feed can grade it, and can overrule a result that came from a player's slip. A ruling is marked on the play for the whole league. Rulings close <span data-n="rulingDays">7</span> days after the week ends.</li>
-        <li>A lineup is shared by all of a player's leagues, so a ruling on a pick counts in each of them.</li>
+        <li>Starts the season, this week or next week.</li>
+        <li>Can change the league name and the last place sentence at any time, and the season length before the season starts.</li>
+        <li>Hands out house powers for a special event.</li>
+        <li>Can rule a pick a hit, a miss or void when no feed can grade it, and can overrule a result that came from a player's slip. A ruling is marked on the pick for the whole league. Rulings close <span data-n="rulingDays">7</span> days after the week ends.</li>
         <li>Cannot change a result that came from public scores.</li>
       </ul>
 
       <h2>Fair play</h2>
       <ul>
-        <li>Upload only your own plays.</li>
+        <li>Upload only your own bets.</li>
         <li>Do not edit a screenshot. A fake slip gains no points, and it can get you removed from a league.</li>
-        <li>Plays can carry flags your league can see: Edited by hand, Old slip, Boosted, Price did not fit, Same slip on another lineup, Corrected, Ruled by the commissioner, No slip in <span data-x>72</span> hours, Settled by a late slip.</li>
+        <li>Picks can carry flags your league can see: Edited by hand, Old slip, Boosted, Price did not fit, Same slip on another lineup, Corrected, Ruled by the commissioner, No slip in 72 hours, Settled by a late slip.</li>
         <li>Keep the talk about the picks, not the person.</li>
-        <li>Exile can void a play that breaks these rules or was read wrong.</li>
+        <li>Exile can void a pick that breaks these rules or was read wrong.</li>
       </ul>
 
       <h2>What Exile is not</h2>
-      <p>Exile is a free game with no prizes and no entry fee. It holds no money, places no bets or trades, and gives no advice. Sportsbook slips are for people <span data-n="slipAge">21</span> and over, and only where betting is legal for you. If betting stops being fun, call <span data-x>1-800-GAMBLER</span>.</p>
+      <p>Exile is a free game with no prizes and no entry fee. No money is wagered here. It holds no money, places no bets, and never tells you to bet. Sportsbook slips are for people <span data-n="slipAge">21</span> and over, and only where betting is legal for you. If betting stops being fun, call 1-800-GAMBLER.</p>
     </article>
   </details>
 </section>
@@ -460,7 +493,8 @@
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is a free game of skill with no prizes. It holds no money and takes no bets. It is not a broker, a sportsbook or an investment adviser, and nothing here is advice.</p>
+      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
+      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
       <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
     </div>
   </div>
@@ -473,8 +507,8 @@
   <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
 </nav>
 
-<script src="/config.js"></script>
-<script src="/site.js"></script>
-<script src="/rules.js"></script>
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/rules.js" onerror="document.documentElement.classList.remove('how-on')"></script>
 </body>
 </html>

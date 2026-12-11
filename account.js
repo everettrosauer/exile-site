@@ -9,17 +9,13 @@
   const vReset = document.getElementById("view-reset");
   const show = v => { vLoad.hidden = true; vOut.hidden = v !== "out"; vIn.hidden = v !== "in"; vReset.hidden = v !== "reset"; };
 
-  if (!window.supabase || !cfg){ vLoad.textContent = "Profiles could not load. Reload the page, or write to hello@joinexile.com."; return; }
+  if (!window.supabase || !cfg){ vLoad.textContent = "Your account could not load. Reload the page, or write to hello@joinexile.com."; return; }
   const sb = window.supabase.createClient(cfg.url, cfg.key);
-  window.EXILE.sb = sb;
-  const tell = () => document.dispatchEvent(new CustomEvent("exile:account", {detail:{user: me, profile: profile}}));
   const photoURL = path => cfg.url + "/storage/v1/object/public/avatars/" + path;
   const HANDLE = /^[a-z0-9_]{3,20}$/;
-  const LINKEDIN = /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]{3,100}\/?$/;
 
   let me = null, profile = null, newPhoto = null, dropPhoto = false, previewURL = null;
   let fresh = null;        /* "up" or "in" right after this page signed someone in, so they can be sent on */
-  let linked = 0;
   const signedIn = on => { if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(on); };
 
   /* ---------- sign up or log in ---------- */
@@ -234,8 +230,8 @@
   });
 
   /* ---------- the editor ---------- */
-  const ed = $("editor"), edName = $("ed-name"), edHandle = $("ed-handle"), edHeadline = $("ed-headline"), edAbout = $("ed-about"), edLinked = $("ed-linkedin");
-  const edStatus = $("ed-status"), edSave = $("ed-save"), edAvatar = $("ed-avatar"), edFile = $("ed-file"), edNoPhoto = $("ed-nophoto"), viewLink = $("view-link");
+  const ed = $("editor"), edName = $("ed-name"), edHandle = $("ed-handle");
+  const edStatus = $("ed-status"), edSave = $("ed-save"), edAvatar = $("ed-avatar"), edFile = $("ed-file"), edNoPhoto = $("ed-nophoto");
   const initials = name => (name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("") || "?";
 
   function paintAvatar(){
@@ -245,8 +241,6 @@
     else edAvatar.textContent = initials(edName.value);
     edNoPhoto.hidden = !src;
   }
-  const counter = (input, out, max) => { const f = () => { out.textContent = input.value.length + " of " + max; }; input.addEventListener("input", f); return f; };
-  const countHeadline = counter(edHeadline, $("ed-headline-n"), 120), countAbout = counter(edAbout, $("ed-about-n"), 1500);
   edName.addEventListener("input", () => { if (!previewURL && !(profile && profile.avatar_path && !dropPhoto)) paintAvatar(); });
   edHandle.addEventListener("input", () => { const v = edHandle.value.toLowerCase().replace(/[^a-z0-9_]/g, ""); if (v !== edHandle.value) edHandle.value = v; });
 
@@ -254,31 +248,24 @@
     const p = profile || {};
     edName.value = p.display_name || "";
     edHandle.value = p.handle || "";
-    edHeadline.value = p.headline || "";
-    edAbout.value = p.about || "";
-    edLinked.value = p.linkedin_url || "";
-    ed.querySelectorAll('input[name="markets"]').forEach(c => { c.checked = (p.markets || []).includes(c.value); });
     newPhoto = null; dropPhoto = false;
     if (previewURL){ URL.revokeObjectURL(previewURL); previewURL = null; }
-    countHeadline(); countAbout(); paintAvatar();
+    paintAvatar();
     $("who-line").textContent = whoami() + (profile ? ". This is what your league sees." : ". Fill this in and save to make your profile.");
     paintAdd();
     steps();
-    viewLink.hidden = true;
     $("danger").hidden = !profile;
     edSave.textContent = profile ? "Save changes" : "Create profile";
-    tell();
   }
 
   /* The three steps of signing up. Shown until the last one is done. */
   function steps(){
-    const two = $("ac-step-2"), three = $("ac-step-3"), hasProfile = !!profile, hasLink = linked > 0;
+    const two = $("ac-step-2"), three = $("ac-step-3"), hasProfile = !!profile;
     two.className = hasProfile ? "is-done" : "is-now";
     $("ac-step-2-s").textContent = hasProfile ? "Done." : "Fill in the form below and save.";
     three.className = hasProfile ? "is-now" : "";
     $("ac-steps").hidden = !me || hasProfile;
   }
-  document.addEventListener("exile:links", ev => { linked = (ev.detail && ev.detail.active) || 0; if (me) steps(); });
 
   /* Crop to a square and shrink to 512 px. Drawing to a canvas also drops the location data a phone adds to photos. */
   async function squareJPEG(file){
@@ -307,24 +294,12 @@
   });
   edNoPhoto.addEventListener("click", () => { newPhoto = null; dropPhoto = true; if (previewURL){ URL.revokeObjectURL(previewURL); previewURL = null; } paintAvatar(); say(edStatus, "Photo removed. Save to keep the change."); });
 
-  function cleanLinkedIn(raw){
-    let v = raw.trim();
-    if (!v) return {ok:true, value:null};
-    v = v.replace(/^http:\/\//i, "https://");
-    if (!/^https:\/\//i.test(v)) v = "https://" + v.replace(/^\/+/, "");
-    v = v.split(/[?#]/)[0].replace(/^https:\/\/([a-z]{2,3}\.)?linkedin\.com/i, "https://www.linkedin.com");
-    return LINKEDIN.test(v) ? {ok:true, value:v} : {ok:false};
-  }
-
   ed.addEventListener("submit", async e => {
     e.preventDefault();
     const display_name = edName.value.trim(), handle = edHandle.value.trim().toLowerCase();
     if (!display_name){ say(edStatus, "Add your name.", true); edName.focus(); return; }
     if (!HANDLE.test(handle)){ say(edStatus, "Pick a handle of 3 to 20 small letters, numbers or underscores.", true); edHandle.focus(); return; }
-    const li = cleanLinkedIn(edLinked.value);
-    if (!li.ok){ say(edStatus, "That LinkedIn link does not look right. It should look like linkedin.com/in/yourname.", true); edLinked.focus(); return; }
-    const row = {display_name, handle, headline: edHeadline.value.trim(), about: edAbout.value.trim(), linkedin_url: li.value,
-      markets: [...ed.querySelectorAll('input[name="markets"]:checked')].map(c => c.value)};
+    const row = {display_name, handle};
     edSave.disabled = true; say(edStatus, "Saving.");
     const old = profile && profile.avatar_path;
     let uploaded = null;
@@ -339,13 +314,13 @@
       const q = profile
         ? sb.from("profiles").update(row).eq("id", me.id)
         : sb.from("profiles").insert(Object.assign({id: me.id}, row));
-      const res = await q.select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").single();
+      const res = await q.select("id,handle,display_name,avatar_path").single();
       if (res.error) throw {where:"row", error:res.error};
       const first = !profile;
       profile = res.data;
       if (old && (uploaded || dropPhoto)) sb.storage.from("avatars").remove([old]);   /* tidy up the old photo; fine if it fails */
       fill();
-      say(edStatus, first ? "Saved. Next: start or join a league." : "Saved.");
+      say(edStatus, first ? "Saved. Next: start or join a league, then add your 3 picks." : "Saved.");
     } catch (x) {
       if (uploaded) sb.storage.from("avatars").remove([uploaded]);
       const code = x && x.error && x.error.code, msg = String((x && x.error && x.error.message) || "");
@@ -394,13 +369,13 @@
   async function enter(session){
     if (recovering()){                                   /* a reset link was opened: the only thing to do here is choose a new password */
       if (session){ me = session.user; signedIn(true); show("reset"); rsPass.focus(); return; }
-      doneRecovering(); me = null; profile = null; signedIn(false); setMode("in"); show("out"); tell();
+      doneRecovering(); me = null; profile = null; signedIn(false); setMode("in"); show("out");
       say(auStatus, "That reset link did not work or has expired. Ask for a new one below.", true); return;
     }
-    if (!session){ me = null; profile = null; signedIn(false); show("out"); tell(); return; }
+    if (!session){ me = null; profile = null; signedIn(false); show("out"); return; }
     if (me && me.id === session.user.id && !vIn.hidden) return;
     me = session.user; signedIn(true);
-    const res = await sb.from("profiles").select("id,handle,display_name,headline,about,linkedin_url,markets,avatar_path,listed").eq("id", me.id).maybeSingle();
+    const res = await sb.from("profiles").select("id,handle,display_name,avatar_path").eq("id", me.id).maybeSingle();
     profile = res.error ? null : res.data;
     /* Someone who came from an invite link, or any page that asked them to log in, goes straight back there.
        Otherwise, signing in with a profile already made lands on the matchup. */

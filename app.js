@@ -39,32 +39,29 @@
   EX.weekday = ms => wdNY.format(new Date(ms));
   EX.weekName = id => new Date(id + "T12:00:00Z").toLocaleDateString("en-US", {timeZone:"UTC", month:"short", day:"numeric"});
   /* ---------- the one place the page scale lives ----------
-     The server keeps stored points. The page shows a week as base + mult x stored, and a pick or a gap as mult x stored.
-     The server says which (`display: {base, mult}` on its answers). Until it does: 100 and 2.
+     Every pick scores 0 to 100 and a week is the plain sum, so the page shows points as stored: base 0, mult 1.
+     The server still says so (`display: {base, mult}` on its answers) and the page follows what it says.
      Every number of points on every page goes through EX.week, EX.season, EX.pts or EX.gap. Sentences the server wrote
      are already in page points and are printed as they come. */
-  EX.DISPLAY = {base: 100, mult: 2};
+  EX.DISPLAY = {base: 0, mult: 1};
   EX.display = d => { if (d && Number.isFinite(Number(d.base)) && Number(d.mult) > 0) EX.DISPLAY = {base: Number(d.base), mult: Number(d.mult)}; return EX.DISPLAY; };
   const r1 = n => (Math.round(Math.abs(n) * 10) / 10).toFixed(1);
   const shownPts = n => Math.round((Number(n) || 0) * EX.DISPLAY.mult * 10) / 10;      /* stored points of a pick, as the page number */
   EX.shown = shownPts;
-  EX.pts = n => { const v = shownPts(n); return (v > 0 ? "+" : v < 0 ? "−" : "") + r1(v); };       /* a pick: +10.0 */
+  EX.pts = n => { const v = shownPts(n); return (v < 0 ? "−" : "") + r1(v); };                     /* a pick: 83.0 */
   EX.gap = n => r1(shownPts(Math.abs(Number(n) || 0)));                                            /* a gap between two scores: 4.6 */
   EX.week = n => EX.score(EX.DISPLAY.base + EX.DISPLAY.mult * (Number(n) || 0));                 /* a week score: 104.6 */
   EX.season = (pf, played) => EX.score(EX.DISPLAY.base * (Number(played) || 0) + EX.DISPLAY.mult * (Number(pf) || 0));
   EX.score = n => (n < 0 ? "−" : "") + r1(n);
-  EX.capPts = x => r1(10 * EX.DISPLAY.mult * (x || 1)).replace(/\.0$/, "");                       /* the most one slot can win or lose, as printed */
-  /* a holding's rate in page points, the way the server writes it: "NVDA: 1.6 points per 1%" */
-  EX.rate = s => (s && s.rate_text) || (s && s.scale > 0 && (s.ticker || s.label) ? (s.ticker || s.label) + ": " + (EX.DISPLAY.mult / Number(s.scale)).toFixed(1) + " points per 1%" : "");
+  EX.capPts = () => r1(100 * EX.DISPLAY.mult).replace(/\.0$/, "");                                /* the most one pick can score, as printed: 100 */
   EX.pct = p => (Math.round(p * 1000) / 10).toFixed(1).replace(/\.0$/, "") + "%";
-  EX.move = v => { const n = Math.round(Number(v) * 10) / 10 || 0; return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, "") + "%"; };
   /* a game clock in words: "8:23 - 1st" reads "8:23 left in the 1st". The short form for small tiles is "8:23 1st". */
   EX.clock = c => { const m = /^(\d+(?::\d+)?(?:\.\d+)?)\s+-\s+(.+)$/.exec(String(c || "")); return m ? m[1] + (/OT$/.test(m[2]) ? " left in " : " left in the ") + m[2] : String(c || ""); };
   EX.clockShort = c => String(c || "").replace(/\s+-\s+/, " ");
   EX.an = s => (/^(8|11[.%]|18[.%])/.test(String(s)) ? "an " : "a ") + s;
   EX.rec = r => r ? r.w + "-" + r.l + (r.t ? "-" + r.t : "") : "0-0";      /* a record: 2-1, with a plain hyphen */
   EX.ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
-  EX.KIND = {stock:"Stock", etf:"Fund", crypto:"Crypto", bet:"Bet", parlay:"Parlay", contract:"Contract", option:"Option"};
+  EX.KIND = {bet:"Bet", parlay:"Parlay"};
   EX.STAT = {touchdowns:"touchdowns", passing_yards:"passing yards", passing_tds:"touchdown passes", completions:"completions", pass_attempts:"pass attempts", interceptions:"interceptions",
     rushing_yards:"rushing yards", rush_attempts:"rush attempts", receiving_yards:"receiving yards", receptions:"catches", rush_rec_yards:"rush and catch yards", pass_rush_yards:"pass and rush yards",
     kicking_points:"kicking points", field_goals:"field goals", tackles:"tackles", sacks:"sacks", points:"points", rebounds:"rebounds", assists:"assists", threes:"threes", steals:"steals",
@@ -120,9 +117,9 @@
   /* A pick's short name. A parlay is never one long sentence of its legs: it is "4 leg parlay" and the legs speak for themselves. */
   EX.playName = s => {
     if (!s) return "";
-    const legs = Array.isArray(s.legs) ? s.legs.filter(l => l && l.label) : [], label = String(s.label || s.ticker || "");
+    const legs = Array.isArray(s.legs) ? s.legs.filter(l => l && l.label) : [], label = String(s.label || "");
     if (legs.length > 1) return legs.length + " leg parlay";
-    if (/^(parlay|contract|bet)$/.test(s.kind || "") || !s.kind){        /* a combo whose legs are not here: keep its own short front, not the list after it */
+    if (/^(parlay|bet)$/.test(s.kind || "") || !s.kind){        /* a combo whose legs are not here: keep its own short front, not the list after it */
       const m = /^([^:]{3,48}\b(?:parlay|combo|legs?|picks?)\b[^:]{0,20}):\s+[^,]+,/i.exec(label); if (m) return m[1].trim();
     }
     if (legs.length === 1 && EX.isCut(label, 80)) return EX.legText(legs[0]);      /* a single pick whose own label was cut: say it from its parts */
@@ -238,7 +235,7 @@
        Heater          the week a win streak reaches 3
        Streak Breaker  beat a player who came in with 3 or more wins in a row
        Giant Slayer    beat the clear first place player while in the bottom half of the table going into that week (3 or more players)
-       Photo Finish    won, and the printed scores (100 + 2 x stored) are less than 2.0 apart
+       Photo Finish    won, and the printed scores are less than 2.0 apart
        Revenge         beat the player who won the last meeting of the two (a tied meeting clears it)
        Triple Crown    the third Crown of the season
        Houdini         the second escape of the season
@@ -262,7 +259,7 @@
       res.forEach(({g, win, lose}) => {
         if (!win) return;
         const wp = win === g.a ? g.a_points : g.b_points, lp = win === g.a ? g.b_points : g.a_points;
-        if (Math.round((shown(wp) - shown(lp)) * 10) < 20) give("photo", win, w, lose);      /* both scores as printed. The line is 2.0 printed points: what 1.0 was before scores doubled, so every badge already earned is kept */
+        if (Math.round((shown(wp) - shown(lp)) * 10) < 20) give("photo", win, w, lose);      /* both scores as printed. The line is 2.0 printed points */
         if (lastWin.get(pair(win, lose)) === lose) give("revenge", win, w, lose);
         if ((run.get(lose) || 0) >= 3) give("breaker", win, w, lose);
         if (top === lose && low.has(win)) give("slayer", win, w, lose);
@@ -345,7 +342,7 @@
     const go = EX.el("button", "btn", "Lock it in"), no = EX.el("button", "btn btn--ghost", "Not yet"), st = EX.el("p", "form__status is-error");
     go.type = no.type = "button"; go.id = "lock-go"; no.id = "lock-no"; st.id = "lock-status"; st.setAttribute("role", "status");
     const list = EX.el("ul", "ticks");
-    ["Your empty slots close for this week.", "Nothing can be added, taken off or made Captain after that.", "You see their lineup right away."].forEach(t => list.append(EX.el("li", null, t)));
+    ["Your empty slots close for this week.", "Nothing can be added or taken off after that.", "You see their lineup right away."].forEach(t => list.append(EX.el("li", null, t)));
     const d = EX.popup("Lock in my lineup?", [list, "This is final. It cannot be undone." + (deadline ? " If you do nothing, lineups lock " + EX.deadline(deadline) + "." : ""), st], [go, no]);
     no.addEventListener("click", () => d.close());
     go.addEventListener("click", async () => {

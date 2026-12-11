@@ -2,17 +2,20 @@
 
 Static site for Exile. No build step. Vercel serves the files as they are.
 
-Exile is a free fantasy league for friends. Each manager fills a weekly lineup with plays they already made in any app (bets, parlays, prediction markets, stocks, crypto, options). Every play is read from a screenshot, followed from public data and scored on one scale. Managers face off head to head each week.
+Exile is a free sports pick league for friends, built around the NFL playoffs. Football and basketball lead, and any sport works. Each manager brings three picks a week: screenshots of bets or parlays they already made in any sportsbook or pick app. All three count the same. Every pick is read from a screenshot, followed live from public data and scored 0 to 100, so a week is out of 300. Managers face off head to head each week, and last place gets exiled.
+
+Money never matters here. Exile never reads or stores a stake, so a $1 slip and a $100 slip score the same. The site does not link to, promote or earn from any sportsbook.
 
 ## Pages
-- `index.html` home page (`home.css`). One sample matchup, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
-- `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: one dark scoreboard (the score, the win chance, the live swing line), a thin ticker of the league's other matchups, both lineups as ticket stubs behind two tabs, each pick opened up as a ticket, and what changed. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
-- `play.html` + `play.css` + `play.js` your lineup, at `/play`: five slots a week, filled from screenshots
+- `index.html` home page (`home.css`). One sample matchup on the 0 to 100 scale, the scoring in three small cards, the live tracker, the special event, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
+- `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: one dark scoreboard (the score, the win chance, the live swing line), a thin ticker of the league's other matchups, both lineups as ticket stubs behind two tabs, each pick opened up as a ticket with its legs, and what changed. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
+- `play.html` + `play.css` + `play.js` your lineup, at `/play`: three picks a week, filled from screenshots
 - `league.html` + `league.js` (`league.css`) your leagues, starting one, standings, schedule, awards, the invite link and the commissioner's controls, at `/league`
+- `special.html` + `special.js` a league's special event: an extra slot for the league's own game. One player, the house, sets the lines and enters the result. No slip, no money
 - `join.html` + `join.js` an invite link, at `/join?code=...`. Shows the league before anyone signs in
 - `manager.html` + `manager.js` a manager's page, at `/manager?user=...`. Only league mates can open it
 - `account.html` + `account.js` sign up, log in and edit your profile, at `/account`
-- `rules.html` + `rules.css` + `rules.js` How it works, at `/rules`: nine short screens with things to poke, then the full rules in a closed block. Every rule number lives in the `RULES` object at the top of `rules.js`; the same numbers sit in `rules.html` inside `data-n` marks so the page reads right with JavaScript off
+- `rules.html` + `rules.css` + `rules.js` How it works, at `/rules`: short screens in seven steps (make a league, three picks a week, how points work, the live tracker, special events, fair play, money never matters), each with something to poke, then the full rules in a closed block. The scoring math on the page is a copy of the server's rule book, for the demos only. Every rule number lives in the `RULES` object at the top of `rules.js`; the same numbers sit in `rules.html` inside `data-n` marks so the page reads right with JavaScript off
 - `privacy.html`, `terms.html` plain pages
 
 ## Shared files
@@ -33,11 +36,12 @@ Exile is a free fantasy league for friends. Each manager fills a weekly lineup w
 ## Data
 - Nothing on a page decides a score. The server does, and the pages show what it sends.
 - Every table is server only. Pages reach data through Supabase Edge Functions, whose source is kept in a private repository.
-  - `receipts` reads a screenshot, works out which week a play belongs to and when it locks, and writes plays. The screenshot is read once and never stored.
+  - `receipts` reads a screenshot, works out which week a pick belongs to and when it locks, and writes it. The screenshot is read once and never stored.
   - `feed` matches each pick to a real game and prices it from a sports data feed.
-  - `grade` runs on a timer. It follows every pick from public scores, box scores and prices, and settles it.
+  - `grade` runs on a timer. It follows every pick from public scores and box scores, and settles it.
   - `league` leagues, invites, matchups, standings and profiles.
-- Plays hold odds, cents, percents and points only. No dollar amount, no stake, no balance, no unit count.
+  - `special` a league's special event: the board, the picks on it and the result.
+- Picks hold odds, percents and points only. No dollar amount, no stake, no balance, no unit count.
 - No secret may ever be put in this repo. It is public.
 
 To change the contact email, edit `contactEmail` in `config.js`.

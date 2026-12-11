@@ -1,7 +1,7 @@
 {
   "name": "Exile",
   "short_name": "Exile",
-  "description": "A fantasy league for friends, scored from screenshots of plays you already made.",
+  "description": "A free sports pick league for friends. Three picks a week from real slips, each scored 0 to 100. No money on Exile, ever.",
   "id": "/",
   "start_url": "/matchup?source=home",
   "scope": "/",

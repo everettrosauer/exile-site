@@ -224,6 +224,7 @@ footer{padding:10px clamp(12px,3vw,28px) 40px}
   .tabs a{display:grid;justify-items:center;gap:3px;padding:6px 0 4px;border-radius:14px;color:var(--mute);font-size:.68rem;font-weight:500;text-decoration:none}
   .tabs a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
   .tabs a[aria-current="page"]{color:var(--blue)}
+  :root[data-theme="night"] .tabs a[aria-current="page"]{color:var(--blue-2)}      /* small text on the dark bar needs the lighter blue to read */
   html.signed-in .top nav .link.in-tabs{display:none}
   html.signed-in body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   html.signed-in .toast{bottom:calc(84px + env(safe-area-inset-bottom,0px))}

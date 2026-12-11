@@ -12,7 +12,7 @@
                  code, no password. Turn it on only after the text provider
                  is connected in the database settings. Any build can be
                  previewed with /account?phone=1.
-   supabase      Sign in and trader profiles. The key is a publishable key:
+   supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
                  database: only their own profile row and their own photo.

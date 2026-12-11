@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your lineup | Exile</title>
-<meta name="description" content="Your Exile lineup: five slots a week, filled from screenshots of the bets and trades you already made.">
+<meta name="description" content="Your Exile picks: three a week, from screenshots of bets you already made. Every pick scores 0 to 100. Money never counts.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -17,6 +17,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/play.css">
 </head>
@@ -41,10 +43,11 @@
   <noscript><div class="card"><p>Your lineup needs JavaScript. Turn it on and reload this page.</p></div></noscript>
 
   <div id="b-wait" role="status" aria-label="Loading your lineup">
-    <span class="skel" style="width:220px;height:40px"></span>
-    <span class="skel" style="width:100%;height:84px;margin-top:22px;border-radius:22px"></span>
-    <span class="skel" style="width:100%;height:84px;margin-top:10px;border-radius:22px"></span>
-    <span class="skel" style="width:100%;height:84px;margin-top:10px;border-radius:22px"></span>
+    <span class="skel sk-head"></span>
+    <span class="skel sk-bar"></span>
+    <span class="skel sk-slot"></span>
+    <span class="skel sk-slot"></span>
+    <span class="skel sk-slot"></span>
   </div>
 
   <div class="card" id="b-oops" hidden>
@@ -55,7 +58,7 @@
 
   <div class="card" id="b-out" hidden>
     <h1>Your lineup</h1>
-    <p class="lead">Five slots a week: a Lock, a Toss up, a Long shot and two Flex. Fill them from screenshots of plays you already made. Exile reads each one and picks the slot.</p>
+    <p class="lead">Three picks a week. Screenshot a bet or a parlay you already made. Exile reads it, scores it 0 to 100 and tracks it live. Money never counts.</p>
     <div class="actions">
       <a class="btn" href="/account?new=1&amp;next=%2Fplay">Create an account</a>
       <a class="btn btn--ghost" href="/account?in=1&amp;next=%2Fplay">Log in</a>
@@ -63,18 +66,21 @@
   </div>
 
   <div id="b-in" hidden>
-    <!-- The top of the lineup: one dark card, like the scoreboard. Slots filled, points so far, and the one button that adds a pick. -->
+    <!-- The top: one dark card, like the scoreboard. The week score, picks in, and the one button that adds a pick. -->
     <div class="bhead" id="b-head">
       <div class="bhead__t">
         <h1>Your lineup</h1>
         <p id="b-sub"></p>
       </div>
       <div class="bhead__n">
-        <div><b class="d"><span id="b-fill">0</span><small id="b-of"> of 5</small></b><span>filled</span></div>
-        <div id="b-pts-box" hidden><b class="d" id="b-pts">100.0</b><span>your score</span></div>
+        <div><b class="d"><span id="b-pts">0</span><small id="b-max"> of 300</small></b><span>your week</span></div>
+        <div><b class="d"><span id="b-fill">0</span><small id="b-of"> of 3</small></b><span>picks in</span></div>
       </div>
+      <div class="meter" id="b-meter" role="img" aria-label="Your week so far"><i id="b-meter-i"></i></div>
       <button class="btn" type="button" id="b-add">Add a screenshot</button>
     </div>
+
+    <div id="b-hello"></div>
 
     <div class="bbar">
       <div class="seg" role="tablist" aria-label="Which week">
@@ -90,8 +96,9 @@
 
     <div class="wk glass" id="b-week" aria-live="polite"></div>
     <p class="form__status" id="b-status" role="status" aria-live="polite"></p>
-    <ol class="slots" id="b-slots" aria-label="Your five slots"></ol>
-    <p class="cap" id="b-foot"></p>
+    <ol class="slots" id="b-slots" aria-label="Your picks this week"></ol>
+    <div id="b-next"></div>
+    <p class="cap money" id="b-foot">We grade the pick, not the price tag. A $1 slip scores the same as a $100 slip.</p>
   </div>
 </main>
 
@@ -104,12 +111,12 @@
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is a free game with no prizes. It holds no money and takes no bets. Nothing here is advice.</p>
+      <p>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</p>
     </div>
   </div>
 </footer>
 
-<!-- Add a play: choose a screenshot, check what was read, lock it in. -->
+<!-- Add a pick: choose a screenshot, check what was read, lock it in. -->
 <dialog class="pop sheet" id="add" aria-labelledby="add-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="add-t">Add a screenshot</h2>
@@ -118,9 +125,10 @@
     <label class="drop">
       <input type="file" id="add-file" accept="image/png,image/jpeg,image/webp">
       <b>Choose a screenshot</b>
-      <span>The confirmation, your open bets or your positions.</span>
+      <span>A bet or a parlay you placed. Any sportsbook or pick app.</span>
     </label>
-    <p class="form__fine">It is read once and never saved. Dollar amounts are never stored. <span id="add-left"></span></p>
+    <p class="moneyline"><b>We grade the pick, not the price tag.</b> A $1 slip scores the same as a $100 slip. Exile never reads your stake.</p>
+    <p class="form__fine">Read once, never saved. <span id="add-left"></span></p>
     <p class="form__status is-error" id="add-pick-status" role="status"></p>
   </div>
 
@@ -129,7 +137,7 @@
   </div>
 
   <div id="add-no" hidden>
-    <div class="nope"><b>This one cannot go in your lineup</b><p id="add-no-why"></p></div>
+    <div class="nope"><b>This one cannot be a pick</b><p id="add-no-why"></p></div>
     <ul class="legs" id="add-no-legs"></ul>
     <div class="actions"><button class="btn" type="button" id="add-again">Try another screenshot</button></div>
   </div>
@@ -142,27 +150,21 @@
     </div>
     <div class="attn" id="got-attn" hidden><b>Check before you lock</b><ul id="got-attn-list"></ul></div>
     <ul class="legs" id="got-legs"></ul>
-    <div class="chips" id="got-names" hidden></div>
 
     <div class="linebox" id="got-line" hidden>
-      <div><span class="cap">Fair chance</span><b class="num" id="got-chance"></b></div>
-      <div><span class="cap">If it hits</span><b class="num pos" id="got-hit"></b></div>
-      <div><span class="cap">If it misses</span><b class="num neg" id="got-miss"></b></div>
+      <div class="linebox__c"><b class="d" id="got-chance"></b><span class="cap">to hit</span></div>
+      <p class="worth" id="got-worth"></p>
     </div>
     <p class="cap" id="got-src"></p>
 
     <label class="field" id="f-odds" hidden>Odds on the slip
       <input type="text" id="in-odds" inputmode="text" autocomplete="off" placeholder="Like -110 or +150">
     </label>
-    <label class="field" id="f-price" hidden>Price you paid, in cents
-      <input type="number" id="in-price" min="1" max="99" step="0.1" inputmode="decimal" placeholder="1 to 99">
-    </label>
     <label class="field" id="f-start" hidden>When does it start? (your time)
       <input type="datetime-local" id="in-start">
     </label>
 
     <p class="where" id="got-where"></p>
-    <label class="check" id="f-captain"><input type="checkbox" id="in-captain"><span>Make this my Captain. It counts double, win or lose.</span></label>
     <label class="check" id="f-adult" hidden><input type="checkbox" id="in-adult"><span>I am 21 or older. Sportsbook slips are for people 21 and over.</span></label>
     <p class="form__status is-error" id="add-status" role="status" aria-live="polite"></p>
     <div class="actions">
@@ -174,53 +176,48 @@
 
 <dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-score-t">Your lineup and your points</h2>
-  <p>Every week starts at 100. Each pick adds points or takes them away.</p>
+  <h2 id="p-score-t">How points work</h2>
+  <p>Three picks a week. All three count the same. Every pick scores <b>0 to 100</b>.</p>
   <ul class="rows">
-    <li><span><b>Lock.</b> A heavy favorite, 60% or better</span><span>+8 or less</span></li>
-    <li><span><b>Toss up.</b> Close to even, 35% to 60%</span><span>about +10 or &minus;10</span></li>
-    <li><span><b>Long shot.</b> An underdog or parlay, under 35%</span><span>up to +20</span></li>
-    <li><span><b>Flex, twice.</b> Anything</span><span>up to 20</span></li>
+    <li><span><b>Hit.</b> Harder picks pay more</span><span>50 to 100</span></li>
+    <li><span><b>Miss.</b> Closer scores more</span><span>0 to about 50</span></li>
+    <li><span><b>Push.</b> Nothing won or lost</span><span>50</span></li>
+    <li><span><b>Postponed.</b> Game moved past the week</span><span>50</span></li>
+    <li><span><b>Empty slot</b></span><span>0</span></li>
   </ul>
-  <p>Exile drops your slip into the right slot. If that slot is taken, it goes in a Flex.</p>
   <ul class="ticks">
-    <li><b>Bets:</b> 20 times the result minus the fair chance. A hit at 10% is +18. A miss is &minus;2.</li>
-    <li><b>Stocks, funds and crypto:</b> scored against their own normal week, so every name swings about like a coin flip pick. Each one shows its rate, like 1.6 points per 1%.</li>
-    <li><b>Options:</b> scored like a bet. The stock has to close past the strike on expiry day.</li>
-    <li><b>Captain</b> counts double. <b>An empty slot</b> scores 0.</li>
+    <li><b>A coin flip that hits</b> scores 75. A +200 underdog scores 83. An 80% favorite scores 60.</li>
+    <li><b>A spread that loses by half a point</b> scores about 49. Lose by 14 and it is about 15.</li>
+    <li><b>A parlay</b> gets credit for every leg. 2 of 3 beats 1 of 3.</li>
+    <li><b>The average pick is worth 50</b>, whatever you pick. No bet type is a cheat code.</li>
+    <li><b>Money never counts.</b> Exile never reads your stake. Bet small. The points are the same.</li>
   </ul>
 </div></dialog>
 
 <dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-clock-t">The clock</h2>
-  <p>Every play locks when it starts. Points land when it ends.</p>
-  <ul class="rows">
-    <li><span>A bet</span><span>locks at kickoff</span></li>
-    <li><span>A stock or fund</span><span>starts at the next bell</span></li>
-    <li><span>Crypto</span><span>starts on the next hour</span></li>
-    <li><span>An option</span><span>locks at the next close</span></li>
-  </ul>
+  <p>A pick has to be in before its game starts. Points land when the game ends.</p>
   <ul class="ticks">
-    <li data-old-week>This week still ends Sunday night, as before, with no lineup deadline.</li>
+    <li data-old-week>This week ends Sunday night, with no lineup deadline. Each pick locks at kickoff.</li>
     <li data-new-week="Weeks run Tuesday to Tuesday, 12:00 am New York time.">From the week of December 14, weeks run Tuesday to Tuesday, 12:00 am New York time.</li>
-    <li data-new-week="Lineups lock Sunday at 1:00 pm New York time. After that nothing can be added, taken off or made Captain.">From then on, lineups lock Sunday at 1:00 pm New York time. After that nothing can be added, taken off or made Captain.</li>
+    <li data-new-week="Lineups lock Sunday at 1:00 pm New York time. After that nothing can be added or taken off.">From then on, lineups lock Sunday at 1:00 pm New York time. After that nothing can be added or taken off.</li>
     <li>You can lock in early. It is final. Your opponent's picks stay hidden until you lock in or the deadline passes.</li>
-    <li>A bet can be taken back for 10 minutes, and only before the lineup locks. Then it stays.</li>
-    <li>Stocks and coins ride to the end of the week. They cannot be ended early. <span id="b-stocks"></span></li>
-    <li>An option has to expire in the week you play it.</li>
-    <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip. With no slip in 72 hours, it counts as a miss.</li>
+    <li>A pick can be taken back for 10 minutes, and only before the lineup locks. Then it stays.</li>
+    <li>Exile follows most picks live and grades them itself. A pick it cannot read is finished with a screenshot of the settled slip. No slip in 72 hours counts as a miss.</li>
+    <li>A special event locks at the time its house sets.</li>
   </ul>
 </div></dialog>
 
 <dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
   <h2 id="p-fake-t">Exile's line</h2>
-  <p>Your screenshot says <b>what</b> you played. Exile decides the odds it scores at.</p>
+  <p>Your screenshot says <b>what</b> you picked. Exile decides the odds it scores at.</p>
   <ul class="ticks">
-    <li>Each pick is matched to a real game and priced from a dozen sportsbooks, with the house cut taken out.</li>
+    <li>Each pick is matched to a real game and priced from about a dozen sportsbooks, with the house cut taken out.</li>
     <li>If the slip's own odds are worse for you than that, the slip's odds are used.</li>
     <li>Picks the feed cannot price, like most player props, use the slip and say so.</li>
+    <li>The same slip cannot be used twice.</li>
   </ul>
   <p>So odds that look too good on a slip gain nothing.</p>
 </div></dialog>
@@ -232,11 +229,11 @@
   <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
 </nav>
 
-<script src="/config.js"></script>
-<script src="/site.js"></script>
-<script src="/home.js"></script>
-<script src="/vendor/supabase-2.119.2.js"></script>
-<script src="/app.js"></script>
-<script src="/play.js"></script>
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/home.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/play.js"></script>
 </body>
 </html>

@@ -9,9 +9,6 @@
 .lg__list small{color:var(--mute);font-size:.82rem}
 .lg__form{margin-top:20px;max-width:560px}
 .lg__form h2{margin:0 0 16px}
-.lg__set{border:0;padding:0;margin:0 0 18px}
-.lg__set legend{padding:0;margin-bottom:8px;font-size:.86rem;font-weight:500;color:var(--mute)}
-.lg__set .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .lg__invite h2,.lg__start h2,.lg__boss h2,.lg__end h2{margin:0 0 6px;font-size:1.2rem}
 .lg__invite p,.lg__start p,.lg__end p{color:var(--mute);margin:0 0 12px}
 .lg__invite,.lg__start,.lg__end{margin-bottom:12px}
@@ -161,3 +158,68 @@
 .mg__picks li>a.mg__wk.tk b{text-decoration:none}
 .mg__picks li>.mg__wk.tk{display:grid;gap:0}
 .mg__wk.tk--off{min-height:56px}
+
+/* ---------- rule book 3: the week's leaderboard, the special event, on the hook, house powers ---------- */
+:root{--mid:#8A5A00;--mid-bg:rgba(200,140,0,.14)}
+:root[data-theme="night"]{--mid:#F2C14E;--mid-bg:rgba(242,193,78,.14)}
+.mid{color:var(--mid)}
+.lg__fine{margin:0 0 14px}
+.lg__code{margin:6px 0 0}
+.lg__code b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;letter-spacing:.06em;color:var(--ink);-webkit-user-select:all;user-select:all}
+/* on the hook: last place right now, and what it has to do */
+.lg__hook{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 12px;padding:12px 16px;border-radius:18px;background:var(--mid-bg);border:1.5px dashed var(--mid)}
+.lg__hook[hidden]{display:none}
+.lg__hook-k{font-size:.74rem;font-weight:600;color:var(--mid)}
+.lg__hook b{font-family:var(--num);font-weight:800;font-size:1.5rem;line-height:1.1;overflow-wrap:anywhere}
+.lg__hook>span:last-child{flex:1 0 100%;font-size:.86rem;color:var(--ink);overflow-wrap:anywhere}
+/* the special event: one dark card, like the scoreboard */
+.lg__sp{margin:0 0 12px;padding:16px 18px 18px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 0 0,#2A40D6 0,transparent 55%),linear-gradient(165deg,#0A1440,#141F66)}
+.lg__sp-k{display:block;font-size:.74rem;font-weight:600;color:#F2C14E}
+.lg__sp h2{margin:4px 0 6px;font-family:var(--num);font-weight:800;font-size:clamp(1.7rem,7.4vw,2.3rem);line-height:1;letter-spacing:-.01em;color:#fff;overflow-wrap:anywhere}
+.lg__sp p{margin:0 0 8px;font-size:.9rem;line-height:1.45;color:#DCE2FF;overflow-wrap:anywhere}
+.lg__sp p.lg__sp-when{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.lg__sp p.lg__sp-when.is-shut{color:#F2C14E}
+.lg__sp .actions{margin-top:12px}
+.lg__sp .btn{background:#fff;color:#0A1440;border-color:transparent}
+.lg__sp .btn:hover{background:#E6ECFF}
+.lg__sp.is-offer{color:var(--ink);background:none;border:1.5px dashed var(--tk-line)}
+.lg__sp.is-offer .lg__sp-k{color:var(--mid)}
+.lg__sp.is-offer h2{color:var(--ink);font-size:1.5rem}
+.lg__sp.is-offer p{color:var(--mute)}
+.lg__sp.is-offer .btn{background:var(--blue);color:var(--on-blue)}
+/* this week's leaderboard: rank, who, how many picks are in, the score, and a thin bar of the week's 300 */
+.lg__board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lg__list,.lg__games,.lg__members,.mg__picks,.lg__board{grid-template-columns:minmax(0,1fr)}
+.lg__members small{overflow-wrap:anywhere}
+.lg__row{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:58px;padding:9px 16px 11px 12px;border-radius:18px;color:var(--ink);text-decoration:none;overflow:hidden}
+.lg__row.is-me{border-color:var(--blue)}
+.lg__rk{font-family:var(--num);font-weight:800;font-size:1.3rem;line-height:1;text-align:center;color:var(--mute)}
+.lg__lock{display:block;width:16px;height:16px;margin:auto;fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.lg__rw{display:grid;gap:1px;min-width:0}
+.lg__rn{display:flex;align-items:center;gap:6px;min-width:0}
+.lg__rn b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lg__rn .flame{flex:none}
+.lg__rw small{font-size:.76rem;color:var(--mute)}
+.lg__rp{font-family:var(--num);font-weight:800;font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums}
+.lg__rp--veil{font-family:var(--ui);font-size:.78rem;font-weight:600;color:var(--mute)}
+.lg__rbar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 3px 3px 0;background:var(--blue);transform-origin:0 50%;animation:lgbar .7s var(--ease) both}
+@keyframes lgbar{from{transform:scaleX(0)}}
+.lg__row.is-new{animation:lgpulse 1.4s var(--ease) 1}
+@keyframes lgpulse{0%{box-shadow:0 0 0 0 rgba(63,90,255,.5)}100%{box-shadow:0 0 0 10px rgba(63,90,255,0)}}
+#l-board-d{margin:10px 2px 0}
+#l-board-d:empty{display:none}
+@media (min-width:900px){ .lg__duo.is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0 18px;align-items:start} }
+/* players: the House tag and the streak chip sit by the name */
+.lg__members a{flex:1 1 auto;min-height:44px}
+.lg__members a .lg__mn{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.lg__members a .lg__mn>span{display:inline-flex}
+.lg__mn b{overflow-wrap:anywhere}
+.lg__mn .tag{margin-left:0}
+.lg__members .mini{flex:none}
+.tag--house{border-color:transparent;background:var(--mid-bg);color:var(--mid);font-weight:600}
+.tag--hook{border-color:var(--mid);color:var(--mid)}
+@media (max-width:760px){ .lg .btn--small,.mg .btn--small{min-height:44px} .lg__link input{min-height:44px} }
+@media (prefers-reduced-motion:reduce){ .lg__rbar,.lg__row.is-new{animation:none} }
+.lg__week summary b{white-space:nowrap}
+/* the player page: the lists under the top card wait a moment for the badges, then land together */
+#g-in.is-wait > section:not(.mg__head){display:none}

@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Join a league | Exile</title>
-<meta name="description" content="You were invited to an Exile league.">
+<meta name="description" content="You were invited to an Exile league. 3 sports picks a week against one friend. Free. Money never counts.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#D3DEFF">
 <meta property="og:title" content="You are invited to an Exile league">
-<meta property="og:description" content="A fantasy league for the bets and trades we already make. One matchup a week. Last place gets exiled.">
+<meta property="og:description" content="A friend league for sports picks. 3 picks a week, each scored 0 to 100. Money never counts. Last place gets exiled.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og.png?v=2">
+<meta property="og:image" content="https://www.joinexile.com/og.png?v=3">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -21,6 +21,8 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/league.css">
 </head>
@@ -43,7 +45,7 @@
 
 <main id="main" class="app jn">
   <noscript><div class="card"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <div id="j-wait" role="status" aria-label="Loading"><span class="skel" style="width:100%;height:260px;border-radius:26px"></span></div>
+  <div id="j-wait" role="status" aria-label="Loading"><span class="skel" style="width:100%;height:420px;border-radius:26px"></span></div>
   <div class="card empty" id="j-oops" hidden><h2 id="j-oops-t">That invite did not open</h2><p id="j-oops-d"></p><div class="actions"><a class="btn" href="/league">Your leagues</a></div></div>
   <div class="card jn__card" id="j-in" hidden>
     <p class="cap" id="j-by"></p>
@@ -56,12 +58,12 @@
     <div id="j-how">
       <h2>How it works</h2>
       <ol class="steps3">
-        <li><b>Play like you already do</b><span>Bets, parlays, stocks, crypto. In whatever app you use.</span></li>
-        <li><b>Screenshot it</b><span>Exile reads the slip and locks it before the game starts. No amounts are kept.</span></li>
-        <li><b>Beat one friend a week</b><span>Five slots each. Exile follows every pick live and keeps the score.</span></li>
+        <li><b>Make 3 picks a week</b><span>Football and basketball. Any bet or parlay you already placed. Any size.</span></li>
+        <li><b>Screenshot it</b><span>Exile reads the pick and locks it before the game starts. It never reads your stake.</span></li>
+        <li><b>Beat one friend a week</b><span>Every pick scores 0 to 100. A close miss still scores. Exile tracks it live.</span></li>
       </ol>
     </div>
-    <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. Sportsbook slips are for people 21 and over.</p>
+    <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. We grade the pick, not the price tag: a $1 slip scores the same as a $100 slip. Sportsbook slips are for people 21 and over.</p>
   </div>
 </main>
 
@@ -72,11 +74,10 @@
   <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
 </nav>
 
-<script src="/config.js"></script>
-<script src="/site.js"></script>
-<script src="/home.js"></script>
-<script src="/vendor/supabase-2.119.2.js"></script>
-<script src="/app.js"></script>
-<script src="/join.js"></script>
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/join.js"></script>
 </body>
 </html>

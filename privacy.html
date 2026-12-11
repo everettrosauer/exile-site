@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy | Exile</title>
-<meta name="description" content="What Exile keeps and what it never sees: no dollar amounts, no logins, screenshots read once and dropped.">
+<meta name="description" content="What Exile keeps and what it never sees: no stakes, no dollar amounts, no logins. Screenshots are read once and dropped.">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
@@ -38,13 +39,13 @@
 <section class="page">
   <article class="doc">
     <h1>Privacy</h1>
-    <p class="doc__date">Last updated December 8, 2026</p>
+    <p class="doc__date">Last updated December 11, 2026</p>
     <h2>The short version</h2>
     <ul>
-      <li>Exile keeps your account, your profile if you make one, and the plays you lock.</li>
-      <li>A play is a pick, its odds and its points. <b>No dollar amount, stake, payout or balance is ever stored.</b></li>
+      <li>Exile keeps your account, your profile if you make one, and the picks you lock.</li>
+      <li>A pick is a team or a player, its odds and its points. <b>No stake is ever stored.</b> No dollar amount, payout or balance either.</li>
       <li>A screenshot is read once and dropped. It is never saved.</li>
-      <li>No broker, sportsbook or exchange login is ever connected.</li>
+      <li>No sportsbook login or other outside account is ever connected.</li>
       <li>This site sets no cookies and runs no ad or analytics trackers. We do not sell anything.</li>
     </ul>
     <h2>Who we are</h2>
@@ -54,9 +55,10 @@
       <li><b>Account.</b> Your mobile number. We text it a code when you sign in. Accounts made before phone sign in also have an email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
       <li><b>Visits.</b> When you open your matchup, we note the time. That is how we count how often people come back. We note nothing about your device.</li>
       <li><b>Profile.</b> Only what you add: a name, a handle, a short bio and a photo. The photo is cropped and shrunk on your device before it is sent, which also removes the location data a phone adds.</li>
-      <li><b>Plays.</b> For each play you lock: the app's name, a short label for the pick, the ticker or the teams, the odds or the price in cents, the fair chance, the start time, when you locked it, when the slip says it was placed, and flags such as Edited by hand. For an option: the strike, the expiry date and the price for one share.</li>
+      <li><b>Picks.</b> For each pick you lock: the app's name, a short label, the teams or the player, the line, the odds, the fair chance, the start time, when you locked it, when the slip says it was placed, and flags such as Edited by hand. For a parlay, the same for each leg.</li>
       <li><b>A fingerprint of the bet ID,</b> so the same slip cannot be used twice. The ID itself is not kept.</li>
       <li><b>Leagues.</b> The leagues you start or join, your matchups and results, the one line you post in a matchup, the time you lock in a lineup, and any ruling a commissioner makes on a pick.</li>
+      <li><b>Special events.</b> If your league runs one: the lines the house sets, the pick each player makes on them, and the result the house enters. There is no slip and no money, so there is no amount to store.</li>
       <li><b>Results.</b> For each pick, the public score or stat it was graded from, and the moment your screenshot reached our server.</li>
       <li><b>An age check.</b> The time you confirmed you are 21 or older, if you add a sportsbook slip.</li>
       <li><b>A count</b> of how many screenshots you had read each day, to cap heavy use.</li>
@@ -67,33 +69,34 @@
     <h2>Screenshots</h2>
     <ul>
       <li>Your screenshot is shrunk on your device, sent to our server, read by an AI model, and dropped. It is never written to storage and never logged.</li>
-      <li>The reader is told to leave out dollar amounts, balances, share counts, names, emails and account numbers. Anything that looks like a dollar amount is also cut from every label.</li>
+      <li>The reader is told to leave out stakes, dollar amounts, balances, names, emails and account numbers. Anything that looks like a dollar amount is also cut from every label.</li>
       <li><b>One exception.</b> When a slip shows a cost and a payout but no odds, the reader divides one by the other to get the odds. The two numbers are thrown away right after and are never stored or shown.</li>
       <li>Crop a screenshot before you upload it if it shows something you would rather not send.</li>
     </ul>
     <h2>Who else handles it</h2>
     <ul>
       <li><b>Vercel</b> hosts the site.</li>
-      <li><b>Supabase</b> stores accounts, profiles, photos and plays.</li>
+      <li><b>Supabase</b> stores accounts, profiles, photos and picks.</li>
       <li><b>Anthropic</b> runs the AI model that reads each screenshot.</li>
       <li><b>The Odds API</b> supplies game times and odds. It receives team names and pick types. It receives nothing about you.</li>
-      <li><b>Public scoreboards and price feeds</b> (ESPN for scores and player stats, Yahoo Finance and Coinbase for prices) are read for results. They receive a game or a ticker. They receive nothing about you.</li>
+      <li><b>Public scoreboards</b> (ESPN for scores and player stats) are read for results and live tracking. They receive a game. They receive nothing about you.</li>
       <li><b>Twilio</b> sends the sign in code by text. It receives your mobile number and the code.</li>
       <li><b>ImprovMX</b> forwards email sent to a joinexile.com address.</li>
       <li><b>Resend</b> sends account email from Exile, such as a password reset link. It receives your email address and that message.</li>
     </ul>
-    <h2>Linked accounts are gone</h2>
-    <p>An earlier version let people link a brokerage or Kalshi account. That is gone. Every link was removed and its records were deleted on December 3, 2026. Exile reads screenshots and nothing else.</p>
+    <h2>Earlier versions</h2>
+    <p>Exile is sports only now. An earlier version scored other kinds of plays and let people link outside accounts. Every link was removed and its records were deleted on December 3, 2026. Old plays you locked back then stay on your record until you ask us to delete them. Exile reads screenshots and nothing else.</p>
     <h2>Who can see what</h2>
     <ul>
       <li>Your mobile number, your email and your password are never shown to anyone.</li>
-      <li><b>The people in your leagues see your lineup:</b> your plays, each pick in them, their odds, their flags, their results and points, and when each screenshot reached Exile. They also see your record, your profile page and the line you post in a matchup. They never see amounts, and they never see the screenshot.</li>
-      <li>Outside your leagues, nobody sees your plays.</li>
-      <li>Anyone with an invite link can see the league's name, its size, its format and the commissioner's name.</li>
+      <li><b>The people in your leagues see your lineup:</b> your picks, each leg in them, their odds, their flags, their results and points, and when each screenshot reached Exile. They also see your record, your profile page and the line you post in a matchup. They never see amounts, and they never see the screenshot.</li>
+      <li>In a special event, the league sees the board, who the house is, and each player's pick once it locks.</li>
+      <li>Outside your leagues, nobody sees your picks.</li>
+      <li>Anyone with an invite link can see the league's name, its size and the commissioner's name.</li>
       <li>A profile, if you make one, is public. Joining a league makes a basic one from the name you give.</li>
     </ul>
     <h2>How long we keep it</h2>
-    <p>You can delete your profile and photo yourself from the profile page. To delete your account and your plays, write to hello@joinexile.com and we will do it within 30 days.</p>
+    <p>You can delete your profile and photo yourself from the profile page. To delete your account and your picks, write to hello@joinexile.com and we will do it within 30 days.</p>
     <h2>Age</h2>
     <p>Exile is for adults 18 and over. Sportsbook slips are for people 21 and over. We do not knowingly collect details from anyone younger.</p>
     <h2>Changes</h2>
@@ -112,7 +115,8 @@
         <li><a href="/privacy">Privacy</a></li>
         <li><a href="/terms">Terms</a></li>
       </ul>
-      <p>Exile is a free game of skill with no prizes. It holds no money and takes no bets. It is not a broker, a sportsbook or an investment adviser, and nothing here is advice.</p>
+      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
+      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
       <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
     </div>
   </div>
@@ -125,7 +129,7 @@
   <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
 </nav>
 
-<script src="/config.js"></script>
-<script src="/site.js"></script>
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
 </body>
 </html>

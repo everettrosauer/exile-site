@@ -1,7 +1,11 @@
-/* A manager's page: who they are, how they play, their record and their recent picks. Only league mates can see it. */
+/* A player's page: who they are, how they play, their record and their recent picks. Only league mates can see it.
+   Rule book 3: every pick scores 0 to 100, so points print as they are. */
 (function(){
   "use strict";
-  const {$, el, call, pts, score, rec, avatar, weekName, KIND} = EX;
+  const {$, el, call, rec, avatar, weekName, KIND} = EX;
+  const P = v => { const n = Math.round((Number(v) || 0) * 10) / 10; return (n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, ""); };
+  /* the streak chip counts weeks in a row with a pick on the board */
+  const flame = n => { const c = EX.flame(n), t = n + " weeks in a row with a pick"; c.title = t; c.setAttribute("aria-label", t); return c; };
   const VIEWS = ["g-wait", "g-oops", "g-in"], show = id => EX.show(VIEWS, id);
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final", locked:"Set"};
   const back = EX.q.get("back");
@@ -9,7 +13,7 @@
   $("g-back").addEventListener("click", e => { if (!back && history.length > 1){ e.preventDefault(); history.back(); } });
 
   /* Every past week in the leagues you share: who they played, the score, and a link to that matchup.
-     Also their Crowns, Blocks and escapes, their streak and their season points. Read from the league view, so nothing new is stored. */
+     Also their Crowns, Blocks and escapes, their streak of weeks with a pick, and their season points. Read from the league view, so nothing new is stored. */
   /* The badge shelf. Earned badges in full color, with a count when there is more than one: tap one for its line and the weeks it was earned.
      Badges not earned yet are faint outlines with their rule, so everyone can see what to chase. */
   function openBadge(badge, when, many){
@@ -49,27 +53,28 @@
         const mineB = EX.badges(V.weeks, V.table).filter(x => x.id === id).map(x => Object.assign({}, x, {league: V.league.name, vsName: x.vs ? nm(x.vs) : ""}));
         earned.push(...mineB);
         const row = V.table.find(r => r.id === id); if (row){ pf += row.pf; played += row.played; }
-        streak = Math.max(streak, EX.streaks(V.weeks).get(id) || 0);          /* wins in a row, worked out from the games. The best run across shared leagues. */
+        streak = Math.max(streak, Number((V.streaks || {})[id]) || 0);          /* weeks in a row with a pick on the board. The best run across shared leagues. */
         V.weeks.forEach(w => { if (w.state === "next") return; w.games.forEach(g => {
           if (g.a !== id && g.b !== id) return;
           const mine = g.a === id ? g.a_points : g.b_points, theirs = g.a === id ? g.b_points : g.a_points, opp = g.a === id ? g.b : g.a, hw = hz.weeks.find(x => x.week === w.week);
-          rows.push({week: w.week, round: w.round, gid: g.id, opp: opp ? nm(opp) : null, mine, theirs, final: g.status === "final", out: g.status !== "final" ? "" : !opp ? "" : g.winner === id ? "W" : g.winner ? "L" : "T", league: many ? V.league.name : "", block: hw && hw.block === id, badges: mineB.filter(x => x.week === w.week).map(x => EX.badgeOf(x.key).name)});
+          rows.push({week: w.week, round: w.round, gid: g.id, lid: V.league.id, opp: opp ? nm(opp) : null, mine, theirs, final: g.status === "final", out: g.status !== "final" ? "" : !opp ? "" : g.winner === id ? "W" : g.winner ? "L" : "T", league: many ? V.league.name : "", block: hw && hw.block === id, badges: mineB.filter(x => x.week === w.week).map(x => EX.badgeOf(x.key).name)});
         }); });
       });
       const tl = $("g-titles");
       if (views.length || p.self) shelf(p, earned, many);            /* Crowns and escapes now sit on the shelf with the other badges */
       const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
-      if (rows.some(r => r.final && r.opp)){ stat("Season points", EX.season(pf, played)); if (streak >= 2) stat("Win streak", streak + " weeks"); }
-      if (streak >= 2){ const h = document.querySelector("#g-id h1"); if (h && !h.querySelector(".flame")) h.append(EX.flame(streak)); }
+      if (rows.some(r => r.final && r.opp)){ stat("Season points", P(pf)); }
+      if (streak >= 2) stat("Pick streak", streak + " weeks");
+      if (streak >= 2){ const h = document.querySelector("#g-id h1"); if (h && !h.querySelector(".flame")) h.append(flame(streak)); }
       rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
       const ul = $("g-weeks"); ul.replaceChildren();
       rows.forEach(r => {
         /* each week as a ticket stub: how it went and who it was against on the left, the score on the stub */
         const li = el("li"), a = el(r.opp ? "a" : "div", "mg__wk tk"), m = el("span", "tk__m"), st = el("span", "tk__s");
-        if (r.opp) a.href = "/matchup?id=" + r.gid;
+        if (r.opp) a.href = "/matchup?id=" + r.gid + "&league=" + r.lid + "&week=" + r.week;
         if (r.opp) m.append(el("small", "tk__k" + (r.out === "W" ? " is-pos" : r.out === "L" ? " is-neg" : r.out === "T" ? " is-flat" : ""), r.out === "W" ? "Won" : r.out === "L" ? "Lost" : r.out === "T" ? "Tie" : "Live"));
         m.append(el("b", "tk__name", "Week " + r.round + (r.opp ? " vs " + r.opp : ": week off")), el("small", "tk__sub", weekName(String(r.week)) + (r.league ? ", " + r.league : "") + r.badges.map(x => ". " + x).join("") + (r.block ? ". On the Block" : "")));
-        if (r.opp) st.append(el("b", "tk__n d", EX.week(r.mine)), el("small", "tk__l", "to " + EX.week(r.theirs)));
+        if (r.opp) st.append(el("b", "tk__n d", P(r.mine)), el("small", "tk__l", "to " + P(r.theirs)));
         a.append(m, st); li.append(a); ul.append(li);
       });
       $("g-weeks-wrap").hidden = !rows.length;
@@ -91,8 +96,8 @@
       const st = $("g-stats"); st.replaceChildren();
       const stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
       stat("Record", rec(p.record)); stat("Hit rate", p.stats.hit_rate === null ? "None yet" : p.stats.hit_rate + "%");
-      stat("Average week", p.stats.avg_week === null ? "None yet" : EX.week(p.stats.avg_week)); stat("Best week", p.stats.best_week === null ? "None yet" : EX.week(p.stats.best_week));
-      if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", pts(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, EX.playName({label: p.stats.best_play.label}))); }
+      stat("Average week", p.stats.avg_week === null ? "None yet" : P(p.stats.avg_week)); stat("Best week", p.stats.best_week === null ? "None yet" : P(p.stats.best_week));
+      if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", P(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, EX.playName({label: p.stats.best_play.label}))); }
       const vs = $("g-vs"); vs.hidden = !p.versus || !(p.versus.w + p.versus.l + p.versus.t);
       if (!vs.hidden) vs.textContent = "You are " + rec(p.versus) + " against " + p.user.name.split(" ")[0] + ".";
       $("g-acts").hidden = !p.self;
@@ -101,14 +106,17 @@
       const pk = $("g-picks"); pk.replaceChildren();
       p.recent.forEach(s => {
         const li = el("li", "glass"), a = el("div");
-        a.append(el("b", null, EX.playName(s)), el("small", null, [s.spot, KIND[s.kind] || "Play", "week of " + weekName(String(s.week))].join(", ") + (s.captain ? ". Captain" : "")));
+        a.append(el("b", null, EX.playName(s)), el("small", null, [s.spot, KIND[s.kind] || "Pick", "week of " + weekName(String(s.week))].filter(Boolean).filter((x, i, all) => all.indexOf(x) === i).join(", ")));
         const r = el("div", "mg__r"); r.append(el("span", "pill" + (s.status === "won" ? " pill--pos" : s.status === "lost" ? " pill--neg" : ""), WORD[s.status] || "Final"));
-        if (s.points !== null) r.append(el("b", "num " + (s.points > 0 ? "pos" : s.points < 0 ? "neg" : ""), pts(s.points)));
+        if (s.points !== null && s.points !== undefined) r.append(el("b", "num " + (s.status === "won" ? "pos" : s.status === "lost" ? (s.points >= 40 ? "mid" : "neg") : ""), P(s.points)));
         li.append(a, r); pk.append(li);
       });
       $("g-none").hidden = !!p.recent.length;
-      show("g-in");
-      history(p);
+      /* The top card shows now. Badges and the week by week list need one more answer, so the lists under the card wait for it
+         (half a second at most) and land in one piece. Nothing jumps. */
+      $("g-in").classList.add("is-wait"); show("g-in");
+      await Promise.race([history(p), new Promise(r => setTimeout(r, 500))]);
+      $("g-in").classList.remove("is-wait");
     } catch (e) { $("g-oops-d").textContent = e.message; show("g-oops"); }
   }
   load();
