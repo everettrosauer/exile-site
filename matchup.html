@@ -22,6 +22,7 @@
 <script>if(/[?&]demo=1(&|$)/.test(location.search)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/demo.js";document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/matchup.css">
+<link rel="stylesheet" href="/chat.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to your matchup</a>
@@ -152,11 +153,11 @@
       <p class="cap pk-foot" id="m-foot"></p>
     </section>
 
-    <section class="mu__talk" id="m-talk" hidden>
-      <div class="say">
-        <div class="say__top"><label for="m-say">Send them a message</label><button class="hint say__how" type="button" id="m-say-how"><span>Who sees it</span></button><span class="count" id="m-say-n">0/80</span></div>
-        <div class="say__row"><input type="text" id="m-say" maxlength="80" autocomplete="off" enterkeyhint="send"><button class="btn say__go" type="button" id="m-say-go">Send</button></div>
-      </div>
+    <!-- Private chat with this week's opponent. Only the two of you can read it. The league chat is on the League page. -->
+    <section class="mu__talk" id="m-talk" hidden aria-labelledby="m-talk-t">
+      <h2 class="mu__h" id="m-talk-t">You and your opponent</h2>
+      <div id="m-chat"></div>
+      <a class="chatlink" id="m-lchat" href="/league">League chat</a>
     </section>
 
     <section aria-labelledby="m-story-t">
@@ -172,12 +173,6 @@
 <dialog class="pop pop--tix" id="p-pick" aria-labelledby="p-pick-t"><div class="pop__in">
   <button class="pop__x" type="button" data-close aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button>
   <div id="p-pick-body"></div>
-  <div class="tix tix--say" id="p-pick-say" hidden>
-    <div class="say">
-      <div class="say__top"><label for="pk-say">Send them a message</label><span class="count" id="pk-say-n">0/80</span></div>
-      <div class="say__row"><input type="text" id="pk-say" maxlength="80" autocomplete="off" enterkeyhint="send"><button class="btn say__go" type="button" id="pk-say-go">Send</button></div>
-    </div>
-  </div>
 </div></dialog>
 
 <dialog class="pop" id="p-sum" aria-labelledby="p-sum-t"><div class="pop__in">
@@ -199,6 +194,7 @@
 <script defer src="/home.js"></script>
 <script defer src="/vendor/supabase-2.119.2.js"></script>
 <script defer src="/app.js"></script>
+<script defer src="/chat.js"></script>
 <script defer src="/matchup.js"></script>
 </body>
 </html>

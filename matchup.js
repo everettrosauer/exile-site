@@ -11,7 +11,7 @@
   const demo = EX.q.get("demo") === "1";
   let M = null, timer = null, last = null, openPick = null, lastWin = null;
   const sigs = new Map();                /* what each pick looked like on the last paint, so a pick that just changed can pulse once */
-  const SAY = [["m-say", "m-say-n", "m-say-go"], ["pk-say", "pk-say-n", "pk-say-go"]];      /* the message box: on the page, and at the foot of an open pick */
+  let talk = null, talkKey = "", headsT = null;             /* the private chat with this week's opponent, and the unread count for the league chat */
   let V = null, viewFor = null;          /* the league view, for the win streaks. It loads after the first paint and may never arrive. */
 
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final"};
@@ -199,8 +199,7 @@
       t.append(nm, sub);
       node.append(avatar(s.user), t);
     };
-    const says = $("sb-says"); says.replaceChildren();
-    [L(), R()].forEach(k => { const s = sideOf(k); if (s && s.callout){ const q = el("p", "sb__say" + (k === R() ? " is-r" : "")); q.append(el("b", null, who(k) + ": "), el("q", null, s.callout)); says.append(q); } });
+    $("sb-says").replaceChildren();                          /* messages are private now: nothing is posted on the scoreboard */
     whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R());
     const lp = l ? num(l.points) : 0, rp = r ? num(r.points) : 0, both = lp !== null && rp !== null;      /* null: that lineup is hidden */
     const set = (id, v, key) => {
@@ -554,9 +553,7 @@
       if (s.special){ const a = el("a", "btn btn--ghost btn--small", M.house && M.special && M.special.locked && M.special.status !== "final" ? "Enter the results" : "Open the special event"); a.href = specialUrl(); body.append(el("div", "actions")); body.lastChild.append(a); }
       else if (M.me === k && s.status === "locked"){ const ns = needsSlip(s), a = el("a", ns ? "btn btn--small" : "btn btn--ghost btn--small", ns ? "Settle it with your final slip" : "Open in your lineup"); a.href = "/play"; body.append(el("div", "actions")); body.lastChild.append(a); }
     }
-    /* the last piece: send them a message. It is not redrawn, so what is being typed stays. */
-    const canSay = !!M.me && !!M.b && !demo && M.week.state !== "over";
-    $("p-pick-say").hidden = !canSay; body.classList.toggle("is-last", !canSay);
+    body.classList.add("is-last");
     b.append(head, body);
     const d = $("p-pick"); if (!d.open) d.showModal();
     b.parentElement.scrollTop = keepY;
@@ -790,10 +787,9 @@
     const rv = M.rivalry || {a:0, b:0}, mine = M.me ? rv[M.me] : 0, theirs = M.me ? rv[M.me === "a" ? "b" : "a"] : 0;
     $("m-foot").textContent = M.me && M.b && (mine || theirs) ? "You are " + mine + "-" + theirs + " against " + who(R()) + " all time." : "";
     $("m-demo-go").hidden = !demo;
-    $("m-talk").hidden = !M.me || !M.b || demo || M.week.state === "over";
+    paintTalk();
     $("m-share").hidden = !!M.hidden;                         /* nothing to share while a score is hidden */
     $("m-send").hidden = !!M.hidden;
-    if (M.me) SAY.forEach(([box, count]) => { if (document.activeElement !== $(box)){ $(box).value = sideOf(M.me).callout || ""; $(count).textContent = $(box).value.length + "/80"; } });
     show("m-in");
     plan();
     if (openPick && $("p-pick").open){ const s = sideOf(openPick.k); const again = s && s.slots.find(x => !x.empty && x.id === openPick.id); if (again) pick(again, openPick.k); }
@@ -866,16 +862,29 @@
   $("sb-score").addEventListener("click", () => $("p-sum").showModal());
   $("p-pick").addEventListener("close", () => { openPick = null; });
   ["p-pick", "p-sum"].forEach(id => $(id).addEventListener("close", () => setTimeout(hitPop, 250)));
-  /* the message box, on the page and at the foot of an open pick: the same message, sent the same way */
-  SAY.forEach(([box, count, go]) => {
-    const send = async () => {
-      try { await call("league", {action:"say", league:M.league.id, text:$(box).value}); EX.toast("Sent."); $(go).textContent = "Sent"; setTimeout(() => { $(go).textContent = "Send"; }, 1800); $(box).blur(); await load(); }
-      catch (e) { EX.toast(e.message, true); }
-    };
-    $(box).addEventListener("input", () => { $(count).textContent = $(box).value.length + "/80"; });
-    $(box).addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing){ e.preventDefault(); send(); } });
-    $(go).addEventListener("click", send);
-  });
+  /* The private chat with this week's opponent: only the two of them can read it (the server checks). It is built once for
+     each opponent and then left alone, so what is being typed stays. Under it, the way to the league chat with its unread count. */
+  function paintTalk(){
+    const o = M.me && M.b ? sideOf(M.me === "a" ? "b" : "a") : null, them = o && o.user, on = !!them && !demo && !!EX.chat;
+    $("m-talk").hidden = !on;
+    if (!on){ if (talk){ talk.stop(); talk = null; talkKey = ""; } return; }
+    const key = M.league.id + ":" + them.id, first = String(them.name || "your opponent").split(" ")[0];
+    $("m-talk-t").textContent = "You and " + first;
+    $("m-lchat").href = "/league?id=" + encodeURIComponent(M.league.id) + "#chat";
+    if (talkKey !== key){
+      if (talk) talk.stop();
+      talkKey = key; talk = EX.chat($("m-chat"), {league: M.league.id, withId: them.id, withName: first});
+      clearInterval(headsT); heads(); headsT = setInterval(heads, 60000);
+    }
+  }
+  async function heads(){
+    if (document.hidden || !M || demo) return;
+    try {
+      const h = await EX.chatHeads(M.league.id), a = $("m-lchat"), n = Number(h && h.league) || 0;
+      a.replaceChildren(document.createTextNode("League chat"));
+      if (n > 0){ const b = el("span", "chatwho__n", String(n)); b.setAttribute("aria-label", n + " new"); a.append(b); }
+    } catch (_) {}
+  }
   /* the two tabs: a tap, or the arrow keys */
   [["tab-l", "l"], ["tab-r", "r"]].forEach(([id, side]) => {
     $(id).addEventListener("click", () => setTab(side));
@@ -909,7 +918,6 @@
   $("m-lockin").addEventListener("click", () => EX.lockIn(M && M.week && M.week.deadline, () => load()));
   $("wc-how").addEventListener("click", () => EX.popup("How this is worked out", winNotes()));
   $("m-stamp").addEventListener("click", () => EX.popup("Live scores", ["Exile reads the games every 2 minutes while they are on.", "This page checks again about every 25 seconds while one of these picks is live, and every time you come back to it."]));
-  $("m-say-how").addEventListener("click", () => EX.popup("Messages", ["Your message shows on the scoreboard for this week, for everyone in the league.", "Keep it about the picks, not the person. 80 letters at most."]));
   $("mo-send").addEventListener("click", () => { if (moment) EX.share({title:"Exile", text: moment.text, url: muUrl()}); });
   setInterval(paintStamp, 20000);
   document.addEventListener("visibilitychange", () => { if (document.hidden){ clearTimeout(timer); timer = null; } else if (M && !demo) load(); });

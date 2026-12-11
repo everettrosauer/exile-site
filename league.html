@@ -21,6 +21,7 @@
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/league.css">
+<link rel="stylesheet" href="/chat.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -125,6 +126,12 @@
       <div class="actions lg__post"><button class="btn btn--ghost btn--small" type="button" id="l-post">Post the standings</button></div>
     </section>
     </div>
+    <!-- The league chat everyone reads, and a private thread with any league mate. Words and photos. -->
+    <section id="chat" hidden aria-labelledby="l-chat-t">
+      <h2 class="lg__h" id="l-chat-t">League chat</h2>
+      <div class="chatwho" id="l-chat-who" role="group" aria-label="Who to chat with"></div>
+      <div id="l-chat"></div>
+    </section>
     <section id="l-now-wrap" hidden><h2 class="lg__h" id="l-now-t">This week</h2><p class="cap lg__dl" id="l-deadline" hidden></p><ul class="lg__games" id="l-now"></ul></section>
     <section id="l-recap-wrap" hidden><h2 class="lg__h" id="l-recap-t">Last week</h2><div class="card lg__recap" id="l-recap"></div></section>
     <section id="l-sched-wrap" hidden><h2 class="lg__h">Schedule</h2><div id="l-sched"></div></section>
@@ -156,6 +163,7 @@
 <script defer src="/home.js"></script>
 <script defer src="/vendor/supabase-2.119.2.js"></script>
 <script defer src="/app.js"></script>
+<script defer src="/chat.js"></script>
 <script defer src="/league.js"></script>
 </body>
 </html>

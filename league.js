@@ -263,8 +263,51 @@
     }
     $("b-code").hidden = !L.joinable; $("b-special").hidden = L.status === "done"; $("b-special").href = "/special?league=" + L.id;
     $("l-leave-wrap").hidden = boss || !L.joinable;
+    paintChat();
     show("l-in");
+    if (!chatSeen && location.hash === "#chat" && !$("chat").hidden){ chatSeen = true; setTimeout(() => $("chat").scrollIntoView({block: "start"}), 60); }
     plan();
+  }
+
+  /* The chat. "Everyone" is the league chat. A name is a private thread with that league mate: only the two of them can read it
+     (the server checks). The thread is built once and left alone when the page refreshes, so what is being typed stays. */
+  let chat = null, chatWith = EX.q.get("dm") || "", chatKey = "", unread = {league: 0, direct: []}, headsT = null, chatSeen = false;
+  const mates = () => V.members.filter(m => m.id !== V.me.id);
+  function paintChat(){
+    const on = !!EX.chat && !!V.me && V.members.some(m => m.id === V.me.id);
+    $("chat").hidden = !on;
+    if (!on) return;
+    if (chatWith && !mates().some(m => m.id === chatWith)) chatWith = "";
+    const key = V.league.id + ":" + chatWith;
+    if (key !== chatKey){
+      if (chat) chat.stop();
+      const m = mates().find(x => x.id === chatWith), mine = chatWith;
+      chatKey = key;
+      chat = EX.chat($("l-chat"), {league: V.league.id, withId: chatWith || null, withName: m ? String(m.name).split(" ")[0] : "", onRead: () => {
+        if (mine) unread.direct = (unread.direct || []).filter(d => d.user !== mine); else unread.league = 0;
+        paintWho();
+      }});
+    }
+    paintWho();
+    if (!headsT){ heads(); headsT = setInterval(heads, 60000); }
+  }
+  function paintWho(){
+    const box = $("l-chat-who"), list = mates();
+    box.hidden = !list.length;
+    const chip = (uid, label, n) => {
+      const b = el("button", "chatwho__b" + (chatWith === uid ? " is-on" : ""), label); b.type = "button"; b.setAttribute("aria-pressed", chatWith === uid ? "true" : "false");
+      if (n > 0 && chatWith !== uid){ const c = el("span", "chatwho__n", String(n)); c.setAttribute("aria-label", n + " new"); b.append(c); }
+      b.addEventListener("click", () => { if (chatWith === uid) return; chatWith = uid; paintChat(); });
+      return b;
+    };
+    const from = uid => { const d = (unread.direct || []).find(x => x.user === uid); return d ? d.n : 0; };
+    /* league mates who wrote to you come first */
+    const sorted = list.slice().sort((a, b) => from(b.id) - from(a.id));
+    box.replaceChildren(chip("", "Everyone", unread.league || 0), ...sorted.map(m => chip(m.id, String(m.name).split(" ")[0], from(m.id))));
+  }
+  async function heads(){
+    if (document.hidden || !V || $("chat").hidden) return;
+    try { unread = await EX.chatHeads(V.league.id) || unread; paintWho(); } catch (_) {}
   }
 
   /* The commissioner's controls for one player: house powers, and taking them out while the league can still be joined. */
