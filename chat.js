@@ -49,6 +49,10 @@
     const direct = !!opt.withId, base = () => Object.assign({league: opt.league}, direct ? {with: opt.withId} : {});
     let lastId = 0, firstId = 0, canMod = false, busy = false, pic = null, dead = false, timer = null, ticks = 0, loaded = false;
     const people = new Map(), shown = new Map();
+    /* reactions: the short set the server allows, what each message has now, and the ones on their way to the server */
+    let emoji = [];
+    const reacts = new Map(), pending = new Set();
+    const pick = el("div", "rxpick"); pick.setAttribute("role", "group"); pick.setAttribute("aria-label", "Pick a reaction");
 
     box.classList.add("chat"); box.replaceChildren();
     const note = el("p", "chat__note", direct ? "Private. Only you and " + (opt.withName || "this player") + " can read this." : "Everyone in the league can read this.");
@@ -88,22 +92,81 @@
         rm.addEventListener("click", async () => {
           if (rm.dataset.sure !== "1"){ rm.dataset.sure = "1"; rm.textContent = "Tap again to take it down"; setTimeout(() => { delete rm.dataset.sure; rm.textContent = "Take down"; }, 4000); return; }
           rm.disabled = true;
-          try { await EX.call("chat", Object.assign(base(), {action: "remove", id: m.id})); li.remove(); shown.delete(m.id); empty(); }
+          try { await EX.call("chat", Object.assign(base(), {action: "remove", id: m.id})); li.remove(); shown.delete(m.id); reacts.delete(m.id); empty(); }
           catch (e) { EX.toast(e.message, true); rm.disabled = false; }
         });
         meta.append(rm);
       }
-      li.append(body, meta);
+      const row = el("div", "msg__r"), more = el("button", "rx rx--add"); more.type = "button"; more.setAttribute("aria-label", "Add a reaction"); more.title = "Add a reaction";
+      more.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="13" r="8"/><path d="M8 15.2c.8 1 1.8 1.5 3 1.5s2.2-.5 3-1.5M8.3 11h.01M13.7 11h.01M19 2.5v5M16.5 5h5"/></svg>';
+      more.addEventListener("click", () => {
+        const open = pick.parentNode === li; pick.remove();
+        if (open) return;
+        pick.dataset.id = String(m.id); li.append(pick);
+        if (li === log.lastElementChild) toEnd(); else pick.scrollIntoView({block: "nearest"});
+      });
+      row.append(more);
+      li.append(body, row, meta);
       return li;
+    }
+    /* the chips under one message: each reaction with its count, yours marked. A tap adds yours or takes it off. */
+    function setReacts(id, list){
+      const li = shown.get(id); if (!li) return;
+      const row = li.querySelector(".msg__r"); if (!row) return;
+      list = Array.isArray(list) ? list.filter(r => r && r.e && r.n > 0) : [];
+      reacts.set(id, list);
+      const sig = JSON.stringify(list); if (row.dataset.sig === sig) return; row.dataset.sig = sig;
+      const stick = nearEnd(), more = row.querySelector(".rx--add");
+      row.querySelectorAll(".rx:not(.rx--add)").forEach(b => b.remove());
+      list.forEach(r => {
+        const b = el("button", "rx" + (r.mine ? " is-mine" : "")); b.type = "button";
+        b.append(el("span", "rx__e", r.e), el("span", "rx__n", String(r.n)));
+        b.setAttribute("aria-pressed", r.mine ? "true" : "false");
+        b.setAttribute("aria-label", r.e + " " + r.n + (r.mine ? ", yours. Tap to take it off" : ". Tap to add yours"));
+        b.addEventListener("click", () => react(id, r.e, !r.mine));
+        row.insertBefore(b, more);
+      });
+      if (stick) toEnd();
+    }
+    async function react(id, e, on){
+      if (pending.has(id)) return;
+      const was = reacts.get(id) || [], has = was.find(r => r.e === e);
+      if (!!(has && has.mine) === on) return;
+      let next = was.map(r => r.e === e ? {e, n: r.n + (on ? 1 : -1), mine: on} : r);      /* shown at once, then set from the server's answer */
+      if (on && !has) next.push({e, n: 1, mine: true});
+      next = next.filter(r => r.n > 0).sort((a, b) => emoji.indexOf(a.e) - emoji.indexOf(b.e));
+      pending.add(id); setReacts(id, next);
+      try {
+        const out = await EX.call("chat", Object.assign(base(), {action: "react", id, emoji: e, on}));
+        pending.delete(id); if (out && Array.isArray(out.reacts)) setReacts(id, out.reacts);
+      } catch (err) { pending.delete(id); setReacts(id, was); EX.toast(err.message, true); }
+    }
+    pick.addEventListener("click", ev => {
+      const b = ev.target.closest && ev.target.closest(".rxpick__b"); if (!b) return;
+      const id = Number(pick.dataset.id), e = b.dataset.e, mine = (reacts.get(id) || []).some(r => r.e === e && r.mine);
+      pick.remove(); react(id, e, !mine);
+    });
+    /* what a list call says about reactions: every message from reacts_from up that has any is in it, one that is not has none */
+    function takeReacts(out){
+      if (!out || !out.reactions || typeof out.reactions !== "object") return;
+      const from = Number(out.reacts_from) || 0;
+      shown.forEach((_, id) => { if (id >= from && !pending.has(id)) setReacts(id, out.reactions[String(id)] || []); });
     }
     function empty(){
       none.hidden = shown.size > 0;
       none.textContent = direct ? "No messages yet. Say something to " + (opt.withName || "them") + "." : "No messages yet. Start the league chat.";
     }
-    function take(out){ (out.people || []).forEach(p => people.set(p.id, p)); canMod = !!out.can_mod; }
+    function take(out){
+      (out.people || []).forEach(p => people.set(p.id, p)); canMod = !!out.can_mod;
+      if (Array.isArray(out.emoji) && out.emoji.length && !emoji.length){        /* the choices come from the server. Without them there is nothing to tap */
+        emoji = out.emoji.slice(0, 16); box.classList.add("has-rx");
+        emoji.forEach(e => { const b = el("button", "rxpick__b", e); b.type = "button"; b.dataset.e = e; pick.append(b); });
+      }
+    }
     function put(list, where){
       const fresh = list.filter(m => !shown.has(m.id)), nodes = fresh.map(m => { const n = item(m); shown.set(m.id, n); return n; });
       if (where === "top") log.prepend(...nodes); else log.append(...nodes);
+      fresh.forEach(m => setReacts(m.id, m.reacts));
       if (fresh.length){ const ids = [...shown.keys()]; lastId = Math.max(...ids); firstId = Math.min(...ids); }
       return fresh.length;
     }
@@ -112,7 +175,7 @@
       try {
         const out = await EX.call("chat", Object.assign(base(), {action: "list"}));
         if (dead) return;
-        take(out); log.replaceChildren(); shown.clear(); lastId = 0; firstId = 0;
+        take(out); log.replaceChildren(); shown.clear(); reacts.clear(); lastId = 0; firstId = 0;
         put(out.messages || []); older.hidden = !out.more; loaded = true; empty(); toEnd();
         if (opt.onRead) opt.onRead();
       } catch (e) { if (!quiet && !loaded){ none.hidden = false; none.textContent = e.status === 401 ? "Log in to see the chat." : "The chat did not load. " + e.message; } }
@@ -126,6 +189,7 @@
         if (dead) return;
         const stick = nearEnd(); take(out);
         if (put(out.messages || [])){ empty(); if (stick) toEnd(); if (opt.onRead) opt.onRead(); }
+        takeReacts(out);
       } catch (_) {}
     }
     older.addEventListener("click", async () => {
