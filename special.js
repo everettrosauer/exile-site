@@ -38,6 +38,8 @@
   let sel = new Map();                 /* the slip: line id to choice id */
   let bet = EX.q.get("bet") === "2" ? 2 : 1;      /* which of my bets the slip is building: a player gets up to two on one event */
   const maxBets = () => Math.max(1, Math.min(2, Number(V && V.max_bets) || 1));
+  /* Par: in a week where the server says so (event.par), a bet a player skips scores that much, the same as the average pick. */
+  const parOn = () => !!(V && V.event && typeof V.event.par === "number");
   /* my bets, one place for each (null where none is made). An older answer carries one pick only. */
   const myPicks = () => { const a = (V && V.my_picks) || [(V && V.my_pick) || null], out = []; for (let i = 0; i < maxBets(); i++) out.push(a[i] || null); return out; };
   const myBet = n => myPicks()[n - 1] || null;
@@ -164,10 +166,10 @@
         }
       } else if (open){
         const add = el("button", "mybet__add"); add.type = "button"; add.id = "s-add" + tag;
-        add.append(el("b", null, "Add bet " + n), el("span", null, "Optional. A single or a parlay. It scores on its own, 0 to 100."));
+        add.append(el("b", null, "Add bet " + n), el("span", null, "Optional. A single or a parlay. It scores on its own, 0 to 100." + (parOn() ? " Skip it and it scores " + V.event.par + "." : "")));
         add.addEventListener("click", () => { build(n); EX.toast("Tap the lines for bet " + n + ". Then press Lock in bet " + n + "."); });
         box.append(add);
-      } else box.append(el("p", "sp__hint mybet__none", "No bet " + n + ". An empty bet scores 0."));
+      } else box.append(el("p", "sp__hint mybet__none", "No bet " + n + ". " + (parOn() ? "A skipped bet scores " + V.event.par + ", the same as the average pick, if you have a pick in this week." : "An empty bet scores 0.")));
       return box;
     }));
   }
@@ -283,7 +285,7 @@
     }));
     const none = V.members - new Set(list.map(p => p.user.id)).size;
     $("s-all-d").textContent = !ev.locked ? (!list.length ? "Nobody has picked yet. Picks show here as they come in." : none > 0 ? none + (none === 1 ? " league mate has" : " league mates have") + " not picked yet." : "Everyone has a pick in.")
-      : !list.length ? "Nobody made a pick on this one." : none > 0 ? none + (none === 1 ? " league mate" : " league mates") + " did not pick. An empty slot scores 0." : "";
+      : !list.length ? "Nobody made a pick on this one." : none > 0 ? none + (none === 1 ? " league mate" : " league mates") + " did not pick. " + (parOn() ? "A skipped bet scores " + ev.par + " for anyone with a pick in this week." : "An empty slot scores 0.") : "";
     $("s-all-d").hidden = !$("s-all-d").textContent;
   }
 

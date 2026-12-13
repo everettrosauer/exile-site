@@ -14,6 +14,7 @@
     max: 100,                  /* the most one pick can score */
     slots: 3,                  /* picks a week, all equal */
     pushPts: 50,               /* a push */
+    skipPts: 50,               /* a slot you skip: the same as the average pick. A week with no pick at all is 0 */
     footballSwing: 13.5,       /* one normal swing of an NFL final score, in points. A miss is ranked by how many swings off it landed */
     parlayChance: 14,          /* the sample parlay on this page: three even legs, this % together */
     parlayLegs: 3,
@@ -66,10 +67,10 @@
     return Math.max(0, Math.min(missMax(RULES.parlayChance), M * (below + pmf[k] / 2)));
   }
   /* One sample result, written short: h68 a hit at 68%, c50/7 a 50% football spread that missed by 7, a52 an average miss at 52%,
-     p2 the sample parlay with 2 legs in, 0 an empty slot. */
+     p2 the sample parlay with 2 legs in, s a slot that was skipped (the average pick), 0 nothing at all. */
   function term(t){
     t = String(t || "0"); var k = t.charAt(0), v = t.slice(1).split("/").map(parseFloat);
-    return k === "h" ? hit(v[0]) : k === "c" ? close(v[0], v[1] || 0) : k === "a" ? missAvg(v[0]) : k === "p" ? parlay(v[0]) : 0;
+    return k === "h" ? hit(v[0]) : k === "c" ? close(v[0], v[1] || 0) : k === "a" ? missAvg(v[0]) : k === "p" ? parlay(v[0]) : k === "s" ? RULES.skipPts : 0;
   }
   /* A pick is shown as a whole number. A week is the sum of what its picks show, so the page always adds up. */
   var whole = function(x){ return Math.round(x - 0.001); };
@@ -120,7 +121,7 @@
   var fillOf = function(input){ var lo = Number(input.min), hi = Number(input.max); input.style.setProperty("--fill", ((Number(input.value) - lo) / (hi - lo) * 100) + "%"); };
   var replay = function(node, cls){ node.classList.remove(cls); void node.offsetWidth; node.classList.add(cls); };
 
-  /* ---------- 2. three picks a week: three taps, and a week against a friend ---------- */
+  /* ---------- 2. one to three picks a week: three taps, and a week against a friend ---------- */
   function steps(){
     var all = [].slice.call(document.querySelectorAll("#hw-steps .hw-step")), touched = false, duel = $("hw-duel");
     var weeks = duel.getAttribute("data-weeks").split(";").map(function(w){ return w.split("|"); }), at = 0;

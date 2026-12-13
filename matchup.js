@@ -21,6 +21,10 @@
   const ranked = r => !!(r && r.rank && (Number(r.w) || 0) + (Number(r.l) || 0) + (Number(r.t) || 0) > 0);      /* no place in the standings before anyone has finished a week */
   const open2 = k => { const s = sideOf(k); return s && !veiled(s) ? s : null; };          /* a lineup that is there and can be read */
   const num = v => (v === null || v === undefined || !Number.isFinite(Number(v)) ? null : Number(v));
+  /* Par: in a week where the server says so (M.par), a slot a player skips scores the same as the average pick once their
+     lineup locks, as long as they have a pick in. The server marks each such slot with `par`. No M.par: nothing here changes. */
+  const parOn = () => !!M && typeof M.par === "number";
+  const SKIP_SAYS = "Scores the same as the average pick";
   const hiddenLine = () => (M.week && M.week.deadline ? "Hidden until you lock in, or " + EX.deadline(M.week.deadline) : "Hidden until you lock in, or the lineup deadline");
   /* Sentences the server wrote are already in page points. A gap too small to print is level. */
   const look = t => (num(M.gap) !== null && Math.abs(M.gap) < 0.05 ? String(t || "").replace(/^(?:Ahead|Behind) by 0\.0\.(?: Nothing locked in can close it\.)?/, "Level.") : String(t || ""));
@@ -146,7 +150,7 @@
       return "Missed. " + word + ": " + pt + ".";
     }
     if (p.status === "push") return "Push: " + pt + ". The average, nothing won and nothing lost.";
-    if (p.status === "void") return "Void: " + pt + ".";
+    if (p.status === "void") return "Void: " + pt + "." + (Number(p.points) > 0 ? " The average, nothing won and nothing lost." : "");
     return "";
   }
   const other = k => (k === "a" ? "b" : "a");
@@ -358,19 +362,25 @@
         const t = el(link ? "a" : "div", "tile tile--empty tk tk--empty tk--sp" + (mineS && canPick ? " is-open" : !s.open ? " is-shut" : "")), m = el("span", "tk__m");
         const second = Number(s.slot) === 5;                 /* a special event takes two bets: the second sits in slot 5 */
         if (link) t.href = specialUrl() + (second ? "&bet=2" : "");
-        m.append(el("small", "tk__k", s.spot || "Special event"), el("b", "tk__name", s.veiled ? "Pick is in" : mineS && canPick ? (second ? "Add a second bet" : "Make your pick") : s.open ? "No pick yet" : "No pick"));
+        const skipS = !s.veiled && !s.open && typeof s.par === "number";      /* a bet this player skipped: it scores par, the average pick */
+        m.append(el("small", "tk__k", s.spot || "Special event"), el("b", "tk__name", s.veiled ? "Pick is in" : mineS && canPick ? (second ? "Add a second bet" : "Make your pick") : s.open ? "No pick yet" : skipS ? "Skipped" : "No pick"));
         if (s.veiled) m.append(el("small", "tk__sub", "Hidden until it locks"));
+        else if (skipS) m.append(el("small", "tk__sub", SKIP_SAYS));
         else if (M.special && M.special.title) m.append(el("small", "tk__sub", M.special.title));
         t.append(m, el("span", "tk__s"));
         if (mineS && canPick) t.lastChild.append(el("small", "tk__l", M.special && M.special.locks_at ? "Locks " + shortNY(M.special.locks_at) : "Tap to pick"));
+        else if (skipS) t.lastChild.append(el("b", "tile__pts tk__n d", P(s.par)), el("small", "tk__l", "points"));
         return t;
       }
       const mine = M.me === k && isOpen && !demo;
-      const t = el(mine ? "a" : "div", "tile tile--empty tk tk--empty" + (isOpen ? " is-open" : shut ? " is-shut" : "")), m = el("span", "tk__m");
+      const skip = !isOpen && typeof s.par === "number";     /* a slot this player skipped: it scores par, the average pick */
+      const t = el(mine ? "a" : "div", "tile tile--empty tk tk--empty" + (isOpen ? " is-open" : shut ? " is-shut" : "") + (skip ? " is-skip" : "")), m = el("span", "tk__m");
       if (mine) t.href = "/play?add=1";
-      m.append(el("small", "tk__k", s.spot || spot), el("b", "tk__name", isOpen ? "Open" : shut ? "Closed" : "Empty"));
+      m.append(el("small", "tk__k", s.spot || spot), el("b", "tk__name", isOpen ? "Open" : skip ? "Skipped" : shut ? "Closed" : "Empty"));
       t.append(m, el("span", "tk__s"));
-      if (mine){ m.append(el("small", "tk__sub", "Any bet or parlay from any app on any sport")); t.lastChild.append(el("small", "tk__l", "Tap to fill")); }
+      /* an open slot never has to be filled: once a pick is in, say what skipping this one scores */
+      if (mine){ m.append(el("small", "tk__sub", parOn() && num(sideOf(k).picks) > 0 ? "Any bet or parlay. Or skip it and it scores " + P(M.par) + "." : "Any bet or parlay from any app on any sport")); t.lastChild.append(el("small", "tk__l", "Tap to fill")); }
+      else if (skip){ m.append(el("small", "tk__sub", SKIP_SAYS)); t.lastChild.append(el("b", "tile__pts tk__n d", P(s.par)), el("small", "tk__l", "points")); }
       return t;
     }
     const sig = sigOf(s), prev = sigs.get(k + s.id); sigs.set(k + s.id, sig);
@@ -572,14 +582,14 @@
       const ul = el("ul", "rows");
       s.slots.forEach(x => {
         const li = el("li");
-        if (x.empty) li.append(el("span", null, (x.spot || "Pick") + ": " + (x.veiled ? "hidden until it locks" : "empty")), el("span", "d", x.veiled ? "" : "0"));
+        if (x.empty){ const skip = !x.veiled && !x.open && typeof x.par === "number"; li.append(el("span", null, (x.spot || "Pick") + ": " + (x.veiled ? "hidden until it locks" : skip ? "skipped" : "empty")), el("span", "d", x.veiled ? "" : skip ? P(x.par) : "0")); }
         else if (x.counts === false) return;
         else li.append(el("span", null, EX.playName(x)), el("span", x.points === null ? null : "d", x.points === null ? "Not scored yet" : P(x.points)));
         ul.append(li);
       });
       b.append(ul);
     });
-    $("p-sum-d").textContent = "Every pick scores 0 to 100, so a week is out of " + outOf() + ". A hit is 50 to 100: the harder the pick, the more it scores. A miss is 0 to about 50, by how close it came. A parlay gets credit for every leg that hits. Money never counts. A small bet scores the same as a big one.";
+    $("p-sum-d").textContent = "Every pick scores 0 to 100, so a week is out of " + outOf() + ". A hit is 50 to 100: the harder the pick, the more it scores. A miss is 0 to about 50, by how close it came. A parlay gets credit for every leg that hits." + (parOn() ? " A slot you skip scores " + P(M.par) + ", the same as the average pick, once your lineup locks. So betting more is no edge. A week with no picks scores 0." : "") + " Money never counts. A small bet scores the same as a big one.";
   }
 
   function paintStory(){
@@ -970,7 +980,7 @@
     if (!s || veiled(s)) return "";
     const lines = ["Exile, " + M.league.name + " week " + M.round];
     s.slots.forEach(x => {
-      if (x.empty){ lines.push(SQ.open + " " + (x.veiled ? "locked in" : x.open ? "open" : "no pick")); return; }
+      if (x.empty){ lines.push(SQ.open + " " + (x.veiled ? "locked in" : x.open ? "open" : typeof x.par === "number" ? "skipped, " + P(x.par) : "no pick")); return; }
       if (x.counts === false) return;
       const gone = x.status === "lost" || dead(x);
       const sq = x.status === "won" ? SQ.hit : gone || x.status === "push" ? (Number(x.points) >= 40 ? SQ.near : SQ.miss) : SQ.open;
@@ -983,7 +993,7 @@
   const sendWeek = () => { const text = M && !M.hidden ? shareText() : ""; if (text) EX.share({title:"Exile", text, url: muUrl()}); };
   $("m-share").addEventListener("click", sendWeek);
   $("m-send").addEventListener("click", sendWeek);
-  $("m-lockin").addEventListener("click", () => EX.lockIn(M && M.week && M.week.deadline, () => load()));
+  $("m-lockin").addEventListener("click", () => EX.lockIn(M && M.week && M.week.deadline, () => load(), parOn() && M.me && sideOf(M.me) ? {par: M.par, picks: num(sideOf(M.me).picks) || 0} : null));
   $("wc-how").addEventListener("click", () => EX.popup("How this is worked out", winNotes()));
   $("m-stamp").addEventListener("click", () => EX.popup("Live scores", ["Exile reads the games every 2 minutes while they are on.", "This page checks again about every 25 seconds while one of these picks is live, and every time you come back to it."]));
   $("mo-send").addEventListener("click", () => { if (moment) EX.share({title:"Exile", text: moment.text, url: muUrl()}); });

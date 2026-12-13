@@ -1,4 +1,4 @@
-/* The lineup: your three picks for the week, the special event (up to two bets) when your league runs one, and adding a pick from a screenshot.
+/* The lineup: your picks for the week (one to three), the special event (up to two bets) when your league runs one, and adding a pick from a screenshot.
    The server decides everything that matters: what the screenshot says, which game it is, the odds it scores at,
    which week it belongs to, when it locks and what it scores. This file shows that and collects your confirmation.
    The image is shrunk on your device, sent once to be read, and never stored. No stake is ever read, asked for or shown. */
@@ -49,6 +49,11 @@
   const missTop = chance => Math.round(100 * (1 - Number(chance)));     /* the best a miss can score: 100 x (1 - chance) */
   const say = (text, bad) => { const s = $("b-status"); s.textContent = text || ""; s.classList.toggle("is-error", !!bad); };
   const shutOf = w => (w && w.shut) || (w && w.locked_in ? "locked_in" : null);
+  /* Par: in a week where the server says so (w.par), a slot the player skips scores that many points, the same as the average
+     pick, once the lineup locks and as long as one pick is in. No w.par: an empty slot is worth nothing, as before. */
+  const parOf = w => (w && typeof w.par === "number" ? w.par : null);
+  const spBets = sp => (sp ? sp.picks.filter(p => Number(p.slot) > 3 && Number(p.slot) <= 3 + SP_BETS) : []);
+  const picksIn = key => ((board.plays[key] || []).length) + spBets(specialFor(key)).length;
   const legsOf = p => (Array.isArray(p && p.legs) ? p.legs.filter(l => l && l.label) : []);
   const graded = p => p.status !== "locked";
   const started = p => nowMs() >= Date.parse(p.starts_at);
@@ -185,9 +190,17 @@
     let row = el("div", "tk"), main = el("div", "tk__m"), stub = el("div", "tk__s");
     if (!p){
       li.classList.add("is-empty");
-      if (shutOf(board.weeks[tab])){ row.classList.add("tk--empty", "is-shut"); li.classList.add("is-shut"); main.append(el("small", "tk__k", spot), el("b", "tk__name", "Closed")); row.append(main, stub); li.append(row); return li; }
+      const par = parOf(board.weeks[tab]), some = picksIn(tab) > 0;
+      if (shutOf(board.weeks[tab])){
+        row.classList.add("tk--empty", "is-shut"); li.classList.add("is-shut");
+        const skip = par !== null && some;               /* skipped with a pick in: it scores par */
+        main.append(el("small", "tk__k", spot), el("b", "tk__name", skip ? "Skipped" : "Closed"));
+        if (skip){ li.classList.add("is-skip"); main.append(el("small", "tk__sub", "Scores the same as the average pick")); stub.append(el("b", "slot__pts tk__n d", n1(par)), el("small", "tk__l", "points")); }
+        row.append(main, stub); li.append(row); return li;
+      }
       row = el("button", "tk tk--empty slot__add"); row.type = "button"; main = el("span", "tk__m"); stub = el("span", "tk__s");
       main.append(el("small", "tk__k", spot), el("span", "tk__name", "Any bet or parlay from any app on any sport"));
+      if (par !== null && some) main.append(el("small", "tk__sub slot__skip", "Or skip it and it scores " + n1(par) + "."));      /* nobody has to fill a slot */
       stub.append(el("span", "mini", "Add"));
       row.append(main, stub); row.addEventListener("click", openSheet); li.append(row);
       return li;
@@ -236,7 +249,7 @@
       if (p.status === "won") line = legs.length > 1 ? "All " + legs.length + " legs in." : "Hit.";
       else if (p.status === "lost") line = c0.no_slip ? "No slip in 72 hours. Counted as a miss." : missWhy(p, slot);
       else if (p.status === "push") line = "Push. The average, 50.";
-      else if (p.status === "void") line = Number(p.points) > 0 ? "A game was postponed. The average, 50." : "Void. Scores nothing.";
+      else if (p.status === "void") line = Number(p.points) > 0 ? (c0.postponed ? "A game was postponed. The average, " + n1(p.points) + "." : "Void. The average, " + n1(p.points) + ".") : "Void. Scores nothing.";
     } else if (dead) line = "A leg missed. Still earning credit for every leg that hits.";
     else if (has(p.hit) && chance !== null) line = "Hit " + n1(p.hit) + ". Miss 0 to " + missTop(chance) + ".";
     if (line) main.append(el("small", "tk__sub slot__if" + (done ? " is-why" : ""), line));
@@ -297,7 +310,8 @@
       }
     } else {
       main.append(el("span", "tk__name", ev.title || "Special event"));
-      main.append(el("small", "tk__sub", locked ? (n > 1 ? "Closed. No second bet." : "Closed. You made no pick.") : n > 1 ? "A second bet on the same game, if you want one. A single or a parlay." : "The house set the lines. No slip needed. A single or a parlay."));
+      const par = parOf(board.weeks[tab]), skip = locked && par !== null && picksIn(tab) > 0;      /* skipped with a pick in that week: it scores par */
+      main.append(el("small", "tk__sub", skip ? "Skipped. It scores " + n1(par) + ", the same as the average pick." : locked ? (n > 1 ? "Closed. No second bet." : "Closed. You made no pick.") : n > 1 ? "A second bet on the same game, if you want one. A single or a parlay." : "The house set the lines. No slip needed. A single or a parlay."));
       stub.append(el("span", "mini" + (locked ? " is-off" : ""), locked ? "View" : n > 1 ? "Add" : "Pick"));
       if (!locked) a.classList.add("is-open");
     }
@@ -319,7 +333,7 @@
     /* lock in early: only this week, only while it is open, only in a week that has a deadline */
     if (tab === "live" && w.deadline && !shut && before){
       const b = el("button", "btn btn--small", "Lock in my lineup"); b.type = "button"; b.id = "b-lockin";
-      b.addEventListener("click", () => EX.lockIn(w.deadline, () => { load(true).then(() => say("Locked in.")).catch(() => {}); }));
+      b.addEventListener("click", () => EX.lockIn(w.deadline, () => { load(true).then(() => say("Locked in.")).catch(() => {}); }, parOf(w) !== null ? {par: parOf(w), picks: picksIn(tab)} : null));
       wk.append(b);
     }
     const list = $("b-slots"); list.replaceChildren();
@@ -327,15 +341,19 @@
     if (sp) for (let n = 1; n <= SP_BETS; n++) list.append(specialCard(sp, n));
     list.setAttribute("aria-label", tab === "live" ? "Your picks this week" : "Your picks next week");
     /* the two big numbers: the week so far, and how many picks are in */
-    const spIn = sp ? sp.picks.filter(p => Number(p.slot) > 3 && Number(p.slot) <= 3 + SP_BETS) : [], all = [...plays, ...spIn], scored = all.filter(p => has(p.points) && (graded(p) || legsOf(p).some(l => l.out === "lost")));
-    const sum = scored.reduce((a, p) => a + Number(p.points), 0), max = (slots + (sp ? SP_BETS : 0)) * 100, of = slots + (sp ? SP_BETS : 0), filled = plays.length + spIn.length;
+    const spIn = spBets(sp), all = [...plays, ...spIn], scored = all.filter(p => has(p.points) && (graded(p) || legsOf(p).some(l => l.out === "lost")));
+    const max = (slots + (sp ? SP_BETS : 0)) * 100, of = slots + (sp ? SP_BETS : 0), filled = plays.length + spIn.length;
+    /* par: with a pick in, each slot skipped scores once it can no longer be filled: the lineup is locked, or the special event has locked */
+    const par = parOf(w), spShut = !!sp && (!!sp.ev.locked || nowMs() >= Date.parse(sp.ev.locks_at));
+    const skipped = par === null || !filled ? 0 : (shut ? Math.max(0, slots - plays.length) : 0) + (spShut ? Math.max(0, SP_BETS - spIn.length) : 0);
+    const sum = scored.reduce((a, p) => a + Number(p.points), 0) + skipped * (par || 0);
     countTo($("b-pts"), sum, n1); $("b-max").textContent = " of " + max;
     $("b-fill").textContent = String(filled); $("b-of").textContent = " of " + of;
     const meter = $("b-meter-i"); meter.style.width = Math.max(0, Math.min(100, sum / max * 100)) + "%";
     $("b-meter").setAttribute("aria-label", n1(sum) + " of " + max + " points so far");
     const full = plays.length >= slots, add = $("b-add");
     add.hidden = full || !!shut;
-    $("b-sub").textContent = "Week of " + weekName(w.id) + "." + (shut ? "" : full ? " All " + slots + " picks are in." : !plays.length ? " Add your " + slots + " picks." : "");
+    $("b-sub").textContent = "Week of " + weekName(w.id) + "." + (shut ? (skipped ? " " + skipped + (skipped > 1 ? " skipped slots score " : " skipped slot scores ") + n1(par) + (skipped > 1 ? " each." : ".") : "") : full ? " All " + slots + " picks are in." : !plays.length ? (par !== null ? " Add 1 to " + slots + " picks." : " Add your " + slots + " picks.") : par !== null ? " Play 1, 2 or " + slots + ". A slot you skip scores " + n1(par) + "." : "");
     hello(sp);
   }
   $("tab-live").addEventListener("click", () => { tab = "live"; paint(); });
@@ -351,7 +369,7 @@
       c.append(el("b", null, "You are in " + lg.name + "."));
       /* a special event that locks in the next two days comes first: it is the one a new friend can miss */
       const spOpen = sp && !sp.picks.length && !sp.ev.locked && Date.parse(sp.ev.locks_at) > nowMs(), soon = spOpen && Date.parse(sp.ev.locks_at) - nowMs() < 48 * 3600e3 && untilShort(sp.ev.locks_at);
-      c.append(el("span", null, soon ? "First: your special event pick. It locks " + soon + ". Then add your 3 picks." : "Next: add your 3 picks." + (spOpen ? " Then make your special event pick." : "")));
+      c.append(el("span", null, soon ? "First: your special event pick. It locks " + soon + ". Then add your picks." : "Next: add your picks. One, two or three." + (spOpen ? " Then make your special event pick." : "")));
       const acts = el("div", "hello__acts"), a = el("a", "mini", soon ? "Make the pick" : "See the league"); a.href = soon ? "/special?league=" + encodeURIComponent(sp.league) : "/league?id=" + encodeURIComponent(lg.id); acts.append(a);
       c.append(acts); top.append(c);
     }

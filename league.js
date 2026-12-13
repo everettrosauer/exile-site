@@ -1,6 +1,7 @@
 /* Leagues: the list of yours, starting one, and one league's page: this week's leaderboard, the standings, the games,
    the special event, the invite link while friends can still join, and the commissioner's controls.
-   Rule book 3: sports only, three picks a week, every pick scores 0 to 100, so a week is out of 300 (500 with a special event: two bets). */
+   Rule book 3: sports only, up to three picks a week, every pick scores 0 to 100, so a week is out of 300 (500 with a special event: two bets).
+   Par: in a week where the server sends V.par, a slot a player skips scores that much, so nobody has to fill all three. */
 (function(){
   "use strict";
   const {$, el, call, weekName, rec, ord, avatar} = EX;
@@ -128,7 +129,8 @@
       const rk = el("span", "lg__rk num"), w = el("span", "lg__rw"), nm = el("b", null, mine ? "You" : r.name);
       if (known(r)) rk.append(el("span", "sr", "Rank "), String(1 + B.filter(x => known(x) && x.points > r.points).length), el("span", "sr", ". ")); else rk.append(lockSvg());
       const top1 = el("span", "lg__rn"); top1.append(nm); if (r.streak >= 2) top1.append(flame(r.streak));
-      w.append(top1, el("small", null, r.picks ? r.picks + " of " + r.of + " picks in" : "No picks in yet"));
+      /* par: nobody has to fill every slot, so the count stands on its own there ("1 pick in", not "1 of 3") */
+      w.append(top1, el("small", null, !r.picks ? "No picks in yet" : typeof V.par === "number" ? r.picks + (r.picks === 1 ? " pick in" : " picks in") : r.picks + " of " + r.of + " picks in"));
       const pt = known(r) ? el("b", "lg__rp num", P(r.points)) : el("small", "lg__rp lg__rp--veil", "Locked");
       pt.prepend(el("span", "sr", known(r) ? ". " : ". Score ")); if (known(r)) pt.append(el("span", "sr", " points"));      /* read out the way it looks, so voice control can name a row by its words */
       const bar = el("i", "lg__rbar"); bar.style.width = known(r) ? Math.max(0, Math.min(100, r.points / top * 100)).toFixed(1) + "%" : "0%";
@@ -147,7 +149,7 @@
     document.title = L.name + " | Exile";
     $("l-name").textContent = L.name;
     const wk = V.weeks.find(w => w.state === "live") || null;
-    $("l-meta").textContent = ["Sports only", "3 picks a week", open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), L.through === "superbowl" && L.status !== "done" ? "Runs through the Super Bowl" : "", plural(V.members.length, "player")].filter(Boolean).join(". ") + ".";
+    $("l-meta").textContent = ["Sports only", "Up to 3 picks a week", open ? "Not started yet" : L.status === "done" ? "Season over" : wk ? "Week " + wk.round + " of " + L.season_weeks : "Starts " + weekName(L.first_week), L.through === "superbowl" && L.status !== "done" ? "Runs through the Super Bowl" : "", plural(V.members.length, "player")].filter(Boolean).join(". ") + ".";
 
     const end = $("l-end"); end.hidden = !(L.status === "done" && L.final); end.replaceChildren();
     if (!end.hidden){

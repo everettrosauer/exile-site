@@ -320,7 +320,7 @@
       profile = res.data;
       if (old && (uploaded || dropPhoto)) sb.storage.from("avatars").remove([old]);   /* tidy up the old photo; fine if it fails */
       fill();
-      say(edStatus, first ? "Saved. Next: start or join a league, then add your 3 picks." : "Saved.");
+      say(edStatus, first ? "Saved. Next: start or join a league, then add your picks." : "Saved.");
     } catch (x) {
       if (uploaded) sb.storage.from("avatars").remove([uploaded]);
       const code = x && x.error && x.error.code, msg = String((x && x.error && x.error.message) || "");
