@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How it works | Exile</title>
-<meta name="description" content="How Exile works. A private league with your friends. Three picks a week from real slips. Every pick scores 0 to 100, and the money on it never matters.">
+<meta name="description" content="How Exile works. A private league with your friends. Up to three picks a week from real slips. Every pick scores 0 to 100, and the money on it never matters.">
 <meta name="theme-color" content="#D3DEFF">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -58,7 +58,7 @@
     <div class="hw__say">
       <h1 class="hw__tag" id="hw-h1">How it works</h1>
       <p class="hw__hook hw__hook--xl"><b>Best pick wins.</b> Not the biggest bet.</p>
-      <p class="hw__sub">Three picks a week from real slips. Face one friend. Points only.</p>
+      <p class="hw__sub">Up to three picks a week from real slips. Face one friend. Points only.</p>
       <div class="actions">
         <a class="btn" href="#league">Show me how</a>
         <a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a>
@@ -94,16 +94,17 @@
       <li><span class="hw-table__n" aria-hidden="true"></span><span class="hw-table__w"><b>Theo</b><small>0 wins, 3 losses</small></span><i class="d">402</i></li>
     </ol>
   </div>
-  <a class="hw__next" href="#picks"><svg aria-hidden="true"><use href="#i-down"/></svg>Three picks a week</a>
+  <a class="hw__next" href="#picks"><svg aria-hidden="true"><use href="#i-down"/></svg>One to three picks a week</a>
 </section>
 
-<!-- 2. Three picks a week -->
+<!-- 2. One to three picks a week -->
 <section class="hw" id="picks" aria-labelledby="hw-picks">
   <div class="hw__in">
     <div class="hw__say">
       <p class="hw__step">2</p>
-      <h2 class="hw__hook" id="hw-picks"><b><span data-n="SlotsWord">Three</span> picks</b> a week.</h2>
-      <p class="hw__sub">All <span data-n="slotsWord">three</span> count the same. Football and basketball first. Any sport works.</p>
+      <h2 class="hw__hook" id="hw-picks"><b>One to <span data-n="slotsWord">three</span> picks</b> a week.</h2>
+      <p class="hw__sub">Your call. A slot you skip scores <span data-n="skipPts">50</span>, the same as the average pick. So betting more is no edge.</p>
+      <p class="hw__sub">Football and basketball first. Any sport works.</p>
       <p class="hw__sub">Weeks run <span data-n="weekFrom">Tuesday</span> to <span data-n="weekTo">Tuesday</span>. Lineups lock <span data-n="deadline">Sunday at 1:00 pm</span>, <span data-n="zone">New York time</span>.</p>
       <p class="hw__fine hw__now" data-old-week>This week still ends <span data-n="oldEnds">Sunday night</span>. The new week starts <span data-n="newFrom">December 14</span>.</p>
     </div>
@@ -116,8 +117,8 @@
         <span class="hw-step__t"><b>Lock it in</b><span>It locks when its game starts. You get <span data-n="undoMinutes">10</span> minutes to take a pick back.</span></span>
         <span class="hw-step__i hw-step__i--lock" aria-hidden="true"><svg viewBox="0 0 48 48"><path class="hw-shackle" d="M16.5 22v-6.5a7.5 7.5 0 0 1 15 0V22"/><rect x="11" y="21" width="26" height="20" rx="5"/><path d="M24 29v4"/></svg></span>
       </button></li>
-      <li><button class="hw-step glass" type="button" id="hw-duel" data-weeks="h68,c50/0.5,p2|h72,h50,a52;h50,c50/14,p1|h80,c33/1,0;p3,h33,c50/7|h50,h50,h68">
-        <span class="hw-step__t"><b>Face a friend</b><span>Your <span data-n="slotsWord">three</span> picks against theirs. Theirs stay hidden until you lock in. Higher score wins the week.</span></span>
+      <li><button class="hw-step glass" type="button" id="hw-duel" data-weeks="h68,c50/0.5,p2|h72,h50,a52;h50,c50/14,p1|h80,c33/1,s;p3,h33,c50/7|h50,h50,h68">
+        <span class="hw-step__t"><b>Face a friend</b><span>Your picks against theirs. Theirs stay hidden until you lock in. Higher score wins the week.</span></span>
         <span class="hw-duel">
           <span class="hw-duel__s is-win" id="hw-duel-a"><small>You</small><b class="d" id="hw-duel-ap" data-n="sum:h68,c50/0.5,p2">182</b></span>
           <span class="hw-duel__s" id="hw-duel-b"><small>Jake</small><b class="d" id="hw-duel-bp" data-n="sum:h72,h50,a52">163</b></span>
@@ -321,7 +322,7 @@
       </div>
       <p class="hw-note hw-tally needs-js" id="mn-same"><span>Amount moves: <b class="num" id="mn-moves">0</b>.</span> <span>Point changes: <b class="num">0</b>.</span></p>
       <p class="hw-note no-js">A $<span data-n="amountMin">1</span> slip and a $<span data-n="amountMax">1,000</span> slip on the same pick score exactly the same.</p>
-      <p class="hw-note">Exile never reads your stake and never stores it. The leaderboard can't see your wallet. Exile never tells you to bet, and more slips never help: <span data-n="slotsWord">three</span> picks is the whole week.</p>
+      <p class="hw-note">Exile never reads your stake and never stores it. The leaderboard can't see your wallet. Exile never tells you to bet, and more slips never help: a slot you skip scores <span data-n="skipPts">50</span>, the same as the average pick.</p>
     </div>
   </div>
   <a class="hw__next" href="#start"><svg aria-hidden="true"><use href="#i-down"/></svg>Ready to play?</a>
@@ -362,9 +363,9 @@
   <details id="hw-full">
     <summary><span>The full rules</span><small>Every detail, in plain words</small><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
     <article class="doc">
-      <p class="doc__date">Last updated December 11, 2026</p>
+      <p class="doc__date">Last updated December 14, 2026</p>
       <p class="card doc__now" data-old-week><b>This week still ends <span data-n="oldEnds">Sunday night</span>.</b> The Tuesday week, the lineup deadline and hidden lineups start with the week of <span data-n="newFrom">December 14</span>.</p>
-      <p class="card doc__sum"><b>The short version.</b> Exile is sports only. Screenshot bets you already made. <span data-n="SlotsWord">Three</span> picks a week, all equal. Every pick scores 0 to <span data-n="max">100</span>, so a week is out of <span data-n="weekMax">300</span>, or 500 when your league runs a special event. Beat one friend each week. The money on a bet never matters.</p>
+      <p class="card doc__sum"><b>The short version.</b> Exile is sports only. Screenshot bets you already made. One to <span data-n="slotsWord">three</span> picks a week, all equal. A slot you skip scores <span data-n="skipPts">50</span>. Every pick scores 0 to <span data-n="max">100</span>, so a week is out of <span data-n="weekMax">300</span>, or 500 when your league runs a special event. Beat one friend each week. The money on a bet never matters.</p>
       <p>Exile sets the clock, the odds and the results. Not you, and not the slip.</p>
 
       <h2>Leagues and matchups</h2>
@@ -372,19 +373,22 @@
         <li><b>A league</b> is a private group of friends, <span data-n="playersMin">2</span> to <span data-n="playersMax">40</span> players. One person starts it and sends the invite link. That person is the commissioner.</li>
         <li><b>A season</b> runs <span data-n="weeksMin">1</span> to <span data-n="weeksMax">18</span> weeks. The commissioner picks the length, or sets it to run through the Super Bowl.</li>
         <li><b>Late to the party?</b> Friends can still join during week 1, until the first result is in. The schedule is redrawn to fit them.</li>
-        <li><b>Each week you face one league mate.</b> Your <span data-n="slotsWord">three</span> picks against theirs. More points wins the week. Equal points is a tie.</li>
+        <li><b>Each week you face one league mate.</b> Your picks against theirs. More points wins the week. Equal points is a tie.</li>
         <li><b>Standings</b> go by the share of games won, then by points a game. A tie is half a win.</li>
         <li><b>Bragging rights only.</b> Exile has no prizes, dues or entry fees, and leagues should not add any.</li>
-        <li>You have one lineup a week. If you are in two leagues, the same three picks play in both.</li>
+        <li>You have one lineup a week. If you are in two leagues, the same picks play in both.</li>
         <li>With an odd number of players, one player has the week off each week. A week off is not a win or a loss.</li>
       </ul>
 
-      <h2>Your three picks</h2>
+      <h2>Your picks</h2>
       <ul>
         <li><b><span data-n="SlotsWord">Three</span> slots a week, all the same.</b> Any pick goes in any slot. No slot counts double.</li>
         <li><b>What counts:</b> moneylines, spreads, totals, player picks and parlays, same game parlays included. A parlay is one pick. Entries from pick apps count like parlays.</li>
         <li><b>Any sport.</b> Football and basketball get the most live detail.</li>
-        <li><b>An empty slot</b> scores 0. You never have to fill all <span data-n="slotsWord">three</span>.</li>
+        <li><b>Play one, two or <span data-n="slotsWord">three</span>.</b> You never have to fill every slot. A slot you skip scores <span data-n="skipPts">50</span>, the same as the average pick. So betting more is no edge, and betting less costs you nothing.</li>
+        <li><b>Play at least one.</b> A week with no pick at all scores 0.</li>
+        <li><b>A skipped slot scores when your lineup locks:</b> at the deadline, or when you lock in early. Until then it is open and worth nothing yet, like a pick that has not been graded.</li>
+        <li>This started with the week of December 14. Before that, an empty slot scored 0.</li>
         <li><b>One slip, once.</b> The same slip cannot fill two slots.</li>
         <li><b>Not in the game:</b> live bets, bets that settle months out, and anything that is not sports.</li>
       </ul>
@@ -403,7 +407,7 @@
       <ul class="rows"><li><span>A pick locks</span><span>When its game starts</span></li><li><span>A parlay locks</span><span>When its first game starts</span></li><li><span>A special event pick locks</span><span>At the time the house sets</span></li></ul>
       <ul>
         <li><b>Lineups lock <span data-n="deadline">Sunday at 1:00 pm</span> <span data-n="zone">New York time</span>.</b> After that nothing can be added or taken off for that week.</li>
-        <li><b>You can lock in early.</b> It is final: your empty slots close for the week.</li>
+        <li><b>You can lock in early.</b> It is final: your empty slots close for the week, and each one scores <span data-n="skipPts">50</span> if you have a pick in.</li>
         <li><b>Your opponent's picks stay hidden</b> until you lock in, or until the deadline. You see how many picks they have, not what they are. So nobody gains by waiting to see the other lineup.</li>
         <li>Game times come from a sports data feed.</li>
         <li>A pick can be taken back for <span data-n="undoMinutes">10</span> minutes after you lock it, as long as its game has not started and lineups have not locked. Then it stays, so nobody keeps only the bets whose odds moved their way.</li>
@@ -412,7 +416,7 @@
 
       <h2>Points</h2>
       <p>Every pick scores 0 to <span data-n="max">100</span>. Your score is the share of the ways the pick could have gone that your result beats. That is why the average pick is worth <span data-n="avg">50</span>, whatever it is.</p>
-      <ul class="rows"><li><span>A hit</span><span><span data-n="max">100</span> minus half the chance</span></li><li><span>A miss</span><span>0 up to <span data-n="max">100</span> minus the chance, by how close</span></li><li><span>A push</span><span><span data-n="pushPts">50</span></span></li><li><span>A game postponed past the week</span><span><span data-n="pushPts">50</span></span></li><li><span>An empty slot</span><span>0</span></li></ul>
+      <ul class="rows"><li><span>A hit</span><span><span data-n="max">100</span> minus half the chance</span></li><li><span>A miss</span><span>0 up to <span data-n="max">100</span> minus the chance, by how close</span></li><li><span>A push</span><span><span data-n="pushPts">50</span></span></li><li><span>A game postponed past the week</span><span><span data-n="pushPts">50</span></span></li><li><span>A slot you skip</span><span><span data-n="skipPts">50</span></span></li><li><span>A pick that is voided</span><span><span data-n="skipPts">50</span></span></li><li><span>No picks all week</span><span>0</span></li></ul>
       <ul>
         <li><b>Hits.</b> A coin flip hit is <span data-n="hit:50">75</span>. A +200 underdog is about <span data-n="hit:33">83</span>. An 80% favorite is <span data-n="hit:80">60</span>.</li>
         <li><b>A straight miss</b> is scored by how far the result landed from the line. A coin flip football spread that loses by half a point scores about <span data-n="close:50,0.5">49</span>. By 14, about <span data-n="close:50,14">15</span>. A moneyline goes by the final margin. A player pick goes by how far the stat ended from its line.</li>
@@ -443,7 +447,7 @@
       <ul>
         <li>A league can run one special event in a week: a game the league plays itself. It adds <b>up to 2 extra bets</b> for everyone in that league. Each bet is its own pick, scored on its own.</li>
         <li><b>The house.</b> The commissioner gives house powers to one league mate. The house writes the board, sets the lines and the lock time, and enters the results.</li>
-        <li><b>Your bets.</b> Each bet is one line from the board, or a parlay of lines. You can make one or two. A line can sit in both, but the two bets cannot be the same. An empty bet scores 0. No slip, no sportsbook and no money.</li>
+        <li><b>Your bets.</b> Each bet is one line from the board, or a parlay of lines. You can make one or two. A line can sit in both, but the two bets cannot be the same. A bet you skip scores <span data-n="skipPts">50</span>, like any slot you skip. No slip, no sportsbook and no money.</li>
         <li><b>Scoring</b> is the same 0 to <span data-n="max">100</span> scale, from the house's lines with the cut taken out. An over or under that misses is scored by how close it came.</li>
         <li>A special event pick counts only in the league that runs the event.</li>
         <li>People playing in the event can pick too. Keep it friendly.</li>

@@ -169,7 +169,7 @@
   };
   /* Weekly honors, worked out from finished weeks. Status only: no points move.
      Crown: the week's top score. On the Block: the week's lowest score. Escaped: on the Block, then won the next week.
-     A week counts once every game in it is final. It needs 3 players who scored that week (an empty lineup is exactly 0 and sits out).
+     A week counts once every game in it is final. It needs 3 players who scored that week (a lineup with no pick is exactly 0 and sits out).
      A tie for a spot means nobody gets it. */
   EX.honors = weeks => {
     const done = (weeks || []).filter(w => w.games.length && w.games.every(g => g.status === "final")).sort((x, y) => String(x.week).localeCompare(String(y.week)));
@@ -343,12 +343,15 @@
   EX.hint = (label, title, lines, cls) => { const b = EX.el("button", "hint" + (cls ? " " + cls : ""), label); b.type = "button"; b.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); EX.popup(title, typeof lines === "function" ? lines() : lines); }); return b; };
 
   /* ---------- lock in my lineup ----------
-     Final, so it asks first and says what it does. `deadline` is the week's deadline (ISO) or null. `done` runs after the server says yes. */
-  EX.lockIn = (deadline, done) => {
+     Final, so it asks first and says what it does. `deadline` is the week's deadline (ISO) or null. `done` runs after the server says yes.
+     `skip`: in a week where a skipped slot scores par, {par, picks}: what one scores, and how many picks this player has in. A lineup
+     with no pick in would score 0 for the week, and the dialog says so before it is final. */
+  EX.lockIn = (deadline, done, skip) => {
     const go = EX.el("button", "btn", "Lock it in"), no = EX.el("button", "btn btn--ghost", "Not yet"), st = EX.el("p", "form__status is-error");
     go.type = no.type = "button"; go.id = "lock-go"; no.id = "lock-no"; st.id = "lock-status"; st.setAttribute("role", "status");
-    const list = EX.el("ul", "ticks");
-    ["Your empty slots close for this week.", "Nothing can be added or taken off after that.", "You see their lineup right away."].forEach(t => list.append(EX.el("li", null, t)));
+    const list = EX.el("ul", "ticks"), par = skip && typeof skip.par === "number" ? skip.par : null;
+    const first = par === null ? "Your empty slots close for this week." : skip.picks > 0 ? "Your empty slots close for this week. Each one scores " + par + ", the same as the average pick." : "Your empty slots close for this week. You have no pick in, so your week would score 0.";
+    [first, "Nothing can be added or taken off after that.", "You see their lineup right away."].forEach(t => list.append(EX.el("li", null, t)));
     const d = EX.popup("Lock in my lineup?", [list, "This is final. It cannot be undone." + (deadline ? " If you do nothing, lineups lock " + EX.deadline(deadline) + "." : ""), st], [go, no]);
     no.addEventListener("click", () => d.close());
     go.addEventListener("click", async () => {
