@@ -16,6 +16,12 @@
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
                  database: only their own profile row and their own photo.
+                 region is where the database lives. Every call to an Exile
+                 function is sent to run there, beside the database. Without
+                 it a function runs nearest the player, and each of its many
+                 small database reads then crosses the country (measured
+                 from California, the same call took 2.5 to 3 times as
+                 long). Empty it and calls run nearest the player again.
 ------------------------------------------------------------------- */
 window.EXILE = {
   contactEmail: "hello@joinexile.com",
@@ -24,7 +30,8 @@ window.EXILE = {
   phoneAuth: true,
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
-    key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"
+    key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR",
+    region: "us-east-1"
   }
 };
 
