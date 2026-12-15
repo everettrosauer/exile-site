@@ -11,6 +11,11 @@
   EX.token = async () => { if (!EX.sb) return null; const s = await EX.sb.auth.getSession(); return (s && s.data && s.data.session && s.data.session.access_token) || null; };
   EX.me = async () => { if (!EX.sb) return null; const s = await EX.sb.auth.getSession(); return (s && s.data && s.data.session && s.data.session.user) || null; };
 
+  /* Where the functions run: beside the database (config.js says where that is, and why). It rides in the address and
+     not in a header, because a header would have to be allowed by every function first. A config.js cached from before
+     this has no region, and the calls then go out as they always did. */
+  const region = cfg && cfg.region ? "?forceFunctionRegion=" + encodeURIComponent(cfg.region) : "";
+
   /* One call to an Exile function. `open` lets it go without a login (an invite link, for one). */
   EX.call = async (fn, body, open) => {
     if (!cfg) throw new Error("A file this page needs did not load. Reload the page.");
@@ -19,7 +24,7 @@
     const headers = {"Content-Type":"application/json", "apikey":cfg.key};
     if (token) headers.Authorization = "Bearer " + token;
     let res;
-    try { res = await fetch(cfg.url + "/functions/v1/" + fn, {method:"POST", headers, body: JSON.stringify(body)}); }
+    try { res = await fetch(cfg.url + "/functions/v1/" + fn + region, {method:"POST", headers, body: JSON.stringify(body)}); }
     catch (_) { throw new Error("Could not reach the server. Check your connection and try again."); }
     let out = null;
     try { out = await res.json(); } catch (_) {}
