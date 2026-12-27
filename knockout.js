@@ -233,14 +233,44 @@
         : started(l) && l.why ? l.why + ". Half a hit if it is not played by the last game." : started(l) ? (n ? (num === null ? n.text : num + unit + " so far") + ". " + (EX.clock(n.clock) || "") : "Just started.") : l.off === "out" ? "He may not play. Swap him while you can." : l.off ? "This line moved. You can keep it or swap it." : when(l.starts) + " ET. Swap until then.";
       const c = n && n.p !== null && n.p !== undefined ? (p.s === "a" ? n.p : 1 - n.p) : null, right = el("span", "km__p" + (v === 1 ? " is-hit" : v === 0 ? " is-miss" : ""), v === 1 ? "✓" : v === 0 ? "✕" : v === .5 ? "½" : c !== null ? pct(c) : "");
       if (v === null && c !== null) right.append(el("small", null, "to hit"));
-      const li = h("li", null, el("span", "km__w", say(l, p.s)), el("span", "km__s", text), right);
+      const li = h("li", null, el("span", "km__w", say(l, p.s)), h("span", "km__s", real(p) && el("small", null, "Real slip"), text), right);
       if (num !== null && l.line > 0){ const past = v === null && num > l.line, f = el("i", v === 1 || (past && p.s === "a") ? "is-hit" : v === 0 || past ? "is-miss" : ""); f.style.width = Math.min(100, num / l.line * 100) + "%"; li.append(h("span", "kfill", f)); }
       ul.append(li);
     });
     if (S.me.guess !== null){ const t = b.tie, n = t.result !== null ? t.result : t.now; ul.append(h("li", null, el("span", "km__w", "Tiebreaker: " + S.me.guess), el("span", "km__s", "Total points in " + t.game + ". " + (t.result !== null ? "It finished with " + t.result + "." : n !== null ? n + " so far." : when(t.starts) + " ET.")))); }
     const swap = canPick() ? btn("Swap picks", "btn btn--ghost", () => { edit = true; mine = S.me.picks.slice(); paint(); scrollTo(0, 0); }) : null;
-    fill("k-mine", el("h2", null, "Your 3"), ul, swap && h("div", "actions", swap));
+    fill("k-mine", el("h2", null, "Your 3"), ul, swap && h("div", "actions", swap), slipLine());
   }
+
+  /* A real bet earns a badge, never a better score. The screenshot is made smaller here, read once on the server and not kept. */
+  const real = p => !!(S.me && S.me.slip && S.me.slip.includes(p.l + p.s));
+  const slipLine = () => S.board.status !== "open" || S.me.picks.every(real) ? null
+    : h("p", "form__fine kslip", S.me.picks.some(real) ? "Bet another one? " : "Really bet one of these? ", btn("Add your slip", "linkbtn", slip), " for a badge.");
+  function slip(){
+    const st = status(), tick = el("input"), i = el("input"), pick = h("label", "btn btn--wide filebtn", "Choose a screenshot", i); tick.type = "checkbox"; tick.id = "k-21"; i.type = "file"; i.accept = "image/png,image/jpeg,image/webp"; i.id = "k-slip";
+    i.addEventListener("click", e => { if (tick.checked) return; e.preventDefault(); st.say("Tick the box to confirm you are 21 or older.", true); tick.focus(); });
+    i.addEventListener("change", async () => {
+      const f = i.files && i.files[0]; if (!f) return;
+      busy = i.disabled = true; pick.classList.add("is-off"); st.say("Reading it. This takes about 10 seconds.");
+      try {
+        await call("knockout", {action:"slip", image:await shrink(f), media_type:"image/jpeg", tz:Intl.DateTimeFormat().resolvedOptions().timeZone, adult21:true});
+        await load(true); shut(); EX.toast("Badge added. Your friends can see it.");
+      } catch (x) { if (i.isConnected && $("k-sheet").open) st.say(x.message, true); else EX.toast(x.message, true); }
+      finally { busy = i.disabled = false; i.value = ""; pick.classList.remove("is-off"); }
+    });
+    sheet("Add a real slip", el("p", "ko__sub", "Show that you really bet one of your three. It has to be placed and still open. Your score stays the same."),
+      h("label", "check", tick, el("span", null, "I am 21 or older. Slips are for people 21 and over.")), pick, st, el("p", "form__fine", "The screenshot is read once and never saved. Friends see the badge, not the slip."));
+  }
+  const shrink = file => new Promise((ok, no) => {
+    const u = URL.createObjectURL(file), img = new Image(), bad = () => no(new Error("That image could not be opened. Try a screenshot."));
+    img.onload = () => {
+      try {
+        const k = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight)), c = el("canvas"); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+        const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); const d = c.toDataURL("image/jpeg", .9); ok(d.slice(d.indexOf(",") + 1));
+      } catch (_) { bad(); } finally { URL.revokeObjectURL(u); }
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); bad(); }; img.src = u;
+  });
 
   /* ---------- the board: to tap, or to follow ---------- */
   function board(tap){
