@@ -5,7 +5,7 @@
      1. Opening one of the pages in PAGES. Network first. When the network is dead, or silent for WAIT ms, the page comes from the copy this
         phone kept. No copy yet: /offline, which has a small game in it (after LONG ms of silence).
      2. /app/kept/..., an address that exists only in here: the files of a kept page.
-   Everything else (/, /play, /matchup, /league, /account, /join, /rules, /special, site.js, app.js, every picture, every call to supabase.co)
+   Everything else (/classic, /play, /matchup, /league, /account, /join, /rules, /special, site.js, app.js, every picture, every call to supabase.co)
    gets no respondWith at all. Browsers that know addRoutes do not even wake this worker for them.
 
    Why a script never meets a page of another version: a page is kept as one EDITION, its HTML and exactly the files it ran with, taken from the
@@ -18,10 +18,10 @@
    once, throws all copies away and removes itself. Nobody has to do anything, open pages keep running. Do not just delete the file:
    a 404 leaves the old worker in place. (On the page side the same: shell:false in config.js.)
    Changed how things are kept? Give KEPT a new number, the old copies go away by themselves. A new page? Add its name to PAGES.
-   The day the new app takes over the front page, add "home" to PAGES: that is the name of / in here, and until then / is an old page like the others. */
+   "home" in PAGES is the front page, /. */
 "use strict";
-const OFF = false, KEPT = "exile-kept-1", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
-const PAGES = new Set(("start games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
+const OFF = false, KEPT = "exile-kept-2", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
+const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
   + "iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island how").split(" "));
 const ALONE = ["kick", "threes", "rookie"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const TYPE = {html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};

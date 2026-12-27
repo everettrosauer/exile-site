@@ -1,57 +1,69 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Terms | Exile</title>
 <meta name="description" content="The terms for using Exile, a free sports pick game for friends. No prizes, no money held, no bets taken.">
-<meta name="theme-color" content="#D3DEFF">
+<link rel="canonical" href="https://www.joinexile.com/terms">
+<meta name="theme-color" content="#2338D0">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/doc.css">
 </head>
-<body>
-<a class="skip" href="#main">Skip to the terms</a>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
-    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
-      <a class="link only-in in-tabs" href="/play">Lineup</a>
-      <a class="link only-in in-tabs" href="/league">League</a>
-      <a class="link" href="/rules">How it works</a>
-      <a class="link only-in in-tabs" href="/account">Me</a>
-      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
     </nav>
   </div>
 </header>
 
-<main id="main">
-<section class="page">
-  <article class="doc">
+<main id="main" class="ar-main paper-in">
+  <article class="doc pan">
     <h1>Terms</h1>
-    <p class="doc__date">Last updated December 11, 2026</p>
+    <p class="doc__date">Last updated December 27, 2026</p>
     <h2>The short version</h2>
     <ul>
       <li>Exile is a free game. No entry fee, no prizes, no money held.</li>
-      <li>Exile grades the pick, never the money. <b>No stake is ever stored,</b> and no amount changes a score.</li>
+      <li>Coins are play points. They are free, they cannot be bought, sold or traded, and they are worth nothing.</li>
+      <li>Exile grades the pick, never the money. <b>What you bet on a real slip is never stored,</b> and it never changes a score.</li>
       <li>It is an early version. Features, rules and scores can change or be wrong.</li>
       <li>Nothing here is advice. Do not bet because of anything on this site.</li>
-      <li>The sample matchup on the home page and the demo page are made up.</li>
+      <li>The sample groups, matchups and chats on this site are made up.</li>
     </ul>
     <h2>What Exile is</h2>
-    <p>Exile is run by Everett Rosauer. It turns screenshots of sports picks you already made elsewhere into points, and matches friends head to head in private leagues. It does not place bets, hold money, pay out anything, or take a cut of anything.</p>
+    <p>Exile is run by Everett Rosauer. It is a set of free games about real sports. In the knockout, friends pick three lines a week and the worst scores go home. There are daily games, and slips made with free coins. In the weekly leagues, screenshots of sports picks you already made elsewhere turn into points. It does not place bets, hold money, pay out anything, or take a cut of anything.</p>
+    <h2>Not part of any league, team or player</h2>
+    <p>Exile is not connected to, sponsored by or approved by the NFL, the NBA, any team or any player. Names, numbers and stats are used as facts, to say who did what in a game. The jerseys, helmets and characters are our own drawings.</p>
     <h2>Not a sportsbook, not advice</h2>
-    <p>Exile is not a sportsbook. It does not link to one, promote one or earn anything from one. Nothing on this site is a suggestion to bet on anything, to bet more, or to copy anyone. Betting involves risk, and most people lose money.</p>
+    <p>Exile is not a sportsbook. The lines and prices it shows come from public feeds, can be late or wrong, and are there for the games and to look at. It does not link to one, promote one or earn anything from one. Nothing on this site is a suggestion to bet on anything, to bet more, or to copy anyone. Betting involves risk, and most people lose money.</p>
     <h2>Age and where you live</h2>
     <ul>
       <li>You must be 18 or over to use Exile.</li>
@@ -74,13 +86,20 @@
       <li>Do not use a special event to run real bets. Exile does not handle, track or enforce any payment between people.</li>
     </ul>
     <h2>No money through Exile</h2>
-    <p>Exile has no entry fees and no prizes. Do not use it to run paid contests, league dues or side bets.</p>
+    <p>Exile has no entry fees and no prizes. Coins, points, levels, badges and cards have no value and cannot be turned into anything. Do not use it to run paid contests, league dues or side bets.</p>
     <h2>Leagues</h2>
     <ul>
       <li>The people in your league can see your picks, results, record and profile. Join only leagues of people you are fine sharing that with.</li>
       <li>The person who starts a league is its commissioner. A commissioner can start the season, remove a player before it starts, name the house for a special event, and rule on a pick that no public feed can grade. Rulings are shown to the whole league.</li>
       <li>Matchup lines are for the picks, not for going after a person. We can remove them, or the person posting them.</li>
       <li>Live scores, stats and win chances come from free public sources. They can lag or be corrected, and a score can change after a correction.</li>
+    </ul>
+    <h2>Groups, scores and chat</h2>
+    <ul>
+      <li>The people in your knockout group can see your picks once the games start, your results and your messages. Send the invite link only to people you want in there.</li>
+      <li>Exile's clock, lines and scoring decide who goes home. If a game is called off or a score is corrected, the result can change.</li>
+      <li>Play the games yourself. We can take scores off the rankings that were made with a script or do not add up.</li>
+      <li>In the chat you can report a message and block a person. The person who started the group can take messages down. So can we.</li>
     </ul>
     <h2>Profiles</h2>
     <ul>
@@ -100,38 +119,29 @@
     <h2>No promises</h2>
     <p>This site is provided as it is. Scores, odds and game times come from outside data and can be late, incomplete or wrong. As far as the law allows, Exile is not liable for losses that come from using this site or relying on what it says.</p>
     <h2>Changes</h2>
-    <p>If these terms change, the date at the top of this page changes with it. The <a href="/rules">How it works</a> page covers how the game is played.</p>
+    <p>If these terms change, the date at the top of this page changes with it. <a href="/how">Exile in 20 seconds</a> shows how the knockout works, and <a href="/rules">the rules of the weekly league</a> have a page of their own.</p>
     <h2>Questions</h2>
     <p>Write to <a href="mailto:hello@joinexile.com">hello@joinexile.com</a>.</p>
 
   </article>
-</section>
+  <footer class="foot2">Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.<br><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></footer>
 </main>
 
-<footer>
-  <div class="foot">
-    <div><a class="wordmark" href="/">Exile</a></div>
-    <div>
-      <ul class="foot__links">
-        <li><a href="/rules">How it works</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
-      </ul>
-      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
-      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
-      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
-    </div>
-  </div>
-</footer>
-
-<nav class="tabs" aria-label="App">
-  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
-  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
-  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
-  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
 </body>
 </html>

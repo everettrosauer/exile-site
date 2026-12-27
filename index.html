@@ -1,442 +1,151 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exile | Fantasy for your bets. Up to three picks a week against your friends</title>
-<meta name="description" content="A private league for you and your friends. Up to three picks a week from real slips. Every pick scores 0 to 100 and the money on it never matters. Built for the NFL playoffs. Free, no prizes.">
-<meta property="og:title" content="Exile | Fantasy for your bets">
-<meta property="og:description" content="Up to three picks a week. Screenshot your slips. Beat your friends on points, not money.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick 3. Don't get exiled. | Exile</title>
+<meta name="description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home every week. NFL and NBA. No money, no prizes.">
+<link rel="canonical" href="https://www.joinexile.com/">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Who in this chat gets exiled first?">
+<meta property="og:description" content="The free game for your group chat. Pick 3 players every week. The worst picks go home. NFL and NBA, no money.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/">
-<meta property="og:image" content="https://www.joinexile.com/og.png?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og/start.jpg?v=1">
+<meta property="og:image:alt" content="Four friends in team jerseys and two foam fingers pick on one scared face over a trap door, under the words Who gets exiled first?">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#D3DEFF">
-<link rel="canonical" href="https://www.joinexile.com/">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");var t=new URLSearchParams(location.search).get("theme");if(t==="night"||t==="day")localStorage.setItem("exile_theme",t);if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
-<script>try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")&&!/[?&]site=1/.test(location.search))location.replace("/matchup")}catch(e){}</script>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/start.css">
 </head>
-<body>
-<a class="skip" href="#top">Skip to the page</a>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
-    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
-      <a class="link only-in in-tabs" href="/play">Lineup</a>
-      <a class="link only-in in-tabs" href="/league">League</a>
-      <a class="link" href="/rules">How it works</a>
-      <a class="link only-in in-tabs" href="/account">Me</a>
-      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
     </nav>
   </div>
 </header>
 
-<main id="top">
+<main id="main" class="ar-main st">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
 
-<section class="hero">
-  <div class="hero__say">
-    <p class="eyebrow"><span class="eyebrow__dot" aria-hidden="true"></span>Built for the NFL playoffs</p>
-    <h1><b>Fantasy</b> for your bets.</h1>
-    <p class="lead">Up to three picks a week. Screenshot your slips. Beat your friends on points, not money.</p>
-    <div class="actions">
-      <a class="btn when-out" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1">Start a league</a>
-      <a class="btn when-in" href="/matchup">Open your matchup</a>
-      <a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a>
+  <!-- somebody who is back: last night as stories -->
+  <div class="story" id="rings"></div>
+
+  <!-- somebody new: the pitch, a stadium, and the game itself: three men, one after the other -->
+  <section class="pitch" id="pitch" aria-labelledby="pitch-h">
+    <div class="stg" id="stg" aria-hidden="true"></div>
+    <div class="pitch__say">
+      <a class="how20" href="/how"><span class="how20__o" aria-hidden="true"><i></i><span id="how20"></span></span><span class="how20__t"><b>New here?</b> <span>20 seconds.</span></span></a>
+      <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
+      <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
+      <p class="sub">Free game for your group chat. Worst picks go home every week.</p>
+      <div class="seats" id="seats"></div>
     </div>
-    <p class="hero__fine">Free. No prizes. No money on Exile, ever.</p>
-  </div>
-
-  <div class="hero__show">
-    <a class="hs" href="/matchup?demo=1"><span class="sr">A sample matchup. Made up names, picks and scores. Open it to tap around.</span><div aria-hidden="true">
-      <div class="hs__top">
-        <span><b>Sunday Sweats</b> Wild card week</span>
-        <span class="hs__live">Live</span>
-      </div>
-      <div class="hs__score">
-        <span class="hs__who"><b>You</b><small>2-1, 2nd</small></span>
-        <b class="d hs__n">115</b>
-        <b class="d hs__n is-lead">139</b>
-        <span class="hs__who hs__who--r"><b>Jake</b><small>3-0, 1st</small></span>
-      </div>
-      <div class="hs__win">
-        <span class="hs__bar" aria-hidden="true"><i style="width:34%"></i></span>
-        <span class="hs__pct"><b class="d">34%</b> win chance</span>
-        <span class="hs__pct hs__pct--r"><b class="d">66%</b></span>
-      </div>
-      <p class="hs__swing">If your parlay hits, you take the lead.</p>
-      <ol class="hs__rows">
-        <li>
-          <span class="hs__t"><b>Celtics to win</b><small class="is-hit">Hit, 66 points</small></span>
-          <span class="hs__t"><b>Bills to win</b><small class="is-hit">Hit, 64 points</small></span>
-        </li>
-        <li>
-          <span class="hs__t"><b>Bills &minus;6.5</b><small class="is-close">Close miss, 49 points</small></span>
-          <span class="hs__t"><b>Lakers +4.5</b><small class="is-hit">Hit, 75 points</small></span>
-        </li>
-        <li>
-          <span class="hs__t is-key"><b>4 leg parlay</b><small class="is-live">1 of 4 in. 31% to hit</small></span>
-          <span class="hs__t"><b>Over 47.5</b><small class="is-live">30 of 47.5. 44% to hit</small></span>
-        </li>
-      </ol>
-      <p class="hs__cap">Sample matchup. Made up names, picks and scores.</p>
-    </div></a>
-  </div>
-</section>
-
-<section class="steps" aria-label="How it works, in three steps">
-  <h2 class="sr">How it works</h2>
-  <button class="step glass" type="button" data-pop="p-league">
-    <span class="step__n">1</span>
-    <h3>Start a league</h3>
-    <p>Name it. Drop the invite link in the group chat.</p>
-  </button>
-  <button class="step glass" type="button" data-pop="p-how">
-    <span class="step__n">2</span>
-    <h3>Screenshot 1 to 3 picks</h3>
-    <p>Singles, parlays, player picks. Any sportsbook or pick app. Exile reads every leg.</p>
-  </button>
-  <button class="step glass" type="button" data-pop="p-live">
-    <span class="step__n">3</span>
-    <h3>Sweat it live</h3>
-    <p>One friend, one week, one score. Every leg tracked as the games go.</p>
-  </button>
-</section>
-
-<section class="score" aria-labelledby="score-h">
-  <div class="score__say">
-    <h2 id="score-h"><b>Every pick</b> scores 0 to 100.</h2>
-    <p class="lead">Hit and you get 50 to 100. Harder picks pay more. Miss and you still score, by how close you came. A week is out of 300.</p>
-    <div class="actions">
-      <button class="btn btn--ghost btn--small" type="button" data-pop="p-score">How points work</button>
-      <a class="btn btn--ghost btn--small" href="/rules#points">Try the sliders</a>
+    <div class="pitch__show">
+      <div class="jumbo" id="jumbo" aria-hidden="true"><span class="jumbo__t">Tonight on the line</span><b class="jumbo__n">Pick 3</b></div>
+      <div class="floor" id="floor" aria-hidden="true"><div class="floor__row" id="floor-row"></div><i class="floor__line"></i><i class="floor__pit"></i></div>
+      <div class="pitch__card" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
+      <p class="pitch__more"><button class="linkbtn" type="button" id="how">How it works</button><span>No money. 18 and over.</span></p>
     </div>
-  </div>
-  <div class="score__grid">
-    <div class="sc glass">
-      <h3>Hit</h3>
-      <ul class="sc__rows">
-        <li><span>80% favorite</span><b class="d pos">60</b></li>
-        <li><span>Coin flip</span><b class="d pos">75</b></li>
-        <li><span>+200 underdog</span><b class="d pos">83</b></li>
-      </ul>
-      <p>Harder pick, more points.</p>
-    </div>
-    <div class="sc glass">
-      <h3>Miss a spread</h3>
-      <ul class="sc__rows">
-        <li><span>By half a point</span><b class="d">49</b></li>
-        <li><span>By 7</span><b class="d">30</b></li>
-        <li><span>By 14</span><b class="d neg">15</b></li>
-      </ul>
-      <p>Closer miss, more points.</p>
-    </div>
-    <div class="sc glass">
-      <h3>3 leg parlay</h3>
-      <ul class="sc__rows">
-        <li><span><i class="pip on"></i><i class="pip on"></i><i class="pip on"></i> 3 of 3</span><b class="d pos">93</b></li>
-        <li><span><i class="pip on"></i><i class="pip on"></i><i class="pip"></i> 2 of 3</span><b class="d">67</b></li>
-        <li><span><i class="pip on"></i><i class="pip"></i><i class="pip"></i> 1 of 3</span><b class="d">29</b></li>
-        <li><span><i class="pip"></i><i class="pip"></i><i class="pip"></i> 0 of 3</span><b class="d neg">6</b></li>
-      </ul>
-      <p>Every leg that lands counts.</p>
-    </div>
-  </div>
-  <p class="cap score__fine">Sample numbers for a coin flip spread and a parlay of three even legs. The average pick is worth 50 whatever you pick, so no bet type is a cheat code.</p>
-</section>
+  </section>
 
-<section class="money" aria-labelledby="money-h">
-  <div>
-    <h2 id="money-h"><b>We grade the pick,</b> not the price tag.</h2>
-    <p>A $1 slip and a $100 slip score the same. Exile never reads your stake and never stores it. Bet small, brag big.</p>
-  </div>
-  <ul class="money__list">
-    <li><b class="d">0</b><span>Dollar amounts stored. No stakes, no payouts, no balances.</span></li>
-    <li><b class="d">0</b><span>Extra points for a bigger bet. The leaderboard can't see your wallet.</span></li>
-    <li><b class="d">3</b><span>Picks a week at most. Play 1, 2 or 3. More slips never help.</span></li>
-  </ul>
-</section>
+  <!-- somebody who is back: right now, what is left today, and one thing for the chat -->
+  <section class="back" id="back" aria-label="Your day">
+    <div class="now" id="now"><div class="boss boss--wait"><span class="skel" style="width:70%;height:44px"></span><span class="skel" style="width:46%;height:18px"></span><span class="skel" style="width:100%;height:56px;border-radius:16px"></span></div></div>
+    <section class="todo" id="todo" aria-labelledby="todo-h">
+      <div class="hd"><h2 id="todo-h">Today</h2><a href="/games">All games</a></div>
+      <div class="todo__in"><div class="me" id="me"><span class="skel me__s"></span><span class="me__t"><span class="skel" style="width:120px;height:18px"></span><span class="skel" style="width:100%;height:12px"></span></span><span class="skel" style="width:96px;height:44px;border-radius:14px"></span></div><div class="todo__l" id="todo-l"></div></div>
+    </section>
+    <section class="send" id="send" aria-labelledby="send-h"><span class="skel send__w"></span></section>
+  </section>
 
-<section class="duo">
-  <div class="track glass" aria-labelledby="track-h">
-    <div class="track__top">
-      <h2 id="track-h">Live tracker</h2>
-      <span class="live">Live</span>
-    </div>
-    <p class="track__lead">Every pick shows its live chance. Every leg shows now against what it needs.</p>
-    <div class="ltk" role="img" aria-label="A sample 4 leg parlay, mid game. Seahawks to win, leading by 3. Lamb 1 or more touchdowns, hit. Lamb 80 or more receiving yards, at 62. Smith-Njigba 6 or more catches, at 4. Live chance 31 percent, up from 16 at lock.">
-      <div class="ltk__head"><b>4 leg parlay</b><span><b class="d">31%</b> to hit <small>16% at lock</small></span></div>
-      <ol class="ltk__legs">
-        <li class="is-on"><span>Seahawks to win</span><em>Up by 3</em><i style="--w:70%"></i></li>
-        <li class="is-in"><span>Lamb 1+ touchdowns</span><em>Hit</em><i style="--w:100%"></i></li>
-        <li><span>Lamb 80+ receiving yards</span><em>62 of 80</em><i style="--w:77%"></i></li>
-        <li><span>Smith-Njigba 6+ catches</span><em>4 of 6</em><i style="--w:66%"></i></li>
-      </ol>
-      <p class="ltk__swing">If Smith-Njigba gets to 6 catches, your win chance goes to 47%.</p>
-    </div>
-    <button class="btn btn--ghost btn--small" type="button" data-pop="p-live">How live tracking works</button>
-  </div>
+  <section class="strip" id="live" aria-label="Scores"><div id="day" hidden></div><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
 
-  <div class="special glass" aria-labelledby="special-h">
-    <p class="special__tag">Special event</p>
-    <h2 id="special-h">Your league's own big game.</h2>
-    <p>The frat tournament. The golf trip. Game 3 of the pong finals. One friend plays the house and sets the lines. Everyone gets up to 2 extra bets.</p>
-    <ul class="special__board" aria-label="A sample special event board. Made up.">
-      <li><span>First point</span><b>Team A <i>&minus;120</i></b></li>
-      <li><span>Goes to overtime</span><b>Yes <i>+250</i></b></li>
-      <li><span>Winner</span><b>Team B <i>+135</i></b></li>
-    </ul>
-    <p class="cap">No slip and no money. The house enters the result and Exile scores it like any other pick.</p>
-    <button class="btn btn--ghost btn--small" type="button" data-pop="p-special">How special events work</button>
-  </div>
-</section>
+  <section class="week is-new" id="week" aria-labelledby="week-h">
+    <div class="hd"><h2 id="week-h" tabindex="-1">How a week goes</h2></div>
+    <ol class="films" id="steps" tabindex="0" aria-labelledby="week-h">
+      <li class="s3 pan"><div class="s3__pic" id="s-pick" aria-hidden="true"></div><h3><b>1</b>Pick 3</h3><p>Three players, over or under. Real lines, free picks.</p></li>
+      <li class="s3 pan"><div class="s3__pic" id="s-line" aria-hidden="true"></div><h3><b>2</b>Watch the line</h3><p>Hits move you up. Misses pull you down.</p></li>
+      <li class="s3 pan s3--out"><div class="s3__pic" id="s-out" aria-hidden="true"></div><h3><b>3</b><span>Jake got <em>exiled</em></span></h3><p>Sorry, Jake. Best score in exile gets back in.</p></li>
+    </ol>
+  </section>
 
-<section class="more" aria-label="Learn more">
-  <h2 class="more__h">More answers</h2>
-  <div class="chips">
-    <button class="chip" type="button" data-pop="p-league">Leagues</button>
-    <button class="chip" type="button" data-pop="p-score">How points work</button>
-    <button class="chip" type="button" data-pop="p-play">What you can play</button>
-    <button class="chip" type="button" data-pop="p-clock">The weekly clock</button>
-    <button class="chip" type="button" data-pop="p-fake">Why faking is pointless</button>
-    <button class="chip" type="button" data-pop="p-privacy">What Exile never sees</button>
-    <button class="chip" type="button" data-pop="p-fair">Is it fair?</button>
-    <button class="chip" type="button" data-pop="p-money">Is this gambling?</button>
-  </div>
-</section>
+  <section class="crew" id="crew" aria-labelledby="crew-h">
+    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Pick your 3 first. Then name the group and send one link.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
+  </section>
 
-<section class="band glass">
-  <div>
-    <h2>Bragging rights only.</h2>
-    <p class="lead">No money. No prizes. Just you, your friends and the standings.</p>
-  </div>
-  <div class="actions">
-    <a class="btn when-out" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1">Start a league</a>
-    <a class="btn when-in" href="/league">Your leagues</a>
-    <button class="btn btn--ghost" type="button" data-pop="p-about">Who is behind this</button>
-  </div>
-</section>
+  <section class="four is-new" id="four" aria-labelledby="four-h">
+    <div class="hd"><h2 id="four-h">Start something</h2><a href="/games" id="four-all">All games</a></div>
+    <div class="tiles" id="four-l"><span class="skel four__w"></span><span class="skel four__w"></span><span class="skel four__w"></span><span class="skel four__w"></span></div>
+  </section>
 
+  <section class="three is-new" id="three" aria-labelledby="three-h">
+    <div class="hd three__hd"><div><h2 id="three-h">Alone on the couch?</h2><p class="sub">Three quick ones. New every morning.</p></div></div>
+    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span></div>
+  </section>
+
+  <section class="packs is-new" id="packs" aria-labelledby="packs-h">
+    <a class="tease tease--pack" href="/cards"><div class="tease__t"><h2 id="packs-h">A free pack every day</h2><p class="sub">Five cards. Fill a locker with every player.</p><span class="btn is-go btn--loud" id="packs-go">Rip it open</span></div><div class="tease__pic" id="pack" aria-hidden="true"></div></a>
+  </section>
+
+  <section class="hot" id="hot" aria-labelledby="hot-h" hidden>
+    <div class="hd"><h2 id="hot-h">Hot right now</h2><a href="/players">All players</a></div>
+    <div class="rail" id="hot-rail"></div>
+  </section>
+
+  <section class="news" id="news" aria-labelledby="news-h">
+    <a class="tease tease--news" href="/paper"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">Last night as one loud front page. Fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
+  </section>
+
+  <footer class="foot2 fine"><p class="fine__b">Free. No money. No prizes. 18 and over.</p><nav aria-label="More"><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/league">The weekly league with real slips</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></nav><p class="fine__s">Exile is a game between friends. Not a sportsbook, not part of any league or team. Coins are free and worth nothing.</p></footer>
 </main>
 
-<footer>
-  <div class="foot">
-    <div><a class="wordmark" href="/">Exile</a></div>
-    <div>
-      <ul class="foot__links">
-        <li><a href="/rules">How it works</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
-      </ul>
-      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
-      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
-      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
-    </div>
-  </div>
-</footer>
-
-<!-- Popups. One per question. -->
-<dialog class="pop" id="p-how" aria-labelledby="p-how-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-how-t">How it works</h2>
-  <ol class="steps3">
-    <li><b>Start with a bet you already made</b><span>A single, a parlay, a player pick. From whatever app you already use. Exile never touches your money.</span></li>
-    <li><b>Screenshot it and upload</b><span>The confirmation or your open bets. Exile reads every pick on it, finds the games and fills in the odds and start times.</span></li>
-    <li><b>Check what it read, then lock</b><span>You see each leg before anything counts. Three slots a week. Fill one, two or all three.</span></li>
-    <li><b>Watch the matchup</b><span>Your picks face one league mate each week. Legs update as the games go. The better week wins.</span></li>
-  </ol>
-</div></dialog>
-
-<dialog class="pop" id="p-score" aria-labelledby="p-score-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-score-t">How points work</h2>
-  <p>Every pick scores 0 to 100. Three slots, so a week is out of 300. A special event adds up to 2 more, so that week is out of 500. The money on a bet never changes its points.</p>
-  <h3>A hit: 50 to 100</h3>
-  <p>The harder the pick, the more it pays.</p>
-  <ul class="rows">
-    <li><span>Favorite (80% chance)</span><span>60</span></li>
-    <li><span>Coin flip (50% chance)</span><span>75</span></li>
-    <li><span>+200 underdog (33% chance)</span><span>83</span></li>
-    <li><span>Long shot parlay (10% chance)</span><span>95</span></li>
-  </ul>
-  <h3>A miss: 0 to about 50, by how close</h3>
-  <ul class="rows">
-    <li><span>A spread that loses by half a point</span><span>about 49</span></li>
-    <li><span>The same spread, loses by 14</span><span>about 15</span></li>
-    <li><span>3 leg parlay, 2 of 3 in</span><span>about 67</span></li>
-    <li><span>3 leg parlay, 1 of 3 in</span><span>about 29</span></li>
-    <li><span>3 leg parlay, 0 of 3 in</span><span>about 6</span></li>
-  </ul>
-  <h3>Why it is fair</h3>
-  <p>Your score is the share of the ways the pick could have gone that you beat. So the average pick is worth 50 whatever you pick. Favorites, long shots and parlays all average the same. Stuffing a parlay with sure things gains nothing.</p>
-  <ul class="ticks">
-    <li><b>Push:</b> 50. Nothing won, nothing lost.</li>
-    <li><b>Game postponed past the week:</b> 50.</li>
-    <li><b>A slot you skip:</b> 50, the same as the average pick. So betting more is no edge.</li>
-    <li><b>No picks all week:</b> 0. Play at least one.</li>
-  </ul>
-  <p><a href="/rules#points">Try it with the sliders</a></p>
-</div></dialog>
-
-<dialog class="pop" id="p-play" aria-labelledby="p-play-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-play-t">What you can play</h2>
-  <ul class="ticks">
-    <li><b>Football and basketball first.</b> NFL, NBA and the college game. The NFL playoffs are the main event.</li>
-    <li><b>Any other sport works too.</b> Hockey, baseball, soccer, fights. If it has a slip, it can go in a slot.</li>
-    <li><b>Straight bets.</b> Moneylines, spreads, totals and player picks.</li>
-    <li><b>Parlays.</b> Same game parlays included. Every leg is read on its own.</li>
-    <li><b>Pick apps.</b> Entries from pick apps count like parlays.</li>
-  </ul>
-  <h3>Not in the game</h3>
-  <p>Live bets, bets that settle months out, and anything that is not sports.</p>
-  <h3>Three slots, all the same</h3>
-  <p>Any pick goes in any slot. No slot counts double. Play one, two or three. A slot you skip scores 50, the same as the average pick, so you never have to bet more than you want to.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-clock" aria-labelledby="p-clock-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-clock-t">The weekly clock</h2>
-  <p data-new-week="Weeks run Tuesday to Tuesday, 12:00 am New York time. So Monday night football counts for the week it ends.">From the week of December 14, weeks run Tuesday to Tuesday, 12:00 am New York time. This week still ends Sunday night.</p>
-  <ul class="rows">
-    <li><span>A pick locks</span><span>when its game starts</span></li>
-    <li><span>A parlay locks</span><span>when its first game starts</span></li>
-    <li><span>A special event locks</span><span>when the house says</span></li>
-  </ul>
-  <h3>One deadline for everyone</h3>
-  <p data-new-week="Lineups lock Sunday at 1:00 pm New York time. You can lock in early. Your opponent's picks stay hidden until you lock in or the deadline passes, so nobody gains by waiting.">From the week of December 14, lineups lock Sunday at 1:00 pm New York time. You can lock in early. Your opponent's picks stay hidden until you lock in or the deadline passes, so nobody gains by waiting.</p>
-  <h3>Exile's clock, not yours</h3>
-  <p>Game times come from a sports feed. Exile stamps the moment your screenshot arrives. What your phone or the slip says does not count.</p>
-  <h3>Changed your mind?</h3>
-  <p>A pick can be taken back for 10 minutes, then it stays. Once its game starts, nothing changes.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-fake" aria-labelledby="p-fake-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-fake-t">Why faking is pointless</h2>
-  <p>A screenshot only tells Exile <b>what</b> you played. Public data decides <b>how</b> it scores. So a fake slip is just a normal pick at fair odds.</p>
-  <ul class="ticks">
-    <li><b>Exile's odds, not the slip's.</b> Each pick is priced from about a dozen sportsbooks the moment you lock. Better odds on the slip get you nothing.</li>
-    <li><b>Exile's clock.</b> A pick has to lock before the game starts. The start time comes from the sports feed, not from you.</li>
-    <li><b>Exile's results.</b> Scores and player stats come from public feeds, not from the slip.</li>
-    <li><b>Placed slips only.</b> A slip with a Place Bet button still on it is turned away.</li>
-    <li><b>One slip, once.</b> The bet ID is fingerprinted, so the same slip cannot be used twice.</li>
-    <li><b>Edits show.</b> Anything you change by hand is marked on the pick for your league to see.</li>
-  </ul>
-  <h3>The honest limit</h3>
-  <p>Exile cannot prove how much you put down, and it does not care. The amount is worth zero points.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-privacy" aria-labelledby="p-privacy-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-privacy-t">What Exile never sees</h2>
-  <ul class="ticks">
-    <li><b>Your logins.</b> No sportsbook account is ever connected.</li>
-    <li><b>Your money.</b> Exile holds no funds and places no bets.</li>
-    <li><b>Your stake.</b> Stakes, balances and payouts are never stored or shown.</li>
-    <li><b>Your screenshots.</b> Each one is read once and dropped. It is never saved.</li>
-  </ul>
-  <h3>The one exception, in plain words</h3>
-  <p>When a slip prints a cost and a payout but no odds, the reader divides one by the other to get the odds. The two numbers are thrown away right after.</p>
-  <p><a href="/privacy">Read the full privacy page</a></p>
-</div></dialog>
-
-<dialog class="pop" id="p-live" aria-labelledby="p-live-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-live-t">Live tracking</h2>
-  <p>Exile follows each leg on its own, from public scores and box scores. You do not have to come back and report anything.</p>
-  <ul class="ticks">
-    <li><b>Live chance.</b> Every pick shows its chance of hitting right now, next to the chance it locked at.</li>
-    <li><b>Now and needs.</b> "Lamb 80+ receiving yards" shows 62 of 80 and counts up as he catches.</li>
-    <li><b>Parlays.</b> Each leg shows hit, miss or live. A parlay with a missed leg keeps going, because every leg that lands still scores.</li>
-    <li><b>Win chance.</b> The matchup shows your chance of winning the week, live, and which pick would swing it most.</li>
-  </ul>
-  <h3>When Exile is waiting, it says so</h3>
-  <p>If a feed is late or a stat is one Exile cannot read yet, the leg names what it is waiting for. Nothing is guessed. A pick no feed can grade is settled with your final slip, or your commissioner rules on it.</p>
-  <h3>Where it comes from</h3>
-  <p>Public scoreboards for the NFL, NBA, WNBA, NHL and college football and basketball. They can run a minute or two behind your TV.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-special" aria-labelledby="p-special-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-special-t">Special events</h2>
-  <p>A league can add up to 2 extra bets on its own game. Your tournament final. Your rivalry game. Anything your group plays.</p>
-  <ol class="steps3">
-    <li><b>The house sets the lines</b><span>The commissioner hands house powers to one friend. That friend writes the board: who wins, over and unders, yes or no questions.</span></li>
-    <li><b>Everyone bets</b><span>A single or a parlay from the board. Two bets each at most. No slip, no sportsbook and no money.</span></li>
-    <li><b>The house enters the result</b><span>Exile scores it 0 to 100, on the same scale as every other pick.</span></li>
-  </ol>
-  <p>The special event bets sit next to your three weekly picks. They count only in the league that runs the event.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-fair" aria-labelledby="p-fair-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-fair-t">Is it fair?</h2>
-  <p>Yes, and by design. Every pick is scored against its own fair chance, taken from real odds with the house cut removed.</p>
-  <ul class="rows">
-    <li><span>Average score of a favorite</span><span>50</span></li>
-    <li><span>Average score of a long shot</span><span>50</span></li>
-    <li><span>Average score of a parlay</span><span>50</span></li>
-  </ul>
-  <h3>What that means</h3>
-  <p>No bet type is a cheat code. The only way up is picking better than the odds. Luck swings a single week. Over a season, the better picker wins more. That is the same deal fantasy football gives you.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-money" aria-labelledby="p-money-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-money-t">Is this gambling?</h2>
-  <p>No. Exile is a free game. Nothing is wagered here, nothing is won here and no money moves.</p>
-  <ul class="ticks">
-    <li><b>It does not ask you to bet.</b> It scores picks you already made, and it never suggests one.</li>
-    <li><b>It does not reward bigger bets.</b> The stake is worth zero points. A $1 slip is a full strength pick.</li>
-    <li><b>It caps the week at three slips,</b> and you never have to use them all. A slot you skip scores the same as the average pick. There is nothing to chase.</li>
-  </ul>
-  <p>Sportsbook slips are for people 21 and over, and only where betting is legal for you. If betting stops being fun, call 1-800-GAMBLER.</p>
-</div></dialog>
-
-<dialog class="pop" id="p-league" aria-labelledby="p-league-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-league-t">Leagues</h2>
-  <ul class="ticks">
-    <li><b>Private.</b> One invite link for your group chat. 2 to 40 players.</li>
-    <li><b>Late is fine.</b> Friends can still join during week 1.</li>
-    <li><b>Head to head.</b> A new opponent every week, like fantasy. Your picks against theirs.</li>
-    <li><b>Standings and profiles.</b> Records, points and how everyone picks.</li>
-    <li><b>A commissioner.</b> Starts the season and rules on any pick no feed can grade.</li>
-    <li><b>Special events.</b> Up to 2 extra bets on your league's own game, with lines set by a friend.</li>
-  </ul>
-  <div class="actions">
-    <a class="btn btn--small when-out" href="/account?new=1&amp;next=%2Fleague%3Fnew%3D1">Start a league</a>
-    <a class="btn btn--small when-in" href="/league?new=1">Start a league</a>
-    <a class="btn btn--ghost btn--small" href="/matchup?demo=1">See a sample matchup</a>
-  </div>
-</div></dialog>
-
-<dialog class="pop" id="p-about" aria-labelledby="p-about-t"><div class="pop__in">
-  <button class="pop__x" type="button" data-close aria-label="Close">&times;</button>
-  <h2 id="p-about-t">Who is behind this</h2>
-  <p>Exile is built by Everett Rosauer, an economics student at Lafayette College. He wanted betting with friends to be about who made the best call, not who put the most money down. So he built a scoreboard for that.</p>
-  <p>It is free, has no prizes and makes no money from your picks.</p>
-  <div class="actions">
-    <a class="btn btn--small" href="mailto:hello@joinexile.com?subject=Exile">hello@joinexile.com</a>
-    <a class="btn btn--ghost btn--small" href="https://www.linkedin.com/in/everett-rosauer-70479b1b5/" rel="noopener">LinkedIn</a>
-  </div>
-</div></dialog>
+<nav class="tab" aria-label="Pages">
+  <a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
-<script defer src="/home.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (start.js) */if(/has-acct|been/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script>/* the pocket and the rings are for somebody who has been here */if(document.documentElement.classList.contains("been"))document.write('<script defer src="/pocket.js"><\/script><script defer src="/rings.js"><\/script>')</script>
+<script defer src="/start.js"></script>
 </body>
 </html>

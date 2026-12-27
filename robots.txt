@@ -1,10 +1,15 @@
 User-agent: *
 Allow: /
 Disallow: /account
-Disallow: /play
+Disallow: /play$
+Disallow: /play?
 Disallow: /matchup
 Disallow: /league
 Disallow: /manager
 Disallow: /join
+Disallow: /me$
+Disallow: /me?
+Disallow: /group
+Disallow: /classic
 
 Sitemap: https://www.joinexile.com/sitemap.xml

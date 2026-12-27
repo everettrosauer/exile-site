@@ -33,7 +33,7 @@ window.EXILE = {
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
   arcade: true,
-  home: "/start",       /* where the app's front door is. "/" once it takes over the front page */
+  home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
     key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR",
