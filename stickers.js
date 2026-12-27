@@ -4,12 +4,15 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
+                                   iq tiers wheel squares bingo playoffs call rundown group tv
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
+     STK.big("cheer")              the same guy as a whole person in the Exile jersey, for big empty screens and share pictures. 240 by 280
+                                   moods: cheer point (to the right) shrug cry run dizzy sleep. A second word, a user id, gives him the color and hat of that person
      STK.island([ids], total)      exile itself, with the exiled on it and a sign that counts them. 360 by 228
      STK.podium([ids])             the top three on their steps, 300 by 218. First is in the middle, second at 19 percent of the width, third at 81
-     STK.react("🔥")               the eight chat reactions, by their emoji. Any other emoji comes back as it is
+     STK.react("🔥")               the chat reactions, by their emoji: ❤ 👍 😂 😭 🔥 💀 🤡 🐐 👑 🗑 🍿 👀 💯 💔 🫡. Any other emoji comes back as it is
      STK.empty("games")            also friends slips chat search oops paper locker. 240 by 180
      STK.penny("happy")            Penny, an old copper coin, our worst and luckiest player. Moods: happy smug flip sad panic sleep champ
      STK.books("smug")             the old book you play against in Beat the books. Moods: smug laugh beaten. For both, a second word true leaves the arms out:
@@ -36,7 +39,7 @@
     neon:["#C4210F 0,#FF4A34 22,#FFE3DD 48,#FF4A34 74,#A3170B 100"], beam:["#FFFFFF 0,#C9D5FF 45,#7E95FF 100"],
     silver:["#FFFFFF 0,#CBD6F2 48,#8493C6 100"], bronze:["#FFD9B0 0,#DE9258 46,#96512A 100"], sand:["#FFF6E8 0,#F8DCC0 55,#E0B188 100"], hot:["#FFC861 0,#FF8A2B 45,#F4581A 100"], vio:["#D3C2FF 0,#8F6BFF 48,#5A35D8 100"], teal:["#B5F0FF 0,#36B3EA 48,#1470B5 100"],
     gas:["#FF9A3C 0,#FF7A4A 26,#8A5CFF 58,#2F49EE 100", .5, 0, .5, 1],
-    lea:["#FFC796 0,#DA8A54 45,#A15A31 100"], cop:["#FFDCC6 0,#F08A58 42,#B0461F 100"], copi:["#FFD0AE 0,#F39B6B 55,#D9743F 100"], pnba:["#CDB8FF 0,#8F6BFF 34,#5A35D8 100"],
+    ring:["#FFD25E 0,#FF8A2B 34,#F0476E 66,#8F5BFF 100", .5, 0, .5, 1], brn:["#FFF0FA 0,#FFB4E2 46,#D062CC 100"], lea:["#FFC796 0,#DA8A54 45,#A15A31 100"], cop:["#FFDCC6 0,#F08A58 42,#B0461F 100"], copi:["#FFD0AE 0,#F39B6B 55,#D9743F 100"], pnba:["#CDB8FF 0,#8F6BFF 34,#5A35D8 100"],
   };
   const GLOW = {b:SKY, r:"#FF4A34", g:"#45E7A2", y:"#FFC24A", i:"#DDE6FF", o:"#FF9A3C"};
   const put = s => { ready(); defs.insertAdjacentHTML("beforeend", s); };
@@ -161,10 +164,10 @@
       return [glow("b"), pic().add(...card(53, -8, "grn", S_GRN, 0)).add(...card(147, 8, "cob", S_COB, 180)).add("M110 8L74 104H97L82 194 130 86H106L126 8Z", g("ice"), L("M110 18L84 96", W, 5))];
     },
     wrongguy(){
-      const bod = "M-46 62C-49 24 -30 3 0 3S49 24 46 62Q46 68 40 68H-40Q-46 68 -46 62Z", tag = R(-26, 23, 52, 33, 6, NAVY) + R(-22.5, 26.5, 45, 26, 4, W) + R(-22.5, 26.5, 45, 8, 3, COB) + N("HIM", 0, 50.5, 18, NAVY);
+      const bod = "M-46 62C-49 24 -30 3 0 3S49 24 46 62V66Q46 73 39 73H-39Q-46 73 -46 66Z", tag = R(-26, 23, 52, 33, 6, NAVY) + R(-22.5, 26.5, 45, 26, 4, W) + R(-22.5, 26.5, 45, 8, 3, COB) + N("HIM", 0, 50.5, 18, NAVY);
       const man = (x, f, more) => { const t = at(x, 112); return [G(t, C(0, -26, 27) + P(bod)), f, G(t, L("M-32 40V32Q-30 18 -20 14", W, 5, O(.45)) + L("M-20 -34A21 21 0 0 1 -6 -46", W, 5, O(.7)) + more + tag)]; }, x = "M114 116L174 172M174 116L114 172";
       return [glow("b"), pic().add("M32 14H168Q191 14 191 37V176Q191 185 182 185H18Q9 185 9 176V37Q9 14 32 14Z", g("beam"), L("M24 40H176M24 64H176M24 88H176M24 112H176", COB, 3, O(.45)))
-        .add(...man(144, g("ink"), E(-11, -29, 7.5, 8.5, W) + E(9, -29, 7.5, 8.5, W) + C(-15, -28, 3.8, NAVY) + C(5, -28, 3.8, NAVY) + L("M-7 -12Q0 -16 7 -12", SKY, 4) + P("M29 -58C35 -49 37 -46 37 -42A7.5 7.5 0 0 1 22 -42C22 -46 24 -50 29 -58Z", SKY, LINE(4))))
+        .add(...man(144, g("nav"), E(-11, -29, 7.5, 8.5, W) + E(9, -29, 7.5, 8.5, W) + C(-15, -28, 3.8, NAVY) + C(5, -28, 3.8, NAVY) + L("M-7 -12Q0 -16 7 -12", SKY, 4) + P("M29 -58C35 -49 37 -46 37 -42A7.5 7.5 0 0 1 22 -42C22 -46 24 -50 29 -58Z", SKY, LINE(4))))
         .add(...man(58, g("cob"), P("M-21 -31H-3A9 9 0 0 1 -21 -31ZM3 -31H21A9 9 0 0 1 3 -31Z", W) + C(-10, -27, 3.8, NAVY) + C(14, -27, 3.8, NAVY) + L("M-22 -32H-2M2 -32H22M-9 -12Q3 -6 11 -15", NAVY, 4.5)))
         .wire(x, "#A3170B", 15).on(L(x, "#F2402C", 13, 'transform="translate(0 -3)"') + L("M115 112L136 131M172 112L156 127", "#FFA99C", 4))];
     },
@@ -184,19 +187,20 @@
     },
     players(){
       const card = (x, y, a, f, more) => { const q = at(x, y, a); return [G(q, R(-50, -68, 100, 136, 15)), W, G(q, R(-42.5, -60.5, 85, 121, 10, g(f)) + P("M-42 40L42 -30V-2L-42 68Z", W, O(.12)) + more), S_ICE, 5]; };
-      return [glow("b"), pic().add(...card(58, 104, -17, "sky", "")).add(...card(82, 98, -7, "nav", G(at(-46, -50, 0, .78), P(TANK, "", `fill="${NAVY}" ${LINE(9)}`) + U("k-ice")) + N("8", -7, 14, 40, "#2437C9")))
-        .add(...card(128, 102, 8, "cob", R(-34, 34, 68, 19, 7, NAVY) + P(star(-20, 43.5, 7.5) + star(0, 43.5, 7.5) + star(20, 43.5, 7.5), W))).add(G(at(128, 102, 8), G("translate(-49 -66) scale(.98)", P(J))), g("ice"), G(at(128, 102, 8), G("translate(-49 -66) scale(.98)", U("j-ice")) + T("1", -1, 12, 48, "#2437C9"))).add(P(spark(180, 34, 13)), "none", P(spark(180, 34, 13), W, 'class="s-pulse"'))];
+      return [glow("b"), pic().put("translate(7 2) scale(.96)", pic().add(...card(58, 104, -17, "sky", G("translate(-47 -52) scale(.8)", P(J, "", LINE(8)) + U("j-hot")))).add(...card(82, 98, -7, "nav", G(at(-46, -50, 0, .78), P(TANK, "", `fill="${NAVY}" ${LINE(9)}`) + U("k-ice")) + N("8", -7, 14, 40, "#2437C9")))
+        .add(...card(128, 102, 8, "cob", R(-34, 34, 68, 19, 7, NAVY) + P(star(-20, 43.5, 7.5) + star(0, 43.5, 7.5) + star(20, 43.5, 7.5), W))).add(G(at(128, 102, 8), G("translate(-49 -66) scale(.98)", P(J))), g("ice"), G(at(128, 102, 8), G("translate(-49 -66) scale(.98)", U("j-ice")) + T("1", -1, 12, 48, "#2437C9"))).add(P(spark(180, 34, 13)), "none", P(spark(180, 34, 13), W, 'class="s-pulse"')))];
     },
     ranks(){
-      return [glow("y", 100, 66, 92, .6), pic().add(...step(10, 112, 66, 2, 36)).add(...step(124, 122, 66, 3, 30)).add(...step(64, 94, 72, 1, 60)).add(R(4, 168, 192, 14, 6), g("nav")).put("", tok(100, 66, 30, "cob", "happy")).put("translate(103 30) rotate(6) scale(.9)", crown())];
+      const metal = (x, y, w, n, z, f, side, c) => { const q = step(x, y, w, n, z), by = (y + 177) / 2 + z * .35; return [q[0], g(f), R(x + 5, y + 5, w - 10, 6, 3, W, O(.8)) + num(n, c - 1, by, z, 9), side, 5]; };
+      return [glow("y", 100, 66, 92, .6), pic().add(...metal(10, 112, 66, 2, 38, "silver", S_SIL, 43)).add(...metal(124, 122, 66, 3, 32, "bronze", S_BRZ, 157)).add(...metal(64, 94, 72, 1, 60, "gold", S_GOLD, 100)).add(R(4, 168, 192, 14, 6), g("nav"), L("M14 173H60", W, 3, O(.4))).put("", tok(100, 66, 30, "cob", "happy")).put("translate(103 30) rotate(6) scale(.9)", crown())];
     },
     chat(){
       const b = "M54 34H146Q178 34 178 66V106Q178 138 146 138H96L62 172Q53 180 54 168L57 138H54Q22 138 22 106V66Q22 34 54 34Z";
-      return [glow("b"), L("M164 18L172 6M184 34L197 26M36 18L28 6M16 34L3 26", ICE, 7, 'class="s-rush"'), pic().add(G("rotate(-4 100 100)", P(b)), g("ice"), G("rotate(-4 100 100)", L("M58 56L78 68 58 78M142 56L122 68 142 78", NAVY, 8) + P("M56 88Q100 80 144 88 146 130 100 130T56 88Z", NAVY) + P("M64 89Q100 83 136 89L133 98Q100 93 67 98Z", W) + P("M74 121Q100 100 126 121 116 128 100 128T74 121Z", "#6C86FF") + L("M33 70Q33 45 56 45", W, 7)), S_ICE, 6)];
+      return [glow("b"), L("M164 18L172 6M184 34L197 26M36 18L28 6M16 34L3 26", ICE, 7, 'class="s-rush"'), pic().add(G("rotate(-4 100 100)", P(b)), g("ice"), G("rotate(-4 100 100)", L("M58 56L78 68 58 78M142 56L122 68 142 78", NAVY, 8) + P("M56 88Q100 80 144 88 146 130 100 130T56 88Z", NAVY) + P("M64 89Q100 83 136 89L133 98Q100 93 67 98Z", W) + P("M74 121Q100 100 126 121 116 128 100 128T74 121Z", "#6C86FF") + L("M33 70Q33 45 56 45", W, 7)), S_ICE, 6).add("M118 146H174Q190 146 190 160V172Q190 186 176 186L179 194 161 186H118Q104 186 104 172V160Q104 146 118 146Z", g("cob"), C(129, 166, 5.5, W) + C(147, 166, 5.5, W) + C(165, 166, 5.5, W) + L("M112 160Q112 153 119 153", W, 3.5, O(.8)), S_COB, 4)];
     },
     pickem(){
       return [glow("o", 100, 100, 100, .5) + L("M176 8L183 1M189 25L198 20M10 98L22 108M0 116L14 121", ICE, 6, 'class="s-rush"'), pic().put("translate(110 105) rotate(5) scale(.92)", tome("smug"))
-        .add(P(star(141, 53, 36, .64, 10, 5)) + P(star(57, 134, 27, .64, 10, 5)), "#FFE08A").put("", hoop(155, 39, 29, 18)).put("translate(37 155) rotate(-20) scale(.82)", helm("cob"))];
+        .add(P(star(141, 53, 36, .64, 10, 5)) + P(star(57, 134, 27, .64, 10, 5)), "#FFE08A").put("", hoop(155, 39, 29, 18)).put("translate(40 155) rotate(-20) scale(.82)", helm("cob"))];
     },
     path(){
       const top = (x, y, z, c) => { const t = at(x, y, 0, z) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N("8", 50, 80, 50, c === "ice" ? COB : W))]; }, way = "M14 174H132C180 174 180 118 132 118H64C18 118 18 58 64 58H146";
@@ -227,6 +231,74 @@
       const t = at(100, 100, -7), bar = (x, y, w) => R(x, y, w, 5, 2.5, "#8EA4FF");
       return [glow("b"), pic().add(G(t, R(-68, -65, 150, 145, 7)), g("sky")).add(G(t, P("M-69 -73H69Q76 -73 76 -66V48L52 73H-69Q-76 73 -76 66V-66Q-76 -73 -69 -73Z")), g("ice"), G(t, T("THE DAILY EXILE", -1, -51, 18, NAVY) + R(-66, -45, 132, 3.5, 1.5, NAVY) + T("UPSET!", -3, 3, 53, NAVY) + R(-66, 11, 132, 3.5, 1.5, NAVY) + R(-66, 21, 74, 46, 5, g("cob")) + R(-66, 52, 74, 15, 5, S_GRN) + bar(17, 22, 49) + bar(17, 32, 40) + bar(17, 42, 49) + bar(17, 52, 30) + bar(17, 62, 30)), S_ICE, 5)
         .add(G(t, P("M76 48H59Q52 48 52 55V73Z")), g("sky")).put("", hoop(73, 140, 28, 14))];
+    },
+    iq(){
+      const head = "M100 12C152 12 179 42 177 79 176 103 160 112 148 128 138 144 122 153 100 153S62 144 52 128C40 112 24 103 23 79 21 42 48 12 100 12Z", brain = "M100 37C93 28 78 28 72 36 61 33 50 41 52 52 41 57 42 72 53 77 55 90 72 95 83 88 88 95 97 95 100 90 103 95 112 95 117 88 128 95 145 90 147 77 158 72 159 57 148 52 150 41 139 33 128 36 122 28 107 28 100 37Z";
+      const fold = "M73 38Q83 43 79 53M54 55Q65 52 70 61M90 52Q79 60 88 70M56 75Q65 68 74 76M89 82Q86 77 80 80", t = "translate(65 130) scale(.7)";
+      return [glow("i", 100, 74, 104, .85) + L("M28 24L18 13M172 24L182 13M11 58L-3 53M189 58L203 53", "#FFE9AD", 6, 'class="s-rush"'), pic().add(G(t, P(J)), g("hot"), G(t, U("j-hot") + N("1", 50, 82, 48, W)))
+        .add(head, g("cob"), P("M100 22C143 22 167 45 166 77 165 89 159 97 149 100 119 109 81 109 51 100 41 97 35 89 34 77 33 45 57 22 100 22Z", W, O(.22)) + G("", E(100, 63, 62, 42, W, O(.42)), 'class="s-pulse"'))
+        .add(brain, g("brn"), L("M100 40V87", "#A63C9E", 4.5) + G("", L(fold, "#A63C9E", 4)) + G("", L(fold, "#A63C9E", 4), FLIP) + L("M58 49Q61 41 69 41M108 36Q113 32 119 36", W, 4, O(.9)))
+        .on(L("M32 66C33 45 46 31 65 24", W, 6, O(.9)) + C(76, 21, 3, W, O(.9)) + G("translate(102 127) scale(.84)", U("f-smug") + L("M4 -18Q15 -27 27 -19", NAVY, 5))).put("translate(97 28.5) rotate(-8) scale(.56)", HATS.cap("gold"))];
+    },
+    tiers(){
+      const bar = (x, y, w, a, f, side, c, s, men = "") => { const q = at(x, y, a), l = -w / 2, n = men ? men.split(" ") : []; return [G(q, R(l, -16, w, 29, 9)), g(f), G(q, L(n.length ? `M${l + 9} -4V-6Q${l + 9} -10 ${l + 13} -10` : `M${l + 8} -1V-5Q${l + 8} -10 ${l + 13} -10H${l + 21}`, W, 4, O(.9)) + T(s, n.length ? l + 25 : -2, n.length ? 11.5 : 12, n.length ? 34 : 31, c) + n.map((m, i) => G(at(l + 47 + i * 26, -11, 0, .24), P(J, "", LINE(15)) + U("j-" + m))).join("")), side, 5]; };
+      let z = ""; for (let i = 0; i < 6; i++) z += `M${16 + i * 32} 196L${27 + i * 32} 173H${42 + i * 32}L${31 + i * 32} 196Z`;
+      return [glow("y", 84, 60, 92, .55) + L("M177 88V108M160 80V100M192 104V118", ICE, 6, 'class="s-rush"'), pic().add(R(4, 173, 192, 23, 7), g("red"), P(z, NAVY) + L("M12 178H188", W, 3, O(.35)), "#7E0F06", 3)
+        .add(...bar(80, 151, 136, -2, "cob", S_COB, W, "C", "ice hot vio")).add(...bar(93, 112, 112, 3, "sky", S_SKY, W, "B", "nav gold")).add(...bar(75, 73, 92, -3, "ice", S_ICE, "#2437C9", "A", "cob")).add(...bar(90, 36, 74, 6, "gold", S_GOLD, NAVY, "S"))
+        .put("translate(93 12.3) rotate(6) scale(.43)", crown()).add(...bar(170, 146, 52, 34, "nav", S_NAV, "#FF8D78", "F"))];
+    },
+    wheel(){
+      const p = (a, q) => (100 + q * Math.sin(a * Math.PI / 180)).toFixed(1) + " " + (97 - q * Math.cos(a * Math.PI / 180)).toFixed(1), cut = (a, b, f) => P(`M100 97L${p(a, 66)}A66 66 0 0 1 ${p(b, 66)}Z`, f, LINE(5));
+      let bulbs = ""; for (let i = 0; i < 13; i++){ const [x, y] = p(26 + i * 25.67, 76).split(" "); bulbs += C(x, y, 6.2, i % 2 ? W : "#FFF3BF", LINE(3)); }
+      return [glow("y", 100, 98, 104, .7), pic().add("M70 160H130L147 190Q149 195 143 195H57Q51 195 53 190Z", g("nav"), L("M66 188H92", W, 3.5, O(.5)), S_NAV, 3).add(C(100, 97, 85), g("gold"), C(100, 97, 68, NAVY) + cut(44, 113, g("hot")) + cut(113, 180, g("ice")) + cut(180, 247, g("vio")) + cut(247, 316, g("grn")) + cut(-44, 44, g("cob")) + P(star(151, 85, 11), W, "", 0) + P(star(49, 85, 11), W) + G("translate(100 60) scale(.73)", U("f-panic")) + L("M20 84A81 81 0 0 1 60 27", W, 4.5, O(.9)) + G("", bulbs, 'class="s-pulse"'), S_GOLD, 5)
+        .add(C(100, 98, 10), g("ice"), C(100, 98, 3.6, COB)).add("M83 1H117Q125 1 121 8L104 35Q100 41 96 35L79 8Q75 1 83 1Z", g("red"), L("M87 8H102", W, 4, O(.85)), "#7E0F06", 3)];
+    },
+    squares(){
+      const t = "rotate(-9 100 108)", box = (i, j) => R(47 + i * 29, 63 + j * 29, 26, 26, 6, (i + j) % 2 ? "#7F97FF" : "#CDD9FF") + L(`M${52 + i * 29} ${72 + j * 29}V${70 + j * 29}Q${52 + i * 29} ${68 + j * 29} ${54 + i * 29} ${68 + j * 29}H${59 + i * 29}`, W, 2.5, O(.8));
+      let all = ""; for (let i = 0; i < 16; i++) all += box(i % 4, i / 4 | 0);
+      const f = "translate(120 126) rotate(-9) scale(.5)", q = "translate(150 48) rotate(-32) scale(1.2)";
+      return [glow("y", 118, 130, 90, .7), pic().add(G(t, R(16, 32, 152, 152, 17)), g("ice"), G(t, R(47, 38, 113, 20, 6, g("hot")) + R(22, 63, 20, 113, 6, g("teal")) + ["7", "0", "3", "4"].map((n, i) => N(n, 60 + i * 29, 54.5, 18, W) + N(n, 32, 82.5 + i * 29, 18, W)).join("") + all), S_ICE, 6)
+        .add(G(f, P(FL)), g("hot"), G(f, P(FL, "#FFD36B", 'transform="translate(1 6) scale(.78)"'))).add(G(at(121, 143, -9), R(-20, -19, 40, 38, 9)), g("gold"), G(at(121, 143, -9), P(star(0, 1, 13.5), "#9A5503", 'transform="translate(0 2)"') + P(star(0, 0, 13.5), W) + L("M-14 -8V-10Q-14 -13 -11 -13H-5", W, 3.5, O(.9))), S_GOLD, 4)
+        .on(L("M60 83L90 65M74 98L103 81", "#2437C9", 5)).add(G(q, P(FOOT)), g("bronze"), G(q, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.2) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 4)];
+    },
+    bingo(){
+      const t = "rotate(-7 90 100)", n = [4, 18, 31, 52, 66, 9, 22, 38, 47, 71, 0, 0, 0, 0, 0, 12, 27, 40, 58, 63, 2, 20, 35, 49, 75], d = at(160, 150, -40);
+      const ink = (x, y) => C(x, y, 11.6, "#6A3FEE") + L(`M${x - 7} ${y - 2}A7.4 7.4 0 0 1 ${x - 1} ${y - 7.2}`, "#D3C2FF", 3);
+      const cells = n.map((s, i) => { const x = 34.5 + i % 5 * 23.5, y = 73 + (i / 5 | 0) * 23.2; return R(x - 10.5, y - 10.4, 21, 20.8, 4, "#C9D5FF") + ([0, 4, 8, 16, 22].includes(i) ? ink(x, y) : s ? N(s, x, y + 5.7, 16, COB) : ""); }).join(""), row = [0, 1, 2, 3, 4].map(i => ink(34.5 + i * 23.5, 119.4)).join("");
+      return [glow("b"), pic().add(G(t, R(16, 14, 132, 172, 14)), g("ice"), G(t, P("M30 14H134Q148 14 148 28V56H16V28Q16 14 30 14Z", g("cob")) + T("BINGO", 80, 48, 39, W) + L("M23 32V29Q23 21 31 21H44", W, 4, O(.85)) + cells + R(16, 105.5, 132, 28, 0, "#FFD25E", O(.6)) + row + L("M23 121L141 117.5", NAVY, 9) + L("M23 121L141 117.5", "#FFD25E", 4.6)), S_ICE, 6)
+        .add(G(d, `<path d="M-12 -26V-34Q-12 -48 0 -48T12 -34V-26Z"/>`), "#5A35D8", G(d, L("M-5 -38Q-4 -42 1 -42", "#C9B6FF", 3.5))).add(G(d, R(-15, -30, 30, 13, 5)), g("ice")).add(G(d, R(-20, -18, 40, 62, 11)), g("vio"), G(d, R(-20, 2, 40, 24, 0, W, O(.92)) + P(star(0, 14, 9), "#5A35D8") + L("M-12 -4V-8Q-12 -11 -9 -11H-3", W, 4, O(.9))), "#3C1FA3", 4)];
+    },
+    playoffs(){
+      const l = "M14 22H40V74H14M40 48H70", sl = y => R(1, y - 10, 27, 20, 7) + R(172, y - 10, 27, 20, 7), sh = y => L(`M6 ${y - 4}H15M179 ${y - 4}H188`, W, 3.5, O(.8));
+      return [glow("y", 100, 60, 96, .7), pic().rope(l, ICE, 8).put(TURN, pic().rope(l, ICE, 8)).add(sl(22), g("gold"), sh(22)).add(sl(74), g("sky"), sh(74))
+        .put("translate(100 58) scale(.8)", cup()).add(P(star(100, 153, 35, .56, 9)), "#FFE08A").put("translate(48 151) rotate(8) scale(.86)", helm("hot")).put("translate(152 151) rotate(-8) scale(-.86 .86)", helm("teal"))];
+    },
+    call(){
+      const t = at(94, 121, -8), b = "translate(130 58) rotate(-28) scale(1.18)", fl = "translate(47 41) rotate(-12) scale(1.08)", fing = [0, 1, 2, 3].map(i => R(28, -22 + i * 17, 24, 15, 7.5)).join("");
+      return [glow("g", 100, 100, 100, .75) + L("M100 19L97 5M121 16L125 2", ICE, 6, 'class="s-rush"'), pic().add("M56 192C57 178 48 168 47 150L141 146C146 162 139 176 138 192Z", W).add(G(t, R(-39, -63, 78, 120, 15)), g("nav"), G(t, R(-32, -54, 64, 98, 8, g("grn")) + L("M-32 -28H32M-32 -4H32M-32 20H32", W, 3, O(.65)) + L("M-32 -37V-46Q-32 -54 -24 -54H-8", W, 4, O(.6)) + R(-10, 48, 20, 4, 2, SKY)), S_NAV, 4)
+        .add(G(t, fing), W, G(t, L("M34 -7H48M34 10H48M34 27H48", MIST, 2.5))).add(G(t, P("M-52 66C-58 42 -56 22 -44 10 -36 4 -26 8 -28 18 -30 26 -36 32 -34 44L-28 66Z")), W, G(t, L("M-42 18Q-36 14 -34 18", MIST, 3)))
+        .add(G("rotate(-4 98 190)", R(48, 177, 98, 17, 7)), g("cob"), G("rotate(-4 98 190)", R(48, 181, 98, 4.5, 0, ICE)), S_COB, 2)
+        .add(G(fl, P("M-37 -15C-24 -27 -12 -11 3 -19 15 -25 27 -24 38 -17L35 20C24 14 13 14 2 20 -12 27 -24 14 -40 23Z")), g("gold"), G(fl, P("M-10 -14.5C-2 -14 6 -22 16 -22L12 16C4 17 -2 22 -12 21Z", "#E98F0C", O(.35)) + T("FLAG", -3, 10, 27, NAVY, 'textLength="56" lengthAdjust="spacingAndGlyphs" transform="rotate(-3)"') + L("M-31 -13Q-26 -17 -20 -16", W, 4, O(.9))), S_GOLD, 3).add(G(fl, C(-37, 26, 8)), g("nav"), G(fl, C(-39.5, 23, 2.4, W, O(.9))))
+        .add(G(b, P(FOOT)), g("bronze"), G(b, P(STRIPE, W) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 4).on(num("?", 128, 83, 66, 11))];
+    },
+    rundown(){
+      const s = "translate(100 108) scale(1.27) translate(-50 -48)";
+      return [glow("o", 100, 116, 100, .7), pic().add(R(16, 4, 50, 13, 6.5) + R(75, 4, 50, 13, 6.5), W).add(R(134, 4, 50, 13, 6.5), "#6C86FF", R(134, 4, 24, 13, 6.5, W)).add(C(100, 116, 78), g("ring"), C(100, 116, 59, NAVY) + C(100, 116, 55, g("cob")))
+        .add(P(star(100, 126, 63, .76, 14, 90)), "#FFE08A").add(G(s, P(J)), g("ice"), G(s, U("j-ice") + N("23", 50, 80, 46, "#2437C9"))).add(C(156, 162, 28), g("hot"), P("M148 148Q148 144 152 146L171 158.5Q174 161 171 164L152 177Q148 179 148 175Z", W) + L("M137 154A21 21 0 0 1 148 143", W, 4, O(.8)), "#B43A05", 4)];
+    },
+    group(){
+      const top = (x, y, z, c, n, col = W) => { const t = at(x, y, 0, z) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N(n, 50, 82, 46, col))]; }, h = (x, y, a) => [G(at(x, y, a), R(-15, -7, 8, 15, 4) + R(-4, -9, 8, 18, 4) + R(7, -7, 8, 15, 4)), W];
+      const f = at(165, 46, 7, 1.03), foam = "M-15 4V-32Q-15 -44 -3 -44T9 -32V-9H20Q31 -9 31 2V18Q31 36 13 36H2Q-9 36 -15 28L-31 13Q-38 5 -31 -1T-18 1Z";
+      return [glow("i", 100, 104, 104, .55), pic().add("M20 6H76Q92 6 92 21V36Q92 51 76 51H48L31 65 31 51H20Q4 51 4 36V21Q4 6 20 6Z", g("ice"), T("LOL", 47, 40, 33, COB) + L("M12 23Q12 14 21 14", W, 4), S_ICE, 3)
+        .rope("M166 150Q196 128 176 80", SKY, 11).add(G(f, P(foam)), g("hot"), G(f, T("#1", 7, 27, 27, W) + L("M-7 -14V-31", W, 4, O(.85)) + L("M16.5 -8V-1M24 -7V0", "#B43A05", 3)), "#B43A05", 4)
+        .add(...top(37, 164, .72, "vio", "7")).add(...top(153, 164, .72, "gold", "3", NAVY)).put("", buddy(37, 116, 28, "smug", "ice", "beanie", "cob")).put("", buddy(153, 118, 27, "happy", "sky", "back", "hot"))
+        .add(...top(95, 160, .86, "ice", "1", "#2437C9")).put("", buddy(95, 100, 35, "happy", "cob", "hawk", "hot")).add(...h(17, 149, -24)).add(...h(64, 146, -22)).add(...h(127, 146, 22))];
+    },
+    tv(){
+      const pal = "M0 0C8 -16 26 -22 44 -10 38 -10 34 -8 32 -4 26 -8 20 -6 16 0 10 -4 4 -2 0 0Z", leaf = (a, m = 1) => G(`translate(96 86) rotate(${a}) scale(${.82 * m} .82)`, P(pal, g("grn"), LINE(3.6)));
+      return [glow("i", 86, 104, 100, .6), pic().wire("M92 48L58 10M108 48L146 8", ICE, 6).add(C(57, 9, 7) + C(147, 7, 7), g("red")).add("M52 158H70L56 194H44ZM148 158H130L144 194H156Z", g("lea")).add(R(10, 44, 180, 122, 24), g("lea"), L("M20 74V68Q20 54 34 54H62", "#FFE9D2", 5, O(.9)) + L("M24 156H176", S_LEA, 3, O(.5)), S_LEA, 6)
+        .add("M38 58H126Q142 58 142 76V134Q142 152 126 152H38Q22 152 22 134V76Q22 58 38 58Z", g("ice"), R(30, 66, 104, 78, 15, "#0E1A66") + C(52, 84, 9, W) + C(56, 81, 8, "#0E1A66") + P(spark(74, 78, 4.5) + spark(122, 78, 4) + spark(40, 104, 3.5), MIST) + P("M30 120H134V130Q134 144 119 144H45Q30 144 30 130Z", g("cob")) + P("M46 132C50 118 66 114 84 114S116 118 120 132Q104 138 83 138T46 132Z", g("sand"), LINE(3.6)) + P("M91 120C90 108 92 96 95 86L101 88C98 98 98 108 99 120Z", g("bronze"), LINE(3.4)) + leaf(-34) + leaf(8) + leaf(-30, -1) + leaf(10, -1) + L("M36 137Q41 134 46 137M112 139Q117 136 122 139", W, 2.5, O(.7)))
+        .put("", tok(66, 114, 15, "cob", "sad")).on(P("M34 92V80Q34 70 44 70H78L42 134Q34 132 34 124Z", W, O(.13))).add(C(166, 80, 14), g("gold"), L("M166 80L172 71", NAVY, 4.5)).add(C(166, 114, 11), g("silver"), L("M166 114L160 108", NAVY, 4)).on(L("M156 136H176M156 145H176", S_LEA, 4))];
     },
   };
 
@@ -313,7 +385,7 @@
   const foot = (x, y, z, r) => G(at(x, y, r, z), P(FOOT, g("sky")) + P(STRIPE, W) + L("M-13 -4H13M-8 -9V1M0 -9V1M8 -9V1", W, 3.5) + L("M-30 -8Q-20 -15 -8 -17", W, 4, O(.7)));
   const EMPTY = {
     games:() => floor() + P("M36 18A24 24 0 1 0 58 52 21 21 0 0 1 36 18Z", g("ice")) + P(spark(76, 22, 6) + spark(14, 84, 5) + spark(222, 92, 7), MIST)
-      + done("e1", pic().add(G(at(166, 134, -12, 1.05), P(FOOT)), g("sky"), foot(166, 134, 1.05, -12)).put("", tok(98, 112, 44, "cob", "sleep", 10)).add("M62 88C64 52 104 36 136 60 150 56 162 66 162 80 152 74 144 76 138 82 128 82 86 74 62 88Z", g("sky"), P("M84 60C92 53 102 50 112 50L104 77 86 80ZM126 55L136 60 143 61 134 81 120 79Z", W, O(.85))).add(C(163, 82, 9), W).add("M58 90C74 74 118 70 142 86Q146 92 140 97C118 84 80 86 66 101 56 102 54 96 58 90Z", g("ice")))
+      + done("e1", pic().add(G(at(166, 134, -12, 1.05), P(FOOT)), g("sky"), foot(166, 134, 1.05, -12)).put("", tok(98, 112, 44, "cob", "sleep", 10)).put("", nightcap()))
       + G("", T("Z", 158, 50, 20, MIST) + T("Z", 178, 38, 28, "#DCE5FF") + T("Z", 206, 34, 38, W), 'class="s-pulse"'),
     friends:() => floor() + [30, 210].map(x => C(x, 114, 27, SKY, 'fill-opacity=".12" stroke="#A9BAFF" stroke-width="4.5" stroke-dasharray="9 9" stroke-linecap="round"') + L(`M${x - 11} 114H${x + 11}M${x} 103V125`, "#EAF0FF", 6)).join("") + done("e2", pic().put("", tok(120, 102, 48, "cob", "hope", -4))) + P(spark(30, 52, 8) + spark(206, 46, 10) + spark(74, 32, 6), MIST),
     slips:() => { const t = "translate(104 90) rotate(-5) scale(1.48)"; return floor() + L("M170 124Q198 130 188 104T204 72", MIST, 4, 'stroke-dasharray="1 10"') + done("e3", pic().add(G(t, P(PAPER)), g("ice"), G(t, P("M-34 -46H34Q40 -46 40 -40V-7H-40V-40Q-40 -46 -34 -46Z", g("cob")) + G("", E(-12, -29, 8, 9.5, W) + E(12, -29, 8, 9.5, W) + C(-8.5, -32, 4, NAVY) + C(15.5, -32, 4, NAVY), 'class="s-blink"') + L("M-5 -14Q1 -17 7 -14", NAVY, 3.5) + [1, 16].map(y => R(-31, y, 62, 11, 4, "none", 'stroke="#8EA4FF" stroke-width="2.4" stroke-dasharray="4.5 4"')).join("") + L("M-35 -30V-36Q-35 -41 -30 -41H-20", W, 3, O(.8))), S_ICE, 4)
@@ -412,7 +484,7 @@
       [[150, 74, 30, "happy"], [58, 105, 27, "smug"], [242, 121, 27, "hope"]].forEach(([x, y, r, m], i) => { const q = men[i]; if (q) p.put("", buddy(x, y, r, m, q.c, i ? q.hat : "crown", q.f, q.x)); });
       return glow("y", 150, 84, 120, .55) + G("", bit(40, 40, 24, SKY) + bit(104, 24, -30, "#45E7A2") + bit(18, 88, -20, ICE) + bit(204, 20, 35, ICE) + bit(262, 44, 40, "#45E7A2") + bit(286, 92, -15, SKY) + bit(92, 66, 60, ICE) + bit(212, 66, 10, SKY), 'class="s-pulse"') + done(k, p); })], 300, 218);
   }
-  /* the eight reactions of the group chat, in our own hand. They live at 20 pixels, so the lines are thicker and the cut line only comes when the page sets --s-cut */
+  /* the reactions of the group chat, in our own hand. They live at 20 pixels, so the lines are thicker and the cut line only comes when the page sets --s-cut */
   const REACT = {
     "❤":() => pic().add("M100 178C58 148 18 118 18 74 18 44 40 24 64 24 80 24 93 32 100 46 107 32 120 24 136 24 160 24 182 44 182 74 182 118 142 148 100 178Z", g("cob"), L("M38 74Q38 48 60 45", W, 11, O(.9)), S_COB, 6),
     "👍":() => pic().add("M66 94C82 86 92 68 95 42 97 22 126 22 128 46 129 60 126 72 122 82H160C178 82 184 98 174 107 184 113 183 127 172 131 179 139 175 152 163 154 167 165 160 175 147 175H94C80 175 72 170 66 166Z", g("ice"), L("M172 107H146M171 131H142M162 154H138", NAVY, 7), S_ICE, 5).add(R(18, 86, 46, 88, 13), g("cob"), "", S_COB, 5),
@@ -422,12 +494,55 @@
     "💀":() => pic().add("M100 18C52 18 22 50 22 92 22 114 32 130 46 138V160Q46 174 60 174H140Q154 174 154 160V138C168 130 178 114 178 92 178 50 148 18 100 18Z", g("ice"), E(66, 96, 20, 23, NAVY) + E(134, 96, 20, 23, NAVY) + P("M100 114L88 136H112Z", NAVY) + L("M80 152V174M100 152V174M120 152V174", NAVY, 7) + L("M42 74Q48 48 72 40", W, 9), S_ICE, 5),
     "🤡":() => pic().add(`${P(PUFF)}<g ${FLIP}>${P(PUFF)}</g>`, g("hot")).put("", tok(100, 108, 68, "ice", "clown")).put("translate(100 104) scale(1.62)", HATS.party("vio")),
     "🐐":() => pic().put("translate(100 103) scale(1.28)", goat()),
+    "👑":() => pic().put("translate(99 112) scale(2.5)", crown()).add(C(99, 131, 10) + C(61, 134, 7.5) + C(137, 134, 7.5), g("cob")),
+    "🗑":() => pic().wire("M82 36V24Q82 16 90 16H110Q118 16 118 24V36", ICE, 9).add("M42 62H158L147 172Q146 184 134 184H66Q54 184 53 172Z", g("sky"), L("M74 84L79 160M100 84V160M126 84L121 160", S_SKY, 10)).add(G("rotate(-7 100 48)", R(28, 36, 144, 26, 11)), g("silver"), G("rotate(-7 100 48)", L("M42 46H90", W, 7)), S_SIL, 4),
+    "🍿":() => pic().add("M58 96C34 100 20 78 34 62 30 42 52 32 66 42 76 28 98 34 98 52 108 66 96 86 80 86Z", "#FFF3BF", L("M42 72Q46 60 58 62M68 50Q78 46 84 54", "#F0A92B", 7)).add("M120 92C102 84 98 62 112 52 112 32 138 24 148 40 168 36 180 56 168 70 176 88 156 102 142 94Z", "#FFF3BF", L("M126 50Q134 42 142 50M150 66Q160 62 164 72", "#F0A92B", 7)).add("M78 100C62 92 66 70 82 70 86 54 112 54 116 70 134 70 140 92 122 100Z", "#FFFBE6", L("M88 80Q98 72 108 82", "#F0A92B", 7)).add("M34 88H166L150 176Q148 186 138 186H62Q52 186 50 176Z", W, P("M34 88H60L72 186H62Q52 186 50 176ZM85 88H115L111 186H89ZM140 88H166L150 176Q148 186 138 186H128Z", g("cob"))),
+    "👀":() => pic().add(E(55, 100, 43, 62) + E(145, 100, 43, 62), W, P("M14 116A43 62 0 0 0 96 116 60 60 0 0 1 14 116ZM104 116A43 62 0 0 0 186 116 60 60 0 0 1 104 116Z", "#C9D5FF") + E(42, 106, 24, 33, NAVY) + E(132, 106, 24, 33, NAVY) + C(34, 92, 9.5, W) + C(124, 92, 9.5, W)),
+    "💯":() => pic().add(T("100", 97, 118, 116, "", 'textLength="172" lengthAdjust="spacingAndGlyphs"'), g("red")).add("M24 140Q100 124 178 128L176 143Q100 140 26 156ZM46 168Q104 156 160 157L158 171Q104 170 48 183Z", g("red")),
+    "💔":() => pic().add("M84 178C44 146 10 116 10 74 10 44 32 26 56 26 70 26 82 32 90 42L74 74 102 98 78 126Z", g("cob"), L("M30 76Q30 51 51 48", W, 11, O(.9)), S_COB, 5).add("M112 186C156 154 194 124 194 82 194 52 172 32 146 32 132 32 120 38 112 48L98 76 126 102 102 132Z", g("cob"), "", S_COB, 5),
+    "🫡":() => pic().put("translate(0 9) scale(.92)", pic().put("", tok(90, 106, 74, "cob", "salute")).add("M178 84L160 116C144 108 134 98 122 92 114 90 102 84 94 74 86 64 96 54 107 60L128 70C136 66 146 66 154 70 164 74 172 78 178 84Z", W, L("M118 78L140 88M106 74L112 78", MIST, 6)).add("M158 122L184 82 206 98Q212 103 208 109L189 137Q184 143 178 139Z", g("sky"), L("M170 129L195 91", W, 7))),
   };
   const TEAR = "M50 92C56 112 52 142 30 146 10 148 0 126 14 112 24 102 40 104 50 92Z", PUFF = "M44 76C36 60 14 66 18 84 2 88 2 110 18 114 14 132 38 138 46 124Z";
   function react(e = ""){
     const k = String(e).replace(/\ufe0f/g, ""), draw = REACT[k];
     if (!draw) return svg("react", [`<text x="100" y="152" font-size="150" text-anchor="middle">${k.replace(/[<>&]/g, "")}</text>`]);
     return svg("react", [keep("r-" + k.codePointAt(0).toString(16), () => { const p = draw(); return die("r" + k.codePointAt(0).toString(16), p.s, p.b, 10, "s-bare"); })]);
+  }
+
+  /* the guy as a whole person: the same head, an Exile jersey, shorts, legs and loud shoes. 240 by 280 */
+  A["f-salute"] = () => E(-14, -3, 9, 10.5, W) + E(12, -3, 9, 10.5, W) + C(-11, -2, 4.8, NAVY) + C(14, -2, 4.8, NAVY) + L("M-26 -17H-7M5 -17H24M-10 20H10", NAVY, 5.5);
+  A["f-shrug"] = () => E(-14, -5, 9.5, 11, W) + E(14, -5, 9.5, 11, W) + C(-14, -8, 4.6, NAVY) + C(14, -8, 4.6, NAVY) + L("M-26 -19Q-15 -28 -6 -23M6 -23Q15 -28 26 -19M-12 17Q-2 13 12 21", NAVY, 5);
+  A["f-dizzy"] = () => [-15, 15].map(x => C(x, -5, 12.5, W) + L(`M${x} -5a3 3 0 0 1 5 2a6 6 0 0 1 -11 1a8 8 0 0 1 14 -7`, NAVY, 3.6)).join("") + P("M-17 16Q-8 8 0 14T17 12Q15 31 0 30T-17 16Z", NAVY) + P("M-4 23Q4 17 11 22 12 38 4 39T-4 23Z", "#FF9C86", LINE(3));
+  A["f-wink"] = () => E(-14, -5, 11, 13, W) + C(-11, -5, 7, NAVY) + C(-14, -9, 2.8, W) + L("M6 -4Q15 -13 25 -4M-26 -23Q-16 -30 -6 -25", NAVY, 5.5) + P("M-18 8Q2 14 21 5 18 27 1 27T-18 8Z", NAVY) + P("M-8 24Q1 17 11 23 7 27 1 27T-8 24Z", SKY);
+  const SHOE = "M-13 -13H6C8 -5 14 -2 22 0 31 2 32 9 31 14H-15C-18 5 -17 -5 -13 -13Z", INDEX = "M-9 10C-15 4 -16 -5 -12 -11 -9 -14 -6 -12 -5 -8V-26C-5 -33 5 -33 5 -26V-9C10 -12 15 -8 14 -2 14 6 11 13 6 16 0 18 -5 15 -9 10Z";
+  const nightcap = () => pic().add("M62 88C64 52 104 36 136 60 150 56 162 66 162 80 152 74 144 76 138 82 128 82 86 74 62 88Z", g("sky"), P("M84 60C92 53 102 50 112 50L104 77 86 80ZM126 55L136 60 143 61 134 81 120 79Z", W, O(.85))).add(C(163, 82, 9), W).add("M58 90C74 74 118 70 142 86Q146 92 140 97C118 84 80 86 66 101 56 102 54 96 58 90Z", g("ice"));
+  const SKIN = {cob:"#4A65F6", sky:"#8197FF", ice:"#D3DDFF", vio:"#8A66FA", teal:"#33ABE2"}, SHORT = "#1C2C9C";
+  /* mood: [face, lean of the whole man, head x y lean, body x y lean, back arms, front arms, legs, more]. An arm is [path, hand x, y, turn, mirrored, pointing], a leg is [hip to knee, knee to foot, shoe x, y, turn, mirrored] */
+  const BIG = {
+    cheer:["happy", -3, [120, 76, -5], [120, 160, 0], [["M80 136Q46 128 38 82", 35, 66, -14], ["M160 136Q196 126 204 78", 207, 62, 14, 1]], [], [["M106 200L88 214", "M88 214L82 244", 74, 254, 14, 1], ["M134 200L154 212", "M154 212L166 236", 176, 246, -16]]],
+    point:["wink", 0, [112, 76, 5], [112, 160, 0], [["M150 136Q170 140 185 134", 201, 130, 82, 0, 1]], [["M74 138Q38 150 52 176T78 186", 80, 187, 100]], [["M98 200L94 222", "M94 222L90 250", 82, 256, 0, 1], ["M126 200L132 222", "M132 222L138 250", 146, 256, 0]]],
+    shrug:["shrug", 0, [120, 81, 7], [120, 164, 0], [], [["M82 140Q48 156 50 172T28 142", 22, 132, -52], ["M158 140Q192 156 190 172T212 142", 218, 132, 52, 1]], [["M106 204L102 224", "M102 224L98 250", 90, 256, 0, 1], ["M134 204L138 224", "M138 224L142 250", 150, 256, 0]]],
+    cry:["cry", 0, [120, 84, -4], [120, 166, 0], [["M82 144Q54 168 52 196", 51, 208, 188], ["M158 144Q186 168 188 196", 189, 208, 172, 1]], [], [["M108 206L106 226", "M106 226L104 250", 96, 256, 0, 1], ["M132 206L134 226", "M134 226L136 250", 144, 256, 0]]],
+    run:["happy", 9, [138, 78, 0], [118, 158, 6], [["M150 138Q178 158 200 138", 210, 128, 40, 1]], [["M86 136Q52 146 48 172T72 186", 82, 188, 96]], [["M102 198L74 214", "M74 214L42 204", 32, 194, 104], ["M130 200L160 208", "M160 208L170 240", 180, 248, -8]]],
+    dizzy:["dizzy", 7, [116, 84, -10], [122, 164, 0], [["M84 142Q54 146 36 166", 26, 174, -120], ["M160 142Q186 138 200 118", 206, 106, 34, 1]], [], [["M108 204L96 222", "M96 222L112 250", 104, 256, 0, 1], ["M134 204L150 222", "M150 222L138 250", 146, 256, 0]]],
+    sleep:["sleep", 0, [124, 122, 12], [120, 202, 0], [], [["M84 182Q58 200 80 222", 90, 228, 118], ["M156 182Q182 200 160 222", 150, 228, -118, 1]], [["M104 240L68 246", "", 0, 0, 0], ["M136 240L172 246", "", 0, 0, 0]]],
+  };
+  function big(mood, who){
+    const m = BIG[mood] ? mood : "cheer", [face, lean, [hx, hy, ha], [bx, by, ba], back, front, legs] = BIG[m], q = who ? look(who) : {c:m === "cry" ? "sky" : "cob"}, skin = SKIN[q.c], k = "big-" + m + (who ? "-" + q.c + q.hat + q.f + q.x : "");
+    return svg("big", [keep(k, () => {
+      const p = pic(), arms = l => l.forEach(([d, x, y, a, mir, idx]) => { p.rope(d, skin, 12); const q = at(x, y, a) + ` scale(${mir ? -1.05 : 1.05} 1.05)`; p.add(G(q, P(idx ? INDEX : HAND)), W, G(q, L(idx ? "M-1 -2Q4 -4 7 0M0 5Q5 3 8 6" : "M-5 7Q0 3 5 8", MIST, 3))); });
+      const shoe = (x, y, a, mir) => { const q = at(x, y, a) + ` scale(${mir ? -1 : 1} 1)`; p.add(G(q, P(SHOE)), g("hot"), G(q, P("M-16 6H30Q32 10 31 14H-15Q-17 10 -16 6Z", W) + L("M-6 -8L4 -9M-1 -2L10 -4", W, 4))); };
+      arms(back);
+      if (m !== "sleep") legs.forEach(([a, b, x, y, t, mir]) => { p.rope(b, skin, 13); shoe(x, y, t, mir); p.rope(a, SHORT, 25); });
+      else { legs.forEach(([a]) => p.rope(a, SHORT, 27)); [[48, -16], [192, 16]].forEach(([x, a]) => { const q = at(x, 246, a); p.add(G(q, P("M-15 -26Q0 -34 15 -26 24 -6 16 22 0 32 -16 22 -24 -6 -15 -26Z")), W, G(q, P("M-9 -20Q0 -25 9 -20 16 -5 10 16 0 22 -10 16 -16 -5 -9 -20Z", g("hot")) + L("M-7 -8H7M-8 2H8M-7 12H7", "#B43A05", 3.5)), S_ICE, 0); }); }
+      const t = at(bx, by, ba) + " scale(1.02) translate(-50 -48)"; p.add(G(t, P(J)), g("ice"), G(t, U("j-ice") + T("EXILE", 49, 45, 17.5, COB) + T("0", 48, 85, 45, "#2437C9")));
+      if (m === "run"){ const f = at(72, 176, -38, .82); p.add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4)), S_BRZ, 3); }
+      if (who) p.put(`rotate(${ha} ${hx} ${hy})`, buddy(hx, hy, 54, face, q.c, m === "sleep" ? "none" : q.hat, q.f, q.x)); else p.put("", tok(hx, hy, 54, q.c, face, ha)); if (m === "sleep") p.put(at(hx, hy, 0, 54 / 44) + " translate(-98 -112)", nightcap()); arms(front);
+      const under = {cheer:G("", bit(18, 40, 24, "#45E7A2") + bit(64, 14, -30, SKY) + bit(176, 12, 35, "#FFD36B") + bit(226, 36, -20, ICE) + bit(14, 116, 40, "#FFD36B") + bit(228, 118, -15, "#45E7A2") + bit(40, 176, 20, ICE) + bit(206, 182, 50, SKY), 'class="s-pulse"'),
+        run:L("M4 120H34M-4 146H22M8 230H24M14 92H40", ICE, 7, 'class="s-rush"'), sleep:G("", T("Z", 170, 50, 24, MIST) + T("Z", 191, 41, 34, "#DCE5FF") + T("Z", 219, 34, 46, W), 'class="s-pulse"'),
+        cry:E(120, 266, 92, 12, "#36B3EA", O(.75)) + E(112, 264, 60, 6, W, O(.35)), dizzy:"", point:L("M210 100L219 93M214 158L224 165", ICE, 6, 'class="s-rush"'), shrug:T("?", 40, 74, 44, MIST, 'transform="rotate(-14 40 60)"') + T("?", 204, 58, 34, "#DCE5FF", 'transform="rotate(12 204 46)"')}[m];
+      const over = m === "dizzy" ? `<g class="s-pulse">${L("M62 41A58 17 0 0 1 174 31", "#FFE9AD", 5, 'stroke-dasharray="2 11"')}${done("bigs", pic().add(star(62, 40, 15) + star(118, 18, 17) + star(174, 32, 14), g("gold")))}</g>` : m === "cry" ? done("bigt", pic().add("M44 96C51 106 54 110 54 115A10 10 0 0 1 34 115C34 110 37 106 44 96ZM198 90C205 100 208 104 208 109A10 10 0 0 1 188 109C188 104 191 100 198 90ZM30 138C35 146 38 149 38 153A8 8 0 0 1 22 153C22 149 25 146 30 138ZM212 134C217 142 220 145 220 149A8 8 0 0 1 204 149C204 145 207 142 212 134Z", g("teal"))) : "";
+      return glow(m === "cry" ? "b" : "i", 120, 130, 130, .5) + (m === "cheer" || m === "cry" ? "" : E(120, 266, 78, 10, "#050A2C", O(.4))) + under + G((who ? "translate(10 23) scale(.918) " : "") + (lean ? `rotate(${lean} 120 200)` : ""), done(k, p)) + (who ? G("translate(10 23) scale(.918)", over) : over); })], 240, 280);
   }
 
   /* exile is a real place: hand it the ids of everybody who is out and they sit on the island with their own hats. The sign counts them all, the first six get a spot */
@@ -527,5 +642,5 @@
   }
 
   window.STK = {game, level, badge, flame, coins, stamp, coin:coin1, trophy:one("trophy"), shield:one("shield"), crown:one("crown"), gift:one("gift"), lock:one("lock"), megaphone:one("megaphone"),
-    games:Object.keys(GAME), badges:Object.keys(BADGE), levels:LEVEL.map(l => l[0]), empties:Object.keys(EMPTY), empty, guy:guy1, island, podium, react, image, reacts:Object.keys(REACT), moods:Object.keys(MOODS), hats:Object.keys(HATS), ball:ball1, place, penny, pennies:Object.keys(PEN), books, pack, medal:prize};
+    games:Object.keys(GAME), badges:Object.keys(BADGE), levels:LEVEL.map(l => l[0]), empties:Object.keys(EMPTY), empty, guy:guy1, island, podium, react, image, reacts:Object.keys(REACT), moods:Object.keys(MOODS), hats:Object.keys(HATS), big, bigs:Object.keys(BIG), ball:ball1, place, penny, pennies:Object.keys(PEN), books, pack, medal:prize};
 })();
