@@ -62,18 +62,23 @@
     <div class="hero__in">
       <div class="hero__t">
         <h1>Lines</h1>
-        <p class="sub">The sportsbooks, side by side. <b class="ln-gold">Gold</b> is the best price.</p>
+        <p class="sub">Guess the number first. Then see what every book says.</p>
       </div>
       <span class="hero__s ln-hero__s" id="ln-sticker" aria-hidden="true"></span>
       <div class="ln-side" id="ln-side"></div>
     </div>
   </header>
 
+  <!-- the game for everybody who does not read prices (guess.js) -->
+  <section class="lg pan" id="ln-guess" aria-labelledby="lg-h"><div class="lg__top"><h2 id="lg-h">You set the line</h2></div><div class="lg__body lg__wait" aria-hidden="true"><span class="skel" style="height:112px"></span><span class="skel" style="height:46px"></span><span class="skel" style="height:74px"></span><span class="skel" style="height:62px"></span></div></section>
+  <script>if(/[?&](line|game|of|stat)=|view=(players|hot)/.test(location.search))document.getElementById("ln-guess").hidden=true</script>
+
   <div class="ln-bar">
     <div id="ln-league" class="ln-bar__l"><div class="seg"><button type="button" aria-pressed="true">NFL</button><button type="button" aria-pressed="false">NBA</button></div></div>
     <button class="btn btn--small btn--ghost ln-how" type="button" id="ln-how"><span class="ln-how__q" aria-hidden="true">?</span>How to read this</button>
     <div id="ln-views" class="ln-bar__v"><div class="seg" role="group" aria-label="What to show"><button type="button" data-v="games" aria-pressed="true">Games</button><button type="button" data-v="players" aria-pressed="false">Players</button><button type="button" data-v="hot" aria-pressed="false">Hot</button></div></div>
     <p class="ln-at" id="ln-at"><i aria-hidden="true"></i><span>Getting the lines</span></p>
+    <p class="ln-best"><b class="ln-gold">Gold</b> is the best price.</p>
   </div>
 
   <div class="ln-body" id="ln-body">
@@ -118,6 +123,7 @@
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
 <script defer src="/pocket.js"></script>
+<script defer src="/guess.js"></script>
 <script defer src="/lines.js"></script>
 </body>
 </html>

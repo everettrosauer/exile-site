@@ -275,7 +275,7 @@
     if (rec.at || rec.f.length) { freeze(); hisStar(D.games, rec); keep(); } else freeze();
     if (D.games.some(x => !isOpen(x) && chance(x) === null && AR.now() - start(x) < 7 * 3600e3)) { try { (await AR.api("lines", {league:lg}, 6e5)).games.forEach(x => { if (typeof x.chance === "number") closing[x.id] = x.chance; }); } catch (_) {} if (my !== trip) return; }
     if (first) nav(); const was = T && !first ? {a:T.me.pts, b:T.his.pts, s:T.started} : null; draw(); if (first) talk(pickOne(opener(T)), mood(T), true); else if (was && (was.a !== T.me.pts || was.b !== T.his.pts || was.s !== T.started)) talk(pickOne(opener(T)), mood(T)); settle();
-    if (first){ record(); $("pk-next").hidden = false; if (!$("pk-next").firstChild) $("pk-next").append(AR.next("pickem")); old(); }
+    if (first){ record(); $("pk-next").hidden = false; if (!$("pk-next").firstChild) $("pk-next").append(AR.next("pickem")); old(); AR.store.set("pk_h", $("pk-side").offsetHeight); }      /* so tall is the scoreboard here: the gray box takes that height next time, and nothing jumps */
   }
   const tick = () => { if (document.hidden || !D) return; const live = D.games.some(isLive), sig = D.games.filter(isOpen).length; if ((live && Date.now() - seenAt >= 20e3) || (tick.n !== undefined && tick.n !== sig && tick.k === D.key)) load(true); tick.n = sig; tick.k = D.key; };
   let wide = innerWidth; const again = () => { if ($("pk-say").textContent) hug($("pk-say")); }; addEventListener("resize", () => { if (innerWidth !== wide){ wide = innerWidth; again(); } }); document.fonts.ready.then(again);

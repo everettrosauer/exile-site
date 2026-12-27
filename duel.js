@@ -2,6 +2,7 @@
    and the buddy has the other side of all five. The buddy may steal one call, taps "It's on" and sends the link back, so both have the same fight.
    The link carries everything (#d=...): boards, lines, sides, the number of each line at that time, the stake, first names. No server knows about it.
    Numbers and results come from the boards of the knockout, so a duel settles itself. Every duel this device has seen stays here (AR.store "duels").
+   With live links on (room.js) it is one short link for both, and the answer comes by itself: see "live" further down. The code stays the same, it only travels another way.
    A link that comes later may only add an answer: a name, a time and one steal. Calls, numbers, names and dare stay the ones this device saved first (see open).
    Words used below: role "a" is the challenger, always on the left. Role "b" is the buddy, always on the right. Side "a" is over (or yes), "b" is under (or no). */
 (function(){
@@ -46,7 +47,7 @@
       return d;
     } catch (_) { return null; }
   }
-  const url = d => location.origin + "/duel#d=" + pack(d), key = d => d.id + (d.to ? "." + d.to.tag : ""), mix = n => { const a = new Uint8Array(n), abc = "abcdefghijkmnpqrstuvwxyz23456789"; crypto.getRandomValues(a); return Array.from(a, x => abc[x % abc.length]).join(""); };
+  const long = d => location.origin + "/duel#d=" + pack(d), url = d => linked(d) ? S.L.Y.url() : long(d), key = d => d.id + (d.to ? "." + d.to.tag : ""), mix = n => { const a = new Uint8Array(n), abc = "abcdefghijkmnpqrstuvwxyz23456789"; crypto.getRandomValues(a); return Array.from(a, x => abc[x % abc.length]).join(""); };
 
   /* ---------- the duels of this device: {k, code, role, at, sent, paid, res:{a, b, win}} newest first ---------- */
   const book = () => { const a = AR.store.get(KEEP); return Array.isArray(a) ? a.filter(r => r && typeof r.code === "string" && typeof r.k === "string") : []; };
@@ -123,9 +124,9 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   const paper = (d, o) => { o = o || {}; const n = h("div", "du-paper" + (o.paid ? " is-paid" : ""), el("small", "du-paper__h", o.head || "The dare"), h("p", null, el("b", null, o.who || "The loser"), " " + stakeOf(d) + "."), h("span", "du-paper__f", h("span", null, el("i", null, d.from), el("small", null, "signed")), h("span", null, el("i", null, d.to ? d.to.name : "Sign here"), el("small", null, d.to ? "signed" : "not yet")))); if (o.paid) n.append(h("span", "du-paper__s", STK.stamp("Paid"))); return n; };
 
   /* ---------- the pages ---------- */
-  function show(view, ...kids){ S.view = view; S.sig = ""; clearTimeout(S.timer); root.className = "is-" + view; AR.fill(root, ...kids); window.scrollTo(0, 0); }
+  function show(view, ...kids){ if (S.L && !/^(sent|poster|fight|load|stake|err)$/.test(view)) quit(); S.view = view; S.sig = ""; clearTimeout(S.timer); root.className = "is-" + view; AR.fill(root, ...kids); window.scrollTo(0, 0); }
   const none = (t, p, ...go) => h("section", "du-none", h("div", "du-none__a", STK.big("shrug", idOf("Jake", "b"))), AR.loud(el("h1", "du-h2"), t), el("p", "du-line", p), h("div", "du-none__go", ...go));
-  const at = code => { try { history.replaceState(null, "", code ? "#d=" + code : location.pathname); } catch (_) {} };
+  const at = code => { try { history.replaceState(null, "", S.L && S.L.Y.live && code !== "" ? S.L.Y.url() : code ? "#d=" + code : code === "" ? location.pathname : location.href); } catch (_) {} };
   const start = () => { at(""); S.vs = ""; S.picks = []; S.stake = null; S.own = ""; make(); };
   const SAMPLE = {id:"sample", from:"Maya", to:{name:"Jake", steal:-1, at:0, out:0, tag:"none"}, stake:0, calls:[]};
 
@@ -133,12 +134,12 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     at(""); S.rec = S.d = null; const list = book(), go = AR.btnIco("bolt", "Call somebody out", "btn btn--loud btn--wide is-go", start);
     const steps = h("ol", "du-steps", ...[["swap", "You make 5 calls"], ["send", "Your buddy gets the other side"], ["cup", "The loser does the dare"]].map(([k, t], i) => h("li", null, h("span", "du-steps__i", ico(k), el("b", null, String(i + 1))), el("span", null, t))));
     show("home", h("section", "du-home", h("div", "du-post du-post--home", h("div", "du-post__t", el("h1", "du-h1", "1 on 1"), el("p", "du-line", "Five calls. Your buddy gets the other side.")), faces(SAMPLE, [h("span", "du-plate du-plate--a", "Maya"), h("span", "du-plate du-plate--b", "Jake")]), h("div", "du-post__go", go)), h("div", "du-home__s", steps, list.length ? mine(list) : null)));
-    if (list.length) refresh(list);
+    if (list.length) refresh(list); if (LIVE && list.length) look(list);
   }
   /* your duels: who is open, and the record against every buddy */
   function mine(list){
     const rows = [], done = new Map(); list.forEach(r => { const d = read(r.code); if (!d) return; const me = r.role === "w" ? "" : r.role; if (r.res && d.to && me){ const k = nameOf(d, foe(me)), t = done.get(k) || {k, w:0, l:0, e:0, r, d, me}; if (r.res.win === me) t.w++; else if (r.res.win) t.l++; else t.e++; done.set(k, t); } if (!r.res || (me && r.res.win && r.res.win !== me && !r.paid)) rows.push([r, d, me]); });
-    const one = ([r, d, me]) => { const him = me ? nameOf(d, foe(me)) : d.from + " and " + (d.to ? d.to.name : ""), b = btn("", "du-mine__r", () => open(d, r)), s = r.res ? null : score(d), owe = r.res ? "You still owe. Pay up." : ""; b.append(h("span", "du-mine__f", d.to ? head(d, me === "b" ? "a" : "b", r.res ? "smug" : "hope") : STK.guy("sleep", "x")), h("span", "du-mine__t", el("b", null, d.to ? him : "No answer yet"), el("small", null, owe || (!d.to ? "Send the link again" : s && s.begun ? "It is on right now" : "Waiting for the games"))), d.to && s && s.begun ? h("b", "n du-mine__n", (me === "b" ? s.b + " : " + s.a : s.a + " : " + s.b)) : ico("next")); return b; };
+    const one = ([r, d, me]) => { const him = me ? nameOf(d, foe(me)) : d.from + " and " + (d.to ? d.to.name : ""), b = btn("", "du-mine__r", () => open(d, r)), s = r.res ? null : score(d), owe = r.res ? "You still owe. Pay up." : ""; b.append(h("span", "du-mine__f", d.to ? head(d, me === "b" ? "a" : "b", r.res ? "smug" : "hope") : STK.guy("sleep", "x")), h("span", "du-mine__t", el("b", null, d.to ? him : "No answer yet"), el("small", null, owe || (!d.to ? (LIVE && ROOM.has("duel", d.id) ? "Waiting for a yes" : "Send the link again") : s && s.begun ? "It is on right now" : "Waiting for the games"))), d.to && s && s.begun ? h("b", "n du-mine__n", (me === "b" ? s.b + " : " + s.a : s.a + " : " + s.b)) : ico("next")); return b; };
     const recs = [...done.values()].sort((a, b) => b.w + b.l - a.w - a.l).slice(0, 6);
     return h("section", "du-mine", el("h2", null, "Your duels"), rows.length ? h("div", "du-mine__l", ...rows.slice(0, 6).map(one)) : null, recs.length ? h("div", "du-recs", ...recs.map(t => { const b = btn("", "du-rec", () => open(t.d, t.r)); b.append(h("span", "du-mine__f", head(t.d, foe(t.me), t.w > t.l ? "sad" : t.w < t.l ? "happy" : "hope")), h("span", null, "You ", el("b", "n", String(t.w)), ", " + t.k + " ", el("b", "n", String(t.l)), t.e ? h("small", null, AR.plural(t.e, "tie")) : null)); return b; })) : null);
   }
@@ -189,15 +190,16 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     mine.i.addEventListener("input", check); who.i.addEventListener("input", () => ahead(name_(who.i.value)));
     const spin = AR.btnIco("dice", "Spin for it", "btn btn--small", () => { if (S.spin) return; S.spin = true; const end = Math.floor(Math.random() * STAKES.length); let k = 0, n = AR.CALM.matches ? 0 : 14; const go = () => { if (S.view !== "stake"){ S.spin = false; return; } if (n-- > 0){ put((end + n + 1) % STAKES.length); snd("tick"); setTimeout(go, 50 + k++ * 14); } else { put(end); S.spin = false; snd("stamp"); const b = grid.children[end]; b.classList.add("is-hit"); setTimeout(() => b.classList.remove("is-hit"), 600); if (b.scrollIntoViewIfNeeded) b.scrollIntoViewIfNeeded(); } }; go(); });
     const five = h("div", "du-five", ...S.picks.map(p => h("span", "du-five__s", pic(p.l), h("small", null, AR.mark(p.l, p.s), el("b", null, last(p.l)))))), back = AR.btnIco("back", "The five", "linkbtn du-back", () => { S.view = "make"; make(); });
-    show("stake", h("section", "du-st", h("div", "du-st__h", back, el("h1", "du-h2", "What does the loser do?")), words, h("div", "du-st__g", h("div", null, h("div", "hd du-st__hd", el("h2", null, "Tap one"), spin), grid), h("div", "du-st__s", h("div", "pan du-st__p", mine.f, who.f, note, five, send, el("p", "form__fine", "Free and just for fun. The link is the whole duel, nobody else sees it."))))));
-    put(S.stake === null ? 0 : S.stake, true); if (S.own) check();
+    show("stake", h("section", "du-st", h("div", "du-st__h", back, el("h1", "du-h2", "What does the loser do?")), words, h("div", "du-st__g", h("div", null, h("div", "hd du-st__hd", el("h2", null, "Tap one"), spin), grid), h("div", "du-st__s", h("div", "pan du-st__p", mine.f, who.f, note, five, send, el("p", "form__fine", LIVE ? "Free and just for fun. Only people with the link can see it." : "Free and just for fun. The link is the whole duel, nobody else sees it."))))));
+    put(S.stake === null ? 0 : S.stake, true); if (S.own) check(); if (LIVE){ S.mk = S.mk || mix(6); line(mk(who.i.value), null, {make:true}); S.L.Y.push(); }
   }
+  const mk = n => ({id:S.mk, from:name_(n) || "A friend", stake:typeof S.stake === "number" || S.stake ? S.stake : 0, calls:S.picks.map(p => ({b:p.l.bd, l:p.l.id, s:p.s, n:p.l.line}))});
   const look_ = d => JSON.stringify([d.from, d.stake, d.calls]), draft = n => ({id:"draft1", from:n, stake:S.stake, calls:S.picks.map(p => ({b:p.l.bd, l:p.l.id, s:p.s, n:p.l.line}))});
-  function ahead(n){ clearTimeout(S.wait); S.wait = setTimeout(() => { if (S.view !== "stake" || !n || (typeof S.stake !== "number" && !S.stake)) return; const d = draft(n), k = look_(d); if (S.pre && S.pre.k === k) return; draw(d, "call").then(file => { S.pre = {k, file}; }).catch(() => {}); }, 450); }
+  function ahead(n){ clearTimeout(S.wait); S.wait = setTimeout(() => { if (S.view !== "stake") return; if (S.L && S.L.make){ S.L.d = mk(n); S.L.Y.push(); } if (!n || (typeof S.stake !== "number" && !S.stake)) return; const d = draft(n), k = look_(d); if (S.pre && S.pre.k === k) return; draw(d, "call").then(file => { S.pre = {k, file}; }).catch(() => {}); }, 450); }
   async function ship(who, note){
     const n = name_(who.i.value); if (typeof S.stake !== "number" && !S.stake){ note.say("The loser has to do something. Tap one.", true); return; } if (!n){ note.say("Your buddy has to know who is calling. Add a name.", true); who.i.focus(); return; }
     if (S.picks.some(p => !open_(p.l))){ AR.toast("A game just started. Pick a new one."); S.picks = S.picks.filter(p => open_(p.l)); make(); return; } if (!AR.store.get("ko_name")) AR.store.set("ko_name", n);
-    const d = {id:mix(6), from:n, stake:S.stake, calls:S.picks.map(p => ({b:p.l.bd, l:p.l.id, s:p.s, n:p.l.line}))}, rec = {k:d.id, code:pack(d), role:"a", at:Date.now()}; keep(rec); at(rec.code); S.steal = -1; S.d = d; S.rec = rec; const f = S.pre && S.pre.k === look_(d) ? S.pre.file : null, q = share(d, "call", null, f); sent(d, rec, true, f); q(); snd("fly");
+    const L = S.L && S.L.make ? S.L : null, d = {id:L ? S.mk : mix(6), from:n, stake:S.stake, calls:S.picks.map(p => ({b:p.l.bd, l:p.l.id, s:p.s, n:p.l.line}))}, rec = {k:d.id, code:pack(d), role:"a", at:Date.now()}; if (L){ const w = firm(L.d); if (w !== firm(d)) rec.was = [w]; L.make = false; L.d = d; L.rec = rec; L.Y.push(); } S.mk = ""; keep(rec); at(rec.code); S.steal = -1; S.d = d; S.rec = rec; const f = S.pre && S.pre.k === look_(d) ? S.pre.file : null, q = share(d, "call", null, f); sent(d, rec, true, f); q(); snd("fly");
   }
   /* what goes into the chat. The picture is drawn ahead of time, so the phone's sheet opens on the tap itself */
   const TEXT = {call:d => d.from + " calls you out. Five calls, you get the other side of all five. The loser " + stakeOf(d) + ".", on:d => "It's on, " + d.from + ". " + (d.to.steal >= 0 ? "I stole one of your calls. " : "") + "Open this so we both see the same fight.", fight:d => d.from + " against " + d.to.name + ". Five calls, 1 on 1.", end:(d, s) => s.win ? nameOf(d, s.win) + " beat " + nameOf(d, foe(s.win)) + " " + Math.max(s.a, s.b) + " to " + Math.min(s.a, s.b) + ". " + nameOf(d, foe(s.win)) + " " + stakeOf(d) + "." : "A tie. Nobody does the thing. Run it back."};
@@ -209,9 +211,9 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   /* too many games have started: nobody can say yes to this one any more */
   const gone = d => d.calls.every(c => lineOf(c)) && NEED - d.calls.filter(c => begun(lineOf(c))).length < LEAST;
   function sent(d, rec, fresh, f0){
-    S.d = d; S.rec = rec; S.steal = -1; const q = share(d, "call", null, f0), late = S.late = !fresh && gone(d);
+    line(d, rec); if (S.L && S.L.d.to){ S.view = "sent"; arrive(S.L.d); return; } S.d = d; S.rec = rec; S.steal = -1; const q = share(d, "call", null, f0), late = S.late = !fresh && gone(d);
     const f = h("div", "du-face", h("span", "du-face__a", head(d, "a")), h("span", "du-face__b du-face__no", STK.guy("sleep", idOf("Jake", "b"))), el("i", "du-face__z"), h("b", "du-vs", "VS"), h("span", "du-plate du-plate--a", d.from), h("span", "du-plate du-plate--b", "???"));
-    show("sent", h("section", "du-sent", h("div", "du-post", h("div", "du-post__t", el("h1", "du-h2", fresh ? "The glove is thrown" : late ? "Nobody showed up" : "No answer yet"), el("p", "du-line", late ? "The games have started, so it is too late to say yes. Did your buddy answer in time? Then open the link that came back." : "Your buddy taps It's on and sends the link back. Open it and the fight starts here.")), f, late ? h("div", "du-post__go", AR.btnIco("bolt", "Call somebody else out", "btn btn--loud btn--wide is-go", start)) : h("div", "du-post__go", AR.btnIco("send", "Send it again", "btn btn--loud btn--wide is-go", q), h("div", "du-two", AR.btnIco("copy", "Copy the link", "btn btn--ghost btn--small", () => copy(url(d))), AR.btnIco("bolt", "New duel", "btn btn--ghost btn--small", start)))), h("div", "du-side", paper(d), h("div", "du-list", ...d.calls.map((_, i) => row(d, judge(d, i)))))));
+    show("sent", h("section", "du-sent", h("div", "du-post", h("div", "du-post__t", el("h1", "du-h2", fresh ? "The glove is thrown" : late ? "Nobody showed up" : "No answer yet"), el("p", "du-line", late ? "The games have started, so it is too late to say yes. Did your buddy answer in time? Then open the link that came back." : S.L ? "Your buddy taps It's on, and the fight starts right here by itself." : "Your buddy taps It's on and sends the link back. Open it and the fight starts here."), late ? null : chip({live:"Waiting for a yes", saving:"Waiting for a yes"})), f, late ? h("div", "du-post__go", AR.btnIco("bolt", "Call somebody else out", "btn btn--loud btn--wide is-go", start)) : h("div", "du-post__go", AR.btnIco("send", "Send it again", "btn btn--loud btn--wide is-go", q), h("div", "du-two", S.L ? AR.btnIco("games", "Show a code", "btn btn--ghost btn--small", () => linked(d) ? code_(d) : copy(url(d))) : AR.btnIco("copy", "Copy the link", "btn btn--ghost btn--small", () => copy(url(d))), AR.btnIco("bolt", "New duel", "btn btn--ghost btn--small", start)))), h("div", "du-side", paper(d), h("div", "du-list", ...d.calls.map((_, i) => row(d, judge(d, i)))))));
     if (!S.board.size || d.calls.some(c => !lineOf(c))) ask([...new Set(d.calls.map(c => c.b))]).then(() => { if (S.view === "sent" && S.d === d){ if (!late && !fresh && gone(d)) return sent(d, rec, false, f0); const n = root.querySelector(".du-list"); if (n) n.replaceChildren(...d.calls.map((_, i) => row(d, judge(d, i)))); } }).catch(() => {});
   }
 
@@ -219,26 +221,26 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   const boardsOf = d => [...new Set(d.calls.map(c => c.b))];
   const wait = () => show("load", h("section", "du-post du-post--wait", h("div", "du-post__t", el("h1", "du-h2", "Somebody wants a word"), el("p", "du-line", "Getting the ring ready.")), h("div", "du-face du-face--wait"), el("span", "skel du-skel")));
   async function poster(d){
-    S.d = d; S.rec = null; S.steal = -1; wait(); try { await ask(boardsOf(d)); } catch (e) { show("err", none("The ring lights are out", e.message, btn("Try again", "btn is-go", () => poster(d)))); return; } if (S.d !== d) return;
+    line(d, null); S.d = d; S.rec = null; S.steal = -1; wait(); try { await ask(boardsOf(d)); } catch (e) { show("err", none("The ring lights are out", e.message, btn("Try again", "btn is-go", () => poster(d)))); return; } if (S.d !== d) return;
     const late = d.calls.map((c, i) => begun(lineOf(c)) ? i : -1).filter(i => i >= 0), left = NEED - late.length; if (left < LEAST){ offed(d, late.length); return; }
     const who = AR.field("Your first name", {type:"text", maxlength:"30", autocomplete:"given-name", placeholder:"Jake", id:"du-name", enterkeyhint:"done"}), note = AR.status(), go = AR.btnIco("bolt", "It's on", "btn btn--loud btn--wide is-go", () => accept(d, who, note)), list = h("div", "du-list du-list--steal"), tip = h("p", "du-tip"); who.i.value = name_(AR.store.get("ko_name") || "");
     const fill = hot => { list.replaceChildren(...d.calls.map((_, i) => { const x = judge(d, i), out = late.includes(i); if (out) Object.assign(x, {st:"out", why:x.l ? "Started already" : "That line is gone", win:null}); return row(d, x, out ? {off:true} : {steal:() => { S.steal = S.steal === i ? -1 : i; AR.buzz(16); snd(S.steal === i ? "rip" : "tap"); fill(i); say(S.steal === i ? "Stolen." : "Given back."); }}); })); if (hot !== undefined){ const n = list.children[hot]; n.classList.add("is-swap"); n.focus({preventScroll:true}); }
       const st = S.steal >= 0 ? lineOf(d.calls[S.steal]) : null; tip.replaceChildren(ico(st ? "check" : "swap"), st ? h("span", null, el("b", null, "Stolen. "), "You take " + AR.say(st, d.calls[S.steal].s) + ". " + d.from + " gets stuck with the other side.") : h("span", null, el("b", null, "Steal one. "), "Tap a call and it flips. You get one.")); tip.classList.toggle("is-on", !!st); };
     const ex = lineOf(d.calls.find((_, i) => !late.includes(i))), exS = d.calls.find((_, i) => !late.includes(i)).s; fill();
-    show("poster", h("section", "du-chal", h("div", "du-post du-post--full", h("div", "du-post__t", h("h1", "du-h1 du-h1--name", loud("du-who", d.from), el("span", null, "calls you out.")), el("p", "du-line", d.from + " says " + short(ex, exS).toLowerCase() + ". You get " + short(ex, other(exS)).toLowerCase() + ". All five times.")), faces(d, [h("span", "du-plate du-plate--a", d.from), h("span", "du-plate du-plate--b", "You")])), h("div", "du-side", late.length ? h("p", "du-tip is-late", ico("clock"), h("span", null, AR.plural(late.length, "game") + " already started. " + left + " calls are left, that is still a fight.")) : null, tip, h("div", "du-names", el("span", null, d.from), el("span", null, "You")), list, paper(d), h("div", "pan du-in", who.f, note)), h("div", "du-bell", go)));
+    show("poster", h("section", "du-chal", h("div", "du-post du-post--full", h("div", "du-post__t", h("h1", "du-h1 du-h1--name", loud("du-who", d.from), el("span", null, "calls you out.")), el("p", "du-line", d.from + " says " + short(ex, exS).toLowerCase() + ". You get " + short(ex, other(exS)).toLowerCase() + ". All five times.")), faces(d, [h("span", "du-plate du-plate--a", d.from), h("span", "du-plate du-plate--b", "You")])), h("div", "du-side", late.length ? h("p", "du-tip is-late", ico("clock"), h("span", null, AR.plural(late.length, "game") + " already started. " + left + " calls are left, that is still a fight.")) : null, tip, h("div", "du-names", el("span", null, d.from), el("span", null, "You")), list, paper(d), h("div", "pan du-in", who.f, note)), h("div", "du-bell", chip(QUIET), go)));
     const again = setInterval(() => { if (S.view !== "poster" || S.d !== d){ clearInterval(again); return; } if (document.hidden) return; if (d.calls.filter(c => begun(lineOf(c))).length !== late.length){ clearInterval(again); poster(d); } }, 5000);
   }
   function offed(d, n){ show("off", none("This duel is off", n >= NEED ? "All five games started before you got here. Nobody's fault. Okay, a little bit yours." : AR.plural(n, "game") + " started before you got here, and " + (NEED - n) + " calls are not a fight. Call " + d.from + " out yourself.", AR.btnIco("bolt", "Call back", "btn btn--loud is-go", () => { S.stake = d.stake; S.own = typeof d.stake === "string" ? d.stake : ""; S.picks = []; S.vs = d.from; at(""); make().then(() => { if (S.view === "make" && root.querySelector(".kgrid .kc")) deal(); }); }))); }
   async function accept(d, who, note){
     const n = name_(who.i.value); if (!n){ note.say("Sign it with your name first.", true); who.i.focus(); if (who.i.scrollIntoView) who.i.scrollIntoView({block:"center"}); return; } if (S.busy) return; if (!AR.store.get("ko_name")) AR.store.set("ko_name", n);
     let out = 0; d.calls.forEach((c, i) => { if (begun(lineOf(c))) out |= 1 << i; }); if (NEED - d.calls.filter((_, i) => out >> i & 1).length < LEAST){ offed(d, d.calls.filter((_, i) => out >> i & 1).length); return; }
-    const x = Object.assign({}, d, {to:{name:n === d.from ? cut(n, 13) + "2" : n, steal:out >> Math.max(0, S.steal) & 1 ? -1 : S.steal, at:Math.floor(AR.now() / 1000), out, tag:mix(4)}}), rec = {k:key(x), code:pack(x), role:"b", at:Date.now(), sent:false}; keep(rec); at(rec.code); S.busy = true; await bell(x); S.busy = false; fight(x, rec);
+    const x = Object.assign({}, d, {to:{name:n === d.from ? cut(n, 13) + "2" : n, steal:out >> Math.max(0, S.steal) & 1 ? -1 : S.steal, at:Math.floor(AR.now() / 1000), out, tag:mix(4)}}), rec = {k:key(x), code:pack(x), role:"b", at:Date.now(), sent:false}, L = S.L; if (L){ if (L.d.to) return slow(L.d); L.d = x; L.rec = rec; if (L.via) rec.live = true; L.Y.push(); } keep(rec); at(rec.code); S.busy = true; await bell(x); S.busy = false; if (L && L.d.to && key(L.d) !== key(x)) return slow(L.d); fight(x, rec);
   }
   const bell = (d, mine) => { snd("horn"); const a = head(d, "a", "smug"), b = head(d, "b", "smug"); return AR.boom({title:"It's on", text:mine && d.to.steal >= 0 ? d.to.name + " is in, and stole one of your calls." : d.from + " against " + d.to.name + ". Five calls. One dare.", art:[h("span", "du-boom", h("span", null, a), h("span", null, b))], confetti:90, ms:2100}); };
 
   /* ---------- the fight: a tug of war over the exile pit ---------- */
   function fight(d, rec){
-    S.d = d; S.rec = rec; S.steal = -1;
+    line(d, rec); if (rec.paid) d.paid = true; S.d = d; S.rec = rec; S.steal = -1;
     const man = r => h("span", "du-side" + r, h("span", "du-body", puller(), h("span", "du-head"))), a = man("a"), b = man("b"), ring = h("div", "du-ring", el("i", "du-ring__l"), h("div", "du-pit", el("b", null, "Exile")), h("div", "du-tug", el("i", "du-rope"), el("i", "du-knot"), a, b)); ring.setAttribute("role", "img"); a.className = "du-man-a"; b.className = "du-man-b"; S.ring = ring; S.men = {a, b}; if (window.IntersectionObserver) new IntersectionObserver(e => ring.classList.toggle("is-off", !e[e.length - 1].isIntersecting)).observe(ring); S.mood = {};
     const parts = S.parts = {head:h("div", "du-score"), word:h("div", "du-word"), top:h("div", "du-top"), act:h("div", "du-act"), l:h("div", "du-col du-col--l"), r:h("div", "du-col du-col--r"), need:h("div", "du-needs"), stk:h("div")};
     show("fight", h("section", "du-fight", el("h1", "sr", nameOf(d, "a") + " against " + nameOf(d, "b")), h("div", "du-mid", parts.top, h("div", "du-stage", parts.head, ring, parts.word), parts.stk), parts.l, h("div", "du-colr", parts.r, parts.need), parts.act)); paint(); poll(true);
@@ -278,12 +280,14 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     if (s.over){
       const w = s.win, l = w ? foe(w) : "", hi = Math.max(s.a, s.b), lo = Math.min(s.a, s.b), q = share(d, "end", s), owed = !!w && !rec.paid && !!me;
       kids.push(h("div", "du-end" + (w ? "" : " is-tie"), h("div", "du-end__p", w ? STK.big("cheer", who_(d, w)) : STK.big("shrug", who_(d, "a")), w ? h("span", "du-end__l", STK.big("cry", who_(d, l))) : STK.big("shrug", who_(d, "b"))), h("div", "du-end__t", h("h1", "du-h1 du-h1--name", loud("du-who", w ? (w === me ? "You win" : nameOf(d, w)) : "It's a tie"), el("span", null, w ? (w === me ? hi + " to " + lo + " over " + nameOf(d, l) : "wins " + hi + " to " + lo) : s.a + " all")), w ? null : el("p", "du-line", "Nobody does the thing. Run it back."))));
-      if (w){ const p = paper(d, {head:"It is official", who:nameOf(d, l), paid:rec.paid}); if (owed) p.append(btn("Paid", "btn btn--small du-pay", () => { patch(rec, {paid:true}); snd("stamp"); AR.buzz([30, 40]); S.sig = ""; paint(); AR.toast(l === me ? "Debt settled. Head up." : "Marked as paid. Honor restored."); })); kids.push(p); }
+      if (w){ const p = paper(d, {head:"It is official", who:nameOf(d, l), paid:rec.paid}); if (owed) p.append(btn("Paid", "btn btn--small du-pay", () => { patch(rec, {paid:true}); if (linked(d)){ S.L.d.paid = true; S.L.Y.push(); } snd("stamp"); AR.buzz([30, 40]); S.sig = ""; paint(); AR.toast(l === me ? "Debt settled. Head up." : "Marked as paid. Honor restored."); })); kids.push(p); }
       acts.push(AR.btnIco("send", "Share the result", "btn btn--loud btn--wide is-go", q), AR.btnIco("swap", "Rematch", "btn btn--wide", () => rematch(d, me || "a")));
-    } else if (rec.role === "w") kids.push(h("div", "pan du-ask", el("h2", null, "Who are you?"), h("div", "du-ask__b", ...["a", "b"].map(r => { const b = btn("", "du-ask__g", () => { rec.role = r; keep(rec); S.sig = ""; paint(); }); b.append(head(d, r, "happy"), el("b", null, nameOf(d, r))); return b; })), el("p", "sub", "Just watching? Then sit back.")));
-    else if (rec.role === "b" && !rec.sent){ const q = share(d, "on"); kids.push(h("div", "du-send", h("p", null, el("b", null, "One more tap. "), "Send it back" + (s.begun ? " so " : " before kickoff, so ") + d.from + (d.to.steal >= 0 ? " sees your steal." : " knows it's on.")), AR.btnIco("send", "Send it back", "btn btn--loud btn--wide is-go", async () => { const r = await q(); if (r !== "no" && r !== "hand"){ patch(rec, {sent:true}); S.sig = ""; paint(); } }))); }
-    else { const q = share(d, rec.role === "b" ? "on" : "fight", s); acts.push(AR.btnIco("send", rec.role === "b" ? "Send it back again" : "Share the fight", "btn btn--ghost btn--wide", q)); }
-    if (rec.late) kids.push(h("p", "du-tip is-late", ico("clock"), h("span", null, el("b", null, "Came in after kickoff. "), "The link says " + d.to.name + " was in at " + AR.short(new Date(d.to.at * 1000).toISOString()) + ". You decide.")));
+    } else if (rec.slow) kids.push(h("div", "pan du-ask", el("h2", null, d.to.name + " was faster"), el("p", "sub", "One link, one fight. Watch this one, or start your own."), AR.btnIco("bolt", "Call " + d.from + " out", "btn btn--wide is-go", () => { S.vs = d.from; S.stake = null; S.own = ""; S.picks = []; at(""); make(); })));
+    else if (rec.role === "w") kids.push(h("div", "pan du-ask", el("h2", null, "Who are you?"), h("div", "du-ask__b", ...["a", "b"].map(r => { const b = btn("", "du-ask__g", () => { rec.role = r; keep(rec); S.sig = ""; paint(); }); b.append(head(d, r, "happy"), el("b", null, nameOf(d, r))); return b; })), el("p", "sub", "Just watching? Then sit back.")));
+    else if (rec.role === "b" && rec.live && !(rec.sent && s.begun)){ const t = h("p", "du-tip", ico("check"), el("span")), w = x => { const y = x.word === "live" && linked(d); if (y && !rec.sent) patch(rec, {sent:true}); t.classList.toggle("is-on", y); t.firstChild.replaceWith(ico(y ? "check" : "clock")); t.lastChild.textContent = y ? d.from + " knows. Nothing to send back." : "No connection. " + d.from + " hears it when you are back."; t.hidden = !y && x.word !== "lost"; }; if (S.unw) S.unw(); if (S.L) S.unw = S.L.Y.watch(w); kids.push(t); }
+    else if (rec.role === "b" && !rec.sent && !rec.live){ const q = share(d, "on"); kids.push(h("div", "du-send", h("p", null, el("b", null, "One more tap. "), "Send it back" + (s.begun ? " so " : " before kickoff, so ") + d.from + (d.to.steal >= 0 ? " sees your steal." : " knows it's on.")), AR.btnIco("send", "Send it back", "btn btn--loud btn--wide is-go", async () => { const r = await q(); if (r !== "no" && r !== "hand"){ patch(rec, {sent:true}); S.sig = ""; paint(); } }))); }
+    else { const q = share(d, rec.role === "b" && !rec.live ? "on" : "fight", s); acts.push(AR.btnIco("send", rec.role === "b" && !rec.live ? "Send it back again" : "Share the fight", "btn btn--ghost btn--wide", q)); }
+    if (rec.late) kids.push(h("p", "du-tip is-late", ico("clock"), h("span", null, el("b", null, "Came in after kickoff. "), (rec.live ? "" : "The link says ") + d.to.name + (rec.live ? "'s phone says yes at " : " was in at ") + AR.short(new Date(d.to.at * 1000).toISOString()) + ". You decide.")));
     AR.fill(P.top, ...kids); AR.fill(P.stk, s.over ? null : h("div", "du-stk", h("small", null, "The loser"), el("b", null, stakeOf(d) + "."))); acts.push(btn("All your duels", "linkbtn du-all", home)); AR.fill(P.act, ...acts);
   }
   /* same people, fresh lines, sides turned around: who had the over gets the under. The same men where they have a line again */
@@ -309,11 +313,57 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     return new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], "duel.png", {type:"image/png"})) : no(new Error("no picture")), "image/png"));
   }
 
+  /* ---------- live: one short link (room.js) for both phones. The buddy taps "It's on" and the challenger's phone knows it by itself, nothing has to come back ----------
+     S.L is the line of the duel on the screen: Y (room.js), d what this phone knows, rec its place in the book. make: still being put together. via: this phone came in through the live link.
+     Both phones end up the same: the first yes on the server is the yes. Before a yes the challenger's word counts, after it nothing changes any more but "paid". */
+  const LIVE = !!(window.ROOM && ROOM.on), text_ = d => JSON.stringify([1, pack(d), d.paid ? 1 : 0]), inn = t => { try { const [v, c, p] = JSON.parse(t), d = v === 1 && typeof c === "string" ? read(c) : null; if (d && p) d.paid = true; return d; } catch (_) { return null; } };
+  if (LIVE) document.querySelectorAll("[data-live]").forEach(n => { n.textContent = n.dataset.live; });      /* the words under the game tell the way it works right now */
+  const quit = () => { if (S.L){ S.L.Y.stop(); S.L = null; } }, linked = d => !!(S.L && S.L.d.id === d.id && S.L.Y.live), QUIET = {live:"", saving:""};
+  function blend(L, t){
+    const x = inn(t), d = L.d; if (!x || x.id !== d.id) return; const paid = d.paid || x.paid;
+    if (x.to){ if (L.rec && L.rec.role === "a" && !d.to && firm(x) !== firm(d) && !(L.rec.was || []).includes(firm(x))){ if (!L.bad) AR.toast("Somebody tried to change your calls. It did not work."); L.bad = true; return; }      /* a yes to other calls is no yes: my page goes on waiting, and room.js puts the real ones back */
+      if (d.to && key(d) !== key(x)) L.slow = true; L.d = x; } else if (!d.to && !L.make && !(L.rec && L.rec.role === "a")) L.d = x;
+    if (paid) L.d.paid = true;
+  }
+  const sync = (L, r, got, news) => ROOM.sync({kind:"duel", id:L.d.id, path:"/duel", room:r, got, read:() => text_(L.d), merge:t => blend(L, t), news, long:() => long(L.d)});
+  /* the line of this duel. A duel of mine gets its short link right away, before anybody taps Send; somebody who only came to look at an old long link does not make one in the same second */
+  function line(d, rec, more){
+    if (!LIVE) return; const r = S.door && S.door.id === d.id ? S.door : null; S.door = null; if (S.L && S.L.d.id === d.id && !r){ if (d.to || !S.L.d.to) S.L.d = d; S.L.rec = rec; Object.assign(S.L, more); return; } quit();
+    const L = S.L = Object.assign({d, rec, via:!!r}, more); if (r) blend(L, r.got.text); L.Y = sync(L, r && r.room, r && r.got, () => { if (S.L === L) news(L); }); if (L.Y.live){ if (!L.make) at(); return; }
+    setTimeout(() => { if (S.L === L) L.Y.make().then(ok => { if (ok && S.L === L && !L.make) at(); }); }, rec && rec.role !== "w" || L.make ? 0 : 3000);
+  }
+  const chip = (words, cls) => { if (!S.L) return null; const n = ROOM.chip(S.L.Y, words); n.classList.add(cls || "du-chip"); return n; }, code_ = d => ROOM.show(S.L.Y, {title:"Who takes the other side?", line:"Point a phone at it. The first one who taps It's on has the fight.", text:TEXT.call(d)});
+  /* something came in while the page is open */
+  function news(L){
+    const d = L.d; if (S.busy) return;
+    if (S.view === "sent" && d.to){ arrive(d); return; } if (S.view === "poster"){ if (d.to) slow(d); else if (firm(d) !== firm(S.d)) poster(d); return; }
+    if (S.view !== "fight") return; if (L.slow){ L.slow = false; slow(d); return; } if (d.paid && !S.rec.paid){ S.d.paid = true; if (S.rec.role === "w") S.rec.paid = true; else patch(S.rec, {paid:true}); if (S.rec.res || S.parts.act.parentNode.classList.contains("is-end")){ snd("stamp"); AR.toast("Paid. Honor restored."); } S.sig = ""; paint(); }
+  }
+  /* yes! The server's clock says when it got here: a game that started between that and the yes on the buddy's phone is told, like with the long link */
+  async function arrive(d, quiet){
+    const L = S.L, old = book().find(r => r.k === d.id), r = {k:key(d), code:pack(d), role:"a", at:Date.now(), live:true}; if (!quiet) S.d = d; S.busy = !quiet; const yes = d.to.at * 1000; let came = 0; const room = ROOM.has("duel", d.id);
+    try { if (!has(d)) await ask(boardsOf(d)); const got = room && await ROOM.open(room, "duel"); came = got && Date.parse(got.at) || 0; } catch (_) {} if (d.calls.map(lineOf).filter(Boolean).some(l => { const t = Date.parse(l.starts); return t > yes && t <= came; })) r.late = true;
+    if (old) drop(d.id); keep(r); if (quiet) return r; if (L) L.rec = r; if (S.view !== "sent"){ S.busy = false; return r; } await bell(d, true); S.busy = false; if (S.d === d) fight(d, r); return r;
+  }
+  /* one link, one fight: somebody else was a second faster */
+  function slow(d){ const me = book().find(r => r.role === "b" && r.k.startsWith(d.id + ".") && r.k !== key(d)); if (me) drop(me.k); S.busy = false; if (S.L) S.L.slow = false; fight(d, {k:key(d), code:pack(d), role:"w", at:Date.now(), slow:true}); AR.buzz([20, 40, 20]); say(d.to.name + " was faster."); }
+  /* the duels in the list that wait for something: is there a yes by now, did my yes get there? */
+  async function look(list){
+    const go = list.filter(r => { const d = read(r.code); return d && (!d.to && r.role === "a" || r.role === "b" && r.live && !r.sent) && ROOM.has("duel", d.id); }).slice(0, 6); let n = "";
+    await Promise.all(go.map(async r => { const L = {d:read(r.code), rec:r}, was = !!L.d.to; L.Y = sync(L); await L.Y.look(); const w = L.Y.state.word; L.Y.stop(); if (L.bad || w !== "live") return; if (was){ if (!L.slow) patch(r, {sent:true}); return; } if (L.d.to && rec_(r.k)){ await arrive(L.d, true); n = L.d.to.name; } })); if (n && S.view === "home"){ const x = root.querySelector(".du-mine"); if (x) x.replaceWith(mine(book())); AR.toast(n + " said yes."); snd("horn"); } return !!n;
+  }
+  /* somebody comes in through a live link */
+  async function through(r){
+    const wall = k => { const [a, b] = ROOM.why(k); at(""); show("broken", none(a, b, k === "net" ? btn("Try again", "btn is-go", () => through(r)) : AR.btnIco("bolt", "Start a duel", "btn btn--loud is-go", start), btn("Your duels", "btn btn--ghost", home))); };
+    quit(); S.d = null; if (r.cut) return wall("cut"); wait(); const my = S.go = (S.go || 0) + 1, got = await ROOM.open(r, "duel"); if (S.go !== my || S.view !== "load") return; const d = got.text ? inn(got.text) : null;
+    if (d){ S.door = {id:d.id, room:r, got}; return open(d); } const had = got.no === "net" && book().find(q => { const x = read(q.code), k = x && ROOM.has("duel", x.id); return k && k.code === r.code; }); if (had) return saved({r:had, d:read(had.code)}); wall(got.no || "cut");
+  }
+
   /* ---------- which page: from the address, and from what this device knows about the duel in it ---------- */
   /* the duel without its answer, cleaned until it does not change any more: two links are the same duel when this is the same */
   const firm = d => { let c = pack(Object.assign({}, d, {to:undefined})); for (let i = 0; i < 5; i++){ const x = read(c), n = x ? pack(x) : c; if (n === c) break; c = n; } return c; };
-  const saved = x => { at(x.r.code); if (x.d.to) fight(x.d, x.r); else sent(x.d, x.r); };
-  function fake(x){ S.d = null; at(x ? x.r.code : ""); show("broken", none("Nice try", "Somebody changed this link. " + (x ? "The duel you " + (x.r.role === "b" ? "said yes to" : "sent") + " is safe on this phone, call for call." : "Ask for the real one."), x ? btn("Show the real one", "btn btn--loud is-go", () => saved(x)) : null, btn("Your duels", "btn btn--ghost", home))); }
+  const saved = x => { line(x.d, x.r); if (S.L && S.L.d.to && !x.d.to && x.r.role === "a"){ S.view = "sent"; arrive(S.L.d); return; } at(x.r.code); if (x.d.to) fight(x.d, x.r); else sent(x.d, x.r); };
+  function fake(x){ quit(); S.d = null; at(x ? x.r.code : ""); show("broken", none("Nice try", "Somebody changed this link. " + (x ? "The duel you " + (x.r.role === "b" ? "said yes to" : "sent") + " is safe on this phone, call for call." : "Ask for the real one."), x ? btn("Show the real one", "btn btn--loud is-go", () => saved(x)) : null, btn("Your duels", "btn btn--ghost", home))); }
   async function open(d){
     const kin = book().filter(r => r.k === d.id || r.k.startsWith(d.id + ".")).map(r => ({r, d:read(r.code)})).filter(x => x.d), on = kin.filter(x => x.d.to), key_ = firm(d), pal = d.to && d.to.name;
     if (kin.length && !kin.some(x => firm(x.d) === key_)){ fake(on[0] || kin[0]); return; }
@@ -322,11 +372,11 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     at(pack(d)); if (!d.to){ poster(d); return; }
     S.d = d; wait(); try { await ask(boardsOf(d)); } catch (e) { if (S.d === d && S.view === "load") show("err", none("The ring lights are out", e.message, btn("Try again", "btn is-go", () => open(d)))); return; } if (S.d !== d || S.view !== "load") return;
     const yes = d.to.at * 1000, starts = d.calls.map(lineOf).filter(Boolean).map(l => Date.parse(l.starts)); if (yes > AR.now() + 10 * MIN || NEED - starts.filter(t => t <= yes).length < LEAST){ fake(kin[0]); return; }      /* our own button never says yes tomorrow, and never to fewer than three */
-    if (!kin.some(x => x.r.role === "a")){ fight(d, {k:key(d), code:pack(d), role:"w", at:Date.now()}); return; }
+    if (kin.some(x => x.r.role === "b" && x.r.live)){ slow(d); return; } if (!kin.some(x => x.r.role === "a")){ fight(d, {k:key(d), code:pack(d), role:"w", at:Date.now()}); return; }
     const r = {k:key(d), code:pack(d), role:"a", at:Date.now()}; if (starts.some(t => t > yes && t <= AR.now())) r.late = true; if (rec_(d.id)) drop(d.id); keep(r); await bell(d, true); if (S.d === d) fight(d, r);      /* the link came back: now both have the same fight */
   }
   function route(){
-    AR.shut(); const m = /[#&]d=([^&]*)/.exec(location.hash); if (!m){ home(); return; } const d = read(m[1]); if (d){ open(d); return; }
+    AR.shut(); const live = window.ROOM && ROOM.at(); if (live){ through(live); return; } const m = /[#&]d=([^&]*)/.exec(location.hash); if (!m){ home(); return; } const d = read(m[1]); if (d){ open(d); return; }
     show("broken", none("Half a link", "This link got cut on the way. Ask your buddy to send it again, or start your own fight.", AR.btnIco("bolt", "Start a duel", "btn btn--loud is-go", start), btn("Your duels", "btn btn--ghost", home)));
   }
   addEventListener("hashchange", route); route();

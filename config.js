@@ -24,6 +24,11 @@
                  everybody (scores, players, lines, the open boards): the
                  small function api/sports.js, whose answers Vercel holds
                  close to the visitor. Empty: every page asks Supabase itself.
+   rooms         true once the database has the migration "rooms" (exile-server):
+                 one short link for a whole chat, every phone in it shows
+                 the same game and updates by itself (room.js). While it is
+                 false, the friend games send the long link that carries
+                 the whole game, and every friend sends it back.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -43,6 +48,7 @@ window.EXILE = {
   arcade: true,
   bye: false,
   near: "/api/sports",
+  rooms: false,
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",

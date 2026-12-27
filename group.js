@@ -77,11 +77,13 @@
   }
   function swapTo(id){ gid = id; box.set("group", id); AR.shut(); V = null; A.nfl = A.nba = null; Object.keys(parts).forEach(k => { parts[k] = null; }); T.root = null; T.nodes.clear(); fold = true; resetChat(); show("g-wait"); scrollTo(0, 0); load(); }
 
+  /* the next board should be up by now, but the prices are late */
+  const due = x => !!x && Date.parse(x.opens) <= AR.now();
   /* the name, as big as it goes, and one line on how it stands */
   function line1(){
     const v = V, g = v.g, wait = v.P.filter(p => !p.r.picked).map(p => p.r), n = v.P.length, res = g.result;
     if (g.players < 2) return "It's just you in here. That makes you the champion and the loser.";
-    if (!v.b){ const x = v.s.next; return x ? "Next board: " + x.name + ". It opens " + nb(AR.whenZ(x.opens)) + "." : "The season is over. A new run starts next season."; }
+    if (!v.b){ const x = v.s.next; return x ? "Next board: " + x.name + ". It " + (due(x) ? "goes up any minute." : "opens " + nb(AR.whenZ(x.opens)) + ".") : "The season is over. A new run starts next season."; }
     if (v.over && res) return res.champion ? res.champion + " won it all. A new run starts next, with everybody back in." : (res.cut.concat(res.ghosts).length ? names(res.cut.concat(res.ghosts), 4) + " got exiled. " : "Nobody got exiled. ") + (res.back.length ? names(res.back, 3) + (res.back.length > 1 ? " are" : " is") + " back in." : res.left + " left.");
     const me = v.P.find(p => p.r.me); if (me && me.zone === "out" && !v.over && !v.final) return "You are in exile. " + (!v.on && !me.r.picked ? "Pick 3 to fight back." : g.back > 1 ? "Best " + g.back + " get back in." : "Best one gets back in.");
     if (v.over) return "The games are over. The final table is on its way."; if (v.on) return v.low.length ? cap(some(v.low.map(p => p.r), 4)) + " " + are(v.low.map(p => p.r)) + " below the line." : "Nobody is below the line yet.";
@@ -132,7 +134,7 @@
   const T = {root:null, nodes:new Map()}, D = {root:null, nodes:new Map()}; let fold = true;
   function race(){
     const v = V, n = $("g-race"), multi = LEAGUES.every(k => A[k] && A[k].group); if (v.g.players < 2){ T.root = null; T.nodes.clear(); return part("g-race", ["alone"], () => [h("div", "pan galone", STK.empty("friends"), h("div", null, el("h2", null, "Nobody to beat yet."), el("p", "sub", "Send the link to the group chat. They tap 3 and they are in. Five or more is best.")))]); }
-    if (!v.b){ T.root = null; T.nodes.clear(); const x = v.s.next; return part("g-race", ["idle", v.sp, x, multi], () => [h("div", "hd ghd", el("h2", null, "The line"), multi ? sports() : null), h("div", "pan gidle", h("span", "gidle__s", STK.ball(v.sp)), h("div", null, el("small", null, x ? x.name + " opens in" : "The season is over"), x ? AR.count(el("b", "n"), x.opens, () => load(true)) : el("b", "gidle__o", "See you next season"), el("p", null, !x ? "Everybody is back in when it starts." : x.new_run ? "A new run. Everybody is back in." : "Then it's 3 picks each, and the line comes back.")))]); }
+    if (!v.b){ T.root = null; T.nodes.clear(); const x = v.s.next; return part("g-race", ["idle", v.sp, x, multi, due(x)], () => [h("div", "hd ghd", el("h2", null, "The line"), multi ? sports() : null), h("div", "pan gidle", h("span", "gidle__s", STK.ball(v.sp)), h("div", null, el("small", null, x ? x.name + (due(x) ? "'s board" : " opens in") : "The season is over"), due(x) ? el("b", "n", "Any minute") : x ? AR.count(el("b", "n"), x.opens, () => load(true)) : el("b", "gidle__o", "See you next season"), el("p", null, !x ? "Everybody is back in when it starts." : x.new_run ? "A new run. Everybody is back in." : "Then it's 3 picks each, and the line comes back.")))]); }
     if (!T.root || parts["g-race"] !== "race"){ parts["g-race"] = "race"; T.nodes.clear(); T.root = field(); n.replaceChildren(h("div", "hd ghd", el("h2", null, "The line"), multi ? sports() : null), T.root.box); n.hidden = false; }
     lanes(T, v, person);
   }
