@@ -81,7 +81,7 @@
       else if (S.picks.length >= MAX){ AR.toast("6 is the most. Take one off first."); buzz([20, 40, 20]); shake(); return; }
       else S.picks.push({l, s});
     }
-    buzz(12); const more2 = at < 0 && !old, n0 = S.picks.length; S.fresh = l; save(); tray(); if (old) redraw(old); redraw(l); full(); const seat = document.querySelector("#tray .kslot[data-l=\"" + l.k + "\"]"); if (more2 && src) AR.fly(src, seat); if (more2 && n0 === MAX) AR.toast("Six deep. This one pays 40x.");
+    buzz(12); const more2 = at < 0 && !old, n0 = S.picks.length; S.fresh = l; save(); tray(); if (old) redraw(old); redraw(l); full(); const seat = document.querySelector("#tray .kslot[data-l=\"" + l.k + "\"]"); if (more2 && src && n0) AR.fly(src.isConnected ? src : [...document.querySelectorAll("#feed .kc.is-on")].filter(c => c.dataset.l === l.k).map(c => c.querySelector(".pic .art"))[0], seat);      /* the card was drawn again a moment ago: his shirt leaves from the new one. The first one comes up with the slip itself */ if (more2 && n0 === MAX) AR.toast("Six deep. This one pays 40x.");
   }
   function off(l){ S.picks = S.picks.filter(p => p.l.k !== l.k); S.fresh = null; buzz(8); save(); tray(); redraw(l); full(); }
   const shake = () => { const n = document.querySelector("#tray .kslots"); if (n){ n.classList.remove("is-no"); void n.offsetWidth; n.classList.add("is-no"); } };
@@ -161,9 +161,15 @@
     D.setAttribute("aria-modal", "true"); D.setAttribute("open", ""); D.tabIndex = -1; rest(true); S.back = S.back || document.activeElement; D.focus({preventScroll:true}); return D;
   }
   function bye(){ if (!D) return; const d = D; D = null; rest(false); d.classList.add("is-off"); const to = S.back && S.back !== document.body && S.back.isConnected ? S.back : document.querySelector("#views [aria-pressed=\"true\"]"); if (to) to.focus({preventScroll:true}); S.back = null; setTimeout(() => { d.remove(); if (S.queue && S.queue.length) S.queue.shift()(); }, AR.CALM.matches ? 0 : 200); }
+  /* The first game is hours away: the phone's own calendar can say when it starts. The same kind of small file remind.js makes, for this one slip */
+  function bell(x, at){
+    const z = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, ""), t = "Your Exile slip goes live", a = h("a", "btn btn--ghost", ico("cal"), "Remind me");
+    a.href = URL.createObjectURL(new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exile//Slip//EN", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:slip-" + x.id + "-" + z(at) + "@joinexile.com", "DTSTAMP:" + z(AR.now()), "DTSTART:" + z(at), "DTEND:" + z(at + 18e5), "SUMMARY:" + t, "DESCRIPTION:All your picks on one screen: www.joinexile.com/sweat", "URL:https://www.joinexile.com/sweat", "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + t, "TRIGGER:PT0S", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], {type:"text/calendar;charset=utf-8"})); a.download = "exile-slip.ics";
+    a.addEventListener("click", () => { buzz(12); setTimeout(() => { a.replaceChildren(ico("check"), AR.time(at)); AR.toast("Open the file and " + AR.time(at) + " is in your calendar."); }, 300); }); return a;
+  }
   function printed(x, badges){
-    if (!x) return; const share = shareSlip(x, "Dare a friend", "btn btn--ghost"), t = ticket(x, {fresh:true});
-    stage("prn--in", "Your slip is in", h("h2", "prn__t", "It's in."), h("div", "prn__m", el("i", "prn__slot"), h("div", "prn__p", h("div", "prn__roll", t))), h("div", "prn__a", medal(badges), btn("Watch it live", "btn btn--loud is-go", () => { bye(); view("mine"); }), h("div", "prn__b", share, btn("One more", "btn btn--ghost", () => bye()))));
+    if (!x) return; const first = Math.min(...x.picks.map(p => Date.parse(p.starts))), soon = !(first - AR.now() > 27e5), share = shareSlip(x, "Dare a friend", "btn btn--ghost"), t = ticket(x, {fresh:true});
+    stage("prn--in", "Your slip is in", h("h2", "prn__t", "It's in."), h("div", "prn__m", el("i", "prn__slot"), h("div", "prn__p", h("div", "prn__roll", t))), h("div", "prn__a", medal(badges), btn(soon ? "Watch it live" : "See my slip", "btn btn--loud is-go", () => { bye(); view("mine"); }), h("div", "prn__b", share, soon ? btn("One more", "btn btn--ghost", () => bye()) : bell(x, first))));      /* nothing to watch yet: the x is the way to one more */
     [0, 1, 2, 3, 4, 5].slice(0, x.picks.length).forEach(i => setTimeout(() => buzz(14), 1000 + i * 120));
   }
   const medal = list => (list || []).length ? h("div", "prn__g", ...list.slice(0, 2).map(b => h("span", null, STK.badge(b.k, true), h("span", null, el("b", null, b.name), el("small", null, b.text))))) : null;
@@ -392,6 +398,7 @@
     if (kept && kept.p) S.picks = kept.p.map(([k, s]) => ({l:S.by.get(k), s})).filter(p => p.l && open_(p.l)).slice(0, MAX); S.all.forEach(l => { if (!open_(l)) shutBy.add(l.k); });
     const man = EX.q.get("player"), his = man ? S.all.filter(l => l.pid && String(l.pid) === man && (!q || l.league === q)) : [];
     if (his.length){ S.q = tidy(his[0].who); S.league = his[0].league; } else if (man) AR.toast("No line on him right now. Here is everybody else."); if (EX.q.get("game") && !his.length){ const want = EX.q.get("game"), g = S.all.find(l => l.gk === want || (l.league + "|" + String(l.eid || "")) === want); if (g){ S.game = g.gk; if (S.league !== "all") S.league = g.league; } } filters(); rails(); S.ready = true; tray(); feed(); shared(); await own; tray();
+    if (S.view === "board" && S.mine && S.mine.open.length && !S.all.some(open_) && !["player", "game", "copy", "s"].some(k => EX.q.get(k))) view("mine", true);      /* every line is closed and a slip is riding: then that is what they came for */
     new IntersectionObserver(e => { if (e[0].isIntersecting) pull(); }, {rootMargin:"900px"}).observe($("end")); LAP.addEventListener("change", () => { feed(); tray(); }); setInterval(tick, 20e3); document.addEventListener("visibilitychange", () => { if (!document.hidden){ mine(true).catch(() => {}); refresh().catch(() => {}); } });
   }
   S.seen = new Map(); start();

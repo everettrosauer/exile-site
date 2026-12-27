@@ -78,7 +78,7 @@
   const SAD = /exiled|you lost|got you|\bout\b|\bmiss|wrong|busted|goose|nobody|gone|time is up|so close/i, SEAL = /locked|saved|you're in|you are in|sent|done|joined/i, CASH = /coin|back\b|paid|jackpot/i;
   wrap("boom", (was, a) => { const o = a[0] || {}, t = String(o.title || "") + " " + String(o.text || ""), sad = SAD.test(o.title || "") || (o.confetti === 0 && SAD.test(t)); quiet = performance.now(); snd("boom", {vol:.8}); if (on) setTimeout(() => { if (sad){ snd("stamp", {vol:.7}); setTimeout(() => snd("lose"), 170); } else if (o.confetti === 0) snd("stamp"); else snd(SEAL.test(o.title || "") ? "stamp" : CASH.test(o.title || "") ? "coin" : "win"); }, 180); return was(...a); });
   wrap("confetti", (was, a) => { snd("crowd", {vol:performance.now() - quiet < 60 ? .75 : 1}); return was(...a); });
-  wrap("fly", (was, a) => { snd("fly"); if (on) setTimeout(() => snd("pop", {vol:.7}), 430); return was(...a); });
+  wrap("fly", (was, a) => { snd("fly"); if (on) setTimeout(() => snd("pop", {vol:.7}), 300); return was(...a); });
   wrap("prize", (was, a) => { const r = a[0] || {}; if (on && r.gained){ for (let i = 0; i < 6; i++) setTimeout(() => snd("tick", {pitch:.9 + i * .09, vol:.8}), 300 + i * 95); setTimeout(() => snd(r.badges && r.badges.length ? "win" : "coin"), 930); } return was(...a); });
   wrap("sheet", (was, a) => { if (!AR.open()) snd("pop", {vol:.55, pitch:.85}); return was(...a); });
   wrap("arcade", (was, a) => { const p = was(...a); if (a[0] === "score" && p && p.then) p.then(finished, () => {}); return p; });

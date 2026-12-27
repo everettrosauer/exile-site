@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote sit seven sweat
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -380,14 +380,31 @@
       return [glow("o", 116, 80, 104, .95), pic().put("", tok(78, 66, 47, "cob", "panic", -7)).rope("M176 184L163 104", "#C98750", 13).add("M142 86L179 81 175 111 151 114Z", g("bronze"), L("M147 98L176 94", NAVY, 3.5, O(.5)), S_BRZ, 2).add(G(f, P(FL)), g("hot"), G(f, G("", P(FL, "#FFD36B", 'transform="translate(1 6) scale(.78)"') + P(FL, "#FFF7D6", 'transform="translate(2 14) scale(.54)"'), 'class="s-lick"')))
         .add(G(t, P("M-62 -44L-20 -48 18 -43 60 -47 63 -12 59 16 62 44 20 41 -18 45 -60 42 -57 12 -63 -14Z")), g("sand"), "", S_SAND, 5).add(bar(36) + bar(-36), g("red"), "", "#7E0F06", 3).add(G(hand(32, -20), P(HAND)) + G(hand(124, 16, 1), P(HAND)), W, G(hand(32, -20), palm) + G(hand(124, 16, 1), palm))];
     },
+    awards(){      /* black tie, one cup. He has a speech in his pocket */
+      return [glow("y", 96, 100, 104, .85), pic().put("", tok(82, 96, 52, "cob", "happy", -6)).put("translate(82 96) rotate(-6) scale(1.3)", HATS.party("vio")).add(P("M80 160L40 137Q32 160 40 183ZM80 160L120 137Q128 160 120 183Z"), g("red"), L("M48 149Q45 160 48 170", W, 5, O(.6)), "#7E0F06", 4).add(C(80, 160, 12), g("red"), L("M74 156Q76 152 80 152", W, 3.5, O(.8)))
+        .put("translate(143 132) rotate(8) scale(.84)", cup()).add(P(spark(168, 56, 17) + spark(22, 46, 10)), W)];
+    },
     sit(){      /* one stands on green, the other one had a trap door under him */
       const t = at(54, 70, -6, 1.04) + " translate(-50 -48)", d = "translate(190 118) rotate(-72)";
       return [glow("b", 100, 100, 104, .9) + L("M124 16V50M146 6V44M168 18V52", ICE, 6, 'class="s-rush"'), pic().add(G(d, R(-78, -10, 86, 20, 7)), g("red"), G(d, L("M-64 -7L-54 7M-42 -7L-32 7M-20 -7L-10 7", "#FFD2CA", 6)), "#7E0F06", 4).add(R(6, 126, 98, 54, 12), g("grn"), L("M17 136H88", W, 5, O(.6)) + L("M36 156L49 168 74 146", W, 10), S_GRN, 5)
         .add(G(t, P(J)), NAVY, G(t, U("j-hot") + N("1", 50, 82, 50, W))).put("", tok(147, 104, 39, "cob", "panic", 14))];
     },
+    roast(){      /* wanted, for crimes against parlays */
+      const t = "rotate(-6 100 100)", tear = "M32 22L52 17 74 22 98 16 122 21 146 16 168 22 171 52 167 84 172 116 167 148 171 182 146 178 122 184 98 179 74 184 52 179 31 183 35 150 30 116 34 84 29 52Z";
+      return [glow("o", 100, 100, 104, .5), pic().add(G(t, P(tear)), g("sand"), G(t, L("M44 69H156M46 171H154", "#8A5530", 4) + T("WANTED", 99, 61, 37, "#5E2F12")), S_SAND, 5).put("", tok(99, 127, 35, "cob", "smug", -6)).put("translate(99 127) rotate(-6) scale(.875)", HATS.west("cob")).add(C(97, 17, 8), g("red"), C(94, 14, 2.600, W), "#7E0F06", 4)];
+    },
+    wrapped(){      /* the season as a story card, with a ribbon around it. He already looked */
+      const t = "rotate(-7 100 104)", loop = "M100 152C84 118 46 118 50 146 54 172 82 168 100 152ZM100 152C116 118 154 118 150 146 146 172 118 168 100 152Z", tail = "M94 154L72 190 88 187 95 200 106 160ZM106 154L128 190 112 187 105 200 94 160Z";
+      return [glow("y", 100, 100, 104, .7), pic().add(G(t, R(36, 10, 128, 174, 20)), g("vio"), G(t, L("M53 28H79", W, 7) + L("M91 28H109M121 28H147", W, 7, O(.45))), "#3A1E9E", 6).put("", tok(94, 86, 40, "cob", "happy", -7)).put("translate(94 86) rotate(-7) scale(1)", HATS.band("ice"))
+        .add(G(t, R(36, 140, 128, 24, 5)), g("hot"), G(t, L("M44 146H88", W, 4, O(.6))), "#8E2A05", 4).add(G(t, P(tail)), g("hot"), "", "#8E2A05", 4).add(G(t, P(loop)), g("gold"), G(t, L("M62 140Q68 132 78 136M138 140Q132 132 122 136", W, 4.500, O(.9)) + L("M88 150Q76 146 68 150M112 150Q124 146 132 150", "#A85F04", 4)), S_GOLD, 5).add(G(t, C(100, 152, 11)), g("gold"), G(t, L("M94 149Q96 144 101 144", W, 4)), S_GOLD, 4)];
+    },
     sweat(){      /* his picks are close. The heart is his */
       const dr = (x, y, z) => P("M0 -15C8 -4 11 1 11 7A11 11 0 0 1 -11 7C-11 1 -8 -4 0 -15Z", "", `transform="translate(${x} ${y}) scale(${z})"`), wet = (x, y, z) => L("M-5 6A5.500 5.500 0 0 0 -1 11.500", W, 3.2, `transform="translate(${x} ${y}) scale(${z})"`), heart = "M0 34C-42 6 -46 -28 -22 -33 -9 -36 -2 -27 0 -20 2 -27 9 -36 22 -33 46 -28 42 6 0 34Z", h = at(148, 149, 6, 1.06);
       return [glow("i", 96, 100, 104, .6), pic().put("", tok(84, 102, 65, "cob", "panic", -5)).put("translate(84 102) rotate(-5) scale(1.625)", HATS.band("ice")).add(dr(20, 88, 1.15) + dr(163, 38, 1.55) + dr(180, 88, 1), g("teal"), wet(20, 88, 1.15) + wet(163, 38, 1.55) + wet(180, 88, 1)).add(G(h, P(heart)), g("hot"), G(h, L("M-29 -14Q-28 -24 -19 -25", W, 5, O(.9)) + L("M-33 1H-15L-8 -12 3 15 10 1H33", NAVY, 11) + L("M-33 1H-15L-8 -12 3 15 10 1H33", W, 5.5)), "#8E2A05", 5)];
+    },
+    calledit(){      /* a paper and hot wax. From now on nobody can change it */
+      const t = at(88, 88, -8), r = at(128, 136, 7), w = "M0 -46C14 -50 24 -40 34 -34 48 -26 44 -12 47 2 50 18 40 26 32 35 22 47 10 43 -2 47 -16 50 -26 40 -35 32 -47 22 -43 8 -47 -4 -49 -20 -38 -26 -31 -36 -22 -48 -12 -43 0 -46Z";
+      return [glow("o", 104, 104, 104, .9), pic().add(G(t, R(-58, -58, 116, 124, 6)), g("sand"), G(t, L("M-40 -26H34M-40 -6H40M-40 14H4", COB, 8)), S_SAND, 4).add(G(t, R(-72, -76, 144, 26, 13)), g("sand"), G(t, L("M-58 -68H14", W, 5, O(.9))), S_SAND, 4).add(G(r, P(w)), g("red"), G(r, C(0, 0, 32, "#8E1409") + C(0, 2, 30.5, g("red")) + T("e.", -1, 19, 52, "#7E0F06") + T("e.", -1, 15, 52, "#FFE3DD") + L("M-37 -12Q-31 -32 -13 -38", W, 6, O(.75))), "#6E0D06", 6)];
     },
     seven(){      /* two posts in the sea. One of them is high enough */
       const post = (x, y, w) => `M${x} ${y}V184H${x + w}V${y}Z`, top = (x, y, w) => E(x + w / 2, y, w / 2, 9, "#F2BE8C", LINE(5)) + E(x + w / 2, y, w / 4.5, 3.6, "none", 'stroke="#A8683A" stroke-width="3"'), rope = (x, y, w) => L(`M${x + 1} ${y}Q${x + w / 2} ${y + 11} ${x + w - 1} ${y}`, NAVY, 13) + L(`M${x + 2} ${y}Q${x + w / 2} ${y + 11} ${x + w - 2} ${y}`, "#F0DDBB", 7);

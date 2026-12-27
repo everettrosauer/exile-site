@@ -282,7 +282,7 @@
   const bones = n => Array.from({length:n}, () => { const b = el("i", "cb cb--sk skel"); b.setAttribute("aria-hidden", "true"); return b; });
   function paint(d){
     const g = d.game, lg = S.lg, m = S.mem[S.id], st = V.st, G = {a:g.away.t, h:g.home.t}; st.score(g.away.score, g.home.score); if (V.ck !== S.id + g.clock){ st.clock(String(g.clock || "")); V.ck = S.id + g.clock; }
-    st.P.tag.replaceChildren(...(g.state === "post" ? ["Final"] : [el("i", "livedot"), "Live"])); const lp = ((d.plays || []).find(p => p.text) || {}).text || g.last; V.last.replaceChildren(...(lp ? [el("b", null, "Last play"), " " + lp] : [])); V.last.hidden = !V.last.childNodes.length;
+    st.P.tag.replaceChildren(...(g.state === "post" ? ["Final"] : [el("i", "livedot"), "Live"])); const lp = ((d.plays || []).find(p => / /.test(p.text || "")) || {}).text || (/ /.test(g.last || "") ? g.last : ""); V.last.replaceChildren(...(lp ? [el("b", null, "Last play"), " " + lp] : [])); V.last.hidden = !V.last.childNodes.length;
     if (lg === "nfl") paintNfl(d, m, G); else paintNba(d, m); nightBox(V.night, lg); chips(); games();
   }
   const pips = (n, of) => { const p = h("span", "pips", ...Array.from({length:of}, (_, i) => el("i", i < n ? "is-on" : ""))); p.setAttribute("aria-hidden", "true"); return p; };

@@ -207,3 +207,5 @@
   .is-guest .is-tap .khero .hero__tags{margin-bottom:5px} .is-guest .khero.is-inv h1{font-size:clamp(1.7rem,10vw,3.7rem)} .is-guest .is-tap .khero .hero__in{gap:3px 10px} .is-guest .is-tap .khero .sub{font-size:.9rem} .is-guest .khero.is-inv{margin-bottom:4px} .is-guest .is-tap .ktap{gap:22px 12px;padding-top:0}
   .is-guest .ktap .kc__art{height:88px} .is-guest .ktap .pic .art--jersey{width:104px} .is-guest .ktap .pic .art--helmet{width:92px} .is-guest .ktap .pic.is-two .art{width:66px} .is-guest .ktap .kc__in{padding-top:7px} .is-guest .ktap .kc__go{padding-top:9px;padding-bottom:13px} .is-guest .ktap .kc__line b{font-size:2.5rem} .is-guest .ktap .kc__form{display:none} .is-guest .is-tap .ktap .kw:first-child{margin:2px 0 -10px}
 }
+/* the seat stays empty until the flying shirt lands in it: one shirt, not two */
+#k-bar .kslot.is-in>*{animation:kland .24s .27s var(--spring) both} @keyframes kland{from{opacity:0;transform:scale(.4)}} .calm #k-bar .kslot.is-in>*{animation:none} @media (prefers-reduced-motion:reduce){#k-bar .kslot.is-in>*{animation:none}}

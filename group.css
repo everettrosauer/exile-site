@@ -119,6 +119,7 @@ body.has-dock.ar .gm{padding-bottom:120px} body.has-dock.ar .toast,html.signed-i
 
 /* ---------- small phones, then a laptop ---------- */
 @media (max-width:359px){.gr{--ca:70px;--cb:52px} .ln__n{padding-left:10px} .ln__n b{font-size:.84rem} .ln__n small{font-size:.64rem} .ln__t,.gr__k{margin:0 20px} .ln__m{width:38px} .pk{width:26px;height:26px} .pk .art{width:20px} .ln__v{padding-right:10px;font-size:1.3rem} .ln__v.is-word{font-size:.84rem} .gr__c{padding-right:10px;font-size:.62rem} .gr__say{padding-left:10px} .ar .ggo .btn{font-size:1.02rem} .gst__r.is-front{--g:clamp(44px,calc(262px / var(--n,1)),92px)} .gwheel{grid-template-columns:72px minmax(0,1fr) auto} .gwheel__s svg{width:72px} .gwheel>.ico{display:none} .aw{grid-template-columns:52px minmax(0,1fr) auto;gap:10px} .aw__b svg{width:52px} .gpop__r svg{width:29px;height:29px} .gc__f3{display:none} .galone,.gnone{grid-template-columns:90px minmax(0,1fr)} .gst__low .gs__n{font-size:.64rem;padding:3px 6px} .ar .ghd .seg button{padding:0 10px} .ghead .tags{gap:5px} .ghead .tags .tag2{padding:0 8px;gap:5px;font-size:.7rem} .gtiles .tile__s svg{width:88px}}
+@media (min-width:360px) and (max-width:899px){.ghead .tags{gap:5px} .ghead .tags .tag2{padding-inline:10px}}
 .ghead .tags:has(.tag2:nth-child(3)) #g-count{display:none}      /* only where the week leaves room for it */
 @media (min-width:560px) and (max-width:999px){.gm{max-width:680px} .gdock .dk{max-width:620px}}
 @media (min-width:1000px){
