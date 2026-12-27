@@ -203,7 +203,7 @@
       h("h3", null, "Every book"), rows.length ? booksTable(rows, ["Over", "Book", "Under"], p.who + ", " + p.label + " at every book") : h("p", "sub", "No book has this one up right now."),
       n5 ? h("h3", null, "His last games") : "", n5 ? bars : h("p", "sub", "No games yet this season."), n5 ? h("ul", "facts", h("li", "", el("b", null, p.hit5 + " of " + n5), "over, last " + n5), p.n > 5 ? h("li", "", el("b", null, p.hit10 + " of " + p.n), "over, last " + p.n) : null, num(p.avg) ? h("li", "", el("b", null, String(p.avg)), "his average") : null) : "",
       h("p", "ps__mv", d ? ico(d > 0 ? "up" : "down") : null, d ? "Opened " + p.first + ", now " + p.line + ". " + (d > 0 ? "Up " : "Down ") + Math.abs(d) + "." : num(p.first) ? "Opened " + p.first + " and has not moved." : "Now " + p.line + "."),
-      on ? "" : use, h("div", "acts ps__acts", share, more, gm));
+      on ? "" : use, h("div", "acts ps__acts", share, more, gm, !on && (S.g === "nba" || /^(QB|RB|FB|WR|TE)$/.test(p.pos)) ? Object.assign(h("a", "act", ico("check"), "Start him?"), {href:"/sit?p=" + encodeURIComponent(p.pid) + (S.g === "nba" ? "&league=nba" : "")}) : null));
   }
 
   /* where the books disagree the most, the reason to come here. Three cards beside the title on a laptop, one strip above the games on a phone.

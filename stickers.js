@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote seven sweat
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote sit seven sweat
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -379,6 +379,11 @@
       const t = at(80, 144, -7), f = "translate(156 62) rotate(8) scale(.56)", hand = (x, a, m) => at(x, 104, a, 1) + (m ? " scale(-1 1)" : ""), palm = L("M-5 6Q0 2 5 7", MIST, 3), bar = a => G(`${t} rotate(${a})`, R(-40, -7, 80, 14, 6));
       return [glow("o", 116, 80, 104, .95), pic().put("", tok(78, 66, 47, "cob", "panic", -7)).rope("M176 184L163 104", "#C98750", 13).add("M142 86L179 81 175 111 151 114Z", g("bronze"), L("M147 98L176 94", NAVY, 3.5, O(.5)), S_BRZ, 2).add(G(f, P(FL)), g("hot"), G(f, G("", P(FL, "#FFD36B", 'transform="translate(1 6) scale(.78)"') + P(FL, "#FFF7D6", 'transform="translate(2 14) scale(.54)"'), 'class="s-lick"')))
         .add(G(t, P("M-62 -44L-20 -48 18 -43 60 -47 63 -12 59 16 62 44 20 41 -18 45 -60 42 -57 12 -63 -14Z")), g("sand"), "", S_SAND, 5).add(bar(36) + bar(-36), g("red"), "", "#7E0F06", 3).add(G(hand(32, -20), P(HAND)) + G(hand(124, 16, 1), P(HAND)), W, G(hand(32, -20), palm) + G(hand(124, 16, 1), palm))];
+    },
+    sit(){      /* one stands on green, the other one had a trap door under him */
+      const t = at(54, 70, -6, 1.04) + " translate(-50 -48)", d = "translate(190 118) rotate(-72)";
+      return [glow("b", 100, 100, 104, .9) + L("M124 16V50M146 6V44M168 18V52", ICE, 6, 'class="s-rush"'), pic().add(G(d, R(-78, -10, 86, 20, 7)), g("red"), G(d, L("M-64 -7L-54 7M-42 -7L-32 7M-20 -7L-10 7", "#FFD2CA", 6)), "#7E0F06", 4).add(R(6, 126, 98, 54, 12), g("grn"), L("M17 136H88", W, 5, O(.6)) + L("M36 156L49 168 74 146", W, 10), S_GRN, 5)
+        .add(G(t, P(J)), NAVY, G(t, U("j-hot") + N("1", 50, 82, 50, W))).put("", tok(147, 104, 39, "cob", "panic", 14))];
     },
     sweat(){      /* his picks are close. The heart is his */
       const dr = (x, y, z) => P("M0 -15C8 -4 11 1 11 7A11 11 0 0 1 -11 7C-11 1 -8 -4 0 -15Z", "", `transform="translate(${x} ${y}) scale(${z})"`), wet = (x, y, z) => L("M-5 6A5.500 5.500 0 0 0 -1 11.500", W, 3.2, `transform="translate(${x} ${y}) scale(${z})"`), heart = "M0 34C-42 6 -46 -28 -22 -33 -9 -36 -2 -27 0 -20 2 -27 9 -36 22 -33 46 -28 42 6 0 34Z", h = at(148, 149, 6, 1.06);

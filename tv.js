@@ -56,7 +56,7 @@
     else take(await get(sport));
   }
   function take(out){ if (!out) return; if (!out.group && !out.invite){ none++; D.S = out; return; } none = 0; const was = D.S; D.S = out; if (was && was.group && out.group && was.board && out.board && was.board.id === out.board.id) falls(was, out); }
-  const crewOf = () => D.S && D.S.group && D.S.board ? D.S : null, link = () => { const c = (D.S && ((D.S.group && D.S.group.code) || (D.S.invite && code))) || code, p = [c && "code=" + c, c && sport === "nba" && "league=nba"].filter(Boolean).join("&"); return "https://www.joinexile.com/knockout" + (p ? "?" + p : ""); };
+  const crewOf = () => D.S && D.S.group && D.S.board ? D.S : null, link = () => { const c = (D.S && ((D.S.group && D.S.group.code) || (D.S.invite && code))) || code; return AR.invite(c, c && sport === "nba").replace(location.origin, "https://www.joinexile.com"); };
 
   /* ---------- breaking in ---------- */
   const say = g => nick(g.away.t, g.lg) + " " + (g.away.score || 0) + ", " + nick(g.home.t, g.lg) + " " + (g.home.score || 0);
@@ -186,7 +186,7 @@
           once(box, L.map(g => [g.id, g.starts, g.tv, g.away.rec]), first => { box.classList.toggle("is-still", !first); return L.map((g, i) => { const c = dye(h("article", "suc" + (i ? "" : " is-first"), h("i", "suc__bg"), h("div", "suc__m", mark(g.away.t, g.lg), mark(g.home.t, g.lg, true)), h("div", "suc__t", AR.big("suc__k", nick(g.away.t, g.lg)), el("small", null, "at"), AR.big("suc__k", nick(g.home.t, g.lg))), h("p", "suc__r", num("", AR.time(g.starts)), el("span", null, [AR.day(at(g) + 4 * HOUR) !== AR.day(AR.now() + 4 * HOUR) ? new Intl.DateTimeFormat("en-US", {weekday:"long"}).format(new Date(g.starts)) : "Today", g.tv].filter(Boolean).join(", "))), el("p", "suc__f", [g.away.rec, g.home.rec].every(Boolean) ? g.away.rec.replace(/-/g, "\u2011") + " against " + g.home.rec.replace(/-/g, "\u2011") : "")), g.away.t, g.home.t, g.lg); c.style.setProperty("--i", i); return c; }); }); }; n.up(); return n;
       }},
     {k:"join", name:() => "Join in", secs:15, ok:() => true, dye:() => ["#F2402C", "#1A2BB0"],
-      make(){ const n = h("div", "join"); n.up = () => { const u = link(), g = D.S && (D.S.group || D.S.invite); once(n, [u, g && g.name], () => { const c = h("div", "join__q"); try { c.append(QR.svg(u, {quiet:4, dark:"#0A1440", label:"QR code to join"})); } catch (_) {} return [c, h("div", "join__t", g ? h("p", "join__k", D.S.group ? CREST.svg(D.S.group.id) : null, g.name + " wants you in") : null, AR.loud(el("h2"), "Scan it. Pick 3. Don't get exiled."), h("p", "join__u", ico("phone" in AR.INK ? "phone" : "link"), "joinexile.com/knockout"), el("p", "join__s", "Free. Takes one minute. Phone camera on, point it at the TV.")), h("span", "join__g", STK.guy("happy", "tv1"), STK.guy("panic", "tv7"), STK.guy("smug", "tv3"))]; }); }; n.up(); return n; }},
+      make(){ const n = h("div", "join"); n.up = () => { const u = link(), g = D.S && (D.S.group || D.S.invite); once(n, [u, g && g.name], () => { const c = h("div", "join__q"); try { c.append(QR.svg(u, {quiet:4, dark:"#0A1440", label:"QR code to join"})); } catch (_) {} return [c, h("div", "join__t", g ? h("p", "join__k", D.S.group ? CREST.svg(D.S.group.id) : null, g.name + " wants you in") : null, AR.loud(el("h2"), "Scan it. Pick 3. Don't get exiled."), h("p", "join__u", ico("phone" in AR.INK ? "phone" : "link"), u.replace(/^https?:\/\/(www\.)?|\?.*$/g, "")), el("p", "join__s", "Free. Takes one minute. Phone camera on, point it at the TV.")), h("span", "join__g", STK.guy("happy", "tv1"), STK.guy("panic", "tv7"), STK.guy("smug", "tv3"))]; }); }; n.up(); return n; }},
   ];
   SCENES.splice(-1, 0, Object.assign({}, SCENES.find(s => s.k === "quiz"), {k:"quiz2"}));      /* twice around, it is the best thing on */
   const BY = Object.fromEntries(SCENES.map(s => [s.k, s])), STATS = {pts:"points", reb:"rebounds", ast:"assists", stl:"steals", blk:"blocks", yds:"yards", TD:"touchdowns", INT:"picked off", "rec yds":"catch yards"}, ONE = {TD:"touchdown", pts:"point", reb:"rebound", ast:"assist", stl:"steal", blk:"block", yds:"yard"};
@@ -271,16 +271,17 @@
     const S = crewOf(); if (S && S.group.rows.some(r => r.picked) && AR.now() >= Date.parse(S.board.first_at)){ chip(S.group.name); S.group.rows.forEach(r0 => out.push(() => { const n = h("span", "tki tki--p"); n.up = () => { const C = crewOf(), r = C && C.group.rows.find(x => x.id === r0.id) || r0, w = !!C && lows(C).get(r.id); n.classList.toggle("is-low", !!w); return once(n, [w, r.hits, r.picked], () => [AR.guy(r, w ? "panic" : "happy"), el("b", null, AR.first(r.name)), el("span", null, r.picked ? AR.plural(r.hits || 0, "hit") + (w ? ", below the line" : "") : "no picks")]); }; n.up(); return n; })); }
     chip("Exile", "is-ex"); out.push(() => h("span", "tki", el("b", null, "Pick 3. Don't get exiled."), el("span", null, "joinexile.com"))); return out;
   }
+  const long = n => hand ? n.offsetWidth : n.getBoundingClientRect().width;      /* on its side the box on the screen is as wide as the chip is high */
   /* A score or a clock moves on: the chip changes where it is, and what stands to the right of it stays there */
-  const reread = () => T.items.forEach((x, i) => { if (!x.n.up || !x.n.up()) return; const w = x.n.getBoundingClientRect().width; if (!i && T.x < 0) T.x -= w - x.w; x.w = w; });
-  const more = () => { if (!T.reel.length) T.reel = reel(); const n = T.reel.shift()(); track.append(n); T.items.push({n, w:n.getBoundingClientRect().width}); };
+  const reread = () => T.items.forEach((x, i) => { if (!x.n.up || !x.n.up()) return; const w = long(x.n); if (!i && T.x < 0) T.x -= w - x.w; x.w = w; });
+  const more = () => { if (!T.reel.length) T.reel = reel(); const n = T.reel.shift()(); track.append(n); T.items.push({n, w:long(n)}); };
   function fillTick(){ if (!D.sc.nfl && !D.sc.nba) return; const room = track.parentNode.clientWidth * 1.35; let w = T.items.reduce((s, x) => s + x.w, 0) + T.x, k = 0; while (w < room && k++ < 14){ more(); w += T.items[T.items.length - 1].w; } }
   function run(t){
-    T.raf = requestAnimationFrame(run); const d = Math.min(64, t - (T.t || t)); T.t = t; if (calm()){ if (!T.items.length) fillTick(); return; } T.x -= d * innerHeight / 9000; let cut = false;
+    T.raf = requestAnimationFrame(run); const d = Math.min(64, t - (T.t || t)); T.t = t; if (calm()){ if (!T.items.length) fillTick(); return; } T.x -= d * (hand ? Math.min(innerWidth, innerHeight) : innerHeight) / 9000; let cut = false;
     while (T.items.length && -T.x > T.items[0].w){ const x = T.items.shift(); T.x += x.w; x.n.remove(); cut = true; } if (cut || !T.items.length) fillTick(); track.style.transform = "translate3d(" + T.x.toFixed(2) + "px,0,0)";
   }
   const stepTick = () => { while (T.items.length > 0 && T.items.reduce((s, x) => s + x.w, 0) > 0){ const x = T.items.shift(); x.n.remove(); if (T.items.length < 3) break; } T.x = 0; track.style.transform = "none"; fillTick(); };      /* less motion: the strip turns a page instead */
-  addEventListener("resize", () => { T.items.forEach(x => { x.w = x.n.getBoundingClientRect().width; }); });
+  addEventListener("resize", () => { T.items.forEach(x => { x.w = long(x.n); }); });
 
   /* ---------- the heartbeat ---------- */
   const dayT = new Intl.DateTimeFormat("en-US", {hour:"numeric", minute:"2-digit"}), text = (id, t) => { const n = $(id); if (n.textContent !== t) n.textContent = t; };
@@ -316,22 +317,45 @@
   function nudge(){ loud(); document.body.classList.remove("is-idle"); clearTimeout(nudge.t); nudge.t = setTimeout(() => { if (begun) document.body.classList.add("is-idle"); }, 3200); }
   function remote(){
     const b = (k, t, fn, id) => { const n = btn("", "key", e => { e.stopPropagation(); fn(); n.blur(); nudge(); }); if (id) n.id = id; n.append(typeof k === "string" && AR.INK[k] ? ico(k) : sign(k), el("span", null, t)); return n; };
-    $("tv-keys").append(b("back", "Back", () => step(-1)), b("hold", "Pause", () => pause(), "tv-hold"), b("next", "Next", () => step(1))); if (canFull) $("tv-keys").append(b("full", "Full screen", full)); $("tv-keys").append(b("snd", "Sound on", noise, "tv-snd")); const x = h("a", "key", ico("x"), el("span", null, "Leave")); x.href = "/scores"; x.addEventListener("click", e => e.stopPropagation()); $("tv-keys").append(x);
+    $("tv-keys").append(b("back", "Back", () => step(-1)), b("hold", "Pause", () => pause(), "tv-hold"), b("next", "Next", () => step(1))); if (canFull) $("tv-keys").append(b("full", "Full screen", full)); $("tv-keys").append(b("snd", "Sound on", noise, "tv-snd")); const x = h("a", "key", ico("x"), el("span", null, "Leave")); x.href = "/scores"; x.addEventListener("click", e => { e.stopPropagation(); if (hand){ e.preventDefault(); inHand(false); } }); $("tv-keys").append(x);
     if (canFull) $("tv-full").addEventListener("click", e => { e.stopPropagation(); full(); start(); }); else { $("tv-full").textContent = "Start the show"; $("tv-full").addEventListener("click", e => { e.stopPropagation(); start(); }); } $("tv-skip").addEventListener("click", e => { e.stopPropagation(); start(); });
-    $("tv").addEventListener("click", e => { if (begun && !e.target.closest("a,button")) pause(); }); addEventListener("mousemove", nudge, {passive:true}); addEventListener("touchstart", nudge, {passive:true});
-    addEventListener("keydown", e => { if (!wide.matches || e.metaKey || e.ctrlKey || e.altKey) return; const on = e.target.closest && e.target.closest("button,a"); if (e.key === "f" || e.key === "F"){ full(); start(); } else if (e.key === " " && !on){ e.preventDefault(); if (begun) pause(); else start(); } else if (e.key === "ArrowRight"){ e.preventDefault(); if (begun) step(1); else start(); } else if (e.key === "ArrowLeft"){ e.preventDefault(); step(-1); } else if (e.key === "m" || e.key === "M") noise(); });
+    $("tv").addEventListener("click", e => { if (begun && !hand && !e.target.closest("a,button")) pause(); }); addEventListener("mousemove", nudge, {passive:true}); addEventListener("touchstart", nudge, {passive:true});
+    addEventListener("keydown", e => { if (!(hand || wide.matches) || e.metaKey || e.ctrlKey || e.altKey) return; const on = e.target.closest && e.target.closest("button,a"); if (e.key === "f" || e.key === "F"){ full(); start(); } else if (e.key === " " && !on){ e.preventDefault(); if (begun) pause(); else start(); } else if (e.key === "ArrowRight"){ e.preventDefault(); if (begun) step(1); else start(); } else if (e.key === "ArrowLeft"){ e.preventDefault(); step(-1); } else if (e.key === "m" || e.key === "M") noise(); });
   }
+  /* ---------- the show in the hand: "Watch it here" on a phone. The rules of the big screen (one block in tv.css) are told to count here too, and while the phone
+     stands upright the picture lies on its side, so it works with the rotation lock on. One rem fits both sides of the screen ---------- */
+  let hand = false; const BIG = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (_) { return []; } }).find(r => r.media && [...(r.cssRules || [])].some(x => x.selectorText === ".tvs__top")), when = BIG && BIG.media.mediaText;
+  const size = () => { const r = document.documentElement; r.style.fontSize = hand ? Math.min(Math.max(innerWidth, innerHeight) / 192, Math.min(innerWidth, innerHeight) / 94) + "px" : ""; };
+  async function inHand(on){
+    if (!BIG || hand === on) return; hand = on; BIG.media.mediaText = on ? "all" : when; document.documentElement.classList.toggle("tv-hand", on); size(); scrollTo(0, 0);
+    if (!on){ stopped = false; $("tv-pause").hidden = true; go(); $("tv-here").focus({preventScroll:true}); try { if (isFull()) (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (lock) lock.release(); } catch (_) {} return; }
+    go(); start(); if (!canFull) return; try { const n = document.documentElement; await (n.requestFullscreen || n.webkitRequestFullscreen).call(n, {navigationUI:"hide"}); await screen.orientation.lock("landscape"); } catch (_) {} }
+  addEventListener("resize", () => { if (hand) size(); }); document.addEventListener("fullscreenchange", () => { if (hand && !isFull()) inHand(false); });
+
   document.addEventListener("visibilitychange", () => { if (document.hidden) return; jobs.forEach(j => { if (!j.on && (j.due || 0) - Date.now() < j.every - 8e3) j.due = 0; }); T.t = 0; awake(); beat(); });
   addEventListener("online", () => { jobs[0].due = 0; }); addEventListener("offline", () => { D.lost = true; D.okAt = D.okAt || 0; frameTop(); });
 
   /* ---------- which page is this: the show, or the note on a phone ---------- */
   function phone(){
-    const u = location.origin + "/tv" + (group ? "?g=" + encodeURIComponent(group) : code ? "?code=" + code : ""); $("tv-art").replaceChildren(tvSet()); $("tv-url").textContent = "joinexile.com/tv" + (group || code ? " and log in" : ""); if (code) $("tv-url").textContent = "joinexile.com/tv";
+    const u = location.origin + "/tv" + (group ? "?g=" + encodeURIComponent(group) : code ? "?code=" + code : ""); $("tv-art").replaceChildren(tvSet()); own(u); $("tv-here").addEventListener("click", () => inHand(true)); $("tv-url").textContent = "joinexile.com/tv" + (group || code ? " and log in" : ""); if (code) $("tv-url").textContent = "joinexile.com/tv";
     document.querySelectorAll("[data-how]").forEach(n => n.replaceChildren(sign(n.dataset.how)));
     $("tv-send").addEventListener("click", async () => { try { if (navigator.share){ await navigator.share({title:"Exile TV", text:"Open this on the laptop and put it on the TV.", url:u}); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(u); AR.toast("Link copied. Paste it on the laptop."); } catch (_) { AR.toast("The address is joinexile.com/tv"); } });
   }
-  /* our own TV set with the knockout's little guys on it */
-  function tvSet(){ return h("span", "set", h("span", "set__s", el("i", "set__l"), h("span", "set__g", STK.guy("smug", "tv3"), STK.guy("happy", "tv1"), STK.guy("panic", "tv7")), el("b", null, "Exile")), el("i", "set__f")); }
-  let made = false; function go(){ if (!wide.matches){ begun0 = false; cancelAnimationFrame(T.raf); T.raf = 0; return; } begun0 = true; if (!made){ made = true; remote(); jobs.forEach(j => { j.due = Date.now() + (j.first || 0); }); if (AR.face) AR.face(); } if (!T.raf){ T.t = 0; T.raf = requestAnimationFrame(run); } frameTop(); beat(); }
+  /* one line for the phone in his hand, and a code for the phone when this is a laptop with a small window */
+  function own(u){
+    const ua = navigator.userAgent, apple = /iPhone|iPad|iPod/.test(ua) || (/Mac/.test(ua) && navigator.maxTouchPoints > 1), droid = /Android/.test(ua), n = $("tv-own"), mouse = matchMedia("(hover:hover) and (pointer:fine)").matches && !apple && !droid;
+    if (!mouse){ n.hidden = false; n.replaceChildren(sign(apple ? "air" : "cast"), h("p", null, el("b", null, apple ? "iPhone to TV" : droid ? "Android to TV" : "Phone to TV"), ...(apple ? ["Swipe down from the top right corner, tap ", el("i", null, "Screen Mirroring"), ", pick your TV."] : droid ? ["Swipe down twice, tap ", el("i", null, "Cast"), " or ", el("i", null, "Smart View"), ", pick your TV."] : ["Open the quick settings, tap ", el("i", null, "Screen Mirroring"), " or ", el("i", null, "Cast"), ", pick your TV."]), " Then hit the white button.")); return; }
+    document.body.classList.add("is-mouse"); try { $("tv-qr").append(QR.svg(u, {quiet:3, dark:"#0A1440", label:"QR code for joinexile.com/tv"})); $("tv-qr").removeAttribute("aria-hidden"); } catch (_) {} document.querySelector(".tvp__lap small").textContent = "Make this window big and it starts. On another screen:";
+  }
+  /* our own TV set. What is on it is what is on: a real game, the red line, the ticker */
+  function tvSet(){
+    const scr = h("span", "set__s"), out = h("span", "set", scr, el("i", "set__f")), line = h("span", "set__v set__v--line", el("i", "set__l"), h("span", "set__g", STK.guy("smug", "tv3"), STK.guy("happy", "tv1"), STK.guy("panic", "tv7"))), tk = h("span", "set__t"); scr.append(line, h("b", "set__m", "Exile", el("i", null, "TV")), tk);
+    const word = g => g.state === "pre" ? g.away.t + " at " + g.home.t + "  " + AR.short(g.starts) : g.away.t + " " + g.away.score + "  " + g.home.t + " " + g.home.score + "  " + (EX.clockShort(g.clock) || "Live");
+    if (wide.matches) return out; Promise.all(["nfl", "nba"].map(lg => AR.api("scores", {league:lg}).then(d => (d.games || []).filter(g => !off(g) && ART.abbr(g.away.t, lg) && ART.abbr(g.home.t, lg)).map(g => Object.assign({}, g, {lg})), () => []))).then(l => {
+      const G = l.flat(), rank = g => (g.state === "in" ? 0 : g.state === "pre" ? 1 : 2), pick = G.slice().sort((a, b) => rank(a) - rank(b) || (a.state === "in" ? heat(b) - heat(a) : at(a) - at(b)))[0]; if (!pick) return;
+      const side = (s, f) => h("span", "set__d", ART.mark(s.t, pick.lg, f), el("b", null, pick.state === "pre" ? s.t : String(s.score))), game = dye(h("span", "set__v set__v--game", side(pick.away, false), h("span", "set__c", pick.state === "pre" ? AR.time(pick.starts) : EX.clockShort(pick.clock) || "Live"), side(pick.home, true)), pick.away.t, pick.home.t, pick.lg);
+      scr.insertBefore(game, scr.querySelector(".set__m")); const strip = G.slice().sort((a, b) => rank(a) - rank(b)).slice(0, 9).map(word).join("     "); tk.append(el("span", null, strip), el("span", null, strip)); tk.classList.add("is-on"); out.classList.add("is-live"); }); return out;
+  }
+  let made = false; function go(){ if (!hand && !wide.matches){ begun0 = false; cancelAnimationFrame(T.raf); T.raf = 0; return; } begun0 = true; if (!made){ made = true; remote(); jobs.forEach(j => { j.due = Date.now() + (j.first || 0); }); if (AR.face) AR.face(); } if (!T.raf){ T.t = 0; T.raf = requestAnimationFrame(run); } frameTop(); beat(); }
   phone(); setInterval(beat, 1000); wide.addEventListener("change", go); go();
 })();

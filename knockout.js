@@ -6,7 +6,8 @@
   const {$, el, call} = EX, {h, btn, btnIco, ico, names, plural, pct, when, whenZ} = AR, PATH = "/knockout", NEED = 3, ROW = 66, GAP = 52, MIN = 60e3;
   let sport = AR.league(), code = String(EX.q.get("code") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);      /* the invite in the address, until this player is in that group */
   if (EX.q.get("league")) AR.league(sport);
-  const link = c => { const q = [c && "code=" + c, sport === "nba" && "league=nba"].filter(Boolean).join("&"); return PATH + (q ? "?" + q : ""); };      /* a link sent on an NBA night opens on the NBA board */
+  const link = c => { const q = [c && "code=" + c, sport === "nba" && "league=nba"].filter(Boolean).join("&"); return PATH + (q ? "?" + q : ""); };      /* back to this page, with the invite and the league still in the address */
+  const linkOf = g => AR.invite(g && g.code, sport === "nba");      /* the one for the chat. Sent on an NBA night it opens on the NBA board */
   let S = null, at = 0, old_ = false;        /* the server's last answer, when it came, and whether it is too old to call it live */
   let mine = [], edit = false, busy = false; /* what is tapped right now, and whether picks are being changed */
   let guess = null, asked = 0;
@@ -300,7 +301,7 @@
       if (swap) L.push(act("swap", "Swap picks", () => { edit = true; mine = S.me.picks.slice(); paint(); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); }, "k-swap"));
       if (slips) L.push(act("slip", "Another ticket", slip, "k-slip-go"));
       if (bell) L.push(act(REMIND.icon(), bell, () => REMIND.open(), "k-bell"));
-      L.push(act("send", g ? "Bring a friend" : "Share", () => g ? invite("share") : EX.share({text:till() ? "My 3 are in. You have till " + whenZ(till()) + "." : one("in", ["My 3 are in. Yours are a choice.", "My 3 are in. Where are yours?"]), url:location.origin + link()}))); return [h("div", "acts", ...L), Object.assign(h("a", "ksw tile--sweat", AR.sticker("sweat"), el("b", null, "Watch them all in one place"), ico("next")), {href:"/sweat"})];
+      L.push(act("send", g ? "Bring a friend" : "Share", () => g ? invite("share") : EX.share({text:till() ? "My 3 are in. You have till " + whenZ(till()) + "." : one("in", ["My 3 are in. Yours are a choice.", "My 3 are in. Where are yours?"]), url:linkOf()}))); return [h("div", "acts", ...L), Object.assign(h("a", "ksw tile--sweat", AR.sticker("sweat"), el("b", null, "Watch them all in one place"), ico("next")), {href:"/sweat"})];
     });
   }
 
@@ -470,25 +471,53 @@
   });
 
   /* ---------- groups ---------- */
-  const linkOf = g => location.origin + link(g.code);
-  async function invite(kind, only){
+  async function invite(kind, only, quick){
     const g = S.group, b = S.board, w = (only || g.waiting).map(first), by = till() ? whenZ(till()) : "", inn = g.rows.concat(g.exile).filter(r => r.picked).length;
     const text = kind === "nudge" ? (inn > 1 && w.length === 1 ? inn + " picked. " + w[0] + " didn't. " : names(w) + ". ") + "3 picks" + (by ? " before " + by : "") + " or you're exiled." : by && has() ? "My 3 are in. Get yours in before " + by + ". Worst score in " + g.name + " gets exiled every " + (sport === "nba" ? "night" : "week") + "." : g.name + ". Pick 3. Worst scores get exiled every " + (sport === "nba" ? "night" : "week") + ". Last one left wins.";      /* a dare with a clock on it gets more taps than the rules */
-    if (await EX.share({text, url:linkOf(g)}) !== "no") ping(kind);
+    const how = await (quick ? fresh_ : EX.share)({text, url:linkOf(g)}); if (how === "shared" || how === "copied") ping(kind); return how;
   }
+  /* The tap made the group first, so it is a moment old. Safari opens its share sheet only right after a tap: too late says "late", and the button is still there. Never the box to copy by hand, nobody asked for it */
+  const fresh_ = async o => { if (!navigator.share) return EX.share(o); try { await navigator.share(o); return "shared"; } catch (e) { return e && e.name === "AbortError" ? "no" : "late"; } };
+
+  /* What the chat will see, small: the picture that comes with the link as long as only you are in. The real one is drawn on the server (api/_in/draw.js), this one has the same places and
+     the same sizes and follows the typing. Words from the field only go in as text */
+  const caps = t => String(t).normalize("NFKD").replace(/\p{M}/gu, "").replace(/[’‘]/g, "'").toUpperCase().replace(/[^A-Z0-9.,!?'"&+\-#@$%/():;*=_ ]/g, " ").replace(/\s+/g, " ").trim(), PEN = el("canvas").getContext("2d"), wide = t => { PEN.font = "italic 900 100px Saira"; return PEN.measureText(t).width / 100 - .012 * t.length; };
+  function mini(){
+    const N = "#0A1440", s = svgel("svg", {viewBox:"0 0 1200 630", class:"kchat__p", "aria-hidden":"true"}), put = (t, a) => { const n = svgel(t, a); s.append(n); return n; }, way = (d, a) => put("path", Object.assign({d, fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round"}, a)), grad = (id, ...c) => { const g = svgel("linearGradient", {id, x1:0, y1:0, x2:0, y2:1}); c.forEach(([o, f, a]) => g.append(svgel("stop", {offset:o, "stop-color":f, "stop-opacity":a === undefined ? 1 : a}))); return g; };
+    const defs = svgel("defs", {}); defs.append(grad("km-s", [0, "#0D1866"], [.46, "#4153D6"], [.6, "#5E2A78"], [.8, "#A8241C"], [1, "#F0512F"]), grad("km-r", [0, "#2F49EE"], [1, "#33113F"]), grad("km-b", [0, "#fff", .34], [1, "#fff", 0])); s.append(defs); put("rect", {width:1200, height:630, fill:"url(#km-s)"});
+    way("M96 -30H140L520 560H250ZM1104 -30H1060L680 560H950Z", {fill:"url(#km-b)"}); way("M672 0H724L802 528H594Z", {fill:"#DCE6FF", opacity:.3});
+    way("M330 540L388 602 450 584 520 612 580 586 640 612 706 590 760 604 866 590 870 540Z", {fill:"url(#km-r)", stroke:"#FF6A4E", "stroke-width":5}); way("M330 560H870", {stroke:"#E8341F", "stroke-width":18, "stroke-linecap":"butt"}); way("M330 560H870", {stroke:"#fff", "stroke-width":18, "stroke-linecap":"butt", "stroke-dasharray":"17 17"}); way("M316 536L344 518H856L884 536 870 550H330Z", {fill:"#5B75FF", stroke:"#EAF0FF", "stroke-width":5});
+    const me = STK.guy("smug", S.me.id), m = /^#s-y-\w+-(\w+)-/.exec((me.querySelector("use") || {getAttribute:() => ""}).getAttribute("href") || ""), skin = {sky:"#8197FF", ice:"#D3DDFF", vio:"#8A66FA", teal:"#33ABE2"}[m && m[1]] || "#4A65F6", limbs = "M483 462L481 510M527 462L529 510M446 430L411 446L433 472M564 432L608 426";
+    way(limbs, {stroke:"#EAF0FF", "stroke-width":37}); way(limbs, {stroke:N, "stroke-width":25}); way(limbs, {stroke:skin, "stroke-width":15}); [[434, 474], [613, 425]].forEach(([cx, cy]) => put("circle", {cx, cy, r:12.5, fill:"#fff", stroke:N, "stroke-width":7})); [[478, -1], [532, 1]].forEach(([x, f]) => put("path", {d:"M-9 0H16Q20 -1 19 -6 16 -13 5 -14L-8 -15Q-13 -8 -9 0Z", transform:`translate(${x} 530) scale(${f * 1.75} 1.75)`, fill:"#FF8A2B", stroke:N, "stroke-width":4.6, "stroke-linejoin":"round"}));
+    Object.entries({x:400, y:278, width:209, height:209}).forEach(([k, v]) => me.setAttribute(k, v)); s.append(me);
+    put("circle", {cx:698, cy:400, r:71, fill:"rgba(10,20,64,.45)", stroke:"#fff", "stroke-width":11, "stroke-dasharray":"28 16.600", "stroke-linecap":"round"}); way("M677 486V512M719 486V512", {stroke:"#fff", "stroke-width":11, "stroke-dasharray":".1 19"});
+    const ball = STK.ball(sport); Object.entries({x:326, y:462, width:84, height:84}).forEach(([k, v]) => ball.setAttribute(k, v)); s.append(ball);
+    const word = (t, x, y, size, line, cls) => { const n = svgel("text", {x, y, "font-size":size, "text-anchor":"middle", "stroke-width":line, transform:`rotate(-3 ${x} ${y})`, class:"kchat__w" + (cls || "")}); n.append(...[].concat(t)); return n; }, box = put("g", {}), red = t => { const n = svgel("tspan", {class:"is-red"}); n.textContent = t; return n; };
+    s.append(word("YOU", 698, 425, 74, 12)); const C = .69, room = 256, fit = (L, max, high) => { const w = Math.max(...L.map(wide)); return Math.min(max, 1096 / w, high / (1 + w * .026 / C)); };
+    return {node:s, set(name){
+      const t = caps(name), T = (t.match(/[A-Z0-9]/g) || []).length < 2 ? "YOUR GROUP CHAT" : t, W = T.split(" "), one = fit([T], 216, (room - 92) / C), two = W.slice(1).map((_, i) => [W.slice(0, i + 1).join(" "), W.slice(i + 1).join(" ")]).sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0], z2 = two ? fit(two, 148, (room - 80) / (C + .84)) : 0, L = z2 > one * 1.12 ? two : [T], z = L.length > 1 ? z2 : one;
+      const up = .026 * wide(L[0]) * z, zs = Math.max(64, Math.min(104, Math.max(z * .78, Math.min(z, 92)), (room - up - 26 - z * (C + (L.length - 1) * .84)) / C)), y = 30 + Math.max(0, (room - up - 26 - z * (C + (L.length - 1) * .84) - zs * C) / 2) + up + z * C;
+      box.replaceChildren(...[...L.map((q, i) => [q, y + i * z * .84, z]), [["1 IS IN. ", red(has() && S.board && S.board.status === "open" && !till() ? "YOU'RE LATE." : "ARE YOU?")], y + (L.length - 1) * z * .84 + 26 + zs * C, zs]].map(([q, Y, size]) => word(q, 600, Y.toFixed(1), size.toFixed(1), (size * .2).toFixed(1))));
+    }};
+  }
+  function bubble(){ const m = mini(), b = el("b"), by = (S.me && first(S.me.name)) || "A friend", n = h("figure", "kchat", m.node, h("figcaption", null, b, el("small", null, "joinexile.com"))); n.setAttribute("aria-label", "What the chat will see"); return {node:n, set(name){ m.set(name); b.textContent = by + " wants you in" + (name.trim() ? " " + name.trim() : ""); }}; }
   /* Picks are in and there is nobody to play yet: name the group, send the link. */
   function start(tap){
     const g = S.group, v = S.invite, join = fn => [btnIco("add", "Join " + v.name, "btn btn--wide btn--loud is-go", fn), v.out ? el("p", "form__fine", "The person who runs this group took you out of it.") : null];
     if (!S.me && v && !tap) return part("k-start", ["j1", v.name], () => join(joinOnly)); if (S.me && v && (has() || !tap)) return part("k-start", ["j2", v.name, v.out], () => join(async e => { const b = e.currentTarget; b.disabled = true; try { await send({}); AR.toast("You're in " + v.name + "."); } catch (x) { if (!fail(x)) AR.toast(why(x), true); b.disabled = false; } }));
     if (tap || !S.me || v) return part("k-start", null);
-    if (g) return g.players > 1 ? part("k-start", null) : part("k-start", ["g", g.id], () => [h("div", "pan kstart", STK.empty("friends"), el("h2", null, "Nobody to beat yet."), el("p", "sub", "Send the link to the group chat. They tap 3 and they're in. Five or more is best."), btnIco("send", "Send the link", "btn btn--wide btn--loud is-go", () => invite("share")))]);
-    part("k-start", ["m"], () => [h("div", "pan kstart", STK.empty("friends"), el("h2", null, "Now get your friends in."), el("p", "sub", "One link for the group chat. They tap their 3, the worst score goes home."), maker(true))]);
+    if (g) return g.players > 1 ? part("k-start", null) : part("k-start", ["g", g.id, g.name], () => { const c = bubble(); c.set(g.name); return [h("div", "pan kstart", h("div", "knew knew--go is-made", h("div", "knew__t", el("h2", null, "Nobody to beat yet."), el("p", "sub", "They tap 3 and they're in. Five or more is best.")), c.node, btnIco("send", "Send the link", "btn btn--wide btn--loud is-go", () => invite("share"))))]; });
+    part("k-start", ["m"], () => [h("div", "pan kstart", maker(true))]);
   }
-  /* big: right after the first three are locked. The name is there already (theirs), so it is two taps on the same spot until the link is in the chat: get it, send it */
+  /* big: right after the first three are locked. The name is there already (theirs) and under it what the chat will see, so it is one tap until the link is in the chat: it makes the group and
+     opens the share sheet in the same go. Nothing slow may come in between (see fresh_). Was it too slow, the same spot says "Send the link" once more */
   function maker(big){
-    const i = el("input"), go = big ? btnIco("link", "Get the link", "btn btn--wide btn--loud is-go") : btn("Make it", "btn is-go"), f = h("form", "knew" + (big ? " knew--go" : ""), big ? el("small", "knew__l", "Your group is called") : null, big ? h("span", "knew__i", i, ico("pen")) : i, go), mine_ = big && S.me ? first(S.me.name) : ""; i.type = "text"; i.maxLength = 30; i.placeholder = "Sunday Crew"; i.setAttribute("aria-label", "Group name"); i.id = "k-newname"; go.type = "submit";
-    if (big){ i.value = mine_ && mine_.length < 16 ? mine_ + "'s crew" : "Sunday Crew"; i.autocomplete = "off"; i.enterKeyHint = "go"; i.addEventListener("focus", () => setTimeout(() => i.select(), 0)); }
-    f.addEventListener("submit", async e => { e.preventDefault(); if (i.value.trim().length < 2){ AR.toast("Give your group a name first.", true); i.focus(); return; } go.disabled = true; try { const c = code; code = ""; try { await send({create:i.value, group:undefined}); } catch (x) { code = c; throw x; } AR.shut(); const n = $("k-start"); if (n.hidden) scrollTo(0, 0); else n.scrollIntoView({block:"center"}); AR.toast(S.group.name + " is up. Send the link."); } catch (x) { if (!fail(x)) AR.toast(why(x), true); go.disabled = false; } }); return f;
+    const i = el("input"), go = big ? btnIco("send", "Send the link", "btn btn--wide btn--loud is-go") : btn("Make it", "btn is-go"), mine_ = big && S.me ? first(S.me.name) : "", c = big ? bubble() : null, f = big ? h("form", "knew knew--go", h("div", "knew__t", el("h2", null, "Now get your friends in."), el("p", "sub", "They tap their 3, the worst score goes home.")), h("span", "knew__i", i, ico("pen")), c.node, go) : h("form", "knew", i, go);
+    i.type = "text"; i.maxLength = 30; i.placeholder = "Sunday Crew"; i.setAttribute("aria-label", "Group name"); i.id = "k-newname"; go.type = "submit";
+    if (big){ i.value = mine_ && mine_.length < 16 ? mine_ + "'s crew" : "Sunday Crew"; i.autocomplete = "off"; i.enterKeyHint = "send"; i.addEventListener("focus", () => setTimeout(() => i.select(), 0)); const show = () => c.set(i.value); i.addEventListener("input", show); show(); if (document.fonts) document.fonts.load("italic 900 100px Saira").then(show, () => {}); }
+    f.addEventListener("submit", async e => { e.preventDefault(); if (i.value.trim().length < 2){ AR.toast("Give your group a name first.", true); i.focus(); return; } go.disabled = true;
+      try { const c = code; code = ""; try { await send({create:i.value, group:undefined}); } catch (x) { code = c; throw x; } AR.shut(); const n = $("k-start"), how = big ? invite("share", null, true) : null; if (n.hidden) scrollTo(0, 0); else n.scrollIntoView({block:"center"}); const r = await how; if (!big || r === "late") AR.toast(S.group.name + " is up. " + (big ? "One more tap sends it." : "Send the link.")); else if (r === "copied") AR.toast("Copied. Paste it in the group chat."); }
+      catch (x) { if (!fail(x)) AR.toast(why(x), true); go.disabled = false; } }); return f;
   }
   /* The board has closed for this week, but the link still gets them in. */
   function joinOnly(){ AR.login({fresh:true, title:"Join " + S.invite.name, text:S.invite.late === false ? "You play from the next board on." : "You start in exile and play your way in.", name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast("You're in " + (S.group ? S.group.name : "") + "."); }}); }

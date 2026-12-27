@@ -122,7 +122,7 @@
 
   /* a long last name breaks at its hyphen or its space, so the letters stay big */
   const cut = n => { const at = n.length > 9 ? n.indexOf("-") : -1, sp = n.length > 9 ? n.indexOf(" ") : -1; return at > 2 ? [n.slice(0, at + 1), n.slice(at + 1)] : sp > 1 ? [n.slice(0, sp), n.slice(sp + 1)] : [n]; };
-  const names = (cls, n) => h("span", cls, ...cut(n).map(t => AR.big("", t)));
+  const names = (cls, n) => { const l = cut(n); return h("span", cls + (l.length > 1 ? " is-two" : ""), ...l.map(t => AR.big(t.length > 11 ? "is-slim" : "", t))); };      /* thirteen letters in one piece (Antetokounmpo): never cut, a bit tighter and out to the edge */
   const tile = i => {
     const m = S.p.men[i], b = btn("", "ht", () => tap(i)); b.dataset.i = i; AR.dye(b, m.t, G); b.append(h("span", "ht__j", ART.jersey(m.t, m.n, G)), names("ht__n", m.l)); b.setAttribute("aria-label", m.l + ", " + ART.team(m.t, G).nick + ", number " + m.n); mark(b, i); return b;
   };
@@ -145,7 +145,7 @@
     foot.replaceChildren(lives, buttons()); repaint();
   };
   /* the first game teaches itself: one line where the helmets will be, and it follows the finger */
-  const teach = () => !S.tries.length && !AR.store.get("huddle_how"), COACH = ["Tap 4 that belong together", "Same team? Same school? Same kind of name?", "Two more like those", "One more", "Looks right? Hit Check"];
+  const teach = () => !S.tries.length && !AR.store.get("huddle_how"), COACH = ["Tap 4 that belong together", "Same team? School? Kind of name?", "Two more like those", "One more", "Looks right? Hit Check"];
   const buttons = () => {
     const go = btn("Check", "btn btn--loud", submit); go.id = "hu-go"; const mix = AR.btnIco("swap", "Shuffle", "btn btn--ghost", shuffle), clear = btn("Clear", "btn btn--ghost", () => { S.sel = []; keep(); repaint(); }); clear.id = "hu-clear";
     return h("div", "hu__go", mix, clear, go);

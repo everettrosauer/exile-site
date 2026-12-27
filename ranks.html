@@ -58,10 +58,31 @@
 <main id="main" class="ar-main rk">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
 
-  <header class="rk-top">
+  <!-- the division: this week's table of 20. Everything in it comes from climb.js and ranks.js, the blocks here have its sizes -->
+  <section class="dv" id="dv" aria-labelledby="dv-h">
+    <div class="dv-a">
+      <header class="dv-hd">
+        <button class="dv-hd__b" type="button" id="dv-b" aria-label="All nine divisions"><span class="skel dv-hd__k"></span></button>
+        <div class="dv-hd__t">
+          <h1 id="dv-h"><small id="dv-o">Your division</small> <b class="big dv-n" id="dv-n" style="--em:1.91">Couch</b></h1>
+          <p class="dv-say" id="dv-say">Everybody starts here. Nobody falls off.</p>
+        </div>
+      </header>
+      <script>/* the name of the division from the first paint on */try{var C=JSON.parse(localStorage.getItem("exile_climb")||"null"),N=[["Couch",1.91],["Backyard",3.24],["Rec league",3.47],["JV",1],["Varsity",2.61],["College",2.45],["Pro",1.25],["All Pro",2.44],["Legends",2.62]][C&&C.v===1?C.d:0];if(N){var B=document.getElementById("dv-n");B.textContent=N[0];B.style.setProperty("--em",N[1])}}catch(e){}</script>
+      <div id="dv-run"><div class="skel dv-skel"></div></div>
+      <div class="dv-way" id="dv-way"></div>
+    </div>
+    <div class="dv-c">
+      <div class="hd dv-c__h"><h2 id="dv-h2">This week</h2><span class="dv-left" id="dv-left"></span></div>
+      <ol class="dv-l" id="dv-l" aria-labelledby="dv-h2"><li class="skel dv-l__k"></li></ol>
+      <p class="dv-note" id="dv-note"></p>
+    </div>
+  </section>
+
+  <header class="rk-top" id="tables">
     <div class="rk-top__t">
-      <h1>Who is the best?</h1>
-      <p class="sub">These games keep score. Every friend checks.</p>
+      <h2>Who is the best?</h2>
+      <p class="sub">Every game has its own table. Every friend checks.</p>
     </div>
     <span class="rk-top__s" id="r-art" aria-hidden="true"></span>
   </header>
@@ -81,13 +102,15 @@
 
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">Bragging rights, in order</h2>
-    <p class="about__p">Every game here keeps its own table. Pick a game, pick a day, a week or forever, and see how far it is to the next name.</p>
-    <ol class="about__s"><li><span><b>Choose a game</b>Slips, streaks, the grid, mystery player and more.</span></li><li><span><b>Find yourself</b>Your place, and how much is missing to pass the next one.</span></li><li><span><b>Go play</b>One tap takes you to the game that gets you there.</span></li></ol>
+    <p class="about__p">Every week you sit at a table of 20 in your division. The top 5 go up, the bottom 5 get exiled one down. And every game has its own table on top of that.</p>
+    <ol class="about__s"><li><span><b>Play anything</b>Every daily game, slip and streak brings xp. One is enough to get a seat.</span></li><li><span><b>Find yourself</b>Your place, and how much is missing to pass the next one.</span></li><li><span><b>Stay out of the last 5</b>The week ends Monday at 4 am in New York. Then the trap door opens.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
-      <details open><summary>How do I get on the list?</summary><p>Sign up for free and play any daily game. It counts from then on.</p></details>
+      <details open><summary>How do the divisions work?</summary><p>There are nine, from Couch to Legends. All the xp you win from Monday to Sunday counts. Top 5 go up, bottom 5 go down, and nobody falls off the Couch.</p></details>
+      <details><summary>What if I am away for a while?</summary><p>You drop one division, never more. Your seat is not worth a ruined vacation.</p></details>
+      <details><summary>How do I get on the other lists?</summary><p>Sign up for free and play any daily game. It counts from then on.</p></details>
       <details><summary>What is xp?</summary><p>Points for playing. Daily games, picks and slips all give some, it lifts your level and it never goes away.</p></details>
-      <details><summary>Who are Sal, Chalk and Nana?</summary><p>House bots. They keep the seats warm until your friends show up.</p></details>
-      <details><summary>Can I see only my friends?</summary><p>Yes. Pick your group instead of everybody.</p></details>
+      <details><summary>Who are Sal, Chalk and Nana?</summary><p>House players. We made them up, and everybody with a little house next to the name. They keep the seats warm, and real people take them as they come.</p></details>
+      <details><summary>Can I see only my friends?</summary><p>Yes, in the tables per game. Pick your group instead of everybody.</p></details>
     </div>
     <ul class="about__l"><li><a href="/games">Today's games</a></li><li><a href="/knockout">Start a group</a></li><li><a href="/iq">Ball IQ test</a></li></ul>
   </div></section>
@@ -111,6 +134,7 @@
 <script defer src="/pocket.js"></script>
 <script defer src="/bots.js"></script>
 <script defer src="/qr.js"></script>
+<script defer src="/climb.js"></script>
 <script defer src="/ranks.js"></script>
 </body>
 </html>
