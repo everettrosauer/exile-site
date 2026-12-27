@@ -519,7 +519,7 @@
   /* for share pictures: the same sticker as an image that stands alone, with its parts, its style and its letters inside, ready for drawImage. The glow stays home, its edge would show */
   const letters = {}, letter = (name, file, weight, style) => letters[file] = letters[file] || fetch("/fonts/" + file + ".woff2").then(q => q.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(`@font-face{font-family:"${name}";src:url(${f.result});font-weight:${weight};font-style:${style}}`); f.readAsDataURL(b); })).catch(() => "");
   async function image(el, px = 400){
-    const need = new Set(), find = n => { for (const a of n.attributes){ const m = /^(?:#|url\(#)(s-[^)]+)/.exec(a.value), t = m && document.getElementById(m[1]); if (t && !need.has(t)){ need.add(t); find(t); } } for (const c of n.children) find(c); };
+    const need = new Set(), find = n => { for (const a of n.attributes) for (const m of a.value.matchAll(/(?:^|url\(["']?)#([A-Za-z][\w-]*)/g)){ const t = document.getElementById(m[1]); if (t && !need.has(t) && !el.contains(t)){ need.add(t); find(t); } } for (const c of n.children) find(c); };
     find(el); const c = el.cloneNode(true), [, , w, h] = el.getAttribute("viewBox").split(" ").map(Number), type = await Promise.all([letter("Saira", "saira-latin-900-italic", 900, "italic"), letter("Saira Condensed", "saira-condensed-latin-800-normal", 800, "normal")]);
     c.setAttribute("viewBox", `-10 -10 ${w + 20} ${h + 20}`); c.setAttribute("width", px); c.setAttribute("height", Math.round(px * (h + 20) / (w + 20)));
     c.innerHTML = `<style>${CSS + type.join("")}.s-glow{display:none}</style><defs>${[...need].map(n => n.outerHTML).join("")}</defs>` + c.innerHTML;

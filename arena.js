@@ -14,7 +14,9 @@
      AR.store.get/set  rng(words)  shuffle(list, dice)  GAMES */
 (function(){
   "use strict";
-  const {$, el} = EX, NS = "http://www.w3.org/2000/svg", MIN = 60e3, CALM = matchMedia("(prefers-reduced-motion:reduce)");
+  const {$, el} = EX, NS = "http://www.w3.org/2000/svg", MIN = 60e3, still = matchMedia("(prefers-reduced-motion:reduce)");
+  let calm = false; try { calm = localStorage.getItem("exile_calm") === "true"; } catch (_) {} if (calm) document.documentElement.classList.add("calm");
+  const CALM = {get matches(){ return calm || still.matches; }, addEventListener:(...a) => still.addEventListener(...a), set(on){ calm = !!on; AR.store.set("calm", on ? true : null); document.documentElement.classList.toggle("calm", calm); }};      /* less motion: asked for in the phone's settings, or on /me */
   const AR = window.AR = {CALM, skew:0};
   AR.now = () => Date.now() + AR.skew;
 
@@ -45,7 +47,7 @@
   /* How wide a name is in the headline face, so a long one gets smaller and stays on one line. Hundredths of the letter size; a letter not here is 42. */
   const WIDE = {A:43,B:41,C:32,D:41,E:34,F:31,G:41,H:43,I:22,J:27,L:31,M:63,N:44,P:41,S:37,T:35,W:68,X:43,Y:40,Z:37," ":14,".":24,"-":26,"'":21,"’":21,"@":61,"+":44,0:40,1:29,2:39,3:37,4:39,5:39,6:39,7:36,8:40,9:39};
   AR.big = (cls, t) => { const n = el("b", "big" + (cls ? " " + cls : ""), t); n.style.setProperty("--em", (Math.max(1, [...String(t).toUpperCase()].reduce((s, c) => s + (WIDE[c] || 42), 0) / 100)).toFixed(2)); return n; };
-  AR.buzz = ms => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {} };      /* Android only. iPhones have no way to do this from a page */
+  AR.buzz = ms => { try { if (navigator.vibrate && !calm && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(ms); } catch (_) {} };      /* Android only. iPhones have no way to do this from a page, and a page nobody touched yet may not */
   AR.plural = (n, one, many) => n + " " + (n === 1 ? one : many || one + "s");
   AR.first = n => String(n || "").split(" ")[0];
   AR.names = (list, max) => { const a = max && list.length > max ? list.slice(0, max - 1).concat((list.length - max + 1) + " more") : list; return a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]; };
@@ -75,9 +77,9 @@
     const q = new URLSearchParams(Object.assign({a}, params || {})); q.set("forceFunctionRegion", "us-east-1"); const key = q.toString(), had = kept.get(key);
     if (had && Date.now() - had.at < (fresh || 12e3)) return had.p;
     const p = (async () => {
-      let r, out = null; try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key); } catch (_) { throw new Error("Could not reach the server. Check your connection and try again."); }
+      let r, out = null; try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key); } catch (_) { throw new Error("No connection. Check your internet and try again."); }
       try { out = await r.json(); } catch (_) {}
-      if (!r.ok || !out) throw new Error((out && out.error) || "That did not load. Try again."); if (out.now) AR.skew = Math.abs(Date.parse(out.now) - Date.now()) > 90e3 ? Date.parse(out.now) - Date.now() : 0; return out;
+      if (!r.ok || !out) throw new Error((out && out.error) || "That did not load. Try again."); if (out.now) if (a === "scores" || a === "game" || a === "lines"){ const d = Date.parse(out.now) - Date.now(); AR.skew = Math.abs(d) > 20 * MIN ? d : 0; } return out;
     })();
     kept.set(key, {at:Date.now(), p}); p.catch(() => kept.delete(key)); return p;
   };
@@ -105,8 +107,8 @@
   AR.art = art;
   AR.spark = (last, line) => { const m = Math.max(line * 1.3, ...last.map(x => x.v), 1), n = el("span", "spark"); n.setAttribute("aria-hidden", "true"); n.style.setProperty("--at", Math.min(100, line / m * 100) + "%"); last.forEach(x => { const i = el("i", x.v > line ? "is-up" : ""); i.style.height = Math.max(8, x.v / m * 100) + "%"; n.append(i); }); return n; };
   AR.bars = (last, line) => {      /* his last games against the line. Every bar has its number on it, so the color is never the only sign */
-    const m = Math.max(line * 1.25, ...last.map(x => x.v), 1), n = el("div", "bars"); n.dataset.line = line; n.style.setProperty("--at", line / m * 100 + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Last games: " + last.map(x => x.v + " " + (x.o[0] === "@" ? "at " + x.o.slice(1) : "against " + x.o)).join(", ") + ". The line is " + line + ".");
-    last.forEach((x, k) => { const i = el("i"), s = h("span", x.v > line ? "is-up" : "", el("b", null, String(x.v)), i, el("small", null, x.o)); i.style.height = Math.max(0, x.v) / m * 78 + "%"; i.style.animationDelay = k * 50 + "ms"; n.append(s); }); return n;
+    const m = Math.max(line * 1.25, ...last.map(x => x.v), 1), n = el("div", "bars" + (last.length > 7 ? " is-many" : "")); n.dataset.line = line; n.style.setProperty("--at", line / m * 100 + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Last games: " + last.map(x => x.v + (!x.o ? "" : x.o[0] === "@" ? " at " + x.o.slice(1) : " against " + x.o)).join(", ") + ". The line is " + line + ".");
+    last.forEach((x, k) => { const i = el("i"), s = h("span", x.v > line ? "is-up" : "", el("b", null, String(x.v)), i, el("small", null, x.o || "")); i.style.height = Math.max(0, x.v) / m * 78 + "%"; i.style.animationDelay = k * 50 + "ms"; n.append(s); }); return n;
   };
 
   /* One player card. o.side: "a", "b" or null. o.pick(line, side, card): what a tap on a side does. o.locked: the picked side can not change. o.i: its place, for the entrance. o.wide */
@@ -141,13 +143,15 @@
     for (let i = 0; i < Math.max(o.max || o.need, o.picks.length); i++){
       const p = o.picks[i]; if (!p){ seats.append(h("span", "kslot", el("b", null, String(i + 1)), el("span", "kslot__t", i === o.picks.length ? "Tap over or under" : "Open seat"))); continue; }
       const v = AR.view(p.l), stuck = p.stuck, b = btn("", "kslot is-on" + (o.fresh === p.l ? " is-in" : ""), () => !stuck && o.drop && o.drop(p.l)); AR.dye(b, v.mine || v.t[0], v.g); b.dataset.l = p.key || p.l.id;
-      b.append(p.l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g), h("span", "kslot__s", stuck ? ico("lock") : AR.mark(p.l, p.s)), h("span", "kslot__t", el("b", null, v.last), el("small", null, AR.word(p.l, p.s) + (p.l.kind === "spread" ? "" : " " + p.l.line) + " " + v.stat)), h("span", "kslot__x", stuck ? null : ico("x"))); b.setAttribute("aria-label", AR.say(p.l, p.s) + (stuck ? ". Started" : ". Take it off")); seats.append(b);
+      b.append(p.l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g), h("span", "kslot__s", stuck ? ico("lock") : AR.mark(p.l, p.s)), h("span", "kslot__t", el("b", null, v.last), el("small", null, p.l.kind === "spread" ? (p.s === "a" ? "Win" : "Don't win") + (/\d/.test(v.num) ? " by " + v.num : "") : AR.word(p.l, p.s) + " " + p.l.line + " " + v.stat)), h("span", "kslot__x", stuck ? null : ico("x"))); b.setAttribute("aria-label", AR.say(p.l, p.s) + (stuck ? ". Started" : ". Take it off")); seats.append(b);
     }
     const t = el("span", "sr kbar__n", o.ready ? "" : o.word); t.setAttribute("role", "status"); const go = btn(o.word, "btn" + (o.ready ? " is-go" : ""), o.go); go.id = o.id || "k-lock"; go.disabled = !o.ready;
     n.replaceChildren(h("div", "kbar__in", h("div", "kbar__h", el("h2", null, o.title || "Your 3"), el("span", "n", o.picks.length + " of " + (o.max || o.need))), seats, o.extra || null, t, go)); return seats;
   };
 
   /* ---------- moments ---------- */
+  /* On top of everything, also of an open pop out (those live in the browser's own top layer, so a high z-index is not enough). */
+  const over = AR.over = n => { document.body.append(n); if (n.showPopover && document.querySelector("dialog[open]")){ try { n.popover = "manual"; n.showPopover(); } catch (_) {} } return n; };
   AR.fly = (from, to) => {
     if (CALM.matches || !from || !to || !from.animate) return; const a = from.getBoundingClientRect(), z = to.getBoundingClientRect(); if (!a.width || !z.width) return;
     const n = from.cloneNode(true); n.classList.add("kfly"); n.style.left = a.left + "px"; n.style.top = a.top + "px"; n.style.width = a.width + "px"; n.style.height = a.height + "px"; document.body.append(n);
@@ -157,12 +161,12 @@
   AR.confetti = (n, colors) => {
     if (CALM.matches) return; const c = el("canvas", "kconf"), k = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, x = c.getContext("2d"), C = colors || ["#EAF0FF", "#FFFFFF", "#6C86FF", "#A9BAFF", "#45E7A2"], P = []; c.width = W * k; c.height = H * k; x.scale(k, k); c.setAttribute("aria-hidden", "true");
     for (let i = 0; i < (n || 120); i++) P.push({x:W / 2 + (Math.random() - .5) * W * .3, y:H * .46, vx:(Math.random() - .5) * Math.min(22, W * .034), vy:-(5 + Math.random() * 14), r:Math.random() * 6.3, vr:(Math.random() - .5) * .36, w:5 + Math.random() * 7, h:8 + Math.random() * 9, c:C[i % C.length]});
-    document.body.append(c); const t0 = performance.now(); let last = t0;
+    over(c); const t0 = performance.now(); let last = t0;
     const step = t => { const d = Math.min(3, (t - last) / 16.7); last = t; x.clearRect(0, 0, W, H); P.forEach(p => { p.vy += .36 * d; p.vx *= .985; p.x += p.vx * d; p.y += p.vy * d; p.r += p.vr * d; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.scale(1, Math.abs(Math.cos(p.r * 1.7)) * .8 + .2); x.fillStyle = p.c; x.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); x.restore(); }); if (t - t0 < 2900 && c.isConnected) requestAnimationFrame(step); else c.remove(); }; requestAnimationFrame(step);
   };
   /* The big moment, over everything. Goes away by itself, or on a tap. o: {title, text, art:[nodes], confetti, ms} */
   AR.boom = o => new Promise(done => {
-    const n = h("div", "boom", h("div", null, o.art ? h("div", "boom__art", ...o.art) : null, AR.loud(el("strong"), o.title), o.text ? el("p", null, o.text) : null)); n.setAttribute("role", "status"); document.body.append(n); if (o.confetti !== 0) AR.confetti(o.confetti || 120); AR.buzz([18, 40, 30]);
+    const n = h("div", "boom", h("div", null, o.art ? h("div", "boom__art", ...o.art) : null, AR.loud(el("strong"), o.title), o.text ? el("p", null, o.text) : null)); n.setAttribute("role", "status"); over(n); if (o.confetti !== 0) AR.confetti(o.confetti || 120); AR.buzz([18, 40, 30]);
     let gone = false; const bye = () => { if (gone) return; gone = true; n.classList.add("is-off"); setTimeout(() => { n.remove(); done(); }, CALM.matches ? 0 : 240); }; n.addEventListener("click", bye); setTimeout(bye, o.ms || (CALM.matches ? 1300 : 2000));
   });
   AR.roll = (n, from, to, say) => { say = say || (v => String(Math.round(v))); if (CALM.matches || from === to || document.hidden){ n.textContent = say(to); return; } const t0 = performance.now(), ms = 700, step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); n.textContent = say(from + (to - from) * e); if (k < 1 && n.isConnected !== false) requestAnimationFrame(step); else n.textContent = say(to); }; requestAnimationFrame(step); };
@@ -177,10 +181,11 @@
   };
   AR.shut = () => { if (D && D.open) D.close(); };
   AR.open = () => !!(D && D.open);
-  AR.toast = EX.toast;
+  /* one short sentence at the bottom. The same as EX.toast, only that it also shows over a pop out */
+  let tz = 0; AR.toast = EX.toast = (text, bad) => { let t = $("ar-toast"); if (t) t.remove(); t = el("div", "toast" + (bad ? " is-bad" : ""), text); t.id = "ar-toast"; t.setAttribute("role", "status"); over(t); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("is-on"))); clearTimeout(tz); tz = setTimeout(() => { t.classList.remove("is-on"); setTimeout(() => t.remove(), 300); }, 3400); };
 
   /* ---------- people ---------- */
-  AR.guy = (p, mood) => { const n = el("span", "guy" + (p && p.me ? " is-me" : "")); if (p && p.avatar) n.append(EX.avatar(p)); else if (window.STK) n.append(STK.guy(mood || "happy", (p && (p.id || p.name)) || "x")); else n.append(EX.avatar(p || {})); n.setAttribute("aria-hidden", "true"); return n; };
+  AR.guy = (p, mood) => { const n = el("span", "guy" + (p && p.me ? " is-me" : "")); if (p && p.avatar) n.append(EX.avatar(p)); else if (window.STK){ const look = p && p.me ? AR.store.get("guy_look") || {} : {}; n.append(STK.guy(mood || look.mood || "happy", (p && (p.id || p.name)) || "x", look.hat || undefined)); } else n.append(EX.avatar(p || {})); n.setAttribute("aria-hidden", "true"); return n; };
 
   /* ---------- the same dice for everybody: a day's puzzle is thrown from words like "mystery nfl 2026-12-27" ---------- */
   AR.rng = words => { let a = 2166136261; for (const c of String(words)) a = Math.imul(a ^ c.charCodeAt(0), 16777619); a >>>= 0; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
@@ -237,7 +242,7 @@
   };
   async function text(phone, fresh, st, go){
     try { go.disabled = true; st.say("Texting you a code."); const r = await EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); return true; }
-    catch (_) { st.say("Could not reach the server. Check your connection and try again.", true); return false; } finally { go.disabled = false; }
+    catch (_) { st.say("No connection. Check your internet and try again.", true); return false; } finally { go.disabled = false; }
   }
   function codeStep(phone, fresh, done){
     const form = el("form"), st = status(), otp = field("6 digit code", {type:"text", inputmode:"numeric", autocomplete:"one-time-code", pattern:"[0-9]*", maxlength:"6", placeholder:"000000", id:"k-otp"}, "otp"), go = btn("Continue", "btn btn--wide btn--loud is-go"), again = btn("Send a new code", "linkbtn"); go.type = "submit"; form.noValidate = true;
@@ -251,7 +256,7 @@
       try {
         go.disabled = AR.busy = true; st.say("Checking the code."); const r = await EX.sb.auth.verifyOtp({phone, token, type:"sms"});
         if (r.error || !r.data || !r.data.session){ st.say(AR.otpError(r.error ? r.error.message : ""), true); otp.i.select(); return; }
-        inn = true; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); await done(t => st.say(t));
+        inn = true; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t));
       } catch (x) { if (inn && done.failed) await done.failed(x); else st.say(x.message, true); }      /* they are logged in by now, so the next try skips the code */
       finally { go.disabled = AR.busy = false; }
     });
@@ -277,7 +282,7 @@
   AR.hero = o => h("header", "hero", o.tags && o.tags.length ? h("div", "tags hero__tags", ...o.tags) : null, h("div", "hero__in", h("div", "hero__t", AR.loud(el("h1"), o.title), o.sub ? el("p", "sub", o.sub) : null), h("span", "hero__s", o.art || AR.sticker(o.game))), o.foot || null);
   AR.tag = (kids, cls) => h("span", "tag2" + (cls ? " tag2--" + cls : ""), ...[].concat(kids));
   /* NFL | NBA. Remembers the last choice on this device: AR.league() */
-  AR.league = set => { if (set) AR.store.set("league", set); const q = EX.q.get("league"); return set || (q === "nba" || q === "nfl" ? q : AR.store.get("league")) || "nfl"; };
+  let tapped = ""; AR.league = set => { if (set){ tapped = set; AR.store.set("league", set); } const q = EX.q.get("league"); return tapped || (q === "nba" || q === "nfl" ? q : AR.store.get("league")) || "nfl"; };
   AR.leagues = (cur, fn, more) => { const n = h("div", "seg"); n.setAttribute("role", "group"); n.setAttribute("aria-label", "League"); [["nfl", "NFL"], ["nba", "NBA"]].concat(more || []).forEach(([k, t]) => { const b = btn("", "", () => { if (b.getAttribute("aria-pressed") === "true") return; n.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (k === "nfl" || k === "nba") AR.league(k); AR.buzz(8); fn(k); }); if (k === "nfl" || k === "nba") b.append(STK.ball(k)); b.append(t); b.setAttribute("aria-pressed", String(k === cur)); n.append(b); }); return n; };
   /* How it works, in a pop out: steps [[a node or an icon name, "words"], ...] */
   AR.how = (title, steps, foot) => AR.sheet(title, h("ol", "how", ...steps.map(([a, t], i) => h("li", null, h("span", "how__a", typeof a === "string" ? ico(a) : a), h("span", null, el("b", null, String(i + 1)), AR.loud(el("span"), t))))), foot ? el("p", "sub", foot) : null, btn("Got it", "btn btn--wide is-go", () => AR.shut()));
@@ -287,6 +292,7 @@
   /* What to play next: tiles for the daily games not played yet today */
   AR.next = except => { const box = h("section", "nexts"); (async () => { let me = null; try { me = await AR.arcade("me"); } catch (_) {} const done = (me && me.played) || {}, left = AR.GAMES.filter(g => g.k !== except && g.kind === "daily" && !done[g.k]).slice(0, 3), list = left.length ? left : AR.GAMES.filter(g => g.k !== except && g.kind !== "daily").slice(0, 3); box.append(h("div", "hd", el("h2", null, left.length ? "Next up" : "Keep going"), Object.assign(el("a", null, "All games"), {href:"/games"})), h("div", "tiles", ...list.map(g => AR.tile(g)))); })(); return box; };
   AR.tile = (g, o) => { o = o || {}; const a = h("a", "tile tile--" + g.k + (o.done ? " is-done" : ""), h("span", "tile__s", AR.sticker(g.k)), h("span", "tile__t", el("b", null, g.name), el("small", null, o.text || g.text)), o.done ? h("span", "tile__ok", ico("check")) : null); a.href = g.path; return a; };
-  /* the little guy in the top bar: whoever is signed in on this device */
-  (async () => { const at = document.querySelector("[data-guy]"); if (!at || !window.STK) return; const u = await EX.me().catch(() => null); if (u) at.replaceChildren(AR.guy({id:u.id})); })();
+  /* the little guy in the top bar: whoever is signed in on this device. Again after a login without a reload */
+  AR.face = async () => { const at = document.querySelector("[data-guy]"); if (!at || !window.STK) return; const u = await EX.me().catch(() => null); if (u) at.replaceChildren(AR.guy({id:u.id, me:true})); };
+  AR.face();
 })();

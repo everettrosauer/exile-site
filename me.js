@@ -5,7 +5,7 @@
 (function(){
   "use strict";
   const {$, el} = EX, h = AR.h, btn = AR.btn, ico = AR.ico, LG = ["nfl", "nba"], S = {me:null, user:null, err:"", groups:null, ko:null, all:false, news:[]};
-  const calm = on => { document.documentElement.classList.toggle("calm", on); try { if (on) Object.defineProperty(AR.CALM, "matches", {value:true, configurable:true}); else delete AR.CALM.matches; } catch (_) {} }; if (AR.store.get("calm")) calm(true);
+  const calm = on => AR.CALM.set(on);
   const link = (href, cls, ...kids) => { const a = h("a", cls, ...kids); a.href = href; return a; }, label = (n, t) => { n.setAttribute("aria-label", t); return n; }, game = k => AR.GAMES.find(g => g.k === k) || {k, name:k, path:"/games"};
   const svg = (inner, w, ht) => { const d = el("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" aria-hidden="true" focusable="false">${inner}</svg>`; return d.firstChild; };
   const buzz = AR.buzz; AR.buzz = ms => { if (!navigator.userActivation || navigator.userActivation.hasBeenActive) buzz(ms); };      /* a page that was not touched yet may not shake the phone, and Chrome complains about it */
@@ -149,7 +149,7 @@
   async function signOut(b){ b.disabled = true; try { await EX.sb.auth.signOut(); } catch (_) {} document.documentElement.classList.remove("signed-in"); location.reload(); }
   function settings(){
     const row = (t, d, end, fn, cls) => { const n = typeof fn === "function" ? btn("", "st" + (cls || ""), () => fn(n)) : typeof fn === "string" ? link(fn, "st" + (cls || "")) : h("div", "st" + (cls || "")); n.append(h("span", null, el("b", null, t), d ? el("small", null, d) : null), end || ico("next")); return n; }, on = !!AR.store.get("calm"), there = navigator.standalone || matchMedia("(display-mode:standalone)").matches;
-    const sw = row("Reduced effects", "Less glitter, less wobble.", el("span", "swi"), () => { const v = !AR.store.get("calm"); AR.store.set("calm", v || null); calm(v); sw.setAttribute("aria-checked", String(v)); }); sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
+    const sw = row("Reduced effects", "Less glitter, less wobble.", el("span", "swi"), () => { const v = !AR.store.get("calm"); calm(v); sw.setAttribute("aria-checked", String(v)); }); sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
     AR.fill("m-set", h("div", "pan sets", row("Your name", myName() || "Nobody knows it yet", ico("pen"), rename), row("First league", "What opens first.", AR.leagues(AR.league(), k => AR.toast(k.toUpperCase() + " first from now on."))), sw, there ? null : row("Add to Home Screen", "Three taps. Opens like an app.", null, home), S.user ? row("Your account", "Name, photo, phone number.", null, "/account") : row("Sign up or log in", AR.arcadeUp() ? "Keep it all on every phone." : "Your groups on every phone.", null, signIn), S.user ? row("Sign out", "See you soon.", ico("door"), signOut) : row("Account page", "Email login lives here.", null, "/account"), row("Privacy", "What we keep, and what we do not.", null, "/privacy"), row("Terms", "The rules, in plain words.", null, "/terms"), row("Contact", "hello@joinexile.com", ico("send"), "mailto:hello@joinexile.com"), row("Erase everything on this " + HERE, "Asks first.", ico("x"), erase, " st--red")));
   }
 

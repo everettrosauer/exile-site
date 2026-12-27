@@ -331,7 +331,8 @@
     }
     if (name || c.chest) {
       const key = k + c.k, n = (c.chest || "").length, d = name ? (tank ? word(name, 100, 37, 13, 74, BEND.arch) : word(name, 100, 36, 12.5, 104, BEND.brow)) : chests[key] || (chests[key] = !tank ? word(c.chest, 100, 53, 9.6, 80, null, 13) : ring ? word(c.chest, 100, 60, 11, 150, BEND.ring, 13) : word(c.chest, 100, 60, n < 5 ? 19 : n > 9 ? 13 : 15.5, 81, BEND[c.bend]));
-      kids.push(...print("art__city", d, c.n, contrast(c.n, c.c1) < 4.6 ? mix(c.c1, NIGHT, .62) : tank && c.o && contrast(c.n, c.o) > 3 ? c.o : "", 2.6, ".5 1.1"));
+      const bare = name && tank && c.cut === "yoke" && contrast(c.n, c.c2) < 3;      /* the yoke has the color of the letters (Cleveland): print them in the color of the shirt */
+      if (bare) kids.push(...print("art__city", d, c.c1, "", 2.6, ".5 1.1")); else kids.push(...print("art__city", d, c.n, contrast(c.n, c.c1) < 4.6 ? mix(c.c1, NIGHT, .62) : tank && c.o && contrast(c.n, c.o) > 3 ? c.o : "", 2.6, ".5 1.1"));
     }
     const over = use("a-" + k + "over", id + "v"); over.setAttribute("opacity", ".34");
     kids.push(over, use(name ? "a-" + k + "back" : tank ? "a-n-" + (NECKS[c.neck] ? c.neck : "vee") : "a-pneck"), use("a-" + k + "edge"));

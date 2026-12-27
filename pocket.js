@@ -31,7 +31,7 @@
   const medals = (s, quiet) => { const f = facts(s), had = new Set(s.badges.map(b => b.k)), out = BADGES.filter(b => f[b.k] && !had.has(b.k)); out.forEach(b => { s.badges.push({k:b.k, at:new Date(AR.now()).toISOString()}); if (quiet) s.fresh.push(b.k); }); return out.map(b => Object.assign({}, b)); };
 
   /* ---------- the lines, and what became of a pick ---------- */
-  let had = null; const boards = async () => { if (!had || Date.now() - had.at > 15e3){ had = {at:Date.now(), p:EX.call("knockout", {action:"lines"}, true)}; had.p.catch(() => { had = null; }); } const d = await had.p; if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; return d.boards || []; };
+  let had = null; const boards = async () => { if (!had || Date.now() - had.at > 15e3){ had = {at:Date.now(), p:EX.call("knockout", {action:"lines"}, true)}; had.p.catch(() => { had = null; }); } const d = await had.p; if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 20 * 60e3 ? Date.parse(d.now) - Date.now() : 0; return d.boards || []; };
   const gone = new Map(); const byLine = async ids => { const list = await boards(), miss = ids.filter(i => !list.some(b => b.id === i) && !gone.has(i)); if (miss.length){ try { const r = await EX.call("knockout", {action:"lines", boards:miss.slice(0, 12)}, true); (r.boards || []).forEach(b => { if (miss.includes(b.id)) gone.set(b.id, b); }); } catch (_) {} } const m = new Map(); list.concat([...gone.values()]).forEach(b => [].concat(b.lines || [], b.more || []).forEach(l => m.set(b.id + "|" + l.id, l))); return m; };
   const hit = (p, l) => !l ? (AR.now() - Date.parse(p.starts) > 120 * HOUR ? .5 : null) : l.label !== p.label || Number(l.line) !== Number(p.line) ? .5 : l.result === "void" ? .5 : l.result ? (l.result === p.s ? 1 : 0) : AR.now() - Date.parse(p.starts) > 120 * HOUR ? .5 : null;
   const settle = (got, stake) => { const n = got.filter(g => g !== .5).length; if (got.includes(0)) return {status:"lost", mult:PAYS[n], paid:0}; if (n < 2) return {status:"void", mult:1, paid:stake}; return got.includes(null) ? null : {status:"won", mult:PAYS[n], paid:stake * PAYS[n]}; };
@@ -41,7 +41,8 @@
     s.turns.slice().reverse().forEach(t => { if (t.result) return; const g = hit(t.pick, m.get(t.pick.b + "|" + t.pick.l)); if (g === null) return; moved = true; t.result = g === 1 ? "hit" : g === 0 ? "miss" : "void"; if (g === 1){ s.streak.run++; s.xp += XP.hit; s.streak.best = Math.max(s.streak.best, s.streak.run); } else if (g === 0) s.streak.run = 0; t.run = s.streak.run; });
     if (moved) medals(s, true); return moved;
   };
-  const pickView = (p, m, done) => { const l = m.get(p.b + "|" + p.l), v = l && l.label === p.label ? l : null; return Object.assign({}, p, {starts:v ? v.starts : p.starts, now:v ? v.now : null, hit:done === undefined ? hit(p, l) : done}); };
+  const waitWhy = l => l && l.result === "void" ? l.why || "No result" : null;
+  const pickView = (p, m, done) => { const l = m.get(p.b + "|" + p.l), v = l && l.label === p.label ? l : null; return Object.assign({}, p, {starts:v ? v.starts : p.starts, now:v ? v.now : null, hit:done === undefined ? hit(p, l) : done, why:waitWhy(l)}); };
   const slipView = (x, m) => { const picks = x.picks.map((p, i) => pickView(p, m, x.status === "open" ? undefined : x.got[i])), mult = x.status === "open" ? PAYS[picks.filter(p => p.hit !== .5).length] : x.mult; return {id:x.id, at:x.at, week:x.week, stake:x.stake, mult, win:x.stake * mult, status:x.status, picks, paid:x.paid || 0}; };
   const turnView = (t, m) => t ? Object.assign({id:t.id, at:t.at}, pickView(t.pick, m, t.result === "hit" ? 1 : t.result === "miss" ? 0 : t.result === "void" ? .5 : undefined), {result:t.result || null, run:t.run === undefined ? null : t.run}) : null;
   const say = (ok, t) => { if (!ok) throw new Error(t); };
@@ -95,7 +96,7 @@
     bar.style.setProperty("--v", was * 100 + "%"); const pic = h("span", "prize__l", window.STK ? STK.level(l.n) : null);
     box.append(pic, h("div", "prize__t", h("div", "prize__h", el("strong", null, l.name), h("span", "prize__x", n, " xp")), bar, el("small", null, l.next ? AR.num(l.next - r.xp) + " xp to " + LEVELS[l.n][0] : "The top. Nothing above this.")));
     if (r.flame && r.flame.days) box.append(h("span", "prize__f", window.STK ? STK.flame(r.flame.days) : null, el("small", null, AR.plural(r.flame.days, "day"))));
-    n.textContent = "+0"; setTimeout(() => { bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); AR.roll(n, 0, r.gained || 0, v => "+" + Math.round(v)); }, 250);
+    n.textContent = r.gained ? "+0" : AR.num(r.xp); if (!r.gained) bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); else setTimeout(() => { bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); AR.roll(n, 0, r.gained || 0, v => "+" + Math.round(v)); }, 250);
     if (r.badges && r.badges.length) box.append(h("div", "prize__b", ...r.badges.map(b => h("span", null, window.STK ? STK.badge(b.k, true) : null, h("span", null, el("b", null, b.name), el("small", null, b.text))))));
     return box;
   };
