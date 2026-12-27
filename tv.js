@@ -55,7 +55,8 @@
     if (!sport){ const [f, b] = await Promise.all([get("nfl"), get("nba").catch(() => null)]), hot = s => !s || !(s.group || s.invite) ? -1 : !s.board ? -.5 : s.board.status === "open" && AR.now() >= Date.parse(s.board.first_at) ? 3 : s.board.status === "open" ? 2 - Math.min(1, (Date.parse(s.board.first_at) - AR.now()) / (7 * 24 * HOUR)) : 0; sport = hot(b) > hot(f) ? "nba" : "nfl"; take(sport === "nba" ? b : f); }
     else take(await get(sport));
   }
-  function take(out){ if (!out) return; if (!out.group && !out.invite){ none++; D.S = out; return; } none = 0; const was = D.S; D.S = out; if (was && was.group && out.group && was.board && out.board && was.board.id === out.board.id) falls(was, out); }
+  let crewAt = 0;
+  function take(out){ if (!out) return; if (!out.group && !out.invite){ none++; D.S = out; return; } none = 0; const was = D.S, t = Date.now(), new_ = t - crewAt < 75e3; crewAt = t; D.S = out; if (was && was.group && out.group && was.board && out.board && was.board.id === out.board.id){ if (new_) called(was, out); falls(was, out); } }
   const crewOf = () => D.S && D.S.group && D.S.board ? D.S : null, link = () => { const c = (D.S && ((D.S.group && D.S.group.code) || (D.S.invite && code))) || code; return AR.invite(c, c && sport === "nba").replace(location.origin, "https://www.joinexile.com"); };
 
   /* ---------- breaking in ---------- */
@@ -78,15 +79,24 @@
     if (now.board.status !== "open" || AR.now() < Date.parse(now.board.first_at)) return;
     g.rows.forEach(r => { if (!A.has(r.id) || A.get(r.id) === B.get(r.id)) return; const n = AR.first(r.name); moment(B.get(r.id) ? {k:"The line", title:n + " is falling", text:"Below the red line. Somebody check on " + n + ".", art:AR.guy(r, "panic"), red:true} : {k:"The line", title:n + " climbs out", text:"Back above the red line. For now.", art:AR.guy(r, "smug")}); });
   }
+  /* A pick of somebody on this couch is decided: the man, his number, and the face of everybody who had him, the happy ones first. Only what two answers of the group say */
+  const calls = S => new Map(S.group.rows.concat(S.group.exile || []).flatMap(r => (r.picks || []).filter(k => k && k.l && !k.hidden).map(k => [r.id + "|" + k.l + "|" + k.s, {r, k}]))), told = k => k.hit === 1 || k.hit === 0;
+  function called(was, now){
+    if (now.board.status !== "open") return; const A = calls(was), by = new Map(); calls(now).forEach(({r, k}, id) => { const o = A.get(id); if (!o || told(o.k) || !told(k)) return; if (!by.has(k.l)) by.set(k.l, []); by.get(k.l).push({r, k, hit:k.hit === 1}); });
+    [...by].sort((a, b) => b[1].length - a[1].length).forEach(([id, all]) => {
+      const l = now.board.lines.find(x => x.id === id); if (!l) return; const v = AR.view(l), win = all.filter(x => x.hit), lose = all.filter(x => !x.hit), hit = win.length > 0, of = hit ? win : lose, names = L => AR.names(L.map(x => AR.first(x.r.name)), 3), n = of.length > 2 ? of.length + " of you" : names(of), s = of[0].k.s, t = v.mine || v.t[0], x = l.now && typeof l.now.v === "number" ? l.now.v : null, prop = l.kind === "prop";
+      moment({k:hit ? "A pick is in" : "A pick is gone", title:prop ? v.last + ", " + (hit ? "hits for " : "sinks ") + n : n + ", " + (hit ? "called it" : "missed it"), text:(prop && x !== null ? x + " " + AR.stat(l.what, x) + ". The pick was " + (s === "a" ? "over " : "under ") + l.line + "." : "The pick was " + AR.say(l, s) + ".") + (hit && lose.length ? " Sorry, " + names(lose) + "." : ""), art:prop ? ART.jersey(t, v.no, v.g, v.last) : ART.mark(t, v.g), who:win.concat(lose), hit, t, lg:v.g});
+    });
+  }
   const queue = []; let onAir = 0;      /* until when a moment is on */
-  const loudness = m => m.gold ? 6 : m.red ? 5 : /^Touchdown/.test(m.title) ? 4 : m.k === "Final" || m.k === "Lead change" ? 3 : m.k === "The line" ? 2 : 1;
+  const loudness = m => m.gold ? 6 : m.red ? 5 : m.who || /^Touchdown/.test(m.title) ? 4 : m.k === "Final" || m.k === "Lead change" ? 3 : m.k === "The line" ? 2 : 1;
   function moment(m){ m.at = Date.now(); queue.push(m); queue.sort((a, b) => loudness(b) - loudness(a) || a.at - b.at); queue.splice(3); }      /* eight games at once: a touchdown never waits behind a field goal */
   /* The score as big as the news: both teams, both numbers, the one that just moved jumps */
   const board = m => { const g = m.g, v = k => num(m.up === k ? "is-up" : "", g[k].score || 0), n = h("div", "mo__g", mark(g.away.t, m.lg), v("away"), v("home"), mark(g.home.t, m.lg, true), g.state === "in" ? el("span", "mo__ck", clock(g)) : null); n.setAttribute("role", "img"); n.setAttribute("aria-label", m.text); return n; };
   function breakIn(m){
-    const td = /^Touchdown/.test(m.title) && !calm(), n = h("div", "mo" + (m.red ? " is-red" : m.gold ? " is-gold" : "") + (td ? " is-td" : ""), h("i", "mo__a"), h("i", "mo__b"), h("i", "mo__c"), h("div", "mo__in", h("span", "mo__art", m.art || h("span", "mo__mk", ART.mark(m.t, m.lg))), h("div", "mo__t", el("span", "mo__k", m.k), h("div", "mo__w", ...m.title.split(", ").map((w, i) => AR.big("mo__h" + (i ? " mo__h--2" : ""), w))), m.g ? board(m) : el("p", "mo__p", m.text), m.last ? el("p", "mo__l", m.last) : null)), td ? el("b", "mo__td", "Touchdown") : null);
-    if (m.t){ const c = team(m.t, m.lg), a = deep(c.c1); n.style.setProperty("--a", a); n.style.setProperty("--b", [c.c2, c.c3, "#FFFFFF"].find(x => far(x, a) > 110) || "#FFFFFF"); } $("tv-flash").replaceChildren(n); onAir = Date.now() + (td ? 8500 : 6500); if (!calm() && (m.gold || /^Touchdown/.test(m.title))) AR.confetti(150, m.t ? [team(m.t, m.lg).c1, team(m.t, m.lg).c2, "#FFFFFF"].concat(team(m.t, m.lg).c3 || []) : undefined);
-    try { AR.snd(m.red ? "lose" : m.gold ? "win" : m.k === "Final" ? "whistle" : /^Touchdown/.test(m.title) ? "horn" : "crowd"); } catch (_) {}
+    const td = /^Touchdown/.test(m.title) && !calm(), n = h("div", "mo" + (m.red ? " is-red" : m.gold ? " is-gold" : "") + (td ? " is-td" : ""), h("i", "mo__a"), h("i", "mo__b"), h("i", "mo__c"), h("div", "mo__in", h("span", "mo__art", m.art || h("span", "mo__mk", ART.mark(m.t, m.lg))), h("div", "mo__t", el("span", "mo__k", m.k), h("div", "mo__w", ...m.title.split(", ").map((w, i) => AR.big("mo__h" + (i ? " mo__h--2" : ""), w))), m.g ? board(m) : el("p", "mo__p", m.text), m.who ? h("div", "mo__who", ...m.who.slice(0, 6).map(x => h("span", null, AR.guy(x.r, x.hit ? "happy" : "sad"), el("b", null, AR.first(x.r.name))))) : null, m.last ? el("p", "mo__l", m.last) : null)), td ? el("b", "mo__td", "Touchdown") : null);
+    if (m.t){ const c = team(m.t, m.lg), a = deep(c.c1); n.style.setProperty("--a", a); n.style.setProperty("--b", [c.c2, c.c3, "#FFFFFF"].find(x => far(x, a) > 110) || "#FFFFFF"); } $("tv-flash").replaceChildren(n); onAir = Date.now() + (td ? 8500 : 6500); if (!calm() && (m.gold || m.hit || /^Touchdown/.test(m.title))) AR.confetti(150, m.t ? [team(m.t, m.lg).c1, team(m.t, m.lg).c2, "#FFFFFF"].concat(team(m.t, m.lg).c3 || []) : undefined);
+    try { AR.snd(m.red || m.who && !m.hit ? "lose" : m.gold || m.hit ? "win" : m.k === "Final" ? "whistle" : /^Touchdown/.test(m.title) ? "horn" : "crowd"); } catch (_) {}
   }
 
   /* ---------- the scenes. ok(): is there anything to show. make(): the picture, with up() on it that brings it up to date ---------- */
