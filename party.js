@@ -152,7 +152,7 @@
   function take(k, t){ const p = S.pools[k], q = L.unpack(t); if (!p || !q || q.kind || q.id !== p.id) return; was_ = snap(p); const z = L.merge({list:everybody(p), marks:p.marks}, q, lock(p)); Object.assign(p, {list:z.list.filter(m => !empty(m)), gone:z.list.filter(empty), marks:z.marks}); save(); }
   function tie(r, got){
     const p = pool(); if (!RM || (!r && Y && p && Y.id === id_(p))) return; untie(); if (!p || !(r || p.list.length || p.open)) return; const k = p.id, i = id_(p), had = RM.has("party", i), two = r && had && had.code !== r.code ? had : RM.has("party", i + " too"), o = {kind:"party", path:"/party", read:() => text_(S.pools[k] || p), merge:t => take(k, t), long:() => long(S.pools[k] || p)};
-    const y = Y = RM.sync(Object.assign({id:i, room:r, got, news:() => { if (Y === y){ land(S.pools[k] || p); if (Z) Z.look(); } }}, o));
+    const y = Y = RM.sync(Object.assign({id:i, room:r, got, news:() => { if (Y === y){ land(S.pools[k] || p); if (Z) Z.look(); } }}, o)); y.most = 8000;      /* a TV nobody touches still shows a mark a few seconds after the host made it */
     /* Two live links of one party: several friends opened the same old long link, and each of their phones made one. A phone that knows both carries sheets and marks across */
     if (two && y.room && two.code !== y.room.code){ const z = Z = RM.sync(Object.assign({id:i + " too", room:two, news:() => { if (Z === z){ land(S.pools[k] || p); y.look(); } }}, o)); }
     let was = y.live; y.watch(s => { if (Y !== y) return; if (s.word === "lost" && view === "room" && !TV && y.live && scrollY > 120) AR.toast("No connection. Safe on this phone, it goes out later."); if (was === y.live) return; was = y.live; if (was) none = ""; if (view !== "fill" || TV) still(); });

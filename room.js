@@ -22,6 +22,7 @@
        Y.url()                        the live link, or the long one
        Y.push()                       something changed here: send it
        Y.look()  Y.stop()             ask right now, and stop asking (another screen, another game)
+       Y.most = 8000                  a TV, or a game that is on: never ask less often than this
        Y.live  Y.state                is there a room? {word:"live" | "saving" | "lost" | "gone" | "off" | "full", at}
      ROOM.has("vote", id)             does this phone know a live link for that game?
      ROOM.chip(Y)                     the small light: "Live". Says it when there is no connection
@@ -67,7 +68,7 @@
     let room = o.room && !o.room.cut ? o.room : has(o.kind, o.id), v = 0, had = null, busy = false, again = false, dead = false, fails = 0, t = 0, soon = 0, hot = Date.now(), born = Date.now(), own = false, auto = [], making = null, word = "off";
     if (!on) room = null; if (room) keep(o.kind, o.id, room); if (room && o.got && typeof o.got.text === "string"){ had = o.got.text; v = o.got.v; }
     const seen = new Set(), say = w => { if (w === word) return; word = w; Y.state = {word:w, at:Date.now()}; if (o.change) try { o.change(Y.state); } catch (e) { console.warn(e); } seen.forEach(f => f(Y.state)); };
-    const wait = () => { const q = Date.now() - hot, base = q < 6e4 ? 2500 : q < 6e5 ? 6000 : q < 36e5 ? 20000 : 60000; return fails ? Math.min(60000, 3000 * 2 ** Math.min(5, fails - 1)) : base; };
+    const wait = () => { const q = Date.now() - hot, base = Math.min(q < 6e4 ? 2500 : q < 6e5 ? 6000 : q < 36e5 ? 20000 : 60000, Y.most || 6e4); return fails ? Math.min(q < 6e5 || Y.most ? 15000 : 60000, 3000 * 2 ** Math.min(5, fails - 1)) : base; };
     const plan = ms => { clearTimeout(t); if (dead || !room || document.hidden || word === "gone") return; t = setTimeout(round, ms === undefined ? wait() * (.9 + Math.random() * .2) : ms); };
     /* what the others know comes in. The page draws again when that was news */
     const take = async (body, n) => { const text = await unlock(room.key, o.kind, body); if (text === null) throw new Error("locked"); if (dead) return; const was = o.read(); v = n; had = text; if (was === text) return; o.merge(text); if (o.read() !== was){ hot = Date.now(); if (o.news) o.news(); } };
