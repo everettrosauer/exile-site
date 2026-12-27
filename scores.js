@@ -37,19 +37,19 @@
   const LAST = {}; SC.lastPlay = (g, lg, plays) => { const l = (plays || []).map(p => p.text).concat(g.last), t = l.find(x => SC.tells(x, lg) === 2) || (SC.tells(LAST[g.id], lg) ? LAST[g.id] : l.find(x => SC.tells(x, lg))) || ""; if (t) LAST[g.id] = t; return t; };
 
   /* ---------- why look here? A number to sort by and the reason in words. Yours first, then close and late, then a big play or a team at the goal line ---------- */
-  SC.left = c => { const s = String(c || ""), m = /^(\d+):(\d+)/.exec(s), t = m ? Number(m[1]) * 60 + Number(m[2]) : /^\d+(\.\d+)?\s/.test(s) ? Math.ceil(parseFloat(s)) : -1; return t < 0 ? "" : t < 60 ? AR.plural(t, "second") + " left" : t < 120 ? "1:" + String(t % 60).padStart(2, "0") + " left" : Math.floor(t / 60) + " min left"; };
+  SC.left = c => { const s = String(c || ""), m = /^(\d+):(\d+)/.exec(s), t = m ? Number(m[1]) * 60 + Number(m[2]) : /^\d+(\.\d+)?\s/.test(s) ? Math.ceil(parseFloat(s)) : -1; return t < 0 ? "" : t === 0 ? "no time left" : t < 60 ? AR.plural(t, "second") + " left" : t < 120 ? "1:" + String(t % 60).padStart(2, "0") + " left" : Math.floor(t / 60) + " min left"; };
   SC.wow = t => { const y = Number((/for (\d+) yards/.exec(t) || [])[1]) || 0, far = y >= 30 && !/punts|kicks/.test(t); return /No play\.|does not count/.test(t) ? "" : /touchdown!/i.test(t) ? (far ? y + " yard touchdown" : "Touchdown") + " just now" : /intercepted/.test(t) ? "Picked off just now" : /fumbles.*recovered/i.test(t) ? "Fumble just now" : far ? y + " yards just now" : ""; };
-  const UNIT = w => /yards/.test(w) ? ["yard", "yards"] : /^TD/.test(w) ? ["TD pass", "TD passes"] : /catch|recep/.test(w) ? ["catch", "catches"] : /\+/.test(w) ? ["", ""] : [String(w).replace(/^total /, "").replace(/s$/, ""), String(w).replace(/^total /, "")];
+  const UNIT = SC.unit = w => /yards/.test(w) ? ["yard", "yards"] : /^TD/.test(w) ? ["TD pass", "TD passes"] : /catch|recep/.test(w) ? ["catch", "catches"] : /\+/.test(w) ? ["", ""] : [String(w).replace(/^total /, "").replace(/s$/, ""), String(w).replace(/^total /, "")];
   /* What a pick still needs: "Flowers needs 12 more yards" */
   SC.need = (p, g, lg) => {
-    if (p.hit === 0 || p.hit === 1 || p.hit === .5 || !p.now) return ""; const v = p.now.v, over = p.s !== "b", who = p.kind === "prop" ? SC.last(p.who) : "", [one, many] = UNIT(p.what || "");
+    if (p.hit === 0 || p.hit === 1 || p.hit === .5 || !p.now || !isFinite(parseFloat(p.line))) return ""; const v = p.now.v, over = p.s !== "b", who = p.kind === "prop" ? SC.last(p.who) : "", [one, many] = UNIT(p.what || "");
     if (p.kind === "spread"){ const T = [g.away, g.home].find(t => ART.team(t.t, lg).nick === p.who), O = T === g.home ? g.away : g.home; if (!T || T.score === null || O.score === null) return ""; const d = T.score - O.score + Number(p.line); return d > 0 === over ? "Your pick is good right now" : over ? p.who + " need " + AR.plural(Math.ceil(-d + (d ? 0 : 1)), "more point", "more points") : p.who + " have to cool off"; }
     if (typeof v !== "number") return who ? who + " has not started yet" : ""; const n = over ? Math.floor(p.line - v) + 1 : Math.ceil(p.line - v) - 1; if (over) return n < 1 ? "" : (who || "Your over") + " needs " + n + " more" + (n === 1 ? one && " " + one : many && " " + many); return n < 0 ? "" : n === 0 ? (who || "Your under") + ": not one more" + (one && " " + one) : (who || "Your under") + " has room for " + n + (n === 1 ? one && " " + one : many && " " + many);
   };
   SC.drama = (g, lg, mine, fav) => {
     const nick = t => ART.team(t, lg).nick, c = String(g.clock || ""), a = g.away.score || 0, b = g.home.score || 0, by = Math.abs(a - b), up = nick(a > b ? g.away.t : g.home.t), q = SC.quarter(c), heat = SC.heat(g, lg), left = SC.left(c), one = lg === "nfl" ? 8 : 10, s = lg === "nfl" && SC.spot(g), goal = s ? (s.dir > 0 ? 100 - s.x : s.x) : 99, held = /delay/i.test(c), half = /half/i.test(c); let n, why;
     if (held){ n = 8; why = /storm|rain|snow|shower/i.test(g.sky || "") ? "Waiting out the weather" : "On hold for now"; } else if (half){ n = by > one ? 12 : 20; why = "Halftime. " + (by ? up + " by " + by : "All tied"); } else if (q === 5){ n = 97; why = "Overtime. " + (by ? AR.plural(by, "point") : "All tied"); }
-    else if (heat){ n = 54 + heat * 13 - by; why = (by ? AR.plural(by, "point") : "Tied") + ", " + left; } else { n = by > 2 * one ? (q > 2 ? 2 : 8) : Math.max(10, 32 - by) + q; why = !a && !b ? "No score yet" : by ? up + " by " + by : "All tied up"; }
+    else if (heat){ n = by && left === "no time left" ? 24 : 54 + heat * 13 - by; why = (by ? AR.plural(by, "point") : "Tied") + ", " + left; } else { n = by > 2 * one ? (q > 2 ? 2 : 8) : Math.max(10, 32 - by) + q; why = !a && !b ? "No score yet" : by ? up + " by " + by : "All tied up"; }
     const wow = held || half ? "" : SC.wow(String(g.last || "")); if (wow && by <= 2 * one){ n += 14; if (heat < 3 && q < 5) why = wow; } else if (goal <= 20 && by <= 2 * one && !half && !held){ n += 10; if (heat < 2) why = nick(g.poss) + (goal < 2 ? " at the 1" : " " + goal + " yards away"); }
     const open = (mine || []).filter(p => p.hit === null || p.hit === undefined).sort((x, y) => Math.abs(((x.now && x.now.p) || .5) - .5) - Math.abs(((y.now && y.now.p) || .5) - .5)), need = open.map(p => SC.need(p, g, lg)).find(Boolean); if (open.length) n += 100; if (fav) n += n < 10 ? 50 : 100;
     return need ? {n, why:need, also:why, me:true} : {n, why, also:"", me:false};
@@ -61,6 +61,8 @@
     const m = /(\d(?:st|nd|rd|th)) and (\w+) at (?:(?:the )?(50)|([A-Z]{2,3}) (\d{1,2}))/i.exec(g.spot || ""); if (!m || !g.poss) return null;
     const x = m[3] ? 50 : SC.yard(m[4], m[5], g), dir = g.poss === g.home.t ? -1 : 1, goal = /goal/i.test(m[2]), to = goal ? (dir > 0 ? 100 : 0) : clamp(x + dir * Number(m[2]), 0, 100); return {x, to, dir, goal};
   };
+  /* the drive in words for everybody: how far to a first down and how far to a touchdown */
+  SC.plain = g => { const s = SC.spot(g); if (!s) return ""; const goal = Math.max(1, Math.round(s.dir > 0 ? 100 - s.x : s.x)), need = Math.max(1, Math.round(Math.abs(s.to - s.x))), who = ART.team(g.poss, "nfl").nick, four = /^4th/.test(g.spot); return (s.goal || need >= goal ? who + " are " + AR.plural(goal, "yard") + " from a touchdown." : who + " need " + AR.plural(need, "yard") + (four ? " right now or the ball is gone." : " for a first down, " + goal + " for a touchdown.")) + (goal <= 37 && goal > 3 && (four || goal > 10) ? " Close enough for a field goal." : ""); };
   SC.where = g => String(g.spot || "").replace(/^.* at /, "").replace(/^50$/, "the 50");
   const pct = x => (x + 10) / 1.2 + "%";
   SC.field = g => {
@@ -96,19 +98,20 @@
     const out = []; for (const g of ["nfl", "nba"]){
       const k = AR.store.get("ko_mine" + (g === "nba" ? "_nba" : "")); if (!k || !Array.isArray(k.picks) || Date.now() - k.at > 8 * 864e5) continue; let b = null;
       try { if (await EX.token()){ const d = await EX.call("knockout", Object.assign({action:"load"}, g === "nba" ? {sport:"nba"} : {}), true); b = d && d.board && d.board.id === k.b ? d.board : null; } } catch (_) {}
-      k.picks.forEach(p => { const l = b && b.lines.find(x => x.id === p.l); out.push(l ? Object.assign({}, p, {now:l.now, hit:!l.result || l.result === "void" ? null : l.result === p.s ? 1 : 0}) : p); });
+      k.picks.forEach(p => { const l = b && b.lines.find(x => x.id === p.l); out.push(l ? Object.assign({}, p, {line:l.line, pid:l.pid, now:l.now, hit:!l.result ? null : l.result === "void" ? .5 : l.result === p.s ? 1 : 0}) : p); });      /* the copy has no line of its own, the board has */
     } return out;
   }
   SC.picks = async () => {
     if (had && Date.now() - had.at < 40e3) return had.p; const dev = AR.store.get("pocket") || {}, here = (dev.slips || []).some(x => x.status === "open") || (dev.turns || []).some(x => !x.result);
     had = {at:Date.now(), p:(async () => {
-      const out = [], seen = new Set(), put = (p, from) => { if (!p || !Array.isArray(p.teams) || p.teams.length < 2) return; const k = [p.b, p.l, p.s].join("|"); if (seen.has(k)) return; seen.add(k); out.push(Object.assign({}, p, {from})); };
-      if (here || (AR.arcadeUp() && await EX.token().catch(() => null))){ const [s, k] = await Promise.all([AR.arcade("slips").catch(() => null), AR.arcade("streak").catch(() => null)]); ((s && s.open) || []).forEach(x => (x.picks || []).forEach(p => put(p, "Slip"))); if (k && k.live) put(k.live, "Streak"); }
+      const out = [], seen = new Set(), late = p => AR.day(Date.parse(p.starts)) === AR.day(), put = (p, from, mates) => { if (!p || !Array.isArray(p.teams) || p.teams.length < 2) return; const k = [p.b, p.l, p.s].join("|"); if (seen.has(k)){ if (from === "Knockout") Object.assign(out.find(x => [x.b, x.l, x.s].join("|") === k), {from, mates:null}); return; } seen.add(k); out.push(Object.assign({}, p, {from, mates:mates || null})); };      /* on a slip and in the knockout: the knockout counts */
+      if (here || (AR.arcadeUp() && await EX.token().catch(() => null))){ const [s, k] = await Promise.all([AR.arcade("slips").catch(() => null), AR.arcade("streak").catch(() => null)]); ((s && s.open) || []).forEach(x => (x.picks || []).forEach(p => put(p, "Slip", x.picks))); if (k && k.live) put(k.live, "Streak"); ((s && s.done) || []).slice(0, 6).forEach(x => (x.picks || []).forEach(p => { if (late(p) && (p.hit === 0 || p.hit === 1)) put(p, "Slip", x.picks); })); const z = k && !k.live && k.last && k.last[0]; if (z && z.starts && late(z) && /^(hit|miss)$/.test(z.result)) put(Object.assign({}, z, {hit:z.result === "hit" ? 1 : 0}), "Streak"); }      /* what was decided today stays: the last hit closes a slip, the first miss ends it, and that is the moment to tell */
       (await koPicks()).forEach(p => put(p, "Knockout")); return out;
     })().catch(() => [])}; return had.p;
   };
+  SC.open = p => p.hit === null || p.hit === undefined;      /* only an open pick is a reason to ask again */
   SC.mine = (list, g, lg) => list.filter(p => (p.league || "nfl") === lg && p.teams.includes(g.away.t) && p.teams.includes(g.home.t) && Math.abs(Date.parse(p.starts || g.starts) - Date.parse(g.starts)) < 20 * 3600e3);
-  SC.pickRow = (p, g, lg) => { const need = g ? SC.need(p, g, lg) : "", v = p.now && p.now.v !== null && p.now.v !== undefined ? p.now.text || String(p.now.v) : "", a = p.hit === 1 ? "is-hit" : p.hit === 0 ? "is-miss" : ""; return h("li", "pk " + a, h("span", "pk__a", p.kind === "prop" && p.t ? ART.jersey(p.t, p.num || "", p.league) : ART.mark(p.t || p.teams[0], p.league)), h("span", "pk__t", el("b", null, p.who || p.label), el("small", null, (p.say || "") + (p.kind === "prop" ? " " + (p.what || "") : "") + " · " + p.from), need ? el("em", null, need) : null), h("span", "pk__v", p.hit === 1 ? ico("check") : p.hit === 0 ? ico("x") : null, v || (p.hit === 1 ? "Hit" : p.hit === 0 ? "Missed" : "Not yet"))); };
+  SC.pickRow = (p, g, lg) => { const need = g ? SC.need(p, g, lg) : "", team = p.kind === "spread" || p.kind === "win", n = !team && p.now && typeof p.now.v === "number" ? p.now.v : null, a = p.hit === 1 ? "is-hit" : p.hit === 0 ? "is-miss" : "", li = h("li", "pk " + a + (p.s === "b" ? " is-under" : ""), h("span", "pk__a", p.kind === "prop" && p.t ? ART.jersey(p.t, p.num || "", p.league) : ART.mark(p.t || p.teams[0], p.league)), h("span", "pk__t", el("b", null, p.who || p.label), el("small", null, (p.say || "") + (p.kind === "prop" && !/[a-z]{3}/.test(String(p.say).replace(/^(over|under)/i, "")) ? " " + (AR.stat(p.what) || "") : ""))), h("span", "pk__v", p.hit === 1 ? ico("check") : p.hit === 0 ? ico("x") : null, n !== null ? h("span", "pk__n", el("b", "n", String(n)), " of " + p.line) : p.hit === 1 ? "Hit" : p.hit === 0 ? "Missed" : p.hit === .5 ? "No play" : team && need ? "" : "Not yet"), n !== null ? el("i", "pk__m") : null, h("span", "pk__s", el("em", null, p.hit === 1 ? "That one is in" : p.hit === 0 ? "That one is gone" : need), el("small", null, p.from))); if (n !== null) li.style.setProperty("--k", clamp(n / (Math.floor(Number(p.line)) + 1), 0, 1) * 100 + "%"); return li; };
   SC.pickSheet = (list, g, lg) => AR.sheet("Your picks here", el("p", "sub", ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick + "."), h("ul", "pks", ...list.map(p => SC.pickRow(p, g, lg))), h("div", "actions pks__go", link("btn is-go", "/slips", "My slips"), link("btn btn--ghost", "/streak", "My streak")));
 
   /* ---------- shirt numbers. The board has names only, the player list has the numbers: read once, kept for three days ---------- */
@@ -152,11 +155,13 @@
     P.go.setAttribute("aria-label", say(g, lg, st, A, H)); n.classList.toggle("is-fav", S.favs.has(lg + ":" + g.away.t) || S.favs.has(lg + ":" + g.home.t)); P.af.again(); P.hf.again();
   }
   const say = (g, lg, st, A, H) => st === "pre" ? A.city + " " + A.nick + " at " + H.city + " " + H.nick + ". " + (g.tbd ? "Time not set yet" : AR.whenZ(g.starts)) + ". See the preview" : st === "off" ? A.nick + " at " + H.nick + ". " + g.clock : A.nick + " " + g.away.score + ", " + H.nick + " " + g.home.score + ". " + (st === "in" ? SC.words(g.clock) + ". See it live" : g.clock + ". See the recap");
+  /* how far it still is, for people who do not read yard lines */
+  const togo = g => { const s = SC.spot(g), n = Math.max(1, Math.round(s.dir > 0 ? 100 - s.x : s.x)); return el("em", n <= 20 ? "is-close" : "", n + (n === 1 ? " yard" : " yards") + " to go"); };
   function body(g, lg, st, mine, heat, D){
     const out = [], tag = (i, t) => h("span", "gm__tag", i, t), foot = h("div", "gm__f");
     if (st === "in"){
       if (heat || D.me) foot.append(SC.hot(heat || 1, heat && !D.me ? D.why : D.me ? D.why : ""));
-      if (lg === "nfl" && SC.spot(g)) out.push(h("div", "gm__field", h("p", "gm__spot", el("b", null, String(g.spot).replace(/ at .*/, "")), " at " + SC.where(g)), SC.field(g))); else if (g.spot) out.push(el("p", "gm__spot", g.spot));
+      if (lg === "nfl" && SC.spot(g)) out.push(h("div", "gm__field", h("p", "gm__spot", h("span", null, el("b", null, String(g.spot).replace(/ at .*/, "")), " at " + SC.where(g)), togo(g)), SC.field(g))); else if (g.spot) out.push(el("p", "gm__spot", g.spot));
       const lp = SC.lastPlay(g, lg); if (lp) out.push(el("p", "gm__last", SC.glue(lp))); const t = SC.tug(g, lg); if (t) out.push(t);
     }
     if (st === "pre"){
@@ -244,12 +249,12 @@
   function best(l, lg){ const at = S.place = S.place || {}, w = l.map(x => { const g = x.g || x, k = (x.lg || lg) + g.id, d = x.d || drama(g, x.lg || lg); return {x, k, d, s:Math.round(d.n / 8)}; }).sort((a, b) => b.s - a.s || (at[a.k] === undefined || at[b.k] === undefined ? b.d.n - a.d.n : at[a.k] - at[b.k])); return w.map((y, i) => { at[y.k] = i; return y.x; }); }
   function row(g, lg){
     const b = {n:SC.wear(link("bug", SC.href(g, lg)), g, lg), lg, g:null}, side = (k, t) => { b[k] = el("b", "n bug__n"); b[k + "p"] = h("i", "bug__p", STK.ball("nfl")); return h("span", "bug__s bug__s--" + k, h("span", "bug__m", ART.mark(t, lg, k === "h")), h("span", "bug__v", b[k], h("small", null, t, b[k + "p"]))); };
-    b.why = el("b", "bug__y"); b.also = el("small", "bug__o"); b.n.append(el("i", "bug__f"), side("a", g.away.t), h("span", "bug__c", b.why, b.also), side("h", g.home.t)); return b;
+    b.why = el("b", "bug__y"); b.also = el("small", "bug__o"); b.tv = el("span", "bug__go"); b.n.append(el("i", "bug__f"), side("a", g.away.t), h("span", "bug__c", b.why, b.also, b.tv), side("h", g.home.t)); return b;
   }
   function paintRow(b, x, first){
-    const g = x.g, lg = x.lg, was = b.g, heat = SC.heat(g, lg); b.g = g; b.n.className = "bug" + (first ? " bug--top" : "") + (heat > 1 ? " is-hot" : "") + (x.d.me ? " is-me" : "");
+    const g = x.g, lg = x.lg, was = b.g, heat = SC.heat(g, lg); b.g = g; b.n.className = "bug" + (first ? " bug--top" : "") + (heat > 1 ? " is-hot" : "") + (x.d.me ? " is-me" : "") + (first && heat > 1 ? " is-beat" : "");
     [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => { const v = t.score || 0; if (w && v !== w.score && w.score !== null){ AR.roll(b[k], w.score, v); if (v > w.score) cheer(b, k, SC.score(w.score, v, lg)); } else b[k].textContent = String(v); b[k].classList.toggle("is-low", v < ((k === "a" ? g.home : g.away).score || 0)); b[k + "p"].hidden = g.poss !== t.t; });
-    const s = [x.d.why, x.d.also, g.clock, g.tv, first, x.d.me].join("|"); if (b.s !== s){ b.s = s; b.why.replaceChildren(...(x.d.me ? [ico("slip")] : heat > 1 ? [SC.flame()] : []), x.d.why); b.also.textContent = [first && x.d.also ? x.d.also : x.d.why.startsWith(g.clock) ? "" : g.clock, String(g.tv || "").split(",")[0]].filter(Boolean).join(" · "); }
+    const s = [x.d.why, x.d.also, g.clock, g.tv, first, x.d.me].join("|"); if (b.s !== s){ b.s = s; b.why.replaceChildren(...(x.d.me ? [ico("slip")] : heat > 1 ? [SC.flame()] : []), x.d.why); const tv = String(g.tv || "").split(",")[0]; b.also.textContent = [first && x.d.also ? x.d.also : x.d.why.startsWith(g.clock) ? "" : first && heat ? "" : g.clock, first ? "" : tv].filter(Boolean).join(" · "); b.tv.hidden = !first || !tv; b.tv.replaceChildren(...(first && tv ? [ico("tv"), "Put on " + tv] : [])); }      /* which one to switch to, and where */
   }
   /* Somebody scored: the row lights up. A touchdown runs the whole row over */
   function cheer(b, k, w){
@@ -274,6 +279,10 @@
     const {g, lg} = one, n = l.filter(x => x.g.starts === g.starts).length, q = "?id=" + encodeURIComponent(g.id) + "&league=" + lg;
     box.replaceChildren(h("div", "lv__h", el("h2", null, (lg === "nfl" ? "Kickoff" : "Tip off") + (late ? "" : " in")), late ? el("b", "n lv__t", "Any second now") : AR.count(el("b", "n lv__t"), g.starts, () => load(true)), el("small", null, n > 1 ? AR.plural(n, "game") + " at once" : ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick)), SC.acts(["slips", "/slips?league=" + lg, "Get your picks in"], ["squares", "/squares" + q, "Fill the squares"], ["bingo", "/bingo" + q, "Grab a bingo card"]));
   }
+  /* your picks on top, the moments, and what you missed (ride.js). Both leagues and the picks have to be here once, so that a break is told in one go. Before that the bar shows what this phone knew last */
+  function ride(){ if (!window.RIDE) return; const games = ["nfl", "nba"].flatMap(lg => S.live[lg] ? S.live[lg].games.map(g => ({g, lg})) : []), ready = S.picked && S.sided; S.rides = RIDE.look({bar:$("rd"), back:$("rd-back"), picks:ready ? S.picks : RIDE.kept(12 * 36e5), games, fresh:ready, old:!ready}); document.body.classList.toggle("has-rd", !$("rd").hidden && games.some(x => state(x.g) === "in")); sum(); }
+  /* everything is over and the next one is far away: the day in one look */
+  function sum(){ const d = S.d, box = $("sc-sum"), t = AR.now(), quiet = d && String(d.key) === String(S.now[S.lg]) && !d.games.some(g => state(g) === "in" || (state(g) === "pre" && !g.tbd && Date.parse(g.starts) - t < 3 * 36e5)), sig = quiet ? S.lg + d.key + d.games.filter(g => state(g) === "post").length + (S.rides || []).map(x => x.o.s).join() : ""; if (S.sumSig === sig) return; S.sumSig = sig; const n = quiet && window.RIDE ? RIDE.sum(d.games, S.lg, S.rides) : null; box.hidden = !n; box.replaceChildren(...(n ? [n] : [])); }
   function word2(){ if (S.d) sub(); const n = document.querySelector("#sc-list .gmz--live"), t = n && n.parentNode.querySelector("h2"); if (t) t.textContent = $("sc-live").hidden ? "Live now" : S.lg === "nba" ? "On the court" : "On the field"; }      /* the strip above already says Live now */
   S.live = {};
 
@@ -281,8 +290,8 @@
   async function load(loud){
     const lg = S.lg, key = S.key, turn = ++S.busy; S.at = Date.now();
     try {
-      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; S.okAt = Date.now(); S.bad = false; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip();
-      if (first) SC.picks().then(p => { S.picks = p; if (p.length){ draw("quiet"); strip(); } }); fill(d, lg);
+      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; S.okAt = Date.now(); S.bad = false; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip(); ride();
+      if (first) SC.picks().then(p => { S.picks = p; S.picked = true; if (p.length){ draw("quiet"); strip(); } ride(); }); fill(d, lg);
     } catch (e) {
       if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */
       const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
@@ -291,10 +300,10 @@
   /* An nba card whose last play is only "foul": look into the game once for one that means something, two games a turn */
   async function fill(d, lg){ if (lg !== "nba") return; const l = d.games.filter(g => state(g) === "in" && !SC.lastPlay(g, lg)).slice(0, 2); for (const g of l) try { const x = await AR.api("game", {league:lg, id:g.id}, 6e4); if (SC.lastPlay(g, lg, x.plays)){ S.filled = (S.filled || 0) + 1; draw("quiet"); } } catch (_) {} }
   /* the other league, for the board, and today of this league while another day is open */
-  async function aside(){ const o = S.lg === "nfl" ? "nba" : "nfl", ask = async lg => { try { const d = await AR.api("scores", params(lg), 13e3); S.live[lg] = d; if (!S.now[lg]){ S.now[lg] = String(d.key); if (lg === S.lg) rail(); } } catch (_) {} }; await Promise.all([ask(o), S.key && String(S.key) !== String(S.now[S.lg]) ? ask(S.lg) : null]); strip(); S.asideAt = Date.now(); }
+  async function aside(){ const o = S.lg === "nfl" ? "nba" : "nfl", ask = async lg => { try { const d = await AR.api("scores", params(lg), 13e3); S.live[lg] = d; if (!S.now[lg]){ S.now[lg] = String(d.key); if (lg === S.lg) rail(); } } catch (_) {} }; await Promise.all([ask(o), S.key && String(S.key) !== String(S.now[S.lg]) ? ask(S.lg) : null]); S.sided = true; strip(); ride(); S.asideAt = Date.now(); }
   const hot = d => !!d && d.games.some(g => state(g) === "in" || (state(g) === "pre" && !g.tbd && Date.parse(g.starts) < AR.now() + 60e3 && Date.parse(g.starts) > AR.now() - 3600e3));
-  setInterval(() => { if (document.hidden) return; const t = Date.now(); if (t - S.at >= (hot(S.d) ? 15e3 : 60e3) - 400) load(); if (t - (S.asideAt || t) >= (hot(S.live.nfl) || hot(S.live.nba) ? 15e3 : 60e3) - 400){ S.asideAt = t; aside(); } if (S.picks.length && t - (S.pickAt || t) > 45e3){ S.pickAt = t; SC.picks().then(p => { S.picks = p; draw("quiet"); strip(); }); } S.pickAt = S.pickAt || t; }, 1000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - S.at > 14e3){ load(); aside(); } });
+  setInterval(() => { if (document.hidden) return; const t = Date.now(); if (t - S.at >= (hot(S.d) ? 15e3 : 60e3) - 400) load(); if (t - (S.asideAt || t) >= (hot(S.live.nfl) || hot(S.live.nba) ? 15e3 : 60e3) - 400){ S.asideAt = t; aside(); } if (S.picks.some(SC.open) && t - (S.pickAt || t) > 45e3){ S.pickAt = t; SC.picks().then(p => { S.picks = p; draw("quiet"); strip(); ride(); }); } S.pickAt = S.pickAt || t; }, 1000);
+  document.addEventListener("visibilitychange", () => { if (document.hidden || Date.now() - S.at <= 14e3) return; const p = S.picks.some(SC.open) && Date.now() - (S.pickAt || 0) > 45e3; S.sided = false; if (p) S.pickAt = Date.now(); Promise.all([load(), p && SC.picks().then(p => { S.picks = p; })]).then(aside); });      /* back after a break: first everything new, then one story about it (ride) */
   addEventListener("storage", e => { if (e.key === "exile_teams"){ draw("quiet"); strip(); } });
 
   S.favs = SC.favs(); if (S.key && !(S.lg === "nba" ? /^\d{4}-\d\d-\d\d$/ : /^\d{1,2}$/).test(S.key)) S.key = null;

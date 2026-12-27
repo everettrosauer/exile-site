@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/scores.css">
+<link rel="stylesheet" href="/ride.css">
 <link rel="stylesheet" href="/game.css">
 </head>
 <body class="ar">
@@ -58,6 +59,8 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <h1 class="sr" id="gp-h1">Game</h1>
   <p class="sr" id="gp-say" role="status"></p>
+  <div id="rd" class="rd is-wait" hidden></div>
+  <script>/* you had picks riding a while ago: their place is free from the start */(function(n){try{var m=JSON.parse(localStorage.getItem("exile_ride"));if(m&&m.p&&m.p.length&&Date.now()-m.a<432e5)n.hidden=false}catch(e){}})(document.getElementById("rd"))</script>
   <div id="gp-stage" class="stg stg--skel"><span class="stg__top"><i class="skel"></i></span><span class="stg__sk"><i class="skel"></i><i class="skel"></i></span><span class="stg__sk stg__sk--n"><i class="skel"></i><i class="skel"></i></span></div>
   <div id="gp-body" class="gp-body"><div class="gp-a"><div class="pan gp-sk skel"></div><div class="pan gp-sk skel"></div></div><div class="gp-b"><div class="pan gp-sk skel"></div></div></div>
 </main>
@@ -78,6 +81,7 @@
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
 <script defer src="/pocket.js"></script>
+<script defer src="/ride.js"></script>
 <script defer src="/scores.js"></script>
 <script defer src="/game.js"></script>
 </body>

@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/call.css">
+<link rel="stylesheet" href="/ride.css">
 <link rel="stylesheet" href="/about.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/call#app","name":"Call it by Exile","url":"https://www.joinexile.com/call","description":"Touchdown, field goal, punt or turnover? Call how every NFL drive ends while you watch, or who wins the next 3 minutes in the NBA. Free, on your phone.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/call.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/call#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Call it","item":"https://www.joinexile.com/call"}]}]}</script>
 </head>
@@ -57,7 +58,7 @@
 
 <main id="main" class="ar-main ct">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <div class="ct-h"><h1>Call it</h1><div id="ct-chips" class="ct-chips"></div></div>
+  <div class="ct-h"><h1>Call it</h1><div id="rd" class="rd rd--mini" hidden></div><div id="ct-chips" class="ct-chips"></div></div>
   <p class="sr" id="ct-say" role="status"></p>
   <div id="ct-dare" hidden></div>
   <div id="ct-games" hidden></div>
@@ -92,6 +93,7 @@
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
 <script defer src="/pocket.js"></script>
+<script defer src="/ride.js"></script>
 <script defer src="/scores.js"></script>
 <script defer src="/call.js"></script>
 </body>
