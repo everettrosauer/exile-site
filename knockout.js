@@ -78,7 +78,7 @@
   function paint(){
     $("k-wait").hidden = true; $("k-oops").hidden = true; $("k-page").hidden = false;
     const tap = !!S.board && tapping();
-    group(); head(tap); card(); list(tap); picks(tap); start(tap); board(tap); past(tap); bar(tap);
+    group(); head(tap); card(); list(tap); picks(tap); remind(tap); start(tap); board(tap); past(tap); bar(tap);
     document.body.classList.toggle("has-bar", !$("k-bar").hidden);
   }
 
@@ -271,6 +271,16 @@
     };
     img.onerror = () => { URL.revokeObjectURL(u); bad(); }; img.src = u;
   });
+
+  /* The one reminder there is, and they put it in their own calendar: Saturdays at 11 am Eastern while there are boards. /knockout.ics holds
+     the dates. An Android phone does not open that file in its calendar, so it gets Google's own link, which cannot skip the week off before the last game. */
+  function remind(tap){
+    if (tap || !S.me || box.get("cal") || now() > Date.parse("2027-02-13T16:00:00Z")) return fill("k-cal");
+    const a = el("a", "linkbtn", "Put a Saturday reminder in your calendar"); a.href = "/knockout.ics";
+    if (/Android/.test(navigator.userAgent)){ a.target = "_blank"; a.rel = "noopener"; a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({action:"TEMPLATE", text:"Exile: tap your 3 picks", dates:"20270102T160000Z/20270102T161500Z", recur:"RRULE:FREQ=WEEKLY;UNTIL=20270130T160000Z", details:"The board is up. No picks means exile. https://www.joinexile.com" + PATH}); }
+    a.addEventListener("click", () => box.set("cal", 1));
+    fill("k-cal", h("p", "form__fine kslip", a));
+  }
 
   /* ---------- the board: to tap, or to follow ---------- */
   function board(tap){
