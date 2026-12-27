@@ -16,6 +16,10 @@
                  badges and the group chat kept on the server). While it is
                  false, coins, streaks and badges live on the player's own
                  device (pocket.js) and ranks and chat say they open soon.
+   near          Where joinexile.com keeps the answers that are the same for
+                 everybody (scores, players, lines, the open boards): the
+                 small function api/sports.js, whose answers Vercel holds
+                 close to the visitor. Empty: every page asks Supabase itself.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -33,6 +37,7 @@ window.EXILE = {
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
   arcade: true,
+  near: "",
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
