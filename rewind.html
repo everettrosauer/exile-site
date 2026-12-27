@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rewind: play last night again in 60 seconds | Exile</title>
+<meta name="description" content="Last night's real NFL and NBA board with the real final numbers. Pick 3, run the whole night in 60 seconds and see who falls through the trap door. Free.">
+<link rel="canonical" href="https://www.joinexile.com/rewind">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Last night, again. Pick 3.">
+<meta property="og:description" content="The real board, the real numbers, the whole night in 60 seconds. The last 3 at the table get exiled.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.joinexile.com/rewind">
+<meta property="og:image" content="https://www.joinexile.com/og/rewind.jpg?v=1">
+<meta property="og:image:alt" content="A blue video tape with eyes for reels stands in stadium light under a giant clock at 0:07, next to the words Last night, again.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/rewind.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/rewind#app","name":"Rewind by Exile","url":"https://www.joinexile.com/rewind","description":"Last night's real NFL and NBA board with the real final numbers. Pick 3, run the whole night in 60 seconds and see who falls through the trap door. Free.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/rewind.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/rewind#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Rewind","item":"https://www.joinexile.com/rewind"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#rw">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="rw" class="ar-main rwd" data-view="start" aria-busy="true">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <section class="rw-start" id="rw-start" aria-label="Start">
+    <header class="rw-hero" id="rw-hero"><div><h1>Last night, again.</h1><p class="sub">Pick 3 on the real board. Run the whole night in 60 seconds.</p></div><span class="rw-hero__s"></span></header>
+    <div class="rw-set" id="rw-set"><div class="skel rw-sk"></div></div>
+    <div class="rw-low" id="rw-low"></div>
+  </section>
+  <section class="rw-end" id="rw-end" aria-label="Your night" hidden></section>
+  <section class="rw-shelf" id="rw-shelf" aria-label="Older nights" hidden></section>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">Last night's games, played again with you in it</h2>
+    <p class="about__p">Every finished Exile board goes on a tape. You see the same lines everybody saw before the games. Then the night runs again and you find out if you would have made it.</p>
+    <ol class="about__s"><li><span><b>Pick 3</b>Over or under, one card at a time. Skip the ones you do not like. No results on the cards, we promise.</span></li><li><span><b>Run the night</b>From the first whistle to the last in under a minute. Your three numbers climb, eight people swap places.</span></li><li><span><b>Do not fall</b>The last 3 of 8 go through the trap door. Then dare your friends with the same night.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Are the numbers real?</summary><p>The lines, the final numbers and the final scores are real. The way there is ours: which run came when is made up, so the night is fun to watch.</p></details>
+      <details><summary>I watched the game. Is that cheating?</summary><p>Yes, a little. Unfair. Fine. Pick a night you slept through.</p></details>
+      <details><summary>Who are the other seven?</summary><p>Regulars with a habit. One only taps over, one trusts nobody, one is a coin. Friends who send you a link take their seats.</p></details>
+      <details><summary>What if two people have the same hits?</summary><p>Then the numbers decide. Whoever was further on the right side of their lines is ahead.</p></details>
+      <details><summary>When does a new night come?</summary><p>As soon as every game on a board is over. Most nights in the season, and the big one after every NFL week.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/knockout">The real knockout</a></li><li><a href="/rundown">Just tell me what happened</a></li><li><a href="/slips">Slips with free coins</a></li></ul>
+  </div></section>
+  <footer class="foot2">Free to play. No money, no prizes.<br><a href="/games">All games</a><a href="/knockout">Knockout</a><a href="/scores">Live scores</a></footer>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/house.js"></script>
+<script defer src="/rewind-brain.js"></script>
+<script defer src="/rewind.js"></script>
+</body>
+</html>

@@ -135,7 +135,6 @@ button.sk-chip{cursor:pointer;-webkit-tap-highlight-color:transparent;transition
 .sk-top .guy.is-me::after{display:none} .sk-top .is-me small,.sk-top .is-me .rw__k{color:#E3E9FF}
 .sk-past__t{margin:2px 0 0;color:#D3DCFF;font-size:.92rem} .sk-past__go{margin-top:10px} .sk-past__go .btn{width:100%}
 
-@media (max-width:599px){.sk-more .tile:last-child:nth-child(odd){grid-column:1/-1;min-height:132px}}
 /* phones: the live number and its bar belong on the first screen */
 @media (max-width:899px){.sk-lv__top .sk-scene{height:104px} .sk-lv__in{padding-top:12px} .sk-lv__pick{margin-top:9px;padding:8px 9px 8px 15px} .sk-lv__race{margin-top:13px} .sk-meter{margin-top:13px}}
 /* a phone browser with its bars showing leaves about 660 points: smaller fire, a thin ladder, a lower card, so Over and Under are there without scrolling */

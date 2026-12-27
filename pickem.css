@@ -99,7 +99,7 @@
 .pk-kart{display:grid;place-items:end center;height:212px;background:radial-gradient(70% 90% at 50% 30%,#5B72F6,transparent 76%),repeating-linear-gradient(98.6deg,transparent 0 20px,rgba(255,255,255,.05) 20px 27px)} .pk-kart svg{width:186px} .ar .pop__in .field{margin:18px 0 16px} .ar .pop__in .btn+.sub{margin-top:16px;font-size:.9rem} .pk-kart .pk-b--laugh{transform-origin:50% 96%;animation:pk-laugh .42s ease-in-out infinite} .pk-two{display:grid;gap:14px;margin:20px 0 6px} .pk-star{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:linear-gradient(180deg,#FFF0B8,#FFD25E 45%,#F5A81C);box-shadow:0 4px 0 #A85F04} .ar .pk-star .ico{width:36px;height:36px;color:#6B3B00;fill:#6B3B00}
 
 /* ---------- a dare, the end, the record ---------- */
-.pk .foot2{max-width:none;padding-left:0;padding-right:0} .pk .nexts .tile:nth-child(3):last-child{grid-column:1/-1}
+.pk .foot2{max-width:none;padding-left:0;padding-right:0}
 .boom strong{text-wrap:balance} .pk-win{position:relative;display:block} .pk-win .pk-b{position:absolute;right:-30%;bottom:0;width:58%;animation:pk-dizzy 2s ease-in-out infinite;transform-origin:50% 96%}
 #pk-note{display:grid;gap:16px;margin:0 0 18px} #pk-note[hidden]{display:none}
 .pk-dare{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px;padding:14px 16px;background:linear-gradient(100deg,#3A55F2,#16258F)} .pk-dare .guy{width:54px} .pk-dare .sub{margin-top:5px;font-size:.9rem}

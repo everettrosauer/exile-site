@@ -136,7 +136,6 @@
   #fv-more{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.14fr);gap:24px;align-items:end;margin-top:26px} #fv-more[hidden]{display:none} #fv-more .fv__tom{min-height:176px;margin:0;padding:26px 28px} #fv-more .fv__tom .n{font-size:3.4rem} #fv-more .hd{margin-top:0}
 }
 @media (min-width:600px) and (max-width:999px){.fv__hero,.fv__app,.fv__top,.fv__dare,.fv #fv-more{max-width:640px;margin-inline:auto} .fv__top{width:100%} .fv__app{width:100%} .fv__shop{--jh:84px} .fv__j svg{width:94px} .fv__s2{display:block} .fv__floor--big,.fv__stage.skel{height:380px} .fv__spot--0,.fv__spot--1{--w:120px}}
-@media (max-width:599px){#fv-more .tiles>:nth-child(3):last-child{grid-column:1/-1}}
 @media (min-width:600px){#fv-more .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (hover:hover) and (pointer:fine){.fv__touch{display:none} .fv__mouse{display:inline} .fv__i{position:absolute;right:4px;top:0;z-index:2;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(6,12,52,.8);box-shadow:var(--ring);color:#fff;font:italic 800 .92rem/1 Georgia,serif;cursor:pointer;opacity:0;transition:opacity .15s} .fv__c:hover .fv__i,.fv__i:focus-visible,.fv__m:focus-visible+.fv__i{opacity:1}}
 @media (prefers-reduced-motion:reduce){.fv__spot.is-in .fv__art,.fv__spot.is-in .fv__tag,.fv__team.is-champ .fv__art,.fv__arc,.fv__p,.fv__bm,.fv__bag.is-pay,.fv__bag.is-back,.fv__c.is-no,.fv__call.is-in{animation:none}}

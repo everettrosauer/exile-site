@@ -2,6 +2,7 @@
 <html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Help and contact | Exile</title>
 <meta name="description" content="Need a hand with Exile? Write to hello@joinexile.com. Short answers about login codes, leaving a group, deleting your account, rude messages and wrong scores.">
@@ -15,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -62,6 +63,14 @@
         <li>Number from abroad? Log in with email instead.</li>
         <li>Still nothing? Write to us.</li>
       </ul><div class="sp-q__b"><a class="btn is-go" href="/account?in=1">Log in with email</a><a class="btn btn--ghost" href="mailto:hello@joinexile.com?subject=My%20code%20does%20not%20come">Write to us</a></div></div>
+    </details>
+    <details class="sp-q is-6" id="pings">
+      <summary><span class="sp-q__s" data-s="pings" aria-hidden="true"></span><span>My pings do not come</span></summary>
+      <div class="sp-q__a"><ul>
+        <li>On an iPhone Exile has to be on your home screen. Open it from there, go to <b>Me</b> and tap <b>Ping me</b>.</li>
+        <li>Said no once? Tap <b>Ping me</b> again and we show you the way back.</li>
+        <li>We never ping at night, and you pick which ones you get.</li>
+      </ul><div class="sp-q__b"><a class="btn is-go" href="/me">Go to Me</a><a class="btn btn--ghost" href="mailto:hello@joinexile.com?subject=My%20pings%20do%20not%20come">Write to us</a></div></div>
     </details>
     <details class="sp-q is-2" id="leave">
       <summary><span class="sp-q__s" data-s="leave" aria-hidden="true"></span><span>How do I leave a group?</span></summary>
@@ -123,7 +132,7 @@
 <script>
 /* Only decoration, the copy button, and a question that is in the address (/support#delete) opens by itself */
 addEventListener("DOMContentLoaded", () => {
-  if (!window.AR || !window.STK) return; const $ = k => document.getElementById(k), S = {code:() => STK.lock(), leave:() => STK.game("island"), delete:() => STK.empty("oops"), rude:() => STK.megaphone(), score:() => STK.game("scores")};
+  if (!window.AR || !window.STK) return; const $ = k => document.getElementById(k), S = {code:() => STK.lock(), pings:() => STK.guy("sleep", "jake"), leave:() => STK.game("island"), delete:() => STK.empty("oops"), rude:() => STK.megaphone(), score:() => STK.game("scores")};
   $("sp-guy").append(STK.big("cheer", "bb theo")); document.querySelectorAll("[data-s]").forEach(n => n.append(S[n.dataset.s]()));
   const c = $("sp-copy"); c.hidden = false; c.addEventListener("click", async () => { try { await navigator.clipboard.writeText("hello@joinexile.com"); AR.toast("Copied."); } catch (_) { getSelection().selectAllChildren($("sp-at")); AR.toast("Hold your finger on it to copy."); } });
   const go = () => { const d = document.querySelector("details#" + (/^#([a-z]+)$/.exec(location.hash) || [0, "none"])[1]); if (d){ document.querySelectorAll(".sp-q[open]").forEach(x => { if (x !== d) x.open = false; }); d.open = true; d.scrollIntoView(); } }; go(); addEventListener("hashchange", go);

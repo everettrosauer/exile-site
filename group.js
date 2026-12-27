@@ -67,6 +67,7 @@
     const top = document.querySelector("[data-guy]"); if (s.me && top && top.dataset.face !== s.me.id){ top.dataset.face = s.me.id; top.replaceChildren(AR.guy({id:s.me.id, avatar:s.me.avatar, me:!s.me.avatar})); }
     const side = $("g-side"), left = $("g-left"), chat = chatOn(); $("g-page").classList.toggle("has-chat", chat); if (chat !== left.contains($("g-do"))){ (chat ? left : side).append($("g-won"), $("g-do")); }
     groups(); head(); $("g-stage").classList.toggle("is-calm", !V.on); $("g-head").classList.toggle("is-told", V.on && V.low.length > 0); stagePart(); go(); fit(); race(); past(); won(); together(); title(); if (chat) talk(); if (old && old.b && V.b && old.b.id === V.b.id && old.sp === V.sp) news(old, V);
+    if (window.RV) RV.door("group", s, A); else if (!parts.rv){ parts.rv = 1; const x = el("script"); x.src = "/rivals-brain.js"; x.onload = () => { if (V && window.RV) RV.door("group", A[sport], A); }; document.head.append(x); }      /* chat against chat: the card above the line (rivals-brain.js) */
   }
   const title = () => { document.title = (chatOn() && C.unread ? "(" + C.unread + ") " : "") + V.g.name + " | Exile"; };
 

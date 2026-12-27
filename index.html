@@ -2,6 +2,7 @@
 <html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pick 3. Don't get exiled. | Exile</title>
 <meta name="description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home every week. NFL and NBA. No money, no prizes.">
@@ -24,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <script>/* the first question goes out now, while the scripts are still on their way. arena.js takes the answer over (EARLY). Above the styles on purpose: a script below them waits for them */
 (function(d,w){try{if(!d.dataset.kept&&/(^|\.)joinexile\.com$/.test(location.hostname)&&!sessionStorage.getItem("exile_far")){var k="a=boards",p=fetch("/api/sports?"+k).then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -38,7 +39,7 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
@@ -78,7 +79,7 @@
       <div class="jumbo" id="jumbo" aria-hidden="true"><span class="jumbo__t">Tonight on the line</span><b class="jumbo__n">Pick 3</b></div>
       <div class="floor" id="floor" aria-hidden="true"><div class="floor__row" id="floor-row"></div><i class="floor__line"></i><i class="floor__pit"></i></div>
       <div class="pitch__card" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
-      <p class="pitch__more"><button class="linkbtn" type="button" id="how">How it works</button><span>No money. 18 and over.</span></p>
+      <p class="pitch__more"><button class="linkbtn" type="button" id="how" hidden>How it works</button><span>Free. No money. 18 and over.</span></p>
     </div>
   </section>
 
