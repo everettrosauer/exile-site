@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Knockout | Exile</title>
-<meta name="description" content="Tap three free picks. The worst scores in your group get exiled. Last one left wins. Free. No money.">
+<title>Free survivor pool with friends, NFL and NBA | Exile</title>
+<meta name="description" content="A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.">
 <link rel="canonical" href="https://www.joinexile.com/knockout">
 <meta name="theme-color" content="#2338D0">
 <meta property="og:title" content="Pick 3. Don't get exiled.">
@@ -24,6 +24,13 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>/* the first question goes out now, while the scripts are still on their way: the invite in the address, or the open board. arena.js takes the answer over (EARLY). Only for somebody without a login.
+   Above the styles on purpose: a script below them waits for them. The same words in the same order as load() in knockout.js, the address and the key are those of config.js. Do they differ? Then it is asked again, nothing breaks */
+(function(d,w){try{if(d.dataset.kept||!/(^|\.)joinexile\.com$/.test(location.hostname)||/signed-in/.test(d.className)||/access_token/.test(location.hash))return;
+var q=new URLSearchParams(location.search),had=function(k){return JSON.parse(localStorage.getItem("exile_"+k)||"null")},lg=function(x){return x==="nba"||x==="nfl"?x:""},l=lg(q.get("league"))||lg(had("league"))||"nfl",c=(q.get("code")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12),k,p;
+if(c){k=JSON.stringify(l==="nba"?{action:"load",sport:"nba",code:c}:{action:"load",code:c});p=fetch("https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"},body:k})}
+else if(!had("ko_group")&&!sessionStorage.getItem("exile_far")){k="a=board&league="+l;p=fetch("/api/sports?"+k)}
+if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,6 +38,8 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/knockout.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/knockout#app","name":"Knockout by Exile","url":"https://www.joinexile.com/knockout","description":"A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/knockout.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/knockout#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Knockout","item":"https://www.joinexile.com/knockout"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -89,6 +98,19 @@
     <section id="k-next" hidden></section>
     <p class="foot2" id="k-fine">Free. No prizes, no entry fee, nothing to bet. Lines are close to a coin flip and are set once for everybody.</p>
   </div>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">A survivor pool where the losers can come back</h2>
+    <p class="about__p">Everybody in your group gets the same ten close calls and picks three. The worst scores go home, and the last one left wins.</p>
+    <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. No picks means you go too.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Is this a normal survivor pool?</summary><p>Same thrill, other rules. You don't pick one team to win and you never run out of teams. You pick three lines, and only the worst scores in your group go.</p></details>
+      <details><summary>What happens if I get exiled?</summary><p>You keep picking from the island. The best score down there gets back in.</p></details>
+      <details><summary>What if there is a tie?</summary><p>Everybody guesses the total points of the last game. The closest guess stays.</p></details>
+      <details><summary>How often do we play?</summary><p>NFL once a week. NBA on Monday, Wednesday, Friday and Sunday, with a winner every week.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. No entry fee, no prizes, nothing to bet.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/how">See it in 20 seconds</a></li><li><a href="/bracket">Playoff bracket</a></li><li><a href="/wheel">Punishment wheel</a></li></ul>
+  </div></section>
 </main>
 
 <nav class="tab" aria-label="Pages">
@@ -101,7 +123,7 @@
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
-<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
 <script defer src="/app.js"></script>
 <script defer src="/art.js"></script>
 <script defer src="/stickers.js"></script>

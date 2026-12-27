@@ -147,6 +147,58 @@
   function erase(){
     AR.sheet("Erase everything?", h("p", "sub", S.user && AR.arcadeUp() ? "This " + HERE + " forgets your hat, your cards and everybody you follow. What is on your account stays." : "Level, coins, badges, cards, even the hat. Gone for good. There is no undo."), h("div", "row2", btn("Keep it", "btn is-go", () => AR.shut()), btn("Erase it", "btn btn--danger", async () => { if (AR.push && AR.push.is()) await AR.push.off().catch(() => {}); try { Object.keys(localStorage).filter(k => (k.startsWith("exile_") && k !== "exile_has_account" && k !== "exile_theme") || k === "ar-remind").forEach(k => localStorage.removeItem(k)); } catch (_) {} location.reload(); })));
   }
+  /* ---------- leaving for good: what goes and what stays, then a button to hold for two seconds (or a word to type), then he walks off to the island ---------- */
+  const HOLD = 2000, WRITE = why => "mailto:hello@joinexile.com?subject=" + encodeURIComponent("Delete my account") + "&body=" + encodeURIComponent("Hi, please delete my Exile account and everything about me.\n\n" + (why ? why + "\n" : "") + "My name there: " + (myName() || "none yet") + "\nMy account: " + S.user.id + "\n");
+  const side = (t, cls, pic, list) => h("div", "bye__l " + cls, el("b", null, t), h("ul", null, ...list.map(x => h("li", null, ico(pic), el("span", null, x)))));
+  /* config.js, bye: false while the server can not do it yet. Then a person does it, and the mail is written already */
+  function byMail(){
+    const a = link(WRITE(""), "btn btn--wide is-go", ico("send"), "Write the mail");
+    AR.sheet("Delete your account?", h("p", "sub", "Send us this mail and everything about you goes: your name, your picks, your chats, your scores. We do it within 30 days and tell you when it is done."), a, h("div", "bye__alt", btn("Keep my account", "linkbtn", () => AR.shut()))); a.focus();
+  }
+  function leave(){
+    if (!window.EXILE.bye) return byMail();
+    AR.sheet("Delete your account?", h("p", "sub", "Right away and for good. Nobody can bring it back, not even us."), h("div", "bye__two",
+      side("This goes", "is-out", "x", ["Your name, your photo and your login", "Picks, slips, streaks, coins and badges", "Everything you wrote in a chat", "Your scores in every ranking"]),
+      side("This stays", "is-in", "check", ["Rounds your friends finished, without your name", "Groups you run. The player in there longest takes over"])),
+    h("div", "row2", btn("Keep it", "btn is-go", () => AR.shut()), btn("Go on", "btn btn--danger", sure)));
+  }
+  function weekly(){
+    const a = link(WRITE("I am in a weekly league."), "btn btn--wide is-go", ico("send"), "Write the mail");
+    AR.sheet("A person does this one", h("p", "sub", "You are in a weekly league and your opponents' results hang on you, so one of us takes you out by hand. The mail is ready, you just send it. We answer within 30 days. Until then nothing is deleted."), a, h("div", "bye__alt", btn("Keep my account", "linkbtn", () => AR.shut()))); a.focus();
+  }
+  function sure(){
+    const st = el("p", "form__status bye__st"), ring = h("button", "bye__hold", el("i"), h("span", null, el("b", null, "Hold to delete"), el("small", null, "Two seconds"))), word = el("input"), send = btn("Delete it", "btn btn--danger"), form = h("form", "bye__f", word, send), type = btn("Type it instead", "linkbtn", () => { form.hidden = false; type.hidden = true; word.focus(); });
+    let t0 = 0, raf = 0, busy = false, lost = false; ring.type = "button"; ring.setAttribute("aria-describedby", "bye-st"); st.id = "bye-st"; st.setAttribute("role", "status"); send.type = "submit"; form.hidden = true; form.noValidate = true;
+    word.type = "text"; word.placeholder = "Type DELETE"; word.maxLength = 10; word.autocomplete = "off"; word.autocapitalize = "characters"; word.spellcheck = false; word.setAttribute("aria-label", "Type DELETE to delete your account");
+    const full = v => ring.style.setProperty("--v", v), stop = () => { if (busy || !t0) return; const n = performance.now() - t0; t0 = 0; cancelAnimationFrame(raf); ring.classList.remove("is-down"); full(0); if (n > 180) st.textContent = "Phew. Let go in time."; };
+    const step = () => { if (!t0) return; const v = Math.min(1, (performance.now() - t0) / HOLD); full(v); if (v < 1){ raf = requestAnimationFrame(step); return; } t0 = 0; AR.buzz([30, 40, 60]); go(); }, down = () => { if (busy || t0) return; st.textContent = ""; t0 = performance.now(); ring.classList.add("is-down"); AR.buzz(12); step(); };
+    const go = async () => {
+      if (busy) return; busy = true; ring.disabled = send.disabled = word.disabled = true; ring.classList.add("is-busy"); full(1); st.classList.remove("is-error"); st.textContent = "Deleting. One moment.";
+      try { await EX.call("arcade", {action:"bye", sure:"DELETE"}); } catch (e) {
+        if (e.status === 409) return weekly();
+        if (!(e.status === 401 && lost)){      /* asked twice, and the second time there is no such login any more: the first one got through, only its answer got lost */
+          lost = lost || !e.status; busy = false; ring.disabled = send.disabled = word.disabled = false; ring.classList.remove("is-busy"); full(0); st.classList.add("is-error");
+          st.replaceChildren((e.status === 503 ? e.message : e.status ? "That did not work." : "No answer. Check your connection and try again.") + " ", link(WRITE("It did not work on the page."), "", "Or write us")); return; } }
+      goodbye();
+    };
+    ring.addEventListener("pointerdown", e => { if (!e.button){ try { ring.setPointerCapture(e.pointerId); } catch (_) {} down(); } }); ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(k => ring.addEventListener(k, stop)); ring.addEventListener("contextmenu", e => e.preventDefault());
+    ring.addEventListener("keydown", e => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); if (!e.repeat) down(); }); ring.addEventListener("keyup", stop);
+    ring.addEventListener("click", e => { if (!e.detail && !busy && !t0 && form.hidden) type.click(); });      /* a screen reader or a switch taps and can not hold: it gets the word to type */
+    form.addEventListener("submit", e => { e.preventDefault(); if (word.value.trim().toUpperCase() === "DELETE") go(); else { st.classList.add("is-error"); st.textContent = "Type the word DELETE."; word.focus(); } });
+    AR.sheet("Last call", h("div", "bye__sad", AR.guy({me:true, id:S.user.id}, "sad")), h("p", "sub", "Hold the button until it is full. Let go and nothing happens."), ring, st, form, h("div", "bye__alt", type, btn("Keep my account", "linkbtn", () => AR.shut()))); ring.focus({preventScroll:true});
+  }
+  /* Everything this browser knows. Once now and once more on the way out: other parts of the page like to write things down */
+  const forget = () => { try { localStorage.clear(); sessionStorage.clear(); } catch (_) {} };
+  async function wipe(){
+    try { const r = navigator.serviceWorker && await navigator.serviceWorker.getRegistration("/"), s = r && r.pushManager && await r.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (_) {}
+    try { await Promise.race([EX.sb.auth.signOut({scope:"local"}), new Promise(r => setTimeout(r, 1500))]); } catch (_) {} forget();
+    try { if (window.caches) await caches.delete("exile-said-1"); } catch (_) {}
+  }
+  function goodbye(){
+    const me = AR.guy({me:true, id:S.user.id}, "happy"), go = btn("Off you go", "btn is-go", () => out()), d = h("dialog", "bye", h("div", "bye__in", h("div", "bye__sc", h("span", "bye__isl", STK.island([], 1)), h("span", "bye__guy", h("span", "bye__hop", me, h("i", "bye__arm", "\u{1F44B}")))), AR.loud(el("h2", null), "See you around"), el("p", null, "Your account is gone, and so is everything on this " + HERE + ". Thanks for playing."), go));
+    let left = false; const out = () => { if (left) return; left = true; forget(); location.replace("/"); }; d.setAttribute("aria-label", "Your account is gone"); d.addEventListener("cancel", e => { e.preventDefault(); out(); });
+    AR.shut(); document.body.append(d); d.showModal(); go.focus({preventScroll:true}); AR.speak("Your account is gone."); const t = setTimeout(out, 9000); d.addEventListener("pointerdown", () => clearTimeout(t), {once:true}); wipe();
+  }
   async function signOut(b){ b.disabled = true; if (AR.push && AR.push.is()) await AR.push.off().catch(() => {});      /* the next one to log in here must not get this one's pings */
     try { await EX.sb.auth.signOut(); } catch (_) {} document.documentElement.classList.remove("signed-in"); location.reload(); }
   function settings(){
@@ -154,7 +206,8 @@
     const sw = row("Reduced effects", "Less glitter, less wobble.", el("span", "swi"), () => { const v = !AR.store.get("calm"); calm(v); sw.setAttribute("aria-checked", String(v)); }); sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on));
     const snd = row("Sound", "Ticks, whooshes and a small crowd.", el("span", "swi"), async () => { const s = await shell(); if (!s) return; s.sound(!s.sound()); snd.setAttribute("aria-checked", String(!!s.sound())); }); snd.setAttribute("role", "switch"); snd.setAttribute("aria-checked", String(!!AR.store.get("sound")));
     const R = window.REMIND, rung = !!R && R.ping() && AR.push.is(), rem = R && R.left() ? (R.ping() ? row(rung ? "Pings are on" : "Ping me", rung ? "Last call, results, chat. You pick which." : AR.push.can() === "blocked" ? "Blocked right now. Here is the way back." : R.marked() ? "Your calendar reminds you. This is faster." : "Before picks lock and when somebody is out.", rung ? el("span", "st__c", "Change") : ico("bell"), () => AR.push.open()) : row(R.on() ? "Reminders are on" : "Remind me", R.on() ? "Turn them off in your calendar any time." : "Before football picks lock, in your calendar.", R.on() ? el("span", "st__c", "Change") : ico("cal"), R.open)) : null; if (rem) rem.id = "m-rem";
-    AR.fill("m-set", h("div", "pan sets", row("Your name", myName() || "Nobody knows it yet", ico("pen"), rename), row("First league", "What opens first.", AR.leagues(AR.league(), k => AR.toast(k.toUpperCase() + " first from now on."))), rem, snd, sw, there ? null : row("Add to Home Screen", "Three taps. Opens like an app.", null, home), S.user ? row("Your account", "Name, photo, phone number.", null, "/account") : row("Sign up or log in", AR.arcadeUp() ? "Your level on every phone." : "Your groups on every phone.", null, signIn), S.user ? row("Sign out", "See you soon.", ico("door"), signOut) : row("Account page", "Email login lives here.", null, "/account"), row("Privacy", "What we keep, and what we don't.", null, "/privacy"), row("Terms", "The rules, in plain words.", null, "/terms"), row("Contact", "hello@joinexile.com", ico("send"), "mailto:hello@joinexile.com"), row("Erase everything on this " + HERE, "Asks first.", ico("x"), erase, " st--red")));
+    AR.fill("m-set", h("div", "pan sets", row("Your name", myName() || "Nobody knows it yet", ico("pen"), rename), row("First league", "What opens first.", AR.leagues(AR.league(), k => AR.toast(k.toUpperCase() + " first from now on."))), rem, snd, sw, there ? null : row("Add to Home Screen", "Three taps. Opens like an app.", null, home), S.user ? row("Your account", "Name, photo, phone number.", null, "/account") : row("Sign up or log in", AR.arcadeUp() ? "Your level on every phone." : "Your groups on every phone.", null, signIn), S.user ? row("Sign out", "See you soon.", ico("door"), signOut) : row("Account page", "Email login lives here.", null, "/account"), row("Privacy", "What we keep, and what we don't.", null, "/privacy"), row("Terms", "The rules, in plain words.", null, "/terms"), row("Contact", "hello@joinexile.com", ico("send"), "mailto:hello@joinexile.com"), S.user ? row("Erase everything on this " + HERE, "Asks first.", ico("x"), erase, " st--red") : null),
+      h("div", "bye__end", S.user ? btn("Delete my account", "linkbtn", leave) : btn("Erase everything on this " + HERE, "linkbtn", erase)));
   }
 
   document.addEventListener("ar-remind", () => { if (S.me || S.err) settings(); });

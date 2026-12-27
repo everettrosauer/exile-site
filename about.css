@@ -1,0 +1,38 @@
+/* The block at the end of a page for people who came here from a search: what this is, how it goes, a few real questions, where to go next.
+   Quiet on purpose, the game above is the star. No script. It never moves while a page loads: it always starts below the first screen
+   (the float is an invisible stick as tall as the screen, the block stands under it), so a list that grows above it can not push it through the picture. */
+main:has(>.about)::before{content:"";float:left;width:0;height:calc(100vh - 40px);height:calc(100svh - 40px);pointer-events:none}
+.about{clear:both;position:relative;z-index:1;margin:56px 0 0;color:#fff;text-align:left;pointer-events:auto;container-type:inline-size}
+.about__in{padding:22px 16px 20px;border-radius:28px;background:linear-gradient(180deg,#1C2E9C 0,#121F78 44%,#0C1554 100%);box-shadow:var(--ring),var(--drop)}
+.ar .about h2{font-size:clamp(1.7rem,8cqw,2.4rem);line-height:.95;text-wrap:balance}
+.ar .about h3{margin:0;font-size:1.24rem}
+.about__p{margin:12px 0 0;max-width:60ch;color:#D8E0FF;font-size:1rem;line-height:1.5;text-wrap:pretty}
+.about__s{display:grid;gap:10px;margin:20px 0 0;padding:0;list-style:none;counter-reset:ab}
+.ar .about__s li{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px;margin:0;padding:13px 14px 14px;border-radius:20px;background:rgba(6,12,52,.5);box-shadow:var(--ring);color:#E3E9FF;font-size:.94rem;line-height:1.42;text-wrap:pretty;counter-increment:ab}
+.about__s li::before{content:counter(ab);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:linear-gradient(180deg,#fff,#D3DEFF);box-shadow:0 3px 0 #7F95F0;color:#1A2BB0;font:800 1.16rem/1 var(--num)}
+.about__s b{display:block;margin:1px 0 4px;color:#fff;font:italic 900 1.2rem/1.02 var(--disp);letter-spacing:.005em;text-transform:uppercase}
+.about__q{margin:28px 0 0} .ar .about__q h3{margin:0 0 10px}
+.about details{border-top:1px solid var(--line)} .about details:last-of-type{border-bottom:1px solid var(--line)}
+.about summary{position:relative;display:flex;align-items:center;min-height:52px;padding:10px 42px 10px 0;color:#fff;font:700 1rem/1.3 var(--ui);list-style:none;cursor:pointer;text-wrap:pretty}
+.about summary::-webkit-details-marker{display:none} .about summary::marker{content:""}
+.about summary::before,.about summary::after{content:"";position:absolute;right:8px;top:50%;width:16px;height:2.5px;margin-top:-1px;border-radius:2px;background:var(--blue-2);transition:transform .22s}
+.about summary::after{transform:rotate(90deg)} .about details[open]>summary::after{transform:none}
+.about details p{margin:0;padding:0 28px 16px 0;max-width:62ch;color:#D3DCFF;font-size:.95rem;line-height:1.5;text-wrap:pretty}
+.about__l{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0;padding:0 0 3px;list-style:none}
+.ar .about__l a{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 16px;border-radius:16px;background:linear-gradient(180deg,#4058E4,#2C42C6);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),var(--ring),0 3px 0 rgba(3,8,40,.8);color:#fff;font:700 .92rem/1.1 var(--ui);text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s,box-shadow .08s}
+.about__l a::after{content:"";width:7px;height:7px;border:solid #C9D4FF;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.ar .about__l a:active{transform:translateY(3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.26),var(--ring),0 0 0 rgba(3,8,40,.8)}
+@media (hover:hover) and (pointer:fine){.about summary:hover{color:#EAF0FF} .about summary:hover::before,.about summary:hover::after{background:#fff} .ar .about__l a:hover{background:linear-gradient(180deg,#5068F2,#364EDA)}}
+.about summary:focus-visible,.about__l a:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px}
+@container (min-width:560px){.about__in{padding:30px 28px 28px} .about__p{font-size:1.05rem}}
+@container (min-width:900px){
+  .about__in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-rows:repeat(3,auto) 1fr;column-gap:48px;padding:36px 38px 34px}
+  .about__in>*{grid-column:1} .about__in>.about__q{grid-column:2;grid-row:1/5;margin:4px 0 0} .about__l{align-self:end}
+}
+/* Pages whose main part is a grid or a column that shares out its free room, or has a bar that sticks to the top (.po): the block stands under main and touches none of it. The stick is a number here. */
+main:is(.sk,.gr,.pa,.hu,.wh,.th,.il,.po):has(>.about){position:relative} main:is(.sk,.gr,.pa,.hu,.wh,.th,.il,.po):has(>.about)::before{content:none}
+main:is(.sk,.gr,.pa,.hu,.wh,.th,.il,.po)>.about{position:absolute;left:var(--pad);right:var(--pad);top:max(100%,calc(100svh - 40px));margin:0} main:is(.sk,.gr,.pa,.hu,.wh,.th,.il,.po)>.about::after{content:"";position:absolute;top:100%;left:0;width:1px;height:calc(var(--tabs) + 48px)}
+main:is(.th,.il)>.about{max-width:1240px;margin:0 auto}
+/* Somebody is playing: nothing to scroll to. On paper: the game's own sheet only. */
+body:is(.th-on,.il-play,.is-test,.has-order) .about,html:is(.ds-on,.is-ripping) .about{display:none}
+@media print{.about,main:has(>.about)::before{display:none!important}}

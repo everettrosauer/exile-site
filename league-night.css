@@ -1,0 +1,248 @@
+/* The weekly league at night. The league pages are older than the stadium: their own files (matchup, league, play, special, chat, rules .css)
+   lay the parts out, arena.css brings the look, and this file, always the last one on the page, dresses the parts in it.
+   A page wears it with <body class="ar ln">. Only looks live here. What a page does is in its own script and did not change.
+   Colors mean the same as everywhere: ice white is what you tapped, green is a hit, red is a miss, gold is a prize or a special event. */
+.ln{--blue:#A9BAFF;--on-blue:#0B1550;--tk:#1A2A8C;--tk-line:rgba(178,196,255,.42);--tk-dim:#A9B6E4;--hit:#16B978;--mid:#FFD25E;--mid-bg:rgba(255,210,94,.16);
+  --glass:rgba(12,22,86,.78);--glass-2:rgba(120,146,255,.2);--row:rgba(12,22,86,.78);--night:linear-gradient(180deg,#2036BE 0,#142380 34%,#0B1450 100%)}
+
+/* ---------- the second row: the four doors of the weekly league ---------- */
+.lnav{padding:10px max(clamp(12px,3vw,28px),env(safe-area-inset-left,0px)) 0}
+.lnav__in{display:flex;align-items:center;gap:4px;max-width:560px;margin:0 auto;padding:4px;border-radius:17px;background:rgba(6,12,52,.62);box-shadow:var(--ring)}
+.lnav a{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:13px;color:var(--mute);font:700 .86rem/1 var(--ui);text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.lnav__a{flex:1 1 0;min-width:0}
+.lnav__i{flex:none;width:44px}
+.lnav__i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lnav__i span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lnav a[aria-current="page"]{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5}
+@media (hover:hover){.lnav a:not([aria-current]):hover{color:#fff;background:rgba(255,255,255,.08)}}
+html:not(.signed-in) .lnav__in{width:max-content;padding:0;background:none;box-shadow:none}
+html:not(.signed-in) .lnav__how{width:auto;padding:0 16px}
+html:not(.signed-in) .lnav__how:not([aria-current]){background:rgba(6,12,52,.62);box-shadow:var(--ring)}
+html:not(.signed-in) .lnav__how span{position:static;width:auto;height:auto;clip:auto}
+.ln-me{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#fff,#CFDBFF);color:#1A2BB0;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.ln-me svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- words ---------- */
+.ln .app h1,.ln .board h1,.ln .acct h1{font-size:clamp(2.3rem,11vw,3.9rem);line-height:.9;overflow-wrap:anywhere}
+.ln .lead{color:#D3DCFF}
+.ln :is(.lg__meta,h1+.lead,.acct .lead){margin-top:12px} .ln .empty h2{margin-bottom:12px} .ln :is(.lg__invite,.lg__start,.lg__end,.lg__boss) h2{margin-bottom:10px}
+.ln .app h2,.ln .acct h2{font-size:1.55rem}
+.ln h2.lg__h,.ln h2.mu__h,.ln h2.sp__h{margin:32px 2px 12px;font-size:1.7rem}
+.ln h3.tk__name{letter-spacing:0}
+.ln .cap,.ln .form__fine{color:var(--mute)}
+.ln .d{letter-spacing:-.01em}
+
+/* ---------- panels and rows ---------- */
+.ln :is(.card,.box){border:0;border-radius:24px;background:var(--pan);box-shadow:var(--ring),var(--drop);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ln .glass{border:0;background:var(--row);box-shadow:var(--ring);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ln .page{padding-top:18px}
+.ln .page>.acct{border:0;border-radius:28px;background:var(--pan);box-shadow:var(--ring),var(--drop);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ln .acct .card{background:rgba(6,12,52,.5);box-shadow:var(--ring)}
+.ln .app,.ln .board{padding-top:18px}
+.ln .empty{position:relative;padding-top:clamp(28px,7vw,48px)}
+.ln .empty p{color:#D3DCFF}
+.ln .pill{background:rgba(7,13,53,.55);border-color:transparent;box-shadow:var(--ring);color:#fff;font-weight:600}
+.ln .pill--pos{background:#0C5A41;color:#7DF5C2;box-shadow:inset 0 0 0 1px rgba(69,231,162,.5)} .ln .pill--neg{background:rgba(163,23,11,.5);color:#FFC9C1;box-shadow:inset 0 0 0 1px rgba(255,141,126,.5)} .ln .pill--blue{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:none} .ln .pill--ink{background:#fff;color:#14208C;box-shadow:none}
+.ln .steps3 li,.ln .rows li,.ln .legs li:not(.legs__sum){border:0;background:rgba(6,12,52,.45);box-shadow:var(--ring)}
+.ln .steps3 li::before{background:linear-gradient(180deg,#fff,#CFDBFF);color:#1A2BB0;font:800 1.05rem/1 var(--num)}
+.ln .steps3 li.is-done::before{background:var(--hit) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
+.ln .avatar{background-color:#fff;color:#1A2BB0;font-weight:700;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.ln .demo-flag{border:0;border-radius:18px;background:rgba(255,210,94,.16);box-shadow:inset 0 0 0 1px rgba(255,210,94,.5);color:#FFE7A8}
+.ln .danger{border-top-color:var(--line)}
+
+/* ---------- small buttons, chips, inputs ---------- */
+.ln .mini{border:0;border-radius:13px;background:linear-gradient(180deg,rgba(255,255,255,.17),rgba(255,255,255,.09));box-shadow:var(--ring),0 3px 0 rgba(3,8,40,.75);color:#fff;font-weight:600;transition:transform .08s,box-shadow .08s}
+.ln .mini:active{transform:translateY(3px);box-shadow:var(--ring)}
+.ln .mini--no{color:#FFB4A9}
+.ln .chip{border:0;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.08));box-shadow:var(--ring),0 3px 0 rgba(3,8,40,.7);color:#fff;font-weight:600;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ln .chip:active{transform:translateY(3px);box-shadow:var(--ring)}
+.ln .hint--pill{border:0;background:rgba(255,255,255,.1);box-shadow:var(--ring);color:#fff}
+.ln .field{color:#D3DCFF}
+.ln :is(.field input,.field select,.field textarea,.handle,.lg__link input){border:0;background:rgba(5,10,46,.7);box-shadow:inset 0 0 0 1.5px rgba(178,196,255,.38);color:#fff}
+.ln .field select{min-height:54px;border-radius:16px;font-size:1.06rem}
+.ln .handle{border-radius:16px} .ln .field .handle input{min-height:52px;box-shadow:none;background:none}
+.ln :is(.field input,.field select,.handle):focus{outline:2.5px solid #fff;outline-offset:1px} .ln .handle:focus-within{outline:2.5px solid #fff;outline-offset:1px}
+.ln :is(.field input,.field textarea,.chat__in)::placeholder{color:#A9B6E4;opacity:1}
+.ln .field input.otp::placeholder{opacity:.45}
+.ln a:not([class]){color:#C6D2FF}
+.ln input[type="checkbox"]{-webkit-appearance:none;appearance:none;flex:none;width:26px;height:26px;margin-top:0;border-radius:8px;background:rgba(5,10,46,.7);box-shadow:inset 0 0 0 2px rgba(178,196,255,.7);cursor:pointer}
+.ln input[type="checkbox"]:checked{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231A2BB0' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.6 4.6L19 7.4'/%3E%3C/svg%3E") center/20px no-repeat;box-shadow:none}
+.ln input[type="checkbox"]:focus-visible{outline:2.5px solid #fff;outline-offset:2px}
+
+/* ---------- pop outs: the old close mark is a letter, the new one a drawing ---------- */
+.ln .pop__x{font-size:1.55rem}
+.ln .pop__in>h2{overflow-wrap:anywhere}
+.ln .pop__in .actions{margin-top:16px}
+.ln .pop__in :is(.actions,.hint){align-self:stretch}
+.ln .pop__in .hint{align-self:flex-start}
+
+/* ---------- a pick is a ticket ---------- */
+.ln .tile{display:grid;grid-template-columns:minmax(0,1fr) var(--stub);justify-content:normal;gap:0;min-height:80px;padding:0;border-radius:20px;overflow:visible;background:none;box-shadow:none;color:var(--ink)}
+.ln .tile--empty{min-height:62px}
+.ln div.tile:active{transform:none}
+.ln .tk::before{background:linear-gradient(180deg,#22369F 0,#16247E 52%,#0E1860 100%);box-shadow:inset 0 0 0 1px rgba(178,196,255,.28),inset 0 1.5px 0 rgba(255,255,255,.16)}
+.ln .tk{filter:drop-shadow(0 12px 12px rgba(2,6,32,.42))}
+.ln .tk__name{font:italic 900 1.2rem/1.02 var(--disp);letter-spacing:0;text-transform:uppercase}
+.ln .tk__k{color:#B9C7FF}
+.ln .tk__sub{color:#C3CEFF} .ln .tk__sub.is-live{color:#fff}
+.ln .tk__n{font-size:clamp(34px,10vw,40px);color:#fff}
+.ln .tk__n--word{font-size:.86rem}
+.ln .tk__l{color:#C3CEFF;font-size:.7rem;font-weight:500}
+.ln .tk__k.is-pos,.ln .tk__n.pos,.ln .slot__pts.pos{color:var(--pos)} .ln .tk__k.is-neg,.ln .tk__n.neg{color:var(--neg)} .ln .tk__n.mid{color:var(--mid)}
+.ln .tk__n.is-blue{color:#fff}
+.ln .tk__c{background:#fff;color:#1A2BB0}
+.ln .tk--sp::before{box-shadow:inset 0 0 0 2px rgba(255,210,94,.75)} .ln .tk--sp .tk__k:not(.is-pos):not(.is-neg){color:var(--gold)}
+.ln .tk.is-key::before{box-shadow:inset 0 0 0 2px #fff}
+.ln .tk--empty{filter:none}
+.ln .tk--empty::before{background:rgba(8,15,60,.42);border-color:rgba(178,196,255,.5);box-shadow:none}
+.ln .tk--empty .tk__name{font-size:1.12rem;color:#D3DCFF}
+.ln .tk--empty.is-open::before{border-color:#fff} .ln .tk--empty.is-open .tk__name,.ln .tk--empty.is-open .tk__l{color:#fff}
+.ln .tk--sp.tk--empty::before{border-color:rgba(255,210,94,.75)}
+.ln .slot__add .tk__name{font:600 .92rem/1.3 var(--ui);text-transform:none;color:#E3EAFF}
+/* a hit glows, for everybody */
+.ln .tile.is-hit::before,.ln .tk:has(.tk__k.is-pos)::before{background:radial-gradient(90% 130% at 100% 50%,rgba(69,231,162,.16),transparent 70%),linear-gradient(180deg,#0F7A58 0,#0A5142 60%,#083A38 100%);box-shadow:inset 0 0 0 2px rgba(69,231,162,.85),inset 0 1.5px 0 rgba(255,255,255,.25)}
+.ln .tk:has(.tk__k.is-pos){--tk-line:rgba(125,245,194,.5);filter:drop-shadow(0 0 13px rgba(69,231,162,.42))}
+.ln .tile.is-hit :is(.tk__k,.tk__sub,.tk__l),.ln .tk:has(.tk__k.is-pos) :is(.tk__k,.tk__sub,.tk__l){color:#D6FFEB} .ln .tile.is-hit .tk__n,.ln .tk:has(.tk__k.is-pos) .tk__n{color:#fff}   /* green on green is hard to read outside, so the letters are white and mint */
+.ln .chain i{background:#101C66}
+.ln .chain i.is-live{box-shadow:0 0 0 4px rgba(169,186,255,.26)}
+
+/* ---------- the matchup: a scoreboard under the lights ---------- */
+:root .ln .sb{padding:12px 18px 16px;background:radial-gradient(70% 60% at 0 0,rgba(108,134,255,.6),transparent 70%),radial-gradient(70% 60% at 100% 0,rgba(108,134,255,.34),transparent 70%),linear-gradient(180deg,#22389F 0,#121F78 40%,#0A1348 100%);box-shadow:inset 0 0 0 1.5px rgba(190,205,255,.42),inset 0 2px 0 rgba(255,255,255,.35),0 26px 40px -20px rgba(2,6,32,.95),0 0 60px -14px rgba(120,146,255,.75)}
+.ln .sb .avatar{width:46px;height:46px;font:800 1.35rem/1 var(--num);background-color:#fff;color:#1A2BB0;box-shadow:0 0 0 2.5px rgba(255,255,255,.4)}
+.ln .sb__who--r .avatar{background-color:#8EA4FF;color:#0A1440}
+.ln .sb__name b{max-width:100%;font:italic 900 1.32rem/1.1 var(--disp);text-transform:uppercase;padding-right:.08em}
+.ln .sb__nm{flex-wrap:wrap;gap:3px 6px}
+.ln .sb__pts{font-size:clamp(58px,20vw,92px);text-shadow:0 0 26px rgba(150,172,255,.75),0 6px 18px rgba(2,6,32,.6)}
+.ln .sb__pts--r{color:#C3CFFF}
+.ln .sb__pts.is-veil{font:600 1rem/1.2 var(--ui);text-shadow:none}
+.ln .sb.is-over .sb__pts{color:#8FA0E8;text-shadow:none} .ln .sb.is-over .sb__pts.is-win,.ln .sb.is-over.is-tied .sb__pts{color:#fff;text-shadow:0 0 26px rgba(150,172,255,.75)}
+.ln .rope i{background:linear-gradient(90deg,#6C86FF,#fff)} .ln .rope b{border-color:#6C86FF}
+.ln .tick{background:rgba(4,8,38,.6);box-shadow:inset 0 0 0 1px rgba(178,196,255,.2)}
+.ln .sb .lockrow .btn,.ln .sb--none .btn:not(.btn--ghost),.ln .bhead .btn,.ln .lg__sp .btn{--side:#8DA2F5;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 var(--up) 0 var(--side),0 0 28px rgba(160,182,255,.5)}
+.ln .sb--none h1{font-size:clamp(2.3rem,11vw,3.4rem);font-weight:900}
+.ln .pk-tabs{padding:5px;border-radius:17px;background:rgba(6,12,52,.62);box-shadow:var(--ring)}
+.ln .pk-tabs button{border-radius:13px;font-weight:700}
+:root .ln .pk-tabs button[aria-selected="true"]{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5}
+:root .ln .mgames__chip.is-on{background:linear-gradient(180deg,#fff,#D3DEFF);border-color:transparent;color:#1A2BB0}
+.ln .pk-panel{margin-top:14px}
+.ln .moment{border-radius:22px;background:var(--pan);box-shadow:var(--ring),var(--drop)}
+.ln .moment__t p{font:italic 900 1.3rem/1.05 var(--disp);letter-spacing:0;text-transform:uppercase}
+.ln .tkr__in{height:36px;border:0;background:rgba(6,12,52,.62);box-shadow:var(--ring)}
+.ln .tkr{min-height:48px;margin:4px 0 0}
+.ln .mu__talk,.ln .chat{border:0;background:var(--pan);box-shadow:var(--ring),var(--drop)}
+.ln .mu__talk .chat{background:none;box-shadow:none}
+.ln .mu__story li{background:var(--row);box-shadow:var(--ring)}
+.ln .mu__story .pill{background:none;box-shadow:inset 0 0 0 1.5px #A9BAFF;color:#DCE4FF}
+.ln .veil{border-color:rgba(178,196,255,.5);background:rgba(8,15,60,.42)}
+
+/* one pick, opened up */
+.ln dialog.pop--tix{background:none;box-shadow:none;filter:drop-shadow(0 30px 40px rgba(1,4,28,.8))}
+.ln .tix{background:linear-gradient(180deg,#1D31A6,#15237F)}
+.ln .pop--tix h2.pk__t{font-family:var(--disp);font-weight:900;letter-spacing:0;line-height:.98}
+.ln .pop--tix h3.pk__sub{font:italic 900 1.12rem/1 var(--disp)}
+.ln .pk__score:not(.is-won):not(.is-lost):not(.is-near){background:radial-gradient(120% 90% at 0 0,rgba(108,134,255,.55),transparent 60%),linear-gradient(165deg,#101B6C,#0A1348);box-shadow:var(--ring)}
+.ln .pk__game,.ln .pk__tags .pill,.ln .pk__head .pill{background:rgba(6,12,52,.5)} .ln .pk__game span{background:#fff;color:#14208C}
+.ln .pk__head .pill.live{background:none;box-shadow:none}
+.ln .nd{background:#101C66}
+.ln .pop--tix .pop__x svg{background:rgba(6,12,52,.7)}
+
+/* ---------- the league ---------- */
+.ln .lg__row,.ln .lg__game,.ln .lg__members li,.ln .lg__list a,.ln .lg__list div.glass{border:0}
+.ln .lg__row{min-height:64px}
+.ln .lg__rk{font-size:1.5rem;color:#fff}
+.ln .lg__rp{font-size:2rem} .ln .lg__rp--veil{font-size:.82rem;color:#C3CEFF}
+.ln .lg__rn b,.ln .lg__members b{font-weight:700}
+.ln .lg__row.is-me,.ln .lg__game.is-mine{background:linear-gradient(180deg,#3A55F2,#2239C9);box-shadow:inset 0 0 0 2px #fff}
+.ln .lg__row.is-me small,.ln .lg__game.is-mine small{color:#E3EAFF}
+.ln .lg__rbar{height:4px;background:linear-gradient(90deg,#6C86FF,#EAF0FF)}
+.ln .lg__table tr.is-me td{background:rgba(120,146,255,.24)}
+.ln .lg__table td a{color:#fff}
+.ln .lg__week{border:0;background:var(--row);box-shadow:var(--ring)}
+.ln .lg__sp{background:radial-gradient(120% 90% at 100% 0,rgba(255,210,94,.34),transparent 56%),linear-gradient(165deg,#22389F,#0B1450);box-shadow:inset 0 0 0 1.5px rgba(255,210,94,.65),var(--drop)}
+.ln .lg__sp-k{color:var(--gold)}
+.ln .lg__sp h2{font-family:var(--disp);font-size:clamp(1.8rem,8vw,2.5rem);line-height:.95}
+.ln .lg__sp.is-offer{background:rgba(8,15,60,.42);border:1.5px dashed rgba(255,210,94,.6);box-shadow:none}
+.ln .lg__link input{border-radius:14px;min-height:48px}
+.ln .lg__code b{color:#fff}
+.ln .tag{border-color:rgba(178,196,255,.45);color:#D3DCFF} .ln .tag--house{border-color:transparent;color:var(--gold)} .ln .tag--crown{background:linear-gradient(180deg,#FFE08A,#F5A81C);color:#432A00} .ln .tag--block{border-color:#fff;color:#fff}
+.ln .lg__bdg{border:0;background:rgba(255,255,255,.14)}
+.ln .mg__stats div{border:0;background:rgba(6,12,52,.5);box-shadow:var(--ring)}
+.ln .jn__facts li::before{background:#fff}
+
+/* ---------- the chat ---------- */
+.ln .chat__in,.ln .chat__pic{border-color:rgba(178,196,255,.4);background:rgba(5,10,46,.6)}
+.ln .msg__b{background:rgba(6,12,52,.62);box-shadow:var(--ring)}
+.ln .msg.is-mine .msg__b{background:linear-gradient(180deg,#fff,#DCE5FF);color:#14208C;box-shadow:none}
+.ln .chatwho__b{border:0;border-radius:14px;box-shadow:var(--ring);background:rgba(6,12,52,.62);color:#fff;font-weight:600}
+.ln .chatwho__b.is-on{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5} .ln .chatwho{padding-bottom:6px}
+
+/* ---------- the lineup ---------- */
+:root .ln :is(.bhead,.shead){background:radial-gradient(70% 60% at 0 0,rgba(108,134,255,.6),transparent 70%),linear-gradient(180deg,#22389F 0,#121F78 40%,#0A1348 100%);box-shadow:inset 0 0 0 1.5px rgba(190,205,255,.42),inset 0 2px 0 rgba(255,255,255,.35),0 26px 40px -20px rgba(2,6,32,.95),0 0 60px -14px rgba(120,146,255,.6)}
+.ln .bhead h1{font-size:clamp(1.9rem,8.4vw,2.8rem);font-weight:900;letter-spacing:-.01em}
+.ln .bhead__n b{font-size:clamp(42px,12.6vw,54px)}
+.ln .bhead .meter{height:12px}
+.ln .drop{border:2px dashed rgba(200,212,255,.75);background:rgba(6,12,52,.45)}
+.ln #add-form .actions{bottom:calc(-1 * clamp(20px,5vw,30px));margin:0 calc(-1 * clamp(20px,5vw,30px)) calc(-1 * clamp(20px,5vw,30px));padding:14px clamp(20px,5vw,30px) calc(18px + env(safe-area-inset-bottom,0px));background:#0D175C;border-top-color:rgba(178,196,255,.25)}
+.ln .slot__legs li,.ln .sp__legs li{background:rgba(12,22,86,.78);box-shadow:var(--ring)}
+.ln .slot__add .mini,.ln .tk--sp .mini:not(.is-off){background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5}
+.ln :is(.linebox,.where,.moneyline,.attn){border:0;background:rgba(6,12,52,.5);box-shadow:var(--ring)}
+.ln .worth b{color:var(--pos)}
+.ln .nope{background:rgba(163,23,11,.35);box-shadow:inset 0 0 0 1px rgba(255,141,126,.5)}
+
+/* ---------- small headings that are only labels, and the switches of the special event ---------- */
+.ln h3.grp__h{margin:18px 2px 10px;font:700 .8rem/1.2 var(--ui);letter-spacing:.06em;text-transform:uppercase;color:#C3CEFF}
+.ln .bs__h{margin:22px 2px 10px}
+.ln .smk{border:0;background:var(--row);box-shadow:var(--ring)}
+.ln .smk__line{color:#C6D2FF}
+.ln .opt{border-color:rgba(178,196,255,.4);background:linear-gradient(180deg,#22369F,#16247E)}
+.ln button.opt{box-shadow:0 3px 0 rgba(3,8,40,.7)} .ln button.opt:active{transform:translateY(3px);box-shadow:none}
+.ln .opt.is-result{background:linear-gradient(180deg,#0F7A58,#083A38);border-color:rgba(69,231,162,.85)}
+.ln button.opt.is-on{border-color:#fff;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5} .ln button.opt.is-on :is(.opt__m,.opt__odds){color:#1A2BB0}
+.ln .sbet.is-on{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5}
+
+/* ---------- how it works ---------- */
+.ln h1.hw__tag{min-height:32px;margin:0 0 16px;padding:0 14px;background:rgba(6,12,52,.62);box-shadow:var(--ring);color:#fff;font:700 .84rem/1 var(--ui);letter-spacing:0;text-transform:none}
+.ln .hw__hook{font:italic 900 clamp(2.3rem,11vw,4.4rem)/.94 var(--disp);letter-spacing:-.005em;text-transform:uppercase}
+.ln .hw__hook b{font-weight:900;letter-spacing:-.005em}
+.ln .hw__hook--xl{font-size:clamp(2.9rem,14.4vw,5.8rem);line-height:.9}
+.ln .hw:not(.hw--ink) .hw__sub{color:#D3DCFF}
+.ln .hw:not(.hw--ink) .hw__step{background:linear-gradient(180deg,#fff,#CFDBFF);color:#1A2BB0}
+.ln .hw__next{color:#C3CEFF}
+.ln :is(.hw-pre button,.hw-sp__m button,.hw-cbtn)[aria-pressed="true"]{border-color:transparent;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0} .ln :is(.hw-pre,.hw-sp__m) button[aria-pressed="true"] b{color:#1A2BB0}
+html .ln .hw{min-height:calc(100svh - 156px)}
+@media (max-width:760px){html.signed-in .ln .hw{min-height:calc(100svh - 224px)}}
+
+/* ---------- the foot of the page ---------- */
+.ln .foot .wordmark{color:#fff}
+.ln .foot__links a{display:inline-flex;align-items:center;min-height:44px;color:#D3DCFF} .ln .foot__links a:hover{color:#fff}
+
+/* ---------- the drawings (league-night.js) ---------- */
+.ln .avatar.is-guy{background:none;box-shadow:none;overflow:visible}
+.ln .avatar.is-guy svg{display:block;width:100%;height:auto;filter:drop-shadow(0 6px 6px rgba(2,6,32,.5))}
+.ln .sb .avatar.is-guy{width:58px;height:58px;margin-top:-4px}
+.ln .lg__members .avatar.is-guy{width:48px;height:48px} .ln .avatar--xl.is-guy{width:96px;height:96px}
+.ln .top__guy .guy{width:38px}
+.ln .tk.has-art{grid-template-columns:58px minmax(0,1fr) var(--stub)}
+.ln .has-art .tk__m{padding-left:8px}
+.tk__art{position:relative;display:grid;place-items:center;align-self:center;height:58px;margin-left:8px}
+.tk__art svg{grid-area:1/1;width:54px;height:auto;filter:drop-shadow(0 6px 5px rgba(2,6,32,.55))}
+.tk__art.is-2 svg,.tk__art.is-3 svg{width:40px}
+.tk__art.is-2 svg:nth-child(1){transform:translate(-7px,-12px)} .tk__art.is-2 svg:nth-child(2){transform:translate(7px,13px)}
+.tk__art.is-3 svg:nth-child(1){transform:translate(-9px,-17px)} .tk__art.is-3 svg:nth-child(2){transform:translate(9px,0)} .tk__art.is-3 svg:nth-child(3){transform:translate(-9px,17px)}
+@media (max-width:359px){.ln .tk.has-art{grid-template-columns:44px minmax(0,1fr) var(--stub)} .tk__art{margin-left:5px} .tk__art svg{width:42px} .tk__art.is-2 svg,.tk__art.is-3 svg{width:32px} .tk__art.is-3 svg:nth-child(odd){margin-left:9px}
+  .lnav__in{gap:2px;padding:3px} .lnav a{font-size:.76rem;border-radius:12px}}
+/* the week is over: a stamp on the line that says who took it */
+.ln .sb__final{position:relative;padding-right:104px;background:linear-gradient(100deg,rgba(255,210,94,.3),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,210,94,.55);font:italic 900 1.24rem/1.05 var(--disp);text-transform:uppercase}
+.ln .sb__final svg{stroke:var(--gold)}
+.ln .sb__final::after{content:"Final";content:"Final" / "";position:absolute;right:10px;top:50%;padding:5px 11px 4px 9px;border:3px solid currentColor;border-radius:9px;color:var(--gold);font:italic 900 1.32rem/1 var(--disp);letter-spacing:.03em;transform:translateY(-50%) rotate(-9deg);animation:lnstamp .5s .25s var(--spring) both}
+.ln .sb__final.is-flat{background:rgba(255,255,255,.1);box-shadow:var(--ring)} .ln .sb__final.is-flat::after{color:#C3CEFF}
+@keyframes lnstamp{0%{transform:translateY(-50%) rotate(-9deg) scale(2.3);opacity:0}60%{opacity:1}100%{transform:translateY(-50%) rotate(-9deg)}}
+@media (prefers-reduced-motion:reduce){.ln .sb__final::after{animation:none}}
+/* the slip of the special event stands on the tab bar, and clear of its big round button */
+@media (max-width:899px){html .ln .slip{bottom:var(--tabs);padding-bottom:22px}}
+.ln .slip__in{background:linear-gradient(180deg,#2B45D8,#17268A);box-shadow:inset 0 0 0 1.5px rgba(200,212,255,.5),inset 0 2px 0 rgba(255,255,255,.3),0 24px 50px -18px rgba(1,4,28,.9)}
+.ln .a2hs{border:0;background:var(--pan);box-shadow:var(--ring),var(--drop);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ln #l-note{margin-top:12px}
+@media (max-width:899px){html.has-slip .ln .sp{padding-bottom:216px} html.signed-in.has-slip .ln .toast{bottom:calc(var(--tabs) + 176px)}}
+.ln .mybet__h{margin:0 2px 9px}
+.ln .shead h1{font-size:clamp(1.9rem,8.4vw,2.8rem);font-weight:900;letter-spacing:0}

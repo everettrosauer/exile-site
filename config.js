@@ -16,6 +16,10 @@
                  badges and the group chat kept on the server). While it is
                  false, coins, streaks and badges live on the player's own
                  device (pocket.js) and ranks and chat say they open soon.
+   bye           true once the function "arcade" can delete an account (build
+                 bfjyr0 or later). While it is false, "Delete my account" on
+                 the Me page opens a mail to contactEmail that is written
+                 already.
    near          Where joinexile.com keeps the answers that are the same for
                  everybody (scores, players, lines, the open boards): the
                  small function api/sports.js, whose answers Vercel holds
@@ -37,6 +41,7 @@ window.EXILE = {
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
   arcade: true,
+  bye: false,
   near: "/api/sports",
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {

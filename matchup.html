@@ -1,45 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Your matchup | Exile</title>
 <meta name="description" content="Your Exile matchup: the live score, the win chance, every pick on both sides, and what is still in play.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#D3DEFF">
+<meta name="theme-color" content="#2338D0">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night");var u=navigator.userAgent||"";if(d.classList.contains("signed-in")&&(/iphone|ipod/i.test(u)||(/android/i.test(u)&&/mobile/i.test(u)))&&localStorage.getItem("exile_a2hs_closed")!=="1"&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&navigator.standalone!==true)d.classList.add("want-a2hs")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <script>if(/[?&]demo=1(&|$)/.test(location.search)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/demo.js";document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/matchup.css">
 <link rel="stylesheet" href="/chat.css">
+<link rel="stylesheet" href="/league-night.css">
 </head>
-<body>
+<body class="ar ln">
 <a class="skip" href="#main">Skip to your matchup</a>
+
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-in in-tabs" href="/matchup" aria-current="page">Matchup</a>
-      <a class="link only-in in-tabs" href="/play">Lineup</a>
-      <a class="link only-in in-tabs" href="/league">League</a>
-      <a class="link" href="/rules">How it works</a>
-      <a class="link only-in in-tabs" href="/account">Me</a>
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
       <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="top__guy only-in" href="/me" aria-label="Me"><span class="ln-me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg></span></a>
     </nav>
   </div>
 </header>
+<nav class="lnav" aria-label="Weekly league"><div class="lnav__in">
+  <a class="lnav__a only-in" href="/matchup" aria-current="page">Matchup</a>
+  <a class="lnav__a only-in" href="/play">Lineup</a>
+  <a class="lnav__a only-in" href="/league">League</a>
+  <a class="lnav__i lnav__how" href="/rules"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M9.600 9.700a2.500 2.500 0 1 1 3.700 2.200c-.9.500-1.300 1-1.300 1.900M12 16.700v.1"/></svg><span>How it works</span></a>
+  <a class="lnav__i only-in" href="/account" aria-label="Your profile"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg></a>
+</div></nav>
 
 <main id="main" class="app mu">
   <h1 class="sr">Your matchup</h1>
@@ -188,11 +203,12 @@
   <p class="cap" id="p-sum-d"></p>
 </div></dialog>
 
-<nav class="tabs" aria-label="App">
-  <a href="/matchup" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
-  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
-  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
-  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
 
 <script defer src="/config.js"></script>
@@ -200,7 +216,10 @@
 <script defer src="/home.js"></script>
 <script defer src="/vendor/supabase-2.119.2.js"></script>
 <script defer src="/app.js"></script>
+<script defer src="/league-night.js"></script>
 <script defer src="/chat.js"></script>
 <script defer src="/matchup.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/art.js"></script>
 </body>
 </html>
