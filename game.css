@@ -69,3 +69,5 @@
 }
 @media (min-width:1180px){.only-wide{display:table-cell} .bx--long tbody th{width:27%} .bx--long .bx__o{display:none} .bx--long .bx__p{grid-template-columns:28px minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.gf-l:not(.gf-l--b),.gfb__b .arw,.pl.is-new{animation:none} .gfb__b,.vs__b i,.duel__j svg,.sog__j svg,.bx__o .ico{transition:none} .stg.is-boom-a .stg__s--a .gm__pop,.stg.is-boom-h .stg__s--h .gm__pop{animation:none;opacity:1} .stg.is-boom-a .stg__wash::after,.stg.is-boom-h .stg__wash::after,.stg.is-boom-a .stg__n--a,.stg.is-boom-h .stg__n--h{animation:none}}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.stg__m:hover{filter:brightness(1.08)} .pa__go:hover{filter:brightness(1.08)}}

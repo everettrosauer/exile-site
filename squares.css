@@ -135,3 +135,4 @@
 @media (min-width:1000px){.sq-home{grid-template-areas:"top art" "mine mine" "pick pick" "go go"} .sq-home>.sq-top__go{grid-area:go}}
 @media (prefers-reduced-motion:reduce){.sq-tip .sq-need.is-late{animation:none}} .calm .sq-tip .sq-need.is-late{animation:none}
 .sq-ask__l.is-many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px 6px} .sq-ask__l.is-many .sq-ask__p{min-width:0;padding:3px 2px} .sq-ask__l.is-many .sq-guy{width:40px} @media (min-width:1000px){.sq-ask__l.is-many .sq-guy{width:52px}}
+@media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */

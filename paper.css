@@ -106,3 +106,4 @@
 /* a link reached with the keyboard stops above the tabs, not behind them */
 .ar .np :is(a,button){scroll-margin:84px 0 110px}
 @media (max-width:899px){.np-wrap{overflow-x:clip}}      /* the flap swings wider than a phone while the paper unfolds */
+@media (min-width:1000px){.ar-main .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}

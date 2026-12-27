@@ -96,3 +96,5 @@ svg [class^="s-"],svg [class^="a-"]{animation:none!important}
 @media (prefers-reduced-motion:reduce){.bug__f.is-on{animation:none} .bug__td{animation:none;transform:none} .gm,.gm__m,.fav .ico,.mf__b,.mf__to,.tug__b i,.tug__b em{transition:none} .is-boom-a .gm__s--a .gm__pop,.is-boom-h .gm__s--h .gm__pop{animation:none;opacity:1} .is-boom-a .gm__bg::after,.is-boom-h .gm__bg::after,.is-boom-a .gm__s--a .gm__n,.is-boom-h .gm__s--h .gm__n{animation:none}}
 /* the place of the strip on top while it loads */
 .lv__k{width:150px;height:27px;border-radius:9px} .lv__w{height:93px;border-radius:18px} @media (min-width:700px){.lv__w{height:86px}}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .wh__a:not(:disabled):hover{filter:brightness(1.25)} .gm:has(>.gm__go:hover){transform:translateY(-4px);box-shadow:inset 0 0 0 2px rgba(214,224,255,.75),var(--drop)}}

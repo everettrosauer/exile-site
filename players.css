@@ -135,3 +135,9 @@ i.tb{display:block;height:300px;border-radius:24px;margin-top:16px} .tbh{display
 @media (min-width:1180px){.pl-ten{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px 18px;margin:0;padding:8px 0 6px;overflow:visible} .pl-ten .fc{width:auto;height:338px} .pl-ten .fc__j .art{width:216px} .tbs{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px} .tbs .tr{grid-template-columns:1rem 46px minmax(0,1fr) auto;gap:8px;padding:5px 11px 5px 9px} .tbs .tr__s{display:none} .tbs .tr__m .art{width:46px} .tbs .tr__m .art--bball{width:54px}
   .cfs--nba .tbs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (prefers-reduced-motion:reduce){.fc,.pc,.argue,.argue>.art,.pc__a .art--jersey{transition:none} .fc__foil::after,.pl-fan .art,.slot__l,.slot__lamps i{animation:none}}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .hd .arr:not(:disabled):hover{filter:brightness(1.2)}}
+/* a laptop has room for every team at once: two rows on the grid, no arrows. The leaders show exactly four, the arrows bring the next four */
+@media (min-width:1180px){#pl-teams .arrs{display:none} .pl-rail{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:12px 9px;margin:0;padding:4px 0 8px;overflow:visible} .pl-rail:has(>:nth-child(31)){grid-template-columns:repeat(16,minmax(0,1fr))} .pl-rail>*{width:auto} .pl-rail .tm{padding:9px 0 9px;border-radius:17px} .pl-rail .tm__m .art{width:min(58px,100%)} .pl-rail .tm__m .art--bball{width:60px} .pl-pods{margin-inline:0;padding-inline:0;scroll-padding:0} .pl-pods>*{width:calc((100% - 42px)/4)}}
+/* the second shirt stands as far in as the first: a line for screen readers comes after it, so it is not the last child */
+@media (max-width:599px){.argue>.argue__t+.art{justify-self:end;margin:0 -26px 0 auto}}

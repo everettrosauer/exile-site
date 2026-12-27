@@ -53,3 +53,6 @@
 @media (max-width:359px) and (max-height:779px){.pa__side:not(:has(.is-dare)) .seg button>:first-child{display:none} .pa .hero h1{font-size:min(2.500rem,calc((100vw - 207px)/3.900))}}
 @media (max-width:374px){.pa__two .btn .ico{display:none}}
 @media (prefers-reduced-motion:reduce){.st--next .st__j{animation:none} .road__lit{transition:none}}
+/* the road stands up from the ground: a lit panel, white curbs and a thick edge under it, so it is the first thing you see and not dark on dark */
+.pa__stage{background:radial-gradient(64% 46% at 24% 26%,rgba(170,190,255,.5),transparent 72%),repeating-linear-gradient(98.6deg,transparent 0 30px,rgba(255,255,255,.035) 30px 34px),linear-gradient(180deg,#2F49E4,#1A2CA6 44%,#0B1450)}
+.road__s{filter:drop-shadow(0 7px 0 #0A1248) drop-shadow(0 14px 12px rgba(2,6,32,.55))} .road__edge{stroke:#DDE6FF;stroke-width:40} .road__bed{stroke:#18246F;stroke-width:33} .road__lit{stroke:#3F5BF5;stroke-width:33} .road__dash{stroke:#fff;stroke-width:3.5}

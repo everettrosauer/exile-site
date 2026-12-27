@@ -180,9 +180,15 @@ html.is-ripping{overflow:hidden}
   .locker:not(.is-team){display:grid;grid-template-columns:minmax(0,1fr) 520px;grid-template-areas:"h o" "b o" "f o" "c c" "l l" "n n";grid-template-rows:auto auto 1fr;column-gap:56px} .locker>.hd{grid-area:h} #c-both{grid-area:b} #c-off{grid-area:o} .find{grid-area:f;align-self:start;margin-top:16px} #c-chips{grid-area:c;margin-top:18px} #c-body{grid-area:l} .honest{grid-area:n} .both{max-width:none} .both__b{min-height:112px;padding:16px 20px;gap:16px} .both__i svg{width:46px} .both__t b{font-size:1.5rem} .off .hd{margin-top:34px}
   .is-team #c-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 20px} .is-team #c-body>*{grid-column:1/-1} .is-team .room{grid-column:1!important;margin-top:12px} .is-team .five{grid-column:2!important}  .fchips{flex-wrap:wrap;margin:0;padding:4px 0 18px;overflow:visible} .room{grid-template-columns:210px minmax(0,1fr);gap:24px;padding:22px 26px} .room__m .art{width:210px} .room__t h2{font-size:3.4rem} .turn{width:262px}
 }
+/* full rows on a laptop: 32 football lockers are 4 rows of 8, 30 basketball lockers are 3 of 10. With nothing on offer the search stands beside the headline */
+@media (min-width:1000px){.wall{grid-template-columns:repeat(10,minmax(0,1fr));gap:16px 12px} .wall:has(>:nth-child(31)){grid-template-columns:repeat(8,minmax(0,1fr))} .locker:not(.is-team):has(#c-off:empty){grid-template-columns:minmax(0,1fr) 400px;grid-template-areas:"h f" "b b" "c c" "l l" "n n";grid-template-rows:none;column-gap:24px} .locker:not(.is-team):has(#c-off:empty)>.find{align-self:end;margin:0 0 10px} .locker:not(.is-team):has(#c-off:empty) .both{gap:16px}}
 @media (prefers-reduced-motion:reduce){
   .packbtn__f,.packbtn__glow,.pack__sheen,.rip__float,.rip__swipe i,.rip__rays i,.show__ray,.is-alive .pc__holo::before,.is-alive .pc__shine,.pull>.slot,.say__r.is-slam{animation:none!important} .rc,.rc__in,.turn__in{transition:none} .rc.is-hand .rc__sh{animation:none} .rip__swipe{display:none}
   .rc__in{transform:none!important} .rc__back,.rc__front{transform:none;transition:opacity .25s} .rc__front{opacity:0} .rc.is-up .rc__front{opacity:1} .rc.is-up .rc__back{opacity:0} .is-ripping .rip{animation:kfade .2s}
 }
 /* a phone with the browser's bars: the pack is smaller, so "Open it" stands above the tabs */
 @media (max-width:899px) and (max-height:740px){.shop[data-s="ready"] .sub{display:none} .shop[data-s="ready"] .shop__p{min-height:0} .shop[data-s="ready"] .packbtn{--pw:154px;margin:6px auto 12px} .shop[data-s="ready"] .packbtn__glow{width:270px;height:320px;margin:-160px -135px}}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff}}
+/* a note about new packs never lies on the button that opens them: on a phone it hangs under the top bar */
+@media (max-width:899px){html body.ar .toast:not(:popover-open),html.signed-in body.ar .toast:not(:popover-open){top:calc(84px + env(safe-area-inset-top,0px));bottom:auto}}

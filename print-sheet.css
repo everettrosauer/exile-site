@@ -63,3 +63,4 @@ svg.ps-svg{overflow:visible} .ps-paper svg.ps-svg,.ps-paper .ps-sk{display:block
   body.ar>*:not(.ps-print):not(#a-art){display:none!important} body.ar>.ps-print{display:block!important;break-inside:avoid} .ps-print svg.ps-svg{display:block;width:var(--pw);max-width:100%;height:auto;margin:0 auto;overflow:visible}
   .ps-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:none!important}
 }
+@media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */
