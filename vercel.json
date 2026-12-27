@@ -41,6 +41,11 @@
       "source": "/t/:handle",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/start",
+      "destination": "/",
+      "permanent": false
     }
   ],
   "headers": [

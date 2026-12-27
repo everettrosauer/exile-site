@@ -1,49 +1,60 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy | Exile</title>
 <meta name="description" content="What Exile keeps and what it never sees: no stakes, no dollar amounts, no logins. Screenshots are read once and dropped.">
-<meta name="theme-color" content="#D3DEFF">
+<link rel="canonical" href="https://www.joinexile.com/privacy">
+<meta name="theme-color" content="#2338D0">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/doc.css">
 </head>
-<body>
-<a class="skip" href="#main">Skip to the policy</a>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
-    <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-in in-tabs" href="/matchup">Matchup</a>
-      <a class="link only-in in-tabs" href="/play">Lineup</a>
-      <a class="link only-in in-tabs" href="/league">League</a>
-      <a class="link" href="/rules">How it works</a>
-      <a class="link only-in in-tabs" href="/account">Me</a>
-      <a class="btn btn--small when-out" href="/account?in=1">Log in</a>
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
     </nav>
   </div>
 </header>
 
-<main id="main">
-<section class="page">
-  <article class="doc">
+<main id="main" class="ar-main paper-in">
+  <article class="doc pan">
     <h1>Privacy</h1>
-    <p class="doc__date">Last updated December 11, 2026</p>
+    <p class="doc__date">Last updated December 27, 2026</p>
     <h2>The short version</h2>
     <ul>
       <li>Exile keeps your account, your profile if you make one, and the picks you lock.</li>
-      <li>A pick is a team or a player, its odds and its points. <b>No stake is ever stored.</b> No dollar amount, payout or balance either.</li>
+      <li>A pick is a team or a player, its odds and its points. <b>The money on a real slip is never stored:</b> no stake, no payout, no balance.</li>
+      <li>In the free games Exile keeps your picks, your scores and your coins. Coins are free, cannot be bought, and are worth nothing.</li>
+      <li>Without a login the games run on your phone alone, and nothing about them is sent to us.</li>
       <li>A screenshot is read once and dropped. It is never saved.</li>
       <li>No sportsbook login or other outside account is ever connected.</li>
       <li>This site sets no cookies and runs no ad or analytics trackers. We do not sell anything.</li>
@@ -53,12 +64,15 @@
     <h2>What we collect</h2>
     <ul>
       <li><b>Account.</b> Your mobile number. We text it a code when you sign in. Accounts made before phone sign in also have an email address and a password. The password is stored in scrambled form by our database provider. We cannot read it.</li>
-      <li><b>Visits.</b> When you open your matchup, we note the time. That is how we count how often people come back. We note nothing about your device.</li>
+      <li><b>Visits.</b> When you open your matchup or your knockout group, or when an invite link is opened, we note the time. That is how we count how often people come back. We note nothing about your device.</li>
       <li><b>Profile.</b> Only what you add: a name, a handle, a short bio and a photo. The photo is cropped and shrunk on your device before it is sent, which also removes the location data a phone adds.</li>
       <li><b>Picks.</b> For each pick you lock: the app's name, a short label, the teams or the player, the line, the odds, the fair chance, the start time, when you locked it, when the slip says it was placed, and flags such as Edited by hand. For a parlay, the same for each leg.</li>
       <li><b>A fingerprint of the bet ID,</b> so the same slip cannot be used twice. The ID itself is not kept.</li>
       <li><b>Leagues.</b> The leagues you start or join, your matchups and results, the time you lock in a lineup, and any ruling a commissioner makes on a pick.</li>
       <li><b>Chat.</b> The messages and photos you send in a league chat or to one league mate. A photo is shrunk on your device before it is sent, which also removes the location data a phone adds. You can take your own message down at any time, and that deletes it and its photo.</li>
+      <li><b>Knockout groups.</b> The groups you start or join, your three picks each week, your guess at the total, when you made them, and how each week ended for you.</li>
+      <li><b>Coins and games.</b> If you play with a login: your score in each game with the answers it came from, your coin slips, your streak picks, your coins, your level and your badges.</li>
+      <li><b>Group chat.</b> The messages and reactions you send in a knockout group, which messages you reported, and whom you blocked. You can take your own message down at any time, and that deletes it.</li>
       <li><b>Special events.</b> If your league runs one: the lines the house sets, the pick each player makes on them, and the result the house enters. There is no slip and no money, so there is no amount to store.</li>
       <li><b>Results.</b> For each pick, the public score or stat it was graded from, and the moment your screenshot reached our server.</li>
       <li><b>An age check.</b> The time you confirmed you are 21 or older, if you add a sportsbook slip.</li>
@@ -67,6 +81,8 @@
       <li><b>The old waitlist.</b> If you joined an earlier waitlist, we still hold that email address and what you picked.</li>
     </ul>
     <p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is removed when you log out.</p>
+    <p>The games also keep things in your browser's storage: your scores and coins when you play without a login, your settings, and copies of the pages you opened, so that Exile works without a connection. Log in, and the games of the last seven days move to your account. Clear the site's data in your browser, and all of it is gone.</p>
+    <p>A reminder goes into your phone's own calendar. It never reaches us.</p>
     <h2>Screenshots</h2>
     <ul>
       <li>Your screenshot is shrunk on your device, sent to our server, read by an AI model, and dropped. It is never written to storage and never logged.</li>
@@ -77,7 +93,7 @@
     <h2>Who else handles it</h2>
     <ul>
       <li><b>Vercel</b> hosts the site.</li>
-      <li><b>Supabase</b> stores accounts, profiles, photos and picks.</li>
+      <li><b>Supabase</b> stores accounts, profiles, photos, picks, scores and messages.</li>
       <li><b>Anthropic</b> runs the AI model that reads each screenshot.</li>
       <li><b>The Odds API</b> supplies game times and odds. It receives team names and pick types. It receives nothing about you.</li>
       <li><b>Public scoreboards</b> (ESPN for scores and player stats) are read for results and live tracking. They receive a game. They receive nothing about you.</li>
@@ -91,47 +107,41 @@
     <ul>
       <li>Your mobile number, your email and your password are never shown to anyone.</li>
       <li><b>The people in your leagues see your lineup:</b> your picks, each leg in them, their odds, their flags, their results and points, and when each screenshot reached Exile. They also see your record, your profile page and the line you post in a matchup. They never see amounts, and they never see the screenshot.</li>
+      <li><b>The people in your knockout group</b> see your name, your photo if you have one, each of your picks once its game starts, how your weeks ended, and what you write in the group chat. The person who started the group can take a message down.</li>
+      <li>Anyone with an invite link to a knockout group can see its name and the first names of who is in it.</li>
+      <li><b>The rankings are public.</b> If you play with a login, everybody can see your first name and your score. Only the people in your groups see your full name and your photo there.</li>
       <li>In a special event, the league sees the board, who the house is, and each player's pick once it locks.</li>
       <li>A message in the league chat is seen by everyone in that league. A message to one league mate is seen only by the two of you. The commissioner can take down a message in the league chat, but cannot read private ones.</li>
-      <li>Outside your leagues, nobody sees your picks.</li>
+      <li>Outside your leagues and groups, nobody sees your picks.</li>
       <li>Anyone with an invite link can see the league's name, its size and the commissioner's name.</li>
       <li>A profile, if you make one, is public. Joining a league makes a basic one from the name you give.</li>
     </ul>
     <h2>How long we keep it</h2>
-    <p>You can delete your profile and photo yourself from the profile page. To delete your account and your picks, write to hello@joinexile.com and we will do it within 30 days.</p>
+    <p>You can delete your profile and photo yourself from the profile page. To delete your account, your picks, your scores and your messages, write to hello@joinexile.com and we will do it within 30 days.</p>
     <h2>Age</h2>
     <p>Exile is for adults 18 and over. Sportsbook slips are for people 21 and over. We do not knowingly collect details from anyone younger.</p>
     <h2>Changes</h2>
     <p>If this policy changes, the date at the top of this page changes with it.</p>
 
   </article>
-</section>
+  <footer class="foot2">Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.<br><a href="/how">How it works</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></footer>
 </main>
 
-<footer>
-  <div class="foot">
-    <div><a class="wordmark" href="/">Exile</a></div>
-    <div>
-      <ul class="foot__links">
-        <li><a href="/rules">How it works</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
-      </ul>
-      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
-      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
-      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
-    </div>
-  </div>
-</footer>
-
-<nav class="tabs" aria-label="App">
-  <a href="/matchup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6v14H4zM14 5h6v14h-6z"/></svg>Matchup</a>
-  <a href="/play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Lineup</a>
-  <a href="/league"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM12 14v4M8 20h8M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3"/></svg>League</a>
-  <a href="/account"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg>Me</a>
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
 </body>
 </html>
