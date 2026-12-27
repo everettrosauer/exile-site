@@ -46,7 +46,7 @@
     try {
       const w = where(); let out = await call("knockout", Object.assign({action:"load"}, w), true);
       if (w.group && !out.group && out.me){ box.set("group", null); out = await call("knockout", {action:"load"}, true); }      /* not in that group any more */
-      take(out);
+      take(out); seen();
     } catch (e) { if (!quiet || !S){ $("k-wait").hidden = true; $("k-page").hidden = !S; $("k-oops").hidden = !!S; $("k-oops-d").textContent = e.message; } }
     pace();
   }
@@ -66,11 +66,12 @@
   const tapping0 = () => !!(S && S.board && tapping() && mine.length);
   async function send(body){ const out = await call("knockout", Object.assign({action:"save"}, S && S.group && !code ? {group:S.group.id} : {}, code ? {code} : {}, body)); edit = false; take(out, true); return out; }
   const ping = kind => { if (S.me) call("knockout", Object.assign({action:"ping", kind}, S.group ? {group:S.group.id} : {})).catch(() => {}); };
+  let seenAt = 0; const seen = () => { if (S.me && !document.hidden && Date.now() - seenAt > 30 * MIN){ seenAt = Date.now(); ping("open"); } };      /* counted once a visit: does anyone come back? */
 
-  /* Every 30 seconds while games are on, now and then otherwise, and at once when the page comes back into view. */
+  /* Every 45 seconds while games are on (scores move once a minute), now and then otherwise, and at once when the page comes back into view. */
   let timer = null;
   const live = () => !!(S && S.board && S.board.status === "open" && now() >= Date.parse(S.board.first_at));
-  function pace(){ clearTimeout(timer); if (document.hidden) return; timer = setTimeout(() => (busy || $("k-sheet").open ? pace() : load(true)), live() ? 30e3 : 3 * MIN); }
+  function pace(){ clearTimeout(timer); if (document.hidden) return; timer = setTimeout(() => (busy || $("k-sheet").open ? pace() : load(true)), live() ? 45e3 : 3 * MIN); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - at > 15e3 && !busy && !$("k-sheet").open) load(true); else pace(); });
 
   /* ---------- the page ---------- */
