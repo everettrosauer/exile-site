@@ -43,7 +43,7 @@
   }
   const tapping0 = () => !!(S && S.board && tapping() && mine.length);
   function take(out, fresh){
-    const old = S && S.board && S.board.id, had = tapping0(), before = S && S.me && S.board ? new Map(S.board.lines.map(l => [l.id, l.result])) : null; S = out; at = Date.now(); old_ = false; AR.skew = Date.parse(out.now) - at;
+    const old = S && S.board && S.board.id, had = tapping0(), before = S && S.me && S.board ? new Map(S.board.lines.map(l => [l.id, l.result])) : null, odds = S && S.group ? S.group.chance : null; S = out; at = Date.now(); old_ = false; AR.skew = Date.parse(out.now) - at;
     if (S.group){ box.set("group", S.group.id); if (code){ code = ""; history.replaceState(null, "", PATH); } }
     if (S.me && window.EXILE.setSignedIn) window.EXILE.setSignedIn(true);
     if (has()) box.set(own("mine"), {b:S.board.id, at:Date.now(), picks:S.me.picks.map(p => { const l = line(p.l), v = l && AR.view(l); return l && {b:S.board.id, l:l.id, s:p.s, league:sport, kind:l.kind, who:l.who, label:l.label, t:l.card ? l.card.t : l.kind === "spread" ? v.mine : (l.teams || [])[0], num:l.card ? l.card.n : "", teams:l.teams, starts:l.starts, what:l.kind === "prop" ? AR.stat(l.what) : l.what, say:l.kind === "spread" ? AR.word(l, p.s) : AR.word(l, p.s) + " " + l.line}; }).filter(Boolean)});      /* a copy for the scores page */
@@ -53,13 +53,15 @@
       mine = has() ? S.me.picks.slice() : ok ? ok.picks.filter(p => line(p.l) && free(line(p.l))).slice(0, NEED) : [];
       guess = S.me && S.me.guess !== null ? S.me.guess : ok && ok.guess !== null ? ok.guess : (nba ? 214 : 38) + Math.floor(Math.random() * (nba ? 25 : 17));      /* everybody starts from a different number */
     } else if (S.board) mine = mine.filter(p => { const l = line(p.l); return l && (free(l) || (S.me && S.me.picks.some(x => x.l === p.l && x.s === p.s))); });      /* tapped, not saved, and closed since */
-    if (!canPick()) edit = false; paint(); if (before && old && S.board && S.board.id === old && S.me && S.board.status === "open") cheer(before);
+    if (!canPick()) edit = false; paint(); if (before && old && S.board && S.board.id === old && S.me && S.board.status === "open") cheer(before, odds);
   }
+  /* The needle moved while the big moment stood in front of it. So it goes back in the dark, and moves again when everybody can see it */
+  const again = odds => { const g = document.querySelector(".gauge"), turn = x => S.board.final && S.group && S.group.state !== "out" ? 1 - x : x; if (!g || !S.group || !Number.isFinite(odds) || !Number.isFinite(S.group.chance) || Math.abs(odds - S.group.chance) < .005 || AR.CALM.matches) return () => {}; const was = turn(odds), p = turn(S.group.chance), v = g.querySelector(".gauge__v"), n = g.querySelector(".gauge__n"), hold = () => { v.style.transition = "none"; g.style.setProperty("--v", was); n.textContent = pct(was); }, t = setTimeout(hold, 900); return () => { clearTimeout(t); if (!g.isConnected) return; hold(); requestAnimationFrame(() => requestAnimationFrame(() => { v.style.transition = ""; g.style.setProperty("--v", p); AR.buzz(14); AR.roll(n, was * 100, p * 100, x => x === p * 100 ? pct(p) : Math.round(x) + "%"); })); }; };
   /* One of your three landed while you were watching. */
-  function cheer(before){
+  function cheer(before, odds){
     const news = S.me.picks.map(p => ({l:line(p.l), v:hitOf(line(p.l), p.s), p})).filter(x => (x.v === 1 || x.v === 0) && !before.get(x.l.id)); if (!news.length) return;
     const hits = S.me.picks.filter(p => hitOf(line(p.l), p.s) === 1).length, done = S.me.picks.filter(p => line(p.l).result).length, good = news.filter(x => x.v === 1);
-    if (good.length) AR.boom(hits === NEED ? {title:"3 for 3", text:"Perfect. Go be loud about it.", art:S.me.picks.map(p => AR.pic(line(p.l))), confetti:200} : {title:"That hits", text:lastOf(good[0].l) + ". " + sayPick(good[0].l, good[0].p.s) + ". " + hits + " for " + done + ".", art:[AR.pic(good[0].l)], confetti:90});
+    if (good.length) AR.boom(hits === NEED ? {title:"3 for 3", text:"Perfect. Go be loud about it.", art:S.me.picks.map(p => AR.pic(line(p.l))), confetti:200} : {title:"That hits", text:lastOf(good[0].l) + ". " + sayPick(good[0].l, good[0].p.s) + ". " + hits + " for " + done + ".", art:[AR.pic(good[0].l)], confetti:90}).then(again(odds));
     else AR.toast(lastOf(news[0].l) + " missed. " + hits + " for " + done + ".", true);
   }
   async function send(body){ const out = await ask("save", Object.assign(S && S.board ? {board:S.board.id} : {}, S && S.group && !code ? {group:S.group.id} : {}, code ? {code} : {}, body)); edit = false; take(out, true); return out; }
@@ -294,10 +296,10 @@
 
   /* small things to do once picks are in */
   function acts(tap){
-    const b = S.board, g = S.group; if (tap || !has() || b.status !== "open") return part("k-acts", null); const swap = canPick(), slips = S.me.picks.some(real) && !S.me.picks.every(real);      /* only for somebody who has shown one. The first one is asked for in the menu */
+    const b = S.board, g = S.group; if (tap || !has() || b.status !== "open") return part("k-acts", null); const swap = canPick(), late = live() && g && b.lines.filter(free).length >= NEED ? g.waiting : [], slips = S.me.picks.some(real) && !S.me.picks.every(real);      /* only for somebody who has shown one. The first one is asked for in the menu */
     const bell = bells(tap) && (lonely() || g.waiting.length > 0) && REMIND.word();
-    part("k-acts", [swap, slips, g && g.code, live(), bell], () => {
-      const act = (k, t, fn, id) => { const n = btn("", "act", fn); n.append(ico(k), el("span", null, t)); if (id) n.id = id; return n; }, L = [];
+    part("k-acts", [swap, slips, g && g.code, live(), bell, late], () => {
+      const act = (k, t, fn, id) => { const n = btn("", "act", fn); n.append(ico(k), el("span", null, t)); if (id) n.id = id; return n; }, L = []; if (late.length) L.push(act("bolt", "Poke " + (late.length > 1 ? late.length + " sleepers" : names(late.map(first))), () => invite("nudge"), "k-poke"));      /* games are on, but three more can still be picked */
       if (swap) L.push(act("swap", "Swap picks", () => { edit = true; mine = S.me.picks.slice(); paint(); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); }, "k-swap"));
       if (slips) L.push(act("slip", "Another ticket", slip, "k-slip-go"));
       if (bell) L.push(act(REMIND.icon(), bell, () => REMIND.open(), "k-bell"));

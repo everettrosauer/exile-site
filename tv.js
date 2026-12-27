@@ -13,7 +13,7 @@
   const again = (n, cls) => { n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); };
 
   /* ---------- the games ---------- */
-  const off = g => /postponed|cancel/i.test(g.clock + " " + g.note), all = () => ["nfl", "nba"].flatMap(lg => ((D.sc[lg] || {}).games || []).filter(g => !off(g)).map(g => Object.assign(g, {lg})));
+  const off = g => /postponed|cancel/i.test(g.clock + " " + g.note), all = () => ["nfl", "nba"].flatMap(lg => ((D.sc[lg] || {}).games || []).filter(g => !off(g)).map(g => Object.assign(g, {lg}, / /.test(g.last || "") ? null : {last:""})));      /* at the kickoff the last play is only the word GAME */
   const live = () => all().filter(g => g.state === "in"), at = g => Date.parse(g.starts), today = g => AR.day(at(g) + 4 * HOUR) === AR.day(AR.now() + 4 * HOUR), soon = () => all().filter(g => g.state === "pre" && !g.tbd && at(g) > AR.now() - 30 * MIN).sort((a, b) => at(a) - at(b)), done = () => all().filter(g => g.state === "post" && AR.now() - at(g) < 20 * HOUR).sort((a, b) => at(b) - at(a));
   const diff = g => Math.abs((g.away.score || 0) - (g.home.score || 0)), late = g => { const m = /(\d+):(\d+)/.exec(g.clock || ""), p = Number((/(\d)(?:st|nd|rd|th)/.exec(g.clock || "") || [])[1]) || (/OT/.test(g.clock) ? 5 : /half/i.test(g.clock) ? 2 : 1), len = g.lg === "nba" ? 12 : 15; return Math.min(1, (p - (m ? (Number(m[1]) + m[2] / 60) / len : 0)) / 4); };
   const rest = g => /half|delay|suspend/i.test(g.clock || ""), heat = g => (rest(g) ? .15 : 1) * ((1 - Math.min(1, diff(g) / (g.lg === "nba" ? 24 : 21))) * (.35 + late(g)) + (g.lg === "nfl" ? .08 : 0));      /* close and late is what the couch wants to see, and nobody watches a halftime while others play */
