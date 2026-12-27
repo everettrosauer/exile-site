@@ -37,13 +37,14 @@ html.signed-in .kob .toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 .kb b{font:800 1.62rem/1 var(--num);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
 .kb:active{transform:scale(.95)}
 .kb[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
-.kb[aria-pressed="true"] small{color:inherit;opacity:.85}
+.kb[aria-pressed="true"] small{color:inherit}
 .kb:disabled{cursor:default;opacity:.42} .kb[aria-pressed="true"]:disabled{opacity:1}
 .kl.is-shut .kl__t{opacity:.62}
 .kl__shut{grid-column:2/4;font-size:.8rem;font-weight:500;line-height:1.3;color:var(--mute);text-align:center}
 @media (max-width:359px){.kl{grid-template-columns:minmax(0,1fr) 74px 74px;gap:6px}}
 
 /* the bar at the bottom while you tap */
+.kbar .btn:hover,.ksheet .btn--wide:hover,.knew .btn:hover{background:var(--blue)}          /* the lighter hover blue is too pale behind white words */
 .kbar{position:sticky;bottom:0;z-index:30;margin:0 calc(-1 * clamp(14px,4vw,28px));padding:12px clamp(14px,4vw,28px) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--ground) 22%)}
 .kbar__in{display:flex;align-items:center;gap:14px;padding:9px 9px 9px 18px;border-radius:999px;background:var(--ground-2);border:1px solid var(--edge);box-shadow:var(--shadow)}
 .kbar__n{flex:1;min-width:0;font-weight:600;font-size:.95rem;line-height:1.2}
@@ -78,10 +79,10 @@ html.signed-in .kob .toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 .krow__n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.98rem;font-weight:500;letter-spacing:-.015em}
 .krow__n small{margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;font-size:.62rem;font-weight:600;opacity:.75}
 .krow__p{font:800 1.4rem/1 var(--num);text-align:right;font-variant-numeric:tabular-nums}
-.krow__p.is-word{font:600 .76rem/1.15 var(--ui)}
+.krow__p.is-word{font:600 .76rem/1.15 var(--ui);white-space:nowrap}
 .krow.is-me{background:var(--glass-2)} .krow.is-me .krow__n{font-weight:700}
 .krow.is-low,.krow.is-out{color:#fff} .krow.is-low .krow__k,.krow.is-out .krow__k{color:#fff}
-.krow.is-low.is-me,.krow.is-out.is-me{background:rgba(255,255,255,.17)}
+.krow.is-low.is-me{background:rgba(0,0,0,.22)} .krow.is-out.is-me{background:rgba(255,255,255,.17)}
 .krow.is-low .avatar,.krow.is-out .avatar{background-color:rgba(255,255,255,.2);color:#fff}
 .krow.is-low .kp i,.krow.is-out .kp i{border-color:rgba(255,255,255,.5)}
 .krow.is-low .kp i.is-on,.krow.is-out .kp i.is-on{background:rgba(255,255,255,.5);border-color:transparent}
@@ -133,7 +134,7 @@ dialog.ksheet[open]{animation:kup .32s var(--ease)}
 .ksheet .pop__in{padding:24px clamp(18px,5vw,30px) calc(22px + env(safe-area-inset-bottom,0px))}
 .ksheet h2{font-size:1.42rem;margin:0 48px 12px 0} .ksheet h2+div>.ko__sub:first-child,.ksheet form>.ko__sub:first-child{margin-top:-4px}
 .ksheet .btn--wide{width:100%;min-height:54px;font-size:1.02rem}
-.ksheet .field{margin-bottom:14px}
+.ksheet .field{margin-bottom:14px} .ksheet .btn--wide~.form__fine{margin-top:14px}
 .ktie{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px;align-items:center;margin:14px 0 20px}
 .ktie button{min-height:58px;border:1.5px solid var(--tk-line);border-radius:16px;background:var(--tk);color:var(--ink);font:500 1.7rem/1 var(--ui);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .ktie input{width:100%;height:74px;border:0;background:none;color:var(--ink);font:800 4rem/1 var(--num);text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}

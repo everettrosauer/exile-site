@@ -59,7 +59,7 @@
       const kept = box.get("picks"), ok = kept && kept.b === S.board.id ? kept : null;
       mine = has() ? S.me.picks.slice() : ok ? ok.picks.filter(p => line(p.l) && free(line(p.l))).slice(0, NEED) : [];
       guess = S.me && S.me.guess !== null ? S.me.guess : ok && ok.guess !== null ? ok.guess : 38 + Math.floor(Math.random() * 17);      /* everybody starts from a different number */
-    }
+    } else if (S.board) mine = mine.filter(p => { const l = line(p.l); return l && (free(l) || (S.me && S.me.picks.some(x => x.l === p.l && x.s === p.s))); });      /* tapped, not saved, and closed since */
     if (!canPick()) edit = false;
     paint();
   }
@@ -204,8 +204,8 @@
       const word = over && r.how ? {stay:"Safe", win:"Wins", cut:"Exiled", ghost:"No picks", lost:"Out", back:"Back in", exile:"Exile"}[r.how] : !on ? (r.picked ? "Ready" : "No picks") : r.ghost || !r.picked ? "No picks" : null;
       const p = word || (r.chance === null ? "" : pct(final && zone !== "out" ? 1 - r.chance : r.chance)), name = el("span", "krow__n", r.me ? "You" : r.name);
       if (g.slips.includes(r.id)) name.append(el("small", null, "Real slip"));
-      n.replaceChildren(el("span", "krow__k", zone === "out" ? "" : String(i + 1)), EX.avatar(r), name, pips(r.picks), el("span", "krow__p" + (word ? " is-word" : ""), p));
-      n.setAttribute("aria-label", (r.me ? "You" : r.name) + ", " + (word || p + (zone === "out" ? " to get back in" : final ? " to win" : " to get exiled")) + ". Open picks");
+      const place = el("span", "krow__k", zone === "out" ? "" : String(i + 1)), tell = el("span", "sr", (word ? "" : zone === "out" ? "to get back in" : final ? "to win" : "to get exiled") + ". Open picks"); place.setAttribute("aria-hidden", "true");
+      n.replaceChildren(place, EX.avatar(r), name, pips(r.picks), el("span", "krow__p" + (word ? " is-word" : ""), p), tell);
       n.style.transform = "translateY(" + y + "px)";
     };
     R.forEach((r, i) => put(r, i, i < safe ? i * ROW : i * ROW + GAP, i < safe ? "" : "low"));
@@ -229,11 +229,11 @@
     S.me.picks.map(p => ({p, l:line(p.l)})).sort((x, y) => Date.parse(x.l.starts) - Date.parse(y.l.starts)).forEach(({p, l}) => {
       const v = hitOf(l, p.s), n = l.now, num = n && n.v !== null && n.v !== undefined ? n.v : null, unit = l.kind === "total" ? " points" : "";
       const text = l.result === "void" ? (l.why || "No result") + ". Counts as half a hit." : v !== null && (!n || n.state === "post") ? (num === null ? (n ? n.text : "") : "Finished with " + num + unit) + "."
-        : started(l) ? (n ? (num === null ? n.text : num + unit + " so far") + ". " + (EX.clock(n.clock) || "") : "Just started.") : l.off === "out" ? "He may not play. Swap him while you can." : l.off ? "This line moved. You can keep it or swap it." : when(l.starts) + " ET. Swap until then.";
+        : started(l) && l.why ? l.why + ". Half a hit if it is not played by the last game." : started(l) ? (n ? (num === null ? n.text : num + unit + " so far") + ". " + (EX.clock(n.clock) || "") : "Just started.") : l.off === "out" ? "He may not play. Swap him while you can." : l.off ? "This line moved. You can keep it or swap it." : when(l.starts) + " ET. Swap until then.";
       const c = n && n.p !== null && n.p !== undefined ? (p.s === "a" ? n.p : 1 - n.p) : null, right = el("span", "km__p" + (v === 1 ? " is-hit" : v === 0 ? " is-miss" : ""), v === 1 ? "✓" : v === 0 ? "✕" : v === .5 ? "½" : c !== null ? pct(c) : "");
       if (v === null && c !== null) right.append(el("small", null, "to hit"));
       const li = h("li", null, el("span", "km__w", say(l, p.s)), el("span", "km__s", text), right);
-      if (num !== null && l.line > 0){ const f = el("i", v === 1 ? "is-hit" : v === 0 ? "is-miss" : ""); f.style.width = Math.min(100, num / l.line * 100) + "%"; li.append(h("span", "kfill", f)); }
+      if (num !== null && l.line > 0){ const past = v === null && num > l.line, f = el("i", v === 1 || (past && p.s === "a") ? "is-hit" : v === 0 || past ? "is-miss" : ""); f.style.width = Math.min(100, num / l.line * 100) + "%"; li.append(h("span", "kfill", f)); }
       ul.append(li);
     });
     if (S.me.guess !== null){ const t = b.tie, n = t.result !== null ? t.result : t.now; ul.append(h("li", null, el("span", "km__w", "Tiebreaker: " + S.me.guess), el("span", "km__s", "Total points in " + t.game + ". " + (t.result !== null ? "It finished with " + t.result + "." : n !== null ? n + " so far." : when(t.starts) + " ET.")))); }
@@ -253,8 +253,8 @@
         if (lock && !s) row.append(el("span", "kl__shut", l.off === "out" ? "Closed. He may not play." : l.off ? "Closed. The line moved." : "Started"));
         else ["a", "b"].forEach(x => {
           const yn = l.kind === "spread", k = btn("", "kb", () => tapped(l, x)); k.dataset.l = l.id; k.dataset.s = x;
-          if (!yn) k.append(el("small", null, x === "a" ? "Over" : "Under")); k.append(el("b", null, yn ? (x === "a" ? "Yes" : "No") : String(l.line)));
-          k.setAttribute("aria-pressed", String(s === x)); k.setAttribute("aria-label", l.label + ", " + l[x]); k.disabled = lock; row.append(k);
+          if (!yn) k.append(el("small", null, x === "a" ? "Over" : "Under"), " "); k.append(el("b", null, yn ? (x === "a" ? "Yes" : "No") : String(l.line)));
+          k.setAttribute("aria-pressed", String(s === x)); k.setAttribute("aria-label", l.label + ". " + l[x]); k.disabled = lock; row.append(k);
         });
         kids.push(row);
       });
@@ -267,7 +267,7 @@
       kids.push(el("h2", null, "The board"));
       on.slice().sort((x, y) => (x.result ? 1 : 0) - (y.result ? 1 : 0)).forEach(l => {
         const n = l.now, num = n && n.v !== null && n.v !== undefined ? n.v : null, side = s => { const w = who(l, s); return h("div", (l.result === s ? "is-won" : l.result && l.result !== "void" ? "is-lost" : "") + (S.me && S.me.picks.some(p => p.l === l.id && p.s === s) ? " is-mine" : ""), el("b", null, l[s] + (l.result === s ? " ✓" : "")), g ? el("span", null, w.length ? names(w, 6) : "Nobody") : null); };
-        kids.push(h("div", "ks", h("div", "ks__t", el("b", null, l.who + " " + l.what), el("span", null, l.result === "void" ? "Void. " + (l.why || "") : (num === null ? (n ? n.text : "") : String(num)) + (n && n.state !== "post" ? (num === null && !n.text ? "" : ". ") + EX.clockShort(n.clock) : ""))), h("div", "ks__v", side("a"), side("b"))));
+        kids.push(h("div", "ks", h("div", "ks__t", el("b", null, l.who + " " + l.what), el("span", null, l.result === "void" ? "Void. " + (l.why || "") : l.why ? l.why : (num === null ? (n ? n.text : "") : String(num)) + (n && n.state !== "post" ? (num === null && !n.text ? "" : ". ") + EX.clockShort(n.clock) : ""))), h("div", "ks__v", side("a"), side("b"))));
       });
     }
     if (next.length && b.status === "open"){
@@ -340,7 +340,10 @@
     sheet(out ? "Almost in" : "Lock it in", form);
   }
   /* A pick closed while they were deciding: get the board again so the page shows it, and keep the message up. */
-  function trouble(x, st){ st.say(x.message, true); if (x.status === 401){ S.me = null; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(false); } else if (x.status === 400) load(true); }
+  function trouble(x, st){
+    if (x.status === 401){ S.me = null; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(false); lock(); EX.toast("You were logged out. Log in and your picks are saved.", true); return; }
+    st.say(x.message, true); if (x.status === 400) load(true);
+  }
 
   /* ---------- phone sign in, the same text code the account page uses ---------- */
   const usPhone = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? "+1" + d : null; };
