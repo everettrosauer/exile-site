@@ -314,7 +314,16 @@
     let H = null; if (!jobs.some(j => j.lead)){ const n = M && M.me && M.me.name, first = jobs.find(j => j.say); if (first) jobs.unshift(...jobs.splice(jobs.indexOf(first), 1)); H = h("h1", "hey"); AR.loud(H, first ? first.say : n ? "Good to see you, " + AR.first(n) + "." : "There you are."); }
     else { let first = true; jobs.forEach(j => { if (j.lead && !first) j.nodes.forEach(n => n.querySelectorAll("h1").forEach(x => { const y = el("h2", x.className); y.append(...x.childNodes); x.replaceWith(y); })); if (j.lead) first = false; }); }
     const all = G0 ? (G0.rows || []).concat(G0.exile || []) : [], nodes = jobs.flatMap(j => j.nodes), poke = nodes.find(n => n.classList.contains("poke")); if (all.length > 1){ hide("crew"); if (G0.id){ const b = h("div", "now__b", link("/group?g=" + encodeURIComponent(G0.id), "btn btn--ghost btn--small", ico("chat"), "Group chat")); if (poke){ nodes[nodes.indexOf(poke)] = b; b.prepend(poke); } else nodes.splice(nodes.findIndex(n => n.matches(".job,.boss")) + 1, 0, b); } }
-    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (jobs[0] && jobs[0].rank === 0) document.body.classList.add("in-danger");
+    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (jobs[0] && jobs[0].rank === 0) document.body.classList.add("in-danger"); if (inn) weekly(box).catch(() => {});
+  }
+  /* The weekly league with real slips lives on the older pages. Whoever plays in one finds the way back to it here, everybody else never hears of it
+     (and this phone does not ask again for three days). */
+  async function weekly(box){
+    const quiet = AR.store.get("no_weekly"); if (quiet && Date.now() - quiet < 3 * 864e5) return;
+    const d = await EX.call("league", {action:"home"}), all = (d.leagues || []).filter(l => l.status !== "done"); if (!all.length){ AR.store.set("no_weekly", Date.now()); return; }
+    const m = d.matchup, me = m && m[m.me], him = m && m[m.me === "a" ? "b" : "a"], n = him && him.user && AR.first(him.user.name), l = m ? m.league : all[0], seen = me && him && !m.hidden && Number.isFinite(me.points) && Number.isFinite(him.points);
+    const say = !m ? l.status === "open" ? "Your weekly league. Not started yet." : "Your weekly league. No game this week." : !him ? "Your weekly league. A week off." : seen ? "You " + me.points + ", " + n + " " + him.points + ". Your weekly league." : "You against " + n + " this week.";
+    box.append(link(m ? "/matchup" : "/league", "job job--wk", h("span", "job__s", him && him.user ? AR.guy(ID(him.user), "smug") : STK.trophy()), h("span", "job__t", el("b", null, l.name || "Weekly league"), el("small", null, say)), ico("next")));
   }
   /* played here before, but no login: the board is up and nobody holds their seat */
   function guest(list){
