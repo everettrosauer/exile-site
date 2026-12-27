@@ -237,11 +237,13 @@
 
   /* ---------- things to do together ---------- */
   function together(){
-    const v = V, P = rounds(v), gone = P.slice().reverse().find(r => r.cut.length || r.ghosts.length), loser = gone && (gone.cut[0] || gone.ghosts[0]), me = mates.find(p => p.r.me), mine = me && loser === me.r.name, live = v.on;
-    part("g-do", [loser, mine, live, gid], () => {
+    const v = V, P = rounds(v), gone = P.slice().reverse().find(r => r.cut.length || r.ghosts.length), loser = gone && (gone.cut[0] || gone.ghosts[0]), me = mates.find(p => p.r.me), mine = me && loser === me.r.name, live = v.on, told = v.over && v.g.counted;
+    part("g-do", [loser, mine, live, gid, told], () => {
       const G = k => AR.GAMES.find(g => g.k === k) || {k, name:k, path:"/" + k, text:""}, big = h("a", "gwheel", h("span", "gwheel__s", AR.sticker("wheel")), h("span", "gwheel__t", el("b", null, loser ? (mine ? "You spin the wheel" : first(loser) + " spins the wheel") : "Spin the wheel"), el("small", null, loser ? (mine ? "You got exiled. Rules are rules." : first(loser) + " got exiled. Pick the punishment.") : "For whoever gets exiled first.")), loser ? h("span", "gwheel__g", AR.guy(byName(loser), "panic")) : null, ico("next")); big.href = loser ? wheel(loser) : "/wheel";
       const tv = AR.tile({k:"tv", name:"TV mode", path:"/tv?g=" + gid, text:"The table on the big screen."}); if (!STK.games.includes("tv")) tv.querySelector(".tile__s").replaceChildren(tele());
-      return [h("div", "hd", el("h2", null, "Things to do together")), big, h("div", "tiles gtiles", ...["squares", "bingo", "tiers", "call"].map(k => AR.tile(G(k))), tv)];
+      /* a counted board is a story to tap through (/recap). Its best sentence comes with its own brain, and the tile stands without it */
+      const tale = told ? AR.tile(Object.assign({}, G("recap"), {path:"/recap?g=" + encodeURIComponent(gid) + "&league=" + v.sp})) : null, say = () => { const t = window.RECAP && RECAP.say(v.s); if (t) tale.querySelector("small").textContent = t.slice(t.indexOf(". ") + 2); }; if (tale && window.RECAP) say(); else if (tale){ const s = el("script"); s.src = "/recap-brain.js"; s.onload = say; document.head.append(s); }
+      return [h("div", "hd", el("h2", null, "Things to do together")), big, h("div", "tiles gtiles", tale, ...["squares", "bingo", "tiers", "call"].map(k => AR.tile(G(k))), tv)];
     });
   }
 

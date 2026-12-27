@@ -214,6 +214,11 @@
     });
   }
 
+  /* this board as a story to tap through (/recap). Its brain is only fetched when there is something to tell, and without it nothing is missing here */
+  function tape(){
+    const at = h("div"), d = S, go = () => { const w = window.RECAP && RECAP.way(d), t = w && AR.tile({k:"recap", name:"The " + w.word + " in " + w.n + " cards", path:w.url, text:w.say}); if (!t) return at.remove(); t.style.cssText = "min-height:138px;margin-top:16px;text-align:left"; t.lastElementChild.style.maxWidth = "68%"; at.replaceChildren(t); };
+    if (window.RECAP) go(); else { const s = el("script"); s.src = "/recap-brain.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } return at;
+  }
   /* the card for the group chat: who got exiled, or who won */
   const showable = g => { const r = g && g.result; return !!r && !!(r.champion || r.cut.length || r.ghosts.length); };
   function card(){
@@ -227,7 +232,7 @@
       const art = win ? h("span", "kres__a", STK.trophy(), w ? AR.guy(w, "smug") : null) : h("span", "kres__a kres__a--isle", STK.island(ids.slice(0, 5).map(x => x.id), ids.length));
       tell = {url:linkOf(g), text:title + " " + more, done:() => ping("card"), poster:{over:g.name + ", " + b.name, title:win ? r.champion + " wins it all" : names(out, 4) + " got exiled", sub:joke.length < 47 ? joke : brief.length < 47 ? brief : "We'll leave a light on.", sticker:win ? STK.trophy() : STK.island(ids.slice(0, 5).map(x => x.id), ids.length), tone:win ? "gold" : "red"}}; const go = AR.shareBtn("Send it to the chat", "btn btn--wide is-go", tell), me = all.find(x => x.me), owe = ids.filter(x => !x.me).slice(0, 6);
       const big = AR.loud(el("h2"), title), wide = Math.max(...title.split(" ").map(x => x.length)); if (wide > 11){ big.style.maxWidth = "100%"; big.style.fontSize = Math.min(2.3, Math.max(1.25, 35 / wide)).toFixed(2) + "rem"; }      /* a long name gets smaller letters, so it stays on the card */
-      return [h("div", "kres pan" + (win ? " is-win" : ""), art, h("div", "kres__t", big, el("p", "kres__j", joke), el("p", "sub", more)), go,
+      return [h("div", "kres pan" + (win ? " is-win" : ""), art, h("div", "kres__t", big, el("p", "kres__j", joke), el("p", "sub", more)), go, tape(),
         owe.length && !win ? h("div", "kowe", el("small", null, owe.length > 1 ? "The wheel picks a punishment. Who spins?" : first(owe[0].name) + (me && ["cut", "ghost"].includes(me.how) ? " went down with you. The wheel has something for that." : " owes you one. The wheel picks what.")), h("div", "kowe__l", ...owe.map(x => { const a = h("a", "kowe__a", AR.guy(x, "panic"), el("span", null, owe.length > 1 ? first(x.name) : "Spin the wheel for " + first(x.name))); a.href = "/wheel?name=" + encodeURIComponent(first(x.name)); if (owe.length > 1) a.setAttribute("aria-label", "Spin the wheel for " + first(x.name)); return a; }))) : null,
         me && !AR.CALM.matches ? btn("Play exile night again", "linkbtn kagain", () => night(me, g, b, "")) : null)];
     });
