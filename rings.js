@@ -23,7 +23,7 @@
   R.patch = () => svg("0 0 140 60", '<rect x="2" y="6" width="136" height="48" rx="24" fill="#02031A" opacity=".28" transform="translate(0 4)"/><rect x="2" y="6" width="136" height="48" rx="24" fill="#F3C9A2"/><rect x="2" y="6" width="136" height="20" rx="10" fill="#fff" opacity=".3"/><rect x="45" y="6" width="50" height="48" fill="#FFF3E4"/><g fill="#C98F61"><circle cx="16" cy="22" r="2.6"/><circle cx="28" cy="22" r="2.6"/><circle cx="16" cy="38" r="2.6"/><circle cx="28" cy="38" r="2.6"/><circle cx="112" cy="22" r="2.6"/><circle cx="124" cy="22" r="2.6"/><circle cx="112" cy="38" r="2.6"/><circle cx="124" cy="38" r="2.6"/></g><path d="M66 20h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#3C57F3"/>');
   R.face = k => {
     const dice = AR.rng("rings " + AR.day() + " " + k), one = (list) => list[Math.floor(dice() * list.length)], mine = R.favs()[0];
-    if (k === "last"){ const t = one(ART.all.nfl); return AR.dye(h("span", "ring__a", ART.mark(t, "nfl")), t, "nfl"); }
+    if (k === "last"){ const lg = AR.chose() || (dice() < .5 ? "nfl" : "nba"), t = one(ART.all[lg]); return AR.dye(h("span", "ring__a", ART.mark(t, lg)), t, lg); }
     if (k === "tonight"){ const t = one(ART.all.nba); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), "nba")), t, "nba"); }
     if (k === "hot") return h("span", "ring__a is-flame", R.flame());
     if (k === "you") return h("span", "ring__a", R.who("happy"));

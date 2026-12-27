@@ -32,7 +32,7 @@ window.EXILE = {
   founderEmail: "everett@joinexile.com",
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
-  arcade: false,
+  arcade: true,
   home: "/start",       /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
