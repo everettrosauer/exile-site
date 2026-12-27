@@ -269,7 +269,7 @@
     }
     if (chance !== null) notes.push("Chance at lock: " + pct(chance) + ". A hit scores " + n1(100 - 50 * chance) + ". A miss scores 0 to " + missTop(chance) + (legs.length > 1 ? ", by how many legs hit." : ", by how close it comes."));
     notes.push("Money never counts. Exile does not read your stake.");
-    row.append(main, stub); li.append(row);
+    row.append(main, stub); if (EX.deco) EX.deco(row, p); li.append(row);
     if (fresh === p.id) li.classList.add("is-new");
 
     const tags = tagsFor(p);

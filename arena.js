@@ -91,16 +91,20 @@
   /* What is the same for everybody waits close by: api/sports.js on our own address asks once for all of us and Vercel keeps the answer (config.js, "near"). Only the first try goes there.
      It says nothing useful, or is not there? Then this visit asks the source itself from now on, like every other address than joinexile.com always does. */
   let near = /(^|\.)joinexile\.com$/.test(location.hostname) && window.EXILE && window.EXILE.near || ""; try { if (sessionStorage.getItem("exile_far")) near = ""; } catch (_) {}
+  /* A page may send its first question from its head, before one script is here (index.html, knockout.html): window.EARLY = {"a=boards": a fetch, '{"action":"load","code":"..."}': a fetch}.
+     The answer is taken over once, by whoever asks the same thing first. Nothing useful in it: the question goes out again, the normal way */
+  const early = k => { const E = window.EARLY, p = E && E[k]; if (p) delete E[k]; return p || null; };
   const byNear = async (q, signal) => {
-    let r, out = null; try { r = await fetch(near + "?" + q, {signal}); } catch (_) { return null; } try { out = await r.json(); } catch (_) {}
-    if (r.ok && out && out.now){ const age = Number(r.headers.get("age")) || 0; if (age > 0) out.now = new Date(Date.parse(out.now) + age * 1e3).toISOString(); return out; }      /* it was written down a moment ago: the time it says moves along */
+    let r, out = null; try { r = await (early(q) || fetch(near + "?" + q, {signal})); } catch (_) { return null; } try { out = await r.json(); } catch (_) {}
+    if (r.ok && out && out.now){ const age = (Number(r.headers.get("age")) || 0) + (r.at ? (Date.now() - r.at) / 1e3 : 0); if (age > 0) out.now = new Date(Date.parse(out.now) + age * 1e3).toISOString(); return out; }      /* it was written down a moment ago: the time it says moves along */
     if (r.status === 404 && out && out.error) throw Object.assign(new Error(out.error), {status:404});
     if (signal && signal.aborted) return null; near = ""; try { sessionStorage.setItem("exile_far", "1"); } catch (_) {} return null;
   };
   const allSame = async b => { const k = Object.keys(b).filter(x => b[x] !== undefined && b[x] !== null).sort().join(); return k === "action" && b.action === "lines" ? "a=boards" : /^action(,sport)?$/.test(k) && b.action === "load" && !await EX.token().catch(() => "x") ? "a=board&league=" + (b.sport === "nba" ? "nba" : "nfl") : ""; };      /* the open boards, and the knockout of somebody who is not logged in */
   const call = EX.call; EX.call = (fn, body, open) => {
     if (fn === "arcade") return call(fn, body, open); const ask = fn === "knockout" && body && /^(lines|load)$/.test(body.action);      /* the arcade has its own patience, in pocket.js */
-    const p = patient(async again => { if (near && ask && open && !again){ const q = await allSame(body), out = q ? await byNear(q) : null; if (out) return out; } return call(fn, body, open); }, ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p;
+    const p = patient(async again => { if (ask && open && !again){ const e = early(JSON.stringify(body)), r = e && await e.catch(() => null), out = r && r.ok ? await r.json().catch(() => null) : null; if (out && out.now){ if (r.at) out.now = new Date(Date.parse(out.now) + Date.now() - r.at).toISOString(); return out; } }
+      if (near && ask && open && !again){ const q = await allSame(body), out = q ? await byNear(q) : null; if (out) return out; } return call(fn, body, open); }, ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p;
   };
 
   /* ---------- the sports function: players, teams, scores, lines ---------- */
@@ -342,8 +346,12 @@
   };
   /* A code is out: for ten minutes this phone knows it, so a tab that was thrown away while somebody read their texts opens on the code again */
   const codeOut = () => { const c = AR.store.get("code"); return c && /^\+1\d{10}$/.test(c.phone) && Date.now() - c.at >= 0 && Date.now() - c.at < 10 * MIN ? c : null; }, codeDone = () => AR.store.set("code", null);
+  /* The login is the biggest file of all, and somebody who has never been here does not need it to see a page. index.html, knockout.html and how.html leave it out for them:
+     it comes once everything else is there, or when somebody wants to log in. Whatever talks to EX.sb after a tap waits for AR.lib() first */
+  let libP = null; const lib = AR.lib = () => libP || (libP = new Promise((ok, no) => { if (EX.sb) return ok(); const s = el("script"); s.src = "/vendor/supabase-2.119.2.js"; s.onload = () => { const c = window.EXILE.supabase; EX.sb = EX.sb || window.supabase.createClient(c.url, c.key); ok(); }; s.onerror = () => { libP = null; s.remove(); no(new Error("No internet right now. Try again in a moment.")); }; document.head.append(s); }));
+  if (!EX.sb && EX.cfg) addEventListener("load", () => setTimeout(() => lib().catch(() => {}), 1200));
   async function text(phone, fresh, st, go){
-    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}}), {once:true, ms:20e3}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); AR.store.set("code", {phone, fresh:!!fresh, at:Date.now(), path:location.pathname}); return true; }
+    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => lib().then(() => EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}})), {once:true, ms:20e3}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); AR.store.set("code", {phone, fresh:!!fresh, at:Date.now(), path:location.pathname}); return true; }
     catch (_) { st.say("No connection. Check your internet and try again.", true); return false; } finally { go.disabled = false; }
   }
   function codeStep(phone, fresh, done, was, at){
@@ -356,7 +364,7 @@
       if (token.length !== 6){ st.say("Enter the 6 digit code from the text.", true); otp.i.focus(); return; }
       let inn = false;
       try {
-        go.disabled = AR.busy = true; st.say("Checking the code."); const r = await patient(() => EX.sb.auth.verifyOtp({phone, token, type:"sms"}), {once:true, ms:20e3});
+        go.disabled = AR.busy = true; st.say("Checking the code."); const r = await patient(() => lib().then(() => EX.sb.auth.verifyOtp({phone, token, type:"sms"})), {once:true, ms:20e3});
         if (r.error || !r.data || !r.data.session){ st.say(AR.otpError(r.error ? r.error.message : ""), true); otp.i.select(); return; }
         inn = true; codeDone(); if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t));
       } catch (x) { if (inn && done.failed) await done.failed(x); else st.say(x.message, true); }      /* they are logged in by now, so the next try skips the code */
@@ -379,6 +387,7 @@
   /* ---------- the games. k is also the key of its sticker (STK.game) and of its page's files. daily: a new one every day at 4 am in New York ---------- */
   AR.GAMES = [
     {k:"knockout", name:"Knockout", path:"/knockout", text:"Pick 3. Worst scores get exiled.", kind:"friends"}, {k:"duel", name:"1 on 1", path:"/duel", text:"Five calls. Your buddy gets the other side.", kind:"friends"}, {k:"draft", name:"Draft night", path:"/draft", text:"Draft a team in five minutes. Win tonight.", kind:"friends"}, {k:"bracket", name:"Playoff bracket", path:"/bracket", text:"13 picks. One link for the whole chat.", kind:"friends"},
+    {k:"parlay", name:"Group parlay", path:"/parlay", text:"One leg each. Who sells?", kind:"friends"}, {k:"party", name:"Party sheet", path:"/party", text:"20 questions. One link for the whole room.", kind:"friends"},
     {k:"slips", name:"Slips", path:"/slips", text:"Free coins. Real lines. Up to 40x.", kind:"picks"}, {k:"streak", name:"Streak", path:"/streak", text:"One pick at a time. How many in a row?", kind:"picks"}, {k:"pickem", name:"Beat the books", path:"/pickem", text:"Pick every winner. Beat the favorites.", kind:"picks"},
     {k:"mystery", name:"Mystery player", path:"/mystery", text:"8 tries to name him.", kind:"daily"}, {k:"wrongguy", name:"Wrong Guy", path:"/wrongguy", text:"Two stat lines. Which one is him?", kind:"daily"}, {k:"grid", name:"Grid", path:"/grid", text:"Nine boxes. Nine players.", kind:"daily"}, {k:"higher", name:"Higher", path:"/higher", text:"Who has more? One miss, you're out.", kind:"daily"},
     {k:"path", name:"Career path", path:"/path", text:"His teams, in order. Who is it?", kind:"daily"}, {k:"huddle", name:"Huddle", path:"/huddle", text:"16 players. Find the four groups.", kind:"daily"}, {k:"five", name:"15 coin five", path:"/five", text:"15 coins. Build the best five.", kind:"daily"}, {k:"cards", name:"Packs", path:"/cards", text:"A free pack every day. Fill your locker.", kind:"daily"},

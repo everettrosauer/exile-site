@@ -13,6 +13,8 @@
   /* fn(true) when n is on the screen and the page is looked at, fn(false) when not */
   const watch = (n, fn) => { let there = false, on = null; const say = () => { const v = there && !document.hidden; if (v !== on){ on = v; fn(v); } }; new IntersectionObserver(e => { there = e[e.length - 1].isIntersecting; say(); }, {threshold:.12}).observe(n); document.addEventListener("visibilitychange", say); };
   const play = n => watch(n, v => n.classList.toggle("mv", v));
+  /* when the phone has a moment, and at the latest soon */
+  const calmly = (fn, ms) => window.requestIdleCallback ? requestIdleCallback(() => fn(), {timeout:ms || 1200}) : setTimeout(fn, 120);
   const hide = id => { const n = $(id); if (n) n.hidden = true; };
   const get = (a, g, fresh, id) => AR.api(a, id ? {league:g, id} : {league:g}, fresh || 60e3), both = (a, fresh) => Promise.all(BOTH.map(g => get(a, g, fresh).catch(() => null)));
   /* the league somebody picked, here or on another page. It goes first in everything below. Nobody has picked yet: null, and the page shows both */
@@ -131,10 +133,14 @@
     const d = await both("scores", 12e3), all = d.flatMap((r, i) => r ? r.games.map(x => Object.assign({g:BOTH[i]}, x)) : []), t = AR.now(), at = x => Date.parse(x.starts), H = 3600e3;
     const old = [...shown.keys()], seat = x => old.includes(x.id) ? old.indexOf(x.id) : 99, list = all.filter(x => x.state === "in").sort((a, b) => mineFirst(a.g, b.g) || seat(a) - seat(b) || fire(b) - fire(a)).concat(all.filter(x => x.state === "pre" && at(x) < t + 60 * H).sort((a, b) => at(a) - at(b)), all.filter(x => x.state === "post" && at(x) > t - 30 * H).sort((a, b) => at(b) - at(a))).slice(0, 18);
     if (!list.length){ if (!shown.size) hide("live"); return false; }
-    day(all.filter(x => x.state === "in")); const r = $("live-rail"), had = r.contains(document.activeElement) ? [...r.children].indexOf(document.activeElement) : -1, x = r.scrollLeft; $("live").hidden = false; r.replaceChildren(...list.map(chip), link("/scores", "gm gm--all", ico("next"), el("b", null, "All scores"))); r.scrollLeft = x; if (had >= 0 && r.children[had]) r.children[had].focus({preventScroll:true}); arrows(r); return list.some(x => x.state === "in");
+    day(all.filter(x => x.state === "in")); fit("day"); const r = $("live-rail"), had = r.contains(document.activeElement) ? [...r.children].indexOf(document.activeElement) : -1, x = r.scrollLeft; $("live").hidden = false; const all_ = link("/scores", "gm gm--all", ico("next"), el("b", null, "All scores")), first = shown.size ? list.length : 6; r.replaceChildren(...list.slice(0, first).map(chip), all_); if (first < list.length) calmly(() => { if (all_.parentNode === r){ all_.before(...list.slice(first).map(chip)); arrows(r); } }); r.scrollLeft = x; if (had >= 0 && r.children[had]) r.children[had].focus({preventScroll:true}); arrows(r); return list.some(x => x.state === "in");
   }
   /* while a game is on: the game, and the three things to play while it runs. Stays with its game until that one is over. Their league first, else football, then the closest one */
   let onAir = null;
+  /* What stands above "Today" keeps the height it had last time until all of it is here, so the list below does not jump. A small script in index.html sets it before the first picture */
+  const tall = (AR.store.get("now_h") || [])[0] === innerWidth ? AR.store.get("now_h")[1] : 0, here = new Set();
+  const fit = k => { if (!been || WIDE.matches) return; here.add(k); const n = $("now"), t = $("todo"), d = $("day"), y = x => x.getBoundingClientRect(), all = here.size > 1; n.style.minHeight = all || !tall ? "" : Math.max(0, tall - (d.hidden ? 0 : y(d).height + parseFloat(getComputedStyle(d).marginTop || 0))) + "px";
+    if (all && !t.hidden) AR.store.set("now_h", [innerWidth, Math.round(y(t).top - y(n).top - parseFloat(getComputedStyle(t).marginTop || 0))]); };
   /* close and late is worth a look. Nobody calls a drive at halftime */
   const fire = x => { const c = String(x.clock || ""), q = /OT/.test(c) ? 5 : Number((/(\d)(?:st|nd|rd|th)/.exec(c) || [])[1]) || 1; return (/half|delay|suspend/i.test(c) ? -60 : 0) + q * 4 - Math.abs((x.home.score || 0) - (x.away.score || 0)) / (x.g === "nba" ? 1.5 : 1); };
   function day(list){
@@ -316,7 +322,7 @@
     let H = null; if (!jobs.some(j => j.lead)){ const n = M && M.me && M.me.name, first = jobs.find(j => j.say); if (first) jobs.unshift(...jobs.splice(jobs.indexOf(first), 1)); H = h("h1", "hey"); AR.loud(H, first ? first.say : n ? "Good to see you, " + AR.first(n) + "." : "There you are."); }
     else { let first = true; jobs.forEach(j => { if (j.lead && !first) j.nodes.forEach(n => n.querySelectorAll("h1").forEach(x => { const y = el("h2", x.className); y.append(...x.childNodes); x.replaceWith(y); })); if (j.lead) first = false; }); }
     const all = G0 ? (G0.rows || []).concat(G0.exile || []) : [], nodes = jobs.flatMap(j => j.nodes), poke = nodes.find(n => n.classList.contains("poke")); if (all.length > 1){ hide("crew"); if (G0.id){ const b = h("div", "now__b", link("/group?g=" + encodeURIComponent(G0.id), "btn btn--ghost btn--small", ico("chat"), "Group chat")); if (poke){ nodes[nodes.indexOf(poke)] = b; b.prepend(poke); } else nodes.splice(nodes.findIndex(n => n.matches(".job,.boss")) + 1, 0, b); } }
-    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (jobs[0] && jobs[0].rank === 0) document.body.classList.add("in-danger"); if (inn) weekly(box).catch(() => {});
+    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); fit("now"); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (jobs[0] && jobs[0].rank === 0) document.body.classList.add("in-danger"); if (inn) weekly(box).catch(() => {});
   }
   /* The weekly league with real slips lives on the older pages. Whoever plays in one finds the way back to it here, everybody else never hears of it
      (and this phone does not ask again for three days). */
@@ -339,13 +345,14 @@
   }
 
   /* the login is the biggest file of all, and somebody who has never been here does not need it to see the page. start.html leaves it out for them, it comes
-     once everything else is there, or at the first tap on Log in */
-  let libP = null; const lib = () => libP || (libP = new Promise((ok, no) => { if (EX.sb) return ok(); const s = el("script"); s.src = "/vendor/supabase-2.119.2.js"; s.onload = () => { const c = window.EXILE.supabase; EX.sb = EX.sb || window.supabase.createClient(c.url, c.key); ok(); }; s.onerror = () => { libP = null; no(new Error("off")); }; document.head.append(s); }));
-  if (!EX.sb){ addEventListener("load", () => setTimeout(() => lib().catch(() => {}), 1200)); document.addEventListener("click", e => { const b = !EX.sb && e.target.closest && e.target.closest("[data-login]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); lib().then(() => b.click(), () => EX.toast("No internet right now. Try again in a moment.", true)); }, true); }
+     once everything else is there (AR.lib in arena.js), or at the first tap on Log in */
+  const lib = AR.lib;
+  if (!EX.sb){ document.addEventListener("click", e => { const b = !EX.sb && e.target.closest && e.target.closest("[data-login]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); lib().then(() => b.click(), () => EX.toast("No internet right now. Try again in a moment.", true)); }, true); }
 
   /* ================= start ================= */
   /* what is out of view lies still, the blinking stickers of the kit too */
   const rest = new IntersectionObserver(e => e.forEach(x => x.target.classList.toggle("off", !x.isIntersecting)), {rootMargin:"120px 0px"}); document.querySelectorAll(".st>section,.st>.story").forEach(n => rest.observe(n));
   if (been) { back(); near($("live"), hot, 700); } else { stage(); hero(); near($("four"), four); near($("three"), quick); locker(); }
-  strip(); near($("week"), week); near($("packs"), pack); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew);
+  if (been) strip(); else boards().catch(() => {}).then(() => calmly(strip, 1500));      /* the first man goes before the scores: a tap on him is answered at once */
+  near($("week"), week); near($("packs"), pack); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew);
 })();

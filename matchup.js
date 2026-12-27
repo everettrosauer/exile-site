@@ -202,7 +202,9 @@
       const nm = el("span", "sb__nm"); nm.append(el("b", null, M.me === k ? "You" : s.user.name.split(" ")[0]));
       if (res.done && res.key === k){ const won = el("small", "sb__won"); won.append(icon(CHECK, "0 0 16 16"), "Won"); nm.append(won); }      /* the winner, said in a word as well as shown */
       t.append(nm, sub);
-      node.append(avatar(s.user), t);
+      /* a friend without a photo is a drawn guy (league-night.js), and the score decides how he feels about it */
+      const o = sideOf(k === L() ? R() : L()), mine = num(s.points), his = o ? num(o.points) : null, on = o && mine !== null && his !== null && mine !== his;
+      node.append(avatar(s.user, "", on ? (mine > his ? (res.done ? "smug" : "happy") : res.done ? "sad" : "panic") : "hope"), t);
     };
     $("sb-says").replaceChildren();                          /* messages are private now: nothing is posted on the scoreboard */
     whoBox($("sb-l-who"), l, L()); whoBox($("sb-r-who"), r, R());
@@ -418,6 +420,7 @@
     if (said) m.append(el("small", "tk__why " + toneOf(s), said));
     if (s.counts === false) m.append(el("small", "tile__key tk__note", "Does not count in this league"));
     t.append(m, stub(s));
+    if (EX.deco) EX.deco(t, s);                            /* the helmet or the ball of the team. A picture, nothing else */
     t.addEventListener("click", () => pick(s, k));
     return t;
   }

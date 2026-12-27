@@ -276,11 +276,23 @@
       return [glow("y", 100, 60, 96, .7), pic().rope(l, ICE, 8).put(TURN, pic().rope(l, ICE, 8)).add(sl(22), g("gold"), sh(22)).add(sl(74), g("sky"), sh(74))
         .put("translate(100 58) scale(.8)", cup()).add(P(star(100, 153, 35, .56, 9)), "#FFE08A").put("translate(48 151) rotate(8) scale(.86)", helm("hot")).put("translate(152 151) rotate(-8) scale(-.86 .86)", helm("teal"))];
     },
+    parlay(){      /* the long ticket, ripped right where somebody sold */
+      const up = "M-48 -86H48V4L36 -7 24 6 11 -7 -2 6 -15 -6 -28 7 -48 -4Z", lo = "M-48 6L-28 17 -15 4 -2 16 11 3 24 16 36 3 48 14V68L38 59 29 68 19 59 10 68 0 59 -10 68 -19 59 -29 68 -38 59 -48 68Z", a = at(86, 100, -10), b = at(108, 116, 9);
+      const row = (y, j, ok) => G(at(-43, y - 12, 0, .27), P(J, "", LINE(13)) + U("j-" + j)) + R(-10, y - 7, 27, 7, 3.5, "#1B2A8F") + R(-10, y + 5, 18, 5, 2.5, "#9FB1FA") + C(34, y, 11.5, g(ok ? "grn" : "red")) + (ok ? ck(34, y, .58, 4.6, W, "") : L(`M29.500 ${y - 4.5}L38.500 ${y + 4.5}M38.500 ${y - 4.5}L29.500 ${y + 4.5}`, W, 4.6));
+      return [glow("r") + L("M168 84L184 78M172 100H188M24 128L10 134M26 146L14 156", "#FFB3A8", 6, 'class="s-rush"'), pic().add(G(b, P(lo)), g("ice"), G(b, row(33, "hot", 0) + L("M-36 52H36", NAVY, 7, 'stroke-dasharray="3 3.500 6 3 2 4"')), S_ICE, 4)
+        .add(G(a, P(up)), g("ice"), G(a, P("M-48 -86H48V-57H-48Z", g("cob")) + T("+900", -2, -61, 25, W) + row(-38, "cob", 1) + row(-12, "sky", 1)), S_ICE, 4)];
+    },
     bracket(){      /* the sheet for the fridge: the tree is filled out, the cup sits where the lines meet, the pencil is still on it */
       const t = at(92, 100, -7), side = "M-66 -34H-46V-6H-66M-46 -20H-30M-66 18H-46V46H-66M-46 32H-30M-30 -20V32M-30 6H-18", both = (c, w) => L(side, c, w) + `<g transform="scale(-1 1)">${L(side, c, w)}</g>`, p = at(161, 141, 38, 1.12);
       return [glow("y", 100, 100, 100, .7) + L("M22 26L12 14M44 12L41 -1M178 34L189 25", ICE, 6, 'class="s-rush"'), pic().add(G(t, R(-82, -70, 164, 138, 15)), g("ice"), G(t, P("M-82 -46V-55Q-82 -70 -67 -70H67Q82 -70 82 -55V-46Z", g("cob")) + L("M-68 -62H-30", W, 4, O(.7)) + both(COB, 7)), S_ICE, 6)
         .put(at(92, 100, -7, .74), cup()).add(G(t, R(-26, -82, 52, 22, 8)), g("gold"), G(t, L("M-16 -76H8", W, 4, O(.75))), S_GOLD, 3)
         .add(G(p, P("M-11 -58Q-11 -66 -3 -66H3Q11 -66 11 -58V28L0 54 -11 28Z")), g("hot"), G(p, P("M-11 -45V-58Q-11 -66 -3 -66H3Q11 -66 11 -58V-45Z", g("red")) + R(-11, -47, 22, 8, 0, "#DCE5FF") + L("M-4.500 -34V24", W, 4, O(.6)) + P("M-11 28H11L0 54Z", g("sand")) + P("M-4.600 43H4.600L0 54Z", NAVY)), "#A93A06", 3)];
+    },
+    party(){      /* the sheet is full of check marks, the pencil has seen things, somebody brought the hat and the bucket */
+      const t = at(78, 106, -9), row = (y, on) => R(-42, y - 8, 17, 17, 5, on ? "#1FA971" : "#C9D5FF") + (on ? L(`M-38 ${y}L-34.500 ${y + 4} -28.500 ${y - 4}`, W, 3.6) : "") + L(`M-17 ${y}H${on ? 38 : 24}`, on ? COB : "#9FB0EE", 6.5), b = at(48, 160, -6, .92);
+      return [glow("y", 104, 104, 100, .75) + G("", bit(18, 40, 24, "#45E7A2") + bit(184, 22, -30, "#FF9A3C") + bit(8, 92, -40, ICE) + bit(192, 74, 35, "#FFD25E") + bit(112, 10, 20, "#5FD4FF")), pic().add(G(t, R(-56, -84, 112, 158, 14)), g("ice"), G(t, P("M-56 -56V-70Q-56 -84 -42 -84H42Q56 -84 56 -70V-56Z", g("hot")) + L("M-46 -75H-14", W, 4, O(.8)) + row(-38, 1) + row(-14, 1) + row(10, 1) + row(34, 0)), S_ICE, 6)
+        .add(G(b, P("M-34 -20H34L27 26Q26 31 20 31H-20Q-26 31 -27 26Z")), g("cob"), G(b, L("M-18 -4L-15 20M0 -4V20M18 -4L15 20", "#8EA4FF", 5)), S_COB, 5).add(G(b, P("M-34 -18C-34 -32 -20 -26 -14 -34 -6 -42 2 -28 12 -34 22 -40 34 -30 34 -18Z")), g("hot"), G(b, L("M-22 -24Q-14 -26 -10 -30", W, 3.5, O(.8))), "#A93A06", 2)
+        .put("", buddy(150, 128, 42, "happy", "cob", "party", "hot"))];
     },
     call(){
       const t = at(94, 121, -8), b = "translate(130 58) rotate(-28) scale(1.18)", fl = "translate(47 41) rotate(-12) scale(1.08)", fing = [0, 1, 2, 3].map(i => R(28, -22 + i * 17, 24, 15, 7.5)).join("");
@@ -479,7 +491,12 @@
   }
   const done = (k, p) => typeof p === "string" ? p : die(k, p.s, p.b);
   const keep = (k, make) => { if (!A[k]) A[k] = make; return U(k); };
-  const game = k => { const n = BOTH[k] && hoops() ? "-nba" : ""; return svg("game", [keep("g-" + (GAME[k] ? k : "knockout") + n, () => (GAME[k] || GAME.knockout)().map(p => done("g" + k + n, p)).join(""))]); };
+  /* The pictures of the games are the big ones, and a page can have forty. The first few are drawn right away. The others stand there with their size, and the drawing goes in when they
+     come near the screen, or when the phone has a moment, whatever is first. drawIn(node) draws what is still missing in it at once, for whoever copies a sticker (image does it) */
+  let quick = 6, eye = null, line = false; const late = new Map(), now_ = s => { const f = late.get(s); if (f){ late.delete(s); if (eye) eye.unobserve(s); s.innerHTML = f(); } }, drawIn = n => { for (const s of [...late.keys()]) if (n === s || (n && n.contains && n.contains(s))) now_(s); return n; };
+  const slack = () => { if (line || !late.size) return; line = true; const go = d => { line = false; let i = 0; for (const s of [...late.keys()]){ now_(s); if (++i > 11 || (d && d.timeRemaining && d.timeRemaining() < 6)) break; } slack(); }; if (window.requestIdleCallback) setTimeout(() => requestIdleCallback(go, {timeout:900}), 60); else setTimeout(go, 160); };
+  const game = k => { const n = BOTH[k] && hoops() ? "-nba" : "", make = () => keep("g-" + (GAME[k] ? k : "knockout") + n, () => (GAME[k] || GAME.knockout)().map(p => done("g" + k + n, p)).join(""));
+    if (quick-- > 0 || !window.IntersectionObserver) return svg("game", [make()]); const s = svg("game", []); late.set(s, make); eye = eye || new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) now_(e.target); }), {rootMargin:"300px 200px"}); eye.observe(s); slack(); return s; };
   const level = n => { n = Math.max(1, Math.min(10, Math.round(+n) || 1)); return svg("level", [keep("l-" + n, () => (n > 5 ? glow(n > 9 ? "i" : "b", 100, 100, 100, .6) : "") + done("l" + n, LEVEL[n - 1][1](pic())))]); };
   function badge(k, got = true){
     if (!BADGE[k]) k = "new"; const [m, draw] = BADGE[k] || ["bronze", () => pic().add(star(0, 0, 44, .5), W, "", S_ICE, 4)], shape = m === "rare" ? BURST : SCAL;
@@ -694,6 +711,7 @@
   /* for share pictures: the same sticker as an image that stands alone, with its parts, its style and its letters inside, ready for drawImage. The glow stays home, its edge would show */
   const letters = {}, letter = (name, file, weight, style) => letters[file] = letters[file] || fetch("/fonts/" + file + ".woff2").then(q => q.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(`@font-face{font-family:"${name}";src:url(${f.result});font-weight:${weight};font-style:${style}}`); f.readAsDataURL(b); })).catch(() => "");
   async function image(el, px = 400){
+    drawIn(el);
     const need = new Set(), find = n => { for (const a of n.attributes) for (const m of a.value.matchAll(/(?:^|url\(["']?)#([A-Za-z][\w-]*)/g)){ const t = document.getElementById(m[1]); if (t && !need.has(t) && !el.contains(t)){ need.add(t); find(t); } } for (const c of n.children) find(c); };
     find(el); const c = el.cloneNode(true), [, , w, h] = el.getAttribute("viewBox").split(" ").map(Number), type = await Promise.all([letter("Saira", "saira-latin-900-italic", 900, "italic"), letter("Saira Condensed", "saira-condensed-latin-800-normal", 800, "normal")]);
     c.setAttribute("viewBox", `-10 -10 ${w + 20} ${h + 20}`); c.setAttribute("width", px); c.setAttribute("height", Math.round(px * (h + 20) / (w + 20)));
