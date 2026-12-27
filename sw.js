@@ -22,13 +22,15 @@
    Changed how things are kept? Give KEPT a new number, the old copies go away by themselves. A new page? Add its name to PAGES.
    "home" in PAGES is the front page, /. */
 "use strict";
-const OFF = false, KEPT = "exile-kept-2", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
+const OFF = false, KEPT = "exile-kept-3", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how").split(" "));
+  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind print-bracket print-squares").split(" "));
 const ALONE = ["kick", "threes", "rookie"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
-const TYPE = {html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
-const MAY = /^\/(?:[\w-]+\.(?:js|css)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition */
-const pageOf = u => { const m = /^\/([a-z]+)$/.exec(u.pathname), p = u.pathname === "/" ? "home" : m && m[1]; return p && PAGES.has(p) ? p : null; }, urlOf = p => p === "home" ? "/" : "/" + p;
+const SETS = {perfect:["/perfect-nba.json", "/perfect-nfl.json"]};      /* the lists of a page that was never opened. An open one names the ones it has used (shell.js) */
+const TYPE = {json:"application/json; charset=utf-8", html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
+const MAY = /^\/(?:[\w-]+\.(?:js|css|json)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition. The PDFs in /print never are: whoever wants one saves it */
+const isList = f => f.endsWith(".json");                            /* the players of /perfect: a new list is not a new version of the page, so it does not count for the id of an edition */
+const pageOf = u => { const m = /^\/([a-z]+(?:-[a-z]+)*)$/.exec(u.pathname), p = u.pathname === "/" ? "home" : m && m[1]; return p && PAGES.has(p) ? p : null; }, urlOf = p => p === "home" ? "/" : "/" + p;
 
 /* ---------- coming and going ---------- */
 self.addEventListener("install", e => {
@@ -71,24 +73,25 @@ const serve = (p, had) => {
 };
 async function piece(rest){
   const i = rest.indexOf("/"), p = rest.slice(0, i), f = rest.slice(i), had = await record(p), k = had && had.files[f], r = k && await (await box()).match(AT + "f/" + k);
-  if (!r) return new Response("", {status:404}); const x = k.split(".").pop(), head = {"Content-Type":TYPE[x] || "application/octet-stream", "Cache-Control":"no-store"};
+  if (!r) return isList(f) && MAY.test(f) ? fetch(f).catch(() => new Response("", {status:404})) : new Response("", {status:404}); const x = k.split(".").pop(), head = {"Content-Type":TYPE[x] || "application/octet-stream", "Cache-Control":"no-store"};
   if (x !== "js" && x !== "css") return new Response(await r.blob(), {headers:head});
-  return new Response((await r.text()).replace(/(["'(])(\/[\w./-]+)(?=["')])/g, (all, q, a) => had.files[a] ? q + esc(p) + a : all), {headers:head});      /* fonts in a style, scripts a script loads later */
+  const lists = Object.keys(had.files).filter(isList); return new Response((await r.text()).replace(/(["'(])(\/[\w./-]+)(?=["')])/g, (all, q, a) => had.files[a] || (a.endsWith("-") && lists.some(f => f.startsWith(a))) ? q + esc(p) + a : all), {headers:head});      /* fonts in a style, scripts a script loads later, a list whose name is put together ("/perfect-" + league + ".json") */
 }
 
 /* Look at the page as it is on the network now and say its edition's id. store: keep it. how: "default" takes the bytes the page just ran with, "no-cache" asks the server. */
 const EXTRA = ["/art2.js", "/shell.js", "/shell.css", "/app/kept.js", "/fonts/saira-latin-900-italic.woff2", "/fonts/sora.woff2", "/fonts/saira-condensed-latin-800-normal.woff2", "/fonts/saira-condensed-latin-600-normal.woff2"];
 async function edition(p, how, store, more, html){
   if (!html){ const r = await fetch(urlOf(p), {cache:how}); if (!r.ok) throw new Error("no page"); html = await r.text(); }
-  const list = [...html.matchAll(/\b(?:src|href)="(\/[^"?#]+)"/g)].map(m => m[1]).concat(p === "offline" ? [] : EXTRA, more || []).filter((f, i, a) => MAY.test(f) && a.indexOf(f) === i), files = {}, got = new Map();
+  const list = [...html.matchAll(/\b(?:src|href)="(\/[^"?#]+)"/g)].map(m => m[1]).concat(p === "offline" ? [] : EXTRA, more || []).filter((f, i, a) => MAY.test(f) && a.indexOf(f) === i && (store || !isList(f))), files = {}, got = new Map();
   await Promise.all(list.map(async f => { const r = await fetch(f, {cache:how}); if (!r.ok || r.redirected){ if (EXTRA.includes(f) || !html.includes('"' + f + '"')) return; throw new Error("missing " + f); } const b = await r.arrayBuffer(), k = await hex(b) + "." + f.split(".").pop(); files[f] = k; got.set(k, b); }));
-  const id = await hex(new TextEncoder().encode(html + JSON.stringify(Object.keys(files).sort().map(f => f + files[f]))));
-  if (store){ const c = await box(), had = await record(p); if (!had || had.id !== id) for (const [k, b] of got) if (!await c.match(AT + "f/" + k)) await c.put(AT + "f/" + k, new Response(b)); await c.put(AT + "note/" + p, new Response(JSON.stringify({id, at:new Date().toISOString(), html, files}))); }
+  const id = await hex(new TextEncoder().encode(html + JSON.stringify(Object.keys(files).filter(f => !isList(f)).sort().map(f => f + files[f]))));
+  if (store){ const c = await box(), had = await record(p); if (!had || had.id !== id || Object.keys(files).some(f => files[f] !== had.files[f])) for (const [k, b] of got) if (!await c.match(AT + "f/" + k)) await c.put(AT + "f/" + k, new Response(b)); await c.put(AT + "note/" + p, new Response(JSON.stringify({id, at:new Date().toISOString(), html, files}))); }
   return id;
 }
 let busy = Promise.resolve(); const inLine = fn => { const p = busy.then(fn, fn); busy = p.catch(() => {}); return p; };      /* one at a time, so the tidying never throws away a file that is about to be used */
 const keep = (p, more) => inLine(async () => {
-  const had = await record(p), html = fresh.get(p); fresh.delete(p); const id = await edition(p, "default", true, more, html); if (had && had.id === id) return id;      /* nothing new: the time was written down, that is all */
+  const had = await record(p), html = fresh.get(p); fresh.delete(p); const id = await edition(p, "default", true, (more || []).concat(had ? Object.keys(had.files).filter(isList) : []), html);      /* a list from an earlier visit stays */
+   if (had && had.id === id) return id;      /* nothing new: the time was written down, that is all */
   const c = await box(), notes = (await c.keys()).filter(r => r.url.includes(AT + "note/")), used = new Set();
   for (const n of notes) Object.values((await (await c.match(n)).json()).files).forEach(k => used.add(k));
   for (const r of await c.keys()){ const i = r.url.indexOf(AT + "f/"); if (i > 0 && !used.has(r.url.slice(i + AT.length + 2))) await c.delete(r); } return id;
@@ -99,7 +102,7 @@ self.addEventListener("message", e => {
   const d = e.data || {}, say = x => { if (e.ports && e.ports[0]) e.ports[0].postMessage(x); }; if (OFF || !d.do) return; const p = String(d.page || "");
   if (d.do === "keep" && PAGES.has(p)) e.waitUntil(keep(p, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})).then(async () => { const o = await record("offline"); if (!o || Date.now() - Date.parse(o.at) > 864e5) await keep("offline").catch(() => {}); if (!d.thrifty) for (const q of ALONE){ const h = await record(q); if (q !== p && (!h || Date.now() - Date.parse(h.at) > 7 * 864e5)) await keep(q).catch(() => {}); } }));
   if (d.do === "look" && PAGES.has(p)) e.waitUntil(edition(p, "no-cache", false, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})));      /* is there a new version of the page that is open? */
-  if (d.do === "all") e.waitUntil((async () => { for (const q of PAGES) if (!await record(q)) await keep(q).catch(() => {}); say({id:"all"}); })());      /* Exile on the home screen: every page works on the plane, also the ones not opened yet */
+  if (d.do === "all") e.waitUntil((async () => { for (const q of PAGES) if (!await record(q)) await keep(q, SETS[q]).catch(() => {}); say({id:"all"}); })());      /* Exile on the home screen: every page works on the plane, also the ones not opened yet */
 });
 
 /* ---------- pings. The other end sends {title, body, url, tag, kind}. push.js turns them on and off and listens to what is said to the page in here ----------

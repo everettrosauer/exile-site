@@ -146,7 +146,7 @@
     once(c, "chip", [st, g.clock, heat, SC.when(g.starts)], () => { P.chip.className = "gm__chip gm__chip--" + st; P.chip.replaceChildren(...(st === "in" ? [el("i", "livedot"), g.clock || "Live"] : st === "post" ? [g.clock || "Final", lg === "nfl" && !/^To/.test(SC.when(g.starts)) ? el("small", "gm__day", new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts))) : null].filter(Boolean) : st === "off" ? [g.clock] : [g.tbd ? "Time not set" : SC.when(g.starts)])); });
     once(c, "mid", [st, g.starts, g.tbd, st === "pre" && Math.floor((Date.parse(g.starts) - AR.now()) / 864e5) < 1], () => {
       if (st !== "pre"){ P.mid.replaceChildren(); P.mid.hidden = true; return; } P.mid.hidden = false; const soon = !g.tbd && Date.parse(g.starts) - AR.now() < 864e5, t = Date.parse(g.starts), ct = el("span", "gm__ct n");
-      P.mid.replaceChildren(...(g.tbd ? [el("b", "gm__tm", "TBD")] : [el("b", "gm__tm", AR.time(g.starts)), soon ? (t > AR.now() ? AR.count(ct, g.starts, () => load(true)) : (ct.textContent = "Any second now", ct)) : null].filter(Boolean)));
+      P.mid.replaceChildren(...(g.tbd ? [el("b", "gm__tm", "TBD")] : [el("b", "gm__tm", AR.time(g.starts)), soon ? (t > AR.now() ? AR.count(ct, g.starts, () => { ct.textContent = "Any second now"; load(true); }) : (ct.textContent = "Any second now", ct)) : null].filter(Boolean)));
     });
     once(c, "body", [st, g.spot, g.poss, g.last, g.chance, g.stars, g.tv, g.sky, g.spread, g.total, g.note, mine.map(p => [p.l, p.hit, p.now && p.now.v]), heat, D.why, S.filled, (g.stars || []).map(s => SC.num(lg, s.id))], () => { P.body.replaceChildren(...body(g, lg, st, mine, heat, D)); });
     P.go.setAttribute("aria-label", say(g, lg, st, A, H)); n.classList.toggle("is-fav", S.favs.has(lg + ":" + g.away.t) || S.favs.has(lg + ":" + g.home.t)); P.af.again(); P.hf.again();
@@ -253,9 +253,9 @@
   }
   /* Nothing on yet, but soon: the clock runs, and there is something to do until then */
   function soon(box){
-    const l = ["nfl", "nba"].flatMap(lg => (S.live[lg] ? S.live[lg].games : []).filter(g => state(g) === "pre" && !g.tbd && Date.parse(g.starts) - AR.now() < 4 * 36e5 && Date.parse(g.starts) > AR.now()).map(g => ({g, lg}))).sort((x, y) => Date.parse(x.g.starts) - Date.parse(y.g.starts)), one = l[0]; box.hidden = !one; const sig = one ? one.g.id : ""; if (S.soon === sig && box.childNodes.length) return; S.soon = sig; if (!one) return void box.replaceChildren();
+    const l = ["nfl", "nba"].flatMap(lg => (S.live[lg] ? S.live[lg].games : []).filter(g => state(g) === "pre" && !g.tbd && Date.parse(g.starts) - AR.now() < 4 * 36e5 && Date.parse(g.starts) > AR.now() - 20 * 6e4).map(g => ({g, lg}))).sort((x, y) => Date.parse(x.g.starts) - Date.parse(y.g.starts)), one = l[0], late = !!one && Date.parse(one.g.starts) <= AR.now(); box.hidden = !one; const sig = one ? one.g.id + (late ? " now" : "") : ""; if (S.soon === sig && box.childNodes.length) return; S.soon = sig; if (!one) return void box.replaceChildren();
     const {g, lg} = one, n = l.filter(x => x.g.starts === g.starts).length, q = "?id=" + encodeURIComponent(g.id) + "&league=" + lg;
-    box.replaceChildren(h("div", "lv__h", el("h2", null, lg === "nfl" ? "Kickoff in" : "Tip off in"), AR.count(el("b", "n lv__t"), g.starts, () => load(true)), el("small", null, n > 1 ? AR.plural(n, "game") + " at once" : ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick)), SC.acts(["slips", "/slips?league=" + lg, "Get your picks in"], ["squares", "/squares" + q, "Fill the squares"], ["bingo", "/bingo" + q, "Grab a bingo card"]));
+    box.replaceChildren(h("div", "lv__h", el("h2", null, (lg === "nfl" ? "Kickoff" : "Tip off") + (late ? "" : " in")), late ? el("b", "n lv__t", "Any second now") : AR.count(el("b", "n lv__t"), g.starts, () => load(true)), el("small", null, n > 1 ? AR.plural(n, "game") + " at once" : ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick)), SC.acts(["slips", "/slips?league=" + lg, "Get your picks in"], ["squares", "/squares" + q, "Fill the squares"], ["bingo", "/bingo" + q, "Grab a bingo card"]));
   }
   function word2(){ if (S.d) sub(); const n = document.querySelector("#sc-list .gmz--live"), t = n && n.parentNode.querySelector("h2"); if (t) t.textContent = $("sc-live").hidden ? "Live now" : S.lg === "nba" ? "On the court" : "On the field"; }      /* the strip above already says Live now */
   S.live = {};
@@ -268,7 +268,7 @@
       if (first) SC.picks().then(p => { S.picks = p; if (p.length){ draw("quiet"); strip(); } }); fill(d, lg);
     } catch (e) {
       if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */
-      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }); $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
+      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
     }
   }
   /* An nba card whose last play is only "foul": look into the game once for one that means something, two games a turn */

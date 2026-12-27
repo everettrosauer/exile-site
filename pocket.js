@@ -3,6 +3,7 @@
    who answered:  const me = await AR.arcade("me")   await AR.arcade("score", {game, league, day, points, detail})   ...
    Rules are the server's (exile-server, functions/arcade/logic.ts). What is new on the server goes here too: tools/arcadetest/pages/shapes.mjs
    over there plays the same things on both and says what is different.
+   A game the server does not know yet stays here until it does: see "a game the server does not know yet".
    Loads after arena.js. The answers it gives itself have pocket:true. */
 (function(){
   "use strict";
@@ -10,13 +11,25 @@
   const LEVELS = [["Rookie", 0], ["Benchwarmer", 100], ["Backup", 300], ["Starter", 700], ["Captain", 1500], ["All Star", 3000], ["Superstar", 6000], ["MVP", 12000], ["Hall of Famer", 25000], ["GOAT", 50000]];
   const BADGES = [["first", "On the board", "Make your first pick."], ["exiled", "Sent packing", "Get exiled for the first time."], ["back", "Back from the dead", "Come back from exile."], ["perfect", "Hat trick", "Hit all three picks in one knockout round."], ["egg", "Goose egg", "Miss all three picks in one knockout round."], ["ghost", "Ghosted", "Get exiled because you never made your picks."],
     ["roach", "Cockroach", "Survive three knockout rounds in a row."], ["champ", "Last one standing", "Win a whole knockout."], ["flame5", "Heating up", "Play five days in a row."], ["flame30", "Eternal flame", "Play thirty days in a row."], ["shift", "Full time job", "Play four daily games in one day."], ["mind", "Mind reader", "Get the mystery player in two guesses or fewer."],
-    ["lie", "Lie detector", "Go five for five on Wrong Guy."], ["grid", "Gridlock", "Fill all nine boxes in the grid."], ["mile", "Mile high", "Get 20 right in a row in Higher."], ["run5", "Hot hand", "Hit five in a row on the streak."], ["run10", "Unconscious", "Hit ten in a row on the streak."], ["hit", "It hit", "Win your first slip."],
+    ["lie", "Lie detector", "Go five for five on Wrong Guy."], ["grid", "Gridlock", "Fill all nine boxes in the grid."], ["mile", "Mile high", "Get 20 right in a row in Higher."], ["unbeaten", "82 and 0", "Win every single game in Perfect season."], ["run5", "Hot hand", "Hit five in a row on the streak."], ["run10", "Unconscious", "Hit ten in a row on the streak."], ["hit", "It hit", "Win your first slip."],
     ["six", "Sixth sense", "Hit a slip with six picks."], ["goblin", "Coin goblin", "Have more than 5,000 coins at once."], ["broke", "Flat broke", "Run out of coins and take the free 200."], ["cheese", "Big cheese", "Finish a week with the most coins in your group."], ["ring", "Ringleader", "Get five players into a group you run."], ["mouth", "Trash talker", "Send 50 messages in a group chat."]].map(([k, name, text]) => ({k, name, text}));
   AR.LEVELS = LEVELS; AR.BADGES = BADGES; AR.PAYS = PAYS;
   AR.level = xp => { let i = 0; while (i + 1 < LEVELS.length && xp >= LEVELS[i + 1][1]) i++; return {n:i + 1, name:LEVELS[i][0], at:LEVELS[i][1], next:LEVELS[i + 1] ? LEVELS[i + 1][1] : null}; };
   const GAMES = {mystery:{max:100, part:"tries", most:8}, wrongguy:{max:100, part:"right", most:5}, grid:{max:900, part:"boxes", most:9}, higher:{max:1000, part:"run", most:1000, best:true},
-    path:{max:100, part:"right", most:3}, huddle:{max:100, part:"groups", most:4}, five:{max:100, part:"grade", most:100}};
-  const EARN = {mystery:n => Math.max(20, 60 - 5 * n), wrongguy:n => 10 * n, grid:n => 10 * n, higher:n => Math.min(100, 5 * n), path:n => 15 * n, huddle:n => 10 * n, five:() => 30};
+    path:{max:100, part:"right", most:3}, huddle:{max:100, part:"groups", most:4}, five:{max:100, part:"grade", most:100}, perfect:{max:100, part:"wins", most:82}, blind:{max:100, part:"places", most:15}};
+  const EARN = {mystery:n => Math.max(20, 60 - 5 * n), wrongguy:n => 10 * n, grid:n => 10 * n, higher:n => Math.min(100, 5 * n), path:n => 15 * n, huddle:n => 10 * n, five:() => 30, perfect:(n, p) => Math.max(5, 5 * Math.round(p / 10)), blind:(n, p) => EARN.perfect(n, p)};
+  /* The seven on the punch card: "played", "today" and "four in one day" are about these. Perfect season and Blind rank count the same, but not there (they are in "more") */
+  const SEVEN = ["mystery", "wrongguy", "grid", "higher", "path", "huddle", "five"], SEASON = {nfl:{games:17, men:6}, nba:{games:82, men:5}};
+  /* What those two send along is counted again, like on the server: {wins:71, five:["12.3", ...]} and {places:13, rows:["12345", "21345", "12345"]}. A row: the true place of the man on 1, on 2 ...
+     Without rows the points have to be possible with that many right ones. NEAR: right ones in a list, and how many of the others can be one place off at most */
+  const NEAR = [[0, 4], [1, 4], [2, 2], [3, 2], [5, 0]], COUNT = {
+    perfect:(d, lg) => { const {games, men} = SEASON[lg], f = d.five; return whole(d.wins, games) && Array.isArray(f) && f.length === men && new Set(f).size === men && f.every(x => typeof x === "string" && /^\d{1,4}\.\d{1,3}$/.test(x)) ? {p:Math.round(100 * d.wins / games), n:d.wins} : null; },
+    blind:d => { const r = d.rows, n = d.places, worth = (a, b) => Math.round(100 * (3 * a + b) / 45); if (!whole(n, 15)) return null;
+      if (r === undefined){ let near = -1; NEAR.forEach(([a, x]) => NEAR.forEach(([b, y]) => NEAR.forEach(([c, z]) => { if (a + b + c === n) near = Math.max(near, x + y + z); }))); return near < 0 ? null : {p:worth(n, 0), to:worth(n, near), n}; }
+      if (!Array.isArray(r) || r.length !== 3 || !r.every(x => typeof x === "string" && [...x].sort().join("") === "12345")) return null; const off = [].concat(...r.map(x => [...x].map((c, i) => Math.abs(Number(c) - i - 1)))), right = off.filter(x => x === 0).length; return {p:worth(right, off.filter(x => x === 1).length), n:right}; },
+  };
+  /* The result of those two in words, the way the ranks say it: "71 and 11", "13 of 15 right" */
+  AR.said = (game, league, d) => !d ? "" : game === "perfect" ? d.wins + " and " + (SEASON[league].games - d.wins) : game === "blind" ? d.places + " of 15 right" : "";
 
   /* ---------- the clock: days turn at 4 am in New York, coin weeks on Monday at 6 am ---------- */
   const plus = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10), today = () => AR.day(), monday = d => plus(d, -((new Date(d + "T12:00:00Z").getUTCDay() + 6) % 7)), week = () => monday(AR.day(AR.now() - 2 * HOUR));
@@ -31,7 +44,7 @@
   let told_ = false; const full = () => { if (told_) return; told_ = true; setTimeout(() => AR.toast("This browser keeps nothing. Coins and results last until you close this page."), 1400); };
   const flame = s => { const d = today(), on = s.flame.last === d || s.flame.last === plus(d, -1); return {days:on ? s.flame.days : 0, best:s.flame.best, today:s.flame.last === d}; };
   const feed = (s, day) => { const d = day || today(); if (s.flame.last >= d) return false; s.flame.days = s.flame.last === plus(d, -1) ? s.flame.days + 1 : 1; s.flame.last = d; s.flame.best = Math.max(s.flame.best, s.flame.days); return true; };
-  const facts = s => { const best = k => Math.max(0, ...Object.values(s.rec[k] || {}).map(r => r.top || 0)); return {first:s.f.picks > 0, flame5:s.flame.best >= 5, flame30:s.flame.best >= 30, shift:Object.values(s.days).some(d => Object.keys(GAMES).filter(g => d[g]).length >= 4), mind:best("mystery") >= 7, lie:best("wrongguy") >= 5, grid:best("grid") >= 9, mile:best("higher") >= 20, run5:s.streak.best >= 5, run10:s.streak.best >= 10, hit:s.f.won > 0, six:s.f.legs >= 6, goblin:s.f.best_bank > 5000, broke:s.f.refills > 0}; };
+  const facts = s => { const best = k => Math.max(0, ...Object.values(s.rec[k] || {}).map(r => r.top || 0)); return {first:s.f.picks > 0, flame5:s.flame.best >= 5, flame30:s.flame.best >= 30, shift:Object.values(s.days).some(d => SEVEN.filter(g => d[g]).length >= 4), unbeaten:best("perfect") >= 1, mind:best("mystery") >= 7, lie:best("wrongguy") >= 5, grid:best("grid") >= 9, mile:best("higher") >= 20, run5:s.streak.best >= 5, run10:s.streak.best >= 10, hit:s.f.won > 0, six:s.f.legs >= 6, goblin:s.f.best_bank > 5000, broke:s.f.refills > 0}; };
   const medals = (s, quiet) => { const f = facts(s), had = new Set(s.badges.map(b => b.k)), out = BADGES.filter(b => f[b.k] && !had.has(b.k)); out.forEach(b => { s.badges.push({k:b.k, at:new Date(AR.now()).toISOString()}); if (quiet) s.fresh.push(b.k); }); return out.map(b => Object.assign({}, b)); };
 
   /* ---------- the lines, and what became of a pick ---------- */
@@ -54,8 +67,8 @@
   const whole = (v, most) => Number.isInteger(v) && v >= 0 && v <= most;
   const read = (b, day) => {
     const g = GAMES[b.game], p = b.points, d = b.detail && typeof b.detail === "object" && !Array.isArray(b.detail) ? b.detail : {}, told = g && d[g.part]; say(g, "That game does not exist."); say(b.league === "nfl" || b.league === "nba", "Pick NFL or NBA."); say(day === today() || day === plus(today(), -1), "That game is from another day.");
-    say(whole(p, g.max) && (told === undefined || whole(told, g.most)), "That score does not add up."); say(JSON.stringify(d).length <= 1500, "That is too much to save."); const lost = p === 0 || (b.game === "mystery" && d.won === false);
-    const n = lost ? 0 : told || {mystery:8, wrongguy:Math.round(p / 20), grid:Math.min(9, Math.ceil(p / 100)), higher:Math.floor(p / 10), path:Math.ceil(p / 34), huddle:Math.min(4, Math.ceil(p / 10)), five:p}[b.game]; return {g, p, d, xp:lost ? 0 : EARN[b.game](n), top:b.game === "mystery" ? (lost || !told ? 0 : 9 - n) : n};
+    say(whole(p, g.max) && (told === undefined || whole(told, g.most)), "That score does not add up."); say(JSON.stringify(d).length <= 1500, "That is too much to save."); if (COUNT[b.game]){ const c = COUNT[b.game](d, b.league); say(c && c.n === told && p >= c.p && p <= (c.to === undefined ? c.p : c.to), "That score does not add up."); } const lost = p === 0 || (b.game === "mystery" && d.won === false);
+    const n = lost ? 0 : COUNT[b.game] ? told : told || {mystery:8, wrongguy:Math.round(p / 20), grid:Math.min(9, Math.ceil(p / 100)), higher:Math.floor(p / 10), path:Math.ceil(p / 34), huddle:Math.min(4, Math.ceil(p / 10)), five:p}[b.game]; return {g, p, d, xp:lost ? 0 : EARN[b.game](n, p), top:b.game === "perfect" ? +(n === SEASON[b.league].games) : b.game === "mystery" ? (lost || !told ? 0 : 9 - n) : n};
   };
   const take = async (raw, slip) => {
     say(Array.isArray(raw) && raw.length >= (slip ? 2 : 1) && raw.length <= (slip ? 6 : 1), slip ? "Pick 2 to 6." : "Pick one."); const list = await boards(), men = new Set(), used = new Set(), games = new Set();
@@ -65,7 +78,8 @@
   };
 
   /* ---------- the same actions as the server ---------- */
-  const me = s => ({now:new Date(AR.now()).toISOString(), day:today(), week:week(), next_day:AR.nextDay(), me:null, pocket:true, xp:s.xp, level:AR.level(s.xp), flame:flame(s), coins:s.coins.n, played:Object.fromEntries(Object.entries(s.days[today()] || {}).map(([g, l]) => [g, Object.fromEntries(Object.entries(l).map(([k, r]) => [k, r.points]))])), today:Object.fromEntries(Object.entries(s.days[today()] || {}).map(([g, l]) => [g, Object.fromEntries(Object.entries(l).map(([k, r]) => [k, r.detail]))])),
+  const of_ = (s, seven, f) => Object.fromEntries(Object.entries(s.days[today()] || {}).filter(([g]) => SEVEN.includes(g) === seven).map(([g, l]) => [g, Object.fromEntries(Object.entries(l).map(([k, r]) => [k, f(r)]))]));
+  const me = s => ({now:new Date(AR.now()).toISOString(), day:today(), week:week(), next_day:AR.nextDay(), me:null, pocket:true, xp:s.xp, level:AR.level(s.xp), flame:flame(s), coins:s.coins.n, played:of_(s, true, r => r.points), today:of_(s, true, r => r.detail), more:of_(s, false, r => ({points:r.points, detail:r.detail})), counts:Object.keys(GAMES),
     badges:s.badges, "new":s.fresh.map(k => BADGES.find(b => b.k === k)).filter(Boolean), records:{games:Object.fromEntries(Object.entries(s.rec).map(([g, l]) => [g, Object.fromEntries(Object.entries(l).map(([k, r]) => [k, {best:r.best, days:r.days, total:r.total}]))])), slips:{won:s.f.won, lost:s.f.lost, best_win:s.f.best_win, best_bank:s.f.best_bank}, streak:{run:s.streak.run, best:s.streak.best}, knockout:{rounds:0, survived:0, exiled:0, perfect:0, won:0}}, groups:[], open:s.slips.filter(x => x.status === "open").length});
   const waiting = s => s.slips.some(x => x.status === "open" && x.picks.some(p => Date.parse(p.starts) < AR.now())) || s.turns.some(t => !t.result && Date.parse(t.pick.starts) < AR.now());
   const linesOf = s => byLine([...new Set([].concat(...s.slips.slice(0, 20).map(x => x.picks.map(p => p.b)), s.turns.slice(0, 20).map(t => t.pick.b)))]);
@@ -83,7 +97,7 @@
     async refill(){ const s = open(); say(s.coins.n < 10, "You still have coins. Use those first."); say(s.coins.refill !== today(), "One refill a day. Come back tomorrow."); say(refillOk(s), "You still have a slip open. Wait for it to finish."); s.coins.n += 200; s.coins.refill = today(); s.f.refills++; const badges = medals(s); close(s); return {now:new Date(AR.now()).toISOString(), pocket:true, week:s.coins.week, coins:s.coins.n, refill:{can:false, coins:200, next:AR.nextDay()}, badges}; },
     async streak(){ const m = await linesOf(open()), s = open(); if (grade(s, m)) close(s); return {now:new Date(AR.now()).toISOString(), pocket:true, run:s.streak.run, best:s.streak.best, live:turnView(s.turns.find(t => !t.result), m), last:s.turns.filter(t => t.result).slice(0, 20).map(t => turnView(t, m)), ranks:[], me:null, of:0}; },
     async streak_pick(b){ const [pick] = await take([b], false), m = await linesOf(open()), s = open(); if (grade(s, m)) close(s); const live = s.turns.find(t => !t.result); say(!live || Date.parse(live.pick.starts) > AR.now(), "You have a pick riding. Wait for it to finish."); if (live) s.turns.splice(s.turns.indexOf(live), 1); s.turns.unshift({id:live ? live.id : s.seq++, at:new Date(AR.now()).toISOString(), pick}); s.f.picks++; feed(s); const badges = medals(s); close(s); return Object.assign(await DO.streak(), {badges, flame:flame(s)}); },
-    async ranks(b){ const s = open(), day = today(), g = b.game, mine = g === "xp" ? s.xp : g === "slips" ? (b.span === "all" ? s.f.best_bank : s.coins.n) : g === "streak" ? (b.span === "day" ? s.streak.run : s.streak.best) : b.span === "day" ? ((s.days[day] || {})[g] || {})[b.league] && s.days[day][g][b.league].points : ((s.rec[g] || {})[b.league] || {}).total; return {now:new Date(AR.now()).toISOString(), pocket:true, game:g, league:b.league || "all", span:b.span, group:null, rows:[], me:mine ? {rank:null, points:mine, extra:g === "xp" ? AR.level(s.xp).name : ""} : null, of:0, waiting:[]}; },
+    async ranks(b){ const s = open(), day = today(), g = b.game, mine = g === "xp" ? s.xp : g === "slips" ? (b.span === "all" ? s.f.best_bank : s.coins.n) : g === "streak" ? (b.span === "day" ? s.streak.run : s.streak.best) : b.span === "day" ? ((s.days[day] || {})[g] || {})[b.league] && s.days[day][g][b.league].points : ((s.rec[g] || {})[b.league] || {}).total; return {now:new Date(AR.now()).toISOString(), pocket:true, game:g, league:b.league || "all", span:b.span, group:null, rows:[], me:mine ? {rank:null, points:mine, extra:g === "xp" ? AR.level(s.xp).name : b.span === "day" && COUNT[g] ? AR.said(g, b.league, s.days[day][g][b.league].detail) : ""} : null, of:0, waiting:[]}; },
   };
   const keyOf = picks => picks.map(p => p.b + p.l + p.s).sort().join(), refillOk = s => s.coins.n < 10 && s.coins.refill !== today() && !s.slips.some(x => x.status === "open" && x.week === s.coins.week);
 
@@ -101,6 +115,22 @@
   /* The login is still on this phone, it could just not be checked right now (no connection). That is not the same as nobody being signed in. */
   const inside = () => { try { return !!(EX.sb && localStorage.getItem(EX.sb.auth.storageKey)); } catch (_) { return false; } };
 
+  /* ---------- a game the server does not know yet ----------
+     A page can be newer than the function behind it. "me" says which games the server counts (counts, from its version 2 on; before that it knows the seven). A result of another
+     game stays on this phone and counts here, the person sees it on top of what the account has, and it goes up by itself, like everything that waits, as soon as the server says
+     it knows that game. Nobody is told about it: nothing went wrong. Its ranking is the one of this phone until then. */
+  const KNOWN = "arcade_counts", knows = g => !GAMES[g] || (AR.store.get(KNOWN) || SEVEN).includes(g), odd = s => waits(s).filter(x => !knows(x.game));
+  const hear = m => { const l = m && Array.isArray(m.counts) ? m.counts : null, news = String(l) !== String(AR.store.get(KNOWN) || null); if (news) AR.store.set(KNOWN, l); return news; };
+  const asks = async g => { if (!knows(g)) await once("me", {}).then(hear).catch(() => {}); return knows(g); };
+  const older = (e, b) => { if (e.status !== 400 || !COUNT[b.game] || !/game does not exist/.test(e.message)) return false; AR.store.set(KNOWN, null); return true; };      /* the version before is back */
+  const plusOdd = r => { const s = open(), x = odd(s).reduce((n, q) => n + s.days[q.day][q.game][q.league].xp, 0); if (x){ r.xp += x; r.level = AR.level(r.xp); } return r; };
+  const over = m => {
+    const s = open(), my = me(s), b = !knows("perfect") && s.badges.find(x => x.k === "unbeaten"); if (!m.me) return m; m.more = m.more || {};
+    Object.keys(GAMES).filter(g => !knows(g)).forEach(g => { if (my.more[g]) m.more[g] = my.more[g]; if (my.records.games[g]) m.records.games[g] = my.records.games[g]; });
+    if (b && !m.badges.some(x => x.k === b.k)) m.badges.push(b); return plusOdd(m);
+  };
+  const stay = async b => { const m = await ask("me", {}), was = over(copy(m)), r = await DO.score(b), s = open(), q = ((s.days[r.day] || {})[r.game] || {})[r.league]; if (q && !q.up){ q.quiet = 1; close(s); } const now = over(m); return Object.assign(r, {xp:now.xp, gained:now.xp - was.xp, level:now.level, flame:m.flame, badges:r.badges.filter(x => !was.badges.some(y => y.k === x.k))}); };
+
   /* ---------- from this phone to the account ----------
      Whoever played before they signed up keeps it: the daily games of the last seven days go up, each on its own day (the server counts nothing
      twice), and so do the slips and the streak pick whose games have not started. Coins, finished slips and the run stay behind: this phone graded
@@ -109,11 +139,12 @@
   const waits = s => Object.keys(s.days).sort().filter(d => d >= plus(today(), -7)).flatMap(day => Object.keys(s.days[day]).flatMap(game => Object.keys(s.days[day][game]).filter(l => !s.days[day][game][l].up).map(league => ({game, league, day, points:s.days[day][game][league].points, detail:s.days[day][game][league].detail || {}}))));
   const early = p => Date.parse(p.starts) > AR.now() + 3e3; let lifting = null, rest = 0;
   const lift = () => lifting || (Date.now() < rest ? Promise.resolve() : (lifting = alone(async () => {
-    const s0 = open(), list = waits(s0), ride = s0.slips.filter(x => x.status === "open" && !x.left).reverse(), turn = s0.turns.find(t => !t.result && !t.left); if (!list.length && !ride.length && !turn) return;
+    const new_ = !AR.store.get("pocket_in") && odd(open())[0]; if (new_) await asks(new_.game);      /* somebody who just signed up: everything in one go */
+    const s0 = open(), list = waits(s0).filter(x => knows(x.game)), ride = s0.slips.filter(x => x.status === "open" && !x.left).reverse(), turn = s0.turns.find(t => !t.result && !t.left); if (!list.length && !ride.length && !turn) return;
     const n = AR.store.get("ko_name"), who = n && String(n).trim().length > 1 ? {name:n} : {}, t = {games:0, xp:0, slips:0, streak:0, left:0}; let last = null, late = 0;
     for (let i = 0; i < list.length;){
       const lot = [list[i++]]; let size = JSON.stringify(lot).length; while (i < list.length && size + JSON.stringify(list[i]).length < 5000){ size += JSON.stringify(list[i]).length + 1; lot.push(list[i++]); }
-      const r = await ask("bring", Object.assign({results:lot}, who)), s = open(); let own = 0; last = r; t.xp += r.gained; lot.forEach(x => { const q = ((s.days[x.day] || {})[x.game] || {})[x.league]; if (!q || q.points !== x.points) return; if (q.held) late++; else own++; q.up = 1; delete q.held; }); t.games += Math.min(own, r.took); close(s);
+      const r = await ask("bring", Object.assign({results:lot}, who)), s = open(); let own = 0; last = r; t.xp += r.gained; lot.forEach(x => { const q = ((s.days[x.day] || {})[x.game] || {})[x.league]; if (!q || q.points !== x.points) return; if (q.held) late++; else if (!q.quiet) own++; q.up = 1; delete q.held; delete q.quiet; }); t.games += Math.min(own, r.took); close(s);
     }
     const drop = (id, key, back) => { const s = open(), i = s[key].findIndex(x => x.id === id); if (i < 0) return; if (back){ if (s[key][i].week === s.coins.week) s.coins.n += s[key][i].stake || 0; s[key].splice(i, 1); } else s[key][i].left = 1; close(s); };
     for (const x of ride){ let ok = x.picks.every(early); if (ok) try { await ask("slip", Object.assign({picks:x.picks.map(p => ({b:p.b, l:p.l, s:p.s})), stake:x.stake}, who)); } catch (e) { if (!wrong(e)) throw e; ok = e.status === 409; } drop(x.id, "slips", ok); if (ok) t.slips++; else t.left++; }
@@ -127,7 +158,7 @@
     AR.sheet(t.games || rode ? "It came with you" : "You are in", won.length ? p(...won) : null, rode ? p(rode.replace(/^y/, "Y") + (t.slips + t.streak > 1 ? " are" : " is") + " on your account now.") : null, t.left ? p((t.left > 1 ? AR.plural(t.left, "pick or slip", "picks and slips") + " were" : "One pick or slip was") + " already in play. Those stay behind.") : null, p(t.back ? "Your coins, your run and your slips are where you left them." : "Coins, runs and finished slips start fresh for everybody, so nobody gets a head start. You get 1,000 coins a week."), AR.btn("Let's go", "btn btn--wide is-go", () => AR.shut()));
   };
   if (AR.store.get("pocket_tale")) setTimeout(tale, 1200);
-  let later = 0; const soon = () => { clearTimeout(later); later = setTimeout(() => { if (waits(open()).length) EX.token().then(t => t && lift()).catch(soon); }, 20e3); }; addEventListener("online", () => { rest = 0; if (AR.arcadeUp() && waits(open()).length) EX.token().then(t => t && lift()).catch(() => {}); });
+  let later = 0; const soon = () => { clearTimeout(later); later = setTimeout(() => { if (waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(soon); }, 20e3); }; addEventListener("online", () => { rest = 0; if (AR.arcadeUp() && waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(() => {}); });
 
   /* Something went wrong on the way. A result is kept here and goes up later. For the rest we look whether it was done after all before anybody pays twice. */
   const hold = async b => { const r = await DO.score(b), s = open(), q = ((s.days[r.day] || {})[r.game] || {})[r.league]; if (q && !q.up){ q.held = 1; close(s); } return r; };
@@ -146,10 +177,15 @@
     if (!await EX.token().catch(() => null)){
       if (inside()){ if (action === "score") await mend(action, b, no("No connection right now. Try again in a moment.")); throw no("No connection right now. Try again in a moment."); }
       if (!told && AR.store.get(mine)){ told = true; let said = false; try { said = !!sessionStorage.getItem("exile_out"); sessionStorage.setItem("exile_out", "1"); } catch (_) {} if (!said) setTimeout(() => AR.toast("You are logged out. Your coins and level are safe. Log in to see them."), 1200); }
-      return action === "ranks" ? once(action, b) : here();
+      if (action === "ranks" && await asks(b.game)) try { return await once(action, b); } catch (e) { if (!older(e, b)) throw e; } return here();
     }
-    await Promise.race([lift().catch(() => {}), nap(5000)]);
-    try { const r = await ask(action, b); if (!AR.store.get(mine)) AR.store.set(mine, 1); return r; } catch (e) { return mend(action, b, e); }
+    await Promise.race([lift().catch(() => {}), nap(5000)]); const keep = () => action === "score" ? stay(b) : here();
+    try {
+      if ((action === "score" || action === "ranks") && !await asks(b.game)) return await keep();
+      let r; try { r = await ask(action, b); } catch (e) { if (!older(e, b)) throw e; return await keep(); }
+      if (!AR.store.get(mine)) AR.store.set(mine, 1); if (action === "score") return plusOdd(r); if (action !== "me") return r;
+      if (hear(r) && waits(open()).some(x => knows(x.game))){ await lift().catch(() => {}); r = await ask("me", b).catch(() => r); } return over(r);      /* the server has just learned a game: what waited for that goes up now */
+    } catch (e) { return mend(action, b, e); }
   };
   /* What a daily game shows when it is over: xp counting up, a level bar, new badges. r: the answer of "score". Hand the node to the result screen. */
   AR.prize = r => {

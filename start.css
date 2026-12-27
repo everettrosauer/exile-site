@@ -59,7 +59,7 @@
 /* until his line is here: a shirt without a name, in a card of the same size */
 .kc--wait .pic{display:grid;place-items:center;height:100%} .kc--wait .pic svg{width:122px;height:auto} .kc--wait .pic b{position:absolute;left:0;right:0;top:34%;font:italic 900 3.4rem/1 var(--disp);text-align:center;color:#fff;text-shadow:0 3px 0 rgba(10,18,90,.8)} .kc--wait .kc__name{font-size:2.15rem} .kc--wait .kc__line .skel{display:block;width:128px;max-width:none;height:43px;border-radius:11px} .kc--wait .kb{opacity:.55} .kc--wait .pic{animation:st-who 1.5s ease-in-out infinite} @keyframes st-who{50%{transform:rotate(3deg) translateY(-3px)}}
 .pitch__more{display:flex;align-items:center;justify-content:center;gap:6px 18px;margin:12px 0 0;color:var(--mute);font-size:.86rem} .pitch__more .linkbtn{min-height:44px;font-weight:600}
-.plain{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 16px} .plain__s svg{display:block;width:92px;height:auto} .plain p{margin:7px 0 0;color:#D3DCFF;font-size:.92rem;line-height:1.35} .plain h3{font-size:1.5rem;text-wrap:balance} .plain p b{white-space:nowrap} .plain .btn{grid-column:1/-1;margin-top:4px}
+.plain{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px 16px} .plain__s svg{display:block;width:92px;height:auto} .plain p{margin:7px 0 0;color:#D3DCFF;font-size:.92rem;line-height:1.35} .st .plain h2{font-size:1.5rem;line-height:1.05;letter-spacing:.005em;text-wrap:balance} .plain p b{white-space:nowrap} .plain .btn{grid-column:1/-1;margin-top:4px}
 /* the three seats: from the first pick on they take the place of the men on the line, so the card and the thumb stay where they are */
 .ar .seats.kbar{display:none;position:static;margin:14px -4px 0;padding:0;background:none}
 .ar .seats.kbar.is-up{display:block} .seats .kbar__in{-webkit-backdrop-filter:none;backdrop-filter:none} .seats .btn:disabled{opacity:1;background:none;box-shadow:none;color:#D3DCFF}
@@ -76,6 +76,9 @@
 .gm--wait{display:block;width:150px;height:98px;border-radius:18px}
 .gm--all{align-content:center;justify-items:center;width:112px;color:var(--blue-2);font-size:.86rem} .gm--all .ico{width:26px;height:26px}
 .railbox{position:relative} .rb{position:absolute;z-index:3;top:50%;display:grid;place-items:center;width:48px;height:48px;margin-top:-26px;border:0;border-radius:50%;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #8DA2F5,0 14px 26px -6px rgba(2,6,32,.9);cursor:pointer;transition:opacity .2s,transform .12s} .rb:hover{transform:scale(1.07)} .rb:active{transform:translateY(3px)} .rb .ico{width:24px;height:24px;stroke-width:2.8} .rb--back{left:-16px} .rb--next{right:-16px} .at-start .rb--back,.at-end .rb--next{opacity:0;pointer-events:none;visibility:hidden}
+
+/* ---------- the newest game ---------- its looks are in start-machine.css, which comes after the first picture (start.js). Only the room it takes stands here */
+.pfs,.pfr{visibility:hidden;overflow:hidden} .pfs{height:calc(60vw + 387px)} .pfr{height:139px} html:not(.been) .pfr{display:none!important} @media (max-width:359px){.pfr{height:148px}} @media (min-width:466px){.pfs{height:666px}} @media (min-width:1000px){.pfr{height:212px}}
 
 /* ---------- today's three ---------- */
 .three__hd{align-items:center} .three__hd .sub{margin-top:7px;font-size:.95rem}
