@@ -348,7 +348,9 @@
     say(edStatus, "Your profile and photo are deleted.");
   });
 
-  $("signout").addEventListener("click", async () => { await sb.auth.signOut(); });
+  /* Whoever logs in here next must not get this one's pings: the phone gives its address back first */
+  const quiet = async () => { try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration("/"), s = g && g.pushManager && await g.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (_) {} };
+  $("signout").addEventListener("click", async () => { await Promise.race([quiet(), new Promise(r => setTimeout(r, 2000))]); await sb.auth.signOut(); });
 
   /* ---------- where to go after logging in ---------- */
   const okPath = p => typeof p === "string" && /^\/[a-z]/.test(p) && !p.startsWith("//") && p.length < 200;

@@ -16,10 +16,10 @@
                  badges and the group chat kept on the server). While it is
                  false, coins, streaks and badges live on the player's own
                  device (pocket.js) and ranks and chat say they open soon.
-   bye           true once the function "arcade" can delete an account (build
-                 bfjyr0 or later). While it is false, "Delete my account" on
-                 the Me page opens a mail to contactEmail that is written
-                 already.
+   bye           "Delete my account" on the Me page deletes right away, on since
+                 December 27, 2026 (the function "arcade", build 1hyyr5k or
+                 later). false: the button opens a mail to contactEmail that
+                 is written already, and a person does it.
    near          Where joinexile.com keeps the answers that are the same for
                  everybody (scores, players, lines, the open boards): the
                  small function api/sports.js, whose answers Vercel holds
@@ -29,6 +29,10 @@
                  by itself (room.js, the migration "rooms" in exile-server).
                  Off switch: false. Then the friend games send the long link
                  that carries the whole game, and every friend sends it back.
+   push          Pings on the phone, on since December 27, 2026: the public half
+                 of the key the function "pings" signs with. The other half
+                 never left the server. Off switch: "". Then the calendar
+                 reminder takes the place of every ping button.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -46,9 +50,10 @@ window.EXILE = {
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
   arcade: true,
-  bye: false,
+  bye: true,
   near: "/api/sports",
   rooms: true,
+  push: "BOyKcOU5bUcRYII8gu_MKmncQAwxG_r9h3n1-U3kAIiYr6QzYXEjwluHungDspUT7xuN-k_9YUcfIimdEv0BkiQ",
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
