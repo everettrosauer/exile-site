@@ -90,7 +90,7 @@
 
 /* laptop: the card on the left, the tools on the right */
 @media (min-width:900px){
-  .rk{padding-top:24px} .rk-in:not(.is-squad){grid-template-columns:minmax(0,1fr) 500px;gap:56px;align-items:start;max-width:1120px;margin:0 auto}
+  .rk{padding-top:24px} .rk-in:not(.is-squad){grid-template-columns:minmax(0,1fr) minmax(500px,600px);gap:56px;align-items:start}
   .rk-stage,.is-done .rk-stage,.is-got .rk-stage{position:sticky;top:92px;--cw:clamp(280px,calc((100svh - 250px) * .714),470px)} .ar .rk-h1{font-size:clamp(2.6rem,4.4vw,3.9rem);margin-bottom:18px}
   .rk-side{padding:22px;border-radius:26px;background:var(--pan);box-shadow:var(--ring),var(--drop);gap:16px;margin-top:8px} .ar .rk-tabs{margin-top:0} .is-got .rk-side{margin-top:90px}
   .rk-body{min-height:392px;gap:16px} .rk-body[data-k="skill"]{gap:4px} .rk-ov{position:static;margin-bottom:6px} .rk-strip .rail{margin:0 -22px;padding-left:22px;padding-right:22px} .rk-teams{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(5,1fr);max-height:min(430px,54svh);margin:0;padding:4px 2px;overflow:hidden auto;scrollbar-width:thin} .rk-tm{width:auto} .rk-looks{grid-auto-flow:row;grid-template-columns:repeat(5,1fr);margin:0;padding:4px 0;overflow:visible} .rk-ds{width:auto;padding:5px 4px 8px} .rk-ds .rk-svg{width:100%} .rk-ds small{font-size:.66rem}

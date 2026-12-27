@@ -133,3 +133,10 @@ body.has-dock.ar .gm{padding-bottom:120px} body.has-dock.ar .toast,html.signed-i
 .calm .gs__z,.calm .sweat{opacity:1}
 /* these two are measured right after they change. With less motion asked for, everything else changes in a transition of no time at all, and that would still answer with the old size */
 .gname,.gc__in textarea{transition:none !important}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.linkbtn:hover{color:#fff}}
+
+/* a phone sees the four friends and the red line before the first scroll: two lines of headline, the button, then the sample. The three short lines come after it */
+@media (max-width:999px){
+  .gpitch{gap:13px} .gpitch__t{display:contents} .gpitch .gname,.gwait__out{font-size:clamp(2.4rem,12.7vw,5.6rem)} .gpitch .sub{margin:-3px 0 0} .gpitch__b{order:1;gap:2px;margin-top:3px} .gpitch__a{order:2} .gpitch__l{order:3;margin:4px 0 0}
+}

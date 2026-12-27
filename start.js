@@ -76,7 +76,7 @@
     let list; try { list = await boards(); } catch (_) { return plain(); }
     const men = list.flatMap(b => b.lines.concat(b.more).filter(l => prop(l) && open(l)).map(l => ({l, b}))).sort((x, y) => rank(x.l.who) - rank(y.l.who)), star = b => Math.min(1e4, ...b.lines.filter(l => prop(l) && open(l)).map(l => rank(l.who)));
     /* the board where something is picked already, else the one with the best known man */
-    const main = list.filter(b => b.knockout !== false && b.status !== "final" && b.lines.filter(open).length > 2).sort((x, y) => mineFirst(x.league, y.league) || star(x) - star(y)); board = main.find(b => draft(b).picks.length) || main[0]; if (!board) return quiet(); clock(board);
+    const main = list.filter(b => b.knockout !== false && b.status !== "final" && b.lines.filter(open).length > 2).sort((x, y) => mineFirst(x.league, y.league) || star(x) - star(y)); board = main.find(b => draft(b).picks.length) || main[0]; if (!board) return quiet(list.find(up_)); clock(board);
     /* their league has no board right now: say so, and say when it is back */
     if (MINE && board.league !== MINE){ const s = document.querySelector(".pitch .sub"), say = nx => s.textContent = "No " + NAME[MINE] + " knockout right now." + back_(nx) + (nx ? " " + NAME[board.league] + " until then." : " Here is the " + NAME[board.league] + " one."); say(null); next(MINE).then(say); }
     mine = draft(board).picks.map(p => ({l:board.lines.find(l => l.id === p.l), s:p.s})).filter(p => p.l && open(p.l)).slice(0, 3);
@@ -113,14 +113,15 @@
   /* no board, or no line to be had: one button instead of the card */
   function plain(){ const b = link("/knockout", "btn is-go btn--loud btn--wide", "Make your 3 picks"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h2", null, "Over or under. Three times."), el("p", null, "NFL every weekend. NBA four nights a week.")), b)); hide("seats"); $("seats").style.display = "none"; }
   /* no board at all, a Tuesday without games: one of today's games is the thing to do, and the next board gets a clock */
-  function quiet(){
-    const k = three()[0], g = G(k), p = el("p", null, "New ones come up every week."); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", pic(k)), h("div", null, el("h2", null, "Nothing to pick today."), p), link(g.path, "btn is-go btn--loud btn--wide", "Play " + g.name))); $("seats").style.display = "none";
-    soonest().then(nx => { if (nx) p.replaceChildren((nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens), "."); const j = $("jumbo"), big = el("b", "jumbo__n"); if (nx && j){ AR.count(big, nx.opens); j.replaceChildren(el("span", "jumbo__t", (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in"), big); } });
+  const up_ = b => b.knockout !== false && b.status !== "final";      /* a board that is up: when nothing on it is open any more, its games are on */
+  function quiet(on){
+    const k = three()[0], g = G(k), p = el("p", null, AR.rest() || "New ones come up every week."); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", on ? AR.sticker("knockout") : pic(k)), h("div", null, el("h2", null, on ? "The picks are locked." : "Nothing to pick today."), p), on ? link(at(on.league), "btn is-go btn--loud btn--wide", "Watch the board") : link(g.path, "btn is-go btn--loud btn--wide", "Play " + g.name))); $("seats").style.display = "none";
+    soonest().then(nx => { if (nx) p.replaceChildren((nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens), "."); const j = $("jumbo"), big = el("b", "jumbo__n"); if (nx && j){ AR.count(big, nx.opens); j.replaceChildren(el("span", "jumbo__t", (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in"), big); } else if (j && AR.off("nfl")){ big.textContent = AR.off("nfl").replace(/^.* on (\w{3})\w* |\.$/g, "$1 ").trim(); j.replaceChildren(el("span", "jumbo__t", "Football is back on"), big); } });
   }
   const soonest = () => Promise.all(BOTH.map(g => next(g).then(n => n && Object.assign({lg:g}, n)))).then(l => l.filter(Boolean).sort((a, b) => Date.parse(a.opens) - Date.parse(b.opens))[0] || null);
   function clock(b){
-    const t = new Date(b.first_at) > AR.now() ? b.first_at : null, n = el("b"), tag = AR.tag([ico("clock"), t ? "Locks in" : "Live now", t ? AR.count(n, t) : null]); if (!WIDE.matches) $("pitch-tags").replaceChildren(AR.tag(b.name || "Today", "ice"), tag);
-    const j = $("jumbo"); if (j){ const big = el("b", "jumbo__n"); if (t) AR.count(big, t); else big.textContent = "Live"; j.replaceChildren(el("span", "jumbo__t", (b.name || "Tonight") + (t ? " locks in" : " is on")), big); }
+    const early = new Date(b.first_at) > AR.now(), end = b.shut_at || b.lines.map(l => l.starts).sort().slice(-3)[0], t = early ? b.first_at : new Date(end) > AR.now() && !b.lines.some(l => l.now && l.now.state === "in") ? end : null, n = el("b"), tag = AR.tag([ico("clock"), early ? "Locks in" : t ? "Last call in" : "Live now", t ? AR.count(n, t) : null]);      /* Friday: the Thursday game is over, the rest is still open */ if (!WIDE.matches) $("pitch-tags").replaceChildren(AR.tag(b.name || "Today", "ice"), tag);
+    const j = $("jumbo"); if (j){ const big = el("b", "jumbo__n"); if (t) AR.count(big, t); else big.textContent = "Live"; j.replaceChildren(el("span", "jumbo__t", (b.name || "Tonight") + (early ? " locks in" : t ? ", last call in" : " is on")), big); }
   }
 
 
@@ -177,7 +178,7 @@
   const doneBy = (me, k) => { const p = me && me.played && me.played[k], d = me && me.today && me.today[k]; if (!p) return null; const g = Object.keys(p).sort((a, b) => p[b] - p[a])[0]; let t = ""; try { t = DID[k] && d && d[g] ? DID[k](d[g]) : ""; } catch (_) {} return {points:p[g], text:t, g, all:Object.keys(p)}; };
   const quick = () => $("threes").replaceChildren(...three().map(k => { const g = G(k); return link(g.path, "big3 tile--" + k, h("span", "big3__s", pic(k)), h("span", "big3__t", el("b", null, g.name), el("small", null, g.text)), el("span", "big3__go", "Play")); }));
   /* four strong ones out of the hall. All the others are in there */
-  const four = () => { $("four-all").textContent = "All " + AR.GAMES.length + " games"; $("four-l").replaceChildren(...["duel", "blind", "iq", "rookie"].map(k => AR.tile(G(k)))); };
+  const four = () => { $("four-all").textContent = "All " + AR.GAMES.length + " games"; $("four-l").replaceChildren(...["vote", "blind", "duel", "iq"].map(k => AR.tile(G(k)))); };
 
   /* ================= the newest game ================= */
   /* Perfect season (/perfect), the machine of its start screen, made of what is here already: ART's shirts and helmets, no file of its own. It plays once, when somebody can see it:
@@ -325,9 +326,9 @@
     return {rank:0, lead:true, title:"Trouble", nodes:[h("div", "boss boss--red", h("div", "boss__h", big, h("h1", "boss__s", "chance you get ", el("em", null, "exiled"))), row, help, link(at(g), "btn is-go btn--loud btn--wide", "Watch the line"))]};
   }
   function notyet(d, g, G0){
-    const b = d.board, all = G0 ? G0.rows.concat(G0.exile || []) : [], inn = all.filter(r => r.picked && !r.me), out = G0 && G0.state === "out", t = el("b", "n"), men = b.lines.filter(l => prop(l) && open(l)).sort((x, y) => rank(x.who) - rank(y.who)).slice(0, 3), left = Date.parse(b.shut_at || b.first_at) - AR.now();
+    const b = d.board, all = G0 ? G0.rows.concat(G0.exile || []) : [], inn = all.filter(r => r.picked && !r.me), out = G0 && G0.state === "out", t = el("b", "n"), men = b.lines.filter(l => prop(l) && open(l)).sort((x, y) => rank(x.who) - rank(y.who)).slice(0, 3), left = Date.parse(b.shut_at || b.first_at) - AR.now(), early = Date.parse(b.first_at) > AR.now();
     const H = h("h1", "boss__q"); AR.loud(H, out ? "Pick 3. Leave exile." : inn.length > 1 ? inn.length + " picked. You didn't." : inn.length ? inn[0].name + " picked. You didn't." : "You didn't pick yet.");
-    return {rank:1 + Math.min(.9, left / 864e6), lead:true, nodes:[h("div", "boss boss--go", h("div", "boss__sh", ...men.map((l, i) => { const x = h("span", null, ART.jersey(l.card.t, l.card.n, g, last(l.who))); x.style.setProperty("--i", i); return x; })), H, h("p", "boss__c", ico("clock"), h("span", null, b.name + " locks in ", AR.count(t, b.first_at))), inn.length > 1 ? h("p", "boss__who", faces(inn, "smug"), h("span", null, AR.names(inn.map(p => AR.first(p.name)), 3) + (inn.length > 1 ? " are in" : " is in"))) : null, h("div", "boss__b", link(at(g), "btn is-go btn--loud", "Make my 3 picks"), surprise(b, g)))]};
+    return {rank:1 + Math.min(.9, left / 864e6), lead:true, nodes:[h("div", "boss boss--go", h("div", "boss__sh", ...men.map((l, i) => { const x = h("span", null, ART.jersey(l.card.t, l.card.n, g, last(l.who))); x.style.setProperty("--i", i); return x; })), H, h("p", "boss__c", ico("clock"), h("span", null, b.name + (early ? " locks in " : ", last call in "), AR.count(t, early ? b.first_at : b.shut_at || b.lines.map(l => l.starts).sort().slice(-3)[0]))), inn.length > 1 ? h("p", "boss__who", faces(inn, "smug"), h("span", null, AR.names(inn.map(p => AR.first(p.name)), 3) + (inn.length > 1 ? " are in" : " is in"))) : null, h("div", "boss__b", link(at(g), "btn is-go btn--loud", "Make my 3 picks"), surprise(b, g)))]};
   }
   function over(d, g){
     const G0 = d.group, r = G0.result || {}, won = r.champion, mine = G0.rows.concat(G0.exile || []).find(x => x.me) || {}, iWon = mine.how === "win", outNow = mine.now === "out" || G0.state === "out", nx = d.next;
@@ -373,8 +374,8 @@
   }
   /* nothing to pick and nothing at stake: one of today's games gets the big button, with the clock to the next board under it */
   async function idle(){
-    const nx = await soonest(), k = three().find(k => !doneBy(M, k)) || three()[0], g = G(k), H = h("h1", "boss__q"); AR.loud(H, "Nothing to pick today.");
-    return {rank:2, lead:true, nodes:[h("div", "boss boss--idle", h("div", "boss__g", pic(k)), H, h("p", "boss__c", ico("clock"), nx ? h("span", null, (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens)) : "The next board is on its way."), h("div", "boss__b", link(g.path, "btn is-go btn--loud", "Play " + g.name)))]};
+    const nx = await soonest(), on = await boards().then(l => l.find(up_), () => null), k = three().find(k => !doneBy(M, k)) || three()[0], g = G(k), H = h("h1", "boss__q"); AR.loud(H, on ? "The picks are locked." : "Nothing to pick today.");
+    return {rank:2, lead:true, nodes:[h("div", "boss boss--idle", h("div", "boss__g", pic(k)), H, h("p", "boss__c", ico("clock"), nx ? h("span", null, (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens)) : AR.rest() || "The next board is on its way."), h("div", "boss__b", on ? link(at(on.league), "btn is-go btn--loud", "Watch the board") : link(g.path, "btn is-go btn--loud", "Play " + g.name)))]};
   }
 
   /* the server did not answer: say so, give them a game for the wait, and ask again (arena.js presses that button by itself) */

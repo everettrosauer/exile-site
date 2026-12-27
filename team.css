@@ -27,3 +27,7 @@
 
 /* the right side: who is hurt */
 .hurts{display:grid;gap:7px;padding:12px} .hu{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:54px;padding:4px 12px 4px 7px;border-radius:14px;background:rgba(6,12,52,.5);box-shadow:var(--ring);color:#fff;text-decoration:none} .hu:hover{background:rgba(26,42,140,.8)} .hu .art{width:46px;height:auto} .hu b{display:block;overflow:hidden;font-size:.94rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .hu small{display:block;margin-top:2px;font-size:.74rem;color:var(--mute)}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){a.sc:hover{filter:brightness(1.18)}}
+/* eight leaders fit the grid, nobody is cut in half at the edge */
+@media (min-width:1180px){#main .lds>.ld{flex:0 0 calc((100% - 84px)/8);max-width:none}}

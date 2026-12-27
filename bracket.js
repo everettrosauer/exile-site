@@ -225,7 +225,7 @@
   const tool = (icon, t, fn) => { const b = AR.btnIco(icon, t, "btn btn--ghost btn--small", fn); return b; };
   function heading(){
     const p = phase(), left = D.lock - AR.now(), tag = p === "today" ? AR.tag("If the season ended today", "gold") : p === "open" ? AR.tag([ico("clock"), D.sure && left < 9 * DAY ? AR.count(el("b"), new Date(D.lock).toISOString(), () => load(true)) : "Locks " + dayOf(D.lock)], "ice") : p === "on" ? AR.tag([ico("lock"), D.live ? "Games are on" : "Locked"], "ice") : AR.tag([ico("cup"), "It is over"], "gold");
-    AR.fill("bk-tags", tag); $("bk-sub").textContent = p === "today" ? "For real on " + dayOf(B.kickoff(YEAR) - 6 * DAY) + "." : p === "open" ? "until it locks. 13 picks, one champion." : p === "on" ? "Now the games decide." : "Somebody was right. Somebody has to go.";
+    AR.fill("bk-tags", tag); $("bk-sub").textContent = p === "today" ? "For real on " + dayOf(B.kickoff(YEAR) - 6 * DAY) + "." : p === "open" ? "until it locks. 13 picks, one champion." : p === "on" ? "Now the games decide." + (mineFull() || Object.keys(S.pools).length ? "" : " Picking now is just for fun.") : "The " + nick(D.res.s) + " won it all. " + (mineFull() || Object.keys(S.pools).length ? "Somebody was right. Somebody has to go." : "Picking now is just for fun. The next real one opens in January.");
     const full = mineFull() || Object.keys(S.pools).length, tabs = $("bk-tabs"); if (!full){ tabs.hidden = true; tabs.replaceChildren(); return; } const mk = (t, on, fn, n) => { const b = btn(t, "", fn); if (n) b.append(el("i", "bk-n", String(n))); b.setAttribute("aria-pressed", String(on)); return b; }; AR.fill(tabs, mk("My bracket", view !== "pool", () => go(mineFull() ? "done" : "pick")), mk("The pool", view === "pool", () => go("pool"), pool() ? pool().list.length : 0));
   }
   function tell(){
@@ -283,7 +283,7 @@
 
   function go(v){ if (busy) return; view = v; draw(); scrollTo({top:0, behavior:"instant"}); }
   function draw(fresh, in_){
-    const nba = lg === "nba", box = $("bk-main"); document.body.classList.toggle("bk-nba", nba); box.removeAttribute("aria-busy"); ["bk-tell", "bk-tabs", "bk-tags", "bk-treebox", "bk-fine"].forEach(k => { $(k).hidden = nba; }); if (nba){ box.dataset.view = "nba"; $("bk-sub").textContent = ""; AR.fill(box, el("p", "pan bk-one", "The NBA bracket opens April " + (YEAR + 1) + ".")); return; }
+    const nba = lg === "nba", box = $("bk-main"); document.body.classList.toggle("bk-nba", nba); box.removeAttribute("aria-busy"); ["bk-tell", "bk-tabs", "bk-tags", "bk-treebox", "bk-fine"].forEach(k => { $(k).hidden = nba; }); if (nba){ box.dataset.view = "nba"; $("bk-sub").textContent = ""; if (AR.day() < (YEAR + 1) + "-04-01") AR.fill(box, el("p", "pan bk-one", "The NBA bracket opens April " + (YEAR + 1) + ".")); else AR.fill(box, h("div", "pan none", STK.empty("games"), el("p", null, AR.off("nba") || "There is no NBA bracket here yet."), h("div", "actions", Object.assign(h("a", "btn is-go", "See the NBA seeds"), {href:"/playoffs?league=nba"})))); return; }
     if (!D) return; if (view !== "pool"){ start(); if (view === "done" && !mineFull()) view = "pick"; if (view === "pick" && mineFull()) view = "done"; } heading(); $("bk-tree").hidden = false; if (view === "pool") drawPool(); else if (view === "done") drawDone(); else drawPick(fresh, in_); tell(); address();
   }
   function lgs(){ AR.fill("bk-lg", AR.leagues(lg, l => { lg = l; if (l === "nfl" && !D) load(); else draw(); })); }

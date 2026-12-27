@@ -85,6 +85,9 @@
   .ktap{grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 14px} .ktap .kw{display:none} .ktap .kw:first-child{display:flex;margin:-14px 0 -4px} .kw__s{display:none} .kw__l{display:inline}
   .khand{gap:14px} .kh .kc__art{height:108px} .kh .pic .art--jersey{width:128px} .kh .pic .art--helmet{width:118px} .kh .pic.is-two .art{width:84px} .kh__name{--fs:1.7rem}
   .khero .hero__in{grid-template-columns:minmax(0,1fr) auto}
+  #k-group:has(>.kg){margin:-76px 170px 0 212px}      /* your group stands in the same row as the switch */
+  /* the tags sit beside the NFL and NBA switch and the sticker is smaller: the first row of cards with its buttons is on a 13 inch screen without a scroll */
+  #k-group:empty+#k-cols.is-tap .khero{margin:-76px 0 0;pointer-events:none} #k-group:empty+#k-cols.is-tap .khero .hero__in{pointer-events:auto} #k-group:empty+#k-cols.is-tap .khero .hero__tags{min-height:54px;align-items:center;margin:0 150px 8px 208px} #k-group:empty+#k-cols.is-tap .khero .hero__s svg{width:132px;margin-right:10px} #k-group:empty+#k-cols.is-tap .khero h1{font-size:5rem} #k-group:empty+#k-cols.is-tap .khero .sub{margin-top:8px;font-size:1.12rem} #k-group:empty+#k-cols.is-tap #k-board .hd{margin-top:14px}
   .kzone,.kexile{left:-14px;right:-14px;border-radius:22px} .kzone__l{left:14px;right:14px} .kexile>b{left:14px} .kexile__a{right:14px}
   .ar .duo .kbar__no,.ar #k-duo .kbar__no{display:block;align-self:center} .kback{display:none}
 }
@@ -169,3 +172,16 @@
 @media (max-width:999px){.khero.is-quick,.khero.is-inv{margin-bottom:14px} .khero.is-quick .hero__s,.khero.is-inv .hero__s{display:none} .khero.is-quick .hero__in,.khero.is-inv .hero__in{grid-template-columns:minmax(0,1fr)} .khero.is-quick h1,.khero.is-inv h1{font-size:clamp(1.9rem,11vw,3.7rem);white-space:nowrap} .khero.is-quick .hero__tags,.khero.is-inv .hero__tags{margin-bottom:9px} .khero.is-quick .sub,.khero.is-inv .sub{margin-top:6px}}
 .is-inv>.kotop{display:none} .ar .kinline{display:inline;min-height:0;padding:0;font:inherit;line-height:inherit}
 @media (min-width:360px) and (max-width:999px){.is-quick #k-how,.is-quick .kg .guys,.is-quick .kg .btn{display:none} .is-quick #k-group{position:relative;margin:-70px 0 16px 200px} .is-quick .kg{margin:0} .is-quick .kg__name{min-height:54px;padding-left:15px}}
+
+/* a phone shows a button to press before the first scroll: the sticker stands beside the tags, the line runs the full width, the slip stays slim until somebody is on it */
+@media (max-width:999px){
+  .kotop{margin-bottom:12px} .is-tap .khero{margin-bottom:0} .is-tap .khero .hero__tags{margin-bottom:9px} .is-tap .khero .hero__in{gap:7px 10px} .is-tap .khero .hero__t{display:contents} .is-tap .khero .sub{grid-column:1/-1;max-width:none;margin:0;font-size:clamp(.9rem,3.9vw,1rem)} .is-tap .khero .hero__s{grid-row:1;grid-column:2;margin:-44px 0 -8px} @media (max-width:359px){.is-tap .khero .hero__s{margin:-4px 0} .is-tap .khero .hero__s svg{width:84px} .ktap .kw h2{font-size:1.4rem;white-space:nowrap} .ktap .kw .btn{padding:0 11px;gap:7px;font-size:.88rem;white-space:nowrap}} .big-text .is-tap .khero .hero__s{margin:0}
+  .ko:has(.is-tap){padding-top:12px} .is-tap .ktap{padding-top:4px} .is-tap .ktap .kw:first-child{margin:8px 0 -8px}
+  @media (min-width:360px){.is-quick #k-group{margin-top:-66px}} .is-quick .khero:not(.is-quick) h1{font-size:clamp(1.7rem,8.5vw,3.7rem)} .is-inv .kin{margin-bottom:12px;padding:14px 16px 10px} .is-inv .kin__s{margin-top:6px} .is-inv .kin__f{margin-top:9px} .is-inv .kin__g{gap:3px} .is-inv .kin__g .guy{width:min(42px,100%)} .is-inv .kin__n{width:38px;height:38px} .is-inv #k-bar:not(:has(.kslot.is-on)){display:none}      /* an invited friend sees the first two buttons too: the slip comes with the first pick */
+  #k-bar:not(:has(.kslot.is-on)){padding-top:6px;padding-bottom:10px} #k-bar:not(:has(.kslot.is-on)) .kbar__in{padding:6px 7px;border-radius:20px} #k-bar:not(:has(.kslot.is-on)) .kslot{height:44px;width:48px;border-radius:13px} #k-bar:not(:has(.kslot.is-on)) .btn{min-height:44px;border-radius:14px;font-size:1.22rem}
+  .is-tap .ktap .kw+.kc .kb{animation:knudge 1.15s 1.3s ease-in-out 4} .is-tap .ktap .kw+.kc .kb+.kb{animation-delay:1.45s} #k-duo:has(#k-bar .kslot.is-on) .ktap .kb{animation:none}
+}
+@keyframes knudge{40%{transform:translateY(-3px);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 0 0 4px rgba(234,240,255,.42),0 7px 0 #16258F}}
+@media (prefers-reduced-motion:reduce){.is-tap .ktap .kb{animation:none!important}}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff}}

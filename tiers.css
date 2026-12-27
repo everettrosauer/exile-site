@@ -127,7 +127,7 @@ html.tl-tight .ar-main{padding-top:6px;padding-bottom:10px}
 
 /* ---------- a laptop: the board is big, the bench or the stage stands next to it ---------- */
 @media (min-width:1000px){
-  html.tl-tight .ar-main{padding-top:14px;padding-bottom:26px} .sets{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px} .set{min-height:212px;padding:16px 18px} .set__a{top:16px} .set__a i{width:112px;margin-left:-56px} .set--us{grid-column:span 2;min-height:212px} .set--us .set__a{width:260px;right:34px;top:38px} .set--us .set__a i{width:118px;margin-left:-59px} .set__t b{font-size:1.6rem} .mades{grid-auto-columns:300px}
+  html.tl-tight .ar-main{padding-top:14px;padding-bottom:26px} .sets{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px} .set{min-height:212px;padding:16px 18px} .set__a{top:16px} .set__a i{width:112px;margin-left:-56px} .set--us{grid-column:span 2;min-height:212px} .set--us .set__a{width:260px;right:34px;top:38px} .set--us .set__a i{width:118px;margin-left:-59px} .set__t b{font-size:1.6rem} .mades{grid-auto-columns:300px} .ar-main .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   html.tl-deep .tl-boot--play,.tl-boot2{display:grid;grid-template-columns:minmax(0,1fr) 372px;grid-template-rows:46px minmax(0,1fr);gap:14px 22px;height:calc(100dvh - 130px)} html.tl-deep .ar-main{padding-top:14px} .tl-sk1{grid-column:1/-1} .tl-sk2{height:auto} .tl-sk4{display:none}
   .th{margin-bottom:14px} .th__t .big{--fs:2.700rem} .ar .th__s button{padding:0 18px;font-size:.9rem}
   .is-play .tl-in{display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:22px;align-items:stretch} .is-play .vsbar{width:max-content;padding-right:20px}

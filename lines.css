@@ -142,3 +142,11 @@ html.is-app footer.ln-foot{display:block} .ar .ln-foot{padding-inline:0} .ln-foo
 @media (prefers-reduced-motion:reduce){.fl,.cake__f,.pbars i,.gx.is-hey{animation:none}}
 /* nothing moves behind an open pop out: it would only make the blur work for nobody */
 body:has(dialog[open]) main *{animation-play-state:paused}
+
+/* a phone sees the first game with its prices before the first scroll: a smaller top, tighter rows */
+@media (max-width:599px){
+  .ln{padding-top:10px} .ln-hero{margin-bottom:11px} .ln-hero .hero__in{gap:0 10px} .ln-hero h1{font-size:clamp(3rem,16.5vw,5rem)} .ln-hero .sub{max-width:none;margin-top:6px;font-size:.88rem;line-height:1.35} .ln-hero__s{width:clamp(74px,22.5vw,110px);margin:-6px 0}
+  .ln-bar{gap:9px 10px} .ln-body{margin-top:8px}
+}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .linkbtn:hover{color:#fff}}

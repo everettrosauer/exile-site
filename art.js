@@ -304,7 +304,7 @@
   }
   function team(t, l){
     const k = abbr(t, l); l = l || (k && !NFL[k] ? "nba" : "nfl");
-    if (l === "nba") { const a = NBA[k] || ["", "", "", "#2437C9", "#FFFFFF", "#8EA4FF", "#FFFFFF", "#0A1440", "#8EA4FF", "panel", "vee", "flat"]; return {k, league:l, city:a[0], nick:a[1], chest:a[2], c1:a[3], c2:a[4], c3:a[5], n:a[6], o:a[7], g:a[8], cut:a[9], neck:a[10], bend:a[11], h:a[3], m:a[4]}; }
+    if (l === "nba") { const a = NBA[k] || ["", /^[A-Z]{4,12}$/.test(t) ? t[0] + t.slice(1).toLowerCase() : "", "", "#2437C9", "#FFFFFF", "#8EA4FF", "#FFFFFF", "#0A1440", "#8EA4FF", "panel", "vee", "flat"]; return {k, league:l, city:a[0], nick:a[1], chest:a[2], c1:a[3], c2:a[4], c3:a[5], n:a[6], o:a[7], g:a[8], cut:a[9], neck:a[10], bend:a[11], h:a[3], m:a[4]}; }
     const a = NFL[k] || PLAIN; return {k, league:l, city:a[0], nick:Object.keys(NICK).find(n => NICK[n] === k) || "", chest:a[0].toUpperCase(), c1:a[1], c2:a[2], c3:a[3], n:a[4], o:a[5], g:a[6], cut:a[7], h:a[8], m:a[9], s1:a[10], s2:a[11]};
   }
   function paint(el, c){ [["c1", c.c1], ["c2", c.c2], ["c3", c.c3], ["g", c.g], ["h", c.h], ["m", c.m]].forEach(([k, v]) => v && el.style.setProperty("--" + k, v)); return el; }

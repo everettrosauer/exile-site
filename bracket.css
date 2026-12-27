@@ -91,3 +91,4 @@
 @media (min-width:1000px){.bk-main[data-view="pick"]+.bk-treebox{position:relative} .bk-blank{position:absolute;right:392px;top:-12px;margin:0}}
 /* while it loads on a laptop: one row of buttons and the wide tree, as high as they will be (geo in bracket.js: 1240 by 462) */
 @media (min-width:1000px){.bk-main[data-view="pick"]>.bk-sk{height:44px;border-radius:14px} .bk-sk--tree{height:auto;aspect-ratio:1240/462;max-height:462px}}
+@media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */

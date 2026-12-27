@@ -55,8 +55,9 @@
 .stw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:2px 0 18px;padding:14px 16px;border-radius:20px;background:rgba(6,12,52,.5);box-shadow:var(--ring)} .stw .n{font-size:2.3rem} .stw small{display:block;margin-top:2px;font-size:.8rem;color:var(--mute)} .stw__w{display:flex;align-items:center;justify-content:flex-end;gap:9px} .stw__w svg{width:42px;height:42px} .stw .stw__w .n{font-size:3.1rem;color:#FFE08A} .stw .stw__m{align-self:start;padding:5px 8px;border-radius:9px;background:rgba(255,255,255,.13);font-size:1.15rem}
 @media (min-width:1000px){
   .slx{display:grid;gap:12px} .slx__m,.slx__s{display:none} .slx__h{margin:0;color:var(--mute);font-size:.84rem;line-height:1.35;text-align:center} .duo .kslot.is-far{display:none} .duo .kslot{height:60px} .cn{height:54px} .cn svg{max-width:52px} .cn .n{font-size:1rem;padding:3px 6px 2px} .sld{margin-top:2px}
-  .sldice{display:none!important} .slnav .flt{flex:1;margin:0} .slnav{margin-bottom:14px}
-  .slh{margin-bottom:14px} .slh h1 span{margin-left:.06em} .slh__s{grid-row:1/3;grid-column:2;width:132px;margin:-12px 0 -14px} .ar .slh .sub{grid-column:1} .flt .find{max-width:360px;margin-left:auto}
+  .sldice{display:none!important} .slnav .flt{flex:1;margin:0} .slnav{margin-bottom:8px}
+  /* the line stands beside the headline and the rails move up: the first row of cards has its buttons on a 13 inch screen without a scroll */
+  .slm{padding-top:12px} .slh{grid-template-columns:auto minmax(0,1fr) auto;align-items:end;column-gap:24px;margin-bottom:10px} .slh h1 span{margin-left:.06em} .slh__s{grid-row:1;grid-column:3;width:92px;margin:-10px 6px -10px 0} .ar .slh .sub{grid-column:2;grid-row:1;margin:0 0 11px} .flt .find{max-width:360px;margin-left:auto} #board>.rr{margin-top:-4px} #board>.rr+.rr{margin-top:-13px} #feed>.slhd:first-child{margin-top:8px}
   .duo>#side{position:sticky;top:98px} #feed .kgrid{grid-auto-flow:dense}
   .pair .hot{width:158px} .pair .hot__a{height:108px} .pair .hot__a .pic .art--jersey{width:128px} .pair .hot__n{padding-top:10px;gap:6px} .pair .hot .kb{margin:14px 10px 15px}
 }
@@ -134,8 +135,22 @@ dialog.prn{position:fixed;inset:0;z-index:80;display:block;width:100%;max-width:
 /* ---------- before the data lands ---------- */
 .slsk{display:block;border-radius:16px} .slsk--seg{width:196px;height:54px;flex:none} .slsk--find{flex:1;height:54px} .slsk--chip{width:104px;height:44px} .slsk--gm{width:158px;height:54px} .slsk--h{width:190px;height:26px} .slsk--card{height:322px;border-radius:22px} .slsk--tray{flex:1;height:50px} .slsk--bank{height:128px;border-radius:24px} .slsk--tkt{height:300px;margin-top:26px;border-radius:18px}
 @media (min-width:1000px){.slsk--tray{height:300px;flex:none}}
+@media (min-width:1000px) and (max-height:800px){.ar .slh h1{font-size:4.3rem} .ar .slh .sub{margin-bottom:8px}}
+/* the slip with six players and its button fits a MacBook window: smaller seats on a low screen, on a very low one the empty seat and the line of help go too */
+@media (min-width:1000px) and (max-height:900px){.slm .duo .kbar__in{gap:10px;padding:16px 18px 18px} .slm .duo .kslots{gap:6px} .slm .duo .kslot{height:50px} .slm .duo .slx{gap:8px} .slm .duo .sld{height:36px;margin:0}}
+@media (min-width:1000px) and (max-height:780px){.slm .duo .kslot{height:44px} .slm .duo .kslots:has(>.is-on:nth-child(3)) .is-next,.slm .duo .kslots:has(>.is-on:nth-child(3))~.slx .slx__h{display:none} .slm .duo .cn{height:46px} .slm .duo .sld{height:30px} .ar .slm .duo .kbar .btn{min-height:54px}}
 @media (prefers-reduced-motion:reduce){.kbar.is-up .kbar__in,.slh__s svg,.penny.is-flip,.penny__e,.slx__m.is-jump,.prn__roll,.prn__t,.prn__a,.prn__c,.kc.is-rise,.tkt.is-rise,.is-fresh .tkr__a .art,.is-fresh .tkr__w,.tkt__st.is-slam{animation:none} .mc__i,.lane i,.lad i{transition:none}}
 .slgo .btn{white-space:nowrap} dialog.prn--in:not(:has(.is-tight)) .prn__a{background:none}
 /* a phone with the browser's bars: the ticket is a little smaller, so all three buttons stand on the screen */
 @media (max-height:720px){.prn__in{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))} .ar .prn--in .prn__t{margin-bottom:8px;font-size:3rem} .prn--in .prn__m .prn__p{padding-bottom:4px} .prn--in .is-fresh .tkt__h{min-height:66px;padding-top:15px;padding-bottom:9px} .prn--in .tkr{min-height:54px} .prn--in .prn__a{gap:10px;margin-top:0;padding-top:10px} .prn--in .prn__a .btn--loud{min-height:54px} .prn--in .is-tight .tkt__f{display:none} .prn--in .prn__g>span{grid-template-columns:40px minmax(0,1fr);padding:5px 12px} .prn--in .prn__g svg{width:40px}}
 @media (max-height:600px){.prn--in .tkt__f{display:none}}
+
+/* a phone shows a whole card with its buttons before the first scroll: the headline is one line, and on a short phone the games row waits until a game is picked (the search finds teams too) */
+@media (max-width:999px){
+  .slh{gap:0 8px;margin-bottom:9px} .ar .slh h1{font-size:clamp(2.2rem,13.3vw,4.6rem);white-space:nowrap} .ar .slh .sub{grid-column:1;margin-top:7px;font-size:.86rem} .slh__s{grid-row:1/3;grid-column:2;width:clamp(72px,22vw,120px);min-height:72px;margin:-8px 0 -6px} .slnav,.flt{margin-bottom:8px}
+  .slm .slhd{margin-top:8px} .slm .kgrid+.slhd,#own .slhd{margin-top:28px} .slhow{margin-left:-3px}
+}
+@media (max-width:999px) and (max-height:760px){#games:not(:has([aria-pressed="true"])){display:none}}
+@media (max-width:359px){.ar .slm .sldice{gap:0;padding:0 14px;font-size:0} .slm .slhd h2{font-size:1.24rem}} .big-text .slnav{flex-wrap:wrap}
+/* a laptop answers the mouse */
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .gm:hover{background:rgba(30,46,140,.8)} .rr__b:hover{transform:scale(1.08)} .pny__f:hover{filter:brightness(1.12);transform:translateY(-3px)} .pny__f{transition:transform .15s} .hot__t:hover{filter:brightness(1.1)} .flt .find{cursor:text}}

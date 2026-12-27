@@ -128,8 +128,9 @@
   const byTime = (a, b) => start(a) - start(b) || (a.id < b.id ? -1 : 1);
   const groups = () => {
     const all = D.games.slice().sort(byTime), out = [], put = (k, title, list, o) => { if (list.length) out.push(Object.assign({k, title, list}, o)); }, live = all.filter(x => isLive(x)), up = all.filter(isOpen), done = all.filter(isDone);
-    put("live", "On now", live, {dot:true});
+    const yours = !up.length || live.some(x => rec.p[x.id]), on = () => put("live", "On now", live, {dot:true}); if (yours) on();      /* games you can still pick stand before games that started without you */
     if (lg === "nba") put("up", up.length === all.length ? "Every game" : "Up next", up); else { const by = new Map(); up.forEach(x => { const w = x.tbd ? "Time to come" : AR.windowOf(x.starts); by.set(w, (by.get(w) || []).concat(x)); }); by.forEach((l, w) => put(w, w, l, {time:l[0].tbd ? "" : AR.time(l[0].starts)})); }
+    if (!yours) on();
     put("done", "Finished", done.filter(x => counts(x) && rec.at)); put("old", rec.at ? "Over before you got here" : "Already over", done.filter(x => !(counts(x) && rec.at)), {mini:true}); return out;
   };
   const list = () => {
@@ -141,7 +142,7 @@
         if (!x.mini && one(x)){ let run = 0; for (let j = a; j >= 0 && one(small[j]); j--) run++; if (run % 2 === 0 || one(small[a + 1])) s.classList.add("is-half"); }
         s.append(h("div", "hd pk-hd", h("h2", null, x.dot ? el("i", "livedot") : null, x.title, x.time ? el("small", null, x.time) : null), el("span", "pk-hd__n")), x.mini ? h("div", "minis", ...x.list.map(mini)) : h("div", "pk-grid rise", ...x.list.map(y => { const c = (cards.get(y.id) || make(y)).c; c.style.setProperty("--i", i++); return c; }))); return s;
       }));
-      if (!D.games.length) box.replaceChildren(h("div", "pan none", STK.empty("games"), el("h2", null, "No games"), el("p", null, lg === "nba" ? "Nobody plays that day." : "Nobody plays that week."), D.next ? h("div", "actions", btn("Go to the next one", "btn is-go", () => go(D.next))) : null));
+      if (!D.games.length) box.replaceChildren(h("div", "pan none", STK.empty("games"), el("h2", null, "No games"), el("p", null, AR.off(lg) || (lg === "nba" ? "Nobody plays that day." : "Nobody plays that week.")), D.next ? h("div", "actions", btn("Go to the next one", "btn is-go", () => go(D.next))) : null));
     }
     gs.forEach(x => { const s = box.querySelector(`[data-k="${CSS.escape(x.k)}"] .pk-hd__n`); if (!s) return; const n = x.list.filter(y => isOpen(y) && !rec.p[y.id]).length, o = x.list.filter(isOpen).length; s.replaceChildren(...(x.mini ? [el("span", null, "Counts for nobody")] : o ? [n ? el("span", null, n + " to pick") : h("span", "is-all", ico("check"), "All picked")] : [])); });
   };
@@ -153,7 +154,7 @@
     const box = $("pk-side"); let sb = box.querySelector(".pk-sb");
     if (!sb){ const who = (cls, pic, name) => h("div", "pk-sb__who " + cls, pic, el("b", null, name)); sb = h("div", "pan pk-sb", h("div", "pk-sb__top", who("is-you", h("span", "pk-me", AR.guy({id:meId, me:true})), "You"), h("div", "pk-sb__mid"), who("is-him", h("span", "pk-face", face(moodNow || "smug")), "The books")), el("p", "pk-sb__say"), h("div", "pk-sb__seg"), h("div", "pk-sb__can"), h("div", "pk-tools")); const pop = el("span", "pk-pop"); pop.setAttribute("aria-hidden", "true"); sb.querySelector(".is-him").append(pop); box.replaceChildren(sb); }
     const mid = sb.querySelector(".pk-sb__mid"), mode = !t.G.length ? "none" : t.started && rec.at ? "score" : "count";
-    if (mid.dataset.m !== mode){ mid.dataset.m = mode; mid.replaceChildren(...(mode === "score" ? [el("b", "n"), el("i", null, ":"), el("b", "n")] : mode === "count" ? [el("b", "n"), el("small", null)] : [el("small", null, "No games to pick")])); }
+    if (mid.dataset.m !== mode){ mid.dataset.m = mode; mid.replaceChildren(...(mode === "score" ? [el("b", "n"), el("i", null, ":"), el("b", "n")] : mode === "count" ? [el("b", "n"), el("small", null)] : [el("small", null, AR.off(lg) || "No games to pick")])); }
     if (mode === "score"){ const [a, b] = mid.querySelectorAll(".n"); roll(a, t.me.pts); roll(b, t.his.pts); } else if (mode === "count"){ roll(mid.firstChild, t.picked); mid.lastChild.textContent = "of " + t.G.length + " picked"; }
     const say = sb.querySelector(".pk-sb__say"), diff = t.me.pts - t.his.pts, soon = t.open.slice().sort(byTime)[0]; say.className = "pk-sb__say" + (mode === "score" ? (diff > 0 ? " is-up" : diff < 0 ? " is-down" : "") : "");
     if (mode === "score") AR.fill(say, el("b", null, t.done ? (diff > 0 ? "You beat him by " + diff : diff < 0 ? "He beat you by " + -diff : "A tie") : lead(t.me.pts, t.his.pts)), el("span", null, t.left ? AR.plural(t.left, "game") + " left" : "All over"));

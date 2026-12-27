@@ -87,3 +87,4 @@ html.calm .bx__s.is-new,html.calm .is-dealt .bg__g .bx,html.calm .bg__w .is-new{
 .is-blank .nrow{display:none} @media (min-width:900px),(min-height:760px){.nscore{display:none}} @media (min-width:900px){.nrow .names{margin:0}}
 /* a phone opens on the games, the rules wait below */
 @media (max-width:899px){.lob{display:flex;flex-direction:column} .lob__l{display:contents} .lob .rules{order:3;margin-top:26px} .lob__r{order:2}}
+@media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */

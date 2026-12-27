@@ -130,3 +130,7 @@ button.gr-x{cursor:pointer;transition:transform .08s,box-shadow .08s,filter .15s
 }
 @media (min-width:600px) and (max-width:999px){.gr{max-width:680px} .gr-c,.gr-c--sk{min-height:124px} .gr-x{min-height:140px} .gr-pic svg,.gr-art{height:74px} .gr-pic__t{font-size:1.9rem} .gr-x__name{--fs:1.4rem} .gr-c__t{font-size:.84rem} .gr-c__t.is-long{font-size:.8rem}}
 @media (prefers-reduced-motion:reduce){.gr-x.is-first .gr-x__plus,button.gr-c,button.gr-x,.gr-x.is-new,.gr-x.is-new .gr-x__pic,.gr-x.is-new .gr-x__pts,.gr-x__foil::after,.gr-x.is-no,.gr-x__cross .ico,.gr-corner.is-pop b,.gr-balls i{animation:none!important}}
+/* the whole board fits the window of a MacBook: smaller headline, the boxes share what is left */
+@media (min-width:1000px) and (max-height:880px){.ar .gr-top h1{font-size:4.4rem} .gr-top .hero__s svg,.gr-sticker{width:84px} .gr>.gr-top,.gr>.gr-bar{margin-bottom:10px} .gr-b{gap:11px;padding:14px} .gr-c,.gr-c--sk{min-height:100px;padding:7px 8px 8px} .gr-x{min-height:clamp(104px,calc((100svh - 380px)/3),146px)} .gr-pic svg,.gr-art{height:56px} .gr-pic--team svg{height:60px} .gr-pic__t{font-size:1.8rem} .gr-corner b{font-size:4rem} .gr-x__plus{width:50px;height:50px;padding:11px}}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff}}
+@media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */
