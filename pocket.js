@@ -187,6 +187,8 @@
       if (hear(r) && waits(open()).some(x => knows(x.game))){ await lift().catch(() => {}); r = await ask("me", b).catch(() => r); } return over(r);      /* the server has just learned a game: what waited for that goes up now */
     } catch (e) { return mend(action, b, e); }
   };
+  /* The flame somebody shares with a friend (/flame): "strip" goes under a result, "row" on the front page and on /me. null when no fire burns on this phone, then nothing is loaded */
+  AR.flame = kind => { const s = AR.store.get("flame"); if (!s || !s.F || !Object.values(s.F).some(x => x && x.me)) return null; const at = AR.h("div", "flp-at"), go = () => window.FLP ? FLP[kind](at) : at.remove(); at.style.cssText = "grid-column:1/-1;min-height:76px"; if (window.FLP) go(); else { const n = EX.el("script"); n.src = "/flame-strip.js"; n.onload = go; n.onerror = () => at.remove(); document.head.append(n); } return at; };
   /* What a daily game shows when it is over: xp counting up, a level bar, new badges. r: the answer of "score". Hand the node to the result screen. */
   AR.prize = r => {
     const {h, el} = {h:AR.h, el:EX.el}, l = r.level, to = l.next ? (r.xp - l.at) / (l.next - l.at) : 1, was = l.next ? Math.max(0, (r.xp - (r.gained || 0) - l.at) / (l.next - l.at)) : 1, bar = h("span", "meter", el("i")), n = el("b", "n"), box = h("div", "prize pan");
@@ -195,10 +197,12 @@
     if (r.flame && r.flame.days) box.append(h("span", "prize__f", window.STK ? STK.flame(r.flame.days) : null, el("small", null, AR.plural(r.flame.days, "day"))));
     n.textContent = r.gained ? "+0" : AR.num(r.xp); if (!r.gained) bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); else setTimeout(() => { bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); AR.roll(n, 0, r.gained || 0, v => "+" + Math.round(v)); }, 250);
     if (r.badges && r.badges.length) box.append(h("div", "prize__b", ...r.badges.map(b => h("span", null, window.STK ? STK.badge(b.k, true) : null, h("span", null, el("b", null, b.name), el("small", null, b.text))))));
+    /* somebody who shares a fire with a friend: is it safe for today (flame-strip.js) */
+    const fire = SEVEN.includes(location.pathname.slice(1)) && AR.flame("strip"); if (fire) box.append(fire);
     /* somebody who sits at a table of /seven sees how it looks there now (seven-strip.js) */
     const seat = AR.store.get("seven"); if (SEVEN.includes(location.pathname.slice(1)) && seat && seat.T && Object.values(seat.T).some(x => x && x.me)){ const at = h("div"), go = () => { if (window.S7P) S7P.strip(at); }; at.style.cssText = "grid-column:1/-1;min-height:70px"; box.append(at); if (window.S7P) go(); else { const s = el("script"); s.src = "/seven-strip.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
     /* everybody else sees who they just passed in their division (climb.js). Never both strips, so the result stays in sight */
-    else { const at = h("div"), go = () => { if (window.CLB) CLB.strip(at, r); else at.remove(); }; at.style.cssText = "grid-column:1/-1;min-height:66px"; box.append(at); if (window.CLB) go(); else { const s = el("script"); s.src = "/climb.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
+    else if (!fire) { const at = h("div"), go = () => { if (window.CLB) CLB.strip(at, r); else at.remove(); }; at.style.cssText = "grid-column:1/-1;min-height:66px"; box.append(at); if (window.CLB) go(); else { const s = el("script"); s.src = "/climb.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
     return box;
   };
 })();

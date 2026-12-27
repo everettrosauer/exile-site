@@ -97,6 +97,7 @@
     group(tap); head(tap); card(); life(tap); house(tap); hand(tap); reminder(tap); acts(tap); list(tap); doors(tap); start(tap); board(tap); past(tap); bar(tap); const rest = t => { demo(t); later(t); }; if (first_) (window.requestIdleCallback || setTimeout)(() => S && rest(!!S.board && tapping()), window.requestIdleCallback ? {timeout:900} : 200); else rest(tap); first_ = false;
     document.body.classList.toggle("has-tray", !$("k-bar").hidden); document.body.classList.toggle("is-in", !tap && !!my()); $("k-duo").classList.toggle("duo", tap); $("k-cols").classList.toggle("is-tap", tap); $("k-cols").classList.toggle("is-lone", (early(tap) || (!tap && !!my() && !!till() && !begun())) && lonely()); $("k-cols").classList.toggle("is-solo", !tap && !!my() && !!S.board && lonely()); const lone = !tap && $("k-list").hidden && $("k-past").hidden; $("k-cols").classList.toggle("is-one", lone && !!S.board); $("k-cols").classList.toggle("is-bare", lone && !S.board); $("k-cols").classList.toggle("is-on", !tap && live() && !!my()); $("k-cols").classList.toggle("is-big", !!S.group && S.group.players > 12);
     const main = $("main").classList; main.toggle("is-inv", !!S.invite && !S.group); document.body.classList.toggle("is-guest", tap && !!S.invite && !S.me); main.toggle("is-quick", tap && !!S.group && !edit);
+    if (window.RV) RV.door("knockout", S); else if (AR.store.get("rivals") && !parts.rv){ parts.rv = 1; const x = el("script"); x.src = "/rivals-brain.js"; x.onload = () => { if (S && window.RV) RV.door("knockout", S); }; document.head.append(x); }      /* our chat is in a fight with another one: a row under the head (rivals-brain.js) */
   }
   const clock = (iso, cls) => { const n = AR.count(el("b", cls), iso, () => setTimeout(() => load(true), 1500)); return n; };
 
@@ -274,8 +275,9 @@
   }
   /* What a group has besides the board. After the picks, never while somebody is picking. */
   function doors(tap){
+    const again = () => { const a = h("a", "klife__a krew", AR.sticker("rewind"), h("span", null, el("b", null, "Last night, again."), el("small", null, "The whole night in 60 seconds")), ico("next")); a.href = "/rewind?league=" + sport; return a; }; if (!tap && !S.board) return part("k-doors", ["rewind", sport], () => [again()]);      /* nothing to do here right now: /rewind */
     const g = S.group, two = g && g.players > 1; if (tap || !S.board || (!two && !my())) return part("k-doors", null); const on = live(), q = two ? "?g=" + encodeURIComponent(g.id) : "";
-    part("k-doors", [two && g.id, on, has()], () => [h("nav", "kdoors", ...[two && ["group", "Your group", "Table, chat, history", "/group" + q], has() && ["sweat", "The sweat", "All you have riding", "/sweat"], ["tv", "TV mode", on ? "Games are on" : "For the big screen", "/tv" + q], ["duel", "1 on 1", "Dare one friend", "/duel"], !two && ["slips", "Slips", "Free coins", "/slips"]].filter(Boolean).slice(0, 4).map(([k, t, sub, href]) => { const a = h("a", "kdoor", AR.sticker(k), el("b", null, t), el("small", null, sub)); a.href = href; return a; }))]).firstChild.setAttribute("aria-label", two ? "More for " + g.name : "More to play");
+    part("k-doors", [two && g.id, on, has(), sport], () => [h("nav", "kdoors", ...[two && ["group", "Your group", "Table, chat, history", "/group" + q], has() && ["sweat", "The sweat", "All you have riding", "/sweat"], ["tv", "TV mode", on ? "Games are on" : "For the big screen", "/tv" + q], ["duel", "1 on 1", "Dare one friend", "/duel"], !two && ["slips", "Slips", "Free coins", "/slips"]].filter(Boolean).slice(0, 4).map(([k, t, sub, href]) => { const a = h("a", "kdoor", AR.sticker(k), el("b", null, t), el("small", null, sub)); a.href = href; return a; })), has() && again()]).firstChild.setAttribute("aria-label", two ? "More for " + g.name : "More to play");
   }
 
   /* ---------- the red line, while you watch. Somebody crosses it: the two of them, over the whole screen, for three seconds ---------- */
@@ -515,8 +517,9 @@
   /* A name and a number. After the text code the picks go in by themselves. */
   function who(again){
     const form = el("form"), name = AR.field("Your name, as friends will see it", {type:"text", maxlength:"40", autocomplete:"name", placeholder:"First name works", id:"k-name"}), ph = AR.phoneBits(true, link(code)), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), st = near(AR.status(), go, ph.fine); go.type = "submit"; go.id = "k-go"; form.noValidate = true; name.i.value = box.get("name") || "";
+    name.i.enterKeyHint = "next"; name.i.addEventListener("keydown", e => { const t = form.querySelector("#k-phone"); if (e.key !== "Enter" || !t || t.value.trim()) return; e.preventDefault(); t.focus(); });      /* "next" on the keyboard goes on to the number, it does not complain that there is none */
     const art = h("div", "kart ktray", ...mine.slice(0, 3).map(p => AR.pic(line(p.l)))), wait = !S.invite && window.HOUSE ? btn(again ? "Not now. Back to Penny" : "Not now. Just play Penny", "linkbtn klater kpenny", () => again ? AR.shut() : solo()) : btn("Later. Keep my 3 on this phone", "linkbtn klater", () => { AR.shut(); AR.toast("Your 3 wait on this phone. Save them before " + nb(whenZ(mine.map(p => line(p.l).starts).concat(S.board.shut_at).sort((x, y) => Date.parse(x) - Date.parse(y))[0])) + "."); });
-    form.append(el("p", "sub", "Save your spot. We text you a code and nothing else."), name.f, ...ph.kids, st, go, wait, ph.fine);
+    form.append(el("p", "sub", "Save your spot" + (S.invite && S.invite.name ? " in " + S.invite.name : "") + ". We text you a code and nothing else."), name.f, ...ph.kids, st, go, wait, ph.fine);
     form.addEventListener("submit", e => { e.preventDefault(); if (go.disabled) return; const n = name.i.value.trim(); if (n.length < 2){ st.say("Add your name so friends know who you are.", true); name.i.focus(); return; } box.set("name", n); const f = done(n); f.failed = async x => { if (fail(x)) return; await load(true); if (S.me && tapping()) lock(); else AR.shut(); AR.toast(why(x, true), true); }; ph.send(st, go, f); });
     if (wait.classList.contains("kpenny")) wait.prepend(STK.penny("happy", true)); AR.sheet("Almost in", art, form); const ready = name.i.value.trim().length < 2 ? name.i : form.querySelector("#k-phone"); if (ready) ready.focus({preventScroll:true});      /* ready to type */
   }
@@ -635,7 +638,7 @@
     });
   }
   /* what else there is to do until the next board */
-  function later(tap){ if (tap || (S.board && !has() && S.board.status === "open" && live())) return part("k-next", null); const in_ = !!my() && S.board.status === "open"; part("k-next", ["next", in_], () => [in_ ? fold("next", "More games", "Play while you wait", AR.next("knockout")) : AR.next("knockout")]); }
+  function later(tap){ if (tap || (S.board && !has() && S.board.status === "open" && live())) return part("k-next", null); part("k-next", ["next"], () => [AR.next("knockout")]); }
 
   /* ---------- how it works ---------- */
   function how(){

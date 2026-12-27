@@ -2,6 +2,7 @@
 <html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free NFL and NBA games online, new every day | Exile</title>
 <meta name="description" content="Play free NFL and NBA games right in your browser. Guess the player, fill the grid, rip a pack, run a survivor pool with friends. New ones every day.">
@@ -23,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,7 +71,7 @@
   <section class="found" id="g-found" aria-live="polite" hidden></section>
   <div class="hall" id="g-hall">
     <section class="gnew" id="g-new" data-kind="friends" aria-label="New in the hall"><div class="skel gnew__skel"></div></section>
-    <section data-kind="friends" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2><span class="hd__n">One link and they are in</span></div><div id="g-ko"><div class="skel ko__skel"></div></div><div class="gsg" id="g-friends"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
+    <section data-kind="friends" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2><span class="hd__n">One link and they are in</span></div><div id="g-ko"><div class="skel ko__skel"></div></div><div class="gwide" id="g-wide"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div></div><div class="gsg" id="g-friends"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
     <section data-kind="picks" aria-labelledby="g-h2"><div class="hd"><h2 id="g-h2">Call your shot</h2><span class="hd__n">Free coins</span></div><div class="gsg" id="g-picks"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
     <section data-kind="daily" aria-labelledby="g-h3" hidden><div class="hd"><h2 id="g-h3">New every day</h2></div><div class="gsg" id="g-daily"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
     <section data-kind="live" aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Game day</h2><span class="hd__n">While it is on TV</span></div><div class="gsg" id="g-live"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
@@ -81,7 +82,7 @@
   <nav class="garound" id="g-around" aria-label="More of Exile"></nav>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">Free sports games, all in one hall</h2>
-    <p class="about__p">Almost 50 free games about the NFL and the NBA, some for you alone and some for the whole group chat. The daily ones change every night, so there is always something to brag about at breakfast.</p>
+    <p class="about__p">About 50 free games about the NFL and the NBA, some for you alone and some for the whole group chat. The daily ones change every night, so there is always something to brag about at breakfast.</p>
     <ol class="about__s"><li><span><b>Pick one</b>Tap a sticker, or hit Surprise me and let the hall decide.</span></li><li><span><b>Play it</b>Most daily games take two minutes. No app store, no waiting.</span></li><li><span><b>Send it</b>Drop your score in the chat and see who bites.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Are the games really free?</summary><p>Yes, all of them. There is nothing to buy. Coins are free too and worth nothing.</p></details>
