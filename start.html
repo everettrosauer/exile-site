@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick 3. Don't get exiled. | Exile</title>
+<meta name="description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home every week. NFL and NBA. No money, no prizes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Pick 3. Don't get exiled.">
+<meta property="og:description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home every week. NFL and NBA. No money, no prizes.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/knockout-og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/start.css">
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main st">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+
+  <!-- somebody new: the pitch, a stadium, and one real card -->
+  <section class="pitch" id="pitch" aria-labelledby="pitch-h">
+    <div class="stg" id="stg" aria-hidden="true"></div>
+    <div class="pitch__say">
+      <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
+      <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
+      <p class="sub">Free game for your group chat. Worst picks go home every week.</p>
+      <div class="seats" id="seats"></div>
+    </div>
+    <div class="pitch__show">
+      <div class="jumbo" id="jumbo" aria-hidden="true"><span class="jumbo__t">Tonight on the line</span><b class="jumbo__n">Pick 3</b></div>
+      <div class="floor" id="floor" aria-hidden="true"><div class="floor__row" id="floor-row"></div><i class="floor__line"></i><i class="floor__pit"></i></div>
+      <div class="pitch__card" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
+      <p class="pitch__more"><button class="linkbtn" type="button" id="how">How it works</button><span>No money. 18 and up.</span></p>
+    </div>
+  </section>
+
+  <!-- somebody who is back: what needs doing, worst news first -->
+  <section class="back" id="back" aria-label="Your day">
+    <div class="me" id="me"><span class="skel me__s"></span><span class="me__t"><span class="skel" style="width:120px;height:18px"></span><span class="skel" style="width:100%;height:12px"></span></span><span class="skel" style="width:96px;height:44px;border-radius:14px"></span></div>
+    <div class="now" id="now"><div class="boss boss--wait"><span class="skel" style="width:70%;height:44px"></span><span class="skel" style="width:46%;height:18px"></span><span class="skel" style="width:100%;height:56px;border-radius:16px"></span></div></div>
+  </section>
+
+  <section class="strip" id="live" aria-label="Scores"><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
+
+  <section class="three" id="three" aria-labelledby="three-h">
+    <div class="hd three__hd"><div><h2 id="three-h">Today's 3</h2><p class="sub" id="three-sub">Two minutes. New every morning.</p></div><span class="three__f" id="three-f"></span></div>
+    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span></div>
+    <div class="hd hd--small"><h3>All the games</h3><a href="/games">See all</a></div>
+    <div class="rail rail--tiles" id="all"></div>
+  </section>
+
+  <section class="week" id="week" aria-labelledby="week-h">
+    <div class="hd"><h2 id="week-h">How a week goes</h2></div>
+    <ol class="films" id="steps">
+      <li class="s3 pan"><div class="s3__pic" id="s-pick" aria-hidden="true"></div><h3><b>1</b>Pick 3</h3><p>Three players, over or under. Real lines, free picks.</p></li>
+      <li class="s3 pan"><div class="s3__pic" id="s-line" aria-hidden="true"></div><h3><b>2</b>Watch the line</h3><p>Hits move you up. Misses pull you down.</p></li>
+      <li class="s3 pan s3--out"><div class="s3__pic" id="s-out" aria-hidden="true"></div><h3><b>3</b><span>Jake got <em>exiled</em></span></h3><p>Sorry, Jake. Best score in exile gets back in.</p></li>
+    </ol>
+  </section>
+
+  <section class="packs" id="packs" aria-labelledby="packs-h">
+    <a class="tease tease--pack" href="/cards" aria-labelledby="packs-h packs-go"><div class="tease__t"><h2 id="packs-h">A free pack every day</h2><p class="sub">Rip it open. Keep the cards. Fill a locker with every player.</p><span class="btn is-go btn--loud" id="packs-go">Open today's pack</span></div><div class="tease__pic" id="pack" aria-hidden="true"></div></a>
+  </section>
+
+  <section class="hot" id="hot" aria-labelledby="hot-h" hidden>
+    <div class="hd"><h2 id="hot-h">Hot right now</h2><a href="/players">All players</a></div>
+    <div class="rail" id="hot-rail"></div>
+  </section>
+
+  <section class="best" id="best" aria-labelledby="best-h" hidden>
+    <div class="hd"><h2 id="best-h">Best in the league</h2><a href="/players">See more</a></div>
+    <div class="rail" id="best-rail"></div>
+  </section>
+
+  <section class="news" id="news" aria-labelledby="news-h">
+    <a class="tease tease--news" href="/paper" aria-labelledby="news-h news-go"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">The Daily Exile. Last night's games as a front page, fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
+  </section>
+
+  <section class="crew" id="crew" aria-labelledby="crew-h">
+    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Give it something to fight about. One link, everybody is in.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
+  </section>
+
+  <footer class="foot2 fine"><p class="fine__b">Free. No money. No prizes. 18 and up.</p><nav aria-label="More"><a href="/rules">Rules</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/league">The weekly league with real slips</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></nav><p class="fine__s">Exile is a game between friends. Not a sportsbook, not part of any league or team. Coins are free and worth nothing.</p></footer>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/start.js"></script>
+</body>
+</html>

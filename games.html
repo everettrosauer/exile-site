@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All games | Exile</title>
+<meta name="description" content="Every Exile game in one hall. New ones every day, free for everybody.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="The Exile arcade. New games every day.">
+<meta property="og:description" content="Every Exile game in one hall. New ones every day, free for everybody.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/knockout-og.png?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/games.css">
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <div class="gtop">
+    <header class="gtop__t">
+      <div class="tags" id="g-tags"><span class="tag2">Always free</span></div>
+      <h1>The arcade</h1>
+      <p class="sub">Seven new games every day. Play all seven and the day is perfect.</p>
+    </header>
+    <section class="punch" id="g-punch" aria-label="Your day"><div class="skel punch__skel"></div></section>
+    <div class="hud" id="g-hud"><span class="skel hud__skel"></span><span class="skel hud__skel"></span><span class="skel hud__skel"></span></div>
+    <section class="slot" id="g-slot" aria-label="Pick one for me"><div class="skel slot__skel"></div></section>
+  </div>
+  <div class="ghall">
+    <section class="ghall__a" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2></div><div id="g-friends"><div class="skel poster__skel"></div></div></section>
+    <section class="ghall__b" aria-labelledby="g-h2"><div class="hd"><h2 id="g-h2">Pick and win coins</h2></div><div class="glist" id="g-picks"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div></div></section>
+  </div>
+  <section aria-labelledby="g-h3"><div class="hd"><h2 id="g-h3">New every day</h2><span class="hd__n" id="g-n"></span></div><div class="ggrid" id="g-daily"><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div></div></section>
+  <section aria-labelledby="g-h4"><div class="hd"><h2 id="g-h4">Coming next</h2><span class="hd__n">Tap to peek</span></div><div class="gnext" id="g-next"></div></section>
+  <section aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Around the stadium</h2></div><nav class="garound" id="g-around" aria-label="More of Exile"></nav></section>
+  <footer class="foot2">Free to play. Coins are free and worth nothing. 18 and over.<br><a href="/me">Me</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/games.js"></script>
+</body>
+</html>

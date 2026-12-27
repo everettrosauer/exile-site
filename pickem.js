@@ -1,0 +1,276 @@
+/* Beat the books: pick the winner of every nfl game of the week, or every nba game of the night. The opponent is "the books", a smug old ledger.
+   He always takes the favorite and puts his star on the biggest one. End up with more points than him and you beat the books.
+     A right pick is 1 point. An underdog under 35 percent is 2. Your star is worth 3, and minus 1 when it misses. He plays by the same rules.
+     A game locks when it starts. Games that had started before your first pick count for nobody, so coming in late is no handicap.
+     The feed forgets the chance once a game is on, so the last one seen before the start is kept next to the picks (or read from the closed lines).
+   Picks live on this device ("pickem": the last 12 weeks and nights, and the record against him). A dare link carries them: ?league=nfl&key=16&p=...&from=Maya,
+   four letters a game: three for the game, one for the side (a or h, b or i when it pays double, a capital for the star). */
+(function(){
+  "use strict";
+  const {$, el} = EX, {h, btn, ico} = AR, K = {a:"away", h:"home"}, LONG = .35, KEEP = 12, KEY = "pickem", NAVY = "#0A1440", ICE = "#EAF0FF", W = "#fff", $$ = (s, n) => [...(n || document).querySelectorAll(s)];
+
+  /* ---------- the books and Penny. Both live in the sticker book. He has three faces there, so the worried one gets drops and the bored one gets a few Zs. Her tails side is drawn here ---------- */
+  const P = (d, f, x) => `<path d="${d}"${f ? ` fill="${f}"` : ""}${x ? " " + x : ""}/>`, LN = w => `stroke="${NAVY}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const drop = (x, y, z) => `<g transform="translate(${x} ${y}) scale(${z})">${P("M0 -14C7 -4 10 1 10 7A10 10 0 0 1 -10 7C-10 1 -7 -4 0 -14Z", ICE, `stroke="${ICE}" stroke-width="13" stroke-linejoin="round"`) + P("M0 -14C7 -4 10 1 10 7A10 10 0 0 1 -10 7C-10 1 -7 -4 0 -14Z", "#6FD0FF", LN(5)) + P("M-5 6A5 5 0 0 0 -1 11", "none", 'stroke="#fff" stroke-width="3" stroke-linecap="round"')}</g>`;
+  const zed = (x, y, z) => P("M0 0H14L0 16H14", "none", `transform="translate(${x} ${y}) scale(${z})" stroke="${ICE}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`), FACES = {laugh:"laugh", lost:"beaten"}, EXTRA = {sweat:`<g class="pk-drops">${drop(28, 44, 1) + drop(12, 84, .72) + drop(180, 40, .8)}</g>`, sleep:`<g class="pk-zeds">${zed(156, 36, .9) + zed(174, 10, 1.3)}</g>`};
+  const books = (mood, head) => { mood = mood || "smug"; const c = head ? "pk-f" : "pk-b", s = STK.books(FACES[mood] || "smug", head); s.classList.add(c, c + "--" + mood); if (EXTRA[mood]) s.insertAdjacentHTML("beforeend", EXTRA[mood]); return s; }, boss = m => books(m), face = m => books(m, true);
+  const pen = side => { const s = STK.penny("happy", true), two = '<circle r="40"/><circle cx="4" cy="6" r="40"/>'; s.classList.add("pk-p"); if (side === "tail") s.innerHTML = `<g transform="translate(97 95) rotate(-5) scale(1.85)"><g fill="${ICE}" stroke="${ICE}" stroke-width="9">${two}</g><g fill="${NAVY}" stroke="${NAVY}" stroke-width="4">${two}</g><use href="#s-pen"/>${P("M-10 -20H17L14.500 -10H-1L-2.600 -4.500H10.500L8.200 4.500H-5L-6.600 10H9.500L7 20H-20Z", "#7A2F12") + P("M-12 -22H15L12.500 -12H-3L-4.600 -6.500H8.500L6.200 2.500H-7L-8.600 8H7.500L5 18H-22Z", "#FFE7D8")}</g>`; return s; };
+
+  /* ---------- what this device keeps ---------- */
+  let lg = AR.league(), D = null, rec = null, now_ = {}, closing = {}, cards = new Map(), order = "", trip = 0, seenAt = 0, moodNow = "", sayT = 0;
+  const vault = () => { const v = AR.store.get(KEY); return v && v.v === 1 && v.s ? v : {v:1, s:{}, t:{}}; }, slot = (l, k) => l + ":" + k, fresh = () => ({at:0, lb:"", p:{}, d:{}, c:{}, k:"", b:"", f:[], r:null, seen:0});
+  const keep = () => {      /* only a slate with a pick or a dare on it is worth keeping. A new season has the same week numbers, so what is older than five months is gone */
+    if (!D || !rec) return; const v = vault(), at = slot(lg, D.key); if (!Object.keys(rec.p).length && !rec.f.length) delete v.s[at]; else v.s[at] = rec;
+    Object.entries(v.s).sort((a, b) => (b[1].at || b[1].fa || 0) - (a[1].at || a[1].fa || 0)).slice(KEEP).forEach(([k]) => delete v.s[k]); AR.store.set(KEY, v);
+  };
+  const take = (l, k) => { const r = vault().s[slot(l, k)], at = r && (r.at || r.fa || 0); return r && AR.now() - at < 150 * 864e5 ? Object.assign(fresh(), r) : fresh(); };
+
+  /* ---------- the rules ---------- */
+  const start = x => Date.parse(x.starts), off = x => /postpon|cancel/i.test(x.clock || "") , isOpen = x => x.state === "pre" && !off(x) && start(x) > AR.now(), isLive = x => x.state === "in" || (x.state === "pre" && !off(x) && start(x) <= AR.now()), isDone = x => x.state === "post" || off(x);
+  const ahead = x => x.away.score === null || x.home.score === null || x.away.score === x.home.score ? null : x.away.score > x.home.score ? "a" : "h", winner = x => off(x) || x.state !== "post" ? null : x.away.win ? "a" : x.home.win ? "h" : ahead(x);
+  const lineSide = x => { const m = /^([A-Z]+) [-−]\d/.exec(x.spread || ""); return m ? (m[1] === x.away.t ? "a" : m[1] === x.home.t ? "h" : null) : null; };
+  const chance = (x, r) => { const c = isOpen(x) && typeof x.chance === "number" ? x.chance : (r || rec).c[x.id]; return typeof c === "number" ? c : typeof closing[x.id] === "number" ? closing[x.id] : null; };      /* the home team's chance before the start */
+  const mine = (x, s, r) => { const c = chance(x, r); return c === null ? null : s === "h" ? c : 1 - c; }, fav = (x, r) => { const c = chance(x, r); return c === null ? lineSide(x) : c > .5 ? "h" : c < .5 ? "a" : null; };
+  const counts = (x, r) => { r = r || rec; return r.p[x.id] ? true : r.at ? start(x) > r.at : isOpen(x); };
+  const worth = (star, dbl) => (star ? 3 : 1) * (dbl ? 2 : 1), under = (x, s) => { const c = mine(x, s); return c !== null && c < .5; };
+  /* His star goes on the biggest favorite. It may still move while that game has not started, like yours. */
+  const hisStar = (games, r) => {
+    const had = games.find(x => x.id === r.b); if (had && !isOpen(had)) return r.b; const list = games.filter(x => counts(x, r) && fav(x, r) && chance(x, r) !== null && (isOpen(x) || !r.b)).map(x => [x.id, Math.max(chance(x, r), 1 - chance(x, r))]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+    r.b = list.length ? list[0][0] : r.b || ""; return r.b;
+  };
+  /* One player's points. s: {p:{id:"a"}, d:{id:1}, k:"id of the star"}. The books are a player like any other. live: count a game that is on as if it ended now */
+  const pts = (x, s, live) => { const p = s.p[x.id], w = winner(x) || (live && isLive(x) ? ahead(x) : null); if (!p || !w) return 0; return p === w ? worth(s.k === x.id, s.d[x.id]) : s.k === x.id ? -1 : 0; };
+  const add = (games, s, live) => { const o = {pts:0, right:0, max:0, of:0}; games.forEach(x => { o.pts += pts(x, s, live); const w = winner(x); if (w && s.p[x.id] === w) o.right++; if (!off(x)) o.of++; if (s.p[x.id] && !isDone(x)) o.max += worth(s.k === x.id, s.d[x.id]); }); return o; };
+  const him = (games, r) => { const s = {p:{}, d:{}, k:hisStar(games, r)}; games.forEach(x => { const f = fav(x, r); if (f) s.p[x.id] = f; }); return s; };
+  const table = (games, r) => {
+    const G = games.filter(x => counts(x, r)), live = G.filter(isLive), me = add(G, r), bk = him(games, r), his = add(G, bk), meL = add(G, r, true), hisL = add(G, bk, true);
+    return {G, live, me, his, meL, hisL, bk, left:G.filter(x => !isDone(x)).length, open:G.filter(isOpen), empty:G.filter(x => isOpen(x) && !r.p[x.id]), picked:G.filter(x => r.p[x.id]).length, done:G.length > 0 && G.every(isDone) && G.some(x => r.p[x.id]) && G.some(x => !off(x)), started:G.some(x => !isOpen(x))};
+  };
+  const result = t => ({me:t.me.pts, bk:t.his.pts, right:t.me.right, of:t.me.of, w:t.me.pts > t.his.pts ? 1 : t.me.pts < t.his.pts ? 0 : .5});
+
+  /* ---------- picks in a link ---------- */
+  const code = id => (Number(id) % 46656).toString(36).padStart(3, "0"), pack = r => Object.keys(r.p).map(id => { const c = r.d[id] ? (r.p[id] === "a" ? "b" : "i") : r.p[id]; return code(id) + (r.k === id ? c.toUpperCase() : c); }).join("");
+  const open_ = (s, games) => { const o = {p:{}, d:{}, k:""}, by = new Map(games.map(x => [code(x.id), x.id])); for (const m of String(s).matchAll(/([0-9a-z]{3})([abhiABHI])/g)){ const id = by.get(m[1]), c = m[2].toLowerCase(); if (!id) continue; o.p[id] = c === "a" || c === "b" ? "a" : "h"; if (c === "b" || c === "i") o.d[id] = 1; if (c !== m[2]) o.k = id; } return o; };
+  const clean = n => String(n || "").replace(/[^\p{L}\p{N} .']/gu, "").trim().slice(0, 14), guest = (() => { const q = EX.q, p = q.get("p") || "", k = q.get("key") || ""; return /^([0-9a-z]{3}[abhiABHI]){1,40}$/.test(p) ? {n:clean(q.get("from")) || "A friend", p, lg:q.get("league") === "nba" ? "nba" : "nfl", key:k} : null; })();
+  const link = () => { const u = new URL(location.origin + location.pathname); u.searchParams.set("league", lg); u.searchParams.set("key", D.key); u.searchParams.set("p", pack(rec)); const n = clean(AR.store.get("ko_name") ? AR.first(AR.store.get("ko_name")) : ""); if (n) u.searchParams.set("from", n); return u.href; };
+
+  /* ---------- words ---------- */
+  const span = () => lg === "nfl" ? "week" : "night", team = (x, s) => ART.team(x[K[s]].t, lg), nick = (x, s) => team(x, s).nick || x[K[s]].t, minus = t => String(t || "").replace("-", "−"), sign = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0", pc = p => Math.round(p * 100) + "%";
+  const pickOne = a => a[Math.floor(Math.random() * a.length)], poss = n => n + (/s$/i.test(n) ? "'" : "'s");
+  const LINES = {
+    none:["I take every favorite. Every single one.", "Go on. Pick somebody. I have all day.", "I have never lost. I don't count those times."],
+    fav:n => ["The " + n + "? Me too. Boring.", "We agree. I hate that.", "Safe. Very safe. Yawn.", "Copying my homework?"],
+    dog:n => ["The " + n + "? Bless your heart.", "The " + n + "? Adorable.", "Ha! The " + n + "!", "Brave. Wrong, but brave."],
+    long:n => ["The " + n + "?! Are you okay?", "Nobody picks the " + n + ".", "The " + n + "! I'm framing this one."],
+    star:(n, v) => ["Your star. On the " + n + ". " + v + " points or minus 1.", "The " + n + "? " + v + " points. Or minus 1.", "All in on the " + n + ". " + v + " or minus 1."], full:["All in? Good. See you at kickoff.", "That's your list? Cute."],
+    up:["Lucky. It won't last.", "I am not worried. You are worried.", "Beginner's luck."], down:["Right where I want you.", "I could do this all day.", "Numbers don't lie. I should know."], even:["Tied? With you?", "Enjoy it while it lasts."], win:["I want a recount.", "My glasses were dirty.", "Best of three?"], lose:["The books always win.", "Same time next week?", "Pleasure doing business."], tie:["A tie. We both lose.", "Let's never talk about this."],
+  };
+  const hug = n => { n.style.width = ""; const r = document.createRange(), c = getComputedStyle(n), k = n.getBoundingClientRect().width / n.offsetWidth; r.selectNodeContents(n); const w = r.getBoundingClientRect().width / (k || 1); if (w) n.style.width = Math.ceil(w + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 1 + "px"; };      /* a balloon as wide as its words, also when they wrap */
+  const talk = (text, mood, quiet) => {
+    text = text.replace(/(\d) (?=points|games?|has|have|to|or)/g, "$1\u00a0").replace(/(minus|Week) (?=\d)/g, "$1\u00a0");      /* a number stays with its word */
+    const s = $("pk-say"), box = s.getBoundingClientRect(), seen = quiet || box.bottom < 60 || !$$(".pk-pop").some(x => x.offsetParent && x.parentNode.getBoundingClientRect().top < innerHeight - 90); if (seen && s.textContent !== text){ s.replaceChildren(el("span", null, text)); s.classList.remove("is-new"); hug(s); s.classList.add("is-new"); }
+    if (mood && mood !== moodNow){ moodNow = mood; AR.fill("pk-boss", boss(mood)); $$(".pk-face").forEach(n => n.replaceChildren(face(mood))); }
+    if (!quiet){ const b = $$(".pk-pop"); b.forEach(x => { x.textContent = text; x.classList.remove("is-on"); if (x.offsetWidth) hug(x); x.classList.add("is-on"); }); clearTimeout(sayT); sayT = setTimeout(() => b.forEach(x => x.classList.remove("is-on")), 2600); }
+  };
+
+  /* ---------- the matchup card ---------- */
+  const BURST = (() => { let d = ""; for (let i = 0; i < 24; i++){ const a = i * 15 * Math.PI / 180, r = i % 2 ? 30 : [50, 40, 46, 38][(i / 2) % 4]; d += (i ? "L" : "M") + (50 + r * Math.sin(a)).toFixed(1) + " " + (50 - r * Math.cos(a)).toFixed(1); } return d + "Z"; })();
+  const burst = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 100 100"); s.setAttribute("class", "mx__burst"); s.innerHTML = P(BURST, "#FFFFFF") + P(BURST, "#C9D6FF", 'transform="translate(50 50) scale(.72) rotate(15) translate(-50 -50)"') + P(BURST, "#FFFFFF", 'transform="translate(50 50) scale(.42) translate(-50 -50)"'); return s; };
+  /* the two ends of the rope: team glows, and ice for the home team when the two look the same */
+  const rgb = c => [1, 3, 5].map(i => parseInt(String(c).slice(i, i + 2), 16) || 0), far = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); }, ropes = (a, b) => far(a.g, b.g) > 95 ? [a.g, b.g] : [a.g, [b.c2, b.c3, b.c1, "#EAF0FF", "#5670F5"].find(c => /^#[0-9a-f]{6}$/i.test(c) && far(a.g, c) > 130 && Math.max(...rgb(c)) > 120) || "#EAF0FF"];
+  const make = x => {
+    const c = h("article", "mx mx--" + lg), n = {c}, half = s => {
+      const b = btn("", "mx__half mx__half--" + s, () => tap(x.id, s)), t = team(x, s), nk = AR.big("mx__nick", nick(x, s)); AR.dye(b, x[K[s]].t, lg); b.dataset.t = x[K[s]].t; n["rec" + s] = el("small", "mx__rec", x[K[s]].rec || ""); n["fr" + s] = h("span", "mx__fr");
+      b.append(h("span", "mx__glow"), h("span", "mx__lab", el("small", "mx__city", t.city || ""), nk, h("span", "mx__row", n["rec" + s], n["fr" + s]))); n[s] = b; return b;
+    };
+    const hm = s => { const w = h("span", "hm hm--" + s, ART.mark(x[K[s]].t, lg, s === "h")); AR.dye(w, x[K[s]].t, lg); return w; };
+    n.when = h("span", "mx__when"); n.ok = h("span", "mx__ok", ico("check")); n.ok.setAttribute("aria-hidden", "true"); n.stake = h("span", "mx__pts"); n.his = h("span", "mx__his"); n.note = h("span", "mx__note"); n.na = el("b", "n"); n.nh = el("b", "n"); n.rope = h("span", "mx__rope", el("u")); { const [p, q] = ropes(team(x, "a"), team(x, "h")); n.rope.style.setProperty("--ga", p); n.rope.style.setProperty("--gh", q); }
+    n.star = btn("", "mx__star", () => star(x.id)); n.star.append(ico("star")); n.crash = h("span", "mx__crash", burst(), hm("a"), hm("h")); n.crash.setAttribute("aria-hidden", "true");
+    c.append(h("div", "mx__pit", h("div", "mx__turf", half("a"), half("h"), h("i", "mx__ring"), h("i", "mx__seam")), n.crash, n.when, n.ok), h("div", "mx__tug", n.na, n.rope, n.nh), h("div", "mx__foot", n.his, n.note, n.stake, n.star)); c.setAttribute("aria-label", nick(x, "a") + " at " + nick(x, "h")); c.id = "g-" + x.id; cards.set(x.id, n); return n;
+  };
+  /* Everything on a card that can change. Runs after every tap and every look at the scores. */
+  const paint = (x, t) => {
+    const n = cards.get(x.id) || make(x), c = n.c, p = rec.p[x.id] || "", open = isOpen(x), live = isLive(x), done = isDone(x), w = winner(x), f = fav(x), st = rec.k === x.id, inn = counts(x), ch = chance(x), was = c.dataset.res || "";
+    const res = done && p && !off(x) ? (w === p ? "hit" : w ? "miss" : "push") : ""; c.dataset.res = res; c.dataset.p = p;
+    ["is-a", "is-h", "is-open", "is-live", "is-done", "is-star", "is-out", "is-hit", "is-miss", "is-off", "is-up", "is-down"].forEach(k => c.classList.toggle(k, {"is-a":p === "a", "is-h":p === "h", "is-open":open, "is-live":live, "is-done":done, "is-star":st, "is-out":!inn, "is-hit":res === "hit", "is-miss":res === "miss", "is-off":off(x), "is-up":live && p && ahead(x) === p, "is-down":live && p && !!ahead(x) && ahead(x) !== p}[k]));
+    if (was !== res && res && was !== "" || (was === "" && res && n.lived)) c.classList.add("is-fresh"); n.lived = live || n.lived;
+    ["a", "h"].forEach(s => {
+      const b = n[s], z = x[K[s]], m = mine(x, s), on = p === s, d = open ? m !== null && m < LONG : !!rec.d[x.id]; b.setAttribute("aria-pressed", String(on)); b.disabled = !open; b.classList.toggle("is-won", w === s);
+      b.setAttribute("aria-label", (open ? "Pick the " : "") + nick(x, s) + (m !== null ? ", " + pc(m) + " chance" : "") + (m !== null && m < .5 ? ", underdog" : "") + (open ? ", worth " + AR.plural(worth(st, d), "point") : z.score !== null ? ", " + z.score + " points" : "") + (on ? ". Your pick" : "") + (w === s ? ". Won" : ""));
+      n["rec" + s].textContent = z.rec || ""; const num = n["n" + s], score = !open && z.score !== null, text = score ? String(z.score) : m !== null ? pc(m) : ""; num.className = "n" + (score ? " is-score" : "") + (score && ahead(x) && ahead(x) !== s ? " is-low" : ""); if (score && num.textContent && num.textContent !== text && num.dataset.s){ num.classList.add("is-bump"); setTimeout(() => num.classList.remove("is-bump"), 700); } num.dataset.s = score ? "1" : ""; num.textContent = text;
+      const men = open || !inn && !p ? [] : pals.filter(q => q.p[x.id] === s); n["fr" + s].replaceChildren(...men.slice(0, 4).map(q => h("span", "mx__pal", AR.guy({id:q.n}), el("b", null, q.n)))); n["fr" + s].classList.toggle("is-many", men.length > 1);
+    });
+    const bar = live && typeof x.chance === "number" ? 1 - x.chance : ch !== null ? 1 - ch : null; n.rope.style.setProperty("--at", (bar === null ? 50 : Math.max(4, Math.min(96, bar * 100))) + "%"); n.rope.classList.toggle("is-none", bar === null);
+    AR.fill(n.when, live ? el("i", "livedot") : null, off(x) ? "Postponed" : live ? (x.state === "in" ? EX.clock ? EX.clock(x.clock || "Live") : x.clock : "Starting") : done ? x.clock || "Final" : [x.tv, x.tbd ? "Time to come" : AR.time(x.starts)].filter(Boolean).join(" · "));
+    /* his pick, with the spread in small print, and how it went */
+    const bs = t.bk.k === x.id && inn; AR.fill(n.his, f ? [face("smug"), h("span", null, el("b", null, x[K[f]].t), lineSide(x) === f ? " " + minus(x.spread.split(" ")[1]) : ""), bs ? ico("star", "is-star") : null, done && w && inn ? ico(w === f ? "check" : "x") : null] : [face("sleep"), el("span", null, x.spread === "Even" || ch === .5 ? "Even. No pick" : "No pick")]); n.his.className = "mx__his" + (done && w && f && inn ? (w === f ? " is-hit" : " is-miss") : ""); n.his.title = f ? "The books take the " + nick(x, f) : "The books have no pick here"; n.his.setAttribute("role", "img"); n.his.setAttribute("aria-label", n.his.title + (bs ? ", with a star" : ""));
+    const dog = p && under(x, p), d = p && rec.d[x.id], v = worth(st, d); let label = "";
+    const how = live && p ? (ahead(x) === p ? "Winning" : ahead(x) ? "Losing" : "All square") : "", more = off(x) ? "Counts for nobody" : !inn ? "Before you got here" : live ? x.spot || "" : open ? (dog ? "" : x.sky || "") : done && p && !w ? "A tie. No points" : done && !p ? "You had no pick" : ""; n.note.replaceChildren(...[how && el("b", null, how), more && el("span", null, more)].filter(Boolean));
+    if (p && !off(x)) label = done ? sign(pts(x, rec)) : sign(v); n.stake.className = "mx__pts" + (dog && !done ? " is-dog" : "") + (st && !done ? " is-gold" : "") + (res === "hit" ? " is-hit" : res === "miss" ? " is-miss" : ""); AR.fill(n.stake, dog && res !== "miss" ? flame() : null, dog && open ? el("span", null, "Upset alert") : dog && res === "hit" ? el("span", null, "Upset!") : null, label ? el("b", "n", label) : null);
+    n.star.hidden = !(open || st) || off(x); n.star.setAttribute("aria-pressed", String(st)); n.star.disabled = !open; n.star.setAttribute("aria-label", st ? "Your star is on this game. 3 points when right, minus 1 when wrong" : "Put your star on this game. 3 points when right, minus 1 when wrong");
+    n.ok.replaceChildren(ico(res === "miss" ? "x" : res === "push" || off(x) ? "minus" : !open && !done ? "lock" : "check")); return c;
+  };
+  const flame = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "-64 -114 128 178"); s.setAttribute("class", "pk-fire"); s.setAttribute("aria-hidden", "true"); const f = "M0 60C-36 60 -60 34 -60 0 -60 -24 -48 -36 -45 -60 -36 -54 -31 -46 -29 -36 -27 -68 -14 -88 8 -110 5 -88 12 -76 21 -64 27 -70 30 -78 29 -88 48 -68 60 -32 60 0 60 34 36 60 0 60Z"; s.innerHTML = P(f, "#FF7A1F") + P(f, "#FFE08A", 'transform="translate(0 22) scale(.58)"'); return s; };
+  /* A game that is over and does not count: one small row */
+  const mini = x => { const w = winner(x), side = s => h("span", "mini__t" + (w === s ? " is-won" : ""), ART.mark(x[K[s]].t, lg, s === "h"), el("b", null, x[K[s]].t), el("i", "n", x[K[s]].score === null ? "" : String(x[K[s]].score))), n = h("div", "mini", side("a"), el("small", null, off(x) ? "Postponed" : x.clock || "Final"), side("h")); n.setAttribute("role", "img"); n.setAttribute("aria-label", nick(x, "a") + " " + (x.away.score ?? "") + ", " + nick(x, "h") + " " + (x.home.score ?? "") + ". " + (x.clock || "Final")); return n; };
+
+  /* ---------- the page ---------- */
+  let pals = [], T = null, meId = "you", news = null, tossing = false;
+  const byTime = (a, b) => start(a) - start(b) || (a.id < b.id ? -1 : 1);
+  const groups = () => {
+    const all = D.games.slice().sort(byTime), out = [], put = (k, title, list, o) => { if (list.length) out.push(Object.assign({k, title, list}, o)); }, live = all.filter(x => isLive(x)), up = all.filter(isOpen), done = all.filter(isDone);
+    put("live", "On now", live, {dot:true});
+    if (lg === "nba") put("up", up.length === all.length ? "Every game" : "Up next", up); else { const by = new Map(); up.forEach(x => { const w = x.tbd ? "Time to come" : AR.windowOf(x.starts); by.set(w, (by.get(w) || []).concat(x)); }); by.forEach((l, w) => put(w, w, l, {time:l[0].tbd ? "" : AR.time(l[0].starts)})); }
+    put("done", "Finished", done.filter(x => counts(x) && rec.at)); put("old", rec.at ? "Over before you got here" : "Already over", done.filter(x => !(counts(x) && rec.at)), {mini:true}); return out;
+  };
+  const list = () => {
+    const box = $("pk-games"), gs = groups(), key = lg + D.key + gs.map(x => x.k + ":" + x.list.map(y => y.id + (x.mini ? y.state + y.away.score + y.home.score : "")).join()).join("|"); box.removeAttribute("aria-busy");
+    if (key !== order){
+      order = key; const small = gs.filter(x => !x.mini); let i = 0;
+      box.replaceChildren(...gs.map(x => {
+        const s = h("section", "pk-group" + (x.mini ? " is-old" : "")), a = small.indexOf(x), one = y => y && y.list.length === 1; s.dataset.k = x.k;
+        if (!x.mini && one(x)){ let run = 0; for (let j = a; j >= 0 && one(small[j]); j--) run++; if (run % 2 === 0 || one(small[a + 1])) s.classList.add("is-half"); }
+        s.append(h("div", "hd pk-hd", h("h2", null, x.dot ? el("i", "livedot") : null, x.title, x.time ? el("small", null, x.time) : null), el("span", "pk-hd__n")), x.mini ? h("div", "minis", ...x.list.map(mini)) : h("div", "pk-grid rise", ...x.list.map(y => { const c = (cards.get(y.id) || make(y)).c; c.style.setProperty("--i", i++); return c; }))); return s;
+      }));
+      if (!D.games.length) box.replaceChildren(h("div", "pan none", STK.empty("games"), el("h2", null, "No games"), el("p", null, lg === "nba" ? "Nobody plays that day." : "Nobody plays that week."), D.next ? h("div", "actions", btn("Go to the next one", "btn is-go", () => go(D.next))) : null));
+    }
+    gs.forEach(x => { const s = box.querySelector(`[data-k="${CSS.escape(x.k)}"] .pk-hd__n`); if (!s) return; const n = x.list.filter(y => isOpen(y) && !rec.p[y.id]).length, o = x.list.filter(isOpen).length; s.replaceChildren(...(x.mini ? [el("span", null, "Counts for nobody")] : o ? [n ? el("span", null, n + " to pick") : h("span", "is-all", ico("check"), "All picked")] : [])); });
+  };
+  const seg = t => h("div", "pk-seg", ...t.G.slice().sort(byTime).map(x => { const p = rec.p[x.id], w = winner(x), i = el("i"); i.className = (p ? "is-on" : "") + (rec.k === x.id ? " is-star" : "") + (isDone(x) ? (off(x) || (p && !w) ? " is-void" : !p ? "" : w === p ? " is-hit" : " is-miss") : isLive(x) ? " is-live" : ""); return i; }));
+  const lead = (a, b) => a > b ? "You are up " + (a - b) : a < b ? "He is up " + (b - a) : "All tied up";
+  const roll = (n, to) => { const from = Number(n.dataset.v); n.dataset.v = to; if (!Number.isFinite(from) || from === to) n.textContent = sign0(to); else { AR.roll(n, from, to, v => sign0(Math.round(v))); n.classList.remove("is-bump"); void n.offsetWidth; n.classList.add("is-bump"); } }, sign0 = n => n < 0 ? "−" + -n : String(n);
+  /* The scoreboard. Before the first start it counts your picks, from then on it is you against him */
+  const board = t => {
+    const box = $("pk-side"); let sb = box.querySelector(".pk-sb");
+    if (!sb){ const who = (cls, pic, name) => h("div", "pk-sb__who " + cls, pic, el("b", null, name)); sb = h("div", "pan pk-sb", h("div", "pk-sb__top", who("is-you", h("span", "pk-me", AR.guy({id:meId, me:true})), "You"), h("div", "pk-sb__mid"), who("is-him", h("span", "pk-face", face(moodNow || "smug")), "The books")), el("p", "pk-sb__say"), h("div", "pk-sb__seg"), h("div", "pk-sb__can"), h("div", "pk-tools")); const pop = el("span", "pk-pop"); pop.setAttribute("aria-hidden", "true"); sb.querySelector(".is-him").append(pop); box.replaceChildren(sb); }
+    const mid = sb.querySelector(".pk-sb__mid"), mode = !t.G.length ? "none" : t.started && rec.at ? "score" : "count";
+    if (mid.dataset.m !== mode){ mid.dataset.m = mode; mid.replaceChildren(...(mode === "score" ? [el("b", "n"), el("i", null, ":"), el("b", "n")] : mode === "count" ? [el("b", "n"), el("small", null)] : [el("small", null, "No games to pick")])); }
+    if (mode === "score"){ const [a, b] = mid.querySelectorAll(".n"); roll(a, t.me.pts); roll(b, t.his.pts); } else if (mode === "count"){ roll(mid.firstChild, t.picked); mid.lastChild.textContent = "of " + t.G.length + " picked"; }
+    const say = sb.querySelector(".pk-sb__say"), diff = t.me.pts - t.his.pts, soon = t.open.slice().sort(byTime)[0]; say.className = "pk-sb__say" + (mode === "score" ? (diff > 0 ? " is-up" : diff < 0 ? " is-down" : "") : "");
+    if (mode === "score") AR.fill(say, el("b", null, t.done ? (diff > 0 ? "You beat him by " + diff : diff < 0 ? "He beat you by " + -diff : "A tie") : lead(t.me.pts, t.his.pts)), el("span", null, t.left ? AR.plural(t.left, "game") + " left" : "All over"));
+    else if (mode === "count" && soon){ const k = say.dataset.k; if (k !== soon.starts){ say.dataset.k = soon.starts; AR.fill(say, el("b", null, "First game locks in"), AR.count(el("span", "n"), soon.starts, () => load(true))); } } else { say.dataset.k = ""; say.replaceChildren(); } say.hidden = !say.childNodes.length; if (mode === "score") say.dataset.k = "";
+    sb.querySelector(".pk-sb__seg").replaceChildren(seg(t)); const can = sb.querySelector(".pk-sb__can"), L_ = t.live.length && !t.done;
+    AR.fill(can, L_ && rec.at ? h("span", "is-wide", "If it all ends like this ", el("b", "n", sign0(t.meL.pts) + " to " + sign0(t.hisL.pts))) : !t.picked && t.left ? h("span", "is-wide", "A win is ", el("b", "n", "1"), " point, a big upset ", el("b", "n", "2"), ", your star ", el("b", "n", "3")) : t.left ? [h("span", null, "You can still make ", el("b", "n", String(t.me.max))), h("span", null, "He can make ", el("b", "n", String(t.his.max)))] : null);
+    const tools = sb.querySelector(".pk-tools"), late = !t.open.length && !t.picked && D.next, key = [t.empty.length > 0, t.open.length > 0, t.picked > 0, t.done, late || ""].join(); if (tools.dataset.k !== key){ tools.dataset.k = key; AR.fill(tools, t.empty.length ? h("div", "pk-tools__two", (() => { const b = btn("", "btn btn--ghost pk-luck", surprise); b.append(pen(), h("span", null, "Surprise me", el("small", null, "Penny decides"))); return b; })(), (() => { const b = btn("", "btn btn--ghost pk-cow", cowards); b.append(face("laugh"), h("span", null, "All favorites", el("small", null, "Cowards only"))); return b; })()) : null, t.picked && !t.empty.length && !t.done ? AR.btnIco("send", "Dare a friend", "btn btn--wide btn--loud is-go", dare) : null, t.picked && t.open.length ? h("div", "pk-tools__mini", t.empty.length ? AR.btnIco("send", "Dare a friend", "linkbtn", dare) : null, btn("Start over", "linkbtn", wipe)) : null, late ? btn("Pick the next " + span(), "btn btn--wide btn--loud is-go", () => go(late)) : null); }
+    const how = mode !== "score" || diff > 0 ? "happy" : diff < 0 ? (t.done ? "sad" : "panic") : "hope", me = sb.querySelector(".pk-me"); if (me.dataset.k !== how){ me.dataset.k = how; me.replaceChildren(AR.guy({id:meId, me:true}, how)); }
+    const s = $("pk-stat") || (() => { const n = el("p", "sr"); n.id = "pk-stat"; n.setAttribute("role", "status"); box.append(n); return n; })(), words = mode === "score" ? "You " + t.me.pts + ", the books " + t.his.pts + ". " + AR.plural(t.left, "game") + " left." : t.picked + " of " + t.G.length + " picked."; if (s.textContent !== words) s.textContent = words;
+  };
+  /* The same, small, at the bottom of a phone. He sits in it and has something to say about every pick. */
+  const hud = t => {
+    const n = $("pk-hud"); n.hidden = !t.G.length || (!t.open.length && !t.live.length && !t.done); if (n.hidden) return; let b = n.firstChild;
+    if (!b){ b = h("div", "pk-hud__in", h("span", "pk-hud__him", h("span", "pk-face", face(moodNow || "smug")), el("span", "pk-pop")), h("div", "pk-hud__mid"), h("div", "pk-hud__go")); n.append(b); b.querySelector(".pk-pop").setAttribute("aria-hidden", "true"); }
+    const score = t.started && rec.at, mid = b.querySelector(".pk-hud__mid"), diff = t.me.pts - t.his.pts; mid.replaceChildren(score ? h("b", "n", el("span", null, sign0(t.me.pts)), el("i", null, " : "), el("span", null, sign0(t.his.pts))) : h("b", "n", el("span", null, String(t.picked)), el("i", null, "/"), el("span", null, String(t.G.length))), el("small", null, score ? (t.done ? (diff > 0 ? "You won by " + diff : diff < 0 ? "He won by " + -diff : "A tie") : diff > 0 ? "You are up " + diff : diff < 0 ? "He is up " + -diff : "All tied up") : t.empty.length ? t.empty.length + " to go" : rec.k || !t.open.length ? "All picked" : "Star one"));
+    const g = b.querySelector(".pk-hud__go"), k = t.done ? "next" : t.empty.length ? "luck" : "dare"; if (g.dataset.k !== k){ g.dataset.k = k; const z = k === "luck" ? btn("", "btn pk-luck", surprise) : k === "dare" ? AR.btnIco("send", "Dare a friend", "btn is-go", dare) : btn("Next " + span(), "btn is-go", () => D.next ? go(D.next) : go(null)); if (k === "luck") z.append(pen(), "Surprise me"); g.replaceChildren(z); }
+  };
+  const nav = () => {
+    const step = (k, to, say) => { const b = btn("", "pk-step", () => go(to)); b.append(ico(k)); b.setAttribute("aria-label", say); b.disabled = to === null || to === undefined; return b; }, how = btn("", "pk-step", rules); how.append(ico("info")); how.setAttribute("aria-label", "How it works");
+    const lab = lg === "nba" && D.key !== now_[lg] ? AR.date(D.key + "T17:00:00Z") : D.label; $("pk-nav").replaceChildren(AR.leagues(lg, l => { lg = l; pals = []; news = null; go(null); }), h("div", "pk-week", step("back", D.prev, "The " + span() + " before"), el("b", null, lab), step("next", D.next, "The next " + span())), how);
+  };
+  const mood = t => { const d = t.me.pts - t.his.pts; return t.done ? (d > 0 ? "lost" : d < 0 ? "laugh" : "think") : !t.G.length ? "sleep" : t.started && rec.at ? (d > 0 ? "sweat" : d < 0 ? "laugh" : "smug") : "smug"; };
+  const opener = t => t.done ? (t.me.pts > t.his.pts ? LINES.win : t.me.pts < t.his.pts ? LINES.lose : LINES.tie) : !t.G.length ? ["Wake me up when they play."] : t.started && rec.at ? (t.me.pts > t.his.pts ? LINES.up : t.me.pts < t.his.pts ? LINES.down : LINES.even) : t.picked && !t.empty.length ? LINES.full : LINES.none;
+  const draw = () => {
+    if (!D) return; T = table(D.games, rec); document.querySelector(".pk-duo").classList.toggle("is-empty", !D.games.length); list(); D.games.forEach(x => { if (cards.has(x.id)) paint(x, T); }); board(T); hud(T); notes(T); const all = T.G.length && T.G.every(x => rec.p[x.id]); document.body.classList.toggle("pk-ready", !!all);
+  };
+
+  /* ---------- picking ---------- */
+  const game = id => D.games.find(x => x.id === id), save = () => { if (!rec.at && Object.keys(rec.p).length) rec.at = AR.now(); if (!Object.keys(rec.p).length) rec.at = 0; rec.lb = D.label; freeze(); hisStar(D.games, rec); keep(); };
+  const freeze = () => D.games.forEach(x => { if (!isOpen(x) || typeof x.chance !== "number") return; rec.c[x.id] = x.chance; const p = rec.p[x.id], m = p && mine(x, p); if (p && m !== null && m < LONG) rec.d[x.id] = 1; });
+  const set = (x, s) => { rec.p[x.id] = s; const m = mine(x, s); if (m !== null && m < LONG) rec.d[x.id] = 1; else delete rec.d[x.id]; };
+  const slam = (id, s, quiet) => { const n = cards.get(id); if (!n) return; n.c.classList.remove("go-a", "go-h"); void n.c.offsetWidth; n.c.classList.add("go-" + s); clearTimeout(n.t); n.t = setTimeout(() => n.c.classList.remove("go-" + s), 620); if (!quiet) AR.buzz(14); };
+  const tap = (id, s) => {
+    const x = game(id); if (!x || !isOpen(x)){ draw(); return; } const had = T.picked, same = rec.p[id] === s; if (!same) set(x, s); save(); draw(); slam(id, s); if (same) return;
+    const nm = nick(x, s), m = mine(x, s); talk(pickOne(m !== null && m < LONG ? LINES.long(nm) : under(x, s) ? LINES.dog(nm) : LINES.fav(nm)), m !== null && m < LONG ? "laugh" : "smug");
+    if (T.picked > had && !T.empty.length && T.open.length){ setTimeout(() => { talk(rec.k ? pickOne(LINES.full) : "All in? You still have a star to use.", "smug"); }, 900); }
+  };
+  const star = id => {
+    const x = game(id), had = rec.k && game(rec.k), n = cards.get(id); if (!x || !isOpen(x)) return; const shake = () => { n.c.classList.remove("is-no"); void n.c.offsetWidth; n.c.classList.add("is-no"); };
+    if (rec.k === id){ rec.k = ""; save(); draw(); return; } if (!rec.p[id]){ shake(); AR.toast("Pick a winner first. Then star it."); return; } if (had && !isOpen(had)){ shake(); AR.toast("Your star is used. The " + nick(had, rec.p[had.id]) + " have started."); return; }
+    rec.k = id; save(); draw(); AR.buzz([10, 30, 16]); n.star.classList.remove("is-pop"); void n.star.offsetWidth; n.star.classList.add("is-pop"); talk(pickOne(LINES.star(nick(x, rec.p[id]), worth(true, rec.d[id]))), "smug");
+  };
+  const wipe = () => { T.open.forEach(x => { delete rec.p[x.id]; delete rec.d[x.id]; if (rec.k === x.id) rec.k = ""; }); save(); draw(); talk("Cold feet? Classic.", "laugh"); };
+  const fill = (todo, how, gap) => todo.forEach((x, i) => setTimeout(() => { if (!D || !game(x.id) || !isOpen(x)) return; set(x, how(x)); if (i === todo.length - 1 || i % 4 === 3) save(); T = table(D.games, rec); paint(x, T); board(T); hud(T); slam(x.id, rec.p[x.id], true); if (i === todo.length - 1) draw(); }, AR.CALM.matches ? 0 : i * gap));
+  /* Penny flips the empty ones. Heads is home. */
+  const surprise = async () => {
+    const todo = T.empty.slice().sort(byTime); if (!todo.length || tossing) return; tossing = true; AR.buzz([12, 60, 12]); const toss = () => Math.random() < .5 ? "h" : "a";
+    if (AR.CALM.matches) fill(todo, toss, 0); else {
+      const o = h("div", "pk-toss", h("div", "pk-toss__up", h("div", "pk-toss__coin", h("span", null, pen()), h("span", null, pen("tail"))))); o.setAttribute("aria-hidden", "true"); document.body.append(o); await new Promise(ok => setTimeout(ok, 1050)); o.classList.add("is-down"); fill(todo, toss, 70); await new Promise(ok => setTimeout(ok, 420)); o.classList.add("is-off"); setTimeout(() => o.remove(), 300); }
+    setTimeout(() => { tossing = false; talk(todo.length === 1 ? "You let a coin pick. A coin!" : "A coin picked " + todo.length + " games. A coin!", "laugh"); }, AR.CALM.matches ? 0 : todo.length * 70 + 200);
+  };
+  const cowards = () => {
+    const todo = T.empty.filter(x => fav(x)), yes = btn("I am a coward", "btn btn--ghost btn--wide", () => { AR.shut(); fill(todo, x => fav(x), 50); setTimeout(() => { const n = T.empty.length; talk(n ? "Copied. But " + AR.plural(n, "game") + (n === 1 ? " has" : " have") + " no favorite." : "Copying my homework? Cute.", "laugh"); }, todo.length * 50 + 200); }), no = btn("No, I have guts", "btn btn--wide btn--loud is-go", () => AR.shut());
+    AR.sheet("All favorites? Really?", h("div", "kart pk-kart", boss("laugh")), el("p", "sub", "That is his list. Same picks, same points. Then only your star can save you."), h("div", "pk-two", no, yes));
+  };
+  const rules = () => AR.how("Beat the books", [[ART.mark(lg === "nba" ? "NY" : "KC", lg), "Tap who wins, in every game. A game locks when it starts."], [face("smug"), "The books take every favorite. Get more points than him."], [flame(), "A right pick is 1 point. An underdog under 35% is 2."], [h("span", "pk-star", ico("star")), "You have one star. Right is 3 points, wrong is minus 1. He has one too, on his biggest favorite."]], "Came in late? What had started before your first pick counts for nobody.");
+
+  /* ---------- friends ---------- */
+  const dare = () => {
+    const name = AR.field("Your name, so they know who to blame", {type:"text", maxlength:"14", autocomplete:"given-name", placeholder:"First name works", id:"pk-name"}); name.i.value = AR.first(AR.store.get("ko_name") || ""); name.i.addEventListener("input", () => { const v = name.i.value.trim(); if (v) AR.store.set("ko_name", v); });
+    const o = {text:() => "My " + D.label + " picks are in. Make yours. No peeking.", poster:{over:D.label, title:"Beat my picks", sub:AR.plural(Object.keys(rec.p).length, "game") + (rec.k ? ", one star" : "") + ". No peeking.", sticker:boss("smug"), tone:"blue"}}; Object.defineProperty(o, "url", {get:link});
+    AR.sheet("Dare a friend", h("div", "kart pk-kart", boss("smug")), el("p", "sub", "The link carries your " + AR.plural(Object.keys(rec.p).length, "pick") + ". They pick without seeing yours. As each game starts, both picks show up."), name.f, AR.shareBtn("Send my picks", "btn btn--wide btn--loud is-go", o), T.empty.length ? el("p", "sub", "You still have " + T.empty.length + " to pick. Send it again when you are done.") : null);
+  };
+  const greet = () => {      /* a dare came with the address: keep it with that week, then clean the address up */
+    if (!guest || guest.used || guest.lg !== lg || guest.key !== String(D.key)) return; guest.used = true; if (guest.p === pack(rec)) return;
+    rec.f = rec.f.filter(q => q.n !== guest.n).concat({n:guest.n, p:guest.p}).slice(-6); rec.fa = AR.now(); rec.lb = D.label; keep();
+  };
+  const palTable = t => {
+    const rows = [{n:"You", me:true, o:t.me, s:rec}, {n:"The books", books:true, o:t.his, s:t.bk}].concat(pals.map(q => ({n:q.n, o:add(t.G, q), s:q}))), show = t.G.filter(x => !isOpen(x)).sort(byTime); rows.sort((a, b) => b.o.pts - a.o.pts || b.o.right - a.o.right || (a.me ? -1 : 1));
+    const pic = r => r.books ? h("span", "guy pk-face", face(moodNow || "smug")) : AR.guy({id:r.me ? meId : r.n, me:r.me}); let rank = 0;
+    const cols = [rows.find(r => r.me)].concat(rows.filter(r => !r.me && !r.books), rows.filter(r => r.books)).slice(0, 5), grid = h("div", "pk-sheet"); grid.style.setProperty("--n", cols.length); grid.setAttribute("role", "table"); grid.setAttribute("aria-label", "Game by game");
+    const row = (...k) => { const r = h("div", "pk-sheet__r", ...k); r.setAttribute("role", "row"); [...r.children].forEach((c, i) => c.setAttribute("role", i ? "cell" : "rowheader")); return r; };
+    grid.append(row(el("span", null, "Game"), ...cols.map(r => h("span", null, pic(r), el("small", null, r.n)))), ...show.map(x => { const w = winner(x); return row(h("span", null, x.away.t + " at " + x.home.t, isLive(x) ? el("i", "livedot") : null), ...cols.map(r => { const p = r.s.p[x.id]; if (!p) return el("span", "is-no", "none"); const c = h("span", "pk-chip" + (w ? (w === p ? " is-hit" : " is-miss") : ""), el("b", null, x[K[p]].t), r.s.k === x.id ? ico("star", "is-star") : null, w ? ico(w === p ? "check" : "x") : null); return c; })); }));
+    return h("div", "pan pk-pals", h("div", "hd", el("h2", null, pals.length === 1 ? "You and " + pals[0].n : "You and your friends")), h("ul", "rowz", ...rows.map((r, i) => { if (!i || rows[i - 1].o.pts !== r.o.pts) rank = i + 1; return h("li", "rw" + (r.me ? " is-me" : ""), el("span", "rw__k", String(rank)), pic(r), h("span", null, r.n, el("small", null, r.o.right + " right" + (r.o.max ? ", " + r.o.max + " still in play" : ""))), el("b", "rw__v", sign0(r.o.pts))); })), show.length ? h("details", "pk-det", el("summary", null, "Game by game"), grid) : null);
+  };
+
+  /* ---------- what is new: a dare, a result, last week ---------- */
+  const cells = (r, games) => { const l = games.filter(x => counts(x, r) && !off(x)).sort(byTime).map(x => { const w = winner(x), p = r.p[x.id]; return !p || !w ? "x" : p === w ? (r.k === x.id ? "y" : "g") : "r"; }), n = l.length > 10 ? 8 : l.length > 5 ? Math.ceil(l.length / 2) : l.length, out = []; for (let i = 0; i < l.length; i += n) out.push(l.slice(i, i + n)); while (out.length && out[out.length - 1].length < n && out.length > 1) out[out.length - 1].push("transparent"); return out; };
+  const by = r => r.me - r.bk, headline = r => r.w === 1 ? "You beat the books" : r.w === 0 ? "The books got you" : "You tied the books", tale = r => r.right + " of " + r.of + ". " + (r.w === 1 ? "Beat the books by " + by(r) + "." : r.w === 0 ? "Lost to the books by " + -by(r) + "." : "Tied the books.");
+  const endPanel = (z, label, games, l, old) => {
+    const r = z.r, won = r.w === 1, art = won ? STK.trophy() : STK.guy(r.w === 0 ? "sad" : "smug", meId), sh = AR.shareBtn("Share it", "btn is-go", {text:label + ": " + tale(r) + " Your turn.", url:location.origin + "/pickem?league=" + l, poster:{over:"Beat the books, " + label, title:won ? "Beat the books by " + by(r) : r.w === 0 ? "The books got me" : "Tied the books", sub:r.right + " of " + r.of + " right. " + sign0(r.me) + " to " + sign0(r.bk) + ".", sticker:won ? STK.trophy() : boss(r.w === 0 ? "laugh" : "think"), stickerH:290, tone:won ? "green" : "blue", cells:cells(z, games)}});
+    return h("section", "pan pk-end" + (won ? " is-win" : r.w === 0 ? " is-loss" : ""), h("div", "pk-end__art", art), h("div", "pk-end__t", h("div", "tags", AR.tag(label)), el("h2", null, headline(r)), h("div", "pk-end__n", h("b", "n", sign0(r.me)), el("i", null, "to"), h("b", "n", sign0(r.bk))), el("p", "sub", r.right + " of " + r.of + " right" + (z.k ? (() => { const x = games.find(y => y.id === z.k), w = x && winner(x); return !x || !w ? "." : w === z.p[z.k] ? ", and your star hit." : ", and your star missed."; })() : ".")), (n => { n.style.setProperty("--n", games.length > 10 ? 8 : 10); return n; })(h("div", "pk-end__cells", ...cells(z, games).flat().filter(c => c !== "transparent").map(c => el("i", {g:"is-hit", y:"is-hit is-star", r:"is-miss", x:""}[c])))), h("div", "actions", sh, old ? btn("See every game", "btn btn--ghost", () => { const [a, b] = old.split(/:(.*)/); lg = a; AR.league(a); go(b); }) : D.next ? btn("Pick the next " + span(), "btn btn--ghost", () => go(D.next)) : null)));
+  };
+  const notes = t => {
+    const out = [], n = $("pk-note"), shown = t.G.filter(x => !isOpen(x)).length;
+    if (t.done && rec.r) out.push(endPanel(rec, D.label, D.games, lg)); else if (news && !(news.lg === lg && news.key === String(D.key))) out.push(endPanel(news.z, news.z.lb || news.label, news.games, news.lg, news.lg + ":" + news.key));
+    if (pals.length){ if (rec.at && shown) out.push(palTable(t)); else { const who = AR.names(pals.map(q => poss(q.n))); out.push(h("section", "pan pk-dare", h("span", "guys", ...pals.slice(0, 3).map(q => AR.guy({id:q.n}))), h("div", null, el("h2", null, who + " picks are in"), el("p", "sub", t.open.length ? "Make yours. No peeking. You see " + (pals.length === 1 ? "each one" : "theirs") + " when the game starts." : "This one has started. Pick the next one and send yours.")))); } }
+    const key = JSON.stringify([t.done, rec.r, news && news.key, pals.map(q => q.n), t.G.map(x => [x.state, x.away.score, x.home.score, rec.p[x.id]]), !!rec.at && shown]); if (n.dataset.k === key) return; n.dataset.k = key; const open = !!n.querySelector("details[open]"); AR.fill(n, ...out); if (open){ const d = n.querySelector("details"); if (d) d.open = true; }
+  };
+  const settle = () => {      /* over: write it down once, then the moment */
+    if (!T.done || !rec.at) return; const r = result(T), first = !rec.r; if (first){ rec.r = r; const v = vault(); tally(v, lg, r); v.s[slot(lg, D.key)] = rec; AR.store.set(KEY, v); } else rec.r = r;
+    if (!rec.seen){ rec.seen = 1; keep(); moment(r); } draw(); record();
+  };
+  const tally = (v, l, r) => { const t = v.t[l] = v.t[l] || {w:0, l:0, t:0, best:null, run:0}; if (r.w === 1){ t.w++; t.run = (t.run || 0) + 1; } else { r.w === 0 ? t.l++ : t.t++; t.run = 0; } if (!t.best || r.right > t.best[0]) t.best = [r.right, r.of]; };
+  const moment = r => { talk(pickOne(r.w === 1 ? LINES.win : r.w === 0 ? LINES.lose : LINES.tie), r.w === 1 ? "lost" : r.w === 0 ? "laugh" : "think", true); AR.boom({title:headline(r), text:tale(r).replace(/^(\d+ of \d+)\./, "$1 right."), art:[r.w === 1 ? h("span", "pk-win", STK.trophy(), boss("lost")) : boss(r.w === 0 ? "laugh" : "think")], confetti:r.w === 1 ? 170 : 0, ms:3200}); };
+  /* Weeks and nights from before that nobody has looked at since: ask for them and write the result down */
+  const old = async () => {
+    const v = vault(), todo = Object.entries(v.s).filter(([k, z]) => z.at && !z.r && k !== slot(lg, D.key) && AR.now() - z.at > 3 * 3600e3).sort((a, b) => b[1].at - a[1].at).slice(0, 4); let best = null;
+    for (const [k, z0] of todo){ const [l, key] = k.split(/:(.*)/); let d; try { d = await AR.api("scores", l === "nfl" ? {league:l, week:key} : {league:l, day:key}, 60e3); } catch (_) { continue; } if (String(d.key) !== key) continue; const was = lg; const z = Object.assign(fresh(), z0); lg = l; const t = table(d.games, z); lg = was; if (!t.done) continue; z.r = result(t); z.seen = 1; const w = vault(); tally(w, l, z.r); w.s[k] = z; AR.store.set(KEY, w); if (!best || z.at > best.z.at) best = {lg:l, key, z, games:d.games, label:d.label}; }
+    if (best){ news = best; draw(); record(); moment(best.z.r); }
+  };
+  const record = () => {
+    const v = vault(), n = $("pk-rec"), past = Object.entries(v.s).filter(([, z]) => z.r).sort((a, b) => b[1].at - a[1].at), all = ["nfl", "nba"].map(l => v.t[l]).filter(Boolean); if (!past.length && !all.length){ n.hidden = true; return; }
+    const tile = (b, t) => h("li", null, el("b", null, b), t), of = x => x.w + x.l + x.t, best = all.filter(x => x.best).map(x => x.best).sort((a, b) => b[0] - a[0])[0];
+    const chip = ([k, z]) => { const [l, key] = k.split(/:(.*)/), b = btn("", "pk-res" + (z.r.w === 1 ? " is-win" : z.r.w === 0 ? " is-loss" : ""), () => { lg = l; AR.league(l); go(key); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); }); b.append(STK.ball(l), h("span", null, el("b", null, l === "nfl" ? z.lb || "Week " + key : AR.date(key + "T17:00:00Z")), el("small", null, z.r.right + " of " + z.r.of + " right")), el("i", "n", z.r.w === .5 ? "Tie" : sign(z.r.me - z.r.bk))); return b; };
+    AR.fill(n, h("div", "hd", el("h2", null, "You against the books")), h("div", "pk-recs", h("ul", "facts pk-facts", v.t.nfl ? tile(v.t.nfl.w + " of " + of(v.t.nfl), "weeks won") : null, v.t.nba ? tile(v.t.nba.w + " of " + of(v.t.nba), "nights won") : null, best ? tile(best[0] + " of " + best[1], "best ever") : null, tile(String(Math.max(0, ...all.map(x => x.run || 0))), "wins in a row")), past.length ? h("div", "rail pk-past", ...past.map(chip)) : null));
+  };
+
+  /* ---------- loading ---------- */
+  const ask = k => k === null || k === undefined ? {league:lg} : lg === "nfl" ? {league:lg, week:String(k)} : {league:lg, day:String(k)};
+  async function go(k){ const mineTrip = ++trip; order = ""; D = null; cards.clear(); $("pk-hud").hidden = true; const box = $("pk-games"); box.setAttribute("aria-busy", "true"); box.replaceChildren(h("div", "hd pk-hd", el("h2", null, "Loading the games")), h("div", "pk-grid", ...[0, 1, 2, 3].map(() => el("div", "skel pk-sk pk-sk--mx")))); $("pk-side").querySelectorAll(".pk-tools").forEach(n => { n.dataset.k = ""; }); await load(false, k, mineTrip); }
+  async function load(quiet, k, my){
+    my = my || trip; const want = D ? D.key : k, l = lg; let d;
+    try { d = await AR.api("scores", ask(want), quiet ? 14e3 : undefined); } catch (e) {
+      if (my !== trip || D) return; $("pk-games").removeAttribute("aria-busy"); AR.fill("pk-games", h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, /server/i.test(e.message) ? "The games are not coming through. Check your connection and try again." : e.message), h("div", "actions", btn("Try again", "btn is-go", () => go(k))))); if (!$("pk-nav").querySelector(".seg")) $("pk-nav").replaceChildren(AR.leagues(lg, x => { lg = x; go(null); })); $("pk-side").replaceChildren(); return; }
+    if (my !== trip || l !== lg) return; seenAt = Date.now(); const first = !D; if (want === null || want === undefined) now_[lg] = d.key; D = d; D.key = String(d.key); D.games = D.games || [];
+    if (first){ rec = take(lg, D.key); greet(); pals = rec.f.map(q => Object.assign({n:q.n}, open_(q.p, D.games))); const u = new URL(location.href); u.search = ""; if (guest || now_[lg] !== D.key || EX.q.get("league")) u.searchParams.set("league", lg); if (now_[lg] !== D.key) u.searchParams.set("key", D.key); history.replaceState(null, "", u.href); }
+    if (rec.at || rec.f.length) { freeze(); hisStar(D.games, rec); keep(); } else freeze();
+    if (D.games.some(x => !isOpen(x) && chance(x) === null && AR.now() - start(x) < 7 * 3600e3)) { try { (await AR.api("lines", {league:lg}, 6e5)).games.forEach(x => { if (typeof x.chance === "number") closing[x.id] = x.chance; }); } catch (_) {} if (my !== trip) return; }
+    if (first) nav(); const was = T && !first ? {a:T.me.pts, b:T.his.pts, s:T.started} : null; draw(); if (first) talk(pickOne(opener(T)), mood(T), true); else if (was && (was.a !== T.me.pts || was.b !== T.his.pts || was.s !== T.started)) talk(pickOne(opener(T)), mood(T)); settle();
+    if (first){ record(); $("pk-next").hidden = false; if (!$("pk-next").firstChild) $("pk-next").append(AR.next("pickem")); old(); }
+  }
+  const tick = () => { if (document.hidden || !D) return; const live = D.games.some(isLive), sig = D.games.filter(isOpen).length; if ((live && Date.now() - seenAt >= 20e3) || (tick.n !== undefined && tick.n !== sig && tick.k === D.key)) load(true); tick.n = sig; tick.k = D.key; };
+  let wide = innerWidth; const again = () => { if ($("pk-say").textContent) hug($("pk-say")); }; addEventListener("resize", () => { if (innerWidth !== wide){ wide = innerWidth; again(); } }); document.fonts.ready.then(again);
+  setInterval(tick, 4e3); document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - seenAt > 60e3) load(true); });
+  AR.fill("pk-boss", boss("smug")); if (guest) lg = guest.lg; $("pk-nav").replaceChildren(AR.leagues(lg, l => { lg = l; go(null); }), el("span", "skel pk-sk pk-sk--wk"));
+  const buzz = AR.buzz; AR.buzz = ms => { if (!navigator.userActivation || navigator.userActivation.hasBeenActive) buzz(ms); };      /* a browser grumbles in the console about a buzz before the first tap */
+  (async () => { try { const u = await EX.me(); if (u) meId = u.id; } catch (_) {} go(EX.q.get("key") && /^(\d{1,2}|\d{4}-\d\d-\d\d)$/.test(EX.q.get("key")) ? EX.q.get("key") : null); })();
+})();
