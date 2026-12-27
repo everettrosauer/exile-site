@@ -22,7 +22,7 @@
   const marked = () => { const v = get(); return !!v && (v.how !== "week" || AR.now() < Number(v.till)); }, dates = () => AR.now() < END;
   const can = () => AR.push ? AR.push.can() : "off", ping = () => !["no", "off"].includes(can()), first = () => ping() && can() !== "blocked";      /* first: offer pings on a page. Who said no to them is not asked again out there, only /me shows the way back */
   const on = () => (ping() && AR.push.is()) || marked(), left = sport => first() || (sport !== "nba" && dates());
-  if (typeof (window.EXILE || {}).push === "string" && EXILE.push.trim()){ const s = el("script"); s.src = "/push.js"; document.head.append(s); }
+  if (typeof (window.EXILE || {}).push === "string" && EXILE.push.trim() && !window.exileApp){      /* inside the iPhone app a page can not be pinged this way: there it stays the calendar */ const s = el("script"); s.src = "/push.js"; document.head.append(s); }
 
   /* ---------- drawn, like everything ---------- */
   const draw = (w, ht, cls, inner) => { const d = el("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" class="${cls}" aria-hidden="true" focusable="false">${inner}</svg>`; return d.firstChild; };
