@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Free pack opening game, NFL and NBA cards | Exile</title>
-<meta name="description" content="Rip a free pack of five player cards every day. Pull rare ones, fill your locker with every NFL and NBA player and gift doubles to a friend. No money, ever.">
+<meta name="description" content="Rip a free pack of NFL or NBA cards every day. Battle your friends pack against pack, swap doubles over one link and fill your locker. No money, ever.">
 <link rel="canonical" href="https://www.joinexile.com/cards">
 <meta name="theme-color" content="#2338D0">
 <meta property="og:title" content="Free pack. Go on, rip it open.">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/cards.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/cards#app","name":"Packs by Exile","url":"https://www.joinexile.com/cards","description":"Rip a free pack of five player cards every day. Pull rare ones, fill your locker with every NFL and NBA player and gift doubles to a friend. No money, ever.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/cards.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/cards#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Packs","item":"https://www.joinexile.com/cards"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/cards#app","name":"Packs by Exile","url":"https://www.joinexile.com/cards","description":"Rip a free pack of NFL or NBA cards every day. Battle your friends pack against pack, swap doubles over one link and fill your locker. No money, ever.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/cards.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/cards#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Packs","item":"https://www.joinexile.com/cards"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -67,14 +67,17 @@
     <div class="shop__p" id="c-pack"><div class="skel shop__skel"></div></div>
     <div class="shop__b" id="c-go"><div class="skel shop__go"></div></div>
   </section>
+  <section id="table" class="tabl" aria-label="Packs with a friend" hidden></section>
   <section id="more" class="more" aria-label="More packs" hidden></section>
   <section id="locker" class="locker" aria-label="Your locker"><div class="hd"><h2>Your locker</h2></div><div class="skel locker__skel"></div></section>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">All the ripping, none of the paying</h2>
     <p class="about__p">One free pack a day with five players in it. Your locker has a spot for every player of both leagues, and the empty ones will bother you.</p>
-    <ol class="about__s"><li><span><b>Tear it open</b>Five cards, face down. The best one waits for last.</span></li><li><span><b>Fill your locker</b>Every player has his own spot, team by team.</span></li><li><span><b>Swap your doubles</b>Three of them make one new card, or gift one to a friend.</span></li></ol>
+    <ol class="about__s"><li><span><b>Tear it open</b>Five cards, face down. The best one waits for last.</span></li><li><span><b>Battle your friends</b>One link, 2 to 6 packs. All of them open at the same second.</span></li><li><span><b>Swap your doubles</b>Your card for theirs, or three of them for a new one.</span></li><li><span><b>Fill your locker</b>Every player has his own spot, team by team.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Are the packs really free?</summary><p>Yes, and you can not buy more even if you beg. Cards are for fun and worth nothing.</p></details>
+      <details><summary>How does a pack battle work?</summary><p>Start a table and send the link. When everybody is ready, all packs open card by card on every phone. Rare and famous cards bring more points. The most points win one more pack, the last one gets exiled. Everybody keeps their cards from the first battle of the day.</p></details>
+      <details><summary>How do I swap a card with a friend?</summary><p>Put one on the table and send the link. Your friend puts one next to it. When you both tap Deal, the cards change lockers. Until then you can take yours back.</p></details>
       <details><summary>How do I get more packs?</summary><p>Finish three daily games in a day for one more. Every new level brings one too.</p></details>
       <details><summary>What is the best card?</summary><p>The black, red and torn one. About one card in 200, and it can be any star.</p></details>
       <details><summary>Where are my cards kept?</summary><p>On this phone. Clear your browser and the locker starts empty.</p></details>
@@ -98,7 +101,9 @@
 <script defer src="/art.js"></script>
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
+<script defer src="/room.js"></script>
 <script defer src="/pocket.js"></script>
 <script defer src="/cards.js"></script>
+<script defer src="/cards-room.js"></script>
 </body>
 </html>

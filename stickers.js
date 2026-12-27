@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -323,6 +323,12 @@
       return [glow("o", 100, 116, 100, .7), pic().add(R(16, 4, 50, 13, 6.5) + R(75, 4, 50, 13, 6.5), W).add(R(134, 4, 50, 13, 6.5), "#6C86FF", R(134, 4, 24, 13, 6.5, W)).add(C(100, 116, 78), g("ring"), C(100, 116, 59, NAVY) + C(100, 116, 55, g("cob")))
         .add(P(star(100, 126, 63, .76, 14, 90)), "#FFE08A").add(G(s, P(J)), g("ice"), G(s, U("j-ice") + N("23", 50, 80, 46, "#2437C9"))).add(C(156, 162, 28), g("hot"), P("M148 148Q148 144 152 146L171 158.5Q174 161 171 164L152 177Q148 179 148 175Z", W) + L("M137 154A21 21 0 0 1 148 143", W, 4, O(.8)), "#B43A05", 4)];
     },
+    recap(){      /* the late show about your group. The anchor has a moustache, the cards and no mercy */
+      const t = "translate(4 1) scale(.8)";
+      return [glow("y", 100, 92, 104, .85), pic().add("M12 184C12 156 34 137 70 126H130C166 137 188 156 188 184Z", g("gold"), P("M72 125L100 176 128 125Z", W) + P("M91 134H109L105 146 112 186H88L95 146Z", "#F2402C") + L("M72 125L52 158 72 162M128 125L148 158 128 162", NAVY, 5) + L("M25 164Q32 146 54 139", "#FFF8DC", 6)).put("", tok(100, 69, 48, "cob", "smug"))
+        .add(G(t, P("M60 84C46 32 82 4 122 6 164 4 194 36 180 84 176 68 166 56 152 52 134 64 102 64 82 48 74 58 64 68 60 84Z")), "#6B3A1E", G(t, L("M84 30Q100 16 126 18", "#E2A878", 9))).add(G(t, P("M120 95C110 83 90 84 80 102 96 100 106 109 120 103 134 109 144 100 160 102 150 84 130 83 120 95Z")), "#4A2412")
+        .add(R(5, 153, 190, 35, 11), g("red"), L("M18 163H40", W, 4.5, O(.7)) + C(58, 171, 7, W) + T("LIVE", 110, 183, 33, W), "#7E0F06", 6)];
+    },
     group(){
       const top = (x, y, z, c, n, col = W) => { const t = at(x, y, 0, z) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N(n, 50, 82, 46, col))]; }, h = (x, y, a) => [G(at(x, y, a), R(-15, -7, 8, 15, 4) + R(-4, -9, 8, 18, 4) + R(7, -7, 8, 15, 4)), W];
       const f = at(165, 46, 7, 1.03), foam = "M-15 4V-32Q-15 -44 -3 -44T9 -32V-9H20Q31 -9 31 2V18Q31 36 13 36H2Q-9 36 -15 28L-31 13Q-38 5 -31 -1T-18 1Z";
@@ -384,6 +390,12 @@
       return [glow("y", 96, 100, 104, .85), pic().put("", tok(82, 96, 52, "cob", "happy", -6)).put("translate(82 96) rotate(-6) scale(1.3)", HATS.party("vio")).add(P("M80 160L40 137Q32 160 40 183ZM80 160L120 137Q128 160 120 183Z"), g("red"), L("M48 149Q45 160 48 170", W, 5, O(.6)), "#7E0F06", 4).add(C(80, 160, 12), g("red"), L("M74 156Q76 152 80 152", W, 3.5, O(.8)))
         .put("translate(143 132) rotate(8) scale(.84)", cup()).add(P(spark(168, 56, 17) + spark(22, 46, 10)), W)];
     },
+    bookie(){      /* the board says 22.5 minutes late. He has taken bets on worse */
+      const t = at(122, 94, 3, 1.2);
+      return [glow("b", 100, 100, 104, .9), pic().add(G(at(60, 44, -8), R(-54, -31, 108, 62, 14)), g("cob"), G(at(60, 44, -8), R(-45, -22, 90, 44, 8, "#050A26") + N("22.5", 0, 17, 47, "#FFC24A")), S_COB, 5).put("", tok(122, 100, 48, "cob", "smug", 3))
+        .put(t, pic().add("M-38 -10C-40 -20 -37 -27 -34 -31 -14 -40 14 -40 34 -31 37 -27 40 -20 38 -10 14 -20 -14 -20 -38 -10Z", "#0B7A49").add("M-54 1C-49 -14 -43 -23 -33 -28 -12 -35 12 -35 33 -28 43 -23 49 -14 54 1 38 -8 19 -12 0 -12S-38 -8 -54 1Z", g("grn"), L("M-38 -13Q-26 -21 -8 -22", W, 5, O(.85))))
+        .add(R(8, 148, 184, 34, 12), g("lea"), L("M20 157H128", W, 4, O(.45)), S_LEA, 6).put("", coin(42, 130, 23, -12)).add("M142 122H180V172L172 166 164 172 156 166 148 172 142 167Z", g("ice"), L("M151 134H171M151 145H165", COB, 5) + L("M151 156H170", "#F2402C", 5))];
+    },
     sit(){      /* one stands on green, the other one had a trap door under him */
       const t = at(54, 70, -6, 1.04) + " translate(-50 -48)", d = "translate(190 118) rotate(-72)";
       return [glow("b", 100, 100, 104, .9) + L("M124 16V50M146 6V44M168 18V52", ICE, 6, 'class="s-rush"'), pic().add(G(d, R(-78, -10, 86, 20, 7)), g("red"), G(d, L("M-64 -7L-54 7M-42 -7L-32 7M-20 -7L-10 7", "#FFD2CA", 6)), "#7E0F06", 4).add(R(6, 126, 98, 54, 12), g("grn"), L("M17 136H88", W, 5, O(.6)) + L("M36 156L49 168 74 146", W, 10), S_GRN, 5)
@@ -406,6 +418,11 @@
       let bulbs = ""; for (let i = 0; i < 9; i++) bulbs += C(24 + i * 19, 27, 3.6, "#FFF3BF") + C(24 + i * 19, 117, 3.6, "#FFF3BF"); for (let i = 1; i < 5; i++) bulbs += C(22, 27 + i * 18, 3.6, "#FFF3BF") + C(178, 27 + i * 18, 3.6, "#FFF3BF");
       return [glow("y", 100, 88, 104, .7), pic().wire("M56 -2V20M144 -2V20", ICE, 5).add(R(12, 17, 176, 110, 20), g("cob"), R(31, 36, 138, 72, 10, NAVY) + ["3", "2", "1"].map((n, i) => R(37 + i * 43, 42, 40, 60, 8, "#2F49EE") + N(n, 57 + i * 43, 88, 48, W) + R(37 + i * 43, 71, 40, 2, 0, NAVY, O(.6))).join("") + G("", bulbs, 'class="s-pulse"'), S_COB, 5)
         .put("", tok(38, 153, 31, "vio", "happy", -8)).put("", tok(162, 153, 31, "sky", "hope", 8)).put("translate(100 143) scale(.86)", cup())];
+    },
+    picksix(){      /* one of the six, on stage and in good voice */
+      const t = at(86, 137, -4, 1.26) + " translate(-50 -48)", m = at(160, 84, 24), a = at(143, 128, 24, 1.08);
+      return [glow("y", 96, 96, 104, .8) + P("M66 -2H118L192 190Q98 212 2 190Z", "#E6EDFF", O(.34)) + E(97, 190, 95, 12, W, O(.5)), pic().add(G(t, P(J)), NAVY, G(t, U("j-hot") + N("6", 49, 85, 60, W))).put("", tok(84, 64, 39, "cob", "happy", -5)).put("translate(84 64) rotate(-5) scale(.94)", HATS.hawk("vio"))
+        .add(G(m, R(-9, 8, 18, 78, 9)), g("cob"), G(m, L("M-2 64V76", W, 4, O(.8))), S_COB, 4).add(G(m, C(0, -6, 25)), g("silver"), G(m, L("M-21 -14Q0 -4 21 -14M-23 2Q0 12 23 2M-11 -27Q-3 -6 -9 15M11 -27Q3 -6 9 15", "#56659A", 3.5) + L("M-16 -17Q-12 -24 -5 -26", W, 5)), S_SIL, 4).add(G(a, P(HAND)), W, G(a, L("M-1 -8V-3M6 -7L5 -2", MIST, 2.6)))];
     },
     calledit(){      /* a paper and hot wax. From now on nobody can change it */
       const t = at(88, 88, -8), r = at(128, 136, 7), w = "M0 -46C14 -50 24 -40 34 -34 48 -26 44 -12 47 2 50 18 40 26 32 35 22 47 10 43 -2 47 -16 50 -26 40 -35 32 -47 22 -43 8 -47 -4 -49 -20 -38 -26 -31 -36 -22 -48 -12 -43 0 -46Z";
