@@ -12,6 +12,10 @@
                  code, no password. Turn it on only after the text provider
                  is connected in the database settings. Any build can be
                  previewed with /account?phone=1.
+   arcade        true once the function "arcade" is up (coins, slips, ranks,
+                 badges and the group chat kept on the server). While it is
+                 false, coins, streaks and badges live on the player's own
+                 device (pocket.js) and ranks and chat say they open soon.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -28,6 +32,8 @@ window.EXILE = {
   founderEmail: "everett@joinexile.com",
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
+  arcade: false,
+  home: "/start",       /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
     key: "sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR",

@@ -1,0 +1,171 @@
+/* Higher: two players, one question ("Who has more rushing yards?"). The left one shows the number, the right one hides it. Higher or lower?
+   Right: the right one slides over and a new one flies in. Wrong: it is over. "Exiled at 14."
+   Everybody gets the same order each day and league, a new one every try: deal() throws the pool with the dice "higher nfl 2026-12-27 try 1".
+   It starts with big gaps and gets closer. The run is saved on this device with every tap, so a reload goes on where it stopped.
+   A run is worth 10 points a step, 1000 at most, and the best run of the day counts: AR.arcade("score").
+   Fast on purpose: a tap while a number still rolls jumps to the next question, and the buttons are live the moment the next question is there. */
+(function(){
+  "use strict";
+  const {h, btn, ico} = AR, {$, el} = EX, GAME = "higher", calm = () => AR.CALM.matches, stage = $("hi-stage"), say = t => { $("hi-say").textContent = t; };
+
+  /* ---------- the questions. The words between the stars are the ones that light up. min: from here on a number means something. w: how often. pos: who can be asked about it ---------- */
+  const D = /^(LB|DE|DT)$/, whole = v => AR.num(v), one = v => Number(v).toFixed(1), pc = v => (v >= 100 ? "100" : Number(v).toFixed(1)) + "%";
+  const BODY = [
+    {k:"ht", ask:"Who is *taller*?", unit:"tall", show:v => Math.floor(v / 12) + "'" + v % 12 + '"', w:1.3}, {k:"age", ask:"Who is *older*?", unit:"years old", w:1.6}, {k:"wt", ask:"Who is *heavier*?", unit:"pounds", w:.8},
+    {k:"exp", ask:"Who has been *in the league longer*?", unit:"years in the league", min:1, w:1}, {k:"num", ask:"Who wears the *bigger number*?", unit:"on his back", show:v => "#" + v, joke:true, w:.55},
+  ];
+  const CATS = {
+    nfl:[{k:"passYds", ask:"Who has more *passing yards*?", unit:"passing yards", min:500, pos:/QB/, w:4}, {k:"passTD", ask:"Who *threw* more *touchdowns*?", unit:"touchdown passes", min:4, pos:/QB/, w:3}, {k:"int", ask:"Who threw more *picks*?", unit:"picks thrown", min:2, pos:/QB/, w:2},
+      {k:"rushYds", ask:"Who has more *rushing yards*?", unit:"rushing yards", min:90, w:4}, {k:"rushTD", ask:"Who *ran in* more *touchdowns*?", unit:"rushing touchdowns", min:1, pos:/QB|RB/, w:2}, {k:"recYds", ask:"Who has more *receiving yards*?", unit:"receiving yards", min:150, w:4}, {k:"rec", ask:"Who has more *catches*?", unit:"catches", min:14, w:3},
+      {k:"recTD", ask:"Who *caught* more *touchdowns*?", unit:"touchdown catches", min:1, w:2}, {k:"sacks", ask:"Who has more *sacks*?", unit:"sacks", min:1, pos:D, show:v => String(v), w:3}, {k:"tkl", ask:"Who has more *tackles*?", unit:"tackles", min:20, pos:/LB|DE|DT|S|CB/, w:2}, {k:"fgm", ask:"Who made more *field goals*?", unit:"field goals", min:5, pos:/^K$/, w:2}].concat(BODY),
+    nba:[{k:"pts", ask:"Who *scores* more?", unit:"points a game", min:5, show:one, w:4}, {k:"reb", ask:"Who grabs more *rebounds*?", unit:"rebounds a game", min:2, show:one, w:3}, {k:"ast", ask:"Who has more *assists*?", unit:"assists a game", min:1.2, show:one, w:3}, {k:"tpm", ask:"Who hits more *threes*?", unit:"threes a game", min:.7, show:one, w:3},
+      {k:"blk", ask:"Who *blocks* more shots?", unit:"blocks a game", min:.4, show:one, w:1.5}, {k:"stl", ask:"Who gets more *steals*?", unit:"steals a game", min:.6, show:one, w:1.5}, {k:"fg", ask:"Who *shoots* better?", unit:"from the field", min:30, show:pc, w:1.5}, {k:"ft", ask:"Who is better *at the line*?", unit:"free throws", min:50, show:pc, w:1.5}, {k:"min", ask:"Who plays more *minutes*?", unit:"minutes a game", min:12, show:one, w:1}].concat(BODY.map(c => Object.assign({}, c, {w:c.w * .7}))),
+  };
+  const LEAD = {passYds:"PASS YDS", passTD:"PASS TD", int:"", rushYds:"RUSH YDS", rushTD:"RUSH TD", recYds:"REC YDS", rec:"REC", recTD:"REC TD", sacks:"SACK", tkl:"TKL", fgm:"FG", pts:"PTS", reb:"REB", ast:"AST", tpm:"3PM", stl:"STL", blk:"BLK"};
+  const plain = c => c.ask.replace(/\*/g, ""), lit = c => { const b = AR.big("", plain(c)); b.replaceChildren(...c.ask.split("*").map((t, i) => t ? el("span", i % 2 ? "is-key" : "", t) : null).filter(Boolean)); return b; };
+  const last = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
+
+  /* The endless list of questions of one try: q(i) always gives the same answer for the same words. Every question picks a man for the right side
+     who is as far from the left one as the run asks for, never the same number, never somebody who was just there. */
+  function deal(pool, league, words){
+    const dice = AR.rng(words), cats = CATS[league].map(c => { const l = pool.filter(r => { const v = val(r, c.k); return (!c.pos || c.pos.test(r.pos)) && v !== null && v >= (c.min || 1); }), a = l.reduce((s, r) => s + val(r, c.k), 0) / (l.length || 1); return Object.assign({show:whole}, c, {l, ids:new Set(l.map(r => r.id)), sd:Math.sqrt(l.reduce((s, r) => s + (val(r, c.k) - a) ** 2, 0) / (l.length || 1)) || 1}); }).filter(c => c.l.length > 5);
+    const out = [], seen = []; let cat = null, left = 0, man = pool[Math.floor(dice() * Math.min(18, pool.length))]; seen.push(man.id);
+    const pick = (c, i) => {
+      const v = val(man, c.k), lo = Math.max(.05, 1.15 * Math.pow(.9, i)), hi = lo * 2.1 + .12, up = dice() < .5, deep = 36 + i * 9, fits = (a, b, side) => c.l.slice(0, deep).filter(r => { const x = val(r, c.k), z = Math.abs(x - v) / c.sd; return x !== v && r.last !== man.last && !seen.includes(r.id) && z >= a && z <= b && (side === null || (x > v) === side); });
+      for (const [a, b, side] of [[lo, hi, up], [lo, hi, !up], [lo * .7, hi * 1.5, up], [lo * .7, hi * 1.5, !up], [lo * .4, hi * 2.4, null], [0, 99, null]]){ const f = fits(a, b, side); if (f.length > (a ? 1 : 0)) return f[Math.floor(dice() * Math.min(f.length, 14))]; } return null;
+    };
+    return i => {
+      while (out.length <= i){
+        const n = out.length, can = cats.filter(c => c.ids.has(man.id) && c !== cat && !(c.joke && n < 4)); let next = null, c = left > 0 && cat && cat.ids.has(man.id) ? cat : null;
+        if (c) next = pick(c, n);
+        for (let tries = 0; !next && tries < 30; tries++){ let x = dice() * can.reduce((s, q) => s + q.w, 0); c = can.find(q => (x -= q.w) <= 0) || can[0]; next = pick(c, n); left = c.joke ? 1 : 2 + Math.floor(dice() * 2); }
+        cat = c; left--; out.push({c, a:man, b:next, va:val(man, c.k), vb:val(next, c.k), up:val(next, c.k) > val(man, c.k)}); man = next; seen.push(man.id); if (seen.length > 34) seen.shift();
+      }
+      return out[i];
+    };
+  }
+  const val = (r, k) => { const v = k === "num" ? (r.num === "" || r.num === null ? null : Number(r.num)) : ["ht", "wt", "age", "exp"].includes(k) ? r[k] : r.s ? r.s[k] : null; return v === undefined || v === null || !isFinite(v) ? null : Number(v); };
+
+  /* ---------- what is kept on this device: today's tries, and the best run ever ---------- */
+  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = AR.dare();
+  const book = () => { const s = AR.store.get(GAME); return s && s.day === S.day ? s : {day:S.day}; };
+  const mine = () => Object.assign({t:1, run:0, live:true, best:0, plays:0}, book()[S.league]);
+  const keep = o => { const s = book(); s[S.league] = Object.assign(mine(), o); AR.store.set(GAME, s); };
+  const top = set => { const t = AR.store.get(GAME + "_best") || {}; if (set > (t[S.league] || 0)){ t[S.league] = set; AR.store.set(GAME + "_best", t); } return t[S.league] || 0; };
+
+  /* ---------- heat: five steps, a word for each ---------- */
+  const WORDS = {5:"Heating up", 10:"On fire", 15:"Unconscious", 20:"Unreal", 25:"Stop it", 30:"Who are you?", 40:"Call a doctor", 50:"Not human", 75:"We give up", 100:"Goodbye"}, heat = n => n >= 20 ? 4 : n >= 15 ? 3 : n >= 10 ? 2 : n >= 5 ? 1 : 0;
+  const fire = h("div", "heat", el("i", "heat__glow"), el("i", "heat__a"), el("i", "heat__b")); fire.setAttribute("aria-hidden", "true"); (document.querySelector(".arena") || document.body.firstElementChild).after(fire);      /* over the stadium, under the page */
+  const warm = n => { document.body.dataset.heat = heat(n); };
+  const shout = (t, cls) => { const old = stage.querySelector(".shout"); if (old) old.remove(); const at = stage.querySelector(".play"); if (!at) return; const n = h("b", "shout" + (cls ? " " + cls : ""), ...t.split(" ").reduce((a, w) => { const i = a.length - 1; if (i >= 0 && (a[i] + " " + w).length < 11) a[i] += " " + w; else a.push(w); return a; }, []).map(w => el("span", null, w))); n.setAttribute("aria-hidden", "true"); at.append(n); setTimeout(() => n.remove(), calm() ? 900 : 1150); };
+
+  /* ---------- the run bar: how far you are, your best, and the friend who dared you ---------- */
+  let bar = null;
+  function drawBar(){
+    const best = S.best, max = Math.max(10, S.run + 3, best + 2, dare ? dare.score + 2 : 0), at = v => Math.min(100, v / max * 100) + "%";
+    if (!bar){ const flame = el("span", "rb__f"), n = el("b", "n rb__n", "0"), fill = el("i", "rb__fill"), mark = h("span", "rb__best", el("small")), flag = dare ? h("span", "rb__flag", flagArt(), el("small", null, dare.name + " " + dare.score)) : null; bar = {box:h("div", "rb", flame, n, h("div", "rb__t", fill, mark, flag, el("small", "rb__hint", "One miss and you are out"))), flame, n, fill, mark, flag}; bar.box.setAttribute("role", "img"); bar.track = bar.box.lastChild; }
+    const f = S.run >= 30 ? 30 : S.run >= 14 ? 14 : S.run >= 7 ? 7 : S.run >= 3 ? 3 : 1; if (bar.was !== f){ bar.was = f; bar.flame.replaceChildren(STK.flame(f)); } bar.flame.classList.toggle("is-cold", !S.run); bar.track.querySelector(".rb__hint").hidden = !!(S.run || best || dare);
+    bar.track.querySelectorAll(".rb__tick").forEach(t => t.remove()); for (let k = 5; k < max; k += 5){ const t = el("i", "rb__tick" + (S.run >= k ? " is-past" : "")); t.style.left = at(k); bar.fill.after(t); } bar.n.textContent = String(S.run); bar.box.style.setProperty("--v", at(S.run)); bar.mark.hidden = !best; bar.mark.style.left = at(best); bar.mark.firstChild.textContent = "Best " + best; bar.mark.classList.toggle("is-past", S.run > best); bar.mark.classList.toggle("is-left", best / max > .8);
+    if (bar.flag){ bar.flag.style.left = at(dare.score); bar.flag.classList.toggle("is-past", S.run > dare.score); bar.flag.classList.toggle("is-left", dare.score / max > .7); }
+    bar.box.setAttribute("aria-label", "Run " + S.run + (best ? ", your best is " + best : "") + (dare ? ", " + dare.name + " got " + dare.score : "")); return bar.box;
+  }
+  const svg = (box, inner, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", box); if (cls) s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.innerHTML = inner; return s; };      /* our own drawings only, never words from outside */
+  const flagArt = () => svg("0 0 26 34", '<path d="M4 2v31" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M5 3h19l-5 6.500 5 6.500H5z" fill="#FFD25E" stroke="#0A1440" stroke-width="1.500" stroke-linejoin="round"/>');
+
+  /* ---------- one player ---------- */
+  function panel(r, c, v, hide){
+    const t = ART.team(r.t, S.league), n = h("article", "pl" + (hide ? " is-hid" : ""), h("span", "pl__art", ART.jersey(r.t, r.num, S.league, last(r))), h("div", "pl__t", el("span", "pl__first", r.first || ""), AR.big("", last(r)), el("span", "pl__team", t.nick + " " + r.pos)), h("div", "slot", el("b", "n slot__n"), el("small", "slot__u")));
+    n.dataset.t = r.t; AR.dye(n, r.t, S.league); n.num = n.querySelector(".slot__n"); n.unit = n.querySelector(".slot__u"); n.r = r; set(n, c, v, hide); return n;
+  }
+  function set(n, c, v, hide, told){ n.classList.toggle("is-hid", !!hide); n.unit.textContent = c.unit; const t = hide ? "?" : c.show(v); n.num.replaceChildren(t); n.num.style.setProperty("--len", Math.max(3, t.length)); n.setAttribute("aria-label", n.r.name + ". " + (hide ? "Hidden" : t + " " + c.unit));
+    const old = n.querySelector(".pl__no"), top = !hide && S.lead && S.lead[c.k] && S.lead[c.k].indexOf(n.r.id) + 1; if (old) old.remove(); if (top > 1 || (top && told)) n.querySelector(".pl__art").append(el("span", "pl__no" + (top === 1 ? " is-first" : ""), (top === 1 ? "Most" : top + ["th", "st", "nd", "rd"][top > 3 ? 0 : top]) + " in the " + S.league.toUpperCase())); }
+  /* the slot machine: every digit is a strip that runs and stops, the left one first */
+  function reels(n, text, ms){
+    const strips = []; n.style.setProperty("--len", Math.max(3, text.length)); n.replaceChildren(...[...text].map((ch, i) => { if (!/\d/.test(ch)) return el("span", "reel__s", ch); const k = 9 + i * 3, list = Array.from({length:k}, (_, j) => String((Number(ch) + (k - 1 - j) * 7) % 10)), s = h("span", "reel__in", ...list.map(x => el("i", null, x))); strips.push([s, k, i]); return h("span", "reel", s); }));
+    return Promise.all(strips.map(([s, k, i]) => { const a = s.animate([{transform:"translateY(0)"}, {transform:`translateY(${-(k - 1) / k * 100}%)`}], {duration:ms * (.62 + .38 * (i + 1) / text.length), easing:"cubic-bezier(.2,.75,.3,1.06)", fill:"forwards"}); S.anims.push(a); return a.finished.catch(() => {}); }));
+  }
+
+  /* ---------- the game ---------- */
+  const wait = ms => new Promise(ok => { const t = setTimeout(ok, ms); S.hurry.push(() => { clearTimeout(t); ok(); }); });
+  const rush = () => { S.anims.splice(0).forEach(a => { try { a.finish(); } catch (_) {} }); S.hurry.splice(0).forEach(f => f()); };
+  S.anims = []; S.hurry = [];
+  /* on a very short phone the page moves up a little, so both buttons are in reach */
+  const sight = () => { const g = stage.querySelector(".go2"), tabs = document.querySelector(".tab"); if (!g) return; const over = g.getBoundingClientRect().bottom - (innerHeight - (tabs && tabs.offsetHeight || 0) - 16), room = bar.box.getBoundingClientRect().top - 78; if (over > 0 && room > 0) window.scrollBy({top:Math.min(over, room), behavior:"auto"}); };
+  function draw(){
+    const q = S.q, a = panel(q.a, q.c, q.va), b = panel(q.b, q.c, q.vb, true), up = btn("", "big2 big2--up", () => answer(true)), dn = btn("", "big2 big2--dn", () => answer(false)), ask = h("h2", "ask2", lit(q.c)), vs = h("span", "vs2", el("b", null, "VS"));
+    up.append(ico("up"), "Higher"); dn.append(ico("down"), "Lower"); vs.setAttribute("aria-hidden", "true"); S.P = {a, b, up, dn, ask, vs, two:h("div", "play", a, b, vs, h("div", "go2", up, dn))}; label();
+    stage.replaceChildren(drawBar(), h("div", "ask2box", ask), S.P.two); S.phase = "ask"; warm(S.run);
+  }
+  const label = () => { const q = S.q, w = " than " + q.a.name + "'s " + q.c.show(q.va); S.P.up.setAttribute("aria-label", "Higher. " + q.b.name + " has more" + w); S.P.dn.setAttribute("aria-label", "Lower. " + q.b.name + " has less" + w); };
+  async function answer(up){
+    if (S.phase === "roll"){ rush(); return; } if (S.phase !== "ask" && S.phase !== "slide") return; if (S.phase === "slide") rush();
+    const q = S.q, P = S.P, turn = S.turn, ok = up === q.up, here = () => turn === S.turn; S.phase = "roll"; AR.buzz(10); if (ok) S.run++;
+    keep(ok ? {run:S.run} : {live:false, said:up ? "higher" : "lower", plays:mine().plays + 1, best:Math.max(mine().best, S.run)}); if (ok) top(S.run);
+    [P.up, P.dn].forEach(b => b.classList.toggle("is-on", (b === P.up) === up)); P.b.classList.remove("is-hid"); P.b.classList.add("is-roll");
+    if (calm()) set(P.b, q.c, q.vb); else await reels(P.b.num, q.c.show(q.vb), 470); if (!here()) return;
+    set(P.b, q.c, q.vb, false, true); P.b.classList.remove("is-roll");      /* "Most in the NBA" only now: over an open question it would give the answer away */
+     P.b.classList.add(ok ? "is-yes" : "is-no"); P.vs.classList.add(ok ? "is-yes" : "is-no"); P.vs.replaceChildren(ico(ok ? "check" : "x"));
+    if (!ok){ stage.classList.add("is-smash"); AR.buzz([70, 40, 90]); if (!calm()) setTimeout(() => { if (here()) P.two.append(h("span", "smash", STK.stamp("Exiled"))); }, 190); say("Wrong. " + q.b.name + ": " + q.c.show(q.vb) + " " + q.c.unit + ". Exiled at " + S.run + "."); await wait(calm() ? 700 : 1080); if (here()) over(true); return; }
+    AR.buzz(16); drawBar(); if (!calm()) bar.n.animate([{transform:"scale(1.7)"}, {transform:"none"}], {duration:260, easing:"cubic-bezier(.3,1.5,.5,1)"}); warm(S.run);
+    if (dare && S.run === dare.score + 1){ shout("You passed " + dare.name, "is-gold"); AR.confetti(110); } else if (WORDS[S.run]) shout(WORDS[S.run]); else if (S.best && S.run === S.best + 1) shout("New best", "is-gold");
+    await wait(calm() ? 420 : 340); if (!here()) return; advance();
+  }
+  function advance(){
+    const P = S.P, was = S.q, q = S.q = S.next(S.run), old = P.a, step = P.b.getBoundingClientRect().left - old.getBoundingClientRect().left, c = panel(q.b, q.c, q.vb, true), turned = was.c !== q.c;
+    const ghost = old; ghost.style.width = old.offsetWidth + "px"; ghost.style.height = old.offsetHeight + "px"; ghost.classList.add("is-gone"); P.a = P.b; P.b = c; P.a.classList.remove("is-yes"); P.a.after(c); P.vs.className = "vs2"; P.vs.replaceChildren(el("b", null, "VS")); [P.up, P.dn].forEach(b => b.classList.remove("is-on"));
+    label(); S.phase = "slide"; if (P.ask.textContent !== plain(q.c)){ P.ask.replaceChildren(lit(q.c)); if (!calm()) P.ask.animate([{transform:"translateY(18px) scale(.94)", opacity:0}, {transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,1.3,.4,1)"}); }
+    say(plain(q.c) + " " + q.a.name + " has " + q.c.show(q.va) + ". " + q.b.name + "?"); const done = () => { ghost.remove(); if (S.phase === "slide" && S.P === P && S.q === q) S.phase = "ask"; };
+    if (calm()){ set(P.a, q.c, q.va); done(); return; }
+    const ease = "cubic-bezier(.25,1.02,.35,1)", run = (n, k, ms) => { const a = n.animate(k, {duration:ms, easing:ease}); S.anims.push(a); return a.finished.catch(() => {}); };
+    if (turned){ set(P.a, q.c, q.va); P.a.num.animate([{transform:"translateY(60%)", opacity:0}, {transform:"none", opacity:1}], {duration:240, easing:ease}); } else set(P.a, q.c, q.va);
+    Promise.all([run(ghost, [{transform:"none", opacity:1}, {transform:`translateX(${-step}px) rotate(-6deg)`, opacity:0}], 260), run(P.a, [{transform:`translateX(${step}px)`}, {transform:"none"}], 300), run(c, [{transform:`translateX(${step * 1.1}px) rotate(7deg)`, opacity:.2}, {transform:"none", opacity:1}], 340)]).then(done);
+  }
+
+  /* ---------- the end of a run ---------- */
+  const solo = n => {      /* a shirt from art.js points at parts that live in this page. On a picture that stands alone the parts have to come along */
+    const need = new Map(), find = x => { for (const a of x.attributes) for (const m of a.value.matchAll(/#([\w-]+)/g)){ const t = !need.has(m[1]) && document.getElementById(m[1]); if (t){ need.set(m[1], t); find(t); } } for (const c of x.children) find(c); }; find(n); return [...need.values()].map(x => x.outerHTML).join(""); };
+  function pair(q){
+    const a = ART.jersey(q.a.t, q.a.num, S.league, last(q.a)), b = ART.jersey(q.b.t, q.b.num, S.league, last(q.b)), s = svg("0 0 700 330", ""), put = (n, x, turn) => { const c = n.cloneNode(true); c.setAttribute("x", x); c.setAttribute("y", 20); c.setAttribute("width", 330); c.setAttribute("height", 294); const g = document.createElementNS(s.namespaceURI, "g"); g.setAttribute("transform", `rotate(${turn} ${x + 165} 160)`); g.append(c); return g; };
+    const defs = document.createElementNS(s.namespaceURI, "defs"); const box = h("div", null, a, b); box.hidden = true; document.body.append(box); defs.innerHTML = solo(box); box.remove(); const vs = document.createElementNS(s.namespaceURI, "g"); vs.innerHTML = '<circle cx="350" cy="168" r="52" fill="#0A1440"/><circle cx="350" cy="168" r="44" fill="#fff"/><text x="346" y="184" text-anchor="middle" font-family="Saira" font-style="italic" font-weight="900" font-size="46" fill="#1A2BB0">VS</text>'; const near = S.league === "nba" ? 36 : 0; s.append(defs, put(a, 6 + near, -6), put(b, 364 - near, 6), vs); return s;
+  }
+  async function over(fresh){
+    const q = S.q, run = S.run, league = S.league, was = S.best, best = Math.max(mine().best, run), ever = top(run), won = fresh && run > was && run > 0; S.phase = "over"; S.turn++; stage.classList.remove("is-smash"); warm(0);
+    const again = btn("Play again", "btn btn--wide btn--loud is-go", () => play()), t = "I got " + run + ". Beat it.", share = AR.shareBtn("Share", "btn btn--wide btn--loud", {url:AR.dareUrl(run, {league}), text:t, poster:{over:"Higher, " + league.toUpperCase() + ", " + AR.date(S.day + "T12:00:00Z"), sticker:pair(q), stickerH:330, big:String(run), title:"Beat it", foot:"joinexile.com/higher", tone:run >= 10 ? "gold" : "blue"}});
+    const man = (r, v, hid) => AR.dye(h("div", "kl" + (hid ? " is-hid" : ""), ART.jersey(r.t, r.num, league, last(r)), h("span", null, el("small", null, r.name), h("b", "n", q.c.show(v)))), r.t, league), clock = el("b", "n"); AR.count(clock, AR.nextDay(), () => location.reload());
+    const title = AR.loud(el("h2", "out__h"), run ? "Exiled at " + run : "Exiled at zero"), prize = el("div", "hi-prize");
+    const facts = h("ul", "facts", h("li", null, el("b", null, String(run)), "this run"), h("li", best === run && run ? "is-top" : "", el("b", null, String(best)), "today"), h("li", ever === run && run ? "is-top" : "", el("b", null, String(ever)), "all time"), h("li", null, el("b", null, String(Math.min(1000, best * 10))), "points"));
+    stage.replaceChildren(h("div", "hi-end", h("section", "out pan" + (fresh && !calm() ? " is-in" : ""), h("div", "out__art", STK.island(["you" + run], run)), title,
+      dare ? h("p", "out__d" + (run > dare.score ? " is-hit" : ""), flagArt(), h("span", null, run > dare.score ? "You beat " + dare.name + ", " + run + " to " + dare.score + "." : run === dare.score ? "Tied with " + dare.name + " at " + run + ". One more would do it." : dare.name + " still has you, " + dare.score + " to " + run + ".")) : won ? h("p", "out__d is-gold", STK.crown(), h("span", null, was ? "New best. The old one was " + was + "." : "Your first run is in the books.")) : null,
+      h("div", "kill", el("p", null, plain(q.c)), h("div", "kill__in", man(q.a, q.va), man(q.b, q.vb, true)), el("p", "kill__s", "You said " + (mine().said || (q.up ? "lower" : "higher")) + ".")), h("div", "out__a", again, share), facts, h("p", "out__c", "New order every try. New day in ", clock)), h("div", "hi-side", prize, AR.next(GAME))));
+    if (fresh){ window.scrollTo({top:0, behavior:"auto"}); again.focus({preventScroll:true}); }
+    if (S.prize && !fresh){ prize.append(AR.prize(S.prize)); return; }
+    if (!fresh && !run && !mine().plays) return;
+    try { const r = await AR.arcade("score", {game:GAME, league, day:S.day, points:Math.min(1000, run * 10), detail:{run}}); S.prize = {xp:r.xp, gained:r.gained, level:r.level, flame:r.flame, badges:r.badges || []}; keep({prize:S.prize}); if (S.phase === "over" && S.league === league && prize.isConnected) prize.append(AR.prize(S.prize), r.rank && r.of > 1 ? h("p", "hi-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", Object.assign(el("a", null, "See the ranks"), {href:"/ranks?game=" + GAME + "&league=" + league})) : ""); }
+    catch (x) { if (S.phase === "over" && prize.isConnected) prize.append(h("div", "pan hi-oops", el("p", null, "This run is safe on this phone, but it did not save yet."), btn("Save it", "btn btn--small", () => over(false)))); }
+  }
+  function play(resume){
+    if (!resume && AR.day() !== S.day){ start(); return; }      /* left open over night: a new day has a new pool */
+    const m = mine(); S.turn++; S.prize = null; if (!resume) keep({t:m.live ? m.t : m.t + 1, run:0, live:true, said:null, prize:null}); const n = mine();
+    S.best = Math.max(top(), n.best); S.run = n.run; S.next = deal(S.pool, S.league, "higher " + S.league + " " + S.day + " try " + n.t); S.q = S.next(S.run); bar = null; S.anims = []; S.hurry = []; draw(); if (!resume) window.scrollTo({top:0, behavior:"auto"}); sight(); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
+  }
+
+  /* ---------- start ---------- */
+  async function start(){
+    const league = S.league; S.turn++; S.phase = ""; S.prize = null; S.day = AR.day(); warm(0);
+    try {
+      S.lead = null; AR.api("leaders", {league}, 6e5).then(d => { if (league !== S.league) return; S.lead = {}; Object.keys(LEAD).forEach(k => { const c = LEAD[k] && (d.cats || []).find(x => x.k === LEAD[k]); if (c) S.lead[k] = c.rows.map(r => r.id); }); }).catch(() => {});      /* only for the small "2nd in the NFL". The order never depends on it: these numbers move during the day */
+      const [pool, me] = await Promise.all([AR.api("pool", {league}, 6e5), Promise.race([AR.arcade("me").catch(() => null), new Promise(ok => setTimeout(ok, 3000))])]); if (league !== S.league) return; S.day = AR.day();
+      S.pool = (pool.rows || []).filter(r => r.s).sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)); if (S.pool.length < 40) throw new Error("No players today. Come back in a bit.");
+      const up = me && me.today && me.today[GAME] && me.today[GAME][league], rec = me && me.records && me.records.games && me.records.games[GAME] && me.records.games[GAME][league]; if (rec && rec.best) top(Math.round(rec.best / 10)); if (up && up.run > mine().best) keep({best:up.run});      /* the best run from another phone */
+      const m = mine(); if (m.live){ play(true); if (m.run) shout("Back at " + m.run); return; }
+      S.run = m.run; S.best = Math.max(top(), m.best); S.prize = m.prize || null; S.next = deal(S.pool, league, "higher " + league + " " + S.day + " try " + m.t); S.q = S.next(m.run); over(false);
+    } catch (x) { if (league === S.league) stage.replaceChildren(h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, x.message), h("div", "actions", btn("Try again", "btn is-go", () => start())))); }
+  }
+  const pickLeague = k => { S.league = k; start(); };
+  document.addEventListener("keydown", e => {
+    if (AR.open() || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key;
+    if (S.phase === "over"){ if ((k === "Enter" || k === " ") && !(e.target.closest && e.target.closest("button,a"))){ e.preventDefault(); play(); } return; }
+    if (k === "ArrowUp" || k === "ArrowLeft"){ e.preventDefault(); answer(true); } else if (k === "ArrowDown" || k === "ArrowRight"){ e.preventDefault(); answer(false); }
+  });
+  $("hi-league").replaceChildren(AR.leagues(S.league, pickLeague)); start();
+})();

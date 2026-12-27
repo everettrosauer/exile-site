@@ -1,0 +1,228 @@
+/* Scores: every NFL and NBA game as a broadcast. A card in both teams' colors, the ball on the field, the last play, who is winning and by how much.
+   Your teams come first, then what is on, then what is next, then what is over. Asks again every 15 seconds while a game is on and the page is in view, else every 60.
+   The parts the game page shares are in window.SC: colors that can be told apart, where the ball is, the tug of war bar, your picks, your teams. */
+(function(){
+  "use strict";
+  const {h, btn, ico} = AR, {$, el} = EX, NS = "http://www.w3.org/2000/svg", SC = window.SC = {};
+  const link = SC.link = (cls, href, ...kids) => { const a = h("a", cls, ...kids); a.href = href; return a; };
+  const svg = SC.svg = (box, cls, html) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("class", cls || ""); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.innerHTML = html; return s; };      /* only ever our own drawings */
+  const clamp = SC.clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* ---------- colors. A navy team on a navy page can not be seen, and red against red can not be told apart, so every pair gets two colors that work ---------- */
+  const rgb = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4), lum = x => { const [r, g, b] = rgb(x); return .2126 * r + .7152 * g + .0722 * b; };
+  const con = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const lab = x => { const [r, g, b] = rgb(x), l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b); return [.2104542553 * l + .793617785 * m - .0040720468 * s, 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .808675766 * s]; };
+  const far = SC.far = (a, b) => { const x = lab(a), y = lab(b); return 100 * Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
+  const PAN = "#0E1A66", tints = (t, g) => { const c = ART.team(t, g), ok = [c.c1, c.g, c.c2, c.c3].filter(x => x && con(x, PAN) >= 3), pale = x => far(x, "#FFFFFF") < 14; return ok.filter(x => !pale(x)).concat(ok.filter(pale), "#EAF0FF"); };      /* a real color before white */
+  SC.pair = (a, b, g) => { const H = tints(b, g), A = tints(a, g), home = H[0]; return [A.find(x => far(x, home) >= 17) || (far("#EAF0FF", home) >= 17 ? "#EAF0FF" : "#8EA4FF"), home]; };
+  SC.wear = (n, g, lg) => { const a = ART.team(g.away.t, lg), b = ART.team(g.home.t, lg), p = SC.pair(g.away.t, g.home.t, lg); [["--a", a.c1], ["--ag", a.g], ["--a2", a.c2], ["--h", b.c1], ["--hg", b.g], ["--h2", b.c2], ["--at", p[0]], ["--ht", p[1]]].forEach(([k, v]) => n.style.setProperty(k, v)); return n; };
+
+  /* ---------- what kind of moment it is ---------- */
+  const state = SC.state = g => /postpone|cancel|suspend/i.test(g.clock || "") ? "off" : g.state;
+  const word = SC.words = c => { const m = /^(\d+(?::\d+)?(?:\.\d+)?)\s+(\S+)$/.exec(String(c || "")); return m ? m[1] + (/OT$/.test(m[2]) ? " left in " : " left in the ") + m[2] : String(c || ""); };      /* "8:23 3rd" out loud */
+  SC.quarter = c => { const s = String(c || ""); return /OT/.test(s) ? 5 : /4th/.test(s) ? 4 : /3rd/.test(s) ? 3 : /half|2nd/i.test(s) ? 2 : 1; };
+  /* Close and late: 1 warm, 2 hot, 3 do not look away */
+  SC.heat = (g, lg) => {
+    if (state(g) !== "in" || g.away.score === null || g.home.score === null) return 0;
+    const c = String(g.clock || ""), by = Math.abs(g.away.score - g.home.score), m = /^(\d+):(\d+)/.exec(c), left = m ? Number(m[1]) + Number(m[2]) / 60 : /^\d+(\.\d+)?\s/.test(c) ? parseFloat(c) / 60 : 0, q = SC.quarter(c); if (q === 5) return 3;
+    if (q !== 4 || /^end/i.test(c)) return 0;
+    return lg === "nfl" ? (by > 8 ? 0 : left <= 2.05 ? 3 : left <= 7.5 ? 2 : 1) : by > 6 || left > 6 ? 0 : left <= 1.05 ? 3 : left <= 3 ? 2 : 1;
+  };
+  SC.hot = n => { const t = h("span", "hot hot--" + n, SC.flame(), "Watch this"); return t; };
+  SC.flame = () => svg("0 0 24 24", "fl", '<path d="M12.600 1.800c.5 3.700-1.700 5.300-3.600 7.500-.8-1-1.100-2-1.100-3.300C5.200 8.200 3.800 11 3.800 14a8.200 8.200 0 0 0 16.400 0c0-5-3.700-9.300-7.600-12.200z" fill="currentColor"/><path d="M12.200 11.500c.3 2.200-2.900 3.400-2.900 6.200a2.900 2.900 0 0 0 5.800 0c0-2.300-1.400-4.500-2.900-6.200z" fill="#fff" fill-opacity=".85"/>');
+  SC.score = (was, now, lg) => { const d = now - was; return lg === "nfl" ? (d === 3 ? "Field goal" : d >= 6 && d <= 8 ? "Touchdown" : d === 2 ? "Two points" : d === 1 ? "Extra point" : "+" + d) : d === 3 ? "Three" : "+" + d; };
+
+  /* ---------- where the ball is: 0 is the away team's goal line, 100 the home team's. The away team goes up, the home team down ---------- */
+  SC.yard = (t, n, g) => !t || Number(n) === 50 ? 50 : t === g.home.t ? 100 - Number(n) : Number(n);
+  SC.spot = g => {
+    const m = /(\d(?:st|nd|rd|th)) and (\w+) at (?:(?:the )?(50)|([A-Z]{2,3}) (\d{1,2}))/i.exec(g.spot || ""); if (!m || !g.poss) return null;
+    const x = m[3] ? 50 : SC.yard(m[4], m[5], g), dir = g.poss === g.home.t ? -1 : 1, goal = /goal/i.test(m[2]), to = goal ? (dir > 0 ? 100 : 0) : clamp(x + dir * Number(m[2]), 0, 100); return {x, to, dir, goal};
+  };
+  SC.where = g => String(g.spot || "").replace(/^.* at /, "").replace(/^50$/, "the 50");
+  const pct = x => (x + 10) / 1.2 + "%";
+  SC.field = g => {
+    const s = SC.spot(g), n = h("div", "mf"), grid = el("span", "mf__g"), end = (k, t) => el("b", "mf__e mf__e--" + k, t); n.setAttribute("role", "img"); n.setAttribute("aria-label", "The ball is " + (g.spot || "on the field").replace(/^.* at /, "at ") + ". " + (g.poss || "") + " have it."); n.append(end("a", g.away.t), end("h", g.home.t), grid);
+    for (let y = 10; y < 100; y += 10){ const i = el("i", null, y === 50 ? "50" : ""); i.style.left = y + "%"; grid.append(i); }
+    if (s){ n.style.setProperty("--x", pct(s.x)); n.style.setProperty("--to", pct(s.to)); const push = el("span", "mf__p"); push.style.left = pct(Math.min(s.x, s.to)); push.style.width = Math.abs(s.to - s.x) / 1.2 + "%"; n.append(push, el("i", "mf__to"), h("span", "mf__b" + (s.dir < 0 ? " is-back" : ""), STK.ball("nfl"), (s.dir > 0 ? s.x < 88 : s.x > 12) ? SC.arrow() : null)); }
+    return n;
+  };
+  SC.arrow = () => svg("0 0 12 12", "arw", '<path d="M3 1.500 9.500 6 3 10.500z" fill="currentColor"/>');
+
+  /* ---------- who wins this? A rope between two teams ---------- */
+  SC.tug = (g, lg, label) => {
+    if (typeof g.chance !== "number") return null; const p = clamp(g.chance, 0, 1), a = AR.pct(1 - p), b = AR.pct(p), n = h("div", "tug", h("span", "tug__s", el("b", null, a), g.away.t), h("span", "tug__b", el("i"), el("i"), el("em")), h("span", "tug__s tug__s--h", g.home.t, el("b", null, b)));
+    n.style.setProperty("--p", clamp((1 - p) * 100, 2, 98) + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", (label || "Chance to win") + ": " + ART.team(g.away.t, lg).nick + " " + a + ", " + ART.team(g.home.t, lg).nick + " " + b); return n;
+  };
+
+  /* ---------- the sky over the game ---------- */
+  const SKY = {sun:'<circle cx="12" cy="12" r="4.300" fill="#FFD25E" stroke="none"/><path d="M12 3v2.200M12 18.800V21M3 12h2.200M18.800 12H21M5.600 5.600l1.600 1.600M16.800 16.800l1.600 1.600M5.600 18.400l1.600-1.600M16.800 7.200l1.600-1.600" stroke="#FFD25E"/>', cloud:'<path d="M7 18.500a4 4 0 0 1-.4-8A5.500 5.500 0 0 1 17.200 9.800 4.400 4.400 0 0 1 17 18.500z" fill="#C9D6FF" stroke="none"/>', rain:'<path d="M7 14.500a4 4 0 0 1-.4-8A5.500 5.500 0 0 1 17.200 5.800 4.400 4.400 0 0 1 17 14.500z" fill="#C9D6FF" stroke="none"/><path d="M8.500 17l-1 3M12.500 17l-1 3M16.500 17l-1 3" stroke="#7CC4FF"/>', snow:'<path d="M7 14.500a4 4 0 0 1-.4-8A5.500 5.500 0 0 1 17.200 5.800 4.400 4.400 0 0 1 17 14.500z" fill="#C9D6FF" stroke="none"/><path d="M8 18v.1M12 20v.1M16 18v.1" stroke="#fff" stroke-width="3"/>'};
+  SKY.part = '<g transform="translate(-3.500 -3.500)">' + SKY.sun + '</g><g transform="translate(3 3) scale(.88)">' + SKY.cloud + '</g>';
+  SC.sky = s => h("span", "wx", svg("0 0 24 24", "ico", SKY[/snow|flurr|ice|sleet/i.test(s) ? "snow" : /rain|shower|storm|drizzle/i.test(s) ? "rain" : /partly|intermittent|mostly/i.test(s) ? "part" : /sun|clear|fair/i.test(s) ? "sun" : "cloud"]), s.replace(/intermittent clouds/i, "some clouds"));
+
+  /* ---------- your teams, kept on this device as "nfl:KC" ---------- */
+  SC.favs = () => { const v = AR.store.get("teams"), out = new Set(); if (Array.isArray(v)) v.forEach(x => { const m = typeof x === "string" ? /^(nfl|nba)\W?([A-Z]{2,4})$/i.exec(x) : x && x.t ? [0, x.league || "nfl", x.t] : null; if (m) out.add(m[1].toLowerCase() + ":" + m[2].toUpperCase()); }); else if (v && typeof v === "object") ["nfl", "nba"].forEach(g => (Array.isArray(v[g]) ? v[g] : []).forEach(t => out.add(g + ":" + t))); return out; };
+  SC.fav = (lg, t, on) => { const s = SC.favs(), k = lg + ":" + t, was = AR.store.get("teams"); if (on) s.add(k); else s.delete(k); AR.store.set("teams", was && !Array.isArray(was) && typeof was === "object" ? {nfl:[...s].filter(x => x[1] === "f").map(x => x.slice(4)), nba:[...s].filter(x => x[1] === "b").map(x => x.slice(4))} : [...s]); return s; };
+  SC.starBtn = (lg, t, fn) => { const c = ART.team(t, lg), b = btn("", "fav", () => { const on = b.getAttribute("aria-pressed") !== "true"; SC.fav(lg, t, on); AR.buzz(10); set(); if (on) AR.toast(c.nick + " go to the top from now on."); if (fn) fn(on); }), set = () => b.setAttribute("aria-pressed", String(SC.favs().has(lg + ":" + t))); b.append(ico("star")); b.setAttribute("aria-label", "Follow the " + c.nick); set(); b.again = set; return b; };
+
+  /* ---------- your open picks: slips, the streak, and the knockout if this device knows them ---------- */
+  let had = null;
+  /* The knockout page leaves a copy of what you locked in (ko_mine). The numbers come fresh from the board while it runs. */
+  async function koPicks(){
+    const out = []; for (const g of ["nfl", "nba"]){
+      const k = AR.store.get("ko_mine" + (g === "nba" ? "_nba" : "")); if (!k || !Array.isArray(k.picks) || Date.now() - k.at > 8 * 864e5) continue; let b = null;
+      try { if (await EX.token()){ const d = await EX.call("knockout", Object.assign({action:"load"}, g === "nba" ? {sport:"nba"} : {}), true); b = d && d.board && d.board.id === k.b ? d.board : null; } } catch (_) {}
+      k.picks.forEach(p => { const l = b && b.lines.find(x => x.id === p.l); out.push(l ? Object.assign({}, p, {now:l.now, hit:!l.result || l.result === "void" ? null : l.result === p.s ? 1 : 0}) : p); });
+    } return out;
+  }
+  SC.picks = async () => {
+    if (had && Date.now() - had.at < 40e3) return had.p; const dev = AR.store.get("pocket") || {}, here = (dev.slips || []).some(x => x.status === "open") || (dev.turns || []).some(x => !x.result);
+    had = {at:Date.now(), p:(async () => {
+      const out = [], seen = new Set(), put = (p, from) => { if (!p || !Array.isArray(p.teams) || p.teams.length < 2) return; const k = [p.b, p.l, p.s].join("|"); if (seen.has(k)) return; seen.add(k); out.push(Object.assign({}, p, {from})); };
+      if (here || (AR.arcadeUp() && await EX.token().catch(() => null))){ const [s, k] = await Promise.all([AR.arcade("slips").catch(() => null), AR.arcade("streak").catch(() => null)]); ((s && s.open) || []).forEach(x => (x.picks || []).forEach(p => put(p, "Slip"))); if (k && k.live) put(k.live, "Streak"); }
+      (await koPicks()).forEach(p => put(p, "Knockout")); return out;
+    })().catch(() => [])}; return had.p;
+  };
+  SC.mine = (list, g, lg) => list.filter(p => (p.league || "nfl") === lg && p.teams.includes(g.away.t) && p.teams.includes(g.home.t) && Math.abs(Date.parse(p.starts || g.starts) - Date.parse(g.starts)) < 20 * 3600e3);
+  SC.pickRow = p => { const v = p.now && p.now.v !== null && p.now.v !== undefined ? p.now.text || String(p.now.v) : "", a = p.hit === 1 ? "is-hit" : p.hit === 0 ? "is-miss" : ""; return h("li", "pk " + a, h("span", "pk__a", p.kind === "prop" && p.t ? ART.jersey(p.t, p.num || "", p.league) : ART.mark(p.t || p.teams[0], p.league)), h("span", "pk__t", el("b", null, p.who || p.label), el("small", null, (p.say || "") + (p.kind === "prop" ? " " + (p.what || "") : "") + " · " + p.from)), h("span", "pk__v", p.hit === 1 ? ico("check") : p.hit === 0 ? ico("x") : null, v || (p.hit === 1 ? "Hit" : p.hit === 0 ? "Missed" : "Not yet"))); };
+  SC.pickSheet = (list, g, lg) => AR.sheet("Your picks here", el("p", "sub", ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick + "."), h("ul", "pks", ...list.map(SC.pickRow)), h("div", "actions pks__go", link("btn is-go", "/slips", "My slips"), link("btn btn--ghost", "/streak", "My streak")));
+
+  /* ---------- shirt numbers. The board has names only, the player list has the numbers: read once, kept for three days ---------- */
+  const NUMS = {}; let asked = {};
+  SC.num = (lg, id) => { const k = NUMS[lg] || (NUMS[lg] = AR.store.get("nums_" + lg) || {at:0, m:{}}); return k.m[id]; };
+  SC.askNums = (lg, ids, done) => { const k = (SC.num(lg, "0"), NUMS[lg]); if (asked[lg] || !ids.some(i => k.m[i] === undefined) || (AR.now() - k.at < 72 * 3600e3 && ids.every(i => k.m[i] !== undefined))) return; asked[lg] = true; const go = () => AR.api("players", {league:lg}, 6e5).then(d => { const c = d.cols || [], i = c.indexOf("id"), n = c.indexOf("num"), f = c.indexOf("fame"), m = {}; (d.rows || []).forEach((r, x) => { if (x < 900 || r[f] > 5 || ids.includes(r[i])) m[r[i]] = r[n] || ""; }); ids.forEach(x => { if (m[x] === undefined) m[x] = ""; }); NUMS[lg] = {at:AR.now(), m}; AR.store.set("nums_" + lg, NUMS[lg]); done(); }).catch(() => {}); if (window.requestIdleCallback) requestIdleCallback(go, {timeout:2500}); else setTimeout(go, 900); };
+  SC.glue = s => String(s || "").replace(/\b([A-Z]{2,3}) (\d{1,2})\b/g, "$1\u00a0$2").replace(/(\d+) (yards?)\b/g, "$1\u00a0$2"); SC.bits = s => String(s || "").split(", ").map(x => x.replace(/ /g, "\u00a0")).join(", ");      /* "MIN 21" and "261 yds" never break in the middle */
+  SC.last = n => { const x = String(n || "").replace(/\s+(Jr\.?|Sr\.?|I{2,3}|IV|V)$/, ""), i = x.indexOf(" "); return i < 0 ? x : x.slice(i + 1); };
+  SC.soon = iso => { const w = SC.when(iso); return AR.whenZ(iso).replace(/^\S+/, /^To/.test(w) ? w.toLowerCase() : "$&"); };      /* "tonight 7:30 pm PT" */
+  SC.when = iso => { const d = new Date(iso), n = new Date(AR.now()), k = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), days = Math.round((k(d) - k(n)) / 864e5); return days === 0 ? (d.getHours() >= 17 ? "Tonight" : "Today") : days === 1 ? "Tomorrow" : days === -1 ? "Yesterday" : days > 1 && days < 7 ? new Intl.DateTimeFormat("en-US", {weekday:"long"}).format(d) : new Intl.DateTimeFormat("en-US", {weekday:"short", month:"short", day:"numeric"}).format(d); };
+  SC.line = s => String(s === null || s === undefined ? "" : s).replace(/(^|\s)-(?=\d)/g, "$1−");      /* a real minus sign: CAR −3. A record stays 6-4 */
+  SC.href = (g, lg) => "/game?id=" + encodeURIComponent(g.id) + "&league=" + lg;
+
+  /* ================================================================ the scores page itself ================================================================ */
+  if (!$("sc-list")) return;
+  const S = {lg:AR.league(), key:EX.q.get("day") || EX.q.get("week") || null, now:{}, d:null, cards:new Map(), sig:"", picks:[], other:null, at:0, busy:0}, NIGHT = 6;
+  const keyOf = lg => lg === "nba" ? "day" : "week", params = (lg, key) => Object.assign({league:lg}, key ? {[keyOf(lg)]:String(key)} : {});
+
+  /* one game */
+  function card(g, lg){
+    const n = h("article", "gm"), P = {}, c = {n, g:null, lg}, A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg); SC.wear(n, g, lg); n.dataset.id = g.id;
+    const side = (k, t, T) => { P[k + "n"] = el("b", "gm__n n"); P[k + "p"] = el("span", "gm__pop"); P[k + "b"] = h("span", "gm__poss", STK.ball("nfl")); P[k] = h("span", "gm__s gm__s--" + k, h("span", "gm__m", ART.mark(t, lg, k === "h")), P[k + "n"], P[k + "p"]); P[k + "r"] = el("small", "gm__r"); P[k + "f"] = SC.starBtn(lg, t, () => draw(true)); return h("span", "gm__t gm__t--" + k, P[k + "f"], h("span", "gm__w", el("small", "gm__c", T.city), h("span", "gm__nk", AR.big("", T.nick)), h("span", "gm__rr", P[k + "r"], P[k + "b"]))); };
+    const ta = side("a", g.away.t, A), th = side("h", g.home.t, H); P.chip = el("span", "gm__chip"); P.mid = el("span", "gm__mid"); P.body = el("div", "gm__b"); P.go = link("gm__go", SC.href(g, lg));
+    n.append(P.go, h("div", "gm__in", h("div", null, h("div", "gm__st", el("span", "gm__bg"), P.a, P.h, P.mid, P.chip), h("div", "gm__ts", ta, th)), P.body)); c.P = P; c.sig = {}; return c;
+  }
+  const once = (c, k, v, fn) => { const s = JSON.stringify(v === undefined ? null : v); if (c.sig[k] === s) return; c.sig[k] = s; fn(); };
+  function paint(c, g, quiet){
+    const P = c.P, was = c.g, lg = c.lg, st = state(g), A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg), heat = SC.heat(g, lg), mine = SC.mine(S.picks, g, lg), n = c.n; c.g = g;
+    n.className = "gm is-" + st + (heat ? " is-hot is-hot" + heat : "") + (mine.length ? " is-mine" : "") + (n.classList.contains("is-boom") ? " is-boom" : "");
+    [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => {
+      const show = t.score !== null && t.score !== undefined && st !== "pre" && st !== "off"; P[k + "n"].hidden = !show; P[k].classList.toggle("is-lose", st === "post" && !t.win && (k === "a" ? g.home : g.away).win); n.classList.toggle("lose-" + k, P[k].classList.contains("is-lose")); P[k].classList.toggle("is-win", st === "post" && !!t.win);
+      if (show){ if (w && w.score !== null && w.score !== undefined && w.score !== t.score && !quiet){ AR.roll(P[k + "n"], w.score, t.score); if (t.score > w.score) boom(c, k, w.score, t.score); } else if (P[k + "n"].textContent !== String(t.score)) P[k + "n"].textContent = String(t.score); }
+      P[k + "r"].textContent = t.rec || ""; P[k + "b"].hidden = !(st === "in" && g.poss === t.t);
+    });
+    once(c, "chip", [st, g.clock, heat], () => { P.chip.className = "gm__chip gm__chip--" + st; P.chip.replaceChildren(...(st === "in" ? [el("i", "livedot"), g.clock || "Live"] : st === "post" ? [g.clock || "Final", lg === "nfl" && !/^To/.test(SC.when(g.starts)) ? el("small", "gm__day", new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts))) : null].filter(Boolean) : st === "off" ? [g.clock] : [g.tbd ? "Time not set" : SC.when(g.starts)])); });
+    once(c, "mid", [st, g.starts, g.tbd, st === "pre" && Math.floor((Date.parse(g.starts) - AR.now()) / 864e5) < 1], () => {
+      if (st !== "pre"){ P.mid.replaceChildren(); P.mid.hidden = true; return; } P.mid.hidden = false; const soon = !g.tbd && Date.parse(g.starts) - AR.now() < 864e5, t = Date.parse(g.starts), ct = el("span", "gm__ct n");
+      P.mid.replaceChildren(...(g.tbd ? [el("b", "gm__tm", "TBD")] : [el("b", "gm__tm", AR.time(g.starts)), soon ? (t > AR.now() ? AR.count(ct, g.starts, () => load(true)) : (ct.textContent = "Any second now", ct)) : null].filter(Boolean)));
+    });
+    once(c, "body", [st, g.spot, g.poss, g.last, g.chance, g.stars, g.tv, g.sky, g.spread, g.total, g.note, mine.map(p => [p.l, p.hit, p.now && p.now.v]), heat, (g.stars || []).map(s => SC.num(lg, s.id))], () => { P.body.replaceChildren(...body(g, lg, st, mine, heat)); });
+    P.go.setAttribute("aria-label", say(g, lg, st, A, H)); n.classList.toggle("is-fav", S.favs.has(lg + ":" + g.away.t) || S.favs.has(lg + ":" + g.home.t)); P.af.again(); P.hf.again();
+  }
+  const say = (g, lg, st, A, H) => st === "pre" ? A.city + " " + A.nick + " at " + H.city + " " + H.nick + ". " + (g.tbd ? "Time not set yet" : AR.whenZ(g.starts)) + ". See the preview" : st === "off" ? A.nick + " at " + H.nick + ". " + g.clock : A.nick + " " + g.away.score + ", " + H.nick + " " + g.home.score + ". " + (st === "in" ? SC.words(g.clock) + ". See it live" : g.clock + ". See the recap");
+  function body(g, lg, st, mine, heat){
+    const out = [], tag = (i, t) => h("span", "gm__tag", i, t), foot = h("div", "gm__f");
+    if (st === "in"){
+      if (heat) foot.append(SC.hot(heat));
+      if (lg === "nfl" && SC.spot(g)) out.push(h("div", "gm__field", h("p", "gm__spot", el("b", null, String(g.spot).replace(/ at .*/, "")), " at " + SC.where(g)), SC.field(g))); else if (g.spot) out.push(el("p", "gm__spot", g.spot));
+      if (g.last) out.push(el("p", "gm__last", SC.glue(g.last))); const t = SC.tug(g, lg); if (t) out.push(t);
+    }
+    if (st === "pre"){
+      const f = [[SC.line(g.spread), "Spread"], [g.total === null || g.total === undefined ? "" : String(g.total), "Total"], [g.tv, "TV"]].filter(x => x[0]); if (f.length) out.push(h("ul", "gm__facts", ...f.map(([v, k]) => h("li", v.length > 9 ? "is-long" : "", el("b", null, v), k)))); const t = SC.tug(g, lg); if (t) out.push(t);
+    }
+    if (st === "off") out.push(el("p", "gm__last", /cancel/i.test(g.clock || "") ? "This one will not be played." : "Not today. We will show the new time when there is one."));
+    if (st !== "pre" && (g.stars || []).length) out.push(h("ul", "gm__stars", ...g.stars.slice(0, 3).map(s => h("li", null, h("span", "gm__j", ART.jersey(s.t, SC.num(lg, s.id) || "", lg)), h("span", "gm__sn", AR.big("", SC.last(s.name))), el("small", null, SC.bits(s.line))))));
+    if (mine.length){ const b = btn("", "gm__pk", () => SC.pickSheet(mine, g, lg)); b.append(ico("slip"), mine.length + " of your picks"); foot.append(b); }
+    if (g.tv && st !== "pre" && st !== "post") foot.append(tag(ico("tv"), g.tv)); if (g.sky && st !== "post") foot.append(SC.sky(g.sky)); if (g.note && !/postpone|cancel/i.test(g.note)) foot.append(tag(ico("info"), g.note)); if (foot.childNodes.length) out.push(foot); return out;
+  }
+  /* Somebody scored: the card lights up in that team's color, the number rolls, and the word flies up */
+  function boom(c, k, from, to){
+    const p = c.P[k + "p"], t = ART.team(c.g[k === "a" ? "away" : "home"].t, c.lg), w = SC.score(from, to, c.lg); p.textContent = w; c.n.classList.remove("is-boom", "is-boom-a", "is-boom-h"); void c.n.offsetWidth; c.n.classList.add("is-boom", "is-boom-" + k); setTimeout(() => c.n.classList.remove("is-boom", "is-boom-" + k), 2600);
+    $("sc-say").textContent = w.replace("+", "") + (/^\+/.test(w) ? " points" : "") + " " + t.nick + ". " + t.nick + " " + to + ", " + ART.team(c.g[k === "a" ? "home" : "away"].t, c.lg).nick + " " + c.g[k === "a" ? "home" : "away"].score + "."; if (S.favs.has(c.lg + ":" + c.g[k === "a" ? "away" : "home"].t)) AR.buzz([20, 40, 20]);
+  }
+
+  /* the page: groups of cards. Cards stay the same nodes, so a number can roll from what it was */
+  function groups(list, lg){
+    const fav = g => S.favs.has(lg + ":" + g.away.t) || S.favs.has(lg + ":" + g.home.t), rank = {in:0, pre:1, post:2, off:3}, by = (a, b) => rank[state(a)] - rank[state(b)] || Date.parse(a.starts) - Date.parse(b.starts), out = [], put = (t, l, cls) => { if (l.length) out.push({t, l, cls:cls || ""}); };
+    const rest = list.filter(g => !fav(g)), on = rest.filter(g => state(g) === "in").sort((a, b) => SC.heat(b, lg) - SC.heat(a, lg)); put("Your teams", list.filter(fav).sort(by)); put("Live now", on, "gmz--live");
+    if (lg === "nfl"){ const m = new Map(); rest.filter(g => state(g) === "pre").sort(by).forEach(g => { const w = g.tbd ? "Time not set yet" : AR.windowOf(g.starts); m.set(w, (m.get(w) || []).concat(g)); }); m.forEach((l, w) => put(w, l)); } else put("Coming up", rest.filter(g => state(g) === "pre").sort(by));
+    put("Final", rest.filter(g => state(g) === "post").sort((a, b) => Date.parse(b.starts) - Date.parse(a.starts))); put("Called off", rest.filter(g => state(g) === "off")); return out;
+  }
+  /* On a laptop every row is full: small groups share a row, and the last four cards of a group go two and two when one would be left alone. In sixths of a row */
+  function pack(gs){
+    let used = 0, last = null; const close = () => { if (last && used < 6){ last.s += 6 - used; const n = last.l.length; last.w = last.l.map(() => 6 / n); } used = 0; last = null; };
+    gs.forEach(x => { const n = x.l.length, live = !!x.cls; if (live || n > 2){ close(); x.s = 6; x.w = x.l.map((_, i) => live ? (n % 2 && i === n - 1 ? 6 : 3) : n % 3 === 1 && i >= n - 4 ? 3 : n % 3 === 2 && i >= n - 2 ? 3 : 2); } else { if (used + n * 2 > 6) close(); x.s = n * 2; x.w = x.l.map(() => 6 / n); used += n * 2; last = x; if (used === 6){ used = 0; last = null; } } }); close();
+  }
+  function draw(moved){
+    const d = S.d; if (!d) return; S.favs = SC.favs(); const list = d.games || [], lg = d.league, box = $("sc-list");
+    if (!list.length){ S.sig = ""; S.cards.clear(); const n = h("div", "none pan", STK.empty("games"), el("h2", null, "No games"), el("p", null, lg === "nba" ? "Nobody plays this day. Even legs need a day off." : "Nobody plays this week."), h("div", "actions", d.next !== null && d.next !== undefined ? btn("Next games", "btn is-go", () => go(d.next)) : null, d.prev !== null && d.prev !== undefined ? btn("Games before", "btn btn--ghost", () => go(d.prev)) : null)); box.replaceChildren(n); return; }
+    const gs = groups(list, lg), sig = lg + "|" + d.key + "|" + gs.map(x => x.t + ":" + x.l.map(g => g.id)).join("|"); let i = 0;
+    list.forEach(g => { const k = lg + g.id; let c = S.cards.get(k); if (!c){ c = card(g, lg); S.cards.set(k, c); paint(c, g, true); } else paint(c, g, moved === "quiet"); });
+    if (sig !== S.sig){ const first = S.sig.split("|").slice(0, 2).join() !== sig.split("|").slice(0, 2).join(); S.sig = sig; pack(gs); const at = document.activeElement, had = box.contains(at), keep = first || scrollY < 120 ? [] : [...box.querySelectorAll(".gm")].map(n => [n, n.getBoundingClientRect()]).filter(([, r]) => r.bottom > 90 && r.top < innerHeight).map(([n, r]) => [n, r.top]);
+      box.replaceChildren(...gs.map(x => { const n = h("section", "sc-g", h("div", "hd", el("h2", null, x.t), el("span", "sc-c", AR.plural(x.l.length, "game"))), h("div", "gmz " + x.cls + (first ? " rise" : ""), ...x.l.map((g, j) => { const c = S.cards.get(lg + g.id); c.n.style.setProperty("--i", i++); c.n.style.setProperty("--w", x.w[j]); return c.n; }))); n.style.setProperty("--s", x.s); return n; }));
+      if (keep.length){ const by = keep.filter(([n]) => n.isConnected).map(([n, y]) => n.getBoundingClientRect().top - y).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; if (by) scrollBy({top:by, behavior:"instant"}); } if (had && at.isConnected) at.focus({preventScroll:true});      /* a card moved to another group: what you were looking at stays where it is */
+      [...S.cards.keys()].forEach(k => { if (!list.some(g => lg + g.id === k)) S.cards.delete(k); }); }
+    word2(); sub(); const ids = list.flatMap(g => (g.stars || []).map(s => s.id)); if (ids.length) SC.askNums(lg, ids, () => draw("quiet"));
+  }
+  function sub(){
+    const l = S.d.games, on = l.filter(g => state(g) === "in").length, pre = l.filter(g => state(g) === "pre" && !g.tbd).sort((a, b) => Date.parse(a.starts) - Date.parse(b.starts)), done = l.filter(g => state(g) === "post").length;
+    $("sc-sub").textContent = on ? AR.plural(on, "game") + " on right now." + (pre.length ? " " + pre.length + " more to come." : "") : pre.length ? "Next one: " + ART.team(pre[0].away.t, S.lg).nick + " at " + ART.team(pre[0].home.t, S.lg).nick + ", " + SC.soon(pre[0].starts) + "." : done ? "All done. Tap a game for the full story." : "Nothing on.";
+  }
+
+  /* ---------- weeks and days ---------- */
+  const WEEK = n => n === 19 ? "Wild Card" : n === 20 ? "Divisional" : n === 21 ? "Conference" : n === 22 ? "Super Bowl" : "Week " + n, plus = (day, n) => new Date(Date.parse(day + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10), DAY = (o, d) => new Intl.DateTimeFormat("en-US", Object.assign({timeZone:"UTC"}, o)).format(new Date(d + "T12:00:00Z"));
+  function rail(){
+    const lg = S.lg, key = String(S.key || (S.d && S.d.key) || S.now[lg] || ""), now = String(S.now[lg] || key), box = $("sc-when"); if (!key) return; const list = [];
+    if (lg === "nfl") for (let i = 1; i <= 22; i++) list.push({k:String(i), a:i > 18 ? "Playoffs" : "Week", b:i > 18 ? WEEK(i).replace("Super Bowl", "The Bowl") : String(i), say:WEEK(i), wide:i > 18});
+    else { const mid = Math.abs(Date.parse(key) - Date.parse(now)) > 9 * 864e5 ? key : now; for (let i = -9; i <= 9; i++){ const d = plus(mid, i); list.push({k:d, a:d === now ? "Today" : DAY({weekday:"short"}, d), b:DAY({day:"numeric"}, d), say:DAY({weekday:"long", month:"long", day:"numeric"}, d)}); } }
+    const at = list.findIndex(x => x.k === key), step = (dir) => { const d = S.d, to = d && String(d.key) === key ? (dir < 0 ? d.prev : d.next) : list[at + dir] && list[at + dir].k, b = btn("", "wh__a", () => go(to)); b.append(ico(dir < 0 ? "back" : "next")); b.disabled = to === null || to === undefined; b.setAttribute("aria-label", dir < 0 ? "Before" : "After"); return b; };
+    const r = h("div", "wh__r", ...list.map(x => { const b = btn("", "wh__d" + (x.wide ? " is-wide" : "") + (x.k === now ? " is-now" : ""), () => go(x.k)); b.append(el("small", null, x.a), el("b", null, x.b)); b.setAttribute("aria-label", x.say + (x.k === now ? ", now" : "")); b.tabIndex = x.k === key ? 0 : -1; if (x.k === key) b.setAttribute("aria-current", "true"); return b; })), old = box.querySelector(".wh__r"), was = old ? old.scrollLeft : null, focus = box.contains(document.activeElement) ? document.activeElement.className.includes("wh__a") ? [...box.children].indexOf(document.activeElement) : "day" : null;
+    if (at < 0 && r.children[0]) r.children[0].tabIndex = 0;
+    r.addEventListener("keydown", e => { const l = [...r.children], i = l.indexOf(document.activeElement), to = {ArrowLeft:i - 1, ArrowRight:i + 1, Home:0, End:l.length - 1}[e.key]; if (i < 0 || to === undefined || !l[to]) return; e.preventDefault(); l.forEach((b, n) => { b.tabIndex = n === to ? 0 : -1; }); l[to].focus(); });      /* one stop on the Tab way, arrows inside */
+    box.replaceChildren(step(-1), r, step(1)); box.setAttribute("aria-label", lg === "nfl" ? "Pick a week" : "Pick a day"); const cur = r.querySelector('[aria-current="true"]'); if (cur){ const x = cur.offsetLeft - r.clientWidth / 2 + cur.offsetWidth / 2; if (was !== null) r.scrollLeft = was; if (was === null || AR.CALM.matches || S.railFor !== lg) r.scrollLeft = x; else r.scrollTo({left:x, behavior:"smooth"}); } S.railFor = lg;
+    if (focus === "day" && cur) cur.focus({preventScroll:true}); else if (typeof focus === "number" && box.children[focus]) box.children[focus].focus({preventScroll:true});
+  }
+  function go(key){ if (key === null || key === undefined) return; S.key = String(key); S.other = S.other || null; bones(); url(); rail(); load(true); }
+  const url = () => { const u = new URL(location.href); u.search = ""; u.searchParams.set("league", S.lg); if (S.key && String(S.key) !== String(S.now[S.lg])) u.searchParams.set(keyOf(S.lg), S.key); history.replaceState(null, "", u.pathname + u.search); };
+  const bones = () => { S.d = null; S.sig = ""; S.cards.clear(); const one = () => { const n = h("div", "gm gm--skel", el("div", "gm__st skel"), h("div", "gm__sk", el("i", "skel"), el("i", "skel")), h("div", "gm__sk gm__sk--b", el("i", "skel"))); n.setAttribute("aria-hidden", "true"); return n; }; $("sc-list").replaceChildren(h("div", "gmz gmz--first", one(), one(), one(), one())); };
+
+  /* ---------- what is on in both leagues, as a strip of score bugs ---------- */
+  function strip(){
+    const box = $("sc-live"); let all = []; [S.lg, S.lg === "nfl" ? "nba" : "nfl"].forEach(lg => { const d = S.live[lg]; if (d) d.games.filter(g => state(g) === "in").forEach(g => all.push([g, lg])); }); if (all.length === 1 && all[0][1] === S.lg && S.d && S.d.games.some(g => g.id === all[0][0].id)) all = [];      /* the only one is already the first card */
+    all.sort((x, y) => SC.heat(y[0], y[1]) - SC.heat(x[0], x[1])); box.hidden = !all.length; const sig = JSON.stringify(all.map(([g, lg]) => [g.id, g.clock, g.away.score, g.home.score, g.poss, SC.heat(g, lg)])); if (sig === S.stripSig) return; S.stripSig = sig; if (!all.length){ box.replaceChildren(); word2(); return; }
+    const row = (t, o, g, lg) => h("span", "bug__r" + (t.score >= o.score ? " is-up" : ""), h("span", "bug__m", ART.mark(t.t, lg)), el("b", null, t.t), g.poss === t.t ? h("span", "bug__p", STK.ball("nfl")) : null, el("b", "bug__n n", String(t.score || 0))), old = box.querySelector(".rail"), x = old ? old.scrollLeft : 0;
+    const r = h("div", "rail lv__r", ...all.map(([g, lg]) => { const heat = SC.heat(g, lg), a = link("bug" + (heat ? " is-hot" : ""), SC.href(g, lg), h("span", "bug__c", heat ? SC.flame() : el("i", "livedot"), g.clock, el("small", null, lg.toUpperCase())), row(g.away, g.home, g, lg), row(g.home, g.away, g, lg)); a.setAttribute("aria-label", ART.team(g.away.t, lg).nick + " " + g.away.score + ", " + ART.team(g.home.t, lg).nick + " " + g.home.score + ". " + SC.words(g.clock)); return a; }));
+    box.replaceChildren(h("h2", "lv__h", el("i", "livedot"), "Live now"), r); r.scrollLeft = x; word2();
+  }
+  function word2(){ const n = document.querySelector("#sc-list .gmz--live"), t = n && n.parentNode.querySelector("h2"); if (t) t.textContent = $("sc-live").hidden ? "Live now" : S.lg === "nba" ? "On the court" : "On the field"; }      /* the strip above already says Live now */
+  S.live = {};
+
+  /* ---------- asking ---------- */
+  async function load(loud){
+    const lg = S.lg, key = S.key, turn = ++S.busy; S.at = Date.now();
+    try {
+      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip();
+      if (first) SC.picks().then(p => { S.picks = p; if (p.length) draw("quiet"); });
+    } catch (e) {
+      if (turn !== S.busy) return; if (S.d) return;      /* what is on the page stays, the next look comes by itself */
+      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }); $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
+    }
+  }
+  /* the other league, for the strip, and today of this league while another day is open */
+  async function aside(){ const o = S.lg === "nfl" ? "nba" : "nfl", ask = async lg => { try { const d = await AR.api("scores", params(lg), 13e3); S.live[lg] = d; if (!S.now[lg]){ S.now[lg] = String(d.key); if (lg === S.lg) rail(); } } catch (_) {} }; await Promise.all([ask(o), S.key && String(S.key) !== String(S.now[S.lg]) ? ask(S.lg) : null]); strip(); S.asideAt = Date.now(); }
+  const hot = d => !!d && d.games.some(g => state(g) === "in" || (state(g) === "pre" && !g.tbd && Date.parse(g.starts) < AR.now() + 60e3 && Date.parse(g.starts) > AR.now() - 3600e3));
+  setInterval(() => { if (document.hidden) return; const t = Date.now(); if (t - S.at >= (hot(S.d) ? 15e3 : 60e3) - 400) load(); if (t - (S.asideAt || t) >= (hot(S.live.nfl) || hot(S.live.nba) ? 15e3 : 60e3) - 400){ S.asideAt = t; aside(); } if (S.picks.length && t - (S.pickAt || t) > 45e3){ S.pickAt = t; SC.picks().then(p => { S.picks = p; draw("quiet"); }); } S.pickAt = S.pickAt || t; }, 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - S.at > 14e3){ load(); aside(); } });
+  addEventListener("storage", e => { if (e.key === "exile_teams") draw("quiet"); });
+
+  S.favs = SC.favs(); if (S.key && !(S.lg === "nba" ? /^\d{4}-\d\d-\d\d$/ : /^\d{1,2}$/).test(S.key)) S.key = null;
+  $("sc-lg").replaceChildren(AR.leagues(S.lg, k => { S.lg = k; S.key = null; S.d = null; bones(); url(); $("sc-when").replaceChildren(el("i", "wh__a skel"), h("span", "wh__sk", el("i", "skel"), el("i", "skel"), el("i", "skel"), el("i", "skel")), el("i", "wh__a skel")); load(true); aside(); }));
+  load(true); setTimeout(aside, 500);
+})();
