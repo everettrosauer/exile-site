@@ -1,0 +1,152 @@
+/* The knockout page. site.css loads first and holds every color, button and form this page uses.
+   One narrow column, made for a phone held in one hand. Red is only ever the exile zone. The dark block is exile itself. */
+:root{--kr:#C22D1D;--kr-2:#A92415;--kx:#0A1440;--kx-ink:#EEF2FF;--row:52px}
+:root[data-theme="night"]{--kr:#C93A29;--kr-2:#8F2114;--kx:#050A20}
+.ko{max-width:calc(640px + 2 * clamp(14px,4vw,28px));margin:0 auto;padding:18px clamp(14px,4vw,28px) 40px}
+html.signed-in body.kob{padding-bottom:0}          /* no tab bar on this page */
+html.signed-in .kob .toast{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+.kob.has-bar .toast,html.signed-in .kob.has-bar .toast{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.ko h1{font-size:clamp(2.05rem,9.6vw,2.9rem);font-weight:600;line-height:1.02;letter-spacing:-.045em;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.ko h2{font-size:1.02rem;font-weight:600;letter-spacing:-.02em;margin:0}
+.ko__sub{margin:10px 0 0;color:var(--mute);font-size:.98rem;line-height:1.45;max-width:46ch}
+.ko__sub b{color:var(--ink)}
+.ko section{margin:0 0 28px}
+.ko section>h2+*{margin-top:10px}
+.kob .top button.link{border:0;background:none;font:500 .9rem/1.6 var(--ui);cursor:pointer}
+.ko__oops{margin-top:6px}
+
+/* the group you are looking at, and the way to add someone */
+.kg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;min-height:44px}
+.kg__name{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:44px;padding:0 14px 0 0;border:0;background:none;color:var(--ink);font:600 1rem/1.2 var(--ui);letter-spacing:-.02em;text-align:left;cursor:pointer}
+.kg__name span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kg__name::after{content:"";flex:none;width:7px;height:7px;margin:-4px 0 0 1px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(45deg)}
+.kin{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.kin p{margin:0;font-size:.92rem;line-height:1.35;color:var(--mute)} .kin p b{color:var(--ink)}
+.kf{display:flex;flex:none}
+.kf .avatar{width:34px;height:34px;font-size:.86rem;border:2px solid var(--ground);margin-left:-10px} .kf .avatar:first-child{margin-left:0}
+
+/* one line on the board: who and what on the left, the two sides on the right */
+.ko .kw{margin:26px 0 8px;font-size:.84rem;color:var(--mute)}
+.ko .kw:first-child{margin-top:0}
+.kl{display:grid;grid-template-columns:minmax(0,1fr) 86px 86px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.kl__t{min-width:0;padding-right:4px}
+.kl__t b{display:block;font-size:.98rem;line-height:1.18;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kl__t span{display:block;font-size:.76rem;line-height:1.32;color:var(--mute)} .kl__t b+span{margin-top:2px}
+.kb{position:relative;display:grid;place-content:center;justify-items:center;gap:1px;width:100%;min-height:58px;padding:4px 2px;border:1.5px solid var(--tk-line);border-radius:15px;background:var(--tk);color:var(--ink);font-family:var(--ui);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .12s var(--ease),background .12s,border-color .12s,color .12s}
+.kb small{font-size:.68rem;font-weight:600;line-height:1.1;color:var(--mute)}
+.kb b{font:800 1.62rem/1 var(--num);letter-spacing:-.005em;font-variant-numeric:tabular-nums}
+.kb:active{transform:scale(.95)}
+.kb[aria-pressed="true"]{background:var(--blue);border-color:var(--blue);color:var(--on-blue)}
+.kb[aria-pressed="true"] small{color:inherit}
+.kb:disabled{cursor:default;opacity:.42} .kb[aria-pressed="true"]:disabled{opacity:1}
+.kl.is-shut .kl__t{opacity:.62}
+.kl__shut{grid-column:2/4;font-size:.8rem;font-weight:500;line-height:1.3;color:var(--mute);text-align:center}
+@media (max-width:359px){.kl{grid-template-columns:minmax(0,1fr) 74px 74px;gap:6px}}
+
+/* the bar at the bottom while you tap */
+.kbar .btn:hover,.ksheet .btn--wide:hover,.knew .btn:hover{background:var(--blue)}          /* the lighter hover blue is too pale behind white words */
+.kbar{position:sticky;bottom:0;z-index:30;margin:0 calc(-1 * clamp(14px,4vw,28px));padding:12px clamp(14px,4vw,28px) calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--ground) 22%)}
+.kbar__in{display:flex;align-items:center;gap:14px;padding:9px 9px 9px 18px;border-radius:999px;background:var(--ground-2);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.kbar__n{flex:1;min-width:0;font-weight:600;font-size:.95rem;line-height:1.2}
+.kbar .btn{min-height:50px;min-width:140px;font-size:1rem}
+.kbar .btn[disabled]{opacity:1;background:var(--glass-2);color:var(--mute);box-shadow:none;border-color:var(--line)}
+.kp{display:inline-flex;gap:5px;flex:none}
+.kp i{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;border:2px solid var(--tk-line);font:700 .78rem/1 var(--ui);font-style:normal}
+.kp i.is-on{background:var(--blue);border-color:var(--blue)}
+.kp i.is-hit{background:var(--hit);border-color:var(--hit);color:#fff}
+.kp i.is-miss{border-color:transparent;color:var(--neg)}
+.kp i.is-half{border-color:var(--mute);color:var(--mute);font-size:.66rem}
+.kp i.is-live{border-color:var(--blue)}
+.kp i.is-live::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--blue);animation:kblink 1.6s ease-in-out infinite}
+@keyframes kblink{50%{opacity:.25}}
+
+/* the big number: your chance, right now */
+.kbig{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.kbig__n{font:800 clamp(4.6rem,23vw,6.2rem)/.82 var(--num);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.kbig__n.is-bad{color:var(--neg)} .kbig__n.is-good{color:var(--pos)}
+.kbig h1{font-size:1.24rem;line-height:1.16;letter-spacing:-.03em}
+.kbig p{margin:5px 0 0;font-size:.88rem;line-height:1.38;color:var(--mute)} .kbig p b{color:var(--ink)}
+
+/* the list: safe on top, the red zone under the line, exile below that. Rows slide to their new place. */
+.klist{position:relative;margin:0 calc(-1 * clamp(14px,4vw,28px));transition:height .5s var(--ease)}
+.kzone,.kexile{position:absolute;left:0;right:0;transition:top .6s var(--ease),height .6s var(--ease)}
+.kzone{background:var(--kr)} .kexile{background:var(--kx)}
+.kzone b,.kexile b{position:absolute;left:clamp(14px,4vw,28px);right:clamp(14px,4vw,28px);top:9px;font-size:.8rem;font-weight:600;line-height:1.2;color:#fff}
+.krow{position:absolute;left:0;right:0;top:0;height:var(--row);display:grid;grid-template-columns:18px 30px minmax(0,1fr) auto 56px;gap:10px;align-items:center;width:100%;padding:0 clamp(14px,4vw,28px);border:0;background:none;color:var(--ink);font-family:var(--ui);text-align:left;cursor:pointer;transition:transform .65s var(--ease),color .4s;-webkit-tap-highlight-color:transparent}
+.krow:focus-visible{outline-offset:-3px}
+.krow .avatar{width:30px;height:30px;font-size:.8rem}
+.krow__k{font:600 1.05rem/1 var(--num);color:var(--mute);font-variant-numeric:tabular-nums}
+.krow__n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.98rem;font-weight:500;letter-spacing:-.015em}
+.krow__n small{margin-left:6px;padding:1px 6px;border-radius:999px;border:1px solid currentColor;font-size:.62rem;font-weight:600;opacity:.75}
+.krow__p{font:800 1.4rem/1 var(--num);text-align:right;font-variant-numeric:tabular-nums}
+.krow__p.is-word{font:600 .76rem/1.15 var(--ui);white-space:nowrap}
+.krow.is-me{background:var(--glass-2)} .krow.is-me .krow__n{font-weight:700}
+.krow.is-low,.krow.is-out{color:#fff} .krow.is-low .krow__k,.krow.is-out .krow__k{color:#fff}
+.krow.is-low.is-me{background:rgba(0,0,0,.22)} .krow.is-out.is-me{background:rgba(255,255,255,.17)}
+.krow.is-low .avatar,.krow.is-out .avatar{background-color:rgba(255,255,255,.2);color:#fff}
+.krow.is-low .kp i,.krow.is-out .kp i{border-color:rgba(255,255,255,.5)}
+.krow.is-low .kp i.is-on,.krow.is-out .kp i.is-on{background:rgba(255,255,255,.5);border-color:transparent}
+.krow.is-low .kp i.is-hit{background:#fff;border-color:#fff;color:var(--kr-2)} .krow.is-out .kp i.is-hit{background:#fff;border-color:#fff;color:var(--kx)}
+.krow.is-low .kp i.is-miss,.krow.is-out .kp i.is-miss{border-color:transparent;color:#fff}
+.krow.is-low .kp i.is-half,.krow.is-out .kp i.is-half{color:#fff}
+.krow.is-low .kp i.is-live::after,.krow.is-out .kp i.is-live::after{background:#fff}
+.kcap{display:flex;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:.8rem;color:var(--mute)}
+@media (max-width:359px){.krow{grid-template-columns:14px minmax(0,1fr) auto 50px;gap:8px} .krow .avatar{display:none}}
+
+/* your three, and the board while it plays */
+.km{list-style:none;margin:10px 0 0;padding:0}
+.km li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.km__w{font-size:1rem;font-weight:600;line-height:1.22;letter-spacing:-.02em;overflow-wrap:anywhere}
+.km__s{grid-column:1;font-size:.8rem;line-height:1.35;color:var(--mute)}
+.km__p{grid-row:1/3;grid-column:2;text-align:right;font:800 2rem/1 var(--num);font-variant-numeric:tabular-nums}
+.km__p small{display:block;margin-top:2px;font:500 .68rem/1.1 var(--ui);color:var(--mute)}
+.km__p.is-hit{color:var(--pos)} .km__p.is-miss{color:var(--neg)}
+.kfill{grid-column:1/3;height:5px;margin-top:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.kfill i{display:block;height:100%;border-radius:9px;background:var(--blue);transition:width .6s var(--ease)}
+.kfill i.is-hit{background:var(--hit)} .kfill i.is-miss{background:var(--neg)}
+.ks{padding:11px 0;border-top:1px solid var(--line)}
+.ks__t{display:flex;justify-content:space-between;gap:12px;font-size:.92rem;line-height:1.25}
+.ks__t b{font-weight:600;letter-spacing:-.015em;overflow-wrap:anywhere} .ks__t span{flex:none;max-width:46%;text-align:right;font-size:.8rem;color:var(--mute)}
+.ks__v{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.ks__v div{min-width:0;padding:7px 11px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:.8rem;line-height:1.3}
+.ks__v div b{display:block;font-weight:600} .ks__v div span{color:var(--mute);overflow-wrap:anywhere}
+.ks__v .is-won{border-color:var(--pos);background:var(--pos-bg)} .ks__v .is-won b{color:var(--pos)} .ks__v .is-lost{opacity:.6}
+.ks__v .is-mine{box-shadow:inset 0 0 0 1.5px var(--blue)}
+.krules{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.krules li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:.95rem;line-height:1.42;color:var(--mute)}
+.krules li b{color:var(--ink)} .krules li>i{font:800 1.5rem/1 var(--num);font-style:normal;color:var(--blue)}
+
+/* the card that goes to the group chat */
+.kcard{padding:22px 20px 20px;border-radius:24px;background:var(--kr);color:#fff;box-shadow:var(--shadow);animation:kstamp .5s var(--ease) both}
+.kcard.is-win{background:var(--blue);color:var(--on-blue)}
+.kcard strong{display:block;font-size:clamp(1.7rem,8vw,2.3rem);font-weight:700;line-height:1.04;letter-spacing:-.045em;text-wrap:balance;overflow-wrap:anywhere}
+.kcard p{margin:10px 0 0;font-size:.94rem;line-height:1.4}
+.kcard .btn{margin-top:16px;background:#fff;color:var(--kr-2);box-shadow:none} .kcard.is-win .btn{color:#2437C9}
+@keyframes kstamp{from{opacity:0;transform:scale(1.06)}}
+.kpast{list-style:none;margin:10px 0 0;padding:0}
+.kpast li{padding:10px 0;border-top:1px solid var(--line);font-size:.9rem;line-height:1.4;color:var(--mute)} .kpast b{color:var(--ink)}
+
+/* the sheet: tiebreaker, name, phone, code */
+dialog.ksheet{width:min(480px,100vw);max-width:none;max-height:min(92dvh,820px);margin:auto auto 0;border-radius:26px 26px 0 0}
+dialog.ksheet[open]{animation:kup .32s var(--ease)}
+@keyframes kup{from{transform:translateY(60px);opacity:0}}
+@media (min-width:640px){dialog.ksheet{margin:auto;border-radius:26px}}
+.ksheet .pop__in{padding:24px clamp(18px,5vw,30px) calc(22px + env(safe-area-inset-bottom,0px))}
+.ksheet h2{font-size:1.42rem;margin:0 48px 12px 0} .ksheet h2+div>.ko__sub:first-child,.ksheet form>.ko__sub:first-child{margin-top:-4px}
+.ksheet .btn--wide{width:100%;min-height:54px;font-size:1.02rem}
+.ksheet .field{margin-bottom:14px} .ksheet .btn--wide~.form__fine{margin-top:14px}
+.ktie{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:10px;align-items:center;margin:14px 0 20px}
+.ktie button{min-height:58px;border:1.5px solid var(--tk-line);border-radius:16px;background:var(--tk);color:var(--ink);font:500 1.7rem/1 var(--ui);cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.ktie input{width:100%;height:74px;border:0;background:none;color:var(--ink);font:800 4rem/1 var(--num);text-align:center;font-variant-numeric:tabular-nums;-moz-appearance:textfield;appearance:textfield}
+.ktie input::-webkit-outer-spin-button,.ktie input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ktie input:focus{outline:2px solid var(--blue);border-radius:14px}
+.kchips{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.kchips li{padding:9px 13px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:.92rem;font-weight:600;line-height:1.3;color:var(--ink)}
+.kmenu{display:grid;gap:8px}
+.kmenu button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:50px;padding:0 16px;border:1px solid var(--line);border-radius:14px;background:var(--glass);color:var(--ink);font:500 .96rem/1.2 var(--ui);text-align:left;cursor:pointer}
+.kmenu button:hover{border-color:var(--blue)} .kmenu button.is-on{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.kmenu button small{color:var(--mute);font-size:.8rem} .kmenu button.is-bad{color:var(--neg)}
+.knew{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.knew input{min-width:0;height:52px;padding:0 16px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font:400 1rem/1.2 var(--ui)}
+.knew .btn{min-height:52px}
+@media (prefers-reduced-motion:reduce){.krow,.kzone,.kexile,.klist{transition:none} .kp i.is-live::after{animation:none}}

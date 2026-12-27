@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Knockout | Exile</title>
+<meta name="description" content="Tap three free picks a week. The worst scores in your group get exiled. Last one left wins. Free. No money.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#D3DEFF">
+<meta property="og:title" content="Pick 3. Don't get exiled.">
+<meta property="og:description" content="Three free picks a week. The worst scores in the group go home. Last one left wins.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/knockout-og.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/knockout.css">
+</head>
+<body class="kob">
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/knockout" aria-label="Exile knockout">Exile</a>
+    <nav aria-label="Main">
+      <button class="link" type="button" id="k-how">How it works</button>
+      <a class="link only-in" href="/account">Me</a>
+      <button class="btn btn--small when-out" type="button" id="k-login">Log in</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ko">
+  <noscript><div class="card"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <div id="k-wait" role="status" aria-label="Loading">
+    <span class="skel" style="width:78%;height:46px"></span>
+    <span class="skel" style="width:55%;height:20px;margin:14px 0 30px"></span>
+    <span class="skel" style="width:100%;height:420px;border-radius:24px"></span>
+  </div>
+  <div class="card empty ko__oops" id="k-oops" hidden><h2 id="k-oops-t">That did not load</h2><p id="k-oops-d"></p><div class="actions"><button class="btn" type="button" id="k-again">Try again</button></div></div>
+  <div id="k-page" hidden>
+    <div id="k-group"></div>
+    <section id="k-head" aria-live="polite"></section>
+    <section id="k-card" hidden></section>
+    <section id="k-list" hidden></section>
+    <section id="k-start" hidden></section>
+    <section id="k-mine" hidden></section>
+    <section id="k-board"></section>
+    <section id="k-past" hidden></section>
+    <p class="form__fine" id="k-fine">Free. No prizes, no entry fee, nothing to bet. Lines are close to a coin flip and are set once a week.</p>
+    <div class="kbar" id="k-bar" hidden></div>
+  </div>
+</main>
+
+<dialog class="pop ksheet" id="k-sheet" aria-labelledby="k-sheet-t"><div class="pop__in"><button class="pop__x" type="button" id="k-sheet-x" aria-label="Close">×</button><h2 id="k-sheet-t"></h2><div id="k-sheet-b"></div></div></dialog>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/knockout.js"></script>
+</body>
+</html>
