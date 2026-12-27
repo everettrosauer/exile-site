@@ -1,4 +1,5 @@
-/* The ranks: who is the best at every game, today, this week and ever, in one group or in the whole app. Friends come first.
+/* The ranks. First the division: this week's table of 20 (climb.js has the rules), your place, the row right above you and the one game that gets you past it. It moves while you look and it
+   shows what happened since the last time. Below that who is the best at every game, today, this week and ever, in one group or in the whole app. Friends come first.
    The games are a rail of stickers on top, then the chase (your place, how far you moved, who is right in front of you and the one game that gets
    you past them), then the podium, then the rows.
    Nobody plays alone: while there are fewer than four people on a board, the five house bots (bots.js) sit in the empty seats, and it says so.
@@ -13,7 +14,7 @@
   ].map(g => Object.assign({name:G(g.k).name, path:G(g.k).path}, g)), SPANS = [["day", "Today"], ["week", "This week"], ["all", "All time"]], WHAT = {day:"Points from today", week:"Points this week, every day counts", all:"Every point ever scored"};
   const q = EX.q, one = (v, list, d) => list.includes(v) ? v : d;
   const at = {game:one(q.get("game"), GAMES.map(g => g.k), "xp"), span:one(q.get("span"), SPANS.map(s => s[0]), "day"), league:AR.league(), group:""}, want = q.get("group");
-  let me = null, data = null, turn = 0, inn = false, asked = 0;
+  let me = null, data = null, turn = 0, inn = false, asked = 0, touched = false;      /* touched: a switch was tapped, from then on the address remembers what is looked at */
   const game = () => GAMES.find(g => g.k === at.game), some = (n, a, b) => AR.num(n) + " " + (n === 1 ? a : b);
   const unit = (n, g) => g.unit === "points" ? (n === 1 ? "point" : "points") : g.unit === "coins" ? (n === 1 ? "coin" : "coins") : g.unit;
   const remember = () => { const u = new URL(location.href); u.search = ""; u.searchParams.set("game", at.game); if (game().two) u.searchParams.set("league", at.league); u.searchParams.set("span", at.span); if (at.group || (me && (me.groups || []).length)) u.searchParams.set("group", at.group || "all"); try { history.replaceState(null, "", u); } catch (_) {} };
@@ -32,6 +33,8 @@
   }
 
   /* ---------- the table ---------- */
+  /* the five house bots sit in the division too. Their xp of today and of this week is the one from there, so nobody has two different numbers on one page */
+  const bots = (g, l, span, day) => { const list = AR.bots(g, l, span, day), S = g === "xp" && span !== "all" && DV.S, d = day || AR.day(); if (!S || CLB.week(AR.now()) !== S.w || d < S.w) return list; list.forEach(r => { r.points = CLB.xpOf(S, r.bot, AR.now(), span === "day" ? d : ""); r.asleep = !r.points && span === "day" && r.bot === "sal"; if (!r.points) r.extra = r.asleep ? "Slept through it" : "Nothing yet"; else if (r.extra === "Slept through it") r.extra = "House bot"; }); return AR.placed(list.sort((a, b) => b.points - a.points)); };
   const face = (r, mood) => r.bot ? h("span", "guy guy--bot", AR.botFace(r.bot, mood === "sad" ? "sad" : "")) : AR.guy(r, mood), who = r => r.me ? "You" : r.name || "Somebody", small = r => r.extra || "";
   const open = (r, cls) => r.bot ? btn("", cls, () => meet(r)) : h("div", cls);
   /* the small print of your own row, when it comes from this device: "3 tries". Read from what you played today */
@@ -41,14 +44,14 @@
   function here(day){
     const s = data.pocket && AR.store.get("pocket"), g = at.game, mon = plus(day, -((dow(day) + 6) % 7)); if (!s || at.span === "all") return data.me;
     const on = d => at.span === "day" ? d === day : d >= mon && d <= day, when = x => on(AR.day(Date.parse(x.at))), days = Object.entries(s.days || {}).filter(([d]) => on(d)).map(x => x[1]), won = (s.slips || []).filter(x => x.status === "won" && when(x)), hits = (s.turns || []).filter(x => x.result === "hit" && when(x)), sum = (list, f) => list.reduce((n, x) => n + (f(x) || 0), 0), me_ = (points, extra) => points > 0 ? {rank:null, points, extra:extra || ""} : null;
-    if (g === "xp") return me_(sum(days, l => { const all = Object.values(l).flatMap(x => Object.values(x)); return all.length ? 10 + sum(all, x => x.xp) : 0; }) + 40 * won.length + 15 * hits.length, AR.level(s.xp).name);
+    if (g === "xp") return me_(sum(days, window.CLB ? CLB.xpDay : l => 10 + sum(Object.values(l).flatMap(x => Object.values(x)), x => x.xp)) + 40 * won.length + 15 * hits.length, AR.level(s.xp).name);
     if (g === "slips") return at.span === "week" ? data.me : me_(sum(won, x => x.paid), some(won.length, "slip hit", "slips hit"));
     if (g === "streak") return at.span === "day" ? data.me : me_(Math.max(0, ...hits.map(x => x.run)), s.streak.run ? "On " + s.streak.run + " now" : "");
     const got = days.map(l => (l[g] || {})[at.league]).filter(Boolean); return me_(sum(got, x => x.points), at.span === "day" ? "" : some(got.length, "day", "days"));
   }
   function rows(){                                                       /* who is in the table: the server's rows, or the bots and you */
     const real = (data.rows || []).filter(r => !r.me), mine = (data.rows || []).find(r => r.me); if (data.me && !data.me.extra) data.me.extra = how(); if (real.length > (at.group ? 0 : 2)) return {list:data.rows, bots:false, of:data.of || data.rows.length};
-    const you = data.me || mine, list = AR.bots(at.game, at.league, at.span).concat(real.map(r => Object.assign({}, r))); if (you && (you.points > 0 || mine)) list.push({id:"me", me:true, name:"You", avatar:(mine && mine.avatar) || (me && me.me && me.me.avatar) || null, points:you.points, extra:you.extra || ""});
+    const you = data.me || mine, list = bots(at.game, at.league, at.span).concat(real.map(r => Object.assign({}, r))); if (you && (you.points > 0 || mine)) list.push({id:"me", me:true, name:"You", avatar:(mine && mine.avatar) || (me && me.me && me.me.avatar) || null, points:you.points, extra:you.extra || ""});
     list.sort((a, b) => b.points - a.points || (a.me ? -1 : b.me ? 1 : 0)); return {list:AR.placed(list), bots:true, of:list.length, real:real.length};
   }
   /* When this board starts again: at 4 in the morning in New York, the week on Monday, the coins two hours later */
@@ -56,7 +59,7 @@
   /* How many places you moved. Without a login yesterday's board can be worked out, otherwise it is the last day this device looked at it */
   function moved(rank){
     const all = AR.store.get("rank_was") || {}, key = [at.game, game().two ? at.league : "", at.span, at.group].join(), day = AR.day(), yes = plus(day, -1), o = all[key], n = !o ? {d:day, r:rank} : o.d === day ? Object.assign(o, {r:rank}) : {d:day, r:rank, p:[o.d, o.r]}; delete all[key]; all[key] = n; Object.keys(all).slice(0, -40).forEach(k => delete all[k]); AR.store.set("rank_was", all); let p = n.p;
-    if (data.pocket && at.span !== "all" && at.game !== "streak" && at.game !== "slips"){ const y = here(yes); p = y ? [yes, 1 + AR.bots(at.game, at.league, at.span, yes).filter(b => b.points > y.points).length] : null; }
+    if (data.pocket && at.span !== "all" && at.game !== "streak" && at.game !== "slips"){ const y = here(yes); p = y ? [yes, 1 + bots(at.game, at.league, at.span, yes).filter(b => b.points > y.points).length] : null; }
     if (!p) return null; const by = p[1] - rank, ago = Math.round((Date.parse(day) - Date.parse(p[0])) / 864e5); return h("span", "rk-move" + (by > 0 ? " is-up" : by < 0 ? " is-down" : ""), by ? ico(by > 0 ? "up" : "down") : null, h("span", null, by ? el("b", "n", String(Math.abs(by))) : "Same spot", " since " + (ago === 1 ? "yesterday" : ago < 7 ? new Intl.DateTimeFormat("en-US", {weekday:"long", timeZone:"UTC"}).format(new Date(p[0] + "T12:00:00Z")) : "last time")));
   }
   /* What it takes to win n points more: one game, the easiest one that is enough, and nothing you already played today */
@@ -112,16 +115,85 @@
     AR.sheet("How points work", el("p", "sub", "Every game here has its own points and its own table. Daily games, picks and slips also give xp. It moves you up a level and never goes away."), h("ul", "rk-pts", h("li", "is-first", STK.flame(7), el("span", null, "First game of the day"), el("b", "n", "+10")), ...L.map(([k, t, n]) => h("li", null, AR.sticker(k), el("span", null, t), el("b", "n", "+" + n)))), btn("Got it", "btn btn--wide is-go", () => AR.shut()));
   }
 
+  /* ================= the division ================= */
+  const DV = {S:null, sat:false, B:null, rows:new Map(), more:""}, W = n => CLB.word(n).toLowerCase(), names = l => l.length < 3 ? l.map(r => r.n).join(" and ") : l[0].n + " and " + (l.length - 1) + " more";
+  /* somebody who has never played looks at the table they are going to sit at: the same one, its number is kept for them */
+  const look = () => { const S = CLB.read(); if (S){ DV.sat = true; return S; } DV.sat = false; const k = AR.store.get("climb"), s = k && Number.isFinite(k.s) ? k.s : 1 + Math.floor(Math.random() * 999999); if (!k) AR.store.set("climb", {v:0, s}); const d = new Date(CLB.day(AR.now()) + "T12:00:00Z").getUTCDay(); return CLB.sit(AR.now(), (d + 6) % 7, s); };
+  const house = (r, mood) => AR.bot(r.k) ? h("span", "guy guy--bot", AR.botFace(r.k, mood === "sad" ? "sad" : "")) : h("span", "guy", STK.guy(mood, "house-" + r.k)), faceOf = (r, mood) => r.me ? AR.guy({id:(me && me.me && me.me.id) || AR.store.get("guy") || "me", avatar:me && me.me && me.me.avatar, me:true}, mood === "happy" ? undefined : mood) : house(r, mood);
+  const zone = r => r.r <= CLB.UP ? " is-up" : r.r > CLB.OUT && DV.S.d ? " is-out" : "", moodOf = r => r.r > CLB.OUT && DV.S.d ? "panic" : r.r <= 3 ? "smug" : r.r > 12 && r.k.length % 2 ? "hope" : "happy";
+  /* the one game that is enough for n more, the easiest first, nothing twice on one day */
+  function pick(n){ const done = Object.assign({}, me && me.more, me && me.played), lg = AR.league(), two = [lg, lg === "nfl" ? "nba" : "nfl"], open = Object.keys(MOST).flatMap(x => two.filter(l => !(done[x] && l in done[x])).map(l => [x, l])), first = Object.keys(done).length ? 0 : 10, x = open.find(x => MOST[x[0]] + first >= n) || open[open.length - 1]; if (!x) return {word:"Make a slip", path:"/slips", text:"Every daily game is done. A slip that hits gives 40."}; const g = G(x[0]), most = MOST[x[0]] + first; return {word:"Play " + g.name, path:g.path + "?league=" + x[1], text:most >= n ? "One good " + g.name + " does it." : "That is about " + W(Math.max(2, Math.ceil(n / 50))) + " good games."}; }
+  const lnk = (path, cls, ...k) => { const a = h("a", cls, ...k); a.href = path; return a; };
+  function run(){
+    if (!DV.B) return; const S = DV.S, B = DV.B, D = CLB.DIV[S.d], on = S.p > 0, over = on ? B.over : B.rows.filter(r => !r.me && r.p > 0).pop() || null, n = over ? over.p - S.p : 0, w = pick(Math.max(1, n)), next = B.rows[B.place], top = S.d === CLB.TOP;
+    const map = h("div", "dv-map", ...Array.from({length:20}, (_, i) => { const r = 20 - i, x = el("i", (r <= CLB.UP ? "is-up" : r > CLB.OUT && S.d ? "is-out" : "") + (on && r === B.place ? " is-me" : "")); return x; })); map.setAttribute("role", "img"); map.setAttribute("aria-label", (on ? "You are " + EX.ord(B.place) + " of 20. " : "") + (top ? "The first five get a ring" : "The first five go up") + (S.d ? ", the last five get exiled." : ", nobody falls off the Couch.")); if (on){ const f = h("span", "dv-map__f", faceOf(B.me, B.place <= CLB.UP ? "smug" : B.safe && S.d ? "panic" : "hope")); f.style.setProperty("--at", (20 - B.place + .5) / 20); map.append(f); }
+    const head = !DV.sat ? "Take your seat" : !on ? over ? "You are at zero" : "Everybody is at zero" : over ? AR.num(n) + " to pass " + over.n : "Nobody is ahead of you", t = !DV.sat ? "One game and you sit at this table." : !on ? over ? "One game and you have a place." : "First one to play is first." : over ? B.place === CLB.UP + 1 ? top ? "That is the top 5, and a ring." : "That puts you in the top 5." : S.d && B.place === CLB.OUT + 1 ? "That gets you out of the exile zone." : CLB.stake(S, B) : next && next.p ? next.n + " is " + AR.num(S.p - next.p) + " xp behind you." : "Enjoy the view.";
+    const go = on && !over ? AR.shareBtn("Rub it in", "btn is-go btn--loud", {text:"I am first " + D.on + " on Exile. Come and get me.", url:location.origin + "/ranks", poster:{over:"This week", title:"First " + D.on, sub:AR.num(S.p) + " xp. Come and get me.", sticker:CLB.badge(S.d), tone:"gold"}}) : lnk(w.path, "btn is-go btn--loud", w.word);
+    const same = document.activeElement && document.activeElement.closest && document.activeElement.closest("#dv-run .btn"), box = h("section", "dv-run" + (on ? zone(B.me) : ""), h("div", "dv-run__k", on ? h("b", null, String(B.place), el("sup", null, EX.ord(B.place).slice(-2))) : el("b", null, "?"), el("small", null, "of 20")), h("div", "dv-run__t", h("h2", null, on && over ? h("span", null, el("b", "n", AR.num(n)), " xp to pass ") : null, on && over ? over.n : head), el("p", null, t)), h("span", "dv-run__f", on && over ? house(over, "smug") : on ? STK.trophy() : AR.guy({id:(me && me.me && me.me.id) || AR.store.get("guy") || "me", me:true})), map, h("div", "dv-run__z", el("span", null, S.d ? "Exiled" : "Comfy"), el("span", null, on && over ? w.text : ""), el("span", null, top ? "Ring" : "Up")), go);
+    AR.fill("dv-run", box); if (same) box.querySelector(".btn").focus({preventScroll:true});
+  }
+  /* the nine in a row: where you have been, where you are, what is still dark */
+  function way(){ const S = DV.S, b = btn("", "dv-way__b", nine); b.append(h("span", "dv-way__l", ...CLB.DIV.map((D, i) => h("span", i === S.d ? "is-on" : i < S.d ? "is-past" : "is-far", CLB.badge(i)))), h("span", "dv-way__t", S.r ? AR.plural(S.r, "ring") + ". " : "", "All nine divisions", ico("next"))); AR.fill("dv-way", b); }
+  function nine(){
+    const S = DV.S, L = h("ol", "dv-nine", ...CLB.DIV.map((D, i) => h("li", i === S.d ? "is-me" : i > S.d ? "is-far" : "", CLB.badge(i), h("span", null, el("strong", null, D.n), el("small", null, D.t)), i === S.d ? el("em", null, "You") : null)).reverse()); const cur = L.querySelector(".is-me"); cur.setAttribute("aria-current", "true");
+    AR.sheet("Nine divisions", el("p", "sub", "Every Monday at 4 am in New York the top 5 go up and the bottom 5 get exiled one down. Then everybody starts at zero."), L, btn("Got it", "btn btn--wide is-go", () => AR.shut())); cur.scrollIntoView({block:"nearest"});
+  }
+  function meetHouse(r){
+    if (AR.bot(r.k)) return meet({bot:r.k}); const c = CLB.CAST.find(x => x.k === r.k);
+    AR.sheet(r.n, h("div", "kart rk-meet", h("span", "rk-meet__f", house(r, moodOf(r))), c ? el("span", "rk-meet__q", c.say) : null), h("p", "tags", h("span", "tag2 tag2--ice", ico("home"), "House player"), h("span", "tag2", EX.ord(r.r) + ", " + AR.num(r.p) + " xp")), h("p", "sub", el("b", null, "Not a real person. "), "We made " + r.n + " up to keep the seat warm. Real people take the seats as they come."), btn("I can beat that", "btn btn--wide is-go", () => AR.shut()));
+  }
+  /* ---------- the ladder. Every row is made once and then only moves ---------- */
+  function seat(r){
+    const n = r.me ? h("div", "dv-r__b") : btn("", "dv-r__b", () => meetHouse(DV.B.rows.find(x => x.k === r.k) || r)), k = el("span", "dv-r__k"), f = el("span", "dv-r__f"), v = el("b", "dv-r__v n"); n.append(k, f, h("span", "dv-r__n", h("b", null, r.n, r.me ? null : ico("home"), r.me ? null : el("span", "sr", "House player")), el("small", null, r.me ? "That's you" : r.say)), v); const li = h("li", "dv-r" + (r.me ? " is-me" : ""), n); if (r.me) n.dataset.me = "1"; const o = {li, k, f, v, p:null, mood:""}; DV.rows.set(r.k, o); return o;
+  }
+  function draw(ms, p, slide){
+    const S = DV.S, B = DV.B = CLB.board(S, ms, p), box = $("dv-l"), old = new Map(), kids = []; if (slide) DV.rows.forEach((o, k) => old.set(k, o.li.getBoundingClientRect().top));
+    B.rows.forEach((r, i) => { const o = DV.rows.get(r.k) || seat(r), mood = moodOf(r); if (o.mood !== mood){ o.mood = mood; o.f.replaceChildren(faceOf(r, mood)); } o.k.textContent = r.r; o.li.className = "dv-r" + (r.me ? " is-me" : "") + zone(r); if (o.p === null || !slide) o.v.textContent = AR.num(r.p); else if (o.p !== r.p){ AR.roll(o.v, o.p, r.p, x => AR.num(Math.round(x))); o.li.classList.add("is-new"); setTimeout(() => o.li.classList.remove("is-new"), 1600); } o.p = r.p; kids.push(o.li); if (i === CLB.UP - 1) kids.push(DV.lineUp); if (i === CLB.OUT - 1) kids.push(DV.lineOut); });
+    const had = document.activeElement; [...box.children].forEach(n => { if (!kids.includes(n)) n.remove(); }); kids.forEach((n, i) => { if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null); }); if (had && box.contains(had) && document.activeElement !== had) had.focus({preventScroll:true});
+    if (slide && !AR.CALM.matches && box.animate) DV.rows.forEach((o, k) => { const by = old.get(k) - o.li.getBoundingClientRect().top; if (!by) return; o.li.style.zIndex = k === "me" ? 3 : by > 0 ? 2 : 1; o.li.animate([{transform:"translateY(" + by + "px)"}, {transform:"translateY(" + by * .5 + "px) scale(" + (by > 0 ? 1.03 : .98) + ")", offset:.5}, {transform:"none"}], {duration:720, easing:"cubic-bezier(.4,.1,.2,1)"}).onfinish = () => { o.li.style.zIndex = ""; }; });
+    run(); $("dv-left").replaceChildren(ico("clock"), CLB.daysLeft(AR.now()) === 1 ? h("span", null, "Ends in ", AR.count(el("b", "n"), new Date(CLB.end(S.w)).toISOString(), () => tick(true))) : CLB.left(AR.now()));
+  }
+  /* what happened between two looks, in one line: who went past you, and whom you passed */
+  const ago = t => { const now = AR.now(), H = 36e5, h_ = new Date(now).getHours(), night = new Date(now); night.setHours(4, 0, 0, 0); return now - t < 3 * H ? "since you last looked" : t < night.getTime() - H && now > night.getTime() && h_ < 13 && now - t < 20 * H ? "while you slept" : now - t < 30 * H ? "since yesterday" : "since " + new Intl.DateTimeFormat("en-US", {weekday:"long"}).format(new Date(t)); };
+  function news(A, B, when){
+    if (B.me.p < A.me.p) return null;      /* logged out, or another phone: that says nothing about anybody */
+    const at0 = new Map(A.rows.map(r => [r.k, r.r])), fell = B.rows.filter(r => !r.me && r.r < B.place && at0.get(r.k) > A.place), won = B.rows.filter(r => !r.me && r.r > B.place && at0.get(r.k) < A.place); if (!fell.length && !won.length) return null; const up = !fell.length;
+    return h("span", "rk-move" + (up ? " is-up" : " is-down"), ico(up ? "up" : "down"), h("span", null, up ? "You passed " + names(won) : names(fell) + " passed you", won.length && fell.length ? ". You passed " + names(won) + "." : " " + when + "."));
+  }
+  const say = n => { const S = DV.S, D = CLB.DIV[S.d]; $("dv-say").replaceChildren(n || (DV.sat ? D.t : "Everybody starts on the Couch.")); if (n) AR.speak(n.textContent); };
+  function frame(){
+    const S = DV.S, D = CLB.DIV[S.d], n = AR.big("dv-n", D.n), top = S.d === CLB.TOP; n.id = "dv-n"; $("dv-n").replaceWith(n); $("dv-o").textContent = DV.sat ? "Division " + (S.d + 1) + " of 9" : "You start here"; $("dv-b").replaceChildren(el("i"), CLB.badge(S.d)); $("dv-b").onclick = nine;
+    const line = (cls, icon, text) => h("li", "dv-line " + cls, el("i"), h("span", null, icon ? ico(icon) : null, text), el("i")); DV.lineUp = line("dv-line--up" + (top ? " is-gold" : ""), "up", top ? "Top 5 get a ring" : "Top 5 go up to " + CLB.DIV[S.d + 1].to); DV.lineOut = S.d ? line("dv-line--out", "", "Bottom 5 get exiled to " + CLB.DIV[S.d - 1].to) : line("dv-line--soft", "", "Nobody falls off the Couch");
+    DV.rows.clear(); $("dv-l").replaceChildren(); $("dv-note").replaceChildren(ico("home"), h("span", null, "is a house player. We made them up to keep the seats warm. Real people take them as they come.")); say(); way();
+  }
+  /* the first picture is the ladder as it was the last time, then it moves to what it is now */
+  function open_(again){      /* again: the week should have turned by now, so what is there is all there is */
+    clearTimeout(DV.t); DV.t = 0; DV.S = look(); const S = DV.S, now = AR.now(), old = S.saw && S.saw.t < now - 9e4 && CLB.week(S.saw.t) === S.w ? S.saw : null; frame(); if (S.w !== CLB.week(now) && !again) return; if (!old){ draw(now, S.p); seen(); return; }
+    const A = CLB.board(S, old.t, old.p); if (news(A, CLB.board(S, now, S.p), "")) $("dv-say").style.minHeight = "42px";      /* room for what comes in a moment, so nothing jumps */
+    draw(old.t, old.p); DV.t = setTimeout(() => { DV.t = 0; draw(AR.now(), DV.S.p, true); say(news(A, DV.B, ago(old.t))); seen(); }, AR.CALM.matches ? 0 : 900);
+  }
+  const seen = () => { if (DV.sat) DV.S = CLB.keep({saw:{t:AR.now(), p:DV.S.p}}) || DV.S; };
+  /* while the page is open: somebody plays somewhere, or I did in another tab */
+  let asking = 0; async function tick(ask){
+    if (document.hidden || !window.CLB) return; const was = DV.S, w = was && CLB.week(AR.now()) !== was.w; if (ask || w){ asking = Date.now(); await CLB.sync().catch(() => null); } const S = CLB.read(); if (!DV.B || !!S !== DV.sat || (S && (S.w !== was.w || S.d !== was.d))){ open_(true); CLB.show(); return; }
+    if (!S) return; if (DV.t){ DV.S = S; return; } const A = DV.B, B = CLB.board(S, AR.now(), S.p); if (A.rows.every((r, i) => r.k === B.rows[i].k && r.p === B.rows[i].p)) return; DV.S = S; draw(AR.now(), S.p, true); const n = news(A, B, "just now"); if (n) say(n); seen();
+  }
+
   /* ---------- asking ---------- */
   async function load(quiet){
-    const mine = ++turn, g = game(); remember(); asked = Date.now(); const box = $("r-table"); if (!quiet){ box.setAttribute("aria-busy", "true"); box.classList.add("is-busy"); }
+    const mine = ++turn, g = game(); if (touched) remember(); asked = Date.now(); const box = $("r-table"); if (!quiet){ box.setAttribute("aria-busy", "true"); box.classList.add("is-busy"); }
     try { const d = await AR.arcade("ranks", Object.assign({game:at.game, span:at.span}, g.two ? {league:at.league} : {}, at.group ? {group:at.group} : {})); if (mine !== turn) return; const same = quiet && data && JSON.stringify([d.rows, d.me, d.waiting]) === JSON.stringify([data.rows, data.me, data.waiting]); data = d; if (d.pocket) d.me = here(AR.day()); if (!same) table(); }
     catch (e) { if (mine !== turn || quiet) return; box.setAttribute("aria-busy", "false"); fill(box, h("div", "pan none", STK.empty("oops"), el("h2", null, "The scoreboard is out"), el("p", null, String(e.message).replace(/^Could not reach the server\. /, "")), h("div", "actions", btn("Try again", "btn is-go", () => load())))); }
     finally { if (mine === turn) box.classList.remove("is-busy"); }
   }
   (async () => {
-    fill("r-art", STK.game("ranks")); games(); bar(); side(); inn = !!(await EX.token().catch(() => null)); if (inn && AR.arcadeUp() && want !== "all") at.group = want || AR.store.get("ko_group") || "";      /* friends before strangers: the group you were in last */
-    const meNow = AR.arcade("me").then(m => { me = m; const L = (m.groups || []).map(x => x.id), g = L.includes(at.group) || want === "all" ? at.group : ((m.groups || []).find(x => x.players > 1) || {}).id || ""; if (g !== at.group){ at.group = g; load(); } bar(); side(); }).catch(() => {}); await Promise.all([load(), meNow]); if (data) table();
+    if (window.CLB) open_(); else $("dv").remove();      /* climb.js did not come: the tables stand alone */
+    ["r-games", "r-bar"].forEach(id => $(id).addEventListener("click", () => { touched = true; }, true)); fill("r-art", STK.game("ranks")); games(); bar(); side();
+    /* a link from a game is about that game's table, not about the division */
+    const how = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0] || {}).type; if (q.get("game") && how !== "reload" && how !== "back_forward") $("tables").scrollIntoView();
+    tick(true).then(() => CLB.show()).catch(() => {}); inn = !!(await EX.token().catch(() => null)); if (inn && AR.arcadeUp() && want !== "all") at.group = want || AR.store.get("ko_group") || "";      /* friends before strangers: the group you were in last */
+    const meNow = AR.arcade("me").then(m => { me = m; const L = (m.groups || []).map(x => x.id), g = L.includes(at.group) || want === "all" ? at.group : ((m.groups || []).find(x => x.players > 1) || {}).id || ""; if (g !== at.group){ at.group = g; load(); } bar(); side(); if (DV.B) run(); }).catch(() => {}); await Promise.all([load(), meNow]); if (data) table();
   })();
   setInterval(() => { if (!document.hidden && !AR.open() && Date.now() - asked > 60e3 && AR.arcadeUp()) load(true); }, 5000);
+  setInterval(() => { if (!document.hidden && !AR.open()) tick(Date.now() - asking > 18e4); }, 15e3); document.addEventListener("exile:pocket", () => setTimeout(() => tick(true), 60)); document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(true); }); addEventListener("pageshow", e => { if (e.persisted) tick(true); });
 })();

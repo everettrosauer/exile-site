@@ -197,6 +197,8 @@
     if (r.badges && r.badges.length) box.append(h("div", "prize__b", ...r.badges.map(b => h("span", null, window.STK ? STK.badge(b.k, true) : null, h("span", null, el("b", null, b.name), el("small", null, b.text))))));
     /* somebody who sits at a table of /seven sees how it looks there now (seven-strip.js) */
     const seat = AR.store.get("seven"); if (SEVEN.includes(location.pathname.slice(1)) && seat && seat.T && Object.values(seat.T).some(x => x && x.me)){ const at = h("div"), go = () => { if (window.S7P) S7P.strip(at); }; at.style.cssText = "grid-column:1/-1;min-height:70px"; box.append(at); if (window.S7P) go(); else { const s = el("script"); s.src = "/seven-strip.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
+    /* everybody else sees who they just passed in their division (climb.js). Never both strips, so the result stays in sight */
+    else { const at = h("div"), go = () => { if (window.CLB) CLB.strip(at, r); else at.remove(); }; at.style.cssText = "grid-column:1/-1;min-height:66px"; box.append(at); if (window.CLB) go(); else { const s = el("script"); s.src = "/climb.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
     return box;
   };
 })();

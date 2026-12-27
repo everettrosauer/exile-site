@@ -4,9 +4,26 @@
   "functions": {
     "api/sports.js": {
       "maxDuration": 15
+    },
+    "api/in.js": {
+      "maxDuration": 15
     }
   },
   "redirects": [
+    {
+      "source": "/in/:code",
+      "missing": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*([^Uu][Bb][Oo][Tt]|[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Hh][Ii][Tt]|[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Cc][Aa][Tt][Aa][Ll][Oo][Gg]|[Mm][Ee][Tt][Aa]-[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll]|[Ww][Hh][Aa][Tt][Ss][Aa][Pp][Pp]|[Ss][Nn][Aa][Pp] [Uu][Rr][Ll] [Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Ss][Kk][Yy][Pp][Ee][Uu][Rr][Ii][Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Cc][Rr][Aa][Ww][Ll]|[Ss][Pp][Ii][Dd][Ee][Rr]|[Pp][Rr][Ee][Vv][Ii][Ee][Ww] [Ss][Ee][Rr][Vv][Ii][Cc][Ee]|[Ll][Ii][Nn][Kk] [Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Ll][Ii][Nn][Kk][Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Ss][Ll][Aa][Cc][Kk]-[Ii][Mm][Gg][Pp][Rr][Oo][Xx][Yy]|[Cc][Aa][Rr][Dd][Yy][Bb]|[Ii][Ff][Rr][Aa][Mm][Ee][Ll][Yy]|[Ee][Mm][Bb][Ee][Dd][Ll][Yy]|[Vv][Kk][Ss][Hh][Aa][Rr][Ee]|[Mm][Aa][Ss][Tt][Oo][Dd][Oo][Nn]|[Gg][Oo][Oo][Gg][Ll][Ee]-|[Gg][Oo][Oo][Gg][Ll][Ee][Oo][Tt][Hh][Ee][Rr]|[Mm][Ee][Dd][Ii][Aa][Pp][Aa][Rr][Tt][Nn][Ee][Rr][Ss]|[Cc][Ff][Nn][Ee][Tt][Ww][Oo][Rr][Kk]|[Oo][Kk][Hh][Tt][Tt][Pp]|[Dd][Aa][Ll][Vv][Ii][Kk]|[Cc][Uu][Rr][Ll]|[Pp][Yy][Tt][Hh][Oo][Nn]|[Aa][Xx][Ii][Oo][Ss]|[Nn][Oo][Dd][Ee]-[Ff][Ee][Tt][Cc][Hh]|[Gg][Oo]-[Hh][Tt][Tt][Pp]).*"
+          }
+        }
+      ],
+      "destination": "/knockout?code=:code",
+      "permanent": false
+    },
     {
       "source": "/profile",
       "destination": "/account",
@@ -51,6 +68,12 @@
       "source": "/start",
       "destination": "/",
       "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/in/:code",
+      "destination": "/api/in?code=:code"
     }
   ],
   "headers": [
