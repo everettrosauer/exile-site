@@ -173,7 +173,7 @@
   /* one locker door. Closed while it is empty; with a card in it the door is open and his shirt hangs inside */
   const door = (s, g, t) => {
     const men = lists[g] ? lists[g].teams[t] || [] : [], in_ = men.filter(p => s.got[g][p.id]), top = in_[0], T = ART.team(t, g), done = s.won.includes(g + " " + t) || full(s, g, t), b = btn("", "door" + (top ? " is-in" : "") + (done ? " is-full" : ""), () => go(t)); AR.dye(b, t, g);
-    b.append(h("span", "door__m", top ? [el("i", "door__bar"), ART.jersey(t, top.num, g)] : [el("i", "door__v"), ART.mark(t, g)]), top ? el("i", "door__d") : null, h("span", "door__t", h("b", null, el("span", "sr", T.city + " "), T.nick), " ", h("small", null, ...five(g, t).map(p => el("i", s.got[g][p.id] ? "is-on" : "")), el("span", "sr", in_.length + " of " + men.length))), done ? h("span", "door__c", medal(2)) : null);
+    b.append(...[h("span", "door__m", top ? [el("i", "door__bar"), ART.jersey(t, top.num, g)] : [el("i", "door__v"), ART.mark(t, g)]), top ? el("i", "door__d") : null, h("span", "door__t", h("b", null, el("span", "sr", T.city + " "), T.nick), " ", h("small", null, ...five(g, t).map(p => el("i", s.got[g][p.id] ? "is-on" : "")), el("span", "sr", in_.length + " of " + men.length))), done ? h("span", "door__c", medal(2)) : null].filter(Boolean));      /* append writes a null as the word "null" */
     b.style.setProperty("--v", (men.length ? in_.length / men.length * 100 : 0) + "%"); if (done) b.append(el("span", "sr", " All five stars")); return b;
   };
   const wall = s => { const n = h("div", "wall"); ART.all[league].slice().sort((a, b) => ART.team(a, league).city.localeCompare(ART.team(b, league).city) || a.localeCompare(b)).forEach(t => n.append(door(s, league, t))); return n; };

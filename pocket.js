@@ -195,6 +195,8 @@
     if (r.flame && r.flame.days) box.append(h("span", "prize__f", window.STK ? STK.flame(r.flame.days) : null, el("small", null, AR.plural(r.flame.days, "day"))));
     n.textContent = r.gained ? "+0" : AR.num(r.xp); if (!r.gained) bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); else setTimeout(() => { bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); AR.roll(n, 0, r.gained || 0, v => "+" + Math.round(v)); }, 250);
     if (r.badges && r.badges.length) box.append(h("div", "prize__b", ...r.badges.map(b => h("span", null, window.STK ? STK.badge(b.k, true) : null, h("span", null, el("b", null, b.name), el("small", null, b.text))))));
+    /* somebody who sits at a table of /seven sees how it looks there now (seven-strip.js) */
+    const seat = AR.store.get("seven"); if (SEVEN.includes(location.pathname.slice(1)) && seat && seat.T && Object.values(seat.T).some(x => x && x.me)){ const at = h("div"), go = () => { if (window.S7P) S7P.strip(at); }; at.style.cssText = "grid-column:1/-1;min-height:70px"; box.append(at); if (window.S7P) go(); else { const s = el("script"); s.src = "/seven-strip.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
     return box;
   };
 })();

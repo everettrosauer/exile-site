@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown group tv duel draft kick threes rookie trade island vote seven sweat
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -379,6 +379,15 @@
       const t = at(80, 144, -7), f = "translate(156 62) rotate(8) scale(.56)", hand = (x, a, m) => at(x, 104, a, 1) + (m ? " scale(-1 1)" : ""), palm = L("M-5 6Q0 2 5 7", MIST, 3), bar = a => G(`${t} rotate(${a})`, R(-40, -7, 80, 14, 6));
       return [glow("o", 116, 80, 104, .95), pic().put("", tok(78, 66, 47, "cob", "panic", -7)).rope("M176 184L163 104", "#C98750", 13).add("M142 86L179 81 175 111 151 114Z", g("bronze"), L("M147 98L176 94", NAVY, 3.5, O(.5)), S_BRZ, 2).add(G(f, P(FL)), g("hot"), G(f, G("", P(FL, "#FFD36B", 'transform="translate(1 6) scale(.78)"') + P(FL, "#FFF7D6", 'transform="translate(2 14) scale(.54)"'), 'class="s-lick"')))
         .add(G(t, P("M-62 -44L-20 -48 18 -43 60 -47 63 -12 59 16 62 44 20 41 -18 45 -60 42 -57 12 -63 -14Z")), g("sand"), "", S_SAND, 5).add(bar(36) + bar(-36), g("red"), "", "#7E0F06", 3).add(G(hand(32, -20), P(HAND)) + G(hand(124, 16, 1), P(HAND)), W, G(hand(32, -20), palm) + G(hand(124, 16, 1), palm))];
+    },
+    sweat(){      /* his picks are close. The heart is his */
+      const dr = (x, y, z) => P("M0 -15C8 -4 11 1 11 7A11 11 0 0 1 -11 7C-11 1 -8 -4 0 -15Z", "", `transform="translate(${x} ${y}) scale(${z})"`), wet = (x, y, z) => L("M-5 6A5.500 5.500 0 0 0 -1 11.500", W, 3.2, `transform="translate(${x} ${y}) scale(${z})"`), heart = "M0 34C-42 6 -46 -28 -22 -33 -9 -36 -2 -27 0 -20 2 -27 9 -36 22 -33 46 -28 42 6 0 34Z", h = at(148, 149, 6, 1.06);
+      return [glow("i", 96, 100, 104, .6), pic().put("", tok(84, 102, 65, "cob", "panic", -5)).put("translate(84 102) rotate(-5) scale(1.625)", HATS.band("ice")).add(dr(20, 88, 1.15) + dr(163, 38, 1.55) + dr(180, 88, 1), g("teal"), wet(20, 88, 1.15) + wet(163, 38, 1.55) + wet(180, 88, 1)).add(G(h, P(heart)), g("hot"), G(h, L("M-29 -14Q-28 -24 -19 -25", W, 5, O(.9)) + L("M-33 1H-15L-8 -12 3 15 10 1H33", NAVY, 11) + L("M-33 1H-15L-8 -12 3 15 10 1H33", W, 5.5)), "#8E2A05", 5)];
+    },
+    seven(){      /* two posts in the sea. One of them is high enough */
+      const post = (x, y, w) => `M${x} ${y}V184H${x + w}V${y}Z`, top = (x, y, w) => E(x + w / 2, y, w / 2, 9, "#F2BE8C", LINE(5)) + E(x + w / 2, y, w / 4.5, 3.6, "none", 'stroke="#A8683A" stroke-width="3"'), rope = (x, y, w) => L(`M${x + 1} ${y}Q${x + w / 2} ${y + 11} ${x + w - 1} ${y}`, NAVY, 13) + L(`M${x + 2} ${y}Q${x + w / 2} ${y + 11} ${x + w - 2} ${y}`, "#F0DDBB", 7);
+      return [glow("b", 100, 96, 104, .7), pic().add(post(26, 105, 66), g("bronze"), rope(26, 126, 66) + L("M46 146V166M70 142V170", NAVY, 4, O(.35)) + top(26, 105, 66)).add(post(112, 146, 62), g("bronze"), top(112, 146, 62)).put("", tok(59, 66, 37, "cob", "happy", -5)).put("translate(55.500 28) rotate(-5) scale(.92)", crown()).put("", tok(143, 110, 35, "vio", "panic", 9))
+        .add("M4 170Q20 156 36 168T68 168T100 168T132 168T164 168T196 166V180Q194 196 176 196H24Q6 196 4 180Z", g("teal"), L("M18 182Q28 175 38 182T58 182M120 184Q130 177 140 184T160 184", W, 4.5, O(.75))).add(C(166, 40, 27), g("gold"), T("7", 164, 57, 47, "#8A4A02") + L("M146 30A24 24 0 0 1 158 18", W, 4.5, O(.9)), S_GOLD, 4)];
     },
     island(){
       const pal = "M0 0C8 -16 26 -22 44 -10 38 -10 34 -8 32 -4 26 -8 20 -6 16 0 10 -4 4 -2 0 0Z", leaf = (a, z, m = 1) => G(`translate(66 52) rotate(${a}) scale(${m * z} ${z})`, P(pal)), ring = "M78 124C82 142 98 149 120 149S158 142 162 124";

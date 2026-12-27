@@ -298,7 +298,7 @@
       if (!opened){ opened = true; const l = EX.q.get("line"), x = EX.q.get("game"); if (v === "players" && l){ const p = D.props.find(z => z.id === l); if (p) openProp(p); else AR.toast("That line is gone. Here are the ones that are up."); } else if (v === "games" && x){ const p = D.games.find(z => z.id === x); if (p) openGame(p, "spread"); } }
     } catch (e) { if (my !== turn) return; if (quiet && D) stamp(true); else { $("ln-out").removeAttribute("aria-busy"); $("ln-at").hidden = true; oops(e); } }
   }
-  const go = o => { Object.assign(S, o); $("ln-views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view))); if ((o.view || o.g) && window.scrollY > 260) window.scrollTo({top:0, behavior:"instant"}); show(); };
+  const go = o => { Object.assign(S, o); if (window.GUESS) GUESS.show(S.g); $("ln-views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view))); /* back to the switches, not to the top: the game stands above them */ const y = document.querySelector(".ln-bar").getBoundingClientRect().top - 88; if ((o.view || o.g) && y < 0) window.scrollBy({top:y, behavior:"instant"}); show(); };
   const leagueBar = g => $("ln-league").replaceChildren(AR.leagues(g, k => go({g:k, game:"", stat:""})));
 
   $("ln-sticker").append(AR.sticker("lines")); leagueBar(S.g); $("ln-how").addEventListener("click", openHow);

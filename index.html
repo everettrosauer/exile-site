@@ -38,7 +38,7 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">

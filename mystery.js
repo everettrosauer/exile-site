@@ -199,7 +199,7 @@
   /* the first name costs one tap: what this player opened with last time, and two stars. Any star, so it says nothing about him */
   function starts(){
     const mine = Object.entries(box().g).filter(([k, v]) => k.startsWith(S.league + " ") && v.g.length).sort((a, b) => b[1].at - a[1].at)[0], first = mine && S.rows.find(r => r.id === mine[1].g[0]), three = first ? [first] : []; AR.shuffle(S.rows.slice(0, 24)).forEach(r => { if (three.length < 3 && three.every(x => x.t !== r.t)) three.push(r); });
-    return h("div", "starts", ...three.map(r => { const b = btn("", "starts__b", () => guess(r)); b.append(ART.jersey(r.t, r.num, S.league), el("span", null, tail(r))); b.setAttribute("aria-label", "Start with " + r.name); return b; }));
+    return h("div", "starts", ...three.map(r => { const b = btn("", "starts__b", () => guess(r)); const w = Math.max(...tail(r).split(/[ -]/).map(x => x.length)); b.append(ART.jersey(r.t, r.num, S.league), el("span", w > 11 ? "is-xl" : w > 8 ? "is-l" : null, tail(r))); b.setAttribute("aria-label", "Start with " + r.name); return b; }));
   }
 
   /* ---------- a guess ---------- */

@@ -256,6 +256,7 @@ body.in-danger .arena::after{content:"";position:absolute;inset:0;background:rad
 @media (prefers-reduced-motion:reduce){.how20__o i{animation:none}}
 @media (max-width:374px) and (max-height:759px){.how20{right:-8px;gap:5px} .how20__o{width:35px;height:35px}}
 .now__b .poke{white-space:normal;overflow-wrap:anywhere}
+.job--sw{background:radial-gradient(44% 110% at 6% 20%,rgba(255,255,255,.24),transparent 70%),linear-gradient(112deg,var(--t1) -6%,#1168AE 26%,var(--t2) 70%)} .job--sw .job__s svg{width:64px;margin:-6px 0 -6px -6px} .job--sw .job__t small{color:#EAF3FF} .job.job--sw>.ico{color:#fff}
 /* a laptop answers the mouse */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.day__g:hover,.day__k:hover{filter:brightness(1.1)} .day__k svg{transition:transform .3s var(--spring)} .day__k:hover svg{transform:scale(1.1) rotate(-4deg)} .linkbtn:hover{color:#fff}}
 @media (min-width:1000px){.foot2.fine{padding-inline:0}}
