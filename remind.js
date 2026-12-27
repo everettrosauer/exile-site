@@ -4,7 +4,11 @@
    The moments themselves are in /exile.ics. Nothing in here knows a date but END.
    What was tapped stays on this phone as "ar-remind": {how, at, till}. Nobody can look into a calendar from a page, so "on" means: tapped here.
      REMIND.button()  the big button      REMIND.chip()  the small one      Both turn into "Reminders are on" with "Change" by themselves.
-     REMIND.open()    the pop out         REMIND.on()    is it on?          REMIND.left()  is there anything left this season?
+     REMIND.open()    the pop out         REMIND.on()    is it on?          REMIND.left(sport)  is there anything to remind of? (the calendar only knows football)
+     REMIND.word()    "Ping me", "Pings on", "Remind me" or "Reminders on", REMIND.icon() the picture that goes with it, for a small tile
+   Pings come first. Once config.js has a key for them (EXILE.push) this file loads push.js, and where the phone can be pinged every button in here offers that.
+   The calendar is then the second way, inside that pop out: REMIND.calendar() opens it, REMIND.marked() and REMIND.dates() are on() and left() for the calendar alone.
+   Without a key none of this happens and the calendar is all there is.
    Pages that want to know hear "ar-remind" on document. */
 (function(){
   "use strict";
@@ -15,7 +19,10 @@
   /* ---------- what was tapped ---------- */
   let mem = null; const get = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v && v.how ? v : mem; } catch (_) { return mem; } };
   const set = v => { mem = v; try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (_) {} document.dispatchEvent(new Event(KEY)); };
-  const on = () => { const v = get(); return !!v && (v.how !== "week" || AR.now() < Number(v.till)); }, left = () => AR.now() < END;
+  const marked = () => { const v = get(); return !!v && (v.how !== "week" || AR.now() < Number(v.till)); }, dates = () => AR.now() < END;
+  const can = () => AR.push ? AR.push.can() : "off", ping = () => !["no", "off"].includes(can()), first = () => ping() && can() !== "blocked";      /* first: offer pings on a page. Who said no to them is not asked again out there, only /me shows the way back */
+  const on = () => (ping() && AR.push.is()) || marked(), left = sport => first() || (sport !== "nba" && dates());
+  if (typeof (window.EXILE || {}).push === "string" && EXILE.push.trim()){ const s = el("script"); s.src = "/push.js"; document.head.append(s); }
 
   /* ---------- drawn, like everything ---------- */
   const draw = (w, ht, cls, inner) => { const d = el("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" class="${cls}" aria-hidden="true" focusable="false">${inner}</svg>`; return d.firstChild; };
@@ -46,8 +53,8 @@
 
   /* ---------- the pop out ---------- */
   let made = "";
-  function open(){
-    const cur = on() ? get().how : "", row = (how, art, name, sub, href) => { const a = h("a", "rw" + (cur === how ? " is-on" : ""), art, h("span", null, el("b", null, name), el("small", null, sub)), ico(cur === how ? "check" : "next")); a.href = href; a.dataset.how = how; if (cur === how) a.append(el("span", "sr", "On")); return a; };
+  function calendar(){
+    const cur = marked() ? get().how : "", row = (how, art, name, sub, href) => { const a = h("a", "rw" + (cur === how ? " is-on" : ""), art, h("span", null, el("b", null, name), el("small", null, sub)), ico(cur === how ? "check" : "next")); a.href = href; a.dataset.how = how; if (cur === how) a.append(el("span", "sr", "On")); return a; };
     const done = (how, say, till) => { set({how, at:AR.now(), till:till || null}); AR.buzz(12); setTimeout(() => { AR.shut(); AR.toast(say); }, 350); };      /* the link goes first, then the pop out leaves */
     const apple = row("apple", ART.apple(), "iPhone and Mac", "Keeps itself up to date.", FEED), google = row("google", ART.google(), "Google Calendar", "Add it, then turn alerts on.", "https://calendar.google.com/calendar/render?cid=" + encodeURIComponent(FEED)), week = row("week", ART.week(), "Just this week", "Finding the next one.", "/exile.ics");
     google.target = "_blank"; google.rel = "noopener"; week.setAttribute("aria-disabled", "true"); week.removeAttribute("href");
@@ -61,11 +68,12 @@
   }
 
   /* ---------- the button, on whatever page. It looks after itself ---------- */
-  const live = make => { const n = el("div", "rmd-box"); n.dataset.remind = ""; const paint = () => { const had = n.contains(document.activeElement); if (on()){ const c = AR.btn("Change", "linkbtn", open); c.setAttribute("aria-label", "Change the reminders"); n.replaceChildren(h("p", "rmd-on", ico("check"), el("span", null, "Reminders are on"), c)); } else n.replaceChildren(make()); const b = n.querySelector("button"); b.id = "rmd-go"; if (had && !AR.open()) b.focus({preventScroll:true}); }; paint();      /* one name for both buttons: that is how the pop out finds the way back when it closes */
+  const open = () => first() ? AR.push.open() : calendar();
+  const live = make => { const n = el("div", "rmd-box"); n.dataset.remind = ""; const paint = () => { const had = n.contains(document.activeElement), rung = ping() && AR.push.is(); if (on()){ const c = AR.btn("Change", "linkbtn", open); c.setAttribute("aria-label", rung ? "Change the pings" : "Change the reminders"); n.replaceChildren(h("p", "rmd-on", ico("check"), el("span", null, rung ? "Pings are on" : "Reminders are on"), c)); } else n.replaceChildren(make()); const b = n.querySelector("button"); b.id = "rmd-go"; if (had && !AR.open()) b.focus({preventScroll:true}); }; paint();      /* one name for both buttons: that is how the pop out finds the way back when it closes */
     document.addEventListener(KEY, function f(){ if (!n.isConnected && n.dataset.seen) return document.removeEventListener(KEY, f); n.dataset.seen = "1"; paint(); }); return n; };
   window.REMIND = {
-    on, left, open,
-    button:() => live(() => { const b = AR.btn("", "rmd", open); b.append(ART.leaf(), h("span", null, el("b", null, "Remind me"), el("small", null, "Before the next picks lock.")), ico("next")); return b; }),
-    chip:() => live(() => AR.btnIco("cal", "Remind me", "btn btn--ghost btn--small", open)),
+    on, left, open, calendar, marked, dates, ping, word:() => first() ? (AR.push.is() ? "Pings on" : marked() ? "Reminders on" : "Ping me") : marked() ? "Reminders on" : "Remind me", icon:() => first() ? "bell" : "cal",
+    button:() => live(() => { const p = first(), b = AR.btn("", "rmd", open); b.append(p ? AR.push.bell() : ART.leaf(), h("span", null, el("b", null, p ? "Ping me" : "Remind me"), el("small", null, p ? "Before the next picks lock, and when somebody is out." : "Before the next picks lock.")), ico("next")); return b; }),
+    chip:() => live(() => AR.btnIco(first() ? "bell" : "cal", first() ? "Ping me" : "Remind me", "btn btn--ghost btn--small", open)),
   };
 })();

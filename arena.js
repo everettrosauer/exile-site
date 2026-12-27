@@ -20,6 +20,7 @@
   const {$, el} = EX, NS = "http://www.w3.org/2000/svg", MIN = 60e3, still = matchMedia("(prefers-reduced-motion:reduce)");
   let calm = false; try { calm = localStorage.getItem("exile_calm") === "true"; } catch (_) {} if (calm) document.documentElement.classList.add("calm");
   const CALM = {get matches(){ return calm || still.matches; }, addEventListener:(...a) => still.addEventListener(...a), set(on){ calm = !!on; AR.store.set("calm", on ? true : null); document.documentElement.classList.toggle("calm", calm); }};      /* less motion: asked for in the phone's settings, or on /me */
+  if (parseFloat(getComputedStyle(document.documentElement).fontSize) > 19) document.documentElement.classList.add("big-text");      /* somebody reads with large letters: buttons may take two lines, crowded rows wrap (arena.css) */
   const AR = window.AR = {CALM, skew:0};
   AR.now = () => Date.now() + AR.skew;
 
@@ -71,7 +72,7 @@
   AR.short = iso => dyF.format(new Date(iso)) + " " + time(iso);                                     /* "Sun 10 am" */
   AR.date = iso => dateF.format(new Date(iso));
   AR.windowOf = iso => { const p = nyF.formatToParts(new Date(iso)), at = k => p.find(x => x.type === k).value, hr = Number(at("hour")); return at("weekday") + (hr < 12 ? " morning" : hr < 15 ? " early" : hr < 19 ? " late" : " night"); };
-  AR.day = ms => nyDay.format(new Date((ms || AR.now()) - 4 * 3600e3));                                /* the daily games turn over at 4 am in New York */
+  AR.day = ms => { const at = new Date(ms || AR.now()), d = nyDay.format(at); return Number(nyF.formatToParts(at).find(x => x.type === "hour").value) < 4 ? new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : d; };      /* the daily games turn over at 4 am in New York, by the clock on the wall like on the server. "Four hours ago" is an hour off in the two nights the clocks change */
   AR.nextDay = () => { let t = AR.now(); const d = AR.day(t); t -= t % (15 * MIN); for (let i = 0; i < 100; i++){ t += 15 * MIN; if (AR.day(t) !== d) return new Date(t).toISOString(); } return new Date(t).toISOString(); };
   const two = n => String(n).padStart(2, "0"), clocks = new Set();
   AR.left = ms => { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400); return d ? d + "d " + Math.floor(s / 3600) % 24 + "h" : (s >= 3600 ? Math.floor(s / 3600) + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + two(s % 60); };
@@ -227,19 +228,23 @@
   const H = history, push = H.pushState.bind(H), swap = H.replaceState.bind(H), whole = u => u === undefined || u === null ? location.href : new URL(u, document.baseURI).href;
   let step = false, base = "", owed = null, away = 0, off = 0, leaving = 0, mute = 0;      /* step: ours is on top. base: the address under it. owed: what the page wrote meanwhile. leaving: our own way back is running */
   const roll = v => { try { H.scrollRestoration = v; } catch (_) {} };
-  const enter = () => { if (step || leaving || !AR.open()) return; try { base = location.href; owed = null; roll("manual"); push(Object.assign({}, H.state, {pop:1}), ""); roll("auto"); step = true; } catch (_) { roll("auto"); } };
+  /* A page's own dialogs (the ticket on /slips, the order of the wheel, the menu of a message) lie on such a step too, and know nothing about it */
+  const others = () => [...document.querySelectorAll("dialog[open]")].filter(n => n !== D), up = () => AR.open() || others().length > 0;
+  const enter = () => { if (step || leaving || !up()) return; try { base = location.href; owed = null; roll("manual"); push(Object.assign({}, H.state, {pop:1}), ""); roll("auto"); step = true; } catch (_) { roll("auto"); } };
   const landed = () => { roll("auto"); if (!owed) return; const o = owed; owed = null; if (o[1].split("#")[1] !== location.href.split("#")[1]) mute = Date.now() + 400; try { swap(o[0], "", o[1]); } catch (_) {} };
-  const leave = ms => { clearTimeout(off); off = setTimeout(() => { if (!step || leaving || AR.open() || Date.now() - away < 9000) return; step = false; leaving = setTimeout(() => { leaving = 0; enter(); }, 1200); H.back(); }, ms || 280); };
-  H.pushState = (s, t, u) => { if (!step) return push(s, t, u); swap(s, t, u); step = false; owed = null; if (AR.open()) setTimeout(enter, 0); };
+  const leave = ms => { clearTimeout(off); off = setTimeout(() => { if (!step || leaving || up() || Date.now() - away < 9000) return; step = false; leaving = setTimeout(() => { leaving = 0; enter(); }, 1200); H.back(); }, ms || 280); };
+  H.pushState = (s, t, u) => { if (!step) return push(s, t, u); swap(s, t, u); step = false; owed = null; if (up()) setTimeout(enter, 0); };
   H.replaceState = (s, t, u) => { if (!step) return swap(s, t, u); const to = whole(u); swap(Object.assign({}, s, {pop:1}), t, to); owed = [s, to]; };
   addEventListener("popstate", e => {
     const ours = !!(e.state && e.state.pop);
     if (leaving && !ours){ clearTimeout(leaving); leaving = 0; e.stopImmediatePropagation(); landed(); enter(); return; }
-    if (ours){ e.stopImmediatePropagation(); clearTimeout(leaving); leaving = 0; if (!step){ step = true; base = location.href; if (!AR.open()) leave(1); } return; }      /* forward again, onto a step whose pop out is gone */
-    if (!step) return; step = false; const mine = location.href === base; if (mine){ e.stopImmediatePropagation(); landed(); } else { owed = null; roll("auto"); } AR.shut();
+    if (ours){ e.stopImmediatePropagation(); clearTimeout(leaving); leaving = 0; if (!step){ step = true; base = location.href; if (!up()) leave(1); } return; }      /* forward again, onto a step whose pop out is gone */
+    if (!step) return; step = false; const mine = location.href === base; if (mine){ e.stopImmediatePropagation(); landed(); } else { owed = null; roll("auto"); } if (AR.open()) AR.shut(); else { const n = others().pop(), x = n && n.querySelector('[aria-label="Close"]'); if (x) x.click(); else if (n && n.dispatchEvent(new Event("cancel", {cancelable:true}))) n.close(); } setTimeout(enter, 340);      /* only the one on top. What still lies under it gets its step back */
   });
+  const seenOpen = l => { if (l.some(m => m.type === "childList" ? [...m.removedNodes].some(n => n.tagName === "DIALOG") : m.target.tagName === "DIALOG" && m.target !== D)) up() ? enter() : leave(); };
+  new MutationObserver(seenOpen).observe(document.body, {subtree:true, attributes:true, attributeFilter:["open"]}); new MutationObserver(seenOpen).observe(document.body, {childList:true});
   addEventListener("hashchange", e => { if (Date.now() < mute){ mute = 0; e.stopImmediatePropagation(); } });
-  addEventListener("beforeunload", () => { away = Date.now(); }); addEventListener("pageshow", e => { if (e.persisted){ away = 0; if (step && !AR.open()) leave(); } });
+  addEventListener("beforeunload", () => { away = Date.now(); }); addEventListener("pageshow", e => { if (e.persisted){ away = 0; if (step && !up()) leave(); } });
   document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !a.target && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && a.href.split("#")[0] !== location.href.split("#")[0]) away = Date.now(); });
   if (H.state && H.state.pop){ const s = Object.assign({}, H.state); delete s.pop; step = true; base = ""; owed = [Object.keys(s).length ? s : null, location.href]; leave(60); }      /* loaded again with a pop out open: that step is taken out first thing */
   /* one short sentence at the bottom. The same as EX.toast, only that it also shows over a pop out */
@@ -356,7 +361,7 @@
 
   /* ---------- the games. k is also the key of its sticker (STK.game) and of its page's files. daily: a new one every day at 4 am in New York ---------- */
   AR.GAMES = [
-    {k:"knockout", name:"Knockout", path:"/knockout", text:"Pick 3. Worst scores get exiled.", kind:"friends"}, {k:"duel", name:"1 on 1", path:"/duel", text:"Five calls. Your buddy gets the other side.", kind:"friends"}, {k:"draft", name:"Draft night", path:"/draft", text:"Draft a team in five minutes. Win tonight.", kind:"friends"},
+    {k:"knockout", name:"Knockout", path:"/knockout", text:"Pick 3. Worst scores get exiled.", kind:"friends"}, {k:"duel", name:"1 on 1", path:"/duel", text:"Five calls. Your buddy gets the other side.", kind:"friends"}, {k:"draft", name:"Draft night", path:"/draft", text:"Draft a team in five minutes. Win tonight.", kind:"friends"}, {k:"bracket", name:"Playoff bracket", path:"/bracket", text:"13 picks. One link for the whole chat.", kind:"friends"},
     {k:"slips", name:"Slips", path:"/slips", text:"Free coins. Real lines. Up to 40x.", kind:"picks"}, {k:"streak", name:"Streak", path:"/streak", text:"One pick at a time. How many in a row?", kind:"picks"}, {k:"pickem", name:"Beat the books", path:"/pickem", text:"Pick every winner. Beat the favorites.", kind:"picks"},
     {k:"mystery", name:"Mystery player", path:"/mystery", text:"8 tries to name him.", kind:"daily"}, {k:"wrongguy", name:"Wrong Guy", path:"/wrongguy", text:"Two stat lines. Which one is him?", kind:"daily"}, {k:"grid", name:"Grid", path:"/grid", text:"Nine boxes. Nine players.", kind:"daily"}, {k:"higher", name:"Higher", path:"/higher", text:"Who has more? One miss, you're out.", kind:"daily"},
     {k:"path", name:"Career path", path:"/path", text:"His teams, in order. Who is it?", kind:"daily"}, {k:"huddle", name:"Huddle", path:"/huddle", text:"16 players. Find the four groups.", kind:"daily"}, {k:"five", name:"15 coin five", path:"/five", text:"15 coins. Build the best five.", kind:"daily"}, {k:"cards", name:"Packs", path:"/cards", text:"A free pack every day. Fill your locker.", kind:"daily"},

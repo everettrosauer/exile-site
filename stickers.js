@@ -276,6 +276,12 @@
       return [glow("y", 100, 60, 96, .7), pic().rope(l, ICE, 8).put(TURN, pic().rope(l, ICE, 8)).add(sl(22), g("gold"), sh(22)).add(sl(74), g("sky"), sh(74))
         .put("translate(100 58) scale(.8)", cup()).add(P(star(100, 153, 35, .56, 9)), "#FFE08A").put("translate(48 151) rotate(8) scale(.86)", helm("hot")).put("translate(152 151) rotate(-8) scale(-.86 .86)", helm("teal"))];
     },
+    bracket(){      /* the sheet for the fridge: the tree is filled out, the cup sits where the lines meet, the pencil is still on it */
+      const t = at(92, 100, -7), side = "M-66 -34H-46V-6H-66M-46 -20H-30M-66 18H-46V46H-66M-46 32H-30M-30 -20V32M-30 6H-18", both = (c, w) => L(side, c, w) + `<g transform="scale(-1 1)">${L(side, c, w)}</g>`, p = at(161, 141, 38, 1.12);
+      return [glow("y", 100, 100, 100, .7) + L("M22 26L12 14M44 12L41 -1M178 34L189 25", ICE, 6, 'class="s-rush"'), pic().add(G(t, R(-82, -70, 164, 138, 15)), g("ice"), G(t, P("M-82 -46V-55Q-82 -70 -67 -70H67Q82 -70 82 -55V-46Z", g("cob")) + L("M-68 -62H-30", W, 4, O(.7)) + both(COB, 7)), S_ICE, 6)
+        .put(at(92, 100, -7, .74), cup()).add(G(t, R(-26, -82, 52, 22, 8)), g("gold"), G(t, L("M-16 -76H8", W, 4, O(.75))), S_GOLD, 3)
+        .add(G(p, P("M-11 -58Q-11 -66 -3 -66H3Q11 -66 11 -58V28L0 54 -11 28Z")), g("hot"), G(p, P("M-11 -45V-58Q-11 -66 -3 -66H3Q11 -66 11 -58V-45Z", g("red")) + R(-11, -47, 22, 8, 0, "#DCE5FF") + L("M-4.500 -34V24", W, 4, O(.6)) + P("M-11 28H11L0 54Z", g("sand")) + P("M-4.600 43H4.600L0 54Z", NAVY)), "#A93A06", 3)];
+    },
     call(){
       const t = at(94, 121, -8), b = "translate(130 58) rotate(-28) scale(1.18)", fl = "translate(47 41) rotate(-12) scale(1.08)", fing = [0, 1, 2, 3].map(i => R(28, -22 + i * 17, 24, 15, 7.5)).join("");
       return [glow("g", 100, 100, 100, .75) + L("M100 19L97 5M121 16L125 2", ICE, 6, 'class="s-rush"'), pic().add("M56 192C57 178 48 168 47 150L141 146C146 162 139 176 138 192Z", W).add(G(t, R(-39, -63, 78, 120, 15)), g("nav"), G(t, R(-32, -54, 64, 98, 8, g("grn")) + L("M-32 -28H32M-32 -4H32M-32 20H32", W, 3, O(.65)) + L("M-32 -37V-46Q-32 -54 -24 -54H-8", W, 4, O(.6)) + R(-10, 48, 20, 4, 2, SKY)), S_NAV, 4)

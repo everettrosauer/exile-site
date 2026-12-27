@@ -82,7 +82,7 @@
       },
     };
   }
-  root.PLAYOFFS = {brain};
+  root.PLAYOFFS = Object.assign(root.PLAYOFFS || {}, {brain});
 })(typeof window === "undefined" ? globalThis : window);
 
 /* ---------- the page ---------- */
@@ -285,11 +285,7 @@
   }
 
   /* ---------- the bracket. The better seed is always first. After every round the lowest seed left goes to the 1 seed ---------- */
-  function tree(seven, b){
-    const s = t => seven.indexOf(t), won = (l, x, y) => l.includes(x) ? x : l.includes(y) ? y : "", wc = [[1, 6], [2, 5], [3, 4]].map(([i, j]) => ({a:seven[i], b:seven[j], win:won(b.w, seven[i], seven[j])})), thru = wc.map(g => g.win).filter(Boolean).sort((x, y) => s(x) - s(y)), open = wc.filter(g => !g.win), all = !open.length; let low = "", mid = [];
-    if (all){ low = thru[2]; mid = [thru[0], thru[1]]; } else { const may = []; thru.forEach(t => { if (thru.every(u => u === t || s(u) < s(t)) && open.every(g => s(g.b) < s(t))) low = t; else if (thru.some(u => s(u) > s(t)) || open.some(g => s(g.a) > s(t))) mid.push(t); else may.push(t); }); may.forEach(t => { if (mid.length < 2) mid.push(t); else low = t; }); }
-    const D = [{a:seven[0], b:low}, {a:mid[0] || "", b:mid[1] || ""}]; D.forEach(g => { g.win = all ? won(b.d, g.a, g.b) : ""; }); const C = {a:D[0].win, b:D[1].win}; if (C.a && C.b && s(C.b) < s(C.a)) [C.a, C.b] = [C.b, C.a]; C.win = C.a && C.b ? won(b.c, C.a, C.b) : ""; return {wc, D, C, all};
-  }
+  const tree = PLAYOFFS.tree;      /* playoffs-brain.js, shared with /bracket */
   const sevens = () => guest ? guest.seeds : CF.map(c => cur[c].order.slice(0, 7)), trees = b => sevens().map(x => tree(x, b)), final = (b, tt) => { const [x, y] = (tt || trees(b)).map(t => t.C.win); return {a:x, b:y, win:x && y ? (b.s === x || b.s === y ? b.s : "") : ""}; };
   function prune(){ lock(); const b = S.b, g = guest; guest = null; const tt = trees(b), f = final(b, tt); guest = g; b.w = tt.flatMap(t => t.wc.map(x => x.win).filter(Boolean)); b.d = tt.flatMap(t => t.D.map(x => x.win).filter(Boolean)); b.c = tt.map(t => t.C.win).filter(Boolean); b.s = f.win; }
   /* Places of all the slots. Tall on a phone (AFC down, NFC up, they meet in the middle), wide on a laptop. sx and sy stretch it, for the picture */

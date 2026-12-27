@@ -81,6 +81,8 @@
     const out = []; await Promise.all(LG.map(async lg => { const a = await board(lg), next = l => l.filter(x => x.g.state === "pre" && !x.g.tbd && Date.parse(x.g.starts) > AR.now() - MINUTE), now = next(a.list); out.push(...now); if (a.d && a.d.next && (lg === "nba" ? now.length < 3 : !now.length)) out.push(...next((await board(lg, a.d.next)).list)); }));
     const days = uniq(out.map(x => dayOf(x.g.starts))).sort(), of = k => out.filter(x => dayOf(x.g.starts) === k), k = days.find(d => ago(d) < 0 || of(d).length >= 2) || days[0]; if (!k) return {list:[], word:"Tonight"};
     const list = of(k), n = -ago(k); list.forEach(x => { const s = spread(x.g, x.lg), a = wins(x.g.away.rec), b = wins(x.g.home.rec); x.sp = s; x.big = a + b + Math.min(a, b) * .5 + (x.lg === "nfl" ? .35 : 0) + (s && s.by <= 3.5 ? .22 : 0) + (/ESPN|ABC|NBC|TNT|Prime|NBA TV|Netflix|Peacock/.test(x.g.tv || "") ? .1 : 0); });
+    /* the only football game of its hour, Sunday, Monday or Thursday night: everybody watches that one, no basketball game goes before it */
+    const top = Math.max(0, ...list.filter(x => x.lg === "nba").map(x => x.big)), alone = x => list.filter(y => y.lg === "nfl" && Math.abs(Date.parse(y.g.starts) - Date.parse(x.g.starts)) < 45 * MINUTE).length === 1; list.forEach(x => { if (x.lg === "nfl" && alone(x)) x.big = Math.max(x.big, top + .01); });
     return {list:list.sort((a, b) => b.big - a.big), k, word:n <= 0 ? (list.every(x => new Date(x.g.starts).getHours() >= 17) ? "Tonight" : "Today") : n === 1 ? "Tomorrow" : weekday(k)};
   }
   const meet = x => nick(x.g.away.t, x.lg) + " at " + nick(x.g.home.t, x.lg), whenIs = (x, W) => W + ", " + at(x.g.starts) + (tv(x.g) ? " on " + tv(x.g) : "");
