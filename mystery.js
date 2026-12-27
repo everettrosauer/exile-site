@@ -1,6 +1,7 @@
 /* Mystery player: one hidden man a day in each league, eight tries to name him. Every guess flips six tiles (right, close, wrong) and dresses the shirt on the stage a little more.
    He is the same for everybody: the best known men of the day's frozen pool each throw a die with the day written on it, the highest one is him, and nobody comes back within 60 days.
    (One die a man, not one a day: when a man drops out of the pool overnight, the other days keep their answer.)
+   The week has a shape: Monday is a superstar, Sunday makes you think. The further a man is from the day's level (LEVEL, places on the list of the best known), the worse his die.
    Three ways to play: today's (kept, pays xp), an old one (?day=2026-12-03) and a friend's pick (?p=, the id scrambled so the link does not tell). */
 (function(){
   "use strict";
@@ -17,10 +18,15 @@
   let S = null, turn = 0;
 
   /* ---------- who is it ---------- */
+  const SHAPE = "2026-12-28", LEVEL = [70, 2, 12, 24, 36, 48, 60];      /* Sunday first. The days before December 28 keep the men they had */
   function secret(league, day, rows){
-    const men = rows.slice().sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)).slice(0, STARS[league]).map(r => r.id), last = new Map(); let him = null;
-    for (let i = 0, d = FIRST; d <= day; i++, d = plus(d, 1)){ let top = -1; for (const id of men){ if (last.has(id) && i - last.get(id) <= GAP) continue; const v = AR.rng("mystery " + league + " " + d + " " + id)(); if (v > top){ top = v; him = id; } } last.set(him, i); }
-    return rows.find(r => r.id === him);
+    const men = rows.slice().sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)).slice(0, STARS[league]), last = new Map(), was = []; let him = null;
+    for (let i = 0, d = FIRST; d <= day; i++, d = plus(d, 1)){
+      const shape = d >= SHAPE, level = LEVEL[new Date(d + "T12:00:00Z").getUTCDay()], teams = was.slice(-6).map(r => r.t), two = was.slice(-2).map(r => r.pos); let top = -1;
+      men.forEach((r, n) => { if ((last.has(r.id) && i - last.get(r.id) <= GAP) || (shape && (teams.includes(r.t) || two.every(p => p === r.pos)))) return; let v = AR.rng("mystery " + league + " " + d + " " + r.id)(); if (shape) v = Math.pow(v, Math.exp(((n - level) / 14) ** 2)); if (v > top){ top = v; him = r; } });
+      last.set(him.id, i); was.push(him);      /* no team twice in a week, no position three days in a row */
+    }
+    return him;
   }
   /* a friend's pick as a word nobody can read: two letters of salt, then every digit pushed around by dice thrown from the salt, and one to check */
   const AZ = "abcdefghijklmnopqrstuvwxyz0123456789", push = (s, salt, way) => { const dice = AR.rng("stump " + salt); return [...s].map(c => AZ[(AZ.indexOf(c) + way * Math.floor(dice() * 36) + 36) % 36]).join(""); }, sum = s => AZ[[...s].reduce((n, c, i) => n + AZ.indexOf(c) * (i + 3), 0) % 36];
@@ -61,13 +67,14 @@
   /* ---------- the search ---------- */
   const plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[øØ]/g, "o").replace(/[đĐ]/g, "d").replace(/[łŁ]/g, "l").replace(/ß/g, "ss").toLowerCase().replace(/['’‘`´.]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
   const far = (a, b) => { let p = Array.from({length:b.length + 1}, (_, i) => i); for (let i = 1; i <= a.length; i++){ const q = [i]; for (let j = 1; j <= b.length; j++) q[j] = Math.min(q[j - 1] + 1, p[j] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = q; } return p[b.length]; };
-  /* what fans type: "wemby", "cmc", "gsw", "niners qb". Initials ("sga", "jsn") work by themselves */
-  const NICK = {"victor wembanyama":"wemby", "stephen curry":"chef curry", "giannis antetokounmpo":"greek freak", "nikola jokic":"joker", "lebron james":"king james", "kawhi leonard":"klaw", "james harden":"beard", "damian lillard":"dame", "anthony edwards":"ant man", "anthony davis":"brow", "christian mccaffrey":"cmc", "patrick mahomes":"pat mahomes", "matthew stafford":"matt stafford", "derrick henry":"king henry", "trevor lawrence":"tlaw", "amon ra st brown":"sun god arsb"};
+  /* what fans type: "wemby", "cmc", "gsw", "niners qb". Most initials ("sga", "jsn") work by themselves */
+  const NICK = {"victor wembanyama":"wemby alien", "stephen curry":"chef curry", "kevin durant":"kd slim reaper easy money", "joel embiid":"process jojo", "donovan mitchell":"spida", "paul george":"pg13", "jalen williams":"jdub j dub", "devin booker":"book", "domantas sabonis":"domas", "nikola vucevic":"vooch",
+    "ceedee lamb":"cd lamb", "justin jefferson":"jj jettas", "travis kelce":"killa trav", "justin herbert":"herbie", "joe burrow":"joe cool joey b", "caleb williams":"iceman", "kyler murray":"k1", "jayden daniels":"jd5", "kenneth walker iii":"kw3 k9", "tetairoa mcmillan":"tmac t mac", "jahmyr gibbs":"sonic", "malik nabers":"leek", "david montgomery":"monty", "giannis antetokounmpo":"greek freak", "nikola jokic":"joker", "lebron james":"king james", "kawhi leonard":"klaw", "james harden":"beard", "damian lillard":"dame", "anthony edwards":"ant man", "anthony davis":"ad brow", "christian mccaffrey":"cmc", "patrick mahomes":"pat mahomes", "matthew stafford":"matt stafford", "derrick henry":"king henry", "trevor lawrence":"tlaw", "amon ra st brown":"sun god arsb"};
   const ALSO = {nfl:{SF:"niners", TB:"bucs", NE:"pats", JAX:"jags", WSH:"was"}, nba:{GS:"gsw dubs", NY:"nyk", SA:"sas", NO:"nop pels", UTAH:"uta", WSH:"was", PHX:"pho", PHI:"sixers", CLE:"cavs", DAL:"mavs", MIN:"wolves"}};
   const listed = (rows, league) => rows.map((r, i) => { const t = ART.team(r.t, league), name = plain(r.name), words = name.split(" "), team = plain(t.city + " " + t.nick + " " + (ALSO[league][r.t] || "")).split(" "); return {r, i, name, ini:words.map(w => w[0]).join(""), nick:NICK[name] || "", flat:name.replace(/ /g, ""), last:plain(r.last).replace(/ /g, ""), words, all:words.concat(team, r.t.toLowerCase(), r.pos.toLowerCase()), t:r.t.toLowerCase(), team}; });
   function search(ix, text){
     const s = plain(text), f = s.replace(/ /g, ""), parts = s.split(" "); if (!f) return {hits:[]};
-    const rank = x => (f.length > 2 && x.ini === f) || x.name.startsWith(s) || x.flat.startsWith(f) || x.last.startsWith(f) ? 0 : x.words.some(w => w.startsWith(f)) || x.t === s || (f.length > 2 && (" " + x.nick).includes(" " + s)) ? 1 : x.ini === f || x.team.some(w => w === s || (s.length > 2 && w.startsWith(s))) ? 2 : parts.length > 1 && parts.every(p => x.all.some(w => w.startsWith(p))) ? 3 : f.length > 2 && x.flat.includes(f) ? 4 : 9;
+    const rank = x => x.words.includes(f) || (" " + x.nick + " ").includes(" " + s + " ") ? -1 : (f.length > 2 && x.ini === f) || x.name.startsWith(s) || x.flat.startsWith(f) || x.last.startsWith(f) ? 0 : x.words.some(w => w.startsWith(f)) || x.t === s || (f.length > 2 && (" " + x.nick).includes(" " + s)) ? 1 : x.ini === f || x.team.some(w => w === s || (s.length > 2 && w.startsWith(s))) ? 2 : parts.length > 1 && parts.every(p => x.all.some(w => w.startsWith(p))) ? 3 : f.length > 2 && x.flat.includes(f) ? 4 : 9;
     const hits = ix.map(x => [rank(x), x]).filter(a => a[0] < 9).sort((a, b) => a[0] - b[0] || a[1].i - b[1].i).map(a => a[1].r); if (hits.length || f.length < 4) return {hits};
     const near = ix.map(x => [Math.min(far(f, x.last), far(f, x.flat), ...x.words.map(w => far(f, w))), x]).filter(a => a[0] <= (f.length > 6 ? 3 : f.length > 4 ? 2 : 1)).sort((a, b) => a[0] - b[0] || a[1].i - b[1].i).slice(0, 5).map(a => a[1].r); return {hits:near, close:true};
   }
@@ -94,7 +101,7 @@
     });
     n.addEventListener("focusout", e => { if (e.relatedTarget && !n.contains(e.relatedTarget)) shut(); }); document.addEventListener("pointerdown", e => { if (n.isConnected && !n.contains(e.target)) shut(); });
     /* the list ends where the keyboard starts */
-    const vv = window.visualViewport, fit = () => { if (!n.isConnected || document.activeElement !== inp) return; const low = vv ? vv.offsetTop + vv.height : innerHeight, room = low - inp.getBoundingClientRect().bottom - (innerWidth < 900 && low > innerHeight - 40 ? 96 : 22); list.style.maxHeight = o.flat ? "" : Math.max(186, Math.min(440, room)) + "px"; }; if (vv) vv.addEventListener("resize", fit);
+    const vv = window.visualViewport, fit = () => { if (!n.isConnected || document.activeElement !== inp) return; const low = vv ? vv.offsetTop + vv.height : innerHeight, room = low - inp.getBoundingClientRect().bottom - (document.body.classList.contains("is-naming") ? 16 : innerWidth < 900 && low > innerHeight - 40 ? 96 : 22); list.style.maxHeight = o.flat ? "" : Math.max(186, Math.min(440, room)) + "px"; }; const moved = () => { if (!n.isConnected || document.activeElement !== inp) return; if (o.place) o.place(); fit(); }; if (vv) vv.addEventListener("resize", moved); addEventListener("resize", moved); addEventListener("scroll", () => fit(), {passive:true});
     n.inp = inp; n.show = show; n.shut = shut; n.fit = fit; return n;
   }
   const no = n => { if (!n || CALM.matches) return; n.classList.remove("is-no"); void n.offsetWidth; n.classList.add("is-no"); setTimeout(() => n.classList.remove("is-no"), 420); };
@@ -125,12 +132,15 @@
     S.look = {team, num, pos, sig, k}; return {man, got:!!(team && !L.team) || !!(num !== "" && L.num === "") || !!(pos && !L.pos)};
   }
   const flash = () => { if (CALM.matches) return; const f = el("i", "stage__flash"); $("my-stage").append(f); f.addEventListener("animationend", () => f.remove()); };
+  /* his colors run over the whole page */
+  const sea = el("i", "flood"); sea.setAttribute("aria-hidden", "true"); (document.querySelector(".arena") || document.body.firstElementChild).after(sea);
+  const flood = (m, show) => { sea.className = "flood"; if (!m) return; AR.dye(sea, m.t, S.league); const r = $("my-stage").getBoundingClientRect(); sea.style.setProperty("--y", Math.round(r.top + r.height * .4) + "px"); void sea.offsetWidth; sea.className = "flood is-on" + (show ? " is-show" : "") + (S.won ? "" : " is-lost"); };
   /* he turns around: his name is on the back */
   async function reveal(show){
     const st = $("my-stage"), m = S.man, man = st.querySelector(".man"), b = st.querySelector(".man__b"), f = st.querySelector(".man__f"); AR.dye(st, m.t, S.league); if (!show) friend(); else setTimeout(() => { if (S && S.man === m) friend(); }, CALM.matches ? 0 : 1900); st.classList.add("has-team", "is-done", S.won ? "is-won" : "is-lost"); b.replaceChildren(ART.jersey(m.t, m.num, S.league, tail(m))); const p = st.querySelector(".stage__pos"); spot(p, m); if (!p.classList.contains("is-in")) p.classList.add("is-on");
     const name = st.querySelector(".stage__name"); name.replaceChildren(el("span", null, m.first), AR.big("", m.last)); st.querySelector(".know").replaceWith(board()); st.querySelector(".stage__bulbs").replaceChildren();
-    if (!show || CALM.matches || !man.animate){ man.classList.add("is-back"); return; }
-    st.classList.add("is-show"); await wait(120); const go = man.animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(720deg) scale(1.16)", offset:.62}, {transform:"rotateY(1290deg) scale(1.1)", offset:.88}, {transform:"rotateY(1260deg) scale(1)"}], {duration:S.won ? 1750 : 2300, easing:"cubic-bezier(.3,.1,.25,1)"}); setTimeout(() => f.replaceChildren(front(m.t, m.num)), 260); await go.finished.catch(() => {}); man.classList.add("is-back"); flash();
+    if (!show || CALM.matches || !man.animate){ man.classList.add("is-back"); flood(m); return; }
+    st.classList.add("is-show"); await wait(120); const go = man.animate([{transform:"rotateY(0) scale(1)"}, {transform:"rotateY(720deg) scale(1.16)", offset:.62}, {transform:"rotateY(1290deg) scale(1.1)", offset:.88}, {transform:"rotateY(1260deg) scale(1)"}], {duration:S.won ? 1750 : 2300, easing:"cubic-bezier(.3,.1,.25,1)"}); setTimeout(() => f.replaceChildren(front(m.t, m.num)), 260); await go.finished.catch(() => {}); if (S && S.man === m){ man.classList.add("is-back"); flash(); flood(m, true); }
   }
 
   /* ---------- hints: one after 4 misses, one more after 6. Free, but the bulb shows in the picture you share ---------- */
@@ -170,7 +180,7 @@
   const mood = () => { const left = TRIES - S.ids.length; return S.done ? (S.won ? "smug" : "dead") : left > 6 ? "happy" : left > 4 ? "hope" : left > 2 ? "sad" : "panic"; };
   function talk(){
     if (S.done) return S.won ? "That's him!" : "Out of tries. Turn around.";
-    const n = S.ids.length, left = TRIES - n, g = S.list[n - 1]; if (!g) return S.mode === "stump" ? S.from + " thinks you can't." : pick(["Go on. Say a name.", "Throw a name at him.", "Who's under there?"]); const js = S.cols.map(k => judge(g, S.man, k)), a = js.filter(j => j === "g").length, b = js.filter(j => j === "y").length;
+    const n = S.ids.length, left = TRIES - n, g = S.list[n - 1]; if (!g) return S.mode === "stump" ? S.from + " thinks you can't." : pick(["Who is he? 8 tries.", "8 tries. Say a name."]); const js = S.cols.map(k => judge(g, S.man, k)), a = js.filter(j => j === "g").length, b = js.filter(j => j === "y").length;
     if (left === 1) return "Last try. No pressure."; const t = a > 4 ? "One thing off. ONE." : a > 3 ? "So close it hurts." : a > 1 ? pick(["Now we're talking.", "Warm. Keep going."]) : a ? pick(["Something is there.", "Warmer."]) : b > 1 ? pick(["Lukewarm.", "Getting somewhere."]) : pick(["Ice cold.", "Not even close.", "Wrong guy."]); return left === 2 ? t + " 2 left." : t;
   }
   function guy(){ const g = $("my-guy"); if (!g) return; const m = mood(); if (g.dataset.m !== m){ g.dataset.m = m; g.replaceChildren(STK.guy(m, S.me)); if (!CALM.matches){ g.classList.remove("is-pop"); void g.offsetWidth; g.classList.add("is-pop"); } } $("my-talk").textContent = talk(); const p = $("my-pips"); p.replaceChildren(...Array.from({length:TRIES}, (_, i) => el("i", i < S.ids.length ? "is-used" : i === S.ids.length && !S.done ? "is-now" : ""))); p.setAttribute("aria-label", "Try " + Math.min(TRIES, S.ids.length + 1) + " of " + TRIES); }
@@ -178,18 +188,26 @@
   const room = () => S.ids.length ? Math.max(0, 4 - S.ids.length) * 6 : 18;
   const slots = () => { const n = h("div", "slots", ...S.cols.map(k => el("small", null, SHORT[k])), ...Array.from({length:room()}, () => el("i"))); n.setAttribute("aria-hidden", "true"); return n; };
   function asking(){
+    const place = () => { if (document.activeElement !== f.inp) return; $("my-side").classList.add("is-typing"); document.body.classList.add("is-naming"); const y = f.getBoundingClientRect().top - parseFloat(getComputedStyle(f).scrollMarginTop); if (Math.abs(y) > 1) scrollBy({top:y, behavior:"instant"}); f.fit(); };
     const dice = btn("", "find__d", () => { const rest = S.rows.slice(0, STARS[S.league]).filter(r => !S.ids.includes(r.id)), r = pick(rest); f.inp.value = r.name; f.show(); if (!CALM.matches){ dice.classList.remove("is-roll"); void dice.offsetWidth; dice.classList.add("is-roll"); } }); dice.append(ico("dice")); dice.setAttribute("aria-label", "Give me a random name"); dice.title = "Random name";
-    const f = finder({id:"my-in", league:S.league, rows:S.rows, label:"Name a player", hint:"Name a player", used:id => S.ids.includes(id), choose:guess, dice, focus(){ if (innerWidth < 900) setTimeout(() => { if (document.activeElement !== f.inp) return; $("my-side").classList.add("is-typing"); const y = f.getBoundingClientRect().top - 92; if (Math.abs(y) > 40) scrollBy({top:y, behavior:"auto"}); f.fit(); }, 60); } }), g = h("span", "ask__g"), p = h("span", "ask__p"); g.id = "my-guy"; g.setAttribute("aria-hidden", "true"); p.id = "my-pips"; p.setAttribute("role", "img");
-    const t = el("b", "ask__b"), c = h("div", "clues"), rows = el("ol", "mrows"); t.id = "my-talk"; c.id = "my-clues"; rows.id = "my-rows"; rows.append(...S.list.map((x, i) => line(x, i + 1)).reverse());
-    const side = $("my-side"); side.removeAttribute("aria-busy"); side.classList.remove("is-over", "is-end"); side.replaceChildren(h("div", "ask", g, h("div", "ask__t", t, p)), f, c, legend(), rows, teach(), slots()); side.classList.toggle("is-empty", !S.ids.length); S.find = f; guy(); clues(false);
+    const f = finder({id:"my-in", league:S.league, rows:S.rows, label:"Name a player", hint:"Name a player", used:id => S.ids.includes(id), choose:guess, dice, focus(){ if (innerWidth < 900) setTimeout(place, 60); }, place(){ if (document.body.classList.contains("is-naming")) place(); } }), g = h("span", "ask__g"), p = h("span", "ask__p"); g.id = "my-guy"; g.setAttribute("aria-hidden", "true"); p.id = "my-pips"; p.setAttribute("role", "img");
+    const t = el("b", "ask__b"), c = h("div", "clues"), rows = el("ol", "mrows"); t.id = "my-talk"; c.id = "my-clues"; rows.id = "my-rows"; f.inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== f.inp) document.body.classList.remove("is-naming"); }, 120));      /* while a name is typed the bars go away: the keyboard leaves 380 pixels, and the names need them */
+    rows.append(...S.list.map((x, i) => line(x, i + 1)).reverse());
+    const side = $("my-side"); side.removeAttribute("aria-busy"); side.classList.remove("is-over", "is-end"); side.replaceChildren(h("div", "ask", g, h("div", "ask__t", t, p)), f, S.ids.length ? "" : starts(), c, legend(), rows, teach(), slots()); side.classList.toggle("is-empty", !S.ids.length); S.find = f; guy(); clues(false);
+  }
+
+  /* the first name costs one tap: what this player opened with last time, and two stars. Any star, so it says nothing about him */
+  function starts(){
+    const mine = Object.entries(box().g).filter(([k, v]) => k.startsWith(S.league + " ") && v.g.length).sort((a, b) => b[1].at - a[1].at)[0], first = mine && S.rows.find(r => r.id === mine[1].g[0]), three = first ? [first] : []; AR.shuffle(S.rows.slice(0, 24)).forEach(r => { if (three.length < 3 && three.every(x => x.t !== r.t)) three.push(r); });
+    return h("div", "starts", ...three.map(r => { const b = btn("", "starts__b", () => guess(r)); b.append(ART.jersey(r.t, r.num, S.league), el("span", null, tail(r))); b.setAttribute("aria-label", "Start with " + r.name); return b; }));
   }
 
   /* ---------- a guess ---------- */
   async function guess(r){
     const me = S; if (!S || S.done || S.ids.includes(r.id)) return; S.ids.push(r.id); S.list.push(r); const won = r.id === S.man.id, over = won || S.ids.length >= TRIES, n = S.ids.length; if (over){ S.done = true; S.won = won; } save(); const paid = over ? settle() : null;
-    const row = line(r, n, true), side = $("my-side"), f = S.find; side.classList.remove("is-empty"); $("my-rows").prepend(row); [...side.querySelectorAll(".slots i")].slice(room()).forEach(x => x.remove()); if (over) f.inp.disabled = true;
+    const row = line(r, n, true), side = $("my-side"), f = S.find; side.classList.remove("is-empty"); side.querySelectorAll(".starts").forEach(n => n.remove()); $("my-rows").prepend(row); [...side.querySelectorAll(".slots i")].slice(room()).forEach(x => x.remove()); if (over) f.inp.disabled = true;
     if (innerWidth < 900){ if (!KEYS()) f.inp.blur(); setTimeout(() => side.classList.remove("is-typing"), 700); const y = $("my-stage").getBoundingClientRect().top, low = row.getBoundingClientRect().bottom + 14 - (innerHeight - 76); if (y < 60 || low > 0) scrollTo({top:Math.max(0, scrollY + Math.max(y - 84, low)), behavior:CALM.matches ? "auto" : "smooth"}); }
-    S.cols.forEach((k, i) => setTimeout(() => AR.buzz(judge(r, me.man, k) === "g" ? 14 : 6), i * STEP + 300)); await wait(S.cols.length * STEP + 420); if (S !== me) return;
+    S.cols.forEach((k, i) => setTimeout(() => { const j = judge(r, me.man, k); AR.buzz(j === "g" ? 14 : 6); if (AR.snd) AR.snd("flip", {pitch:{g:1.35, y:1.12, x:.9}[j]}); }, i * STEP + 300)); await wait(S.cols.length * STEP + 420); if (S !== me) return;
     $("my-say").textContent = r.name + ". " + S.cols.map(k => row.querySelector(".gt--" + k).getAttribute("aria-label")).join(". ") + ". " + (over ? "" : (TRIES - n) + " tries left.");
     if (over){ row.classList.add("is-end"); await wait(won ? 180 : 420); if (S !== me) return; await finale(paid); return; }
     const got = dress(true); if (!got.got) shake(got.man); guy(); bulbs(); clues(true); if (KEYS()) f.inp.focus({preventScroll:true});
@@ -203,7 +221,7 @@
   const toStage = () => { if (innerWidth < 900) scrollTo({top:Math.max(0, scrollY + $("my-stage").getBoundingClientRect().top - 84), behavior:CALM.matches ? "auto" : "smooth"}); };
   async function finale(paid){
     const me = S, side = $("my-side"); side.classList.add("is-over"); guy(); toStage(); await reveal(true); if (S !== me) return; const n = S.ids.length;
-    if (S.won){ const c = ART.team(S.man.t, S.league); AR.confetti(170, [c.c1, c.c2, c.c3, "#FFFFFF", "#EAF0FF", "#45E7A2"]); AR.buzz([20, 40, 20, 40, 60]); } else { AR.buzz([80]); }
+    if (S.won){ const c = ART.team(S.man.t, S.league); AR.confetti(170, [c.c1, c.c2, c.c3, "#FFFFFF", "#EAF0FF", "#45E7A2"]); AR.buzz([20, 40, 20, 40, 60]); } else { AR.buzz([80]); } if (AR.snd) AR.snd(S.won ? "win" : "lose");
     if (!CALM.matches){ const s = S.won ? h("div", "stage__shout is-won", el("b", null, n === 1 ? "First try" : n < 4 ? "Too easy" : n < 7 ? "Got him" : "Barely")) : h("div", "stage__shout", STK.stamp("Exiled")); $("my-stage").append(s); await wait(S.won ? 1250 : 1500); s.classList.add("is-off"); setTimeout(() => s.remove(), 260); } if (S !== me) return;
     over(true, await paid);
   }
@@ -215,8 +233,8 @@
   const head = () => S.mode === "stump" ? S.from + "'s mystery player" : "Mystery player, " + NAME[S.league] + ", " + dateOf(S.day);
   function shareIt(){
     const n = S.ids.length, title = S.won ? (n === 1 ? "Got him first try" : "Got him in " + n) : "He got away", text = head() + "\n" + title + (S.won ? "" : ". 8 tries.") + "\n" + marks().map((r, i) => r.map(j => ({g:"🟩", y:"🟨", x:"⬛"})[j]).join("") + (S.hints.includes(i + 1) ? "💡" : "")).join("\n");
-    const url = S.mode === "stump" ? location.origin + "/mystery" : AR.dareUrl(S.won ? points(n) : 0, {league:S.league, day:S.day, tries:S.won ? n : 0});
-    return AR.shareBtn("Share it", "btn btn--wide btn--loud is-go", {text, url, poster:{over:head(), cells:marks(), title, sub:S.hints.length ? "💡 " + AR.plural(S.hints.length, "hint") : S.mode === "stump" ? "Your turn. Stump me back." : "You get 8 tries. Go.", tone:S.won ? "green" : "red"}});
+    const url = S.mode === "stump" ? location.origin + "/mystery?p=" + S.code + "&from=" + encodeURIComponent(S.from) : AR.dareUrl(S.won ? points(n) : 0, {league:S.league, day:S.day, tries:S.won ? n : 0});
+    return AR.shareBtn("Share it", "btn btn--wide btn--loud is-go", {text, url, poster:{over:head(), cells:marks(), title, sub:S.hints.length ? "💡 " + AR.plural(S.hints.length, "hint") : S.mode === "stump" ? "Same player. Your turn." : "You get 8 tries. Go.", tone:S.won ? "green" : "red"}});
   }
   /* what the dare that came with the link says about it now */
   function versus(){
@@ -234,28 +252,35 @@
   }
   /* his own tries, day by day: shorter is better */
   function chart(){
-    const b = box().g, all = Object.keys(b).filter(k => k.startsWith(S.league + " ") && b[k].x && b[k].w !== undefined).sort().map(k => ({d:k.slice(4), w:b[k].w, n:b[k].g.length})); if (!all.length) return null;
+    const b = box().g, all = Object.keys(b).filter(k => k.startsWith(S.league + " ") && b[k].x && b[k].w !== undefined).sort().map(k => ({d:k.slice(4), w:b[k].w, n:b[k].g.length})); if (all.length < 2) return null;
     const won = all.filter(x => x.w), show = all.slice(-10); let run = 0, best = 0; all.forEach((x, i) => { run = x.w ? (i && plus(all[i - 1].d, 1) === x.d ? run + 1 : 1) : 0; best = Math.max(best, run); });
     const bars = h("div", "tries", ...Array.from({length:Math.max(7, show.length)}, (_, i) => { const x = show[i], s = el("span", x ? (x.w ? "is-hit" : "is-miss") + (x.d === S.day ? " is-me" : "") : "is-none"), bar = el("i"); bar.style.height = x ? (x.w ? x.n : 8) / 8 * 100 + "%" : "12%"; bar.style.animationDelay = i * 45 + "ms"; if (x) bar.append(x.w ? el("b", null, String(x.n)) : ico("x")); s.append(bar, el("small", null, x ? dateOf(x.d, {month:"numeric", day:"numeric"}) : "")); return s; })); bars.setAttribute("role", "img"); bars.setAttribute("aria-label", "Your tries: " + show.map(x => dateOf(x.d) + " " + (x.w ? x.n : "missed")).join(", "));
     return h("section", "pan stats", h("div", "stats__h", el("h2", null, "Your tries"), el("span", null, "Shorter is better")), bars, h("ul", "facts", h("li", null, el("b", null, String(all.length)), "Played"), h("li", null, el("b", null, Math.round(won.length / all.length * 100) + "%"), "Solved"), h("li", null, el("b", null, won.length ? (won.reduce((s, x) => s + x.n, 0) / won.length).toFixed(1) : "0"), "Average"), h("li", null, el("b", null, String(best)), "Best run")));
   }
   function over(fresh, paid){
     const n = S.ids.length, side = $("my-side"), v = versus(), other = S.league === "nfl" ? "nba" : "nfl", left = box().g[other + " " + AR.day()], prize = h("div"), stat = chart(), rows = h("ol", "mrows", ...S.list.map((x, i) => line(x, i + 1)).reverse());
-    const again = btn("", "btn btn--wide", () => S.mode === "stump" ? stump() : go({league:other})); if (S.mode === "stump") again.append(ico("send"), "Stump " + S.from + " back"); else again.append(STK.ball(other), "Play the " + NAME[other] + " one");
+    const again = left && left.w !== undefined ? h("a", "btn btn--wide", "All games") : btn("", "btn btn--wide", () => go({league:other})); if (again.tagName === "A") onward(again); else again.append(STK.ball(other), "Play the " + NAME[other] + " one");
     const clock = el("b", "n"); if (today()) AR.count(clock, AR.nextDay(), () => { clock.parentNode.replaceWith(btn("The new one is here", "btn btn--wide is-go", () => go({league:S.league}))); });
+    const done = again.tagName === "A", line2 = today() ? h("div", "again", h("div", "again__c", el("small", null, "Next one in"), clock), again) : null;      /* done for the day in both leagues: now it is a friend's turn */
     const kids = [
       h("section", "pan verdict" + (S.won ? " is-won" : " is-lost"), h("div", "verdict__t", el("h2", null, S.won ? (n === 1 ? "First try!" : "Got him in " + n) : "He got away"), el("p", null, v || (S.won ? (S.mode === "stump" ? S.from + " is going to be so mad." : n < 3 ? "Did you look that up?" : n < 6 ? "Good eyes. Tell the chat." : "Cutting it close. Still counts.") : S.mode === "day" ? "You are exiled till tomorrow. Tell nobody. Or tell everybody." : "8 tries, nothing. It happens.")), S.mode === "day" && S.won ? h("p", "verdict__p", el("b", "n", String(points(n))), "points") : null), mini(), h("div", "verdict__a", shareIt())),
-      prize, today() ? h("div", "again", h("div", "again__c", el("small", null, "Next one in"), clock), left && left.w !== undefined ? null : again) : h("div", "again again--one", again), S.hints.length ? h("div", "clues", ...S.hints.map((_, i) => card(i))) : null, whoCard(), stat, h("section", "past", el("h2", null, "Your guesses"), legend(), rows), S.mode === "day" ? null : btn("Play today's player", "btn btn--wide", () => go({league:S.league}))];
+      ...(done ? [dareme(), line2] : [line2, dareme()]), prize, S.hints.length ? h("div", "clues", ...S.hints.map((_, i) => card(i))) : null, whoCard(), stat, h("section", "past", el("h2", null, "Your guesses"), legend(), rows), S.mode === "day" ? null : btn("Play today's player", "btn btn--wide", () => go({league:S.league}))];
     side.removeAttribute("aria-busy"); side.classList.remove("is-over", "is-empty"); side.classList.add("is-end"); side.replaceChildren(...kids.filter(Boolean)); if (fresh && KEYS() && document.activeElement === document.body){ const h2 = side.querySelector(".verdict h2"); h2.tabIndex = -1; h2.style.outline = "none"; h2.focus({preventScroll:true}); } if (fresh && !CALM.matches) side.classList.add("rise"); [...side.children].forEach((c, i) => c.style.setProperty("--i", i)); setTimeout(() => side.classList.remove("rise"), 1400); more(true);
-    if (fresh) $("my-say").textContent = (S.won ? "Got him. " : "He got away. ") + "It was " + S.man.name + "."; if (paid && today()) prize.replaceChildren(AR.prize(paid)); else if (today()) old(prize);
+    if (fresh) $("my-say").textContent = (S.won ? "Got him. " : "He got away. ") + "It was " + S.man.name + "."; if (paid && today()) { prize.replaceChildren(AR.prize(paid)); crowd(prize, paid); } else if (today()) old(prize);
   }
   /* back on the page later: what it paid is still here */
-  async function old(at){ const s = S; try { const r = box().g[key()] || {}; if (!r.p){ const paid = await settle(); if (paid && S === s) at.replaceChildren(AR.prize(paid)); return; } const me = await AR.arcade("me"); if (S === s && me.level) at.replaceChildren(AR.prize(Object.assign({}, me, {gained:r.gain || 0, badges:[]}))); } catch (_) {} }
+  async function old(at){ const s = S; try { const r = box().g[key()] || {}; if (!r.p){ const paid = await settle(); if (paid && S === s) at.replaceChildren(AR.prize(paid)); return; } const me = await AR.arcade("me"); if (S === s && me.level) { at.replaceChildren(AR.prize(Object.assign({}, me, {gained:r.gain || 0, badges:[]}))); crowd(at, await AR.arcade("ranks", {game:"mystery", league:s.league, span:"day"}).then(x => ({rank:x.me && x.me.rank, of:x.of}))); } } catch (_) {} }
+
+  /* how the others did, once there are others */
+  const crowd = (at, r) => { if (!r || !r.rank || !(r.of > 1)) return; const a = el("a", null, "See the ranks"); a.href = "/ranks?game=mystery&league=" + S.league; const p = document.querySelector(".verdict__p"); if (p){ a.className = "verdict__r"; a.textContent = "#" + r.rank + " of " + AR.num(r.of) + " today"; p.append(a); return; } at.append(h("p", "my-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", a)); };
+  /* both leagues are done: the next daily game nobody has played on this phone yet */
+  async function onward(a){ let me = null; try { me = await AR.arcade("me"); } catch (_) {} const done = me && me.played || {}, g = AR.GAMES.find(x => x.kind === "daily" && x.k !== "mystery" && x.k !== "cards" && !done[x.k]); a.href = g ? g.path : "/games"; a.replaceChildren(g ? "Next: " + g.name : "All games", ico("next")); }
+  const dareme = () => { const back = S.mode === "stump" && (S.from === "A friend" ? "them" : S.from); return h("section", "pan dareme", h("span", "dareme__s", front("", "")), h("div", null, el("h2", null, back ? "Get " + back + " back" : "Now stump a friend"), el("p", null, "Hide any " + NAME[S.league] + " player in a link. " + (back && back !== "them" ? back + " gets" : "They get") + " 8 tries.")), AR.btnIco("send", back ? "Stump " + back + " back" : "Pick a player to hide", "btn btn--wide", stump)); };
 
   /* ---------- the rest of the page: old ones, stump the chat, what to play next ---------- */
   function more(done){
     const t = (cls, art, a, b, fn) => { const n = btn("", "tile " + cls, fn); n.append(h("span", "tile__s", art), h("span", "tile__t", el("b", null, a), el("small", null, b))); return n; };
-    fill("my-more", h("section", "extra", el("h2", "extra__h", "More mystery"), h("div", "tiles", t("tile--mystery", STK.game("chat"), "Stump the chat", "Pick a player. They get 8 tries.", stump), t("tile--old", calendar(), "Play an old one", "Every day since December 1.", oldOnes))), done && today() ? AR.next("mystery") : null);
+    fill("my-more", done ? AR.btnIco("cal", "Play an old one", "btn btn--wide extra__o", oldOnes) : h("section", "extra", el("h2", "extra__h", "More mystery"), h("div", "tiles", t("tile--mystery", STK.game("chat"), "Stump a friend", "Hide a player. They get 8 tries.", stump), t("tile--old", calendar(), "Play an old one", "Every day since December 1.", oldOnes))), done && today() ? AR.next("mystery") : null);
   }
   function oldOnes(){
     const league = S.league, b = box().g, end = plus(AR.day(), -1), months = []; for (let d = end; d >= FIRST; d = plus(d, -1)){ const m = d.slice(0, 7); if (!months.length || months[months.length - 1].m !== m) months.push({m, days:[]}); months[months.length - 1].days.unshift(d); }
@@ -265,16 +290,17 @@
       return h("section", null, el("h3", null, dateOf(m + "-15", {month:"long", year:"numeric"})), grid); });
     const lucky = btn("Pick one for me", "btn btn--wide is-go", () => { const all = months.flatMap(x => x.days).filter(d => { const r = b[league + " " + d]; return !r || r.w === undefined; }); AR.shut(); go({league, day:pick(all)}); }); AR.sheet("Old ones, " + NAME[league], el("p", "sub", "For fun. No xp, no mercy."), ...kids, h("div", "pop__foot", free ? lucky : el("p", "sub", "You played them all. Respect.")));
   }
+  const evil = n => n < 25 ? "Too easy. They will get him." : n < 80 ? "Good one. They will sweat." : n < 160 ? "Mean. They will need all 8." : "Pure evil.";
   function stump(){
     const league = S.league, rows = S.pool || S.rows, body = h("div", "stump"), name = AR.store.get("ko_name") || "";
-    const start = () => { const f = finder({id:"my-st", flat:true, league, rows, label:"Pick a player to hide", hint:"Pick a player to hide", choose:chosen}); fill(body, h("div", "stump__top", h("span", "stump__q", (() => { const s = S; const n = front("", ""); return n; })()), h("p", null, "Pick any of the " + rows.length + " best known " + NAME[league] + " players. We hide him in a link. Your friends get 8 tries.")), f, h("div", "stump__fast", ...AR.shuffle(rows.slice(20, 140)).slice(0, 3).map(r => { const b = btn("", "stump__c", () => chosen(r)); b.append(ART.jersey(r.t, r.num, league), el("span", null, r.name)); return b; }))); if (KEYS()) setTimeout(() => f.inp.focus(), 60); };
+    const start = () => { const f = finder({id:"my-st", flat:true, league, rows, label:"Pick a player to hide", hint:"Pick a player to hide", choose:chosen}); fill(body, h("div", "stump__top", h("span", "stump__q", (() => { const s = S; const n = front("", ""); return n; })()), h("p", null, "Pick any of the " + rows.length + " best known " + NAME[league] + " players. We hide him in a link. Your friends get 8 tries.")), f, h("div", "stump__fast", ...AR.shuffle(rows.slice(12, 90)).slice(0, 3).map(r => { const b = btn("", "stump__c", () => chosen(r)); b.append(ART.jersey(r.t, r.num, league), el("span", null, r.name)); return b; }))); if (KEYS()) setTimeout(() => f.inp.focus(), 60); };
     const chosen = r => {
       const code = hide(league, r.id), o = {text:"I picked an " + NAME[league] + " player. 8 tries. You won't get him.", url:"", poster:{title:"You won't get him", sub:"I picked an " + NAME[league] + " player. You get 8 tries.", sticker:STK.game("mystery"), stickerH:430, tone:"blue"}}, link = () => { const u = new URL(location.origin + "/mystery"); u.searchParams.set("p", code); const w = AR.store.get("ko_name"); if (w) u.searchParams.set("from", AR.first(w)); return u.href; }; o.url = link();
       const who = AR.field("Your name, so they know who did this", {type:"text", maxlength:"20", autocomplete:"given-name", placeholder:"First name works"}); who.i.value = AR.first(name); who.i.addEventListener("input", () => { const w = who.i.value.replace(/[^\p{L}\p{N} .']/gu, "").trim(); AR.store.set("ko_name", w || null); o.url = link(); });
-      const top = h("div", "stump__him", ART.jersey(r.t, r.num, league, tail(r)), h("p", null, el("small", null, "Hiding"), el("b", null, r.name))); AR.dye(top, r.t, league);
+      const top = h("div", "stump__him", ART.jersey(r.t, r.num, league, tail(r)), h("p", null, el("small", null, "Hiding"), el("b", null, r.name), el("small", null, evil(rows.indexOf(r))))); AR.dye(top, r.t, league);
       const copy = AR.btnIco("copy", "Copy the link", "btn btn--wide", async () => { try { await navigator.clipboard.writeText(o.url); AR.toast("Copied. Now go bother somebody."); } catch (_) { AR.toast("Could not copy. Use Send it.", true); } }); fill(body, top, who.f, AR.shareBtn("Send it", "btn btn--wide btn--loud is-go", o), copy, btn("Somebody else", "linkbtn", start));
     };
-    start(); AR.sheet("Stump the chat", body);
+    start(); AR.sheet("Stump a friend", body);
   }
   const how = () => { const t = (s, w) => h("span", "gt is-" + s + " how__t", h("span", "gt__f", el("b", null, w))); AR.how("How it works", [[STK.game("mystery"), "One hidden player a day, the same for everybody. You get 8 tries."], [t("g", "QB"), "Green: you got that part right."], [t("y", "27"), "Gold: close. Same conference, an old team of his, or a number within 2."], [t("x", "88"), "Dark: wrong. The arrow says if his number is higher or lower."], [STK.stamp("Exiled"), "Miss all 8 and you are exiled till tomorrow."]], "Stuck? Hints open after 4 and 6 misses. New player every day at " + AR.time(AR.nextDay()) + (AR.ZONE ? " " + AR.ZONE : "") + "."); };
 
@@ -293,14 +319,14 @@
   function friend(){ const at = $("my-stage").querySelector(".stage__pal"); if (!at) return; const n = S.won ? S.ids.length : 9, t = S.dare ? S.dare.tries || 9 : 0; at.firstChild.replaceChildren(STK.guy(!S.done ? "smug" : S.dare ? (n < t ? "panic" : n > t ? "happy" : "sad") : S.won ? "panic" : "happy", S.dare ? S.dare.name : S.from)); }
   async function start(){
     const my = ++turn, q = EX.q = new URLSearchParams(location.search), code = (q.get("p") || "").trim().toLowerCase(), friend = code ? seek(code) : null, league = friend ? friend.league : AR.league(), side = $("my-side"); let bad = !!code && !friend; if (bad) history.replaceState(null, "", "/mystery?league=" + league);
-    fill("my-seg", friend ? h("span", "tag2 my__lg", STK.ball(league), NAME[league] + " player") : AR.leagues(league, k => go({league:k, day:S && S.mode === "old" ? S.day : ""}))); if (S){ S = null; side.setAttribute("aria-busy", "true"); side.classList.remove("is-end", "is-over", "is-empty"); side.replaceChildren(h("div", "ask0", el("i", "skel"), el("i", "skel")), el("div", "skel ask1"), el("div", "skel ask2")); }
+    fill("my-seg", friend ? h("span", "tag2 my__lg", STK.ball(league), NAME[league] + " player") : AR.leagues(league, k => go({league:k, day:S && S.mode === "old" ? S.day : ""}))); flood(null); document.body.classList.remove("is-naming"); if (S){ S = null; side.setAttribute("aria-busy", "true"); side.classList.remove("is-end", "is-over", "is-empty"); side.replaceChildren(h("div", "ask0", el("i", "skel"), el("i", "skel")), el("div", "skel ask1"), el("div", "skel ask2")); }
     try {
       const pool = await AR.api("pool", {league}, 6e5), now = AR.day(), want = q.get("day"), past = !friend && /^\d{4}-\d\d-\d\d$/.test(want || "") && want >= FIRST && want < now, day = past ? want : now; if (my !== turn) return;
       let rows = pool.rows; if (past) rows = await AR.api("pool", {league, day}, 6e5).then(d => d.rows, () => pool.rows);      /* the pool as it was that day, when it is still kept */
       let man = friend ? rows.find(r => r.id === friend.id) : secret(league, day, rows); if (friend && !man){ try { man = offPage(await AR.api("player", {league, id:friend.id})); rows = rows.concat(man); } catch (_) { bad = true; } } if (my !== turn) return;
       if (friend && bad){ history.replaceState(null, "", "/mystery"); start(); AR.toast("That link does not work any more. Here is today's.", true); return; }
       const dare = AR.dare(), tries = Number(q.get("tries")); S = {mode:friend ? "stump" : past ? "old" : "day", league, day, code, rows, pool:pool.rows, man, cols:COLS[league], ids:[], list:[], hints:[], done:false, won:false, me:S0.me, from:(q.get("from") || "").replace(/[^\p{L}\p{N} .']/gu, "").trim().slice(0, 20) || "A friend", dare:dare && !friend ? {name:dare.name, tries:tries >= 1 && tries <= 8 ? tries : dare.score > 0 ? Math.max(1, Math.min(7, Math.round((115 - dare.score) / 15))) : 0} : null};
-      const had = box().g[key()]; if (had) adopt(had.g, had.h, had.w); heading(); scene(); if (S.done){ await reveal(false); over(false, null); } else { asking(); more(false); }
+      const had = box().g[key()]; if (had) adopt(had.g, had.h, had.w); heading(); scene(); if (S.done){ await reveal(false); over(false, null); if (scrollY < 9 && innerWidth < 900) scrollTo({top:Math.max(0, $("my-stage").getBoundingClientRect().top - 84), behavior:"instant"}); } else { asking(); more(false); }
       if (bad) AR.toast("That link is broken. Here is today's.", true); if (S.mode === "day" && !S.done) elsewhere(S);
     } catch (e) { if (my !== turn) return; side.removeAttribute("aria-busy"); side.replaceChildren(h("div", "pan none", STK.empty("oops"), el("h2", null, "He is hiding too well"), el("p", null, e.message), h("div", "actions", btn("Try again", "btn is-go", start)))); }
   }

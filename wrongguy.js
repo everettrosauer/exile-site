@@ -22,18 +22,24 @@
   WORTH.TE = WORTH.WR; WORTH.F = WORTH.C = WORTH.G;
   /* how far apart the two seasons are, card by card: [least, most] of the whole line, the least the biggest clue must be, and how much better one of them may be over all */
   const HARD = [[.85, 1.5, 1.5, .3], [.68, 1.1, 1.1, .24], [.5, .86, .85, .2], [.36, .66, .6, .16], [.16, .46, .32, .14]];
+  /* From December 28 on the week has a shape too: Mondays are kind, Sundays are mean. The last card is close but never a coin flip, games played is no clue, and every star has his own day of the week
+     (thrown from his id, so a new pool does not move it): nobody is asked for twice in a week */
+  const SHAPE = "2026-12-28", EASE = [.9, 1.3, 1.2, 1.1, 1, .96, .93], KINDER = [[.85, 1.5, 1.5, .3], [.7, 1.15, 1.2, .24], [.56, .95, .98, .2], [.46, .8, .84, .18], [.38, .68, .72, .16]];
   const val = (s, k) => k === "ypc" ? (s.rec ? Math.round(s.recYds / s.rec * 10) / 10 : 0) : s[k] || 0;
+  const often = pool => { const top = Math.max(...pool.map(r => r.s && r.s.gp || 0)); return r => r.s && r.s.gp >= top * .3; };      /* two games are no season: nobody knows a line like that */
   function deal(pool, league, day){
-    const dice = AR.rng("wrongguy " + league + " " + day), used = new Set(), G = {};
-    pool.forEach(r => { const k = KIND[league][r.pos]; if (k) (G[k] = G[k] || []).push({r, k, p:WORTH[k](r.s) || 0, v:ROWS[k].map(([x]) => val(r.s, x))}); });
+    const dice = AR.rng("wrongguy " + league + " " + day), used = new Set(), G = {}, noon = new Date(day + "T12:00:00Z"), shape = day >= SHAPE, ease = EASE[noon.getUTCDay()], today = Math.round(noon / 864e5);
+    const off = m => [0, 3, 2, 1, 1, 2, 3][(Math.floor(AR.rng("suspect 804 " + m.r.id)() * 7) + today) % 7], count = k => shape && k === "D" ? 9 : STARS[k];      /* 0: this is his day. The other numbers: how badly we want him when nobody else is free */
+    (shape ? pool.filter(often(pool)) : pool).forEach(r => { const k = KIND[league][r.pos]; if (k) (G[k] = G[k] || []).push({r, k, p:WORTH[k](r.s) || 0, v:ROWS[k].map(([x]) => val(r.s, x))}); });
     Object.keys(G).forEach(k => { const top = Math.max(...G[k].map(m => m.p)), l = G[k].filter(m => m.p > top * .24).sort((a, b) => b.r.fame - a.r.fame || (a.r.id < b.r.id ? -1 : 1)); l.sd = ROWS[k].map((_, i) => { const a = l.reduce((s, m) => s + m.v[i], 0) / l.length; return Math.sqrt(l.reduce((s, m) => s + (m.v[i] - a) ** 2, 0) / l.length) || 1; }); G[k] = l; });
-    const plan = league === "nba" ? AR.shuffle(["G", "G", "F", "F", "C"], dice) : AR.shuffle(["QB", "RB", "WR", dice() < .55 ? "TE" : "D", ["QB", "RB", "WR"][Math.floor(dice() * 3)]], dice);
+    const plan = league === "nba" ? AR.shuffle(["G", "G", "F", "F", "C"], dice) : AR.shuffle(["QB", "RB", "WR", dice() < (shape ? .78 : .55) ? "TE" : "D", ["QB", "RB", "WR"][Math.floor(dice() * 3)]], dice);
+    if (shape && /TE|^D$/.test(plan[0])) plan.push(plan.shift());      /* the warm up is somebody everybody knows */
     const jokes = AR.shuffle(Array.from({length:12}, (_, i) => i), dice);
     return plan.map((k, i) => {
-      const all = G[k], stars = AR.shuffle(all.slice(0, i ? STARS[k] : Math.ceil(STARS[k] / 2)), dice), [lo, hi, clue, far] = HARD[i];
+      const all = G[k], stars = AR.shuffle(all.slice(0, i ? count(k) : Math.ceil(STARS[k] / 2)), dice), [lo, hi, clue, far] = shape ? KINDER[i].map((x, j) => j < 3 ? x * ease : x) : HARD[i], gp = shape ? ROWS[k].findIndex(([x]) => x === "gp") : -1;
       for (let slack = 0; slack < 12; slack++) for (const him of stars){
-        if (used.has(him.r.id)) continue;
-        const fits = all.slice(0, STARS[k] * 2).map(m => { const z = m.v.map((x, j) => Math.abs(x - him.v[j]) / all.sd[j]); return {m, z, d:Math.sqrt(z.reduce((s, x) => s + x * x, 0) / z.length), top:Math.max(...z)}; })
+        if (used.has(him.r.id) || (shape && off(him) * 2 > slack)) continue;
+        const fits = all.slice(0, Math.round(STARS[k] * (shape ? 1.6 : 2))).map(m => { const z = m.v.map((x, j) => Math.abs(x - him.v[j]) / all.sd[j] * (j === gp ? .35 : 1)); return {m, z, d:Math.sqrt(z.reduce((s, x) => s + x * x, 0) / z.length), top:Math.max(...z)}; })
           .filter(x => x.m !== him && !used.has(x.m.r.id) && x.m.r.last !== him.r.last && x.d >= lo * (1 - slack * .08) && x.d <= hi * (1 + slack * .12) && x.top >= clue * (1 - slack * .08) && Math.abs(x.m.p - him.p) / Math.max(x.m.p, him.p, 1) <= far * (1 + slack * .15));
         if (!fits.length) continue;
         const x = fits[Math.floor(dice() * Math.min(fits.length, 6))]; used.add(him.r.id); used.add(x.m.r.id);
@@ -65,7 +71,7 @@
     files.classList.toggle("is-big", !!big); files.replaceChildren(...Array.from({length:5}, (_, i) => {
       const c = S.cards[i], p = S.picks[i], now = !p && i === S.at, li = h("li", "file" + (p ? p.ok ? " is-hit" : " is-miss" : now ? " is-now" : "") + (p && S.tapped && i === S.picks.length - 1 && !big ? " is-new" : "")); if (!c) return li;
       const inside = [h("span", "file__pic", p ? ART.jersey(c.him.t, c.him.num, S.league) : el("i", null, "?")), h("span", "file__t", AR.big("", p ? last(c.him) : "Case " + (i + 1)), el("small", null, p ? p.ok ? "Solved" : "Fooled by " + last(c.not) : now ? "On it" : "Sealed")), h("span", "file__ok", p ? ico(p.ok ? "check" : "x") : el("b", "n", String(i + 1)))];
-      if (p){ const b = btn("", "file__in", () => look(i)); b.append(...inside); b.setAttribute("aria-label", "Case " + (i + 1) + ", " + c.him.name + ". " + (p.ok ? "Solved" : "You said " + c.not.name) + ". Open the file"); AR.dye(b, c.him.t, S.league); li.append(b); } else { const n = h("span", "file__in", ...inside); if (now) li.setAttribute("aria-current", "step"); li.append(n); }
+      if (p){ const b = btn("", "file__in", () => look(i)); inside.forEach(n => n.setAttribute("aria-hidden", "true")); b.append(...inside); b.setAttribute("aria-label", "Case " + (i + 1) + ", " + c.him.name + ". " + (p.ok ? "Solved" : "You said " + c.not.name) + ". Open the file"); AR.dye(b, c.him.t, S.league); li.append(b); } else { const n = h("span", "file__in", ...inside); if (now) li.setAttribute("aria-current", "step"); li.append(n); }
       li.style.setProperty("--i", i); return li;
     }));
   }
@@ -82,8 +88,8 @@
   function ask(i, moved){
     const c = S.cards[i], turn = ++S.turn, rows = ROWS[c.k], who = {a:c.side === "a" ? c.him : c.not, b:c.side === "a" ? c.not : c.him}, t = ART.team(c.him.t, S.league); S.at = i; S.open = true; S.tapped = false; S.skip = null;
     const strip = AR.dye(h("div", "ask", h("span", "ask__j", ART.jersey(c.him.t, c.him.num, S.league, last(c.him))), h("div", "ask__t", el("small", null, "Which one is"), AR.big("", c.him.name + "?"), el("span", null, t.nick + " " + c.him.pos + " · this season")), i === 0 || i === S.cards.length - 1 ? el("b", "ask__l", i ? "The mean one" : "Warm up") : null), c.him.t, S.league);
-    const sus = s => { const b = btn("", "sus", () => tap(s)); b.dataset.s = s; b.setAttribute("aria-label", "Suspect " + s.toUpperCase() + ": " + rows.map(([k, w]) => show(k, val(who[s].s, k)) + " " + w.toLowerCase()).join(", ") + ". Tap if this is " + c.him.name);
-      b.append(h("span", "sus__pic", el("i", "sus__lamp"), dark(), h("span", "plate", el("small", null, "Suspect"), el("b", null, s.toUpperCase()))), h("span", "sus__l", ...rows.map(([k], j) => { const n = el("span", "n sus__v", show(k, val(who[s].s, k))); n.dataset.j = j; return n; })), h("span", "sus__go", "That's him")); return b; };
+    const sus = s => { const b = btn("", "sus", () => tap(s)); b.dataset.s = s;
+      b.append(h("span", "sus__pic", el("i", "sus__lamp"), dark(), h("span", "plate", el("small", null, "Suspect"), el("b", null, s.toUpperCase()))), h("span", "sus__l", ...rows.map(([k, w], j) => { const n = el("span", "n sus__v", show(k, val(who[s].s, k))); n.dataset.j = j; n.append(el("span", "sr", " " + w.toLowerCase() + ", ")); return n; })), h("span", "sus__go", "That's him")); b.querySelectorAll("i").forEach(n => n.setAttribute("aria-hidden", "true")); return b; };
     const A = sus("a"), B = sus("b"), keys = h("span", "keys", ...rows.map(([, w], j) => { const n = el("span", "keys__k", w); n.dataset.j = j; return n; })); keys.setAttribute("aria-hidden", "true");
     const wall = h("div", "wall", A, B, keys), go = btn(i < S.cards.length - 1 ? "Next case" : "Close the case", "btn btn--wide btn--loud is-go lineup__go", () => next()), box = h("section", "lineup" + (moved && !calm() ? " is-in" : ""), strip, wall, go); box.style.setProperty("--rows", rows.length); go.hidden = true; box.setAttribute("aria-label", "Case " + (i + 1) + " of 5"); wall.setAttribute("role", "group"); wall.setAttribute("aria-label", "Which one is " + c.him.name + "?");
     stage.replaceChildren(box); drawFiles(); if (moved) sight();
@@ -96,7 +102,7 @@
       me.classList.add("is-tap"); box.classList.add("is-shut"); await pause(170); if (turn !== S.turn) return;
       box.classList.add("is-lit"); [A, B].forEach(b => { const r = who[b.dataset.s], him = r === c.him; b.classList.add(him ? "is-him" : "is-not"); const pic = b.querySelector(".sus__pic"); pic.querySelector(".sus__dark").replaceWith(h("span", "sus__man", ART.jersey(r.t, r.num, S.league, last(r)))); AR.dye(b, r.t, S.league); pic.querySelector(".plate").replaceWith(h("span", "plate plate--name", el("small", null, r.first), AR.big("", last(r)))); b.setAttribute("aria-label", r.name + ". " + (him ? "Him" : "Wrong guy")); });
       AR.buzz(ok ? [14, 40, 22] : [60, 30, 60]); await pause(230); if (turn !== S.turn) return;
-      me.querySelector(".sus__pic").append(stamp(ok)); box.classList.add(ok ? "is-yes" : "is-no"); await pause(170); if (turn !== S.turn) return;
+      if (AR.snd) AR.snd(ok ? "coin" : "stamp"); me.querySelector(".sus__pic").append(stamp(ok)); box.classList.add(ok ? "is-yes" : "is-no"); await pause(170); if (turn !== S.turn) return;
       you.querySelector(".sus__pic").append(stamp(!ok)); await pause(150); if (turn !== S.turn) return;
       const line = joke(c, ok), head = el("b", "ask__v", ok ? "Got him" : "Wrong guy"), txt = strip.querySelector(".ask__t"); if (strip.querySelector(".ask__l")) strip.querySelector(".ask__l").remove(); txt.replaceChildren(head, el("p", null, line.replace(/^(Got him|Wrong guy)\. /, ""))); strip.classList.add(ok ? "is-yes" : "is-no"); box.classList.add("is-told");
       box.querySelectorAll("[data-j]").forEach(n => n.classList.toggle("is-tell", c.tell.includes(Number(n.dataset.j)))); $("wg-say").textContent = (ok ? "Right. " : "Wrong. That was " + c.not.name + ". ") + line; S.open = false; S.skip = null; drawFiles(); go.hidden = false; go.focus({preventScroll:true}); sight();

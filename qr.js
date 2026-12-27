@@ -2,7 +2,9 @@
      QR.svg("https://www.joinexile.com/knockout", {quiet:4, dark:"#0A1440", light:"#fff", label:"Scan to join"})   an svg node, as sharp on a TV as on a phone
      QR.make(text)     {size, version, mask, at(row, col)}, for a page that wants to draw the squares itself
    Bytes only, error correction M (a finger on the glass or a shiny TV may hide about 15 of 100 squares), versions 1 to 10, up to 213 bytes.
-   Tested against two decoders that are not ours. The light border (quiet) is part of the code: never draw anything on it. */
+   Tested against two decoders that are not ours. The light border (quiet) is part of the code: never draw anything on it.
+   And at the end of this file, the other thing that says "this is our group" from across a room: its crest.
+     CREST.svg(group.id)   a node, square, good from 30 pixels, and good for STK.image. Needs stickers.js */
 (function(){
   "use strict";
   /* for error correction M, version 1 to 10: [check words in a block, [blocks, data words in each], ...] */
@@ -65,4 +67,23 @@
     const s = node("svg", {viewBox:"0 0 " + W + " " + W, class:"qr", role:"img", "aria-label":o.label || "QR code for " + text, "shape-rendering":"crispEdges"}); s.append(node("rect", {width:W, height:W, fill:o.light || "#fff"}), node("path", {d, fill:o.dark || "#000"})); return s;
   }
   window.QR = {make, svg};
+})();
+
+/* The crest of a group: a shape, two colors, a cut and one of our stickers, all thrown from the group's id. The same one on every phone, on the picture
+   that goes out and on the TV, and nobody has to choose or save anything. Red stays out of it, red is the exile. */
+(function(){
+  "use strict";
+  const ring = Array.from({length:13}, (_, i) => { const t = i * Math.PI / 6; return (60 + 47 * Math.sin(t)).toFixed(1) + " " + (60 - 47 * Math.cos(t)).toFixed(1); }), SHAPES = ["M60 7Q82 19 106 18V58C106 88 86 105 60 114C34 105 14 88 14 58V18Q38 19 60 7Z", "M60 7L106 33V87L60 113L14 87V33Z", "M" + ring.join("A13 13 0 0 1 ") + "Z", "M15 11H105V88L60 113L15 88Z", "M60 8A52 52 0 1 1 59.900 8Z", "M35 11H85L111 45L60 114L9 45Z"];
+  const CUTS = ["M60 0H120V120H60Z", "M-4 96L96 -4H132L-4 132Z", "M0 0H120V38H0Z", "M0 62L60 104L120 62V92L60 134L0 92Z", "M24 0H44V120H24ZM76 0H96V120H76Z", "M60 0H120V60H0V120H60Z"];
+  const COLORS = [["#8F5BFF", "#FFD25E"], ["#FF8A2B", "#16206E"], ["#12AE70", "#0B4A55"], ["#36B3EA", "#EAF0FF"], ["#E0589C", "#5A1E8C"], ["#FFC83D", "#2437C9"], ["#EAF0FF", "#8EA4FF"], ["#0E9C93", "#FFE08A"], ["#5A35D8", "#36E0C0"], ["#1B2A8F", "#FF9A3C"], ["#FF7FB2", "#FFE9F3"], ["#7BC943", "#14532D"]];
+  const SIGNS = ["🔥", "💀", "🐐", "👑", "🍿", "👀", "🤡", "💯", "🫡", "nfl", "nba", "trophy", "megaphone", "shield", "penny", "books"];
+  const dice = id => { let a = 2166136261; for (const c of "crest " + id) a = Math.imul(a ^ c.charCodeAt(0), 16777619); return n => { a = Math.imul(a ^ a >>> 15, 2246822519) + 1831565813 | 0; return ((a ^ a >>> 13) >>> 0) % n; }; };
+  const sign = k => k === "nfl" || k === "nba" ? STK.ball(k) : k === "trophy" || k === "megaphone" || k === "shield" ? STK[k]() : k === "penny" || k === "books" ? STK[k]("smug", true) : STK.react(k), NS = "http://www.w3.org/2000/svg"; let no = 0;
+  function of(id){ const d = dice(id); return {shape:SHAPES[d(SHAPES.length)], cut:CUTS[d(CUTS.length)], pair:COLORS[d(COLORS.length)], sign:SIGNS[d(SIGNS.length)]}; }
+  function svg(id){
+    const c = of(id), k = "crest" + ++no, s = document.createElementNS(NS, "svg"), line = (w, f) => `<path d="${c.shape}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linejoin="round"/>`; s.setAttribute("viewBox", "0 0 120 120"); s.setAttribute("class", "crest"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+    s.innerHTML = `<defs><clipPath id="${k}"><path d="${c.shape}"/></clipPath></defs>${line(13, "#EAF0FF")}${line(7, "#0A1440")}<g clip-path="url(#${k})"><path d="M0 0H120V120H0Z" fill="${c.pair[0]}"/><path d="${c.cut}" fill="${c.pair[1]}"/><path d="M-6 70C18 30 60 10 126 8V-6H-6Z" fill="#fff" opacity=".2"/><path d="M0 92Q60 128 120 92V124H0Z" fill="#050B33" opacity=".22"/></g><circle cx="60" cy="60" r="33" fill="#0A1440" opacity=".3"/>`;
+    const a = window.STK && sign(c.sign); if (a && a.childNodes){ const [x, y, w, h] = (a.getAttribute("viewBox") || "0 0 200 200").split(" ").map(Number), g = document.createElementNS(NS, "g"), z = (c.sign.length > 3 && c.sign !== "megaphone" ? 80 : 74) / Math.max(w, h); g.setAttribute("transform", `translate(${(60 - (x + w / 2) * z).toFixed(2)} ${(59 - (y + h / 2) * z).toFixed(2)}) scale(${z.toFixed(4)})`); g.append(...a.childNodes); s.append(g); } return s;
+  }
+  window.CREST = {svg, of};
 })();

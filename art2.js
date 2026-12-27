@@ -19,7 +19,7 @@
       + rad("a-haze", .5, .5, .5, [[0, "#8EA6FF", .6], [.45, "#5B78FF", .24], [1, "#3A55F2", 0]])
       + lin("a-beam", .5, 0, .5, 1, [[0, "#DCE6FF", .34], [1, "#DCE6FF", 0]])
       + lin("a-fade", 0, 0, 0, 1, [[0, "#050A2E", 0], [1, "#050A2E", .86]])
-      + '<style>.a-flash{transform-box:fill-box;transform-origin:center;animation:a-flash 7s infinite}@keyframes a-flash{0%,91%,100%{opacity:.16;transform:scale(.5)}94%{opacity:1;transform:scale(1.5)}}.is-still .a-flash{animation:none;opacity:.8}@media (prefers-reduced-motion:reduce){.a-flash{animation:none;opacity:.8}}</style><pattern id="a-crowd" width="110" height="40" patternUnits="userSpaceOnUse">' + crowd + '</pattern>' + g("stands", "", decks()) + g("beams", 'fill="url(#a-beam)"', beams()) + g("racks", "", racks()) + g("poles", "", poles()) + g("truss", "", truss()));
+      + '<style>.a-flash{opacity:0;animation:a-flash 7s 4}@keyframes a-flash{0%,91%,100%{opacity:0}94%{opacity:1}}.is-still .a-flash{animation:none;opacity:.8}@media (prefers-reduced-motion:reduce){.a-flash{animation:none;opacity:.8}}</style><pattern id="a-crowd" width="110" height="40" patternUnits="userSpaceOnUse">' + crowd + '</pattern>' + g("stands", "", decks()) + g("beams", 'fill="url(#a-beam)"', beams()) + g("racks", "", racks()) + g("poles", "", poles()) + g("truss", "", truss()));
   }
   const scene = (cls, w, h, html) => { ready(); const s = svg(w, h, "art--scene art--" + cls); s.setAttribute("preserveAspectRatio", "xMidYMid slice"); s.innerHTML = html; return s; };
 
@@ -84,8 +84,9 @@
   /* ---------- the stadium: only the stands, the lamps and the cameras going off ---------- */
   function stadium(o){
     o = o || {};
-    const r = dice(o.seed || 21); let flash = "";
-    for (let i = 0; i < 22; i++) { const x = r() * 1200, low = r() > .45, y = (low ? 322 : 208) + r() * (low ? 62 : 70) + (1 - ((x - 600) / 600) ** 2) * (low ? 28 : 40), k = 3 + r() * 6; flash += '<path class="a-flash" style="animation-delay:-' + n1(r() * 7) + 's" d="M' + n1(x) + " " + n1(y - k) + "l" + n1(k * .22) + " " + n1(k * .78) + " " + n1(k * .78) + " " + n1(k * .22) + " " + n1(-k * .78) + " " + n1(k * .22) + " " + n1(-k * .22) + " " + n1(k * .78) + " " + n1(-k * .22) + " " + n1(-k * .78) + " " + n1(-k * .78) + " " + n1(-k * .22) + " " + n1(k * .78) + " " + n1(-k * .22) + 'z"/>'; }
+    const r = dice(o.seed || 21), bunch = ["", "", "", "", "", "", ""]; let flash = "";      /* the cameras blink in seven bunches: every single one was a layer of its own for the graphics chip */
+    for (let i = 0; i < 22; i++) { const x = r() * 1200, low = r() > .45, y = (low ? 322 : 208) + r() * (low ? 62 : 70) + (1 - ((x - 600) / 600) ** 2) * (low ? 28 : 40), k = (3 + r() * 6) * (o.live ? 1.25 : 1); r(); bunch[i % 7] += 'M' + n1(x) + " " + n1(y - k) + "l" + n1(k * .22) + " " + n1(k * .78) + " " + n1(k * .78) + " " + n1(k * .22) + " " + n1(-k * .78) + " " + n1(k * .22) + " " + n1(-k * .22) + " " + n1(k * .78) + " " + n1(-k * .22) + " " + n1(-k * .78) + " " + n1(-k * .78) + " " + n1(-k * .22) + " " + n1(k * .78) + " " + n1(-k * .22) + "z"; }
+    [0, 1.3, 2.1, 3.4, 4.2, 5.1, 6.2].forEach((at, i) => { flash += '<path class="a-flash" style="animation-delay:-' + at + 's" d="' + bunch[i] + '"/>'; });
     const s = scene("stadium", 1200, 675, stands(424) + '<path d="M0 424H1200V675H0Z" fill="var(--a-turf,#182EB0)"/><ellipse cx="600" cy="470" rx="620" ry="120" fill="url(#a-haze)"/>' + lamps(.6) + '<g fill="#fff">' + flash + '</g><path d="M0 400H1200V675H0Z" fill="url(#a-fade)"/>');
     if (!o.live) s.classList.add("is-still"); return s;
   }

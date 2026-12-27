@@ -3,7 +3,7 @@
 
    What it answers, and nothing else:
      1. Opening one of the pages in PAGES. Network first. When the network is dead, or silent for WAIT ms, the page comes from the copy this
-        phone kept. No copy yet: /offline, which has a small game in it.
+        phone kept. No copy yet: /offline, which has a small game in it (after LONG ms of silence).
      2. /app/kept/..., an address that exists only in here: the files of a kept page.
    Everything else (/, /play, /matchup, /league, /account, /join, /rules, /special, site.js, app.js, every picture, every call to supabase.co)
    gets no respondWith at all. Browsers that know addRoutes do not even wake this worker for them.
@@ -20,9 +20,10 @@
    Changed how things are kept? Give KEPT a new number, the old copies go away by themselves. A new page? Add its name to PAGES.
    The day the new app takes over the front page, add "home" to PAGES: that is the name of / in here, and until then / is an old page like the others. */
 "use strict";
-const OFF = false, KEPT = "exile-kept-1", WAIT = 3500, AT = "/app/kept/";
+const OFF = false, KEPT = "exile-kept-1", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("start games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs call rundown group tv").split(" "));
+  + "iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island").split(" "));
+const ALONE = ["kick", "threes", "rookie"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const TYPE = {html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
 const MAY = /^\/(?:[\w-]+\.(?:js|css)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition */
 const pageOf = u => { const m = /^\/([a-z]+)$/.exec(u.pathname), p = u.pathname === "/" ? "home" : m && m[1]; return p && PAGES.has(p) ? p : null; }, urlOf = p => p === "home" ? "/" : "/" + p;
@@ -49,7 +50,7 @@ const fresh = new Map();                                            /* the HTML 
 async function page(e, p){
   const had = await record(p), net = fetch(e.request); let quiet = 0;
   try {
-    const r = await (had ? Promise.race([net, new Promise((_, no) => { quiet = setTimeout(() => no(new Error("silent")), WAIT); })]) : net); clearTimeout(quiet);
+    const r = await Promise.race([net, new Promise((_, no) => { quiet = setTimeout(() => no(new Error("silent")), had ? WAIT : LONG); })]); clearTimeout(quiet);
     if (r.status >= 500 && had) return serve(p, had);
     if (r.ok && !r.redirected && r.type === "basic"){ const c = r.clone(); e.waitUntil(c.text().then(t => { fresh.set(p, t); }).catch(() => {})); }
     return r;
@@ -94,7 +95,7 @@ const keep = (p, more) => inLine(async () => {
 /* ---------- what shell.js asks ---------- */
 self.addEventListener("message", e => {
   const d = e.data || {}, say = x => { if (e.ports && e.ports[0]) e.ports[0].postMessage(x); }; if (OFF || !d.do) return; const p = String(d.page || "");
-  if (d.do === "keep" && PAGES.has(p)) e.waitUntil(keep(p, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})).then(async () => { const o = await record("offline"); if (!o || Date.now() - Date.parse(o.at) > 864e5) await keep("offline").catch(() => {}); }));
+  if (d.do === "keep" && PAGES.has(p)) e.waitUntil(keep(p, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})).then(async () => { const o = await record("offline"); if (!o || Date.now() - Date.parse(o.at) > 864e5) await keep("offline").catch(() => {}); if (!d.thrifty) for (const q of ALONE){ const h = await record(q); if (q !== p && (!h || Date.now() - Date.parse(h.at) > 7 * 864e5)) await keep(q).catch(() => {}); } }));
   if (d.do === "look" && PAGES.has(p)) e.waitUntil(edition(p, "no-cache", false, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})));      /* is there a new version of the page that is open? */
   if (d.do === "all") e.waitUntil((async () => { for (const q of PAGES) if (!await record(q)) await keep(q).catch(() => {}); say({id:"all"}); })());      /* Exile on the home screen: every page works on the plane, also the ones not opened yet */
 });

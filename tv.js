@@ -7,7 +7,7 @@
   "use strict";
   const {$, el, call, q} = EX, {h, btn, ico} = AR, MIN = 60e3, HOUR = 60 * MIN, wide = matchMedia("(min-width:900px) and (min-height:500px) and (min-aspect-ratio:6/5)"), calm = () => AR.CALM.matches;
   const group = (q.get("g") || "").replace(/[^\w-]/g, "").slice(0, 40), code = String(q.get("code") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
-  const D = {sc:{}, hot:{}, det:{}, boards:[], S:null, okAt:0, lost:false};      /* what we know: scores, who is hot, games up close, the knockout's lines, the group */
+  const D = {sc:{}, hot:{}, det:{}, lead:{}, deck:[], boards:[], S:null, okAt:0, lost:false};      /* what we know: scores, who is hot, games up close, the league's best and the questions made of them, the knockout's lines, the group */
   const team = (t, lg) => ART.team(t, lg), nick = (t, lg) => team(t, lg).nick || t, mark = (t, lg, flip) => h("span", "tmk tmk--" + lg, ART.mark(t, lg, flip)), num = (cls, v) => el("b", "n " + (cls || ""), v === null || v === undefined ? "" : String(v));
   const once = (n, sig, fn) => { const s = JSON.stringify(sig); if (n._sig === s) return false; const first = n._sig === undefined; n._sig = s; n.replaceChildren(...[].concat(fn(first)).filter(x => x || x === 0)); return true; };      /* draw a part again only when something in it changed */
   const again = (n, cls) => { n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); };
@@ -34,8 +34,11 @@
     {every:15e3, run:async () => { const g = big(); if (g && (g.state === "in" || !D.det[g.id])) await detail(g); }, first:1200},
     {every:30e3, run:crew, first:300},
     {every:45e3, run:async () => { D.boards = (await call("knockout", {action:"lines"}, true)).boards || []; }, first:700},
+    {every:HOUR, run:async () => { const r = await Promise.allSettled(["nfl", "nba"].map(lg => AR.api("leaders", {league:lg}, 5 * MIN).then(x => { D.lead[lg] = x; }))); if (r.every(x => x.status === "rejected")) throw r[0].reason; deal(); }, first:1800},
     {every:20 * MIN, run:async () => { const r = await Promise.allSettled(["nfl", "nba"].map(lg => AR.api("hot", {league:lg}, 5 * MIN).then(x => { D.hot[lg] = x; }))); if (r.every(x => x.status === "rejected")) throw r[0].reason; }, first:2500},
   ];
+  /* The questions for the couch: two of the ten best at something, from different teams. Three out of every list, and a new deal when all of them were asked */
+  function deal(){ if (D.deck.length) return; D.deck = AR.shuffle(["nfl", "nba"].flatMap(lg => ((D.lead[lg] || {}).cats || []).flatMap(c => { const R = c.rows.filter(r => r.v && r.num).slice(0, 8); return AR.shuffle(R.flatMap((a, i) => R.slice(i + 1).filter(b => b.v !== a.v && b.t !== a.t).map(b => ({lg, what:c.label.toLowerCase(), M:AR.shuffle([a, b])})))).slice(0, 3); }))); }
   async function ask(j){
     j.on = true; try { await j.run(); j.bad = 0; if (j.must) D.lost = false; } catch (_) { j.bad = (j.bad || 0) + 1; if (j.must) D.lost = true; }
     j.on = false; j.due = Date.now() + (j.bad && !j.must ? Math.min(5 * MIN, j.every * j.bad) : j.every); fresh();
@@ -117,6 +120,16 @@
         }; n.up(true); return n;
       }},
     {k:"line", name:() => "The line", secs:24, ok:() => !!crewOf() && D.S.group.rows.length + D.S.group.exile.length > 1, dye:() => ["#A3170B", "#101C5C"], make:ladder},
+    /* The couch has to look up for this one: who has more? Twelve seconds to shout, then the real numbers. Its clock is the scene's own, so a pause stops it too */
+    {k:"quiz", name:() => "Couch question", secs:21, ok:() => { deal(); return D.deck.length > 0; }, dye:() => { const q = D.deck[0]; return duo(q.M[0].t, q.M[1].t, q.lg); },
+      make(){
+        const q = D.deck.shift(), T = 12, dec = q.M.some(r => r.v % 1), mid = el("div", "quiz__c"), M = q.M.map(r => { const w = r.name.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "").split(" "), last = w.slice(1).join(" ") || w[0]; return h("div", "quiz__m", h("span", "quiz__j", ART.jersey(r.t, r.num, q.lg, last)), h("div", "quiz__n", el("small", null, w.length > 1 ? w[0] : nick(r.t, q.lg)), AR.big("", last)), num("quiz__v", "?")); });
+        const n = dye(h("div", "quiz", h("i", "duel__bg"), h("header", "quiz__h", el("h2", null, "Who has more " + q.what + "?"), el("p", null, q.lg === "nba" ? "A game, this season. Shout it out." : "This season. Shout it out.")), M[0], mid, M[1]), q.M[0].t, q.M[1].t, q.lg); let told = false;
+        n.up = first => {
+          const left = first ? T : T - spent; if (left > 0){ if (!told && once(mid, [left], () => [num("", left)])) again(mid, "is-tick"); return; } if (told) return; told = true; n.classList.add("is-told"); M[q.M[0].v > q.M[1].v ? 0 : 1].classList.add("is-win"); once(mid, ["told"], () => [el("small", null, "By"), num("is-by", AR.num(Number(Math.abs(q.M[0].v - q.M[1].v).toFixed(1))))]);
+          M.forEach((c, i) => AR.roll(c.lastChild, 0, q.M[i].v, x => dec ? x.toFixed(1) : AR.num(Math.round(x)))); try { AR.snd("crowd"); } catch (_) {}
+        }; n.up(true); return n;
+      }},
     {k:"star", name:() => live().length ? "Star of the hour" : "Star of the day", secs:16, ok:() => !!star(), dye:() => { const s = star(), c = team(s.t, s.g.lg); return [deep(c.c1), c.c2 || "#FFFFFF"]; }, before:() => { const s = star(); return s && !D.det[s.g.id] ? AR.api("game", {id:s.g.id, league:s.g.lg}, 5 * MIN).then(d => { nums[s.id] = number(d, s.id); }).catch(() => {}) : null; },
       make(){
         const n = h("div", "star"); let who = "";
@@ -124,7 +137,14 @@
           once(n, [s.id, s.line, m.num, say(s.g), clock(s.g)], () => { n.style.setProperty("--a", deep(T.c1)); n.style.setProperty("--b", T.c2); return [h("i", "star__bg"), h("i", "star__c", T.nick || s.t), h("div", "star__j", ART.jersey(s.t, m.num || "", s.g.lg, last)), h("div", "star__t", h("p", "star__k", s.g.state === "in" ? el("i", "livedot") : null, s.g.state === "in" ? "Star of the hour" : "Star of the day"), h("div", "star__n", el("span", null, s.name.slice(0, s.name.indexOf(" ") + 1)), AR.big("star__b", s.name.slice(s.name.indexOf(" ") + 1))), el("p", "star__s", [T.city + " " + T.nick, m.pos].filter(Boolean).join(", ").replace(/^(.+) \1/, "$1")), h("div", "star__l", ...bits.map(b => { const x = /^([\d/.]+)\s*(.*)$/.exec(b); return h("div", null, num("", x ? x[1] : b), el("small", null, x ? x[2] ? x[1] === "1" && ONE[x[2]] || STATS[x[2]] || x[2] : "passes" : "")); })), h("p", "star__g", mark(s.g.away.t, s.g.lg), num("", s.g.away.score || 0), el("span", null, clock(s.g)), num("", s.g.home.score || 0), mark(s.g.home.t, s.g.lg, true)))]; }); };
         n.up(); return n;
       }},
-    {k:"lines", name:() => "Lines to watch", secs:18, ok:() => watch().length > 1,
+    /* the group's own news: the last ones who had to go, as a postcard, and who goes the most */
+    {k:"isle", name:() => "Postcard from exile", secs:15, ok:() => !!gone(), dye:() => ["#A3170B", "#101C5C"],
+      make(){
+        const g = D.S.group, r = gone(), P = g.rows.concat(g.exile), who = x => P.find(p => p.name === x) || {id:x, name:x}, win = r.champion, out = r.cut.concat(r.ghosts), often = P.map(p => [p, fell(p.name)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        const n = h("div", "isle", h("div", "isle__c" + (win ? " is-win" : ""), win ? STK.trophy() : STK.island(out.slice(0, 5).map(x => who(x).id), out.length), win ? null : h("span", "isle__s", STK.stamp("Exiled"))), h("div", "isle__t", h("p", "isle__k", CREST.svg(g.id), r.name), AR.loud(el("h2"), win ? AR.first(win) + " won it all." : AR.names(out.map(AR.first), 3) + " got exiled."), el("p", "isle__p", win ? "The rest of you had one job." : r.ghosts.length ? AR.names(r.ghosts.map(AR.first), 2) + " never even picked." : ["We'll leave a light on.", "The ferry only goes one way.", "Somebody send snacks."][out.join("").length % 3]),
+          often.length > 1 && often[0][1] > 1 ? h("div", "isle__w", ...often.map(([p, k]) => h("div", null, AR.guy(p, "sad"), el("b", null, AR.first(p.name)), h("span", null, num("", k), k === 1 ? "time" : "times")))) : null)); n.up = () => {}; return n;
+      }},
+    {k:"lines", name:() => "Lines to watch", secs:18, ok:() => watch().length > 1 && watch().some(l => l.now),
       make(){
         const n = h("div", "sc lw"), hd = el("div"), box = el("div", "lw__g"), L = watch(), ids = L.map(l => l.b + l.id), on = L.some(l => l.now); n.append(hd, box);
         n.up = first => {
@@ -142,10 +162,12 @@
           once(box, L.map(g => [g.id, g.starts, g.spread, g.tv, g.away.rec]), () => L.map((g, i) => { const c = dye(h("article", "suc" + (i ? "" : " is-first"), h("i", "suc__bg"), h("div", "suc__m", mark(g.away.t, g.lg), mark(g.home.t, g.lg, true)), h("div", "suc__t", AR.big("suc__k", nick(g.away.t, g.lg)), el("small", null, "at"), AR.big("suc__k", nick(g.home.t, g.lg))), h("p", "suc__r", num("", AR.time(g.starts)), el("span", null, [AR.day(at(g) + 4 * HOUR) !== AR.day(AR.now() + 4 * HOUR) ? new Intl.DateTimeFormat("en-US", {weekday:"long"}).format(new Date(g.starts)) : "Today", g.tv].filter(Boolean).join(", "))), el("p", "suc__f", [g.away.rec, g.home.rec].every(Boolean) ? g.away.rec.replace(/-/g, "\u2011") + " against " + g.home.rec.replace(/-/g, "\u2011") : "")), g.away.t, g.home.t, g.lg); c.style.setProperty("--i", i); return c; })); }; n.up(); return n;
       }},
     {k:"join", name:() => "Join in", secs:15, ok:() => true, dye:() => ["#F2402C", "#1A2BB0"],
-      make(){ const n = h("div", "join"); n.up = () => { const u = link(), g = D.S && (D.S.group || D.S.invite); once(n, [u, g && g.name], () => { const c = h("div", "join__q"); try { c.append(QR.svg(u, {quiet:4, dark:"#0A1440", label:"QR code to join"})); } catch (_) {} return [c, h("div", "join__t", g ? el("p", "join__k", g.name + " wants you in") : null, AR.loud(el("h2"), "Scan it. Pick 3. Don't get exiled."), h("p", "join__u", ico("phone" in AR.INK ? "phone" : "link"), "joinexile.com/knockout"), el("p", "join__s", "Free. Takes one minute. Phone camera on, point it at the TV.")), h("span", "join__g", STK.guy("happy", "tv1"), STK.guy("panic", "tv7"), STK.guy("smug", "tv3"))]; }); }; n.up(); return n; }},
+      make(){ const n = h("div", "join"); n.up = () => { const u = link(), g = D.S && (D.S.group || D.S.invite); once(n, [u, g && g.name], () => { const c = h("div", "join__q"); try { c.append(QR.svg(u, {quiet:4, dark:"#0A1440", label:"QR code to join"})); } catch (_) {} return [c, h("div", "join__t", g ? h("p", "join__k", D.S.group ? CREST.svg(D.S.group.id) : null, g.name + " wants you in") : null, AR.loud(el("h2"), "Scan it. Pick 3. Don't get exiled."), h("p", "join__u", ico("phone" in AR.INK ? "phone" : "link"), "joinexile.com/knockout"), el("p", "join__s", "Free. Takes one minute. Phone camera on, point it at the TV.")), h("span", "join__g", STK.guy("happy", "tv1"), STK.guy("panic", "tv7"), STK.guy("smug", "tv3"))]; }); }; n.up(); return n; }},
   ];
+  SCENES.splice(-1, 0, Object.assign({}, SCENES.find(s => s.k === "quiz"), {k:"quiz2"}));      /* twice around, it is the best thing on */
   const BY = Object.fromEntries(SCENES.map(s => [s.k, s])), STATS = {pts:"points", reb:"rebounds", ast:"assists", stl:"steals", blk:"blocks", yds:"yards", TD:"touchdowns", INT:"picked off", "rec yds":"catch yards"}, ONE = {TD:"touchdown", pts:"point", reb:"rebound", ast:"assist", stl:"steal", blk:"block", yds:"yard"};
 
+  const rounds = () => { const g = crewOf() && D.S.group; return g ? (g.past || []).concat(g.counted && g.result && !(g.past || []).some(p => p.board === g.result.board) ? [g.result] : []) : []; }, gone = () => rounds().reverse().find(r => r.champion || r.cut.length || r.ghosts.length), fell = name => rounds().filter(r => r.cut.includes(name) || r.ghosts.includes(name)).length;
   /* sixteen at most: what is on, then what comes today, then what is over */
   function pick16(){ const l = live().sort((a, b) => heat(b) - heat(a)), s = soon().filter(g => at(g) - AR.now() < 16 * HOUR), d = done(), room = Math.max(0, 16 - l.length), dn = d.slice(0, Math.max(room - s.length, l.length ? 0 : Math.min(d.length, 8))); return l.concat(...(l.length ? [s.slice(0, room), dn] : [dn, s.slice(0, room - dn.length)])).slice(0, 16); }
   function tile(g, few){
@@ -174,7 +196,7 @@
       const S = crewOf(); if (!S) return; const g = S.group, b = S.board, on = AR.now() >= Date.parse(b.first_at), over = b.status === "final", R = g.rows.slice(), X = g.exile.slice(), good = R.filter(r => r.picked).length, safe = !on && !over ? R.length : over ? (g.counted && g.safe !== null ? g.safe : R.length) : g.safe !== null && g.safe !== undefined ? g.safe : good;
       let L = R.map((r, i) => ({r, i, z:i < safe ? "" : "low"})).concat(X.map((r, i) => ({r, i, z:"out"}))); const hide = [...L.filter(x => !x.z && x.i > 0 && x.i < safe - 3), ...L.filter(x => x.z === "out" && x.i > 1).reverse(), ...L.filter(x => x.z === "low").reverse(), ...L.filter(x => !x.z && x.i > 0)].slice(0, Math.max(0, L.length - 12)); L = L.filter(x => !hide.includes(x));      /* a big group: everybody close to the line stays on the screen */
       const N = L.length, tight = N > 8, champ = over && g.result && g.result.champion, W = Math.min(29, 184 / N), left = (192 - W * N) / 2, low = L.findIndex(x => x.z === "low"), out = L.findIndex(x => x.z === "out"), nLow = L.filter(x => x.z === "low").length, nUp = low < 0 ? (out < 0 ? N : out) : low, line = id => b.lines.find(l => l.id === id), begun = l => l && (AR.now() >= Date.parse(l.starts) || l.now); n.style.setProperty("--w", W + "rem");
-      const all = R.concat(X), inn = all.filter(r => r.picked).length; once(top, [g.name, b.name, over, on, all.length, inn, champ, hide.length], () => [h("h2", null, on && !over ? el("i", "livedot") : null, champ ? AR.first(champ) + " wins it all" : over ? "The final line" : on ? "The line" : inn + " of " + all.length + " are in"), el("p", null, g.name + ", " + b.name + (on || over ? "" : ". Starts " + AR.short(b.first_at)) + (hide.length ? ". " + hide.length + " more off screen" : ""))]);
+      const all = R.concat(X), inn = all.filter(r => r.picked).length; once(top, [g.name, b.name, over, on, all.length, inn, champ, hide.length], () => [h("h2", null, CREST.svg(g.id), on && !over ? el("i", "livedot") : null, champ ? AR.first(champ) + " wins it all" : over ? "The final line" : on ? "The line" : inn + " of " + all.length + " are in"), el("p", null, g.name + ", " + b.name + (on || over ? "" : ". Starts " + AR.short(b.first_at)) + (hide.length ? ". " + hide.length + " more off screen" : ""))]);
       zone.hidden = low < 0; zone.style.left = left + W * Math.max(0, low) + "rem"; zone.style.width = W * nLow + "rem"; once(zone.firstChild.children[1], [over, b.final, nLow, W], () => [over || W * nLow < 24 ? "Exiled" : b.final ? "Only one gets out" : "Below the line"]); ex.hidden = out < 0; ex.style.left = left + W * Math.max(0, out) + "rem"; ex.style.width = W * (N - Math.max(0, out)) + "rem"; ex.firstChild.textContent = W * (N - out) < 33 ? "In exile" : over || b.final ? "In exile" : g.back > 1 ? "In exile. Best " + g.back + " get back in" : "In exile. Best gets back in";
       const seen = new Set(); L.forEach((x, c) => {
         const r = x.r; seen.add(r.id); let p = P.get(r.id); if (!p){ p = h("div", "lad__p", h("span", "lad__g"), h("div", "lad__b")); P.set(r.id, p); n.append(p); }
@@ -182,7 +204,7 @@
         const y = x.z ? 60 : on || over ? 25 + (nUp > 1 ? c / (nUp - 1) : 0) * 13 : r.picked ? 36 : 48, was = p._z; p._z = x.z; p.className = "lad__p is-" + (x.z || "up") + (r.me ? " is-me" : ""); p.style.transform = "translate(" + (left + W * c) + "rem," + y + "rem)"; if (!first && was === "" && x.z === "low") again(p.firstChild, "is-falling");
         once(p.firstChild, [mood, r.avatar, champ === r.name], () => [champ && champ === r.name ? h("span", "lad__t", STK.trophy()) : null, AR.guy(r, mood)]);
         once(p.lastChild, [picks.map(k => [k.s, k.l && k.l.id]), r.chance, r.name, x.i, on, over, r.hits, r.picked, r.how, tight], () => [h("div", "lad__n", AR.big("lad__nn", AR.first(r.name))), r.picked ? h("div", "lad__k", ...picks.map(k => { const v = k.l && AR.view(k.l); return h("i", "pk is-" + k.s, k.l ? k.l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g) : k.s === "hid" ? "?" : "", k.s === "hit" ? ico("check", "pk__o") : k.s === "miss" ? ico("x", "pk__o") : null); })) : null,
-          h("p", "lad__v", !r.picked ? el("span", null, "No picks") : on || over ? num("", (r.hits || 0) + "") : null, r.picked && (on || over) ? el("span", null, (r.hits === 1 ? "hit" : "hits")) : null), el("p", "lad__s", over && HOW[r.how] ? HOW[r.how] : !r.picked ? "Asleep" : over ? "" : !on ? "Ready" : tight ? lv + wt ? lv + wt + " to go" : "Done" : lv && wt ? lv + " on now, " + wt + " to come" : lv ? lv + " on now" : wt ? wt + " to come" : "Done"), !x.z && on && !over && !tight && typeof r.chance === "number" ? h("p", "lad__c", num("", AR.pct(b.final ? 1 - r.chance : r.chance)), el("span", null, b.final ? "to win it all" : "to get exiled")) : null, !x.z && (on || over) ? el("i", "lad__r n", String(x.i + 1)) : null]);
+          h("p", "lad__v", !r.picked ? el("span", null, "No picks") : on || over ? num("", (r.hits || 0) + "") : null, r.picked && (on || over) ? el("span", null, (r.hits === 1 ? "hit" : "hits")) : null), el("p", "lad__s", over && HOW[r.how] ? HOW[r.how] : !r.picked ? "Asleep" : over ? "" : !on ? "Ready" : tight ? lv + wt ? lv + wt + " to go" : "Done" : lv && wt ? lv + " on now, " + wt + " to come" : lv ? lv + " on now" : wt ? wt + " to come" : "Done"), !x.z && on && !over && !tight && typeof r.chance === "number" ? h("p", "lad__c", num("", AR.pct(b.final ? 1 - r.chance : r.chance)), el("span", null, b.final ? "to win it all" : "to get exiled")) : null, !on && !over && !tight && rounds().length ? h("p", "lad__c", fell(r.name) ? num("", fell(r.name)) : null, el("span", null, fell(r.name) ? fell(r.name) === 1 ? "time exiled" : "times exiled" : "Never exiled")) : null, !x.z && (on || over) ? el("i", "lad__r n", String(x.i + 1)) : null]);
       }); for (const [id, p] of P) if (!seen.has(id)){ p.remove(); P.delete(id); }
     }; n.up(true); return n;
   }
@@ -205,9 +227,9 @@
   }
 
   /* ---------- the score bug, bottom left: one game at a time, the live ones first ---------- */
-  let bugAt = 0, bugN = 0; const bugs = () => { const l = live(); return l.length ? l : done().slice(0, 6).concat(soon().slice(0, 3)); };
+  let bugAt = 0, bugN = 0; const bugs = () => { const up = cur && cur.k === "big" ? (big() || {}).id : "", other = L => L.filter(g => g.id !== up), l = other(live()); return l.length ? l : other(done()).slice(0, 6).concat(soon().slice(0, 3)); };      /* never the game that is on the big picture already */
   function bug(turn){
-    const L = bugs(), n = $("tv-bug"); if (!L.length) return; if (turn) bugN++; let g = L[bugN % L.length]; if (L.length > 1 && cur && cur.k === "big" && big() && g.id === big().id && L.find(x => x.id !== g.id)) { bugN++; g = L[bugN % L.length]; }
+    const L = bugs(), n = $("tv-bug"); if (!L.length) return; if (turn) bugN++; const g = L[bugN % L.length];
     const cell = (s, k) => { const c = h("span", "bug__s bug__s--" + k, mark(s.t, g.lg, false), el("b", null, s.t), g.state === "pre" ? null : num("", s.score || 0)); return c; };
     const was = n.dataset.g; if (once(n, [g.id, g.state, g.away.score, g.home.score, clock(g)], () => [cell(g.away, "a"), cell(g.home, "h"), h("span", "bug__c" + (g.state === "in" ? " is-on" : ""), ...(g.state === "pre" ? [el("b", null, AR.time(g.starts)), el("small", null, new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts)))] : parts(g).map((x, i) => x ? el(i ? "small" : "b", null, x) : null)))])){ dye(n, g.away.t, g.home.t, g.lg); if (was !== g.id && !calm()) again(n, "is-turn"); n.dataset.g = g.id; }
   }
@@ -247,10 +269,9 @@
     if (onAir && now > onAir){ onAir = 0; const m = $("tv-flash").firstChild; if (m){ m.classList.add("is-off"); setTimeout(() => m.remove(), calm() ? 0 : 520); } }
     if (begun && queue.length && !onAir && !busy && !$("tv-flash").firstChild) breakIn(queue.shift());
     if (tk % 8 === 0) bug(true); if (calm() && tk % 9 === 0) stepTick();
-    if (cur && cur.k === "soon" && node) node.up(false);
-    if (!begun){ if (openLeft > 0 && (D.sc.nfl || D.sc.nba) && --openLeft <= 0) start(); else if (openLeft > 0) text("tv-skip", "Starts by itself in " + openLeft); return; }
+        if (!begun){ if (openLeft > 0 && (D.sc.nfl || D.sc.nba) && --openLeft <= 0) start(); else if (openLeft > 0) text("tv-skip", "Starts by itself in " + openLeft); return; }
     if (!cur && !busy && (D.sc.nfl || D.sc.nba)) return show(choose());
-    if (!stopped && !onAir && !busy && cur){ spent++; const s = cur.secs; $("tv-line").style.transform = "scaleX(" + Math.min(1, spent / s) + ")"; if (!after && s - spent === 6){ after = choose(); if (after !== cur.k) text("tv-what", "Next: " + BY[after].name()); } if (spent >= s){ const k = after && BY[after].ok() ? after : choose(); after = null; if (k === cur.k && k === "join"){ spent = 0; return; } $("tv-line").style.transform = "scaleX(0)"; show(k); } }
+    if (!stopped && !onAir && !busy && cur){ spent++; if (/^(soon|quiz)/.test(cur.k)) node.up(false); const s = cur.secs; $("tv-line").style.transform = "scaleX(" + Math.min(1, spent / s) + ")"; if (!after && s - spent === 6){ after = choose(); if (after !== cur.k) text("tv-what", "Next: " + BY[after].name()); } if (spent >= s){ const k = after && BY[after].ok() ? after : choose(); after = null; if (k === cur.k && k === "join"){ spent = 0; return; } $("tv-line").style.transform = "scaleX(0)"; show(k); } }
   }
   const none0 = () => { const n = $("tv-stage"); if (n.dataset.none) return; n.dataset.none = 1; n.replaceChildren(h("div", "oops", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, "Check the internet on this laptop. We keep trying."))); };
 
@@ -285,5 +306,5 @@
   /* our own TV set with the knockout's little guys on it */
   function tvSet(){ return h("span", "set", h("span", "set__s", el("i", "set__l"), h("span", "set__g", STK.guy("smug", "tv3"), STK.guy("happy", "tv1"), STK.guy("panic", "tv7")), el("b", null, "Exile")), el("i", "set__f")); }
   let made = false; function go(){ if (!wide.matches){ begun0 = false; cancelAnimationFrame(T.raf); T.raf = 0; return; } begun0 = true; if (!made){ made = true; remote(); jobs.forEach(j => { j.due = Date.now() + (j.first || 0); }); if (AR.face) AR.face(); } if (!T.raf){ T.t = 0; T.raf = requestAnimationFrame(run); } frameTop(); beat(); }
-  phone(); setInterval(beat, 1000); wide.addEventListener("change", go); go(); window.EXTV = {show:k => { start(); show(k); }, moment, D};
+  phone(); setInterval(beat, 1000); wide.addEventListener("change", go); go();
 })();

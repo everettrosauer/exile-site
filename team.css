@@ -25,6 +25,5 @@
 }
 @media (prefers-reduced-motion:reduce){.tt__mark,.wave i::before{animation:none;transition:none}}
 
-/* the right side: points, and who is hurt */
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0;padding:0;list-style:none} .nums .ps{min-height:96px}
+/* the right side: who is hurt */
 .hurts{display:grid;gap:7px;padding:12px} .hu{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:11px;min-height:54px;padding:4px 12px 4px 7px;border-radius:14px;background:rgba(6,12,52,.5);box-shadow:var(--ring);color:#fff;text-decoration:none} .hu:hover{background:rgba(26,42,140,.8)} .hu .art{width:46px;height:auto} .hu b{display:block;overflow:hidden;font-size:.94rem;font-weight:700;text-overflow:ellipsis;white-space:nowrap} .hu small{display:block;margin-top:2px;font-size:.74rem;color:var(--mute)}

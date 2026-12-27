@@ -8,12 +8,12 @@
   PL.LG = {nfl:"NFL", nba:"NBA"};
 
   /* ---------- words and numbers ---------- */
-  const UNIT = PL.UNIT = {"PASS YDS":"pass yards", "PASS TD":"TD passes", "RUSH YDS":"rush yards", "RUSH TD":"rush TDs", "REC YDS":"rec yards", "REC":"catches", "REC TD":"TD catches", TGT:"targets", TKL:"tackles", SACK:"sacks", INT:"picks", FG:"field goals", PUNTS:"punts", GP:"games", PTS:"points", REB:"rebounds", AST:"assists", "3PM":"threes", STL:"steals", BLK:"blocks", MIN:"minutes"};
+  const UNIT = PL.UNIT = {"PASS YDS":"pass yards", "PASS TD":"TD passes", "RUSH YDS":"rush yards", "RUSH TD":"rush TDs", "REC YDS":"rec yards", "REC":"catches", "REC TD":"TD catches", TGT:"targets", TKL:"tackles", SACK:"sacks", INT:"picks", FG:"field goals", PUNTS:"punts", "KICK PTS":"kicking points", XP:"extra points", GP:"games", PTS:"points", REB:"rebounds", AST:"assists", "3PM":"threes", STL:"steals", BLK:"blocks", MIN:"minutes"};
   PL.unit = (k, v) => { const u = UNIT[k] || String(k || "").toLowerCase(); return Number(v) === 1 ? u.replace(/ches$/, "ch").replace(/s$/, "") : u; };
   PL.n = v => typeof v === "number" ? (v < 0 ? "−" : "") + Math.abs(v).toLocaleString("en-US") : String(v === null || v === undefined ? "" : v);
   PL.url = p => "/player?id=" + encodeURIComponent(p.id) + "&league=" + p.g;
   PL.teamUrl = (t, g) => "/team?t=" + encodeURIComponent(t) + "&league=" + g;
-  PL.names = n => { const s = String(n || "").trim(), k = s.indexOf(" "); return k < 0 ? ["", s] : [s.slice(0, k), s.slice(k + 1)]; };
+  PL.names = n => { const s = String(n || "").trim(), k = s.indexOf(" ", /^[A-Z]\. \S+ /.test(s) ? 3 : 0); return k < 0 ? ["", s] : [s.slice(0, k), s.slice(k + 1)]; };
   PL.back = last => String(last || "").replace(/,? (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");                      /* what is sewn on his back */
   PL.plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ø/g, "o").replace(/đ/g, "d").replace(/ł/g, "l").replace(/[.'’‘`]/g, "").replace(/[^a-z0-9#]+/g, " ").trim();
   const ST = {q:["Q", "Questionable"], questionable:["Q", "Questionable"], d:["D", "Doubtful"], doubtful:["D", "Doubtful"], dtd:["DTD", "Day to day"], "day to day":["DTD", "Day to day"], out:["Out", "Out"], ir:["IR", "Injured reserve"], "injured reserve":["IR", "Injured reserve"], ps:["PS", "Practice squad"], "practice squad":["PS", "Practice squad"], susp:["Susp", "Suspended"], suspended:["Susp", "Suspended"], suspension:["Susp", "Suspended"]};
@@ -76,6 +76,27 @@
     a.setAttribute("aria-label", o.k + ". " + t.name + ", " + t.w + " wins, " + t.l + " losses" + (t.fate ? ". " + t.fate : "")); return a;
   };
 
+  /* ---------- the search: answers on every letter, knows nicknames and forgives spelling. gs: the leagues to look in ---------- */
+  const WORDS = {QB:"quarterback", RB:"running back", FB:"fullback", WR:"wide receiver", TE:"tight end", OT:"tackle offensive line", G:"guard", C:"center", LB:"linebacker", CB:"cornerback", S:"safety", DE:"defensive end", DT:"defensive tackle", K:"kicker", P:"punter", LS:"long snapper", F:"forward"};
+  /* what everybody calls them */
+  const AKA = {}; "cmc=christian mccaffrey,jsn=jaxon smith njigba,arsb=amon ra st brown,jj=justin jefferson,lj=lamar jackson,king henry=derrick henry,cheetah=tyreek hill,mhj=marvin harrison jr,btj=brian thomas jr,jt=jonathan taylor,tmac=tetairoa mcmillan,k9=kenneth walker iii,joey b=joe burrow,danny dimes=daniel jones,tlaw=trevor lawrence,etn=travis etienne jr,obj=odell beckham jr,dhop=deandre hopkins,cd=ceedee lamb,arod=aaron rodgers,kd=kevin durant,wemby=victor wembanyama,sga=shai gilgeous alexander,king james bron=lebron james,greek freak=giannis antetokounmpo,ad brow=anthony davis,ant man=anthony edwards,steph chef curry=stephen curry,kat=karl anthony towns,beard=james harden,joker=nikola jokic,uncle drew=kyrie irving,dame time=damian lillard,jb=jaylen brown,jt=jayson tatum,cp3=chris paul,pg13=paul george,russ=russell westbrook,jimmy buckets=jimmy butler iii,melo=lamelo ball,jjj=jaren jackson jr,mpj=michael porter jr,dlo=dangelo russell,luka magic=luka doncic,book=devin booker,spida=donovan mitchell,ice trae=trae young,fvv=fred vanvleet,kcp=kentavious caldwell pope,process=joel embiid,jdub=jalen williams,podz=brandin podziemski".split(",").forEach(x => { const [a, n] = x.split("="); AKA[n] = a; });
+  const hay = PL.hay = {}; PL.index = (g, men) => { if (hay[g]) return; const T = {}; men.forEach(p => { const c = T[p.t] || (T[p.t] = (() => { const x = ART.team(p.t, g); return " " + PL.plain(p.t + " " + x.city + " " + x.nick) + " " + g; })()), n = PL.plain(p.name); p.hw = n.split(" "); p.hk = " " + (AKA[n] || "") + " "; p.hn = " " + n + " " + n.replace(/ /g, ""); p.hl = " " + PL.plain(PL.back(p.last)); p.ho = c + " " + p.pos.toLowerCase() + " " + (WORDS[p.pos] || ""); }); hay[g] = men; };
+  PL.find = (q, gs) => {
+    const w = PL.plain(q).split(" ").filter(Boolean); if (!w.length) return []; const out = [];
+    for (const g of gs) for (const p of hay[g] || []) {
+      let s = 0; for (const t of w) { const num = /^#?(\d{1,2})$/.exec(t); if (num){ if (p.num === num[1]) { s += 60; continue; } s = -1; break; } if (t[0] === "#"){ s = -1; break; } if (p.hk.includes(" " + t + " ")) s += 130; else if ((p.hl + " ").startsWith(" " + t + " ")) s += 105; else if (p.hw.includes(t)) s += 98; else if (t.length > 3 && p.hk.includes(" " + t)) s += 85; else if (p.hl.startsWith(" " + t)) s += 80; else if (p.hn.includes(" " + t)) s += 70; else if ((p.ho + " ").includes(" " + t + " ")) s += 50; else if (t.length > 1 && p.ho.includes(" " + t)) s += 34; else if (t.length > 2 && p.hn.includes(t)) s += 20; else { s = -1; break; } }
+      if (s > 0) out.push([s + p.fame / 2.2 + (g === gs[0] ? 3 : 0), p]);
+    }
+    return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
+  };
+  /* nobody by that name: then somebody spelled a bit like it. How many letters are wrong, missing, extra or swapped, up to max. His name may be longer than what was typed so far */
+  const off = (a, b, max) => { let p2 = [], p = Array.from({length:b.length + 1}, (_, j) => j); for (let i = 1; i <= a.length; i++){ const r = [i]; let low = i; for (let j = 1; j <= b.length; j++){ r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) r[j] = Math.min(r[j], p2[j - 2] + 1); if (r[j] < low) low = r[j]; } if (low > max) return 9; p2 = p; p = r; } return Math.min(p[b.length], a.length > 4 && b.length > a.length ? Math.min(...p.slice(a.length - 1)) + .5 : 9); };
+  PL.near = (q, gs) => {
+    const w = PL.plain(q).split(" ").filter(Boolean); if (!w.some(t => t.length > 3 && /^[a-z]+$/.test(t))) return []; const out = [];
+    for (const g of gs) for (const p of hay[g] || []) { let s = 0; for (const t of w) { if (p.num === t.replace("#", "") || (p.ho + " ").includes(" " + t + " ")){ s += 20; continue; } const max = t.length < 4 ? 0 : t.length < 6 ? 1 : t.length < 9 ? 2 : 3; let d = 9; for (const n of p.hw) if (Math.abs(n.length - t.length) <= max || n.length > t.length) d = Math.min(d, off(t, n, max)); if (d > max){ s = -1; break; } s += 60 - d * 22; } if (s > 0) out.push([s + p.fame / 2.2 + (g === gs[0] ? 3 : 0), p]); }
+    return out.sort((a, b) => b[0] - a[0]).slice(0, 12).map(x => x[1]);
+  };
+
   /* =====================================================  the players page  ===================================================== */
   if (!$("pl-grid")) return;
   const S = {g:AR.league(), pos:EX.q.get("pos") || "", sort:/^(name|num)$/.test(EX.q.get("sort") || "") ? EX.q.get("sort") : "fame", q:EX.q.get("q") || "", view:EX.q.get("view") === "teams" ? "teams" : "men", by:"div"}, root = document.documentElement;
@@ -121,26 +142,21 @@
     const had = $("pl-bar").querySelector(".pchips"), left = had ? had.scrollLeft : 0, sort = h("div", "seg seg--small", ...[["fame", "Fame"], ["name", "Name"], ["num", "Number"]].map(([k, w]) => { const b = btn(w, "", go(() => { S.sort = k; })); b.setAttribute("aria-pressed", String(S.sort === k)); return b; })); sort.setAttribute("role", "group"); sort.setAttribute("aria-label", "Sort by");
     const at = document.activeElement && $("pl-bar").contains(document.activeElement) ? document.activeElement.textContent : ""; $("pl-bar").replaceChildren(sort, chips); chips.scrollLeft = left; if (at){ const b = [...$("pl-bar").querySelectorAll("button")].find(x => x.textContent === at); if (b) b.focus({preventScroll:true}); }
   };
+  /* today's argument: two big names who do the same job, the same two for everybody all day. A tap settles it */
+  const argue = men => {
+    const g = S.g, dice = AR.rng("argue " + g + " " + AR.day()), top = men.filter(p => p.v1 && p.num && !/^(K|P|LS|OT|OL)$/.test(p.pos) && (g === "nba" || !/^(G|C)$/.test(p.pos))).slice(0, 44), a = top[Math.floor(dice() * Math.min(30, top.length))], pal = a ? top.filter(p => p !== a && p.pos === a.pos && p.t !== a.t && p.k1 === a.k1).sort((x, y) => Math.abs(x.i - a.i) - Math.abs(y.i - a.i)).slice(0, 4) : [], b = pal[Math.floor(dice() * pal.length)], n = $("pl-vs"); n.hidden = !b; if (!b) return;
+    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); n.setAttribute("aria-label", "Today's argument. " + a.name + " or " + b.name + "? Settle it"); AR.dye(n, a.t, g, b.t);
+  };
   const mine = men => { const ids = new Set(PL.stars("stars").filter(x => x.league === S.g).map(x => String(x.id))), list = men.filter(p => ids.has(p.id)); AR.fill("pl-stars", ...(list.length ? [h("div", "hd hd--first", el("h2", null, "You follow"), el("span", "pl-note n", String(list.length))), h("div", "rail pcs", ...list.map(p => PL.card(p)))] : [])); };
 
-  /* ---------- the search: both leagues, answers on every letter ---------- */
-  const WORDS = {QB:"quarterback", RB:"running back", FB:"fullback", WR:"wide receiver", TE:"tight end", OT:"tackle offensive line", G:"guard", C:"center", LB:"linebacker", CB:"cornerback", S:"safety", DE:"defensive end", DT:"defensive tackle", K:"kicker", P:"punter", LS:"long snapper", F:"forward"};
-  const hay = {}; const index = (g, men) => { if (hay[g]) return; const T = {}; men.forEach(p => { const c = T[p.t] || (T[p.t] = (() => { const x = ART.team(p.t, g); return " " + PL.plain(p.t + " " + x.city + " " + x.nick) + " " + g; })()), n = PL.plain(p.name); p.hn = " " + n + " " + n.replace(/ /g, ""); p.hl = " " + PL.plain(PL.back(p.last)); p.ho = c + " " + p.pos.toLowerCase() + " " + (WORDS[p.pos] || ""); }); hay[g] = men; };
-  const find = q => {
-    const w = PL.plain(q).split(" ").filter(Boolean); if (!w.length) return []; const out = [];
-    for (const g of [S.g, other(S.g)]) for (const p of hay[g] || []) {
-      let s = 0; for (const t of w) { const num = /^#?(\d{1,2})$/.exec(t); if (num){ if (p.num === num[1]) { s += 60; continue; } s = -1; break; } if (t[0] === "#"){ s = -1; break; } if ((p.hl + " ").startsWith(" " + t + " ")) s += 95; else if (p.hl.startsWith(" " + t)) s += 80; else if (p.hn.includes(" " + t)) s += 70; else if ((p.ho + " ").includes(" " + t + " ")) s += 50; else if (t.length > 1 && p.ho.includes(" " + t)) s += 34; else if (t.length > 2 && p.hn.includes(t)) s += 20; else { s = -1; break; } }
-      if (s > 0) out.push([s + p.fame / 2.2 + (g === S.g ? 3 : 0), p]);
-    }
-    return out.sort((a, b) => b[0] - a[0]).map(x => x[1]);
-  };
+  /* ---------- the search on this page ---------- */
   const teamsFor = q => { const w = PL.plain(q); if (w.length < 2) return []; const out = []; for (const g of [S.g, other(S.g)]) for (const t of ART.all[g]) { const c = ART.team(t, g), n = " " + PL.plain(c.city + " " + c.nick) + " " + t.toLowerCase(); if (n.includes(" " + w)) out.push([t, g, c]); } return out.slice(0, 4); };
   let halt = null, tick = 0, first = null; const drawn = new Map(), again = p => { const k = p.g + p.id; let n = drawn.get(k); if (!n){ if (drawn.size > 400) drawn.clear(); drawn.set(k, n = PL.card(p, {ball:true})); } return n; };      /* a card drawn for one letter is still good for the next */
   const look = () => {
     tick = 0; const q = S.q.trim(), box = $("pl-hits"), on = !!q; root.classList.toggle("pl-is-find", on); $("pl-x").hidden = !on; if (halt){ halt(); halt = null; } if (!on){ box.hidden = true; box.replaceChildren(); $("pl-say").textContent = ""; first = null; return; }
-    const men = find(q), clubs = teamsFor(q), wait = !hay.nfl || !hay.nba; first = men[0] || null; box.hidden = false; $("pl-say").textContent = men.length ? AR.plural(men.length, "player") : wait ? "" : "Nobody";
-    const head = h("div", "hd hd--first", h("h2", null, men.length ? AR.num(men.length) + (men.length === 1 ? " player" : " players") : wait ? "Looking" : "Nobody"), clubs.length ? h("div", "tmr", ...clubs.map(([t, g, c]) => { const a = h("a", "tmb", ART.mark(t, g), el("span", null, c.nick)); a.href = PL.teamUrl(t, g); a.setAttribute("aria-label", c.city + " " + c.nick + ", the team"); return a; })) : null);
-    if (!men.length){ box.replaceChildren(head, wait ? h("div", "pg", ...Array.from({length:6}, () => el("i", "skel pc"))) : h("div", "pan none", STK.empty("search"), el("p", null, "Nobody by that name. Try his last name, a team or a number."), h("div", "actions", btn("Clear the search", "btn", clear)))); return; }
+    const gs = [S.g, other(S.g)]; let men = PL.find(q, gs); const clubs = teamsFor(q), guess = !men.length && !clubs.length; if (guess) men = PL.near(q, gs); const wait = !hay.nfl || !hay.nba; first = men[0] || null; box.hidden = false; $("pl-say").textContent = men.length ? AR.plural(men.length, "player") : wait ? "" : "Nobody";
+    const head = h("div", "hd hd--first", h("h2", null, men.length && guess ? "Did you mean" : men.length ? AR.num(men.length) + (men.length === 1 ? " player" : " players") : wait ? "Looking" : "Nobody"), clubs.length ? h("div", "tmr", ...clubs.map(([t, g, c]) => { const a = h("a", "tmb", ART.mark(t, g), el("span", null, c.nick)); a.href = PL.teamUrl(t, g); a.setAttribute("aria-label", c.city + " " + c.nick + ", the team"); return a; })) : null);
+    if (!men.length){ box.replaceChildren(head, wait ? h("div", "pg", ...Array.from({length:6}, () => el("i", "skel pc"))) : h("div", "pan none", STK.empty("search"), el("p", null, "Nobody by that name. Try his last name, a team or a number."), h("div", "actions", btn("Clear the search", "btn", clear), PL.link("Make your own card", "btn", "/rookie")))); return; }
     if (men.length === 1) {                   /* one man: the big card, and the men he plays with */
       const p = men[0], old = box.querySelector(".pl-one"); if (old && old._p === p){ box.firstChild.replaceWith(head); return; } const one = h("div", "pl-one", face(p, null)); one._p = p; box.replaceChildren(head, one); if (!p.t) return;
       PL.men(p.g).then(all => { const mates = all.filter(x => x.t === p.t && x.id !== p.id).slice(0, lap() ? 12 : 9); if (first !== p || !one.isConnected || !mates.length) return; one.append(h("section", "pl-mates", h("div", "hd", h("h2", null, "More " + ART.team(p.t, p.g).nick), PL.link("The team", null, PL.teamUrl(p.t, p.g))), h("div", "pg", ...mates.map(x => PL.card(x))))); }).catch(() => {}); return;
@@ -149,7 +165,7 @@
   };
   const input = $("pl-q"), type = () => { S.q = input.value; both(); if (!tick) tick = requestAnimationFrame(look); clearTimeout(type.t); type.t = setTimeout(keep, 400); };
   const clear = () => { input.value = ""; type(); input.focus(); };
-  const both = () => { for (const g of ["nfl", "nba"]) if (!hay[g]) PL.men(g).then(m => { if (hay[g]) return; index(g, m); if (S.q) look(); }).catch(() => {}); };
+  const both = () => { for (const g of ["nfl", "nba"]) if (!hay[g]) PL.men(g).then(m => { if (hay[g]) return; PL.index(g, m); if (S.q) look(); }).catch(() => {}); };
   input.addEventListener("input", type); input.addEventListener("focus", both, {once:true}); $("pl-x").addEventListener("click", clear);
   input.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); if (tick){ cancelAnimationFrame(tick); look(); } if (first) location.href = PL.url(first); } else if (e.key === "Escape" && input.value){ e.preventDefault(); clear(); } });
   document.addEventListener("keydown", e => { if (e.key === "/" && !e.metaKey && !e.ctrlKey && !AR.open() && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)){ e.preventDefault(); input.focus(); } });
@@ -192,8 +208,8 @@
   let ran = 0; async function men(){
     const g = S.g, mark = ++ran, late = () => mark !== ran; rail(); $("pl-lead-n").textContent = PER[g];
     PL.men(g).then(list => {
-      if (late()) return; $("pl-grid").classList.remove("is-alone"); $("pl-faces").hidden = false; index(g, list); fan(list); $("pl-ten").replaceChildren(...list.slice(0, 10).map(face)); $("pl-ten").scrollLeft = 0; mine(list); bar(list); everybody(list); if (S.q) look();
-      const idle = window.requestIdleCallback || (f => setTimeout(f, 700)); idle(() => PL.men(other(g)).then(m => index(other(g), m)).catch(() => {}));
+      if (late()) return; $("pl-grid").classList.remove("is-alone"); $("pl-faces").hidden = false; PL.index(g, list); fan(list); argue(list); $("pl-ten").replaceChildren(...list.slice(0, 10).map(face)); $("pl-ten").scrollLeft = 0; mine(list); bar(list); everybody(list); if (S.q) look();
+      const idle = window.requestIdleCallback || (f => setTimeout(f, 700)); idle(() => PL.men(other(g)).then(m => PL.index(other(g), m)).catch(() => {}));
     }).catch(e => { if (late()) return; $("pl-ten").replaceChildren(); $("pl-faces").hidden = true; sorry($("pl-grid"), e, men); $("pl-grid").classList.add("is-alone"); });
     AR.api("leaders", {league:g}, 300e3).then(d => { if (late()) return; const cats = (d.cats || []).filter(c => c.rows && c.rows.length); $("pl-lead").hidden = !cats.length; $("pl-pods").replaceChildren(...cats.map(c => pod(c, g))); $("pl-pods").scrollLeft = 0; PL.arrows($("pl-lead").querySelector(".hd"), $("pl-pods")); }).catch(() => { if (!late()) $("pl-lead").hidden = true; });
   }

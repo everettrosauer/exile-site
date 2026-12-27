@@ -339,7 +339,9 @@
     if (tank) s.append(use("a-holes")); s.append(node("g", {"clip-path":"url(#" + body + "c)"}, kids)); return s;
   }
   /* ART.jersey(team, number, "nfl" or "nba", name): with a name you see the back of the shirt */
-  const jersey = (t, num, l, name) => { const c = t && typeof t === "object" ? t : team(t, l || "nfl"); return shirt(c, num, (l || c.league) === "nba" ? "t" : "p", name); };
+  const jersey = (t, num, l, name) => t && typeof t === "object" ? shirt(t, num, (l || t.league) === "nba" ? "t" : "p", name) : again("j|" + [t, num, l, name].join("|"), () => { const c = team(t, l || "nfl"); return shirt(c, num, (l || c.league) === "nba" ? "t" : "p", name); });
+  /* A list that is painted again asks for the same drawings again. The second time one is drawn a copy stays here, from then on it is copied: a fifth of the work. */
+  const shelf = new Map(), again = (k, draw) => { const had = shelf.get(k); if (had) return had.cloneNode(true); const n = draw(); if (shelf.size > 400) shelf.clear(); shelf.set(k, had === null ? n.cloneNode(true) : null); return n; };
   /* the letters on a helmet follow the shell: a little uphill, a little round */
   function helmet(t, flip){
     const c = t && typeof t === "object" ? t : team(t, "nfl"), id = tone(c.h), tiger = c.s1 === "tiger", s = paint(svg(214, 160, "art--helmet art--mark"), {c1:tiger ? "#141416" : c.c1, c2:c.s1, c3:c.s2, h:c.h, m:c.m}), k = c.k || "E", x = flip ? 134 : 80, side = flip ? -1 : 1, pale = lum(c.h) > .5;
@@ -354,7 +356,7 @@
     const s = paint(svg(214, 160, "art--helmet art--mark art--bball"), c), k = c.k || "E", b = use("a-bball"); if (flip) b.setAttribute("transform", "translate(214 0) scale(-1 1)");
     s.append(b, ...print("art__num", word(k, 107, k.length > 3 ? 62 : 57, k.length > 3 ? 36 : 46, 112, BULGE, 10), c.n, lum(c.n) > .5 ? mix(c.c1, NIGHT, .72) : "#FFFFFF", 9, "1 2.6"), use("a-bshine")); return s;
   }
-  const mark = (t, l, flip) => { const c = t && typeof t === "object" ? t : team(t, l || "nfl"); return (l || c.league) === "nba" ? ball(c, flip) : helmet(c, flip); };
+  const sign = (c, l, flip) => (l || c.league) === "nba" ? ball(c, flip) : helmet(c, flip), mark = (t, l, flip) => t && typeof t === "object" ? sign(t, l, flip) : again("m|" + [t, l, flip ? 1 : 0].join("|"), () => sign(team(t, l || "nfl"), l, flip));
 
   const ART = window.ART = Object.assign(window.ART || {}, {jersey, helmet, mark, team, abbr, paint, word, teams:Object.keys(NFL), all:{nfl:Object.keys(NFL), nba:Object.keys(NBA)}, kit:{lin, p, g, soft, flip, node, use, svg, add, mix, tone, print, star, SEAMS, E}});
 

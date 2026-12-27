@@ -34,7 +34,7 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
@@ -57,7 +57,10 @@
 <main id="main" class="ar-main st">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
 
-  <!-- somebody new: the pitch, a stadium, and one real card -->
+  <!-- somebody who is back: last night as stories -->
+  <div class="story" id="rings"></div>
+
+  <!-- somebody new: the pitch, a stadium, and the game itself: three men, one after the other -->
   <section class="pitch" id="pitch" aria-labelledby="pitch-h">
     <div class="stg" id="stg" aria-hidden="true"></div>
     <div class="pitch__say">
@@ -74,32 +77,43 @@
     </div>
   </section>
 
-  <!-- somebody who is back: what needs doing, worst news first -->
+  <!-- somebody who is back: right now, what is left today, and one thing for the chat -->
   <section class="back" id="back" aria-label="Your day">
-    <div class="me" id="me"><span class="skel me__s"></span><span class="me__t"><span class="skel" style="width:120px;height:18px"></span><span class="skel" style="width:100%;height:12px"></span></span><span class="skel" style="width:96px;height:44px;border-radius:14px"></span></div>
     <div class="now" id="now"><div class="boss boss--wait"><span class="skel" style="width:70%;height:44px"></span><span class="skel" style="width:46%;height:18px"></span><span class="skel" style="width:100%;height:56px;border-radius:16px"></span></div></div>
+    <section class="todo" id="todo" aria-labelledby="todo-h">
+      <div class="hd"><h2 id="todo-h">Today</h2><a href="/games">All games</a></div>
+      <div class="todo__in"><div class="me" id="me"><span class="skel me__s"></span><span class="me__t"><span class="skel" style="width:120px;height:18px"></span><span class="skel" style="width:100%;height:12px"></span></span><span class="skel" style="width:96px;height:44px;border-radius:14px"></span></div><div class="todo__l" id="todo-l"></div></div>
+    </section>
+    <section class="send" id="send" aria-labelledby="send-h"><span class="skel send__w"></span></section>
   </section>
 
-  <section class="strip" id="live" aria-label="Scores"><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
+  <section class="strip" id="live" aria-label="Scores"><div id="day" hidden></div><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
 
-  <section class="three" id="three" aria-labelledby="three-h">
-    <div class="hd three__hd"><div><h2 id="three-h">Today's 3</h2><p class="sub" id="three-sub">Two minutes. New every morning.</p></div><span class="three__f" id="three-f"></span></div>
-    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span></div>
-    <div class="hd hd--small"><h3>All the games</h3><a href="/games">See all</a></div>
-    <div class="rail rail--tiles" id="all"></div>
-  </section>
-
-  <section class="week" id="week" aria-labelledby="week-h">
-    <div class="hd"><h2 id="week-h">How a week goes</h2></div>
-    <ol class="films" id="steps">
+  <section class="week is-new" id="week" aria-labelledby="week-h">
+    <div class="hd"><h2 id="week-h" tabindex="-1">How a week goes</h2></div>
+    <ol class="films" id="steps" tabindex="0" aria-labelledby="week-h">
       <li class="s3 pan"><div class="s3__pic" id="s-pick" aria-hidden="true"></div><h3><b>1</b>Pick 3</h3><p>Three players, over or under. Real lines, free picks.</p></li>
       <li class="s3 pan"><div class="s3__pic" id="s-line" aria-hidden="true"></div><h3><b>2</b>Watch the line</h3><p>Hits move you up. Misses pull you down.</p></li>
       <li class="s3 pan s3--out"><div class="s3__pic" id="s-out" aria-hidden="true"></div><h3><b>3</b><span>Jake got <em>exiled</em></span></h3><p>Sorry, Jake. Best score in exile gets back in.</p></li>
     </ol>
   </section>
 
-  <section class="packs" id="packs" aria-labelledby="packs-h">
-    <a class="tease tease--pack" href="/cards" aria-labelledby="packs-h packs-go"><div class="tease__t"><h2 id="packs-h">A free pack every day</h2><p class="sub">Rip it open. Keep the cards. Fill a locker with every player.</p><span class="btn is-go btn--loud" id="packs-go">Open today's pack</span></div><div class="tease__pic" id="pack" aria-hidden="true"></div></a>
+  <section class="crew" id="crew" aria-labelledby="crew-h">
+    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Give it something to fight about. One link, everybody is in.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
+  </section>
+
+  <section class="four is-new" id="four" aria-labelledby="four-h">
+    <div class="hd"><h2 id="four-h">Start something</h2><a href="/games" id="four-all">All games</a></div>
+    <div class="tiles" id="four-l"><span class="skel four__w"></span><span class="skel four__w"></span><span class="skel four__w"></span><span class="skel four__w"></span></div>
+  </section>
+
+  <section class="three is-new" id="three" aria-labelledby="three-h">
+    <div class="hd three__hd"><div><h2 id="three-h">Alone on the couch?</h2><p class="sub">Three quick ones. New every morning.</p></div></div>
+    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span></div>
+  </section>
+
+  <section class="packs is-new" id="packs" aria-labelledby="packs-h">
+    <a class="tease tease--pack" href="/cards"><div class="tease__t"><h2 id="packs-h">A free pack every day</h2><p class="sub">Five cards. Fill a locker with every player.</p><span class="btn is-go btn--loud" id="packs-go">Rip it open</span></div><div class="tease__pic" id="pack" aria-hidden="true"></div></a>
   </section>
 
   <section class="hot" id="hot" aria-labelledby="hot-h" hidden>
@@ -107,17 +121,8 @@
     <div class="rail" id="hot-rail"></div>
   </section>
 
-  <section class="best" id="best" aria-labelledby="best-h" hidden>
-    <div class="hd"><h2 id="best-h">Best in the league</h2><a href="/players">See more</a></div>
-    <div class="rail" id="best-rail"></div>
-  </section>
-
   <section class="news" id="news" aria-labelledby="news-h">
-    <a class="tease tease--news" href="/paper" aria-labelledby="news-h news-go"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">The Daily Exile. Last night's games as a front page, fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
-  </section>
-
-  <section class="crew" id="crew" aria-labelledby="crew-h">
-    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Give it something to fight about. One link, everybody is in.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
+    <a class="tease tease--news" href="/paper"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">Last night as one loud front page. Fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
   </section>
 
   <footer class="foot2 fine"><p class="fine__b">Free. No money. No prizes. 18 and up.</p><nav aria-label="More"><a href="/rules">Rules</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/league">The weekly league with real slips</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></nav><p class="fine__s">Exile is a game between friends. Not a sportsbook, not part of any league or team. Coins are free and worth nothing.</p></footer>
@@ -139,6 +144,7 @@
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
 <script defer src="/pocket.js"></script>
+<script defer src="/rings.js"></script>
 <script defer src="/start.js"></script>
 </body>
 </html>
