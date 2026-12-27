@@ -273,23 +273,23 @@
   }
 
   /* Picks are in, and there is one loud thing to do, never two. Somebody is asleep: wake them. Nobody else is here yet: the panel that gets friends in stands up here (.is-lone).
-     Everybody is in: a reminder before the next picks lock (remind.js, football only, gone once games are on). When it is not the loud one it is a small tile below (acts). */
-  const early = tap => !tap && !!S.board && has() && S.board.status === "open" && !live(), lonely = () => !S.group || S.group.players < 2, bells = tap => early(tap) && sport === "nfl" && !!window.REMIND && REMIND.left();
+     Everybody is in: a reminder before the next picks lock (remind.js: pings, or the calendar, which only knows football. Gone once games are on). When it is not the loud one it is a small tile below (acts). */
+  const early = tap => !tap && !!S.board && has() && S.board.status === "open" && !live(), lonely = () => !S.group || S.group.players < 2, bells = tap => early(tap) && !!window.REMIND && REMIND.left(sport);
   function reminder(tap){
     const w = early(tap) && !lonely() ? S.group.waiting : [], t = names(w.map(first), 3); if (!w.length) return part("k-remind", bells(tap) && !lonely() ? ["remind"] : null, () => [REMIND.button()]);
     part("k-remind", ["poke", w], () => [btnIco("send", "Poke " + (t.length < 21 ? t : w.length > 1 ? w.length + " sleepers" : "the sleeper"), "btn btn--wide btn--loud is-go", () => invite("nudge"))]);
   }
-  document.addEventListener("ar-remind", () => { if (S && S.board) acts(tapping()); });
+  document.addEventListener("ar-remind", () => { if (S && S.board){ reminder(tapping()); acts(tapping()); } });
 
   /* small things to do once picks are in */
   function acts(tap){
     const b = S.board, g = S.group; if (tap || !has() || b.status !== "open") return part("k-acts", null); const swap = canPick(), slips = S.me.picks.some(real) && !S.me.picks.every(real);      /* only for somebody who has shown one. The first one is asked for in the menu */
-    const bell = bells(tap) && (lonely() || g.waiting.length > 0) && (REMIND.on() ? "Reminders on" : "Remind me");
+    const bell = bells(tap) && (lonely() || g.waiting.length > 0) && REMIND.word();
     part("k-acts", [swap, slips, g && g.code, live(), bell], () => {
       const act = (k, t, fn, id) => { const n = btn("", "act", fn); n.append(ico(k), el("span", null, t)); if (id) n.id = id; return n; }, L = [];
       if (swap) L.push(act("swap", "Swap picks", () => { edit = true; mine = S.me.picks.slice(); paint(); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); }, "k-swap"));
       if (slips) L.push(act("slip", "Another ticket", slip, "k-slip-go"));
-      if (bell) L.push(act("cal", bell, () => REMIND.open(), "k-bell"));
+      if (bell) L.push(act(REMIND.icon(), bell, () => REMIND.open(), "k-bell"));
       L.push(act("send", g ? "Bring a friend" : "Share", () => g ? invite("share") : EX.share({text:AR.now() < Date.parse(b.first_at) ? "My 3 are in. You have till " + whenZ(b.first_at) + "." : one("in", ["My 3 are in. Yours are a choice.", "My 3 are in. Where are yours?"]), url:location.origin + link()}))); return [h("div", "acts", ...L)];
     });
   }

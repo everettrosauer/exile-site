@@ -48,7 +48,22 @@
       "permanent": false
     }
   ],
+  "rewrites": [
+    {
+      "source": "/api/sports",
+      "destination": "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/sports?forceFunctionRegion=us-east-1"
+    }
+  ],
   "headers": [
+    {
+      "source": "/api/sports",
+      "headers": [
+        {
+          "key": "x-vercel-enable-rewrite-caching",
+          "value": "1"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

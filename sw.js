@@ -5,6 +5,7 @@
      1. Opening one of the pages in PAGES. Network first. When the network is dead, or silent for WAIT ms, the page comes from the copy this
         phone kept. No copy yet: /offline, which has a small game in it (after LONG ms of silence).
      2. /app/kept/..., an address that exists only in here: the files of a kept page.
+     3. Pings (the last part of this file). They have nothing to do with pages and files: a ping comes in, a ping is tapped, that is all.
    Everything else (/classic, /play, /matchup, /league, /account, /join, /rules, /special, site.js, app.js, every picture, every call to supabase.co)
    gets no respondWith at all. Browsers that know addRoutes do not even wake this worker for them.
 
@@ -15,14 +16,15 @@
    refresh later" and no fallback for single scripts: a page is all network or all copy.
 
    KILL SWITCH. Set OFF to true and deploy. Browsers look at this file on every visit (it is never cached, see shell.js), the new one takes over at
-   once, throws all copies away and removes itself. Nobody has to do anything, open pages keep running. Do not just delete the file:
+   once, throws all copies away, turns the pings of this phone off and removes itself. Nobody has to do anything, open pages keep running. The next page
+   with push.js then has the phone forgotten on the other end too (it reads the line with OFF in this file, so leave that line as it is). Do not just delete the file:
    a 404 leaves the old worker in place. (On the page side the same: shell:false in config.js.)
    Changed how things are kept? Give KEPT a new number, the old copies go away by themselves. A new page? Add its name to PAGES.
    "home" in PAGES is the front page, /. */
 "use strict";
 const OFF = false, KEPT = "exile-kept-2", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island how").split(" "));
+  + "iq tiers wheel squares bingo playoffs bracket call rundown group tv duel draft kick threes rookie trade island how").split(" "));
 const ALONE = ["kick", "threes", "rookie"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const TYPE = {html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
 const MAY = /^\/(?:[\w-]+\.(?:js|css)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition */
@@ -36,7 +38,7 @@ self.addEventListener("install", e => {
 });
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (OFF ? k.startsWith("exile-") : k.startsWith("exile-kept-") && k !== KEPT) await caches.delete(k);
-  if (OFF) return self.registration.unregister();
+  if (OFF){ const s = await phone().catch(() => null); if (s) await s.unsubscribe().catch(() => {}); for (const w of await tabs()) w.postMessage({do:"off"}); return self.registration.unregister(); }
   await self.clients.claim();
 })()));
 
@@ -99,3 +101,33 @@ self.addEventListener("message", e => {
   if (d.do === "look" && PAGES.has(p)) e.waitUntil(edition(p, "no-cache", false, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})));      /* is there a new version of the page that is open? */
   if (d.do === "all") e.waitUntil((async () => { for (const q of PAGES) if (!await record(q)) await keep(q).catch(() => {}); say({id:"all"}); })());      /* Exile on the home screen: every page works on the plane, also the ones not opened yet */
 });
+
+/* ---------- pings. The other end sends {title, body, url, tag, kind}. push.js turns them on and off and listens to what is said to the page in here ----------
+   A ping is always shown, also one that can not be read. The one exception: the very page it is about is open and in sight. Then that page gets it and says it in its own small
+   bar, and only when the page does not answer it is shown after all. Safari gets no exception: it takes the pings away from a site that keeps three to itself.
+   "hello" is the one somebody asked for to see that it works (Send me one now): that one is always a real one, and always buzzes.
+   Whatever a ping says, a tap never leads anywhere but to our own site. */
+const tabs = () => self.clients.matchAll({type:"window", includeUncontrolled:true}), phone = async () => self.registration.pushManager ? self.registration.pushManager.getSubscription() : null;
+const STRICT = /applewebkit/i.test(navigator.userAgent) && !/chrome|chromium|android/i.test(navigator.userAgent), FRONT = "/knockout";
+const inside = to => { try { const u = new URL(typeof to === "string" && to ? to : FRONT, location.origin); if (u.origin === location.origin) return u.pathname + u.search + u.hash; } catch (_) {} return FRONT; };
+const at = (w, to, loose) => { const a = new URL(w.url), b = new URL(to, location.origin), n = p => p.replace(/\/$/, ""); return n(a.pathname) === n(b.pathname) && [...b.searchParams].every(([k, v]) => a.searchParams.get(k) === v || (loose && !a.searchParams.has(k))); };      /* is this tab on that page? loose: an address that does not say which league or group may be the one */
+const heard = (w, m) => new Promise(ok => { const c = new MessageChannel(); c.port1.onmessage = () => ok(true); setTimeout(() => ok(false), 900); try { w.postMessage(m, [c.port2]); } catch (_) { ok(false); } });
+self.addEventListener("push", e => { if (!OFF) e.waitUntil(ping(e.data)); });
+async function ping(data){
+  let d = null; try { d = data.json(); } catch (_) {} if (!d || typeof d !== "object" || Array.isArray(d)) d = {}; const word = (x, n) => typeof x === "string" ? x.trim().slice(0, n) : "", has = word(d.title, 90) || word(d.body, 240);
+  const m = {title:word(d.title, 90) || "Exile", body:word(d.body, 240) || (has ? "" : "Something happened in your group. Take a look."), url:inside(d.url), kind:word(d.kind, 20)}; m.tag = word(d.tag, 80) || m.kind || "exile";
+  const had = (await self.registration.getNotifications({tag:m.tag}).catch(() => [])).filter(n => n.tag === m.tag);
+  if (!STRICT && m.kind !== "hello") for (const w of await tabs().catch(() => [])) if (w.visibilityState === "visible" && at(w, m.url, true) && await heard(w, Object.assign({do:"ping"}, m))){ had.forEach(n => n.close()); return; }
+  return self.registration.showNotification(m.title, {body:m.body, tag:m.tag, icon:"/app/icon-192.png", badge:"/app/badge-96.png", vibrate:[70, 50, 110], renotify:had.length > 0 && (m.kind === "hello" || !had.some(n => ((n.data || {}).kind || "") === m.kind)), data:{url:m.url, kind:m.kind}});      /* the same thing again takes the place of the old one without another buzz */
+}
+self.addEventListener("notificationclick", e => { e.notification.close(); if (!OFF) e.waitUntil(lead(inside((e.notification.data || {}).url))); });
+async function lead(to){      /* a tab that is there already, then any of the new pages, then any page of ours, then a new one */
+  const all = await tabs(), ours = all.filter(w => pageOf(new URL(w.url))), w = all.find(x => at(x, to)) || ours.find(x => x.focused) || ours.find(x => x.visibilityState === "visible") || ours[0] || all[0];
+  if (w) try { await w.focus().catch(() => {}); if (at(w, to)) return; if (await w.navigate(to).catch(() => null) || await heard(w, {do:"go", url:to})) return; } catch (_) {}
+  return self.clients.openWindow(to);
+}
+/* The browser threw the address of this phone away. A new one right here, and the next page with push.js sees that it is another one and passes it on (only a page knows who is logged in) */
+self.addEventListener("pushsubscriptionchange", e => { if (!OFF) e.waitUntil((async () => {
+  if (!e.newSubscription && !await phone().catch(() => null)){ const was = e.oldSubscription && e.oldSubscription.options, t = await fetch("/config.js", {cache:"no-cache"}).then(r => r.text()).catch(() => ""), key = (/\bpush\s*:\s*["']([\w-]{40,})["']/.exec(t) || [])[1] || (!t && was && was.applicationServerKey); if (key) await self.registration.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:key}).catch(() => {}); }
+  for (const w of await tabs()) w.postMessage({do:"moved"});
+})()); });

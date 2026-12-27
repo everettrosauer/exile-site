@@ -36,7 +36,7 @@
 /* the rows */
 .rk-rows{margin-top:18px} .rk-rows li{min-width:0} .rk .guy--bot svg{overflow:visible} .rk-who{min-width:0} .rk-who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .rw.is-me small{color:#E3E9FF} .rw.is-me .rw__k{color:#fff} .rw .guy.is-me::after{display:none} .rw.is-asleep{opacity:.82} .rw.is-asleep .rw__v{color:var(--mute);font-size:1.15rem}
 .rk-dots{margin:6px 0;text-align:center;color:var(--mute);font-weight:800}
-.rk-wait{margin-top:18px} .rk-wait__h{display:flex;align-items:center;gap:14px;margin-bottom:16px} .rk-wait__h p,.rk-bots p{margin:5px 0 0;font-size:.88rem;line-height:1.4;color:#D3DCFF} .rk-wait .guys .guy{width:44px} .rk-wait .guys .guy+.guy{margin-left:-20px}
+.rk-wait{margin-top:18px} .rk-wait__h{display:flex;align-items:center;gap:14px;margin-bottom:16px} .rk-wait__h>div{min-width:0;overflow-wrap:anywhere} .rk-wait__h p,.rk-bots p{margin:5px 0 0;font-size:.88rem;line-height:1.4;color:#D3DCFF} .rk-wait .guys .guy{width:44px} .rk-wait .guys .guy+.guy{margin-left:-20px}
 .rk-bots{margin-top:22px;text-align:center} .rk-bots__f{display:flex;justify-content:center;margin:-2px 0 12px} .rk-bots__f svg{width:58px;height:auto;margin:0 -2px;filter:drop-shadow(0 6px 6px rgba(2,6,32,.4))} .rk-bots p{max-width:36ch;margin:8px auto 16px} .rk .rk-wait .btn,.rk .rk-bots .btn{display:flex;align-items:center;justify-content:center;gap:8px}
 
 /* you, always in sight */

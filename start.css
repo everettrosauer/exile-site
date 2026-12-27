@@ -252,3 +252,4 @@ body.in-danger .arena::after{content:"";position:absolute;inset:0;background:rad
 @media (min-width:1000px){.how20{gap:11px;margin:0 0 16px;padding:6px 20px 6px 7px;font-size:.98rem} .how20:hover{background:rgba(40,60,190,.75)} .how20__o{width:48px;height:48px}}
 @media (prefers-reduced-motion:reduce){.how20__o i{animation:none}}
 @media (max-width:374px) and (max-height:759px){.how20{right:-8px;gap:5px} .how20__o{width:35px;height:35px}}
+.now__b .poke{white-space:normal;overflow-wrap:anywhere}

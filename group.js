@@ -123,9 +123,10 @@
 
   /* what to do now: pick if you have not, otherwise bring somebody */
   function go(){
-    const v = V, b = v.b, me = v.s.me, open = b && b.status === "open" ? b.lines.filter(l => !AR.shut_(l)).length : 0, need = open >= 3 && !(me && me.picks.length), url = "/knockout" + (v.sp === "nba" ? "?league=nba" : ""), left = need ? Date.parse(b.first_at) - AR.now() : 0, ask = v.sp !== "nba" && !!window.REMIND && REMIND.left();
+    const v = V, b = v.b, me = v.s.me, open = b && b.status === "open" ? b.lines.filter(l => !AR.shut_(l)).length : 0, need = open >= 3 && !(me && me.picks.length), url = "/knockout" + (v.sp === "nba" ? "?league=nba" : ""), left = need ? Date.parse(b.first_at) - AR.now() : 0, ask = !!window.REMIND && REMIND.left(v.sp);
     part("g-go", [need, v.g.id, v.g.code, url, v.g.players, ask], () => { const a = h("a", "btn btn--loud" + (need ? " is-go" : ""), ico("cup"), need ? "Pick your 3" : "The board"); a.href = url; const add = btnIco("add", "Bring a friend", "btn btn--loud" + (need ? "" : " is-go"), invite), n = el("b"), t = need && left > 0 ? h("p", "ggo__t", ico("clock"), "Picks lock in ", AR.count(n, b.first_at, () => load(true))) : null, bell = ask ? REMIND.chip() : null; return need ? [a, add, t, bell] : [add, a, bell]; });
   }
+  document.addEventListener("ar-remind", () => { if (V) go(); });
 
   /* ---------- the line: the table as a race to 3 hits ---------- */
   const T = {root:null, nodes:new Map()}, D = {root:null, nodes:new Map()}; let fold = true;

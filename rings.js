@@ -24,7 +24,7 @@
   R.face = k => {
     const dice = AR.rng("rings " + AR.day() + " " + k), one = (list) => list[Math.floor(dice() * list.length)], mine = R.favs()[0];
     if (k === "last"){ const lg = AR.chose() || (dice() < .5 ? "nfl" : "nba"), t = one(ART.all[lg]); return AR.dye(h("span", "ring__a", ART.mark(t, lg)), t, lg); }
-    if (k === "tonight"){ const t = one(ART.all.nba); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), "nba")), t, "nba"); }
+    if (k === "tonight"){ const d = new Date(AR.now()), lg = [0, 1, 4].includes(d.getDay()) && (d.getMonth() > 7 || d.getMonth() < 2) ? "nfl" : "nba", t = one(ART.all[lg]); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), lg)), t, lg); }      /* Sunday, Monday and Thursday in the season belong to football */
     if (k === "hot") return h("span", "ring__a is-flame", R.flame());
     if (k === "you") return h("span", "ring__a", R.who("happy"));
     if (k === "hurt") return h("span", "ring__a is-patch", R.patch());

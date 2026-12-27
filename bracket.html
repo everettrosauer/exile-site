@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Playoff bracket | Exile</title>
+<meta name="description" content="Pick 13 winners, call the Super Bowl, and put the whole group chat in one link. No login.">
+<link rel="canonical" href="https://www.joinexile.com/bracket">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Who has the best bracket?">
+<meta property="og:description" content="13 picks, one champion, one link for the whole chat. Last place gets exiled.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.joinexile.com/bracket">
+<meta property="og:image" content="https://www.joinexile.com/og/bracket.jpg?v=1">
+<meta property="og:image:alt" content="Two helmets crash under a gold trophy over the words Who has the best bracket?">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/bracket.css">
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main bk">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <header class="bk-hero">
+    <h1>Playoff bracket</h1>
+    <div class="bk-lg" id="bk-lg"><span class="skel bk-sk--lg"></span></div>
+    <div class="bk-hero__r"><div class="tags" id="bk-tags"><span class="tag2">NFL playoffs</span></div><p class="sub" id="bk-sub">13 picks. One champion.</p></div>
+  </header>
+  <div class="bk-tells" id="bk-tell" hidden></div>
+  <div class="seg bk-tabs" id="bk-tabs" role="group" aria-label="My bracket or the pool" hidden></div>
+  <div class="bk-main" id="bk-main" data-view="pick" aria-busy="true"><div class="skel bk-sk"></div></div>
+  <section class="bk-treebox" id="bk-treebox" aria-label="The bracket"><p class="bk-hint" id="bk-hint">Your tree. It fills up while you pick.</p><div class="bk-tree" id="bk-tree"><div class="skel bk-sk--tree"></div></div></section>
+  <section class="bk-fine" id="bk-fine"><h2 class="bk-fine__h">Points</h2><ul class="bk-pts" aria-label="Points for a right pick"><li><b>1</b><span>Wild Card</span></li><li><b>2</b><span>Divisional</span></li><li><b>4</b><span>Title game</span></li><li class="is-sb"><b>8</b><span>Super Bowl</span></li></ul><p>A Wild Card upset counts 2. After that round the lowest seed left plays the 1 seed. Same points at the end? Whoever is closer to the points in the Super Bowl wins.</p><p>This is a game between friends. The link holds everything, so somebody who really wants to cheat can. Don't be that friend.</p></section>
+  <footer class="foot2">Free to play. No money, no prizes.<br><a href="/playoffs">Playoff machine</a><a href="/games">All games</a><a href="/scores">Live scores</a></footer>
+</main>
+
+<div class="bk-print" id="bk-print" hidden></div>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/playoffs-brain.js"></script>
+<script defer src="/bracket.js"></script>
+</body>
+</html>

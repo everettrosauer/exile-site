@@ -10,7 +10,7 @@
   --pan:linear-gradient(180deg,#1A2A92 0,#111E70 46%,#0B1450 100%); --ring:inset 0 0 0 1px rgba(170,190,255,.24); --drop:0 22px 34px -20px rgba(2,6,32,.95);
   --disp:"Saira","Saira Condensed","Arial Narrow",system-ui,sans-serif; --spring:cubic-bezier(.3,1.5,.5,1); --pad:max(clamp(14px,4vw,28px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); --tabs:0px; color-scheme:dark;
 }
-body.ar{background:#0A1440;overflow-x:clip;letter-spacing:-.005em}
+body.ar{background:#0A1440;overflow-x:clip;letter-spacing:-.005em;overflow-wrap:break-word}      /* a friend may be called anything: a word that is wider than its box breaks, nothing else changes */
 body.ar::before{display:none}
 html.signed-in body.ar{padding-bottom:0}
 @media (max-width:899px){:root,:root[data-theme="night"]{--tabs:calc(74px + env(safe-area-inset-bottom,0px))} html body.ar,html.signed-in body.ar{padding-bottom:var(--tabs)}}
@@ -97,6 +97,8 @@ html.signed-in body.ar{padding-bottom:0}
 .ar .btn.is-go::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(100deg,transparent,rgba(60,87,243,.26),transparent);transform:translateX(-140%) skewX(-18deg);animation:kshine 2.6s ease-in-out 5;pointer-events:none}
 @keyframes kshine{0%,35%{transform:translateX(-140%) skewX(-18deg)}80%,100%{transform:translateX(360%) skewX(-18deg)}}
 .ar .actions{gap:12px}
+/* large letters set in the browser or the phone (arena.js looks): nothing is pushed off the screen, it takes one more line */
+html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big-text .ar .btn{line-height:1.1;min-width:0;text-wrap:balance} .big-text .ar .btn--loud{line-height:1} .big-text .ar :is(.hd,.td-bar,.pl-ctl,.ln-bar,.tags,.gtop__t,.pk-nav){flex-wrap:wrap} .big-text .ar .pk-week{flex:1 1 100%} .big-text .ar :is(.pl-ctl,.ln-bar){grid-template-columns:minmax(0,1fr)} .big-text .ar .seg{max-width:100%} .big-text .tag2{height:auto;padding-top:5px;padding-bottom:5px}
 /* icon tiles: a row of small things to do */
 .acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:9px}
 .act{--up:3px;display:grid;justify-items:center;align-content:center;gap:8px;min-height:78px;padding:10px 6px;border:0;border-radius:18px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.07));box-shadow:var(--ring),0 var(--up) 0 rgba(3,8,40,.75);color:#fff;font:600 .74rem/1.15 var(--ui);text-align:center;text-decoration:none;cursor:pointer;transition:transform .08s,box-shadow .08s;-webkit-tap-highlight-color:transparent}

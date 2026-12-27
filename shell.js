@@ -40,7 +40,7 @@
   /* ---------- sounds. Everything is made of sine waves and soft noise and goes through one low filter, so nothing is ever shrill ----------
      iPhones: a page may only make sound after a touch, a call or the lock screen leaves the sound "interrupted" (a touch wakes it, a new one is made when it does not),
      and "ambient" means it mixes with the player's music and stays quiet when the phone is on silent. That is right for a game. */
-  let on = !!AR.store.get("sound"), C = null, OUT = null, HISS = null; const last = {};
+  let on = !!AR.store.get("sound"), hot = false, C = null, OUT = null, HISS = null; const last = {};      /* hot: somebody has touched this page. Before that not a sound, whatever was switched on yesterday */
   const chain = c => { const g = c.createGain(), f = c.createBiquadFilter(), k = c.createDynamicsCompressor(); g.gain.value = .62; f.type = "lowpass"; f.frequency.value = 6800; f.Q.value = .3; k.threshold.value = -16; k.ratio.value = 5; k.attack.value = .003; k.release.value = .16; g.connect(f); f.connect(k); k.connect(c.destination); return g; };
   const noise = c => { if (c === C && HISS) return HISS; const b = c.createBuffer(1, c.sampleRate * 1.6, c.sampleRate), d = b.getChannelData(0); let was = 0; for (let i = 0; i < d.length; i++){ was = was * .32 + (Math.random() * 2 - 1) * .68; d[i] = was; } if (c === C) HISS = b; return b; };
   const shape = (c, out, t, a, v, d) => { const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + a + d); g.connect(out); return g; };
@@ -68,9 +68,9 @@
     if (C && C.state !== "closed"){ const old = C; hold(() => old.resume().catch(() => {})); setTimeout(() => { if (C === old && !document.hidden && old.state !== "running"){ C = OUT = HISS = null; hold(() => old.close().catch(() => {})); } }, 700); return; }
     hold(() => { C = new A({latencyHint:"interactive"}); HISS = null; OUT = chain(C); if (C.state !== "running") C.resume().catch(() => {}); });
   };
-  ["pointerup", "touchend", "click", "keydown"].forEach(k => addEventListener(k, wake, {capture:true, passive:true}));
+  ["pointerup", "touchend", "click", "keydown"].forEach(k => addEventListener(k, e => { if (e.isTrusted || window.__test) hot = true; if (hot) wake(); }, {capture:true, passive:true}));
   document.addEventListener("visibilitychange", () => { if (!C) return; if (document.hidden) hold(() => C.suspend().catch(() => {})); else if (on) hold(() => C.resume().catch(() => {})); });
-  const snd = (name, o) => { o = o || {}; if (!on || !V[name] || document.hidden) return false; if (!C) wake(); if (!C || !OUT) return false; const at = performance.now(); if (at - (last[name] || -99) < 45) return false; last[name] = at;
+  const snd = (name, o) => { o = o || {}; if (!on || !hot || !V[name] || document.hidden) return false; if (!C) wake(); if (!C || !OUT) return false; const at = performance.now(); if (at - (last[name] || -99) < 45) return false; last[name] = at;
     const go = () => hold(() => V[name](C, OUT, C.currentTime + .004, Math.max(.4, Math.min(2.5, o.pitch || 1)), Math.max(0, Math.min(1.4, o.vol === undefined ? 1 : o.vol)))); if (C.state === "running") go(); else { const c = C; c.resume().then(() => { if (c === C && performance.now() - at < 350) go(); }).catch(() => {}); } return true; };
   AR.snd = snd;
   /* the kit's moments. A page that calls them gets the sound for free */
@@ -86,7 +86,8 @@
 
   /* the speaker in the top bar. It stands left of what is there already, so nothing moves when it comes */
   const SPK = '<path class="spk__b" d="M4 9.700h3.200L11.600 6v12l-4.400-3.700H4z"/>', spk = btn("", "spk", () => sound(!on)); spk.id = "sh-snd"; spk.append(draw("0 0 24 24", SPK + '<g class="spk__on"><path d="M14.900 9.300a4 4 0 0 1 0 5.400"/><path d="M17.500 6.900a7.400 7.400 0 0 1 0 10.200"/></g><path class="spk__off" d="M15.300 9.800l4.500 4.500M19.800 9.800l-4.500 4.500"/>', "ico"));
-  const paint = () => { spk.setAttribute("aria-pressed", String(on)); spk.setAttribute("aria-label", "Sounds"); spk.title = on ? "Sounds are on" : "Sounds are off"; };
+  const paint = () => { document.querySelectorAll('.st[role="switch"]').forEach(n => { if (/^Sound/.test(n.textContent)) n.setAttribute("aria-checked", String(on)); });      /* the switch on /me says the same */
+    spk.setAttribute("aria-pressed", String(on)); spk.setAttribute("aria-label", "Sounds"); spk.title = on ? "Sounds are on" : "Sounds are off"; };
   function sound(v){ if (v === undefined) return on; on = !!v; AR.store.set("sound", on ? true : null); paint(); if (on){ wake(); snd("coin"); AR.toast(ios && !AR.store.get("heard") ? "Sounds on. Hear nothing? Take the phone off silent." : "Sounds on."); AR.store.set("heard", true); } else { AR.toast("Sounds off."); if (C) hold(() => C.suspend().catch(() => {})); } return on; }
   addEventListener("storage", e => { if (e.key === "exile_sound"){ on = !!AR.store.get("sound"); paint(); } });
   const bar = document.querySelector(".top__in"), nav = bar && bar.querySelector("nav"); if (nav){ paint(); dressed.then(() => bar.insertBefore(spk, nav)); }
