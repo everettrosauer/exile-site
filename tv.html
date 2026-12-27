@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TV mode | Exile</title>
+<meta name="description" content="Put Exile on the big screen. Live NFL and NBA scores and your group's table, all Sunday long.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0A1440">
+<meta property="og:title" content="Put this on the TV.">
+<meta property="og:description" content="Live NFL and NBA scores and your group's table on the big screen, all game day long.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/tv.jpg?v=1">
+<meta property="og:image:alt" content="Five characters on a couch with foam fingers watch a giant TV that says Put it on the TV.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/tv.css">
+</head>
+<body class="ar tv">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- the big screen: laptops, TVs, tablets on their side -->
+  <div class="tvs" id="tv">
+    <div class="tvs__top">
+      <span class="tvs__mark">Exile<b>TV</b></span>
+      <span class="tvs__what" id="tv-what"></span>
+      <span class="tvs__lost" id="tv-lost" hidden></span>
+      <span class="tvs__week" id="tv-week"></span>
+      <b class="tvs__clock" id="tv-clock"></b>
+    </div>
+    <section class="tvs__stage" id="tv-stage" aria-label="On now"><div class="wait"><span class="skel wait__a"></span><span class="skel wait__b"></span><span class="skel wait__a"></span></div></section>
+    <div class="tvs__line" aria-hidden="true"><i id="tv-line"></i></div>
+    <div class="tvs__foot">
+      <div class="bug" id="tv-bug"></div>
+      <div class="tick" id="tv-tick" aria-hidden="true"><div class="tick__in"></div></div>
+    </div>
+    <div class="flash" id="tv-flash" role="status"></div>
+    <div class="wipe" id="tv-wipe" aria-hidden="true"><i></i><i></i><i><b></b></i></div>
+    <div class="pause" id="tv-pause" hidden><span></span>Paused</div>
+    <div class="keys" id="tv-keys"></div>
+    <div class="open" id="tv-open">
+      <div class="open__in">
+        <p class="open__k">You are the network now</p>
+        <h1 class="open__t">Exile<b>TV</b></h1>
+        <p class="open__s">Live scores, your group and the red line. It runs by itself all day.</p>
+        <button class="btn btn--loud is-go open__go" type="button" id="tv-full">Full screen</button>
+        <button class="open__skip" type="button" id="tv-skip">Start without it</button>
+        <ul class="open__keys"><li><kbd>Space</kbd> pause</li><li><kbd>&larr;</kbd><kbd>&rarr;</kbd> change the scene</li><li><kbd>F</kbd> full screen</li></ul>
+      </div>
+    </div>
+    <noscript><p>TV mode needs JavaScript. Turn it on and reload.</p></noscript>
+  </div>
+
+  <!-- a phone in the hand -->
+  <div class="tvp ar-main ar-main--slim" id="tv-phone">
+    <span class="tvp__art" id="tv-art" aria-hidden="true"></span>
+    <h2 class="tvp__t">Open this on the big screen</h2>
+    <p class="sub">Your group and every live score, on the TV, all day. Your phone is too small for this much yelling.</p>
+    <div class="tvp__url"><small>Type this on a laptop</small><b id="tv-url">joinexile.com/tv</b></div>
+    <button class="btn btn--wide btn--loud is-go" type="button" id="tv-send">Send me the link</button>
+    <div class="hd"><h2>Get it on the TV</h2></div>
+    <ol class="how" id="tv-how">
+      <li><span class="how__a" data-how="cable"></span><span><b>Cable</b><span>HDMI from the laptop to the TV. Always works.</span></span></li>
+      <li><span class="how__a" data-how="cast"></span><span><b>No cable, Chrome</b><span>Open the menu in Chrome, tap Cast, pick your TV.</span></span></li>
+      <li><span class="how__a" data-how="air"></span><span><b>No cable, Mac</b><span>Open Control Center, tap Screen Mirroring, pick your TV.</span></span></li>
+      <li><span class="how__a" data-how="turn"></span><span><b>Got a tablet?</b><span>Lay it on its side. The show starts by itself.</span></span></li>
+    </ol>
+    <a class="btn btn--wide btn--ghost" href="/scores">Just show me the scores</a>
+  </div>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/qr.js"></script>
+<script defer src="/tv.js"></script>
+</body>
+</html>

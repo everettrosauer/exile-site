@@ -1,6 +1,6 @@
 /* The arcade hall: every game of Exile on one page. On top what is left to do today: a punch card with a hole for each of the seven daily games,
    the flame, the level and the coins, and a machine that picks a game for people who can not. Below the hall itself: the knockout as a poster
-   with its next board, the coin games, the daily games with today's result for the NFL and the NBA on them, and three tiles still under a cloth.
+   with its next board, the coin games, the daily games with today's result for the NFL and the NBA on them, what to play while a game is on, and what is made for the group chat.
    Reads AR.arcade("me") and the knockout boards. Works without a login: then this device knows what was played. */
 (function(){
   "use strict";
@@ -11,13 +11,7 @@
 
   const buzz = AR.buzz; AR.buzz = ms => { if (!navigator.userActivation || navigator.userActivation.hasBeenActive) buzz(ms); };      /* a page that was not touched yet may not shake the phone, and Chrome complains about it */
 
-  /* ---------- two drawings only this page needs: a gold jersey, and the cloth over what is not open yet ---------- */
-  const NAVY = "#0A1440", ICE = "#EAF0FF", J = "M35 4C29 8 20 11 12 15 7 18 4 24 2 32L0 46C0 49 1 50 3 51L18 55C21 55 22 54 23 51L25 43V86C25 90 27 92 31 92H69C73 92 75 90 75 86V43L77 51C78 54 79 55 82 55L97 51C99 50 100 49 100 46L98 32C96 24 93 18 88 15 80 11 71 8 65 4 62 12 56 17 50 17 44 17 38 12 35 4Z";
-  const svg = (inner, w, ht) => { const d = el("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" aria-hidden="true" focusable="false">${inner}</svg>`; return d.firstChild; }, fade = (id, ...c) => `<defs><linearGradient id="${id}" x1=".2" y1="0" x2=".5" y2="1">${c.map((q, i) => `<stop offset="${i / (c.length - 1)}" stop-color="${q}"/>`).join("")}</linearGradient></defs>`;
-  const die = (d, z) => [[17, "#030720", 6, .45], [17, ICE, 0, 1], [8, NAVY, 0, 1]].map(([w, c, y, o]) => `<path d="${d}" transform="translate(0 ${y / z})" opacity="${o}" fill="${c}" stroke="${c}" stroke-width="${w / z}" stroke-linejoin="round"/>`).join("");
-  const goldJersey = () => svg(fade("ga-gold", "#FFF3BF", "#FFD25E", "#F5A81C") + `<g transform="translate(14 20) scale(1.720)">${die(J, 1.72)}<path d="${J}" fill="url(#ga-gold)"/><path d="M35 4C38 12 44 17 50 17 56 17 62 12 65 4 58 7 42 7 35 4Z" fill="#060C33"/><path d="M35 4C38 12 44 17 50 17 56 17 62 12 65 4M1 41L23 47M99 41L77 47" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="49" y="76" text-anchor="middle" font-family="Saira" font-weight="900" font-style="italic" font-size="52" fill="#7A4300">1</text></g>`, 200, 200);
-  const CLOTH = "M46 20C70 12 130 12 154 20 170 26 176 40 179 60 183 96 186 140 194 178 184 190 172 178 160 188 148 194 138 180 124 188 112 194 102 180 88 188 76 194 66 180 52 188 40 194 28 178 6 178 14 140 17 96 21 60 24 40 30 26 46 20Z";
-  const cloth = () => svg(fade("ga-cob", "#8CA1FF", "#4661F6", "#2437C9") + die(CLOTH, 1) + `<path d="${CLOTH}" fill="url(#ga-cob)"/><path d="M52 40C46 84 40 134 32 182M100 34C98 90 96 140 92 186M150 40C154 84 160 134 166 182" fill="none" stroke="#1C2DB4" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M70 36C66 80 62 120 58 158M126 34C130 80 132 120 134 156" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".32"/><path d="M34 52C38 36 48 30 62 28" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".85"/><text x="100" y="128" text-anchor="middle" font-family="Saira" font-weight="900" font-style="italic" font-size="74" fill="#fff">?</text>`, 200, 206);
+  const svg = (inner, w, ht) => { const d = el("div"); d.innerHTML = `<svg viewBox="0 0 ${w} ${ht}" aria-hidden="true" focusable="false">${inner}</svg>`; return d.firstChild; };
   const sticker = AR.sticker;
 
   /* ---------- what was played ---------- */
@@ -51,7 +45,7 @@
 
   /* ---------- the machine: spins through the games and stops on one you have not played today ---------- */
   let spun = null, turning = false;
-  const cell = g => { const c = h("span", "reel__c tile--" + g.k, sticker(g.k)); return c; }, tileOf = k => document.querySelector('.ghall [data-g="' + k + '"], .ggrid [data-g="' + k + '"]');
+  const cell = g => { const c = h("span", "reel__c tile--" + g.k, sticker(g.k)); return c; }, tileOf = k => document.querySelector('.ghall [data-g="' + k + '"], .ggrid [data-g="' + k + '"], .gmore [data-g="' + k + '"]');
   function machine(){
     const at = $("g-slot"), strip = h("div", "reel__s", cell(AR.GAMES[4]), cell(AR.GAMES[5])), reel = h("div", "reel", el("i", "reel__p"), el("i", "reel__p"), strip), t = el("h2", null, "Can't decide?"), p = el("p", null, "Let the machine do it."), b = h("div", "sm__b"), live = el("span", "sr"), box = h("div", "sm", reel, h("div", null, t, p, b), live), bulbs = h("i", "bulbs", svg([0, 1, 2, 3].map(() => '<rect width="100%" height="100%" rx="19"/>').join(""), 1, 1)); bulbs.firstChild.removeAttribute("viewBox"); reel.setAttribute("aria-hidden", "true"); live.setAttribute("role", "status");
     const go = AR.btnIco("dice", "Pick one for me", "btn is-go", spin); b.append(go); box.append(bulbs); at.replaceChildren(box); const lamps = () => { try { const r = [...bulbs.querySelectorAll("rect")], n = Math.round(r[0].getTotalLength() / 40); if (n) r.forEach(x => x.setAttribute("pathLength", n * 40)); } catch (_) {} }; lamps(); addEventListener("resize", lamps);      /* a whole number of bulbs, so none is cut at the corner */
@@ -92,10 +86,9 @@
       const t = h("article", "gt tile--" + g.k, a, top ? h("span", "gt__m", ico("star"), "Best ", el("b", null, AR.num(top))) : null, st); t.dataset.g = g.k; return lean(t);
     }));
   }
-  function next(){
-    const LIST = [["Group slip", "Everybody adds one pick. If it hits, the whole group wins coins.", () => sticker("slips")], ["Gold jersey", "Best score of the week wears it. Nobody can exile you in it.", goldJersey], ["Last words", "One message on your way out. Make it count.", () => STK.guy("dead", "last-words", "none")]];
-    AR.fill("g-next", ...LIST.map(([t, d, art]) => { const b = btn("", "gc", () => { const on = b.getAttribute("aria-expanded") !== "true"; b.parentNode.querySelectorAll(".gc").forEach(x => x.setAttribute("aria-expanded", String(x === b && on))); AR.buzz(10); if (on) AR.toast(t + " is not open yet. We are building it."); }); b.append(h("span", "gc__w", h("span", "gc__i", art()), h("span", "gc__c", cloth())), h("span", "gc__k", ico("lock")), el("b", null, t), el("small", null, d)); b.setAttribute("aria-expanded", "false"); return b; }));
-    AR.fill("g-around", ...[["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"], ["paper", "Paper"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t)));
+  function more(){
+    ["live", "chat"].forEach(kind => AR.fill("g-" + kind, ...AR.GAMES.filter(g => g.kind === kind).map(g => { const t = AR.tile(g); t.dataset.g = g.k; return lean(t); })));
+    AR.fill("g-around", ...[["rundown", "Rundown"], ["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"], ["paper", "Paper"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t)));
   }
 
   /* ---------- reading ---------- */
@@ -103,7 +96,7 @@
   async function load(){ try { S.me = await AR.arcade("me"); S.err = ""; } catch (e) { S.err = e.message; } draw(); }
   async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); }
   $("g-tags").replaceChildren(AR.tag([ico("cal"), new Intl.DateTimeFormat("en-US", {weekday:"long", month:"long", day:"numeric", timeZone:"UTC"}).format(new Date(AR.day() + "T12:00:00Z"))]), AR.tag("Always free"));
-  next(); machine(); load(); boards();
+  more(); machine(); load(); boards();
   addEventListener("pageshow", e => { if (e.persisted){ load(); boards(); } });      /* back from a game: the card has to show the new hole */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 20e3){ load(); boards(); } });
 })();

@@ -166,7 +166,8 @@
   };
   /* The big moment, over everything. Goes away by itself, or on a tap. o: {title, text, art:[nodes], confetti, ms} */
   AR.boom = o => new Promise(done => {
-    const n = h("div", "boom", h("div", null, o.art ? h("div", "boom__art", ...o.art) : null, AR.loud(el("strong"), o.title), o.text ? el("p", null, o.text) : null)); n.setAttribute("role", "status"); over(n); if (o.confetti !== 0) AR.confetti(o.confetti || 120); AR.buzz([18, 40, 30]);
+    const n = h("div", "boom", h("div", null, o.art ? h("div", "boom__art", ...o.art) : null, AR.loud(el("strong"), o.title), o.text ? el("p", null, o.text) : null)); n.setAttribute("role", "status"); over(n); const big = n.querySelector("strong"), room = innerWidth - 40; for (let k = 1; k > .38 && big.scrollWidth > Math.min(room, big.clientWidth) + 1; k -= .07) big.style.fontSize = "calc(clamp(3.6rem,18vw,7rem) * " + k.toFixed(2) + ")";      /* a long name gets smaller letters, never a cut word */
+    if (o.confetti !== 0) AR.confetti(o.confetti || 120); AR.buzz([18, 40, 30]);
     let gone = false; const bye = () => { if (gone) return; gone = true; n.classList.add("is-off"); setTimeout(() => { n.remove(); done(); }, CALM.matches ? 0 : 240); }; n.addEventListener("click", bye); setTimeout(bye, o.ms || (CALM.matches ? 1300 : 2000));
   });
   AR.roll = (n, from, to, say) => { say = say || (v => String(Math.round(v))); if (CALM.matches || from === to || document.hidden){ n.textContent = say(to); return; } const t0 = performance.now(), ms = 700, step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); n.textContent = say(from + (to - from) * e); if (k < 1 && n.isConnected !== false) requestAnimationFrame(step); else n.textContent = say(to); }; requestAnimationFrame(step); };
@@ -276,6 +277,11 @@
     {k:"knockout", name:"Knockout", path:"/knockout", text:"Pick 3. Worst scores get exiled.", kind:"friends"}, {k:"slips", name:"Slips", path:"/slips", text:"Free coins. Real lines. Up to 40x.", kind:"picks"}, {k:"streak", name:"Streak", path:"/streak", text:"One pick at a time. How many in a row?", kind:"picks"}, {k:"pickem", name:"Beat the books", path:"/pickem", text:"Pick every winner. Beat the favorites.", kind:"picks"},
     {k:"mystery", name:"Mystery player", path:"/mystery", text:"8 tries to name him.", kind:"daily"}, {k:"wrongguy", name:"Wrong Guy", path:"/wrongguy", text:"Two stat lines. Which one is him?", kind:"daily"}, {k:"grid", name:"Grid", path:"/grid", text:"Nine boxes. Nine players.", kind:"daily"}, {k:"higher", name:"Higher", path:"/higher", text:"Who has more? One miss, you're out.", kind:"daily"},
     {k:"path", name:"Career path", path:"/path", text:"His teams, in order. Who is it?", kind:"daily"}, {k:"huddle", name:"Huddle", path:"/huddle", text:"16 players. Find the four groups.", kind:"daily"}, {k:"five", name:"15 coin five", path:"/five", text:"15 coins. Build the best five.", kind:"daily"}, {k:"cards", name:"Packs", path:"/cards", text:"A free pack every day. Fill your locker.", kind:"daily"},
+    {k:"playoffs", name:"Playoff machine", path:"/playoffs", text:"Pick every game. See who gets in.", kind:"picks"},
+    {k:"call", name:"Call it", path:"/call", text:"Touchdown or punt? Call it live.", kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"},
+    {k:"tv", name:"TV mode", path:"/tv", text:"The big screen runs itself.", kind:"live"},
+    {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
+    {k:"rundown", name:"The rundown", path:"/rundown", text:"Last night in 60 seconds.", kind:"read"}, {k:"paper", name:"The Daily Exile", path:"/paper", text:"A loud front page every morning.", kind:"read"},
   ];
   AR.sticker = k => { try { const n = STK.game(k); if (n) return n; } catch (_) {} return STK.game("mystery"); };
   /* The top of a game page: its sticker, a loud title, one line, and small tags above. Fill with AR.fill(node, AR.hero({...})) */
@@ -295,4 +301,6 @@
   /* the little guy in the top bar: whoever is signed in on this device. Again after a login without a reload */
   AR.face = async () => { const at = document.querySelector("[data-guy]"); if (!at || !window.STK) return; const u = await EX.me().catch(() => null); if (u) at.replaceChildren(AR.guy({id:u.id, me:true})); };
   AR.face();
+  /* What is around the pages (shell.js): works without a connection, goes on the home screen, makes sounds. Loaded last, nobody waits for it */
+  AR.snd = () => {}; addEventListener("load", () => setTimeout(() => { const s = document.createElement("script"); s.src = "/shell.js"; s.async = true; document.body.append(s); }, 900));
 })();

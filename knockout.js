@@ -3,7 +3,7 @@
    account to put them in. The board comes first and the phone number last, on purpose. The parts and the words are the kit's (arena.js). */
 (function(){
   "use strict";
-  const {$, el, call} = EX, {h, btn, btnIco, ico, names, plural, pct, first, when, whenZ} = AR, PATH = "/knockout", NEED = 3, ROW = 66, GAP = 52, MIN = 60e3;
+  const {$, el, call} = EX, {h, btn, btnIco, ico, names, plural, pct, when, whenZ} = AR, PATH = "/knockout", NEED = 3, ROW = 66, GAP = 52, MIN = 60e3;
   let sport = AR.league(), code = String(EX.q.get("code") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);      /* the invite in the address, until this player is in that group */
   if (EX.q.get("league")) AR.league(sport);
   const link = c => { const q = [c && "code=" + c, sport === "nba" && "league=nba"].filter(Boolean).join("&"); return PATH + (q ? "?" + q : ""); };      /* a link sent on an NBA night opens on the NBA board */
@@ -13,6 +13,8 @@
   const box = {get:k => AR.store.get("ko_" + k), set:(k, v) => AR.store.set("ko_" + k, v)}, own = k => k + (sport === "nba" ? "_nba" : "");      /* each sport keeps its own picks */
   const ask = (action, body, open) => call("knockout", Object.assign({action}, sport === "nba" ? {sport} : {}, body), open);
   const nb = t => String(t).replace(/(\d) ([ap]m)/g, "$1\u00a0$2").replace(/([ap]m) ([A-Z]{2,4})/g, "$1\u00a0$2");      /* "7 am PT" stays on one line */
+  /* What a screen reader says stands inside the button and not over it, so somebody who talks to their phone can say the words they see. */
+  const spoken = (b, words) => { b.removeAttribute("aria-label"); [...b.children].forEach(x => x.setAttribute("aria-hidden", "true")); b.append(el("span", "sr", words)); return b; };
   const dice = words => AR.rng(words + " " + (S && S.board ? S.board.id : "")), one = (words, list) => list[Math.floor(dice(words)() * list.length)];      /* the same joke for everybody in the group */
 
   /* ---------- lines and picks ---------- */
@@ -74,7 +76,7 @@
   function paint(){
     $("k-wait").hidden = true; $("k-oops").hidden = true; $("k-page").hidden = false; const tap = !!S.board && tapping();
     group(); head(tap); card(); hand(tap); acts(tap); list(tap); start(tap); board(tap); past(tap); demo(tap); bar(tap); later(tap);
-    document.body.classList.toggle("has-tray", !$("k-bar").hidden); $("k-duo").classList.toggle("duo", tap); $("k-cols").classList.toggle("is-tap", tap); const lone = !tap && $("k-list").hidden && $("k-past").hidden; $("k-cols").classList.toggle("is-one", lone && !!S.board); $("k-cols").classList.toggle("is-bare", lone && !S.board); $("k-cols").classList.toggle("is-on", !tap && live() && has());
+    document.body.classList.toggle("has-tray", !$("k-bar").hidden); $("k-duo").classList.toggle("duo", tap); $("k-cols").classList.toggle("is-tap", tap); const lone = !tap && $("k-list").hidden && $("k-past").hidden; $("k-cols").classList.toggle("is-one", lone && !!S.board); $("k-cols").classList.toggle("is-bare", lone && !S.board); $("k-cols").classList.toggle("is-on", !tap && live() && has()); $("k-cols").classList.toggle("is-big", !!S.group && S.group.players > 12);
   }
   const clock = (iso, cls) => { const n = AR.count(el("b", cls), iso, () => setTimeout(() => load(true), 1500)); return n; };
 
@@ -82,7 +84,7 @@
   function group(){
     const g = S.group, v = S.invite;
     part("k-group", g ? [g.id, g.name, g.players, g.state] : v ? [v.name, v.names, v.players, v.by] : null, () => {
-      if (g){ const all = (g.rows || []).concat(g.exile || []), f = h("span", "guys", ...all.slice(0, 3).map(r => AR.guy(r, "happy"))), b = btn("", "kg__name", menu); b.append(f, h("span", "kg__t", el("b", null, g.name), el("small", null, plural(g.players, "player"))), ico("chev")); b.setAttribute("aria-label", g.name + ". Open the group menu"); return [h("div", "kg", b, btnIco("add", "Invite", "btn btn--small", () => invite("share")))]; }
+      if (g){ const all = (g.rows || []).concat(g.exile || []), f = h("span", "guys", ...all.slice(0, 3).map(r => AR.guy(r, "happy"))), b = btn("", "kg__name", menu); b.append(f, h("span", "kg__t", el("b", null, g.name), el("small", null, plural(g.players, "player"))), ico("chev")); spoken(b, g.name + ", " + plural(g.players, "player") + ". Open the group menu"); return [h("div", "kg", b, btnIco("add", "Invite", "btn btn--small", () => invite("share")))]; }
       const f = h("span", "guys kin__f", ...v.names.slice(0, 5).map(n => AR.guy({name:n}, "smug"))), p = el("p"); p.append(el("b", null, v.by || "A friend"), " put you in ", el("b", null, v.name), "."); return [h("div", "kin pan", f, h("div", null, p, el("small", null, v.players > 1 ? v.players + " in so far. Pick 3 and you're in." : "You would be the second one in.")))];
     });
   }
@@ -104,14 +106,14 @@
     if (over){
       const r = g && g.counted ? g.rows.concat(g.exile).find(x => x.me) : null, next = nx ? soon : "";
       if (!r){ const n = has() ? S.me.picks.reduce((x, p) => x + hitOf(line(p.l), p.s), 0) : null; return H({art:n === null ? STK.empty("games") : n >= 2 ? STK.guy("smug", id) : STK.guy("sad", id)}, n === null ? b.name + " is over." : "You hit " + n + " of " + S.me.picks.length + ".", next); }
-      const T = {stay:["You're still in.", STK.shield, "is-good"], win:["You won it all.", STK.trophy, "is-gold"], cut:["You got exiled.", () => h("span", "kstamp", STK.guy("sad", id), STK.stamp("Exiled")), "is-bad"], ghost:["No picks. You got exiled.", () => h("span", "kstamp", STK.guy("sleep", id), STK.stamp("Exiled")), "is-bad"], lost:["So close.", () => STK.guy("sad", id), ""], back:["You're back in.", () => STK.badge("back", true), "is-good"], exile:["Still in exile.", isle, ""]}[r.how] || ["It's over.", isle, ""];
-      const said = r.hits === NEED ? "3 for 3. " : r.picked ? r.hits + " for " + r.picks.length + ". " : "", seenKey = b.id + g.id;
+      const T = {stay:["You're still in.", STK.shield, "is-good"], win:["You won it all.", STK.trophy, "is-gold"], cut:["You got exiled.", () => h("span", "kstamp", STK.guy("sad", id), STK.stamp("Exiled")), "is-bad"], ghost:["No picks. You got exiled.", () => h("span", "kstamp", STK.guy("sleep", id), STK.stamp("Exiled")), "is-bad"], lost:[r.hits ? "So close." : "Not your " + (sport === "nba" ? "night." : "week."), () => STK.guy("sad", id), ""], back:["You're back in.", () => STK.badge("back", true), "is-good"], exile:["Still in exile.", isle, ""]}[r.how] || ["It's over.", isle, ""];
+      const said = (r.hits === NEED ? "3 for 3. " : r.picked ? r.hits + " for " + r.picks.length + ". " : "") + tied(r, g, b), seenKey = b.id + g.id;
       H({art:T[1](), cls:T[2], k:r.how, foot:() => brag(r, g, b, id)}, T[0], said + (g.result && g.result.champion ? "A new run starts next, with everybody back in. " : r.now === "in" ? "" : "Best score in exile gets back in. ") + next);
       if (box.get("over") !== seenKey){ box.set("over", seenKey); const big = {stay:["Safe", STK.shield()], win:["Champion", STK.trophy()], back:["Back in", STK.badge("back", true)]}[r.how]; if (big) AR.boom({title:big[0], text:said.trim(), art:[big[1]], confetti:r.how === "win" ? 220 : 90}); }
       return;
     }
     if (live()){
-      if (g && has() && g.chance !== null) return danger(chips);
+      if (g && has() && g.chance !== null && g.players > 1) return danger(chips);      /* alone in a group nobody can send you home */
       if (has()){ const n = S.me.picks.filter(p => hitOf(line(p.l), p.s) === 1).length, d = S.me.picks.filter(p => line(p.l).result).length; return H({art:STK.guy(n && n === d ? "smug" : d > n ? "panic" : "hope", id)}, d ? n + " for " + d + " so far." : "Your 3 are in.", "Games are on. This page keeps up by itself."); }
       if (S.invite) return H({}, "This " + (sport === "nba" ? "night" : "week") + "'s board has closed.", "Get in now and you start in exile. The best score in exile gets back in. " + soon);
       if (g) return H({art:isle()}, g.state === "out" ? "You're in exile." : "You didn't pick.", (g.state === "out" ? "This board has closed. The best score in exile gets back in. " : "No picks means exile. You can play your way back. ") + soon);
@@ -124,6 +126,17 @@
     return H({art:STK.empty("games")}, "This board has closed.", soon);
   }
 
+  /* The first name is enough, unless two people in the group share it. Then the next letter comes too: Chris B and Chris M. */
+  function first(n){ const w = String(n || "").split(" "), g = (S && S.group) || {}; return w[1] && (g.rows || []).concat(g.exile || []).filter(r => String(r.name).split(" ")[0] === w[0]).length > 1 ? w[0] + " " + w[1].charAt(0).toUpperCase() : w[0]; }
+
+  /* Same score on both sides of the line: say what decided it, or it looks unfair. */
+  function tied(r, g, b){
+    const T = b.tie.result, all = g.rows.concat(g.exile), same = L => all.filter(x => x !== r && x.picked && x.hits === r.hits && L.includes(x.how)); if (!r.picked || T === null || T === undefined) return "";
+    const up = same({cut:["stay", "win"], lost:["win"], exile:["back"]}[r.how] || []), down = same({stay:["cut"], win:["cut", "lost"], back:["exile"]}[r.how] || []);
+    if (up.length) return r.guess === null || r.guess === undefined || up.every(x => x.diff === r.diff) ? "Tied, and they picked first. " : "Sunk by the tiebreaker: you said " + r.guess + ", it was " + T + ". ";
+    return !down.length ? "" : down.every(x => x.diff === r.diff) ? "Tied, but you picked first. " : "Saved by the tiebreaker. ";
+  }
+
   /* Your own picture for the chat. The big card below is about whoever got exiled, this one is about you. */
   function brag(r, g, b, id){
     const [label, title, text, art, tone] = {
@@ -132,7 +145,7 @@
       back:["Tell them you're back", "Back from exile", "I'm back from exile. I know things now.", () => STK.badge("back", true), "green"],
       cut:["Share your last words", "I got exiled", r.hits ? "I've been exiled. Tell my flame I love it." : "0 for 3. I would like a recount.", () => STK.island([id], 1), "red"],
       ghost:["Share your excuse", "I got exiled", "I forgot to pick. I remembered to get exiled.", () => STK.island([id], 1), "red"],
-      lost:["File a complaint", "So close", "I'd like to speak to the manager of the fourth quarter.", () => STK.guy("sad", id), "blue"],
+      lost:["File a complaint", r.hits ? "So close" : "Not my " + (sport === "nba" ? "night" : "week"), "I'd like to speak to the manager of the fourth quarter.", () => STK.guy("sad", id), "blue"],
       exile:["Send a postcard", "Hello from exile", "Exile is nice. Nobody here knows ball either.", () => STK.island([id], 1), "blue"]}[r.how] || []; if (!label) return null;
     return h("div", "kbrag", AR.shareBtn(label, "btn btn--small", {url:linkOf(g), text, done:() => ping("card"), poster:{over:g.name + ", " + b.name, title, sub:text, sticker:art(), tone}}));
   }
@@ -163,7 +176,8 @@
       const joke = win ? one("win", ["Last one standing. Hold the applause.", "Everybody else goes home.", "Frame it."]) : lone && lone.how === "ghost" ? n + " forgot to pick. " + n + " remembered to get exiled." : lone && !lone.hits ? one("zero", [`0 for 3. ${n} picked with confidence and nothing else.`, `Please respect ${n}'s privacy. ${n} went 0 for 3.`]) : lone ? one("cut", [`${n} is out. ${n} would like a recount.`, "We'll leave a light on.", `Sorry, ${n}.`]) : one("many", ["We'll leave a light on.", "Exile is nice. Nobody there knows ball either.", "They would like to speak to the manager of the fourth quarter."]);
       const art = win ? h("span", "kres__a", STK.trophy(), w ? AR.guy(w, "smug") : null) : h("span", "kres__a kres__a--isle", STK.island(ids.slice(0, 5).map(x => x.id), ids.length));
       const go = AR.shareBtn("Send it to the chat", "btn btn--wide is-go", {url:linkOf(g), text:title + " " + more, done:() => ping("card"), poster:{over:g.name + ", " + b.name, title:win ? r.champion + " wins it all" : names(out, 4) + " got exiled", sub:joke, sticker:win ? STK.trophy() : ids.length > 1 ? STK.island(ids.slice(0, 5).map(x => x.id), ids.length) : AR.sticker("knockout"), tone:win ? "gold" : "red"}});
-      return [h("div", "kres pan" + (win ? " is-win" : ""), art, h("div", "kres__t", AR.loud(el("h2"), title), el("p", "kres__j", joke), el("p", "sub", more)), go)];
+      const big = AR.loud(el("h2"), title), wide = Math.max(...title.split(" ").map(x => x.length)); if (wide > 11){ big.style.maxWidth = "100%"; big.style.fontSize = Math.min(2.3, Math.max(1.25, 35 / wide)).toFixed(2) + "rem"; }      /* a long name gets smaller letters, so it stays on the card */
+      return [h("div", "kres pan" + (win ? " is-win" : ""), art, h("div", "kres__t", big, el("p", "kres__j", joke), el("p", "sub", more)), go)];
     });
   }
 
@@ -178,8 +192,8 @@
         const k = btn("", "kh" + (v === 1 ? " is-hit" : v === 0 ? " is-miss" : v === .5 ? " is-half" : on ? " is-live" : ""), () => AR.peek(l, {side:p.s})); k.style.setProperty("--i", i); const a = AR.art(l); if (real(p)) a.append(el("span", "kh__slip", "Real slip"));
         const state = l.result === "void" ? h("span", "kh__s", el("b", "n", "½"), el("small", null, l.why || "No result")) : play && (num !== null || c !== null || v !== null) ? h("span", "kh__s", el("b", "n", num !== null ? String(num) : v === 1 ? "Hit" : v === 0 ? "Miss" : pct(c)), el("small", null, v !== null ? (now && now.state !== "post" ? EX.clockShort(now.clock) : "Final") : EX.clockShort(now && now.clock) || "Live")) : h("span", "kh__s", el("small", null, l.off === "out" ? "May not play" : l.off ? "Line moved" : l.why || w.at));
         const m = h("span", "meter" + (v === 1 ? " is-hit" : v === 0 ? " is-miss" : ""), el("i")); m.style.setProperty("--v", (v === 1 ? 100 : num !== null && l.line > 0 ? Math.min(100, num / l.line * 100) : c !== null ? c * 100 : 0) + "%");
-        k.append(a, h("span", "kh__in", AR.big("kh__name", lastOf(l)), h("span", "kh__say", AR.mark(l, p.s), l.kind === "spread" ? AR.word(l, p.s) : String(l.line)), el("small", "kh__w", l.kind === "spread" ? l.what : AR.stat(l.what)), state, play && started(l) ? m : null, play && v === null && c !== null ? el("span", "kh__c", pct(c) + " to hit") : null));
-        if (v !== null) k.append(h("span", "kh__ok", v === .5 ? "½" : ico(v ? "check" : "x"))); k.setAttribute("aria-label", AR.say(l, p.s) + ". " + (v === 1 ? "Hit" : v === 0 ? "Missed" : v === .5 ? "Counts as half" : on ? (num !== null ? num + " so far. " : "") + (c !== null ? pct(c) + " to hit" : "") : AR.whenZ(l.starts))); n.append(k);
+        k.append(a, h("span", "kh__in", AR.big("kh__name", lastOf(l)), h("span", "kh__say", AR.mark(l, p.s), l.kind === "spread" ? AR.word(l, p.s) : String(l.line)), el("small", "kh__w", l.kind === "spread" ? l.what : AR.stat(l.what)), state, play && started(l) && v !== .5 ? m : null, play && v === null && c !== null ? el("span", "kh__c", pct(c) + " to hit") : null));
+        if (v !== null) k.append(h("span", "kh__ok", v === .5 ? "½" : ico(v ? "check" : "x"))); spoken(k, AR.say(l, p.s) + ". " + (v === 1 ? "Hit" : v === 0 ? "Missed" : v === .5 ? "Counts as half" : on ? (num !== null ? num + " so far. " : "") + (c !== null ? pct(c) + " to hit" : "") : AR.whenZ(l.starts)) + (real(p) ? ". Real slip" : "")); n.append(k);
       });
       const t = b.tie, r = t.result !== null && t.result !== undefined ? t.result : t.now, tie = S.me.guess === null || S.me.guess === undefined ? null : h("p", "ktb", ART.mark(t.teams[0], sport), h("span", null, el("small", null, "Tiebreaker"), h("b", null, "You said ", el("strong", "n", String(S.me.guess))), el("span", "sr", " total points in " + t.game)), h("span", "ktb__n", el("b", "n", r === null || r === undefined ? "?" : String(r)), el("small", null, t.result !== null && t.result !== undefined ? "Final" : r ? "so far" : AR.short(t.starts))), ART.mark(t.teams[1], sport, true));
       return [h("div", "hd", el("h2", null, "Your 3"), over || !play ? null : el("span", "sub kmini", "Tap one for more")), n, tie];
@@ -189,7 +203,7 @@
   /* small things to do once picks are in */
   function acts(tap){
     const b = S.board, g = S.group; if (tap || !has() || b.status !== "open") return part("k-acts", null); const swap = canPick(), slips = !S.me.picks.every(real), cal = sport === "nfl" && !box.get("cal") && AR.now() < Date.parse("2027-02-13T16:00:00Z");
-    part("k-acts", [swap, slips, cal, g && g.code, live()], () => {
+    part("k-acts", [swap, slips, S.me.picks.some(real), cal, g && g.code, live()], () => {
       const act = (k, t, fn, id) => { const n = btn("", "act", fn); n.append(ico(k), el("span", null, t)); if (id) n.id = id; return n; }, L = [];
       if (swap) L.push(act("swap", "Swap picks", () => { edit = true; mine = S.me.picks.slice(); paint(); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); }, "k-swap"));
       if (slips) L.push(act("slip", S.me.picks.some(real) ? "Add another slip" : "Add your slip", slip, "k-slip-go")); if (cal) L.push(remind());
@@ -199,7 +213,7 @@
   /* The one reminder there is, and they put it in their own calendar: Saturdays at 11 am Eastern while there are boards. /knockout.ics holds
      the dates. An Android phone does not open that file in its calendar, so it gets Google's own link, which cannot skip the week off before the last game. */
   function remind(){
-    const a = h("a", "act", ico("cal"), el("span", null, "Remind me")); a.id = "k-cal"; a.href = "/knockout.ics"; a.setAttribute("aria-label", "Put a Saturday reminder in your calendar");
+    const a = h("a", "act", ico("cal"), el("span", null, "Remind me")); a.id = "k-cal"; a.href = "/knockout.ics"; a.setAttribute("aria-label", "Remind me. Puts a Saturday reminder in your calendar");
     if (/Android/.test(navigator.userAgent)){ a.target = "_blank"; a.rel = "noopener"; a.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({action:"TEMPLATE", text:"Exile: tap your 3 picks", dates:"20270102T160000Z/20270102T161500Z", recur:"RRULE:FREQ=WEEKLY;UNTIL=20270130T160000Z", details:"The board is up. No picks means exile. https://www.joinexile.com" + PATH}); }
     a.addEventListener("click", () => { box.set("cal", 1); AR.toast("Every Saturday, 15 minutes before your coffee gets cold."); }); return a;
   }
@@ -219,10 +233,10 @@
     if (!on && !over){ off(); return ready(R, X, g); }
     const good = R.filter(r => r.picked).length, safe = over ? (g.counted && g.safe !== null ? g.safe : R.length) : g.safe !== null ? g.safe : good;
     if (!stage || parts["k-list"] !== "stage"){
-      rows.clear(); stage = {box:el("div", "klist"), cap:el("span", "sub kmini"), zone:h("div", "kzone", h("span", "kzone__l", el("i", "hazard"), el("b"), el("i", "hazard"))), exile:h("div", "kexile", el("b"), h("span", "kexile__a"))}; stage.box.append(stage.zone, stage.exile);
-      const n = $("k-list"); n.hidden = false; parts["k-list"] = "stage"; n.replaceChildren(h("div", "hd", el("h2", null, over ? "Final table" : "The table"), stage.cap), stage.box);
+      rows.clear(); stage = {box:el("div", "klist"), title:el("h2"), cap:el("span", "sub kmini"), zone:h("div", "kzone", h("span", "kzone__l", el("i", "hazard"), el("b"), el("i", "hazard"))), exile:h("div", "kexile", el("b"), h("span", "kexile__a"))}; stage.box.append(stage.zone, stage.exile);
+      const n = $("k-list"); n.hidden = false; parts["k-list"] = "stage"; n.replaceChildren(h("div", "hd", stage.title, stage.cap), stage.box);
     }
-    stage.cap.textContent = over ? "" : final ? "Chance to win" : "Chance of exile"; const low = R.length - safe, z = safe * ROW, zh = low ? GAP + low * ROW : 0, xh = X.length ? 74 + X.length * ROW : 0;
+    stage.title.textContent = over ? "Final table" : "The table"; stage.cap.textContent = over ? "" : final ? "Chance to win" : "Chance of exile"; const low = R.length - safe, z = safe * ROW, zh = low ? GAP + low * ROW : 0, xh = X.length ? 74 + X.length * ROW : 0;
     stage.zone.hidden = !low; stage.zone.style.top = z + "px"; stage.zone.style.height = zh + "px"; stage.zone.querySelector("b").textContent = !low ? "" : over ? "Exiled" : final ? "Only one gets out alive" : "Below the line: exiled";
     stage.exile.hidden = !X.length; stage.exile.style.top = z + zh + "px"; stage.exile.style.height = xh + "px"; stage.exile.firstChild.textContent = !X.length ? "" : over || final ? "In exile" : g.back > 1 ? "Best " + g.back + " in exile get back in" : "Best in exile gets back in"; const isle = stage.exile.lastChild; if (X.length && isle.dataset.n !== String(X.length)){ isle.dataset.n = X.length; isle.replaceChildren(STK.island([], X.length)); }
     stage.box.style.height = z + zh + xh + "px"; const seen = new Set();
@@ -240,7 +254,7 @@
     const all = R.concat(X), wait = g.waiting, n = all.filter(r => r.picked).length;
     part("k-list", ["ready", all.map(r => [r.id, r.name, r.picked, r.avatar, r.was]), g.slips], isNew => {
       const face = r => { const b = btn("", "kf" + (r.picked ? " is-in" : "") + (r.me ? " is-me" : ""), () => person(r.id)); b.append(AR.guy(r, r.picked ? "happy" : "sleep"), el("b", null, r.me ? "You" : first(r.name)), el("small", null, g.slips.includes(r.id) ? "Real slip" : r.picked ? "Ready" : "Asleep")); if (r.picked) b.append(h("i", "kf__ok", ico("check"))); return b; }, m = h("span", "meter", el("i")); m.style.setProperty("--v", n / all.length * 100 + "%");
-      return [h("div", "pan kready", h("div", "hd", el("h2", null, n + " of " + all.length + " are in"), null), m, Object.assign(h("div", "kfaces" + (isNew ? " rise" : ""), ...R.map(face)), {style:"--c:" + (R.length < 6 ? Math.max(3, R.length) : R.length === 6 ? 3 : R.length < 9 ? 4 : 5)}), X.length ? h("div", "kisle", STK.island(X.slice(0, 5).map(x => x.id), X.length), h("div", null, el("h3", null, "In exile"), el("p", "sub", names(X.map(x => x.me ? "you" : first(x.name)), 5) + ". " + (g.final ? "Playing for pride." : g.back > 1 ? "Best " + g.back + " scores get back in." : "Best score gets back in.")))) : null, wait.length && has() ? btnIco("send", wait.length === 1 ? "Poke " + first(wait[0]) : "Poke " + wait.length + " sleepers", "btn btn--wide", () => invite("nudge")) : null)];
+      return [h("div", "pan kready", h("div", "hd", el("h2", null, n + " of " + all.length + " are in"), null), m, Object.assign(h("div", "kfaces" + (isNew ? " rise" : ""), ...R.map(face)), {style:"--c:" + (R.length < 6 ? Math.max(3, R.length) : R.length === 6 ? 3 : R.length < 9 ? 4 : 5)}), X.length ? h("div", "kisle", STK.island(X.slice(0, 5).map(x => x.id), X.length), h("div", null, el("h3", null, "In exile"), el("p", "sub", names(X.map(x => x.me ? "you" : first(x.name)), 5).replace(/^you\b/, "You") + ". " + (g.final ? "Playing for pride." : g.back > 1 ? "Best " + g.back + " scores get back in." : "Best score gets back in.")))) : null, wait.length && has() ? btnIco("send", wait.length === 1 ? "Poke " + first(wait[0]) : "Poke " + wait.length + " sleepers", "btn btn--wide", () => invite("nudge")) : null)];
     });
   }
   function person(id){
@@ -257,7 +271,7 @@
       const nba = sport === "nba";
       part("k-board", ["tap", b.id, edit, b.lines.map(l => [l.id, l.off, l.result, !!l.now, started(l), AR.shut_(l) && sideOf(l.id), l.card && l.card.last && l.card.last.length])], isNew => {
         const sets = [], shutL = b.lines.filter(l => AR.shut_(l) && !sideOf(l.id)), some = shutL.length && shutL.length < b.lines.length; (some ? b.lines.filter(l => !shutL.includes(l)).concat(shutL) : b.lines).forEach(l => { const w = some && shutL.includes(l) ? "Closed" : nba ? "Tonight" : AR.windowOf(l.starts), s = sets.find(x => x.w === w) || sets[sets.push({w, at:l.starts, L:[]}) - 1]; s.L.push(l); }); grid = h("div", "kgrid ktap" + (isNew ? " rise" : "")); let i = 0;
-        sets.forEach((s, k) => { const hd = h("div", "kw", el("h2", null, s.w === "Tonight" && AR.day() !== AR.day(Date.parse(b.first_at)) ? b.name + " night" : s.w), k ? el("span", "kw__t", s.w !== "Closed" && new Set(s.L.map(l => l.starts)).size === 1 ? AR.time(s.at) + " " + AR.ZONE : "") : btnIco("dice", "Surprise me", "btn btn--small btn--ghost kdice", surprise)); hd.style.setProperty("--i", i); grid.append(hd); s.L.forEach((l, j) => { const sh = AR.shut_(l), side = sideOf(l.id); const c = AR.card(l, {side:sh ? side : null, sideOf:() => sideOf(l.id), pick:tapped, i:i++, wide:s.L.length % 2 === 1 && j === s.L.length - 1}), v = AR.view(l); if (l.kind !== "prop") c.querySelector(".kc__vs").textContent = (l.kind === "total" ? "" : (v.mine === v.t[1] ? "vs " + v.t[0] : "@ " + v.t[1]) + " · ") + v.at; grid.append(c); }); });
+        sets.forEach((s, k) => { const w = s.w === "Tonight" && AR.day() !== AR.day(Date.parse(b.first_at)) ? b.name + " night" : s.w, hd = h("div", "kw", k || sets.length < 2 ? el("h2", null, w) : h("h2", null, el("span", "kw__s", w), el("span", "kw__l", "The board")), k ? el("span", "kw__t", s.w !== "Closed" && new Set(s.L.map(l => l.starts)).size === 1 ? AR.time(s.at) + " " + AR.ZONE : "") : btnIco("dice", "Surprise me", "btn btn--small btn--ghost kdice", surprise)); hd.style.setProperty("--i", i); grid.append(hd); s.L.forEach((l, j) => { const sh = AR.shut_(l), side = sideOf(l.id); const c = AR.card(l, {side:sh ? side : null, sideOf:() => sideOf(l.id), pick:tapped, i:i++, wide:s.L.length % 2 === 1 && j === s.L.length - 1}), v = AR.view(l), top = c.querySelector(".kc__top"); spoken(top, top.getAttribute("aria-label")); if (l.kind !== "prop") c.querySelector(".kc__vs").textContent = (l.kind === "total" ? "" : (v.mine === v.t[1] ? "vs " + v.t[0] : "@ " + v.t[1]) + " · ") + v.at; grid.append(c); }); });
         return [grid];
       }); return dress();
     }
@@ -268,8 +282,8 @@
         const v = AR.view(l), n = l.now, num = n && n.v !== null && n.v !== undefined ? n.v : null, c = n && n.p !== null && n.p !== undefined ? n.p : null, k = h("article", "ks" + (l.result ? " is-over" : "")), my = S.me && S.me.picks.find(p => p.l === l.id), face = r => AR.guy(r, "happy");
         const side = s => { const w = who(l, s), d = h("div", "ks__s" + (l.result === s ? " is-won" : l.result && l.result !== "void" ? " is-lost" : "") + (my && my.s === s ? " is-mine" : ""), h("b", null, AR.mark(l, s), AR.word(l, s), l.kind === "spread" ? "" : " " + l.line)); if (g) d.append(w.length ? h("span", "guys", ...w.slice(0, 5).map(face), w.length > 5 ? el("em", null, "+" + (w.length - 5)) : null) : el("small", null, "Nobody"), el("span", "sr", names(w.map(r => r.me ? "You" : first(r.name)), 6))); return d; };
         const m = h("span", "meter ks__m" + (l.result ? (l.result === "a" ? " is-hit" : "") : ""), el("i")); m.style.setProperty("--v", (num !== null && l.line > 0 ? Math.min(100, num / (l.line * 1.35) * 100) : c !== null ? c * 100 : 0) + "%"); if (num !== null) m.append(el("u"));
-        const top = btn("", "ks__t", () => AR.peek(l)); top.append(AR.dye(h("span", "ks__a", l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : l.kind === "total" ? h("span", "ks__two", ART.mark(v.t[0], v.g), ART.mark(v.t[1], v.g, true)) : ART.mark(v.mine, v.g)), v.mine || v.t[0], v.g), h("span", "ks__w", el("b", null, l.kind === "total" ? v.last : lastOf(l)), el("small", null, l.kind === "spread" ? l.what : AR.stat(l.what)), el("small", "ks__c", l.result === "void" ? (l.why || "No result") + ". Counts half." : l.why ? l.why : n ? (n.state === "post" ? "Final" : EX.clockShort(n.clock)) + (l.kind === "spread" && n.text ? ". " + n.text : "") : "Just started")), h("span", "ks__n n", l.result === "void" ? "½" : num !== null ? String(num) : c !== null ? pct(c) : "", num === null && c !== null && !l.result ? el("small", null, "chance") : null));
-        k.append(top, l.result === "void" ? null : m, h("div", "ks__v", side("a"), side("b"))); return k;
+        const top = btn("", "ks__t", () => AR.peek(l)); top.append(AR.dye(h("span", "ks__a", l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : l.kind === "total" ? h("span", "ks__two", ART.mark(v.t[0], v.g), ART.mark(v.t[1], v.g, true)) : ART.mark(v.mine, v.g)), v.mine || v.t[0], v.g), h("span", "ks__w", el("b", null, l.kind === "total" ? v.last : lastOf(l)), el("small", null, l.kind === "spread" ? l.what : AR.stat(l.what)), el("small", "ks__c", l.result === "void" ? (l.why || "No result") + ". Counts half." : l.why ? l.why : n ? (n.state === "post" ? "Final" : EX.clockShort(n.clock)) + (l.kind === "spread" && n.text ? ". " + n.text : "") : "Just started")), h("span", "ks__n n", l.result === "void" ? "½" : num !== null ? String(num) : l.result ? AR.word(l, l.result) : c !== null ? pct(c) : "", num === null && c !== null && !l.result ? el("small", null, "chance") : null));
+        k.append(top, ...(l.result === "void" ? [] : [m]), h("div", "ks__v", side("a"), side("b"))); return k;
       };
       return [h("div", "hd", el("h2", null, "The board"), b.status === "open" ? h("span", "tag2", el("i", "livedot"), plural(on.filter(l => !l.result).length, "line") + " on") : null), h("div", "kboard" + (isNew ? " rise" : ""), ...on.slice().sort((x, y) => (x.result ? 1 : 0) - (y.result ? 1 : 0)).map((l, i) => { const k = row(l); k.style.setProperty("--i", i); return k; })),
         next.length && b.status === "open" ? h("div", "hd", el("h2", null, "Still to come")) : null, next.length && b.status === "open" ? h("div", "rail", ...next.map(l => { const v = AR.view(l), k = btn("", "knext", () => AR.peek(l)); k.append(AR.dye(h("span", "ks__a", l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g)), v.mine || v.t[0], v.g), h("span", null, el("b", null, lastOf(l)), el("small", null, (l.kind === "spread" ? l.what : l.line + " " + AR.stat(l.what))), el("small", null, v.at))); return k; })) : null];
@@ -287,9 +301,10 @@
     bar(true); const seats = document.querySelectorAll("#k-bar .kslot"); mine.forEach((p, i) => setTimeout(() => { const c = grid && grid.querySelector('.kc[data-l="' + p.l + '"]'); if (c){ c.classList.remove("is-new"); void c.offsetWidth; c.classList.add("is-new"); AR.fly(c.querySelector(".pic"), seats[i]); } }, i * 130)); AR.toast(one("surprise" + Math.random(), ["The dice have spoken.", "Three coin flips. Same as your usual.", "Blame the dice."]));
   }
   function bar(tap, fresh){
-    const n = $("k-bar"); n.hidden = !tap; if (!tap){ n.replaceChildren(); return; } const c = mine.length, need = need0(), same = edit && JSON.stringify(sorted(mine)) === JSON.stringify(sorted(S.me.picks));
+    const n = $("k-bar"); n.hidden = !tap; if (!tap){ n.replaceChildren(); return; } const c = mine.length, need = need0(), same = edit && JSON.stringify(sorted(mine)) === JSON.stringify(sorted(S.me.picks)), at = [...n.querySelectorAll("button")].indexOf(document.activeElement);
     AR.tray(n, {picks:mine.map(p => ({l:line(p.l), s:p.s, stuck:started(line(p.l))})), need, max:NEED, fresh, title:"Your 3", ready:c >= need, word:c >= need ? (same ? "Keep these" : "Lock it in") : c ? "Pick " + (need - c) + " more" : "Pick " + need, go:() => { if (same){ edit = false; paint(); } else lock(); }, drop:l => { mine = mine.filter(p => p.l !== l.id); keep(); if (AR.shut_(l)) board(true); dress(); bar(true); }, extra:edit ? btn("Never mind", "linkbtn kbar__no", back) : null});
     n.querySelectorAll(".kslot.is-on").forEach((k, i) => { const l = line(mine[i].l); if (l.kind === "spread") k.querySelector(".kslot__t small").textContent = sayPick(l, mine[i].s); });
+    if (at >= 0){ const left = n.querySelectorAll("button:not(:disabled)"), to = left[Math.min(at, left.length - 1)] || (grid && grid.querySelector(".kb:not(:disabled)")); if (to) to.focus({preventScroll:true}); }      /* the slip is drawn anew: the keyboard stays where it was */
   }
   const back = () => { edit = false; mine = S.me.picks.slice(); box.set(own("picks"), null); paint(); scrollTo(0, 0); };
   const sorted = ps => ps.map(p => p.l + p.s).sort();
@@ -297,7 +312,11 @@
   const need0 = () => { if (!has()) return NEED; const kept = S.me.picks.filter(p => started(line(p.l))).length, open = S.board.lines.filter(l => free(l) || (S.me.picks.some(p => p.l === l.id) && !started(l))).length; return Math.min(NEED, kept + open); };
 
   /* ---------- lock it in: the tiebreaker first, then a name and a phone number for somebody new ---------- */
-  function lock(){
+  async function lock(){
+    if (!S.me && !busy && await EX.me().catch(() => null)){      /* logged in on this phone, only the last answer never came: ask again before asking for a number twice */
+      try { busy = true; take(await ask("load", where(), true)); } catch (x) { AR.toast(x.message, true); return; } finally { busy = false; }
+      if (has()){ box.set(own("picks"), null); AR.toast("You already have picks on this board. Kept those."); return; } if (mine.length < need0()) return;
+    }
     const b = S.board, tie = AR.now() < Date.parse(b.tie.starts), fresh = !S.me, max = b.tie.max || 150; if (!tie && fresh) return who(); if (!tie && S.me.name) return done0();
     const form = el("form"), st = AR.status(), i = el("input"), r = el("input"); form.noValidate = true; i.type = "text"; i.inputMode = "numeric"; i.maxLength = 3; i.id = "k-guess"; i.setAttribute("aria-label", "Total points in " + b.tie.game); r.type = "range"; r.min = sport === "nba" ? 150 : 10; r.max = sport === "nba" ? 300 : 90; r.id = "k-range"; r.setAttribute("aria-label", "Slide to your guess");
     const set = v => { guess = Math.max(0, Math.min(max, Math.round(v) || 0)); i.value = guess; r.value = guess; r.style.setProperty("--v", (r.value - r.min) / (r.max - r.min) * 100 + "%"); keep(); }; i.addEventListener("input", () => { const v = i.value.replace(/\D/g, ""); if (v !== i.value) i.value = v; if (v !== ""){ guess = Math.min(max, Number(v)); r.value = guess; r.style.setProperty("--v", (r.value - r.min) / (r.max - r.min) * 100 + "%"); keep(); } }); i.addEventListener("blur", () => set(guess)); r.addEventListener("input", () => { set(Number(r.value)); AR.buzz(4); });
@@ -392,7 +411,7 @@
       const P = [["Maya", "smug", "3 for 3"], ["Theo", "happy", "2 for 3"], ["Cole", "happy", "2 for 3"], ["Jake", "hope", "1 for 2"], ["Priya", "panic", "1 for 3"]].map(([n, m, t]) => ({n, m, t})), row = (p, i) => { const r = h("div", "kd", AR.guy({id:p.n}, p.m), h("b", null, p.n), h("span", "n", p.t)); r.style.setProperty("--y", i); return r; }, R = P.map(row), t = h("div", "kdemo__t", h("div", "kdemo__l", el("i", "hazard")), ...R, h("span", "kdemo__s", STK.stamp("Exiled"))), say = el("p", "kdemo__p", "Two games left. Jake is safe."); let k = 0;
       const step = () => { k ^= 1; t.classList.toggle("is-cut", !!k); R[3].style.setProperty("--y", k ? 4.55 : 3); R[4].style.setProperty("--y", k ? 3 : 4.55); R[3].children[0].replaceWith(AR.guy({id:"Jake"}, k ? "dead" : "hope")); R[4].children[0].replaceWith(AR.guy({id:"Priya"}, k ? "smug" : "panic")); R[3].lastChild.textContent = k ? "1 for 3" : "1 for 2"; R[4].lastChild.textContent = k ? "2 for 3" : "1 for 2"; say.textContent = k ? "Priya hits late. Jake got exiled. Sorry, Jake." : "One game left. Priya is under the line."; };
       R[4].style.setProperty("--y", 4.55); t.setAttribute("aria-hidden", "true"); if (!AR.CALM.matches && window.IntersectionObserver) new IntersectionObserver(e => { clearInterval(show); if (e[0].isIntersecting) show = setInterval(() => { if (!document.hidden) step(); }, 2600); }, {threshold:.4}).observe(t); else step();
-      return [h("div", "kdemo pan", h("div", null, AR.loud(el("h2"), "Fewest hits gets exiled"), say, el("p", "sub", "About 3 in 10 go home every week. Exile isn't the end: the best score down there gets back in. Last one left wins."), btn("Show me how it works", "btn btn--ghost btn--small", how)), t)];
+      return [h("div", "kdemo pan", h("div", null, AR.loud(el("h2"), "Fewest hits gets exiled"), say, el("p", "sub", "About 3 in 10 go home every " + (sport === "nba" ? "night" : "week") + ". Exile isn't the end: the best score down there gets back in. Last one left wins."), btn("Show me how it works", "btn btn--ghost btn--small", how)), t)];
     });
   }
   /* what else there is to do until the next board */

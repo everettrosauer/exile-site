@@ -1,0 +1,38 @@
+/* The row of round story rings, like the ones on top of Instagram: five reels of the rundown. RINGS.fill(node) puts them in any box.
+   Needs only the kit (arena.js, art.js). Brings its own rings.css. Asks nobody anything, so it is there at once, and its height never changes.
+   A bright ring is a reel nobody watched on this device today, a gray one is done. rundown.js uses the same list and the same memory:
+     RINGS.list            the reels: {k, name, text}
+     RINGS.kept()          what this device saw today: {day, seen:{last:true}, at:{tonight:3}}. Starts over at 4 am in New York
+     RINGS.mark(k)  RINGS.place(k, i)  RINGS.favs()  RINGS.face(k)      seen, the card where somebody stopped, the teams they follow, the drawing in a ring */
+(function(){
+  "use strict";
+  const {h} = AR, KEY = "rundown", NS = "http://www.w3.org/2000/svg", me = document.currentScript && document.currentScript.src, CSS = me ? me.replace(/rings\.js/, "rings.css") : "/rings.css";
+  const R = window.RINGS = {list:[{k:"last", name:"Last night", text:"The night in 60 seconds"}, {k:"tonight", name:"Tonight", text:"What to watch"}, {k:"hot", name:"Hot hands", text:"Who can't miss"}, {k:"hurt", name:"Who's hurt", text:"Who sits, who might"}, {k:"mine", name:"Your teams", text:"Only the ones you love"}]};
+  R.kept = () => { const v = AR.store.get(KEY), day = AR.day(); return v && v.day === day && v.seen && v.at ? v : {day, seen:{}, at:{}}; };
+  R.mark = k => { const v = R.kept(); v.seen[k] = true; delete v.at[k]; AR.store.set(KEY, v); };
+  R.place = (k, i) => { const v = R.kept(); if (i) v.at[k] = i; else delete v.at[k]; AR.store.set(KEY, v); };
+  /* the teams somebody follows, kept by the scores page. It has been written in three ways, so read all three */
+  R.favs = () => { const v = AR.store.get("teams"), out = [], add = (lg, t) => { lg = String(lg).toLowerCase(); t = ART.abbr(t, lg); if (t && !out.some(x => x.t === t && x.lg === lg)) out.push({lg, t}); };
+    if (Array.isArray(v)) v.forEach(x => { const m = typeof x === "string" ? /^(nfl|nba)\W?([A-Z]{2,4})$/i.exec(x) : x && x.t ? [0, x.league || "nfl", x.t] : null; if (m) add(m[1], m[2]); }); else if (v && typeof v === "object") ["nfl", "nba"].forEach(g => (Array.isArray(v[g]) ? v[g] : []).forEach(t => add(g, t))); return out; };
+  const svg = (box, html) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.innerHTML = html; return s; };      /* only ever our own drawings */
+  R.flame = () => svg("0 0 100 120", '<path d="M54 4c4 22-9 32-20 46-5-6-7-12-7-20C14 43 8 58 8 73c0 25 19 43 42 43s42-18 42-43C92 45 72 24 54 4z" fill="#F5812A"/><path d="M54 4c4 22-9 32-20 46-5-6-7-12-7-20C14 43 8 58 8 73c0 9 3 18 7 25C8 66 44 56 54 4z" fill="#FFB347"/><path d="M52 50c2 14-18 22-18 41a17 17 0 0 0 34 0c0-15-9-28-16-41z" fill="#FFF1B8"/>');
+  R.patch = () => svg("0 0 140 60", '<rect x="2" y="6" width="136" height="48" rx="24" fill="#02031A" opacity=".28" transform="translate(0 4)"/><rect x="2" y="6" width="136" height="48" rx="24" fill="#F3C9A2"/><rect x="2" y="6" width="136" height="20" rx="10" fill="#fff" opacity=".3"/><rect x="45" y="6" width="50" height="48" fill="#FFF3E4"/><g fill="#C98F61"><circle cx="16" cy="22" r="2.6"/><circle cx="28" cy="22" r="2.6"/><circle cx="16" cy="38" r="2.6"/><circle cx="28" cy="38" r="2.6"/><circle cx="112" cy="22" r="2.6"/><circle cx="124" cy="22" r="2.6"/><circle cx="112" cy="38" r="2.6"/><circle cx="124" cy="38" r="2.6"/></g><path d="M66 20h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="#3C57F3"/>');
+  R.face = k => {
+    const dice = AR.rng("rings " + AR.day() + " " + k), one = (list) => list[Math.floor(dice() * list.length)], mine = R.favs()[0];
+    if (k === "last"){ const t = one(ART.all.nfl); return AR.dye(h("span", "ring__a", ART.mark(t, "nfl")), t, "nfl"); }
+    if (k === "tonight"){ const t = one(ART.all.nba); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), "nba")), t, "nba"); }
+    if (k === "hot") return h("span", "ring__a is-flame", R.flame());
+    if (k === "hurt") return h("span", "ring__a is-patch", R.patch());
+    return mine ? AR.dye(h("span", "ring__a", ART.mark(mine.t, mine.lg)), mine.t, mine.lg) : h("span", "ring__a is-add", AR.ico("plus"));
+  };
+  let sheet = null;
+  const css = () => sheet || (sheet = new Promise(ok => { if ([...document.styleSheets].some(s => String(s.href || "").includes("/rings.css"))) return ok(); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = CSS; l.onload = l.onerror = () => ok(); document.head.append(l); setTimeout(ok, 1500); }));
+  R.fill = node => {
+    if (!node) return null; const row = h("nav", "rings"); row.setAttribute("aria-label", "The rundown"); row.style.cssText = "height:112px;opacity:0;overflow:hidden";      /* the height is set before the css is here, so nothing below ever moves */
+    const seen = R.kept().seen, all = R.list.map(x => { const a = h("a", "ring" + (seen[x.k] ? " is-seen" : ""), h("span", "ring__o", h("i", "ring__glow"), h("span", "ring__a is-wait")), h("span", "ring__t", x.name)); a.href = "/rundown?reel=" + x.k; a.dataset.reel = x.k; if (seen[x.k]) a.setAttribute("aria-label", x.name + ", watched"); return a; });
+    row.append(...all); node.replaceChildren(row); node.hidden = false;
+    css().then(() => { row.style.opacity = ""; row.style.overflow = ""; requestAnimationFrame(() => all.forEach(a => { try { a.querySelector(".ring__a").replaceWith(R.face(a.dataset.reel)); } catch (_) {} })); });
+    if (!R.on){ R.on = true; addEventListener("pageshow", e => { if (!e.persisted) return; const s = R.kept().seen; document.querySelectorAll(".rings .ring").forEach(a => a.classList.toggle("is-seen", !!s[a.dataset.reel])); }); }      /* back from the rundown with the back button: the rings have to know */
+    return row;
+  };
+})();

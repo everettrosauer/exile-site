@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No connection | Exile</title>
+<meta name="description" content="Exile can't reach the internet right now.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2338D0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* What a phone shows when there is no connection and the page was never opened before. Everything it needs is in this one file (and three fonts), sw.js keeps it. */
+@font-face{font-family:"Saira";src:url("/fonts/saira-latin-900-italic.woff2") format("woff2");font-weight:900;font-style:italic;font-display:swap}
+@font-face{font-family:"Saira Condensed";src:url("/fonts/saira-condensed-latin-800-normal.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Sora";src:url("/fonts/sora.woff2") format("woff2");font-weight:100 800;font-display:swap}
+*{box-sizing:border-box} html{-webkit-text-size-adjust:100%;color-scheme:dark;background:#0A1440}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;gap:14px;padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:radial-gradient(110% 52% at 50% -8%,#6C86FF 0,#3A53EE 26%,rgba(36,55,201,0) 70%),linear-gradient(180deg,#2338D0 0,#17279E 30%,#0D1860 62%,#070D35 100%) fixed;color:#F5F7FF;font:500 1rem/1.45 Sora,system-ui,sans-serif;overflow-x:hidden}
+.in{width:100%;max-width:640px;margin:0 auto} .wm{font:italic 900 1.62rem/1 Saira,system-ui;text-transform:uppercase;color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px} .wm i{color:#F2402C}
+h1{margin:2px 0 0;font:italic 900 clamp(2.5rem,12.4vw,4.4rem)/.87 Saira,system-ui;letter-spacing:-.012em;text-transform:uppercase;text-wrap:balance;text-shadow:0 10px 34px rgba(4,9,48,.5)} h1 em{font-style:inherit;color:#FF6A54} p{margin:9px 0 0;color:#D3DCFF;text-wrap:pretty}
+.game{position:relative;flex:1;min-height:290px;max-height:560px;border-radius:26px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(6,12,52,.5));box-shadow:inset 0 0 0 1px rgba(178,196,255,.32),0 24px 40px -24px rgba(2,6,32,.95);touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block} .n{position:absolute;left:0;right:0;top:14%;text-align:center;font:800 clamp(7rem,40vw,12rem)/.8 "Saira Condensed",system-ui;color:#fff;opacity:.16;pointer-events:none;font-variant-numeric:tabular-nums} .best{position:absolute;left:16px;top:14px;font:600 .8rem/1 Sora,system-ui;color:#C9D5FF;pointer-events:none}
+.say{position:absolute;left:14px;right:14px;top:44%;text-align:center;pointer-events:none;transition:opacity .16s} .say b{display:block;font:italic 900 2.300rem/.9 Saira,system-ui;text-transform:uppercase;text-shadow:0 8px 24px rgba(2,6,32,.7)} .say span{display:block;margin-top:8px;color:#DCE4FF;font-size:.92rem} .is-on .say{opacity:0}
+.pit{position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(242,64,44,.36),rgba(110,15,6,.85));pointer-events:none} .pit::before{content:"";position:absolute;left:0;right:0;top:0;height:9px;background:repeating-linear-gradient(-45deg,#F2402C 0 10px,#8E1409 10px 20px);box-shadow:0 0 22px rgba(255,64,40,.85)} .pit::after{content:"Exile";position:absolute;left:0;right:0;bottom:9px;text-align:center;font:italic 900 1rem/1 Saira,system-ui;text-transform:uppercase;letter-spacing:.06em;color:#FFD9D2}
+.go{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:10px;align-items:center} button.b{min-height:54px;flex:1 1 200px;border:0;border-radius:16px;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;font:italic 900 1.300rem/1 Saira,system-ui;text-transform:uppercase;box-shadow:inset 0 1.500px 0 #fff,0 4px 0 #8DA2F5,0 0 34px rgba(160,182,255,.5);cursor:pointer;-webkit-tap-highlight-color:transparent} button.b:active{transform:translateY(4px);box-shadow:inset 0 1.500px 0 #fff,0 0 0 #8DA2F5}
+.had{margin:16px 0 0} .had h2{margin:0 0 9px;font:600 .82rem/1.3 Sora,system-ui;color:#C9D5FF} .had div{display:flex;flex-wrap:wrap;gap:8px} .had a{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(178,196,255,.3);color:#fff;font-weight:600;font-size:.88rem;text-decoration:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:12px} [hidden]{display:none !important}
+@media (min-width:900px){body{padding-top:26px}.game{min-height:340px}}
+</style>
+</head>
+<body>
+<header class="in"><a class="wm" href="/start" aria-label="Exile home">Exile<i>.</i></a>
+  <h1>The internet got <em>exiled</em></h1>
+  <p id="sub">No connection right now. Keep the ball up until it comes back.</p></header>
+<main class="in game" id="game" role="button" tabindex="0" aria-label="Keep the ball up. Tap the ball, or press space, before it falls below the red line">
+  <canvas id="c" aria-hidden="true"></canvas><span class="n" id="n" aria-hidden="true">0</span><span class="best" id="best"></span><i class="pit" aria-hidden="true"></i>
+  <div class="say" id="say" role="status"><b id="say-b">Tap the ball</b><span id="say-t">Don't let it touch the red line.</span></div>
+</main>
+<footer class="in"><div class="go"><button class="b" type="button" id="again">Try again</button></div><div class="had" id="had" hidden><h2>These still work without a connection</h2><div id="list"></div></div></footer>
+<script>
+(function(){
+  "use strict";
+  var $ = function(i){ return document.getElementById(i); }, G = $("game"), c = $("c"), x = c.getContext("2d"), W = 0, H = 0, R = 34, on = false, n = 0, best = 0, last = 0, raf = 0, b = {x:0, y:0, vx:0, vy:0, a:0, s:0}, g = 1500;
+  try { best = Number(localStorage.getItem("exile_offline_best") || 0) || 0; } catch (_) {}
+  function top(){ $("best").textContent = best ? "Your best: " + best : ""; }
+  function size(){ var k = Math.min(3, devicePixelRatio || 1), r = G.getBoundingClientRect(); W = r.width; H = r.height; R = Math.max(30, Math.min(46, W * .1)); c.width = W * k; c.height = H * k; x.setTransform(k, 0, 0, k, 0, 0); if (!on){ b.x = W / 2; b.y = Math.min(H * .32, H * .44 - R - 16); draw(); } }
+  function draw(){
+    x.clearRect(0, 0, W, H); var far = Math.max(0, Math.min(1, b.y / H)); x.fillStyle = "rgba(4,8,38," + (.12 + far * .4) + ")"; x.beginPath(); x.ellipse(b.x, H - 40, R * (.5 + far * .6), 6, 0, 0, 7); x.fill();
+    x.save(); x.translate(b.x, b.y); x.scale(1 + b.s * .12, 1 - b.s * .16); x.rotate(b.a); var q = x.createRadialGradient(-R * .35, -R * .4, R * .1, 0, 0, R * 1.05); q.addColorStop(0, "#FFC07A"); q.addColorStop(.45, "#F08A2E"); q.addColorStop(1, "#B8500F"); x.fillStyle = q; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill();
+    x.strokeStyle = "#4A1D06"; x.lineWidth = Math.max(2, R * .07); x.stroke(); x.beginPath(); x.moveTo(-R, 0); x.lineTo(R, 0); x.moveTo(0, -R); x.lineTo(0, R); x.stroke(); x.beginPath(); x.arc(-R * 1.28, 0, R * .98, -.86, .86); x.stroke(); x.beginPath(); x.arc(R * 1.28, 0, R * .98, Math.PI - .86, Math.PI + .86); x.stroke(); x.restore();
+  }
+  function step(t){
+    var d = Math.min(.034, (t - last) / 1000); last = t; b.vy += g * d; b.x += b.vx * d; b.y += b.vy * d; b.a += b.vx * d / R; b.s *= .86; if (b.x < R){ b.x = R; b.vx = Math.abs(b.vx) * .8; } if (b.x > W - R){ b.x = W - R; b.vx = -Math.abs(b.vx) * .8; } if (b.y < R){ b.y = R; b.vy = Math.abs(b.vy) * .4; }
+    draw(); if (b.y > H - 46 - R * .2){ over(); return; } raf = requestAnimationFrame(step);
+  }
+  function over(){ on = false; cancelAnimationFrame(raf); G.classList.remove("is-on"); var was = best; if (n > best){ best = n; try { localStorage.setItem("exile_offline_best", String(best)); } catch (_) {} } $("say-b").textContent = n > was && was ? "New best" : n < 5 ? "Exiled already" : "Exiled"; $("say-t").textContent = n + (n === 1 ? " tap. " : " taps. ") + (n > was && was ? "The wifi is jealous." : n < 5 ? "Even the wifi lasted longer." : n < 20 ? "Not bad for somebody without internet." : "Put that on your resume.") + " Tap to go again."; top(); setTimeout(function(){ if (!on){ b.x = W / 2; b.y = Math.min(H * .32, H * .44 - R - 16); b.a = 0; b.s = 0; draw(); } }, 420); G.dataset.wait = "1"; setTimeout(function(){ G.dataset.wait = ""; }, 480); }
+  function kick(px, py){
+    if (G.dataset.wait) return; if (!on){ on = true; n = 0; g = 1350; b.vx = (Math.random() - .5) * 120; G.classList.add("is-on"); last = performance.now(); raf = requestAnimationFrame(step); } else if (px !== null && Math.hypot(px - b.x, py - b.y) > R * 1.9) return;
+    n++; g = 1350 + n * 26; b.vy = -Math.min(900, Math.sqrt(2 * g * Math.max(60, b.y - R * 1.6)) * (.78 + Math.random() * .16)); b.vx = px === null ? (Math.random() - .5) * 220 : (b.x - px) * 7 + (Math.random() - .5) * 90; b.s = 1; $("n").textContent = n;
+  }
+  G.addEventListener("pointerdown", function(e){ var r = G.getBoundingClientRect(); kick(e.clientX - r.left, e.clientY - r.top); }); G.addEventListener("keydown", function(e){ if (e.key === " " || e.key === "Enter"){ e.preventDefault(); if (!e.repeat) kick(null, 0); } });
+  addEventListener("resize", size); if (document.fonts && document.fonts.ready) document.fonts.ready.then(size); size(); top();
+  /* back? Look before leaving, and never in the middle of a run */
+  function look(go){ if (navigator.onLine === false && !go) return; fetch("/robots.txt?t=" + Date.now(), {cache:"no-store"}).then(function(r){ if (r.status >= 500) throw 0; if (on){ $("sub").textContent = "You are back online. Finish your run, then tap Try again."; return; } if (!/^\/offline$/.test(location.pathname) || go) location.reload(); }).catch(function(){ if (go){ var a = $("again"); a.textContent = "Still nothing"; setTimeout(function(){ a.textContent = "Try again"; }, 1600); } }); }
+  $("again").addEventListener("click", function(){ look(true); }); addEventListener("online", function(){ setTimeout(look, 500); }); setInterval(function(){ if (!document.hidden) look(); }, 15000);
+  /* the pages this phone has kept */
+  var NAMES = {start:"Home", games:"All games", knockout:"Knockout", slips:"Slips", streak:"Streak", mystery:"Mystery player", wrongguy:"Wrong Guy", grid:"Grid", higher:"Higher", path:"Career path", huddle:"Huddle", five:"15 coin five", cards:"Packs", pickem:"Beat the books", iq:"Ball IQ", tiers:"Tier list", wheel:"The wheel", squares:"Squares", bingo:"Couch bingo", playoffs:"Playoff machine", me:"Me"};
+  if (window.caches) caches.keys().then(function(k){ k = k.filter(function(z){ return /^exile-kept-/.test(z); }).pop(); return k ? caches.open(k).then(function(z){ return z.keys(); }) : []; }).then(function(all){ var got = all.map(function(r){ return (/\/note\/([a-z]+)$/.exec(r.url) || [])[1]; }), list = Object.keys(NAMES).filter(function(p){ return got.indexOf(p) >= 0; }).slice(0, 8); if (!list.length) return; list.forEach(function(p){ var a = document.createElement("a"); a.href = "/" + p; a.textContent = NAMES[p]; $("list").append(a); }); $("had").hidden = false; size(); }).catch(function(){});
+})();
+</script>
+</body>
+</html>
