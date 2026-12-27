@@ -1,17 +1,17 @@
 /* What is around the pages: the speaker, the small card that asks about the home screen, the drawn steps, the bar that says when there is no connection.
    shell.js loads it. The tokens and the pop out come from arena.css. */
 /* the speaker in the top bar */
-.ar .spk{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -8px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:#A9B7F0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:shin .4s ease both}
+.ar .spk{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0 -8px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:#A9B7F0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;animation:shin .4s ease backwards}
 .spk::before{content:"";position:absolute;inset:3px;border-radius:50%;background:rgba(255,255,255,.07);box-shadow:var(--ring);transition:background .2s,box-shadow .2s,transform .12s} .spk:active::before{transform:scale(.88)}
 .spk .ico{position:relative;width:22px;height:22px;transition:transform .12s} .spk:active .ico{transform:scale(.88)} .spk__b{fill:currentColor} .spk__on{display:none}
 .spk[aria-pressed="true"]{color:#1A2BB0} .spk[aria-pressed="true"]::before{background:linear-gradient(180deg,#fff,#D3DEFF);box-shadow:inset 0 1.500px 0 #fff,0 0 18px rgba(160,182,255,.6)} .spk[aria-pressed="true"] .spk__on{display:block} .spk[aria-pressed="true"] .spk__off{display:none}
-.spk[aria-pressed="true"] .spk__on path{animation:shwave .5s var(--ease) both} .spk[aria-pressed="true"] .spk__on path+path{animation-delay:.09s}
+.spk[aria-pressed="true"] .spk__on path{animation:shwave .5s var(--ease) backwards} .spk[aria-pressed="true"] .spk__on path+path{animation-delay:.09s}
 @media (hover:hover) and (pointer:fine){.spk:hover{color:#fff} .spk[aria-pressed="true"]:hover{color:#1A2BB0}}
 @media (max-width:389px){.ar .top__in:has(.spk){gap:6px;padding-left:14px} .ar .spk{margin-right:-4px} .ar .top__in:has(.spk) nav{flex-wrap:nowrap;gap:4px}}
 @keyframes shin{from{opacity:0;transform:scale(.6)}} @keyframes shwave{from{opacity:0;transform:translateX(-4px)}}
 
 /* the bar: no connection, or a newer Exile */
-.shbar{position:fixed;z-index:43;left:50%;bottom:calc(var(--tabs) + 24px);display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 20px);min-height:44px;padding:0 0 0 15px;border-radius:999px;background:rgba(10,19,76,.95);box-shadow:inset 0 0 0 1px rgba(178,196,255,.42),0 16px 34px -14px rgba(1,4,28,.95);color:#fff;font:600 .82rem/1.25 var(--ui);transform:translateX(-50%);animation:shrise .42s var(--spring) both;transition:opacity .22s,transform .22s}
+.shbar{position:fixed;z-index:43;left:50%;bottom:calc(var(--tabs) + 24px);display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 20px);min-height:44px;padding:0 0 0 15px;border-radius:999px;background:rgba(10,19,76,.95);box-shadow:inset 0 0 0 1px rgba(178,196,255,.42),0 16px 34px -14px rgba(1,4,28,.95);color:#fff;font:600 .82rem/1.25 var(--ui);transform:translateX(-50%);animation:shrise .42s var(--spring) backwards;transition:opacity .22s,transform .22s}
 .shbar.is-off{opacity:0;transform:translate(-50%,14px)} .shbar .ico{width:20px;height:20px;color:var(--blue-2)} .shbar.is-new .ico,.shbar.is-back .ico{color:#fff;fill:currentColor;stroke-width:1.400}
 .shbar__go{min-height:44px;margin:0 -6px 0 2px;padding:0 12px;border:0;border-radius:999px;background:none;color:#fff;font:700 .82rem/1 var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent} .shbar__go::before{content:"";display:none} .shbar__go{position:relative;isolation:isolate} .shbar__go::after{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:999px;background:linear-gradient(180deg,#4F6AFA,#2B44E0);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .shbar__x{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:-4px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent} .shbar__x .ico{width:16px;height:16px;color:inherit;stroke-width:2.600} .shbar__x:hover{color:#fff}
@@ -19,7 +19,7 @@
 @keyframes shrise{from{opacity:0;transform:translate(-50%,26px) scale(.94)}}
 
 /* the card that asks, once */
-.shcard{position:fixed;z-index:44;left:10px;right:10px;bottom:calc(var(--tabs) + 14px);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 14px;padding:14px;border-radius:24px;background:linear-gradient(180deg,#2A42DA 0,#17279E 55%,#101C72 100%);box-shadow:inset 0 0 0 1px rgba(200,212,255,.42),inset 0 1.500px 0 rgba(255,255,255,.35),0 26px 60px -14px rgba(1,4,28,.98),0 0 60px -20px rgba(120,146,255,.8);color:#fff;animation:shup .5s var(--spring) both;transition:opacity .24s,transform .24s}
+.shcard{position:fixed;z-index:44;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--tabs) + 14px);display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 14px;padding:14px;border-radius:24px;background:linear-gradient(180deg,#2A42DA 0,#17279E 55%,#101C72 100%);box-shadow:inset 0 0 0 1px rgba(200,212,255,.42),inset 0 1.500px 0 rgba(255,255,255,.35),0 26px 60px -14px rgba(1,4,28,.98),0 0 60px -20px rgba(120,146,255,.8);color:#fff;animation:shup .5s var(--spring) backwards;transition:opacity .24s,transform .24s}
 .shcard.is-off{opacity:0;transform:translateY(24px)} .shcard__i{display:block;width:60px;height:60px;border-radius:14px;filter:drop-shadow(0 8px 10px rgba(2,6,32,.5))}
 .shcard strong{display:block;font:italic 900 1.360rem/.98 var(--disp);text-transform:uppercase;text-wrap:balance} .shcard p{margin:5px 0 0;color:#DCE4FF;font-size:.8rem;line-height:1.35;text-wrap:pretty}
 .shcard__b{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.300fr;gap:10px;padding-bottom:3px}

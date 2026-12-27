@@ -3,6 +3,7 @@
    Everybody gets the same order each day and league, a new one every try: deal() throws the pool with the dice "higher nfl 2026-12-27 try 1".
    It starts with big gaps and gets closer. The run is saved on this device with every tap, so a reload goes on where it stopped.
    A run is worth 10 points a step, 1000 at most, and the best run of the day counts: AR.arcade("score").
+   A dare (?beat=14&from=Maya&try=3&day=2026-12-27) opens with a face off, and on the same day the friend gets the very same questions.
    Fast on purpose: a tap while a number still rolls jumps to the next question, and the buttons are live the moment the next question is there. */
 (function(){
   "use strict";
@@ -18,20 +19,23 @@
     nfl:[{k:"passYds", ask:"Who has more *passing yards*?", unit:"passing yards", min:500, pos:/QB/, w:4}, {k:"passTD", ask:"Who *threw* more *touchdowns*?", unit:"touchdown passes", min:4, pos:/QB/, w:3}, {k:"int", ask:"Who threw more *picks*?", unit:"picks thrown", min:2, pos:/QB/, w:2},
       {k:"rushYds", ask:"Who has more *rushing yards*?", unit:"rushing yards", min:90, w:4}, {k:"rushTD", ask:"Who *ran in* more *touchdowns*?", unit:"rushing touchdowns", min:1, pos:/QB|RB/, w:2}, {k:"recYds", ask:"Who has more *receiving yards*?", unit:"receiving yards", min:150, w:4}, {k:"rec", ask:"Who has more *catches*?", unit:"catches", min:14, w:3},
       {k:"recTD", ask:"Who *caught* more *touchdowns*?", unit:"touchdown catches", min:1, w:2}, {k:"sacks", ask:"Who has more *sacks*?", unit:"sacks", min:1, pos:D, show:v => String(v), w:3}, {k:"tkl", ask:"Who has more *tackles*?", unit:"tackles", min:20, pos:/LB|DE|DT|S|CB/, w:2}, {k:"fgm", ask:"Who made more *field goals*?", unit:"field goals", min:5, pos:/^K$/, w:2}].concat(BODY),
-    nba:[{k:"pts", ask:"Who *scores* more?", unit:"points a game", min:5, show:one, w:4}, {k:"reb", ask:"Who grabs more *rebounds*?", unit:"rebounds a game", min:2, show:one, w:3}, {k:"ast", ask:"Who has more *assists*?", unit:"assists a game", min:1.2, show:one, w:3}, {k:"tpm", ask:"Who hits more *threes*?", unit:"threes a game", min:.7, show:one, w:3},
-      {k:"blk", ask:"Who *blocks* more shots?", unit:"blocks a game", min:.4, show:one, w:1.5}, {k:"stl", ask:"Who gets more *steals*?", unit:"steals a game", min:.6, show:one, w:1.5}, {k:"fg", ask:"Who *shoots* better?", unit:"from the field", min:30, show:pc, w:1.5}, {k:"ft", ask:"Who is better *at the line*?", unit:"free throws", min:50, show:pc, w:1.5}, {k:"min", ask:"Who plays more *minutes*?", unit:"minutes a game", min:12, show:one, w:1}].concat(BODY.map(c => Object.assign({}, c, {w:c.w * .7}))),
+    nba:[{k:"pts", ask:"Who *scores* more?", unit:"points a game", min:5, show:one, w:4}, {k:"reb", ask:"Who grabs more *rebounds*?", unit:"rebounds a game", min:2, show:one, w:3}, {k:"ast", ask:"Who has more *assists*?", unit:"assists a game", min:1.2, show:one, w:3}, {k:"tpm", ask:"Who hits more *threes*?", unit:"threes a game", min:.7, gap:.29, show:one, w:3},
+      {k:"blk", ask:"Who *blocks* more shots?", unit:"blocks a game", min:.4, gap:.29, show:one, w:1.5}, {k:"stl", ask:"Who gets more *steals*?", unit:"steals a game", min:.6, gap:.29, show:one, w:1.5}, {k:"fg", ask:"Who *shoots* better?", unit:"from the field", min:30, show:pc, w:1.5}, {k:"ft", ask:"Who is better *at the line*?", unit:"free throws", min:50, show:pc, w:1.5}, {k:"min", ask:"Who plays more *minutes*?", unit:"minutes a game", min:12, show:one, w:1}].concat(BODY.map(c => Object.assign({}, c, {w:c.w * .7}))),
   };
   const LEAD = {passYds:"PASS YDS", passTD:"PASS TD", int:"", rushYds:"RUSH YDS", rushTD:"RUSH TD", recYds:"REC YDS", rec:"REC", recTD:"REC TD", sacks:"SACK", tkl:"TKL", fgm:"FG", pts:"PTS", reb:"REB", ast:"AST", tpm:"3PM", stl:"STL", blk:"BLK"};
   const plain = c => c.ask.replace(/\*/g, ""), lit = c => { const b = AR.big("", plain(c)); b.replaceChildren(...c.ask.split("*").map((t, i) => t ? el("span", i % 2 ? "is-key" : "", t) : null).filter(Boolean)); return b; };
   const last = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
 
   /* The endless list of questions of one try: q(i) always gives the same answer for the same words. Every question picks a man for the right side
-     who is as far from the left one as the run asks for, never the same number, never somebody who was just there. */
-  function deal(pool, league, words){
-    const dice = AR.rng(words), cats = CATS[league].map(c => { const l = pool.filter(r => { const v = val(r, c.k); return (!c.pos || c.pos.test(r.pos)) && v !== null && v >= (c.min || 1); }), a = l.reduce((s, r) => s + val(r, c.k), 0) / (l.length || 1); return Object.assign({show:whole}, c, {l, ids:new Set(l.map(r => r.id)), sd:Math.sqrt(l.reduce((s, r) => s + (val(r, c.k) - a) ** 2, 0) / (l.length || 1)) || 1}); }).filter(c => c.l.length > 5);
+     who is as far from the left one as the run asks for, never the same number, never somebody who was just there.
+     From December 28 on the week has a shape (Monday kind, Sunday mean), the first ten are all stars, the end is hard but no coin flip, and two games are no season. */
+  const SHAPE = "2026-12-28", EASE = [.85, 1.25, 1.15, 1.08, 1, .94, .9];      /* Sunday first */
+  function deal(pool, league, words, day){
+    const shape = day >= SHAPE, ease = shape ? EASE[new Date(day + "T12:00:00Z").getUTCDay()] : 1, most = Math.max(...pool.map(r => r.s.gp || 0)), place = new Map(pool.map((r, n) => [r.id, n])), knows = (r, i) => !shape || place.get(r.id) < 55 + i * 6;
+    const dice = AR.rng(words), cats = CATS[league].map(c => { const body = BODY.some(b => b.k === c.k), l = pool.filter(r => { const v = val(r, c.k); return (!c.pos || c.pos.test(r.pos)) && v !== null && v >= (c.min || 1) && (!shape || body || r.s.gp >= most * .3); }), a = l.reduce((s, r) => s + val(r, c.k), 0) / (l.length || 1); return Object.assign({show:whole}, c, {l, ids:new Set(l.map(r => r.id)), sd:Math.sqrt(l.reduce((s, r) => s + (val(r, c.k) - a) ** 2, 0) / (l.length || 1)) || 1}); }).filter(c => c.l.length > 5);
     const out = [], seen = []; let cat = null, left = 0, man = pool[Math.floor(dice() * Math.min(18, pool.length))]; seen.push(man.id);
     const pick = (c, i) => {
-      const v = val(man, c.k), lo = Math.max(.05, 1.15 * Math.pow(.9, i)), hi = lo * 2.1 + .12, up = dice() < .5, deep = 36 + i * 9, fits = (a, b, side) => c.l.slice(0, deep).filter(r => { const x = val(r, c.k), z = Math.abs(x - v) / c.sd; return x !== v && r.last !== man.last && !seen.includes(r.id) && z >= a && z <= b && (side === null || (x > v) === side); });
+      const v = val(man, c.k), lo = Math.max(shape ? .12 : .05, 1.15 * ease * Math.pow(shape ? .92 : .9, i)), hi = lo * 2.1 + .12, up = dice() < .5, deep = 36 + i * 9, fits = (a, b, side) => c.l.slice(0, deep).filter(r => { if (!knows(r, i)) return false; const x = val(r, c.k), z = Math.abs(x - v) / c.sd; return x !== v && (!shape || Math.abs(x - v) >= (c.gap || 0)) && r.last !== man.last && !seen.includes(r.id) && z >= a && z <= b && (side === null || (x > v) === side); });
       for (const [a, b, side] of [[lo, hi, up], [lo, hi, !up], [lo * .7, hi * 1.5, up], [lo * .7, hi * 1.5, !up], [lo * .4, hi * 2.4, null], [0, 99, null]]){ const f = fits(a, b, side); if (f.length > (a ? 1 : 0)) return f[Math.floor(dice() * Math.min(f.length, 14))]; } return null;
     };
     return i => {
@@ -47,7 +51,8 @@
   const val = (r, k) => { const v = k === "num" ? (r.num === "" || r.num === null ? null : Number(r.num)) : ["ht", "wt", "age", "exp"].includes(k) ? r[k] : r.s ? r.s[k] : null; return v === undefined || v === null || !isFinite(v) ? null : Number(v); };
 
   /* ---------- what is kept on this device: today's tries, and the best run ever ---------- */
-  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = AR.dare();
+  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = AR.dare(), theirs = dare && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = dare ? [dare.name, dare.score, EX.q.get("try"), EX.q.get("day")].join(" ") : "";
+  const same = () => !!theirs && theirs.day === S.day && theirs.league === S.league, order = m => "higher " + S.league + " " + S.day + " try " + (m.as || m.t);      /* as: this try runs in a friend's order */
   const book = () => { const s = AR.store.get(GAME); return s && s.day === S.day ? s : {day:S.day}; };
   const mine = () => Object.assign({t:1, run:0, live:true, best:0, plays:0}, book()[S.league]);
   const keep = o => { const s = book(); s[S.league] = Object.assign(mine(), o); AR.store.set(GAME, s); };
@@ -105,9 +110,9 @@
     if (calm()) set(P.b, q.c, q.vb); else await reels(P.b.num, q.c.show(q.vb), 470); if (!here()) return;
     set(P.b, q.c, q.vb, false, true); P.b.classList.remove("is-roll");      /* "Most in the NBA" only now: over an open question it would give the answer away */
      P.b.classList.add(ok ? "is-yes" : "is-no"); P.vs.classList.add(ok ? "is-yes" : "is-no"); P.vs.replaceChildren(ico(ok ? "check" : "x"));
-    if (!ok){ stage.classList.add("is-smash"); AR.buzz([70, 40, 90]); if (!calm()) setTimeout(() => { if (here()) P.two.append(h("span", "smash", STK.stamp("Exiled"))); }, 190); say("Wrong. " + q.b.name + ": " + q.c.show(q.vb) + " " + q.c.unit + ". Exiled at " + S.run + "."); await wait(calm() ? 700 : 1080); if (here()) over(true); return; }
-    AR.buzz(16); drawBar(); if (!calm()) bar.n.animate([{transform:"scale(1.7)"}, {transform:"none"}], {duration:260, easing:"cubic-bezier(.3,1.5,.5,1)"}); warm(S.run);
-    if (dare && S.run === dare.score + 1){ shout("You passed " + dare.name, "is-gold"); AR.confetti(110); } else if (WORDS[S.run]) shout(WORDS[S.run]); else if (S.best && S.run === S.best + 1) shout("New best", "is-gold");
+    if (!ok){ stage.classList.add("is-smash"); AR.buzz([70, 40, 90]); if (AR.snd) AR.snd("stamp"); if (!calm()) setTimeout(() => { if (here()) P.two.append(h("span", "smash", STK.stamp("Exiled"))); }, 190); say("Wrong. " + q.b.name + ": " + q.c.show(q.vb) + " " + q.c.unit + ". Exiled at " + S.run + "."); await wait(calm() ? 700 : 1080); if (here()) over(true); return; }
+    AR.buzz(16); if (AR.snd) AR.snd("coin", {pitch:.8 + Math.min(S.run, 24) * .035}); drawBar(); if (!calm()) bar.n.animate([{transform:"scale(1.7)"}, {transform:"none"}], {duration:260, easing:"cubic-bezier(.3,1.5,.5,1)"}); warm(S.run);
+    if (dare && S.run === dare.score + 1){ shout("You passed " + dare.name, "is-gold"); AR.confetti(110); } else if (dare && S.run === dare.score) shout("Tied with " + dare.name, "is-gold"); else if (dare && dare.score > 4 && S.run === dare.score - 3) shout("3 to go"); else if (WORDS[S.run]) shout(WORDS[S.run]); else if (S.best && S.run === S.best + 1) shout("New best", "is-gold");
     await wait(calm() ? 420 : 340); if (!here()) return; advance();
   }
   function advance(){
@@ -130,7 +135,8 @@
   }
   async function over(fresh){
     const q = S.q, run = S.run, league = S.league, was = S.best, best = Math.max(mine().best, run), ever = top(run), won = fresh && run > was && run > 0; S.phase = "over"; S.turn++; stage.classList.remove("is-smash"); warm(0);
-    const again = btn("Play again", "btn btn--wide btn--loud is-go", () => play()), t = "I got " + run + ". Beat it.", share = AR.shareBtn("Share", "btn btn--wide btn--loud", {url:AR.dareUrl(run, {league}), text:t, poster:{over:"Higher, " + league.toUpperCase() + ", " + AR.date(S.day + "T12:00:00Z"), sticker:pair(q), stickerH:330, big:String(run), title:"Beat it", foot:"joinexile.com/higher", tone:run >= 10 ? "gold" : "blue"}});
+    if (fresh && run >= mine().best) keep({bt:mine().as || mine().t}); const beat = dare && run > dare.score, brag = beat ? run : best, tries = brag === best && mine().bt || mine().as || mine().t;      /* bt: the try of today's best run */
+    const again = btn("Play again", "btn btn--wide btn--loud" + (beat ? "" : " is-go"), () => play()), t = beat ? "You got " + dare.score + ". I got " + run + ". Your move." : "I got " + brag + ". Same questions. Beat it.", share = AR.shareBtn(beat ? "Tell " + (dare.name.length < 9 ? dare.name : "them") : brag > run ? "Dare with " + brag : "Dare a friend", "btn btn--wide btn--loud" + (beat ? " is-go" : ""), {url:AR.dareUrl(brag, {league, try:tries, day:S.day}), text:t, poster:{over:"Higher, " + league.toUpperCase() + ", " + AR.date(S.day + "T12:00:00Z"), sticker:pair(q), stickerH:330, big:String(brag), title:"Beat it", foot:"joinexile.com/higher", tone:brag >= 10 ? "gold" : "blue"}});
     const man = (r, v, hid) => AR.dye(h("div", "kl" + (hid ? " is-hid" : ""), ART.jersey(r.t, r.num, league, last(r)), h("span", null, el("small", null, r.name), h("b", "n", q.c.show(v)))), r.t, league), clock = el("b", "n"); AR.count(clock, AR.nextDay(), () => location.reload());
     const title = AR.loud(el("h2", "out__h"), run ? "Exiled at " + run : "Exiled at zero"), prize = el("div", "hi-prize");
     const facts = h("ul", "facts", h("li", null, el("b", null, String(run)), "this run"), h("li", best === run && run ? "is-top" : "", el("b", null, String(best)), "today"), h("li", ever === run && run ? "is-top" : "", el("b", null, String(ever)), "all time"), h("li", null, el("b", null, String(Math.min(1000, best * 10))), "points"));
@@ -143,10 +149,15 @@
     try { const r = await AR.arcade("score", {game:GAME, league, day:S.day, points:Math.min(1000, run * 10), detail:{run}}); S.prize = {xp:r.xp, gained:r.gained, level:r.level, flame:r.flame, badges:r.badges || []}; keep({prize:S.prize}); if (S.phase === "over" && S.league === league && prize.isConnected) prize.append(AR.prize(S.prize), r.rank && r.of > 1 ? h("p", "hi-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", Object.assign(el("a", null, "See the ranks"), {href:"/ranks?game=" + GAME + "&league=" + league})) : ""); }
     catch (x) { if (S.phase === "over" && prize.isConnected) prize.append(h("div", "pan hi-oops", el("p", null, "This run is safe on this phone, but it did not save yet."), btn("Save it", "btn btn--small", () => over(false)))); }
   }
+  /* a friend's link opens on the friend: who, how many, one button */
+  function faceOff(){
+    const go = btn("Bring it", "btn btn--wide btn--loud is-go", () => { AR.buzz(12); AR.store.set(GAME + "_dare", token); if (same()) keep({as:theirs.t}); play(true); }); S.phase = "dare"; warm(dare.score >= 5 ? 1 : 0);
+    stage.replaceChildren(h("section", "face pan", h("div", "face__a", h("span", "face__g", STK.guy("smug", dare.name)), h("b", "n face__n", String(dare.score)), el("i", "face__f")), h("h2", "face__h", AR.big("", "Beat " + dare.name)), el("p", null, dare.name + " got " + dare.score + " in a row. " + (same() ? "You get the same questions. " : "") + "One miss and you are out."), go)); stage.querySelector(".face__f").append(STK.flame(dare.score >= 14 ? 14 : dare.score >= 7 ? 7 : 3)); say(dare.name + " got " + dare.score + ". Beat it."); if (matchMedia("(hover:hover)").matches) go.focus({preventScroll:true});
+  }
   function play(resume){
     if (!resume && AR.day() !== S.day){ start(); return; }      /* left open over night: a new day has a new pool */
-    const m = mine(); S.turn++; S.prize = null; if (!resume) keep({t:m.live ? m.t : m.t + 1, run:0, live:true, said:null, prize:null}); const n = mine();
-    S.best = Math.max(top(), n.best); S.run = n.run; S.next = deal(S.pool, S.league, "higher " + S.league + " " + S.day + " try " + n.t); S.q = S.next(S.run); bar = null; S.anims = []; S.hurry = []; draw(); if (!resume) window.scrollTo({top:0, behavior:"auto"}); sight(); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
+    const m = mine(); S.turn++; S.prize = null; if (!resume) keep({t:m.live && !m.as ? m.t : m.t + 1, as:0, run:0, live:true, said:null, prize:null}); const n = mine();
+    S.best = Math.max(top(), n.best); S.run = n.run; S.next = deal(S.pool, S.league, order(n), S.day); S.q = S.next(S.run); bar = null; S.anims = []; S.hurry = []; draw(); if (!resume) window.scrollTo({top:0, behavior:"auto"}); sight(); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
   }
 
   /* ---------- start ---------- */
@@ -157,8 +168,9 @@
       const [pool, me] = await Promise.all([AR.api("pool", {league}, 6e5), Promise.race([AR.arcade("me").catch(() => null), new Promise(ok => setTimeout(ok, 3000))])]); if (league !== S.league) return; S.day = AR.day();
       S.pool = (pool.rows || []).filter(r => r.s).sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)); if (S.pool.length < 40) throw new Error("No players today. Come back in a bit.");
       const up = me && me.today && me.today[GAME] && me.today[GAME][league], rec = me && me.records && me.records.games && me.records.games[GAME] && me.records.games[GAME][league]; if (rec && rec.best) top(Math.round(rec.best / 10)); if (up && up.run > mine().best) keep({best:up.run});      /* the best run from another phone */
-      const m = mine(); if (m.live){ play(true); if (m.run) shout("Back at " + m.run); return; }
-      S.run = m.run; S.best = Math.max(top(), m.best); S.prize = m.prize || null; S.next = deal(S.pool, league, "higher " + league + " " + S.day + " try " + m.t); S.q = S.next(m.run); over(false);
+      const m = mine(); if (dare && AR.store.get(GAME + "_dare") !== token && !(m.live && m.run)){ if (!m.live) keep({t:m.t + 1, as:0, run:0, live:true, said:null, prize:null}); S.best = Math.max(top(), m.best); faceOff(); return; }
+      if (m.live){ play(true); if (m.run) shout("Back at " + m.run); return; }
+      S.run = m.run; S.best = Math.max(top(), m.best); S.prize = m.prize || null; S.next = deal(S.pool, league, order(m), S.day); S.q = S.next(m.run); over(false);
     } catch (x) { if (league === S.league) stage.replaceChildren(h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, x.message), h("div", "actions", btn("Try again", "btn is-go", () => start())))); }
   }
   const pickLeague = k => { S.league = k; start(); };

@@ -59,20 +59,25 @@
     <header class="gtop__t">
       <div class="tags" id="g-tags"><span class="tag2">Always free</span></div>
       <h1>The arcade</h1>
-      <p class="sub">Seven new games every day. Play all seven and the day is perfect.</p>
     </header>
+    <div class="find" id="g-find" role="search">
+      <label class="find__i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 20.500 20.500"/></svg><span class="sr">Find a game</span><input id="g-q" type="search" placeholder="Find a game" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+      <div class="find__c" id="g-chips" role="group" aria-label="Kinds of games"></div>
+    </div>
     <section class="punch" id="g-punch" aria-label="Your day"><div class="skel punch__skel"></div></section>
-    <div class="hud" id="g-hud"><span class="skel hud__skel"></span><span class="skel hud__skel"></span><span class="skel hud__skel"></span></div>
     <section class="slot" id="g-slot" aria-label="Pick one for me"><div class="skel slot__skel"></div></section>
   </div>
-  <div class="ghall">
-    <section class="ghall__a" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2></div><div id="g-friends"><div class="skel poster__skel"></div></div></section>
-    <section class="ghall__b" aria-labelledby="g-h2"><div class="hd"><h2 id="g-h2">Pick and win coins</h2></div><div class="glist" id="g-picks"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div></div></section>
+  <section class="found" id="g-found" aria-live="polite" hidden></section>
+  <div class="hall" id="g-hall">
+    <section data-kind="friends" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2><span class="hd__n">One link and they are in</span></div><div id="g-ko"><div class="skel poster__skel"></div></div><div class="ggrid ggrid--two" id="g-friends"><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
+    <section data-kind="picks" aria-labelledby="g-h2"><div class="hd"><h2 id="g-h2">Call your shot</h2><span class="hd__n">Real lines, free coins</span></div><div class="ggrid ggrid--two" id="g-picks"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
+    <section data-kind="daily" aria-labelledby="g-h3"><div class="hd"><h2 id="g-h3">New every day</h2><span class="hd__n" id="g-n"></span></div><div class="ggrid" id="g-daily"><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div></div></section>
+    <section data-kind="play" aria-labelledby="g-h4"><div class="hd"><h2 id="g-h4">One thumb</h2><span class="hd__n">Beat your own score</span></div><div class="ggrid ggrid--two" id="g-play"><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
+    <section data-kind="live" aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Game day</h2><span class="hd__n">While it is on TV</span></div><div class="ggrid" id="g-live"><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
+    <section data-kind="chat" aria-labelledby="g-h6"><div class="hd"><h2 id="g-h6">For the group chat</h2><span class="hd__n">Start something</span></div><div id="g-iq"><div class="skel gw__skel"></div></div><div class="ggrid ggrid--rail" id="g-chat"><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
+    <section data-kind="read" aria-labelledby="g-h7"><div class="hd"><h2 id="g-h7">What happened</h2><span class="hd__n">Fresh every morning</span></div><div class="ggrid ggrid--two" id="g-read"><div class="skel gt__skel gt__skel--s"></div><div class="skel gt__skel gt__skel--s"></div></div></section>
   </div>
-  <section aria-labelledby="g-h3"><div class="hd"><h2 id="g-h3">New every day</h2><span class="hd__n" id="g-n"></span></div><div class="ggrid" id="g-daily"><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div><div class="skel gt__skel"></div></div></section>
-  <section aria-labelledby="g-h4"><div class="hd"><h2 id="g-h4">Game day</h2><span class="hd__n">While it is on TV</span></div><div class="tiles gmore" id="g-live"></div></section>
-  <section aria-labelledby="g-h6"><div class="hd"><h2 id="g-h6">For the group chat</h2><span class="hd__n">Send it. Start something.</span></div><div class="tiles gmore" id="g-chat"></div></section>
-  <section aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Around the stadium</h2></div><nav class="garound" id="g-around" aria-label="More of Exile"></nav></section>
+  <nav class="garound" id="g-around" aria-label="More of Exile"></nav>
   <footer class="foot2">Free to play. Coins are free and worth nothing. 18 and over.<br><a href="/me">Me</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </main>
 

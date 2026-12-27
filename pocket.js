@@ -25,7 +25,10 @@
   /* ---------- the books ---------- */
   const blank = () => ({v:1, xp:0, flame:{days:0, best:0, last:""}, days:{}, rec:{}, badges:[], fresh:[], coins:{week:"", n:START, refill:""}, slips:[], streak:{run:0, best:0}, turns:[], seq:1, f:{picks:0, won:0, lost:0, best_win:0, best_bank:0, legs:0, refills:0}});
   const open = () => { const s = Object.assign(blank(), AR.store.get(KEY) || {}); if (s.coins.week !== week()) s.coins = {week:week(), n:START, refill:s.coins.refill || ""}; return s; };
-  const close = s => { Object.keys(s.days).sort().slice(0, -40).forEach(d => delete s.days[d]); s.slips = s.slips.filter(x => x.status === "open").concat(s.slips.filter(x => x.status !== "open").slice(0, 30)); s.turns = s.turns.slice(0, 60); AR.store.set(KEY, s); document.dispatchEvent(new CustomEvent("exile:pocket")); return s; };
+  const close = s => { Object.keys(s.days).sort().slice(0, -40).forEach(d => delete s.days[d]); s.slips = s.slips.filter(x => x.status === "open").concat(s.slips.filter(x => x.status !== "open").slice(0, 30)); s.turns = s.turns.slice(0, 60); if (!AR.store.set(KEY, s) && !AR.store.set(KEY, thin(s))) full(); document.dispatchEvent(new CustomEvent("exile:pocket")); return s; };
+  /* A phone that is full gets a thinner book. One that keeps nothing (a private window, storage switched off) is told so, once: arena.js remembers until the page is closed. */
+  const thin = s => Object.assign({}, s, {days:Object.fromEntries(Object.entries(s.days).sort().slice(-8)), slips:s.slips.filter(x => x.status === "open").concat(s.slips.filter(x => x.status !== "open").slice(0, 6)), turns:s.turns.slice(0, 10)});
+  let told_ = false; const full = () => { if (told_) return; told_ = true; setTimeout(() => AR.toast("This browser keeps nothing. Coins and results last until you close this page."), 1400); };
   const flame = s => { const d = today(), on = s.flame.last === d || s.flame.last === plus(d, -1); return {days:on ? s.flame.days : 0, best:s.flame.best, today:s.flame.last === d}; };
   const feed = (s, day) => { const d = day || today(); if (s.flame.last >= d) return false; s.flame.days = s.flame.last === plus(d, -1) ? s.flame.days + 1 : 1; s.flame.last = d; s.flame.best = Math.max(s.flame.best, s.flame.days); return true; };
   const facts = s => { const best = k => Math.max(0, ...Object.values(s.rec[k] || {}).map(r => r.top || 0)); return {first:s.f.picks > 0, flame5:s.flame.best >= 5, flame30:s.flame.best >= 30, shift:Object.values(s.days).some(d => Object.keys(GAMES).filter(g => d[g]).length >= 4), mind:best("mystery") >= 7, lie:best("wrongguy") >= 5, grid:best("grid") >= 9, mile:best("higher") >= 20, run5:s.streak.best >= 5, run10:s.streak.best >= 10, hit:s.f.won > 0, six:s.f.legs >= 6, goblin:s.f.best_bank > 5000, broke:s.f.refills > 0}; };
@@ -87,8 +90,8 @@
      config.js says whether the arcade server is up (window.EXILE.arcade). With it up and a login, the server. Otherwise this device.
      Rankings and the chat only live on the server. */
   AR.arcadeUp = () => !!(window.EXILE && window.EXILE.arcade);
-  const nap = ms => new Promise(ok => setTimeout(ok, ms)), LIMIT = 15e3, OUT = "Your login ran out. Log in again. Nothing is lost.";
-  const once = (action, b) => Promise.race([EX.call("arcade", Object.assign({action}, b), true), nap(LIMIT).then(() => { throw no("That took too long. Check your connection and try again."); })]);
+  const nap = ms => new Promise(ok => setTimeout(ok, ms)), LIMIT = 15e3, READS = new Set(["me", "slips", "streak", "ranks", "chat"]), OUT = "Your login ran out. Log in again. Nothing is lost.";
+  const once = (action, b) => READS.has(action) ? AR.patient(() => EX.call("arcade", Object.assign({action}, b), true), {late:"That took too long. Check your connection and try again."}) : Promise.race([EX.call("arcade", Object.assign({action}, b), true), nap(LIMIT).then(() => { throw no("That took too long. Check your connection and try again."); })]);
   /* A login the server does not take any more is made new once. "me" does not say no, it answers as for a stranger. */
   const ask = async (action, b) => {
     const go = async () => { const r = await once(action, b); if (action === "me" && !r.me && await EX.token().catch(() => null)) throw no(OUT, 401); return r; };
@@ -140,7 +143,7 @@
   AR.arcade = async (action, body) => {
     const b = Object.assign({}, body || {}), here = () => { if (!DO[action]) throw AR.arcadeUp() ? no("Log in first.", 401) : no("That opens soon."); return DO[action](b); }; if (!AR.arcadeUp()) return here();
     if (!await EX.token().catch(() => null)){
-      if (inside()){ if (action === "score") await mend(action, b, no("Could not reach the server. Check your connection and try again.")); throw no("Could not reach the server. Check your connection and try again."); }
+      if (inside()){ if (action === "score") await mend(action, b, no("No connection right now. Try again in a moment.")); throw no("No connection right now. Try again in a moment."); }
       if (!told && AR.store.get(mine)){ told = true; let said = false; try { said = !!sessionStorage.getItem("exile_out"); sessionStorage.setItem("exile_out", "1"); } catch (_) {} if (!said) setTimeout(() => AR.toast("You are logged out. Your coins and level are safe. Log in to see them."), 1200); }
       return action === "ranks" ? once(action, b) : here();
     }

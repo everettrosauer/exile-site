@@ -1,7 +1,7 @@
 /* Career path: three players a day in each league, the same three for everybody. You see the shirts he has worn, first team first, standing along a
    road with a question mark at the end. The first shirt is free. Every next one rolls in like a train and costs points, and so do four choices.
-   Who it is comes from the day's pool and a pair of dice, so today's three are not kept anywhere. A man has his turn about every tenth day, so nobody
-   sees him twice in a week, and only men whose road nobody else in the pool has walked. The pool knows his teams but not when he came back to one,
+   Who it is comes from the day's pool and a pair of dice, so today's three are not kept anywhere. A man has his turn every fourth week, so nobody
+   sees him twice in two weeks, and only men whose road nobody else in the pool has walked. The pool knows his teams but not when he came back to one,
    so the page asks for his full story too, and uses it when both tell of the same teams. */
 (function(){
   "use strict";
@@ -15,10 +15,22 @@
   const BACK = {"LeBron James":1};      /* started and ended somewhere twice, and the pool keeps every team once */
   const roadOf = (r, g) => { const a = (r.clubs || []).slice().reverse(), d = r.draft && r.draft.t, at = d ? a.indexOf(d) : -1; if (at > 0 && (g === "nfl" || BACK[r.name])) a.unshift(d); return a; };
   const cost = n => n < 3 ? 12 : Math.max(2, Math.min(10, Math.round(21 / (n - 1))));
+  const NEW = "2026-12-28", SKILL = /^(QB|RB|WR|TE)$/;      /* from this day on: longer roads, better known men, nobody twice in two weeks. The days before stay as they were */
+  const pickNew = (men, sorted, g, day, dice, no, skip) => {
+    const starts = {}, got = []; sorted.forEach(r => { const f = roadOf(r, g)[0]; if (f && !starts[f]) starts[f] = r; });      /* the first name everybody shouts at that shirt */
+    const like = (r, k) => Math.min(90, r.fame) * (k ? .8 : .32) + Math.min(6, r.clubs.length) * (k ? 5 : 4) + (g === "nba" || SKILL.test(r.pos) ? 12 : /K$/.test(r.pos) ? -12 : 0) - (starts[roadOf(r, g)[0]] === r ? 12 : 0);
+    const level = (r, i) => i > 150 ? 9 : r.clubs.length > 3 && (i > 45 || r.clubs.length > 4) ? 2 : i < 58 ? 0 : i < 112 ? 1 : 9, kind = [[], [], [], [], [], [], [], [], [], []]; men.forEach((r, i) => { if (!skip.has(r.id)) kind[level(r, i)].push(r); });      /* everybody has one level, so nobody comes back as a harder one */
+    [0, 1, 2].forEach(k => {
+      const from = kind[k].length > 3 ? kind[k] : men.filter(r => !got.includes(r)); let up = [];
+      for (const d of [0, 14, 7, 21, 4, 18, 11, 25]) if (!up.length) up = from.filter(r => (hash("road " + r.id) + no) % 29 === d);      /* his own day, or the one who is farthest from it */
+      const best = up.map(r => ({r, s:like(r, k) + dice() * 14})).sort((x, y) => y.s - x.s)[0]; got.push(best ? best.r : from[Math.floor(dice() * from.length)]);
+    }); return got;
+  };
   const choose = (rows, g, day) => {
     const dice = AR.rng("path " + g + " " + day), no = dayNo(day), many = {}, sorted = rows.slice().sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)), key = r => (r.clubs || []).join(); sorted.forEach(r => many[key(r)] = (many[key(r)] || 0) + 1);
     const men = sorted.filter(r => (r.clubs || []).length > 1 && many[key(r)] === 1), got = [];
-    [[men.slice(0, 40), 2], [men.slice(36, 90), 2], [men.slice(56, 134), 3]].forEach(([list, least]) => {
+    if (day >= NEW) got.push(...pickNew(men, sorted, g, day, dice, no, new Set(day < "2027-01-11" ? ["2026-12-26", "2026-12-27"].flatMap(d => choose(rows, g, d).map(m => m.id)) : [])));
+    else [[men.slice(0, 40), 2], [men.slice(36, 90), 2], [men.slice(56, 134), 3]].forEach(([list, least]) => {
       const can = list.filter(r => r.clubs.length >= least && !got.includes(r)); let up = []; for (let k = 0; k < 10 && !up.length; k++) up = can.filter(r => (hash(r.id) + no + k * 5) % 10 === (k > 1 ? k : 0)); got.push(up[Math.floor(dice() * up.length)] || can[Math.floor(dice() * can.length)]);
     });
     return got.filter(Boolean).map((r, k) => { const d2 = AR.rng("path four " + g + day + r.id), first = roadOf(r, g)[0], near = men.filter(x => x !== r && x.last !== r.last).map(x => ({x, s:(roadOf(x, g)[0] === first ? 5 : x.clubs.includes(first) ? 3 : 0) + (x.pos === r.pos ? 2.5 : 0) - Math.abs(x.fame - r.fame) * .05 + d2() * 2})).sort((a, b) => b.s - a.s).slice(0, 3).map(o => o.x);
@@ -49,23 +61,31 @@
 
   /* the road: stops from left to right, then back from right to left, and so on, like a snake. The last stop is him */
   const SHORT = innerWidth < 1000 && innerHeight < 780;      /* a phone with its browser bars: smaller jerseys, so the search box is in the first screen */
-  const plan = (n, W, tall) => {
+  /* the road is the stage of the whole screen: it gets all the room over the search box, and the shirts grow into it */
+  const room = over => { const lap = innerWidth >= 1000, H = innerHeight - Math.max(110, stage.getBoundingClientRect().top + scrollY) - (SHORT ? 66 : 82) - (over ? 250 : SHORT ? 194 : 202); return lap ? Math.min(430, H - 50) : H - (document.querySelector(".tab").offsetHeight || 74); };
+  const big = (n, W, H, lab) => { let b = null; for (let per = 2; per <= Math.min(W > 560 ? 6 : 5, n); per++){ const R = Math.ceil(n / per), size = Math.min(W > 560 ? 200 : 164, W / per * (per > 3 ? .94 : .9), (H - 34 - (R - 1) * lab) / (R * .89)), good = size * (.55 + .45 * Math.min(1, (R * size * .89 + (R - 1) * lab + 34) / H)); if (!b || good > b.good) b = {per, R, size, good}; } return b; };
+  const plan = (n, W, tall, over) => {
+    const old = small(n, W, tall), H = room(over), lab = (SHORT ? 35 : 38) + (tall ? 16 : 0), b = H > 0 && big(n, W, H, lab); if (!b || b.size < old.size * .8 || H < old.H - 2) return old;
+    const body = b.size * .89, gap = b.R > 1 ? Math.min((H - 34 - body) / (b.R - 1), (body + lab) * 1.7) : 0, tot = (b.R - 1) * gap + body + 34, down = Math.max(0, H - tot) / 2, sx = W / b.per, at = []; for (let i = 0; i < n; i++){ const r = Math.floor(i / b.per), c = i === n - 1 && b.R > 1 && i % b.per === 0 ? b.per - 1 : i % b.per; at.push({x:(r % 2 ? b.per - 1 - c + .5 : c + .5) * sx, y:down + r * gap + body / 2 + 6}); }
+    return {at, d:bend(at, b.per, sx), size:b.size, H:Math.max(H, tot), W};
+  };
+  const bend = (at, per, sx) => { let d = "M" + at[0].x + " " + at[0].y; for (let i = 1; i < at.length; i++){ const a = at[i - 1], b = at[i]; if (Math.abs(a.y - b.y) < 1) d += "L" + b.x + " " + b.y; else { const s = (Math.floor((i - 1) / per) % 2 ? -1 : 1) * Math.max(30, (sx / 2 - 14) / .75); d += "C" + (a.x + s) + " " + a.y + " " + (b.x + s) + " " + b.y + " " + b.x + " " + b.y; } } return d; };
+  const small = (n, W, tall) => {
     const lap = W > 560, per = lap ? (n <= 6 ? n : Math.min(6, Math.ceil(n / Math.ceil(n / 6)))) : n <= 3 ? n : [2, 3, 3, 4, 4, 5, 5, 4, 4][n - 4] || 5, R = Math.ceil(n / per), sx = W / per, size = Math.min(lap ? (SHORT ? 120 : 176) : R > 2 ? (SHORT ? 80 : 100) : SHORT ? 90 : 112, sx * (G === "nba" ? .96 : lap ? .8 : per > 3 ? .94 : .86)), rh = size * .89 + (lap ? 54 : SHORT ? 35 : 38) + (tall ? 16 : 0), at = [];
     for (let i = 0; i < n; i++){ const r = Math.floor(i / per), c = i % per; at.push({x:(r % 2 ? per - 1 - c + .5 : c + .5) * sx, y:r * rh + size * .445 + 6}); }
-    let d = "M" + at[0].x + " " + at[0].y; for (let i = 1; i < n; i++){ const a = at[i - 1], b = at[i]; if (Math.abs(a.y - b.y) < 1) d += "L" + b.x + " " + b.y; else { const s = (Math.floor((i - 1) / per) % 2 ? -1 : 1) * Math.max(30, (sx / 2 - 14) / .75); d += "C" + (a.x + s) + " " + a.y + " " + (b.x + s) + " " + b.y + " " + b.x + " " + b.y; } }
-    return {at, d, size, H:(R - 1) * rh + size * .89 + 6 + (lap ? 34 : 28) + (tall && n % per !== 1 ? 14 : 0), W};
+    return {at, d:bend(at, per, sx), size, H:(R - 1) * rh + size * .89 + 6 + (lap ? 34 : 28) + (tall && n % per !== 1 ? 14 : 0), W};
   };
   let P = null, line = null;
   const lengthAt = i => { if (!line || i <= 0) return 0; const L = line.getTotalLength(), z = P.at[i]; let lo = 0, best = 0, far = 1e9; for (let k = 0; k <= 160; k++){ const p = line.getPointAtLength(L * k / 160), q = Math.hypot(p.x - z.x, p.y - z.y); if (q < far - .5){ far = q; best = L * k / 160; } } void lo; return best; };
   const stop = (m, i, W) => {
     const z = P.at[i], n = m.road.length, on = i < m.shown || m.over, last = i === n - 1, box = i === n ? h("div", "st st--who" + (m.over ? " is-" + m.over : ""), h("span", "st__q", m.over === "right" ? ico("check") : m.over ? ico("x") : "?")) : null; let b = box;
-    if (!b && on){ const t = m.road[i], c = ART.team(t, G), y = m.over && m.years && m.years[i]; b = h("div", "st" + (m.over ? " is-lit" : ""), h("span", "st__j", m.over && last ? ART.jersey(t, m.n, G, bare(m.l)) : ART.jersey(t, "", G)), h("span", "st__t", c.nick, y ? el("small", null, y[1] === null ? "since " + y[0] : y[0] === y[1] ? String(y[0]) : y[0] + " to " + y[1]) : null)); AR.dye(b, t, G); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Team " + (i + 1) + ": " + c.city + " " + c.nick + (y ? ", " + (y[1] === null ? "since " + y[0] : y[0] + " to " + y[1]) : "")); }
-    else if (!b && i === m.shown && !m.used4){ b = btn("", "st st--next", more); b.append(h("span", "st__j", ghost(), h("span", "st__p", "−" + cost(n))), h("span", "st__t", "Show it")); b.setAttribute("aria-label", "Show the next team. Costs " + cost(n) + " points"); }
+    if (!b && on){ const t = m.road[i], c = ART.team(t, G), y = m.over && m.years && m.years[i]; b = h("div", "st" + (m.over ? " is-lit" : i === m.shown - 1 ? " is-hot" : ""), h("span", "st__j", m.over && last ? ART.jersey(t, m.n, G, bare(m.l)) : ART.jersey(t, "", G)), h("span", "st__t", c.nick, y ? el("small", null, y[1] === null ? "since " + y[0] : y[0] === y[1] ? String(y[0]) : y[0] + " to " + y[1]) : null)); AR.dye(b, t, G); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Team " + (i + 1) + ": " + c.city + " " + c.nick + (y ? ", " + (y[1] === null ? "since " + y[0] : y[0] + " to " + y[1]) : "")); }
+    else if (!b && i === m.shown && !m.used4){ b = btn("", "st st--next", more); b.append(h("span", "st__j", ghost(), h("span", "st__p", "−" + cost(n))), h("span", "st__t", "Show it"), el("span", "sr", ", the next team")); }
     else if (!b) b = h("div", "st st--dark", h("span", "st__j", ghost(), ico("lock")));
     b.dataset.i = i; b.style.left = z.x + "px"; b.style.top = z.y + "px"; b.style.setProperty("--sz", P.size + "px"); return b;
   };
   const road = m => {
-    const n = m.road.length + 1, W = Math.max(240, stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft || 0)), R = h("div", "road"); P = plan(n, W, m.over && m.years); R.style.height = P.H + "px"; R.setAttribute("role", "group"); R.setAttribute("aria-label", "His teams so far, first one first");
+    const n = m.road.length + 1, W = Math.max(240, stage.clientWidth - 2 * parseFloat(getComputedStyle(stage).paddingLeft || 0)), R = h("div", "road"); P = plan(n, W, m.over && m.years, m.over); R.style.height = P.H + "px"; R.setAttribute("role", "group"); R.setAttribute("aria-label", "His teams so far, first one first");
     const s = node("svg", {viewBox:"0 0 " + W + " " + P.H, width:W, height:P.H, class:"road__s", "aria-hidden":"true"}); line = node("path", {d:P.d}); ["road__edge", "road__bed", "road__lit", "road__dash"].forEach(c => s.append(node("path", {d:P.d, class:c}))); R.append(s); line = s.lastChild;
     m.road.concat("?").forEach((_, i) => R.append(stop(m, i, W))); lit(m, s); return R;
   };
@@ -81,12 +101,12 @@
   let hits = [], act = 0;
   const asks = () => {
     main.classList.remove("is-typing"); const m = man(); if (m.over) return told(m); const lastTry = m.shown >= m.road.length;
-    if (m.used4){ ask.replaceChildren(h("div", "pa__oneh", h("p", "pa__one", "One of these four. One shot."), quit()), h("div", "pa__four", ...m.four.map(x => { const b = btn("", "pick4", () => guess(x, true)); b.append(el("small", null, x.f), AR.big("", bare(x.l))); b.setAttribute("aria-label", x.f + " " + x.l); return b; }))); return; }
+    if (m.used4){ ask.replaceChildren(h("div", "pa__oneh", h("p", "pa__one", "One of these four. One shot."), quit()), h("div", "pa__four", ...m.four.map(x => { const b = btn("", "pick4", () => guess(x, true)); b.append(el("small", null, x.f), AR.big("", bare(x.l))); return b; }))); return; }
     const i = el("input"), box = h("div", "pa__find", ico("search"), i), list = el("ul", "pa__list"); Object.entries({id:"pa-in", type:"text", autocomplete:"off", autocorrect:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"go", placeholder:lastTry ? "Last try. Type his name" : "Know him? Type his name", role:"combobox", "aria-expanded":"false", "aria-controls":"pa-list", "aria-autocomplete":"list", "aria-label":"Type his name"}).forEach(([k, v]) => i.setAttribute(k, v)); list.id = "pa-list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Players"); list.hidden = true;
     i.addEventListener("input", () => { act = 0; look(i, list); }); /* on a phone the keyboard takes the lower half, so the box goes to the top and the names fit under it */
     i.addEventListener("focus", () => { if (innerWidth < 1000 && matchMedia("(pointer:coarse)").matches){ main.classList.add("is-typing"); setTimeout(() => box.scrollIntoView({block:"start", behavior:AR.CALM.matches ? "auto" : "smooth"}), 60); } }); i.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== i) main.classList.remove("is-typing"); }, 350));
     i.addEventListener("keydown", e => { if (e.key === "Escape"){ i.value = ""; look(i, list); return; } if (!hits.length) return; if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; point(i, list); } else if (e.key === "Enter"){ e.preventDefault(); guess(hits[act]); } });
-    const next = AR.btnIco("next", "Next team", "btn", more), four = AR.btnIco("users", "4 choices", "btn btn--ghost", fours); next.append(el("span", "pa__m", "−" + cost(m.road.length))); four.append(el("span", "pa__m", "−" + FOUR)); next.id = "pa-next"; four.id = "pa-four"; const two = h("div", "pa__two" + (lastTry ? " is-last" : ""), lastTry ? null : next, four, lastTry ? AR.btnIco("door", "Give up", "btn btn--ghost pa__quit2", giveUp) : null); next.setAttribute("aria-label", "Show the next team. Costs " + cost(m.road.length) + " points"); four.setAttribute("aria-label", "Four choices. Costs " + FOUR + " points");
+    const next = AR.btnIco("next", "Next team", "btn", more), four = AR.btnIco("users", "4 choices", "btn btn--ghost", fours); next.append(el("span", "pa__m", "−" + cost(m.road.length))); four.append(el("span", "pa__m", "−" + FOUR)); next.id = "pa-next"; four.id = "pa-four"; const two = h("div", "pa__two" + (lastTry ? " is-last" : ""), lastTry ? null : next, four, lastTry ? AR.btnIco("door", "Give up", "btn btn--ghost pa__quit2", giveUp) : null); next.setAttribute("aria-label", "Next team −" + cost(m.road.length) + " points"); four.setAttribute("aria-label", "4 choices −" + FOUR + " points");
     ask.replaceChildren(...[box, list, two, lastTry && !m.wrong.length ? null : h("div", "pa__low", m.wrong.length ? h("p", "pa__no", "Not ", ...m.wrong.map(w => el("s", null, w))) : el("p", "pa__tip", "A wrong name rolls in the next team."), lastTry ? null : quit())].filter(Boolean));
   };
   const giveUp = () => { if (!busy) over(man(), false, true); }, quit = () => btn("Give up", "linkbtn pa__quit", giveUp);
@@ -103,8 +123,8 @@
   };
   /* the next shirt comes down the road from the last one */
   const train = async (m, was) => {
-    const i = m.shown - 1, R = stage.querySelector(".road"), old = R.querySelector('[data-i="' + i + '"]'), up = R.querySelector('[data-i="' + (i + 1) + '"]'), b = stop(m, i); old.replaceWith(b); if (up && i + 1 < m.road.length) up.replaceWith(stop(m, i + 1)); lit(m); points(was, worth(m)); asks();
-    const say = "Team " + (i + 1) + ": " + ART.team(m.road[i], G).city + " " + ART.team(m.road[i], G).nick; live(say);
+    const i = m.shown - 1, R = stage.querySelector(".road"), old = R.querySelector('[data-i="' + i + '"]'), up = R.querySelector('[data-i="' + (i + 1) + '"]'), b = stop(m, i); old.replaceWith(b); R.querySelectorAll(".st.is-hot").forEach(x => x.classList.toggle("is-hot", x === b)); if (up && i + 1 < m.road.length) up.replaceWith(stop(m, i + 1)); lit(m); points(was, worth(m)); asks();
+    const say = "Team " + (i + 1) + ": " + ART.team(m.road[i], G).city + " " + ART.team(m.road[i], G).nick; live(say); AR.snd("fly");
     if (!AR.CALM.matches && b.animate){ const a = lengthAt(i - 1), z = lengthAt(i), end_ = P.at[i], F = []; for (let k = 0; k <= 12; k++){ const e = 1 - Math.pow(1 - k / 12, 2.2), p = line.getPointAtLength(a + (z - a) * e); F.push({transform:`translate(-50%,-50%) translate(${p.x - end_.x}px,${p.y - end_.y}px) scale(${.55 + .45 * e}) rotate(${(1 - e) * -8}deg)`, opacity:k ? 1 : 0}); } b.animate(F, {duration:620, easing:"linear"}); await wait(640); const j = b.querySelector(".st__j"); j.animate([{transform:"scale(1.140,.9)"}, {transform:"scale(.96,1.060)"}, {transform:"none"}], {duration:260}); }
   };
   const live = t => { let n = $("pa-live"); if (!n){ n = el("p", "sr"); n.id = "pa-live"; n.setAttribute("role", "status"); play.append(n); } n.textContent = t; };
@@ -112,7 +132,7 @@
   const guess = async (x, four) => {
     const m = man(); if (busy || m.over) return; if (x.id === m.id) return over(m, true);
     if (four || m.shown >= m.road.length) return over(m, false);
-    busy = true; m.wrong.push(x.f + " " + x.l); const was = worth(m); m.shown++; keep(); AR.buzz([40, 40, 40]); const f = ask.querySelector(".pa__find"); if (f && !AR.CALM.matches) f.animate([{transform:"translateX(0)"}, {transform:"translateX(-9px)"}, {transform:"translateX(8px)"}, {transform:"translateX(-5px)"}, {transform:"none"}], {duration:340}); AR.toast("Not " + x.f + " " + x.l + ". Next team", true); await wait(360); await train(m, was); busy = false; const i = $("pa-in"); if (i && matchMedia("(pointer:fine)").matches) i.focus();
+    busy = true; m.wrong.push(x.f + " " + x.l); const was = worth(m); m.shown++; keep(); AR.buzz([40, 40, 40]); const f = ask.querySelector(".pa__find"); if (f && !AR.CALM.matches) f.animate([{transform:"translateX(0)"}, {transform:"translateX(-9px)"}, {transform:"translateX(8px)"}, {transform:"translateX(-5px)"}, {transform:"none"}], {duration:340}); AR.snd("stamp"); await wait(360); await train(m, was); live("Not " + x.f + " " + x.l + ". Team " + m.shown + ": " + ART.team(m.road[m.shown - 1], G).nick); busy = false; const i = $("pa-in"); if (i && matchMedia("(pointer:fine)").matches) i.focus();
   };
   /* scroll just enough: the road and what is under it both in view, and when that is too much, what is under it */
   const show = () => { if (innerWidth >= 1000) return; const top = play.getBoundingClientRect().top - 84, low = ask.getBoundingClientRect().bottom - (innerHeight - 90), y = Math.max(Math.min(0, top), low); if (Math.abs(y) > 4) scrollBy({top:y, behavior:AR.CALM.matches ? "auto" : "smooth"}); };

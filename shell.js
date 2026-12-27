@@ -150,14 +150,14 @@
   const look = async min => { if (!mine || document.hidden || Date.now() - looked < (min || 15) * 6e4 || navigator.onLine === false) return; looked = Date.now(); const r = await tell({do:"look", page, more:list}); if (r && r.id && r.id !== mine) say("new", SPARK, "A newer Exile is out.", "Reload", again); };
   async function write(){      /* the server's last answers, for app/kept.js */
     if (kept || !window.caches) return; const did = write.did || (write.did = new Set()), b = await caches.open("exile-said-1").catch(() => null); if (!b) return;
-    for (const r of performance.getEntriesByType("resource")){ const u = new URL(r.name, location.href), m = /\/functions\/v1\/sports$/.test(u.pathname); if (!m || did.has(u.search)) continue; did.add(u.search); const q = [...u.searchParams].filter(([k]) => k !== "forceFunctionRegion"), a = (q.shift() || [])[1]; if (!a) continue;
+    for (const r of performance.getEntriesByType("resource")){ const u = new URL(r.name, location.href), m = /\/functions\/v1\/sports$/.test(u.pathname); if (!m || did.has(u.search)) continue; did.add(u.search); if (!document.hidden) await new Promise(ok => window.requestIdleCallback ? requestIdleCallback(ok, {timeout:3000}) : setTimeout(ok, 60)); const q = [...u.searchParams].filter(([k]) => k !== "forceFunctionRegion"), a = (q.shift() || [])[1]; if (!a) continue;
       try { const d = await AR.api(a, Object.fromEntries(q), 1e12); await b.put("/app/said/" + new URLSearchParams([["a", a], ...q]), new Response(JSON.stringify(d), {headers:{"Content-Type":"application/json"}})); } catch (_) {} }
     const all = await b.keys(); for (const k of all.slice(0, Math.max(0, all.length - 60))) await b.delete(k);
   }
   async function keepIt(){
     if (!navigator.serviceWorker || !secure || !page || kept) return;
     if (window.EXILE && window.EXILE.shell === false){ (await navigator.serviceWorker.getRegistrations()).forEach(r => { if (/\/sw\.js$/.test(((r.active || r.waiting || r.installing) || {}).scriptURL || "")) r.unregister(); }); for (const k of await caches.keys()) if (k.startsWith("exile-")) await caches.delete(k); return; }      /* the second way to turn it all off */
-    try { await navigator.serviceWorker.register("/sw.js", {scope:"/", updateViaCache:"none"}); await navigator.serviceWorker.ready; list = extra(); const r = await tell({do:"keep", page, more:list}); mine = r && r.id; write(); if (isApp() && AR.store.get("app_all") !== AR.day() && !(navigator.connection && navigator.connection.saveData)){ await wait(6000); if (await tell({do:"all"})) AR.store.set("app_all", AR.day()); } } catch (_) {}
+    try { await navigator.serviceWorker.register("/sw.js", {scope:"/", updateViaCache:"none"}); await navigator.serviceWorker.ready; list = extra(); const r = await tell({do:"keep", page, more:list, thrifty:!!(navigator.connection && navigator.connection.saveData)}); mine = r && r.id; write(); if (isApp() && AR.store.get("app_all") !== AR.day() && !(navigator.connection && navigator.connection.saveData)){ await wait(6000); if (await tell({do:"all"})) AR.store.set("app_all", AR.day()); } } catch (_) {}
   }
   setTimeout(keepIt, 1600);
   document.addEventListener("visibilitychange", () => { if (document.hidden) write().catch(() => {}); else { look(); setTimeout(invite, 4000); } });

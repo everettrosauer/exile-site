@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs call rundown group tv
+                                   iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -39,6 +39,7 @@
     neon:["#C4210F 0,#FF4A34 22,#FFE3DD 48,#FF4A34 74,#A3170B 100"], beam:["#FFFFFF 0,#C9D5FF 45,#7E95FF 100"],
     silver:["#FFFFFF 0,#CBD6F2 48,#8493C6 100"], bronze:["#FFD9B0 0,#DE9258 46,#96512A 100"], sand:["#FFF6E8 0,#F8DCC0 55,#E0B188 100"], hot:["#FFC861 0,#FF8A2B 45,#F4581A 100"], vio:["#D3C2FF 0,#8F6BFF 48,#5A35D8 100"], teal:["#B5F0FF 0,#36B3EA 48,#1470B5 100"],
     gas:["#FF9A3C 0,#FF7A4A 26,#8A5CFF 58,#2F49EE 100", .5, 0, .5, 1],
+    holo:["#A5F3FF 0,#C3B1FF 28,#FFC0EA 52,#FFEFB0 74,#A8F7D8 100", 0, 0, 1, 1],
     ring:["#FFD25E 0,#FF8A2B 34,#F0476E 66,#8F5BFF 100", .5, 0, .5, 1], brn:["#FFF0FA 0,#FFB4E2 46,#D062CC 100"], lea:["#FFC796 0,#DA8A54 45,#A15A31 100"], cop:["#FFDCC6 0,#F08A58 42,#B0461F 100"], copi:["#FFD0AE 0,#F39B6B 55,#D9743F 100"], pnba:["#CDB8FF 0,#8F6BFF 34,#5A35D8 100"],
   };
   const GLOW = {b:SKY, r:"#FF4A34", g:"#45E7A2", y:"#FFC24A", i:"#DDE6FF", o:"#FF9A3C"};
@@ -86,6 +87,8 @@
   A["f-cry"] = () => L("M-27 -7Q-16 2 -6 -7M6 -7Q16 2 27 -7M-28 -21L-14 -26M28 -21L14 -26", NAVY, 6) + P("M-23 0H-9V31A7 7 0 0 1 -23 31ZM23 0H9V31A7 7 0 0 0 23 31Z", W) + E(0, 20, 7.5, 10, NAVY);
   A["f-clown"] = () => P("M-17 -26L-11 -10 -17 6 -23 -10ZM17 -26L23 -10 17 6 11 -10Z", COB) + C(-17, -10, 5, NAVY) + C(17, -10, 5, NAVY) + P("M-25 11Q0 24 25 11 22 35 0 35T-25 11Z", NAVY) + P("M-17 18Q0 25 17 18 13 28 0 28T-17 18Z", W) + C(0, 4, 9.5, g("hot"), LINE(4));
   A["f-dead"] = () => L("M-24 -14L-8 2M-8 -14L-24 2M8 -14L24 2M24 -14L8 2", NAVY, 6) + L("M-13 21Q-6 14 0 20T13 20", NAVY, 5);
+  A["f-mad"] = () => E(-15, -2, 11, 12.5, W) + E(12, -2, 10, 12.5, W) + C(-10, 0, 5.4, NAVY) + C(16, 0, 5.4, NAVY) + L("M-30 -19L-4 -9M25 -18L6 -9", NAVY, 7) + P("M-17 15H16Q21 15 20 20 18 29 10 29H-10Q-18 29 -21 21 -22 15 -17 15Z", W, LINE(4.5)) + L("M-8 16V28M1.500 16V28M11 16V28", NAVY, 3);
+  A["f-grin"] = () => L("M-25 -7Q-15 -20 -5 -7M5 -7Q15 -20 25 -7", NAVY, 6) + P("M-24 5Q0 11 24 5 22 30 0 30T-24 5Z", W, LINE(5)) + L("M-22 16Q0 23 22 16M-8 9V28M8 9V28", NAVY, 3);
   const MOODS = {happy:"cob", smug:"cob", hope:"cob", sleep:"cob", sad:"sky", panic:"cob", dead:"red"};
 
   /* a picture made of parts: each part brings its own navy line and its own thickness, and the outline of the whole comes free */
@@ -121,7 +124,7 @@
     .add(R(-40, -52, 80, 13, 6.5), g("gold")).add(R(-28, 44, 56, 20, 6), g("nav"), R(-14, 50, 28, 8, 3, g("gold")));
 
   /* ---------- parts of the newer games, of Penny and of the old book ---------- */
-  A["j-hot"] = () => shirt(g("hot"), W); A["j-vio"] = () => shirt(g("vio"), W); A["j-gold"] = () => shirt(g("gold"), W);
+  A["j-hot"] = () => shirt(g("hot"), W); A["j-vio"] = () => shirt(g("vio"), W); A["j-gold"] = () => shirt(g("gold"), W); A["j-red"] = () => shirt(g("red"), W);
   A["b-nba"] = () => C(0, 5, 40, "#A93A06") + C(0, 0, 40, g("hot")) + L("M0 -40V40M-40 0H40M-28 -29Q-8 0 -28 29M28 -29Q8 0 28 29", NAVY, 3.5) + L("M-33 -12A35 35 0 0 1 -9 -33.8", W, 6, O(.85));
   const hoop = (x, y, r, turn = 0) => round(x, y, r, turn, 1, U("b-nba"));
   const vest = (x, y, z, f, n, c = W, neck = W) => { const t = at(x, y, 0, z) + " translate(-50 -47)"; return pic().add(G(t, P(TANK)), g(f), G(t, L("M30 5C31 18 28 30 17 38M70 5C69 18 72 30 83 38M41 4C41 15 44 21 50 21S59 15 59 4", neck, 5) + N(n, 50, 79, 46, c))); };
@@ -300,6 +303,53 @@
         .add("M38 58H126Q142 58 142 76V134Q142 152 126 152H38Q22 152 22 134V76Q22 58 38 58Z", g("ice"), R(30, 66, 104, 78, 15, "#0E1A66") + C(52, 84, 9, W) + C(56, 81, 8, "#0E1A66") + P(spark(74, 78, 4.5) + spark(122, 78, 4) + spark(40, 104, 3.5), MIST) + P("M30 120H134V130Q134 144 119 144H45Q30 144 30 130Z", g("cob")) + P("M46 132C50 118 66 114 84 114S116 118 120 132Q104 138 83 138T46 132Z", g("sand"), LINE(3.6)) + P("M91 120C90 108 92 96 95 86L101 88C98 98 98 108 99 120Z", g("bronze"), LINE(3.4)) + leaf(-34) + leaf(8) + leaf(-30, -1) + leaf(10, -1) + L("M36 137Q41 134 46 137M112 139Q117 136 122 139", W, 2.5, O(.7)))
         .put("", tok(66, 114, 15, "cob", "sad")).on(P("M34 92V80Q34 70 44 70H78L42 134Q34 132 34 124Z", W, O(.13))).add(C(166, 80, 14), g("gold"), L("M166 80L172 71", NAVY, 4.5)).add(C(166, 114, 11), g("silver"), L("M166 114L160 108", NAVY, 4)).on(L("M156 136H176M156 145H176", S_LEA, 4))];
     },
+    duel(){
+      const top = (x, c) => { const t = at(x, 157, 0, .78) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N("1", 50, 82, 50, W))]; }, man = (c, f) => pic().put("", tok(58, 84, 43, c, "mad", 5)).put("translate(58 84) rotate(5) scale(-1.075 1.075)", HATS.band(f));
+      return [glow("r", 40, 100, 84, .75) + glow("i", 156, 100, 84, .6) + L("M84 14L78 1M66 22L55 10M116 14L122 1M134 22L145 10", "#FFE9AD", 6, 'class="s-rush"'), pic().add(...top(50, "red")).add(...top(150, "cob")).put("", man("red", "ice")).put(TURN, man("cob", "ice"))
+        .add(P(star(101, 121, 29, .6, 10)), "#FFE08A").add("M105 3L83 97H98L88 193 120 84H104L119 3Z", g("gold"), L("M106 13L91 87", W, 4.5, O(.95)))];
+    },
+    draft(){
+      const t = at(100, 47, -4), h = (x, y, a, m = 1) => at(x, y, a) + ` scale(${m * 1.15} 1.15)`, palm = L("M-5 7Q0 3 5 8", MIST, 3), arm = "M72 158Q30 146 39 96";
+      return [glow("y", 100, 56, 100, .85) + G("", bit(16, 34, 24, "#45E7A2") + bit(184, 26, -30, "#FF9A3C") + bit(8, 74, -40, ICE) + bit(192, 68, 35, "#FFD25E") + bit(18, 122, 40, "#FFD25E") + bit(184, 124, -25, "#45E7A2") + bit(30, 6, 60, SKY) + bit(172, 2, 20, SKY), 'class="s-pulse"'), pic().rope(arm, "#4A65F6", 13).put(TURN, pic().rope(arm, "#4A65F6", 13)).put("", tok(100, 123, 34, "cob", "happy"))
+        .add(G(t, R(-57, -45, 114, 87, 13)), g("ice"), G(t, R(-49, -37, 98, 71, 8, g("cob")) + P("M-49 14L2 -37H30L-49 42Z", W, O(.16)) + G("translate(-37 -36.500) scale(.74)", P(J, "", LINE(10)) + U("j-hot")) + num("1", -1, 25, 44, 7, N)), S_ICE, 5)
+        .add(G(h(40, 86, -20), P(HAND)) + G(h(160, 78, 20, -1), P(HAND)), W, G(h(40, 86, -20), palm) + G(h(160, 78, 20, -1), palm))
+        .add("M56 166H144L136 197H64Z", g("nav"), P(star(100, 185, 10.5), g("gold"))).add(R(42, 154, 116, 15, 6), g("sky"), L("M51 159H80", W, 3.5, O(.8)), S_SKY, 3)];
+    },
+    kick(){
+      const b = "translate(110 54) rotate(-38) scale(1.02)", s = "translate(84 160) rotate(-34) scale(1.72)";
+      return [glow("y", 108, 62, 98, .65) + L("M2 40H21Q32 40 32 30T22 21M-3 60H31M4 80H22Q33 80 33 90T23 98", ICE, 6, 'class="s-rush"'), pic().add(R(46, 4, 14, 104, 7) + R(160, 4, 14, 104, 7) + R(46, 96, 128, 15, 7) + R(102, 104, 16, 88, 5), g("gold"), L("M52 12V88M166 12V88M66 101H150", "#FFFBE6", 4, O(.9)), S_GOLD, 4)
+        .add(G(b, P(FOOT)), g("bronze"), G(b, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.2) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 4)
+        .rope("M17 171L62 168", W, 27).on(L("M27 158V183M40 157V182", COB, 6, 'stroke-linecap="butt"')).add(G(s, P("M-14 -13H6C8 -5 14 -2 22 0 31 2 32 9 31 14H-15C-18 5 -17 -5 -14 -13Z")), g("hot"), G(s, P("M-16 6H30Q32 10 31 14H-15Q-17 10 -16 6Z", W) + L("M-5 -7L4 -9M0 -1L10 -4", W, 3.6)))];
+    },
+    threes(){
+      const f = "translate(78 87) scale(.78)", t = at(158, 143, 4, 1.02), fin = (a, x, y) => G(`translate(${x} 4) rotate(${a}) translate(0 ${y})`, R(-7, -58, 14, 62, 7)), three = fin(-17, -11, 0) + fin(1, 1, -5) + fin(19, 13, 0), net = "M30 128Q80 156 130 128L112 186Q80 200 48 186Z";
+      return [glow("o", 82, 74, 98, .9), pic().add(G(f, P(FL)) + P("M12 72Q5 81 12 88 19 81 12 72ZM140 26Q133 34 139 41 147 35 140 26Z"), g("hot"), G("", G(f, P(FL, "#FFD36B", 'transform="translate(0 4) scale(.8)"') + P(FL, "#FFF7D6", 'transform="translate(0 6) scale(.62)"')), 'class="s-lick"'))
+        .add(E(80, 126, 53, 14), NAVY, E(80, 126, 53, 14, "#8A1207") + E(80, 131, 46, 11, "#4A0904")).put("", hoop(78, 97, 35, 14)).add(net, "#0E1A66", L("M44 144L63 164 80 150 97 164 116 144M47 166L63 191 80 166 97 191 113 166M38 146L47 166 63 164 80 166 97 164 113 166 122 146", W, 4.5))
+        .add("M27 121C32 132 54 138 80 138S128 132 133 121Q138 124 135 131C127 143 104 149 80 149S33 143 25 131Q22 124 27 121Z", g("red"), L("M34 134Q48 141 66 143", "#FFC2B8", 3.5))
+        .add(G(t, three + P("M-19 -6Q-19 -12 -10 -12H14Q22 -12 22 -4V14Q22 30 8 31H-6Q-19 30 -19 14Z") + R(-14, 26, 29, 17, 5)), W, G(t, R(-14, 31, 29, 12, 4, g("cob")) + P("M19 -2Q26 4 20 11 12 15 4 14 -4 18 -12 14 -15 6 -8 3 2 3 9 -3 15 -7 19 -2Z", W, LINE(4)))) ];
+    },
+    rookie(){
+      const t = at(98, 100, -7), ray = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `M0 -20L${(120 * Math.cos(i * .628)).toFixed(0)} ${(120 * Math.sin(i * .628) - 20).toFixed(0)}L${(120 * Math.cos(i * .628 + .3)).toFixed(0)} ${(120 * Math.sin(i * .628 + .3) - 20).toFixed(0)}Z`).join("");
+      if (!made.rk){ made.rk = 1; put(`<clipPath id="s-rk">${R(-50, -73, 100, 146, 9)}</clipPath>`); }
+      return [glow("y", 100, 90, 104, .8), pic().add(G(t, R(-60, -83, 120, 166, 17)), g("holo"), G(t, `<g clip-path="url(#s-rk)">` + R(-50, -73, 100, 146, 0, g("hot")) + P(ray, "#FFE08A", O(.55)) + G("translate(0 41) scale(1.02) translate(-50 -47)", P(J, "", LINE(8)) + U("j-ice")) + "</g>" + R(-50, -73, 100, 146, 9, "none", LINE(4.5))), "#7A5BD6", 5)
+        .put(t + " translate(0 -23) scale(.86)", tok(0, 0, 40, "cob", "grin")).add(G(t, R(-55, 52, 110, 24, 8)), NAVY, G(t, T("ROOKIE", -1, 71.500, 22, "#FFD25E") + P("M14 -73H36L-20 50H-42Z", W, O(.2))))
+        .add(G(t, P("M-60 -66Q-60 -83 -43 -83H-2L-60 -25Z")), g("gold"), G(t, P(star(-39, -62, 13), W) + L("M-50 -74Q-47 -77 -42 -77H-18", "#FFFBE6", 3.500))).add(P(spark(180, 28, 17)), W).add(P(spark(18, 170, 12)), W)];
+    },
+    trade(){
+      const top = (x, y, a, c) => { const t = at(x, y, a, .86) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N("1", 50, 82, 50, W))]; }, ar = "M88 22H126C158 22 170 40 170 62H188L154 98 120 62H138C138 54 134 50 124 50H88Z", back = "M112 178H74C42 178 30 160 30 138H12L46 102 80 138H62C62 146 66 150 76 150H112Z", p = "translate(102 100) rotate(-32) scale(1.18)";
+      return [glow("b"), pic().add(ar, g("grn"), L("M94 29H126Q146 29 156 40", W, 5, O(.8)), S_GRN, 4).add(back, g("gold"), L("M23 132L45 109M37 145Q41 160 55 167M84 156H106", "#FFFBE6", 4.5, O(.9)), S_GOLD, 4)
+        .add(...top(46, 52, -8, "hot")).add(...top(154, 148, 8, "vio"))
+        .add(G(p, P("M-44 0C-46 -20 -26 -27 0 -27S46 -20 44 0L46 9Q47 16 40 16H19Q12 16 13 9L15 -3Q0 -8 -15 -3L-13 9Q-12 16 -19 16H-40Q-47 16 -46 9Z")), g("ice"), G(p, L("M-36 -6C-33 -15 -18 -19 -5 -19.500", W, 5) + P("M-45.500 6H-13.500L-13 9Q-12 16 -19 16H-40Q-47 16 -46 9ZM45.500 6H13.500L13 9Q12 16 19 16H40Q47 16 46 9Z", COB) + L("M-38 11H-37M-30 11H-29M-22 11H-21M22 11H23M30 11H31M38 11H39", W, 3.6)), S_ICE, 4)];
+    },
+    island(){
+      const pal = "M0 0C8 -16 26 -22 44 -10 38 -10 34 -8 32 -4 26 -8 20 -6 16 0 10 -4 4 -2 0 0Z", leaf = (a, z, m = 1) => G(`translate(66 52) rotate(${a}) scale(${m * z} ${z})`, P(pal)), ring = "M78 124C82 142 98 149 120 149S158 142 162 124";
+      return [glow("i", 100, 90, 104, .6), pic().add("M5 158V169A95 27 0 0 0 195 169V158A95 27 0 0 0 5 158Z", S_COB, E(100, 158, 95, 27, g("teal")) + E(100, 156, 78, 20, W, O(.32)) + L("M140 180Q148 174 156 180M30 176Q24 172 18 170", W, 4, O(.8)))
+        .add("M26 152C32 136 62 128 98 128S166 136 172 152C166 163 134 169 98 169S32 163 26 152Z", g("sand"), L("M44 146Q62 137 84 135", W, 4, O(.8)), S_SAND, 4)
+        .add("M42 150C42 112 48 82 60 52L73 57C64 88 62 118 66 152Z", g("bronze"), L("M43 128Q54 133 64 129M46 106Q55 111 64 107M50 84Q58 89 66 85", NAVY, 3.5, O(.5)))
+        .add(leaf(-34, 1.28, -1) + leaf(20, 1.2, -1) + leaf(-40, 1.2), S_GRN).add(leaf(-8, 1.36, -1) + leaf(-6, 1.3) + leaf(34, 1.2), g("grn")).add(C(62, 58, 7) + C(75, 60, 7), g("lea"))
+        .wire("M166 138L171 28", ICE, 5).add("M172 24C158 16 146 34 118 24L115 60C143 69 155 52 170 60Z", W, P("M150 24C146 27 142 28 138 28L135 63C139 63 143 61 147 58Z", MIST, O(.6))).put("", tok(120, 108, 35, "cob", "sad")).rope(ring, W, 19).on(P(ring, "none", 'stroke="#F2402C" stroke-width="19" stroke-dasharray="17 17.500" stroke-dashoffset="-8"') + L("M88 133Q96 140 108 142", W, 4, O(.6)))
+        .add(G(at(166, 112, 10, 1.05), P(HAND)), W, G(at(166, 112, 10, 1.05), L("M-5 7Q0 3 5 8", MIST, 3))).add("M22 184C24 164 34 150 52 146 48 158 50 172 58 186Q40 192 22 184Z", g("nav"), L("M31 172Q35 160 43 154", SKY, 4)).on(L("M12 187Q22 180 32 187T52 187T70 186", W, 4.5))];
+    },
   };
 
   /* ---------- the badges: [metal, picture]. Bronze is a start, silver is work, gold is skill, and the burst is for the ones people brag about ---------- */
@@ -401,11 +451,11 @@
   };
 
   /* ---------- putting it on a page ---------- */
-  const CSS = `.stk{display:block;width:100%;height:auto;overflow:visible}.s-cut{fill:var(--s-cut,#EAF0FF);stroke:var(--s-cut,#EAF0FF)}.s-bare{fill:var(--s-cut,transparent);stroke:var(--s-cut,transparent)}.s-glint{transform:translateX(-130px)}.s-t,.s-n{text-anchor:middle;user-select:none}.s-t{font-family:Saira,"Saira Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic}.s-n{font-family:"Saira Condensed",Saira,"Arial Narrow",sans-serif;font-weight:800}`, MOVE = `@media (prefers-reduced-motion:no-preference){.s-lick,.s-pulse,.s-rush,.s-glint,.s-shake,.s-blink,.s-swim{animation:s-lick 1.3s ease-in-out infinite;animation-play-state:var(--s-play,running);animation-delay:var(--s-d,0s);transform-box:fill-box;transform-origin:50% 100%}
-.s-pulse{animation-name:s-pulse;animation-duration:2.8s}.s-rush{animation-name:s-rush;animation-duration:1.5s;transform-origin:50% 50%}.s-glint{animation-name:s-glint;animation-duration:4.8s}.s-shake{animation-name:s-shake;animation-duration:3.6s}.s-swim{animation-name:s-swim;animation-duration:9s}.s-blink{animation-name:s-blink;animation-duration:4.2s;transform-origin:50% 50%}
+  const CSS = `.stk{display:block;width:100%;height:auto;overflow:visible}.s-cut{fill:var(--s-cut,#EAF0FF);stroke:var(--s-cut,#EAF0FF)}.s-bare{fill:var(--s-cut,transparent);stroke:var(--s-cut,transparent)}.s-glint{transform:translateX(-130px)}.s-t,.s-n{text-anchor:middle;user-select:none}.s-t{font-family:Saira,"Saira Condensed","Arial Narrow",sans-serif;font-weight:900;font-style:italic}.s-n{font-family:"Saira Condensed",Saira,"Arial Narrow",sans-serif;font-weight:800}`, MOVE = `@media (prefers-reduced-motion:no-preference){.s-lick,.s-pulse,.s-rush,.s-glint,.s-shake,.s-blink,.s-swim{animation:s-lick 1.3s ease-in-out 14;animation-play-state:var(--s-play,running);animation-delay:var(--s-d,0s);transform-box:fill-box;transform-origin:50% 100%}
+.s-pulse{animation-name:s-pulse;animation-duration:2.8s;animation-iteration-count:6}.s-rush{animation-name:s-rush;animation-duration:1.5s;animation-iteration-count:8;transform-origin:50% 50%}.s-glint{animation-name:s-glint;animation-duration:4.8s;animation-iteration-count:4}.s-shake{animation-name:s-shake;animation-duration:3.6s;animation-iteration-count:5}.s-swim{animation-name:s-swim;animation-duration:9s;animation-iteration-count:3}.s-blink{animation-name:s-blink;animation-duration:4.2s;animation-iteration-count:7;transform-origin:50% 50%}
 @keyframes s-lick{0%,to{transform:none}22%{transform:scale(1.04,.94) skewX(2.5deg)}48%{transform:scale(.96,1.05) skewX(-2deg)}74%{transform:scale(1.03,.97) skewX(-1.5deg)}}
 @keyframes s-pulse{0%,to{opacity:1}50%{opacity:.45}}@keyframes s-rush{0%,to{opacity:1;transform:none}50%{opacity:.55;transform:scale(1.03,.86)}}
-@keyframes s-glint{0%,60%{transform:translateX(-130px)}88%,to{transform:translateX(130px)}}@keyframes s-swim{0%,to{transform:none}47%{transform:translateX(-168px)}50%{transform:translateX(-168px) scaleX(-1)}97%{transform:scaleX(-1)}}@keyframes s-shake{0%,72%,to{transform:none}77%,87%{transform:rotate(-3.5deg)}82%,92%{transform:rotate(3.5deg)}}@keyframes s-blink{0%,92%,to{transform:none}96%{transform:scaleY(.08)}}.s-spin{animation:s-spin 3.4s ease-in-out infinite;animation-play-state:var(--s-play,running);transform-box:fill-box;transform-origin:50% 50%}@keyframes s-spin{0%,52%,to{transform:none}64%{transform:translateY(-10px) scaleX(.1)}76%{transform:translateY(-15px) scaleX(-1)}88%{transform:translateY(-10px) scaleX(.1)}}}`;
+@keyframes s-glint{0%,60%{transform:translateX(-130px)}88%,to{transform:translateX(130px)}}@keyframes s-swim{0%,to{transform:none}47%{transform:translateX(-168px)}50%{transform:translateX(-168px) scaleX(-1)}97%{transform:scaleX(-1)}}@keyframes s-shake{0%,72%,to{transform:none}77%,87%{transform:rotate(-3.5deg)}82%,92%{transform:rotate(3.5deg)}}@keyframes s-blink{0%,92%,to{transform:none}96%{transform:scaleY(.08)}}.s-spin{animation:s-spin 3.4s ease-in-out 6;animation-play-state:var(--s-play,running);transform-box:fill-box;transform-origin:50% 50%}@keyframes s-spin{0%,52%,to{transform:none}64%{transform:translateY(-10px) scaleX(.1)}76%{transform:translateY(-15px) scaleX(-1)}88%{transform:translateY(-10px) scaleX(.1)}}}`;
   function ready(){
     if (defs) return;
     const s = document.createElement("style"); s.id = "s-css"; s.textContent = CSS + MOVE; document.head.append(s);

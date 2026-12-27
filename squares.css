@@ -126,3 +126,10 @@
 }
 @media (prefers-reduced-motion:reduce){.sq-c.is-now,.sq-art__guy svg,.sq-now.is-new,.sq-c.is-pop,.sq-p.is-in{animation:none} .sq-x,.sq-t__in{transition:none}}
 .calm .sq-c.is-now,.calm .sq-art__guy svg,.calm .sq-now.is-new{animation:none}
+
+/* who are you, what do you need: one strip between the score and the grid */
+.sq-tip:empty,.sq-ask:empty{display:none} .sq-tip .sq-need{margin:10px 0 0;padding:9px 13px 9px 10px;border-radius:18px;background:rgba(8,15,62,.72);box-shadow:var(--ring)} .sq-tip .sq-need .sq-guy{width:44px} .sq-tip .sq-need>.ico{margin-left:4px} .sq-tip .sq-need.is-late{background:linear-gradient(180deg,#FFE08A,#F8B62F);color:#3A2400;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),0 4px 0 #9A6300;animation:sqlate .5s var(--spring)} .sq-tip .is-late>.ico{color:#3A2400} @keyframes sqlate{from{transform:scale(.93)}}
+.sq-a--now>.btn{margin-top:12px} .sq-next__h{margin:0 0 13px;font-size:1.3rem} .sq-home>.sq-top__go{margin-top:22px}
+@media (min-width:1000px){.sq-home{grid-template-areas:"top art" "mine mine" "pick pick" "go go"} .sq-home>.sq-top__go{grid-area:go}}
+@media (prefers-reduced-motion:reduce){.sq-tip .sq-need.is-late{animation:none}} .calm .sq-tip .sq-need.is-late{animation:none}
+.sq-ask__l.is-many{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:8px 8px 6px} .sq-ask__l.is-many .sq-ask__p{min-width:0;padding:3px 2px} .sq-ask__l.is-many .sq-guy{width:40px} @media (min-width:1000px){.sq-ask__l.is-many .sq-guy{width:52px}}
