@@ -11,7 +11,7 @@
    Looks: shell.css. Pictures and the manifest of the new app: /app/ and app.webmanifest. */
 (function(){
   "use strict"; if (window.SHELL || !window.AR || !window.EX || !document.body.classList.contains("ar")) return;
-  const {h, btn, ico} = AR, root = document.documentElement, ua = navigator.userAgent || "", NS = "http://www.w3.org/2000/svg", page = location.pathname === "/" ? "home" : (/^\/([a-z]+)$/.exec(location.pathname) || [])[1] || "", kept = root.dataset.kept || "", el = EX.el, SITE = "https://www.joinexile.com";
+  const {h, btn, ico} = AR, root = document.documentElement, ua = navigator.userAgent || "", NS = "http://www.w3.org/2000/svg", page = location.pathname === "/" ? "home" : (/^\/([a-z]+(?:-[a-z]+)*)$/.exec(location.pathname) || [])[1] || "", kept = root.dataset.kept || "", el = EX.el, SITE = "https://www.joinexile.com";
   const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/shell.css"; const dressed = new Promise(ok => { css.onload = css.onerror = ok; }); document.head.append(css);
   const draw = (vb, inner, cls) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", vb); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); if (cls) s.setAttribute("class", cls); s.innerHTML = inner; return s; };      /* only our own drawings go in here */
   const wait = ms => new Promise(r => setTimeout(r, ms)), hold = fn => { try { return fn(); } catch (_) {} };
@@ -151,7 +151,8 @@
 
   /* ---------- works without a connection: sw.js keeps every page that ran, whole ---------- */
   const secure = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname), tell = m => new Promise(async ok => { const w = navigator.serviceWorker && (navigator.serviceWorker.controller || ((await navigator.serviceWorker.getRegistration("/")) || {}).active); if (!w) return ok(null); const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); setTimeout(() => ok(null), 25e3); w.postMessage(m, [c.port2]); });
-  const extra = () => { const html = [...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(n => new URL(n.src || n.href, location.href)).filter(u => u.origin === location.origin).map(u => u.pathname); return [...new Set(html)].sort(); };
+  const lists = () => performance.getEntriesByType("resource").map(r => new URL(r.name, location.href)).filter(u => u.origin === location.origin && /^\/[\w-]+\.json$/.test(u.pathname)).map(u => u.pathname);      /* what this page has fetched for itself, like the players of /perfect */
+  const extra = () => { const html = [...document.querySelectorAll("script[src],link[rel=stylesheet]")].map(n => new URL(n.src || n.href, location.href)).filter(u => u.origin === location.origin).map(u => u.pathname); return [...new Set(html.concat(lists()))].sort(); };
   let mine = null, list = null, looked = Date.now();
   const look = async min => { if (!mine || document.hidden || Date.now() - looked < (min || 15) * 6e4 || navigator.onLine === false) return; looked = Date.now(); const r = await tell({do:"look", page, more:list}); if (r && r.id && r.id !== mine) say("new", SPARK, "A newer Exile is out.", "Reload", again); };
   async function write(){      /* the server's last answers, for app/kept.js */
@@ -166,7 +167,8 @@
     try { await navigator.serviceWorker.register("/sw.js", {scope:"/", updateViaCache:"none"}); await navigator.serviceWorker.ready; list = extra(); const r = await tell({do:"keep", page, more:list, thrifty:!!(navigator.connection && navigator.connection.saveData)}); mine = r && r.id; write(); if (isApp() && AR.store.get("app_all") !== AR.day() && !(navigator.connection && navigator.connection.saveData)){ await wait(6000); if (await tell({do:"all"})) AR.store.set("app_all", AR.day()); } } catch (_) {}
   }
   setTimeout(keepIt, 1600);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) write().catch(() => {}); else { look(); setTimeout(invite, 4000); } });
+  const later = () => { const more = mine && !kept ? lists().filter(f => !list.includes(f)) : []; if (more.length){ list = [...new Set(list.concat(more))]; tell({do:"keep", page, more:list, thrifty:true}); } };      /* a list that came after the page was kept: the other league */
+  document.addEventListener("visibilitychange", () => { if (document.hidden){ write().catch(() => {}); hold(later); } else { look(); setTimeout(invite, 4000); } });
   addEventListener("pageshow", e => { if (e.persisted) look(); }); setInterval(() => look(60), 5 * 6e4);      /* back after a quarter of an hour, or open for an hour */
 
   window.SHELL = {install, can, isApp, finished, sound, invite:() => card(true), voices:V, chain, look:() => { looked = 0; return look(); }};

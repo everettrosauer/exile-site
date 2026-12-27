@@ -206,11 +206,13 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   /* no share sheet: the clipboard. No clipboard either: the link itself, ready to be copied by hand */
   async function copy(t){ try { await navigator.clipboard.writeText(t); AR.toast("Copied. Paste it to your buddy."); return "copied"; } catch (_) { const f = AR.field("Copy this and send it", {type:"text", readonly:"", id:"du-link"}); f.i.value = t.replace("\n", " "); f.i.addEventListener("focus", () => f.i.select()); AR.sheet("Copy it by hand", f.f); f.i.focus(); f.i.select(); return "hand"; } }
 
+  /* too many games have started: nobody can say yes to this one any more */
+  const gone = d => d.calls.every(c => lineOf(c)) && NEED - d.calls.filter(c => begun(lineOf(c))).length < LEAST;
   function sent(d, rec, fresh, f0){
-    S.d = d; S.rec = rec; S.steal = -1; const q = share(d, "call", null, f0);
+    S.d = d; S.rec = rec; S.steal = -1; const q = share(d, "call", null, f0), late = S.late = !fresh && gone(d);
     const f = h("div", "du-face", h("span", "du-face__a", head(d, "a")), h("span", "du-face__b du-face__no", STK.guy("sleep", idOf("Jake", "b"))), el("i", "du-face__z"), h("b", "du-vs", "VS"), h("span", "du-plate du-plate--a", d.from), h("span", "du-plate du-plate--b", "???"));
-    show("sent", h("section", "du-sent", h("div", "du-post", h("div", "du-post__t", el("h1", "du-h2", fresh ? "The glove is thrown" : "No answer yet"), el("p", "du-line", "Your buddy taps It's on and sends the link back. Open it and the fight starts here.")), f, h("div", "du-post__go", AR.btnIco("send", "Send it again", "btn btn--loud btn--wide is-go", q), h("div", "du-two", AR.btnIco("copy", "Copy the link", "btn btn--ghost btn--small", () => copy(url(d))), AR.btnIco("bolt", "New duel", "btn btn--ghost btn--small", start)))), h("div", "du-side", paper(d), h("div", "du-list", ...d.calls.map((_, i) => row(d, judge(d, i)))))));
-    if (!S.board.size || d.calls.some(c => !lineOf(c))) ask([...new Set(d.calls.map(c => c.b))]).then(() => { if (S.view === "sent" && S.d === d){ const n = root.querySelector(".du-list"); if (n) n.replaceChildren(...d.calls.map((_, i) => row(d, judge(d, i)))); } }).catch(() => {});
+    show("sent", h("section", "du-sent", h("div", "du-post", h("div", "du-post__t", el("h1", "du-h2", fresh ? "The glove is thrown" : late ? "Nobody showed up" : "No answer yet"), el("p", "du-line", late ? "The games have started, so it is too late to say yes. Did your buddy answer in time? Then open the link that came back." : "Your buddy taps It's on and sends the link back. Open it and the fight starts here.")), f, late ? h("div", "du-post__go", AR.btnIco("bolt", "Call somebody else out", "btn btn--loud btn--wide is-go", start)) : h("div", "du-post__go", AR.btnIco("send", "Send it again", "btn btn--loud btn--wide is-go", q), h("div", "du-two", AR.btnIco("copy", "Copy the link", "btn btn--ghost btn--small", () => copy(url(d))), AR.btnIco("bolt", "New duel", "btn btn--ghost btn--small", start)))), h("div", "du-side", paper(d), h("div", "du-list", ...d.calls.map((_, i) => row(d, judge(d, i)))))));
+    if (!S.board.size || d.calls.some(c => !lineOf(c))) ask([...new Set(d.calls.map(c => c.b))]).then(() => { if (S.view === "sent" && S.d === d){ if (!late && !fresh && gone(d)) return sent(d, rec, false, f0); const n = root.querySelector(".du-list"); if (n) n.replaceChildren(...d.calls.map((_, i) => row(d, judge(d, i)))); } }).catch(() => {});
   }
 
   /* ---------- the buddy opens it ---------- */
@@ -246,7 +248,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     clearTimeout(S.timer); const d = S.d; if (S.view !== "fight") return; if (now || !document.hidden){ try { await ask(boardsOf(d)); S.err = ""; } catch (e) { S.err = e.message; } if (S.view !== "fight" || S.d !== d) return; paint(); }
     const s = score(d), next = Math.min(...s.c.filter(x => x.st === "pre" && x.l).map(x => Date.parse(x.l.starts) - AR.now()), Infinity); if (s.over && !s.open) return; S.timer = setTimeout(poll, s.live || S.err ? 20e3 : Math.max(20e3, Math.min(5 * MIN, next > 0 ? next + 3e3 : 20e3)));
   }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.view === "fight") poll(true); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) return; if (S.view === "fight") poll(true); else if (S.view === "sent" && !S.late && S.d && gone(S.d)) sent(S.d, S.rec); });
 
   const mood = (r, s) => { const k = r === "a" ? s.pull : -s.pull; return !s.begun ? "smug" : k > .45 ? "happy" : k > .08 ? "smug" : k > -.08 ? "hope" : k > -.6 ? "panic" : "sad"; };
   function paint(){

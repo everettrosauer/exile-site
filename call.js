@@ -272,12 +272,14 @@
   const V = {};
   async function live(id, lg, tap){
     stopFin(); S.view = "live"; face(); S.id = id; S.lg = lg; if (tap){ link(id, lg); AR.buzz(8); scrollTo({top:0, behavior:"auto"}); } games(); const g = game(id, lg) || (S.d[id] && S.d[id].game); if (!g) return oops("That game did not load.");
-    V.st = Stage(lg, g.away.t, g.home.t); V.ask = el("div", "ask"); V.tiles = h("div", "cbs"); V.sum = h("div", "cbs cbs--2"); V.lad = el("div", "lad"); V.jump = el("div", "jps"); V.jump.hidden = true; V.jsig = ""; S.free = S.over = false; V.last = el("p", "lp"); V.night = el("section", "pan nt"); V.fins = el("section", "fs"); V.sig = V.lsig = ""; V.lad.hidden = lg !== "nba"; V.sum.hidden = lg !== "nba";
-    root.className = "lv lv--" + lg; root.replaceChildren(h("div", "lv__a", V.st.n, V.lad, V.last), h("div", "lv__b", h("div", "lv__q", V.ask, V.tiles, V.sum, V.jump), V.night), V.fins); V.st.score(g.away.score, g.home.score); V.st.clock(String(g.clock || "")); V.st.say("", ""); V.st.field({x:null}); nightBox(V.night, lg); chips(); finishes(V.fins, "While you wait: replay a finish", 4);
+    V.st = Stage(lg, g.away.t, g.home.t); V.ask = el("div", "ask"); V.tiles = h("div", "cbs" + (lg === "nba" ? " cbs--3" : ""), ...bones(lg === "nba" ? 3 : 4)); V.sum = h("div", "cbs cbs--2", ...bones(2)); V.lad = el("div", "lad"); V.jump = el("div", "jps"); V.jump.hidden = true; V.jsig = ""; S.free = S.over = false; V.last = el("p", "lp"); V.night = el("section", "pan nt"); V.fins = el("section", "fs"); V.sig = V.lsig = ""; V.lad.hidden = lg !== "nba"; V.sum.hidden = lg !== "nba";
+    root.className = "lv lv--" + lg; root.replaceChildren(h("div", "lv__a", V.st.n, V.lad, V.last), h("div", "lv__b", h("div", "lv__q", V.ask, V.tiles, V.sum, V.jump), V.night), V.fins); V.st.score(g.away.score, g.home.score); V.st.clock(String(g.clock || "")); V.st.say(lg === "nfl" ? "\u00a0" : "", ""); V.st.field({x:null}); V.st.P.tag.replaceChildren(...(g.state === "post" ? ["Final"] : [el("i", "livedot"), "Live"])); nightBox(V.night, lg); chips(); finishes(V.fins, "While you wait: replay a finish", 4);
     if (S.d[id]) paint(S.d[id]); else V.ask.append(el("h2", null, "Finding the ball."), el("p", "ask__s", "One second."));
     try { await look(id, lg); } catch (e) { if (!S.d[id] && S.id === id) V.ask.replaceChildren(el("h2", null, "No signal"), el("p", "ask__s", e.message), btn("Try again", "btn is-go", () => live(id, lg))); }
   }
   const SPOT = s => String(s || "").replace(/ at .*/, "");
+  /* until the game itself is here the four buttons stand there gray, as high as they will be, so nothing below them jumps */
+  const bones = n => Array.from({length:n}, () => { const b = el("i", "cb cb--sk skel"); b.setAttribute("aria-hidden", "true"); return b; });
   function paint(d){
     const g = d.game, lg = S.lg, m = S.mem[S.id], st = V.st, G = {a:g.away.t, h:g.home.t}; st.score(g.away.score, g.home.score); if (V.ck !== S.id + g.clock){ st.clock(String(g.clock || "")); V.ck = S.id + g.clock; }
     st.P.tag.replaceChildren(...(g.state === "post" ? ["Final"] : [el("i", "livedot"), "Live"])); const lp = ((d.plays || []).find(p => p.text) || {}).text || g.last; V.last.replaceChildren(...(lp ? [el("b", null, "Last play"), " " + lp] : [])); V.last.hidden = !V.last.childNodes.length;

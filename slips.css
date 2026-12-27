@@ -8,7 +8,7 @@
 .purse{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 13px 0 8px;border:0;border-radius:15px;background:rgba(5,10,46,.62);box-shadow:var(--ring);color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent} .purse svg{width:28px;height:28px} .purse .n{min-width:1.6em;font-size:1.3rem;text-align:left} .purse:active{transform:scale(.96)}
 .slnav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px} .ar .slview{flex:0 1 auto} .ar .slview button{padding:0 20px} .cnt{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 6px;border-radius:12px;background:var(--blue);color:#fff;font-size:1rem} [aria-pressed="true"] .cnt{background:#1A2BB0}
 .slhow{position:relative;padding:0 3px;border:0;border-radius:6px;background:none;color:#fff;font:600 1em/1.35 var(--ui);text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px;cursor:pointer} .slhow::after{content:"";position:absolute;inset:-13px -8px} .slhow:hover{text-decoration-color:#fff}
-.ar .sldice{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 15px 0 12px} .sldice .ico{width:22px;height:22px;color:var(--blue-2)}
+.ar .sldice{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 15px 0 12px} .sldice .ico{width:22px;height:22px;color:var(--blue-2)} .slnav button{white-space:nowrap} @media (max-width:430px){.slnav{gap:8px} .ar .slview button{padding:0 13px} .ar .sldice{padding:0 12px 0 10px;gap:6px}}
 
 /* ---------- filters ---------- */
 .flt{display:flex;gap:10px;margin:0 0 10px} .ar .flt__l{flex:none} .ar .flt__l button{padding:0 13px} @media (max-width:599px){.ar .flt__l svg{display:none}}

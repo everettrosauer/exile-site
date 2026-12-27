@@ -93,7 +93,26 @@
     <section class="send" id="send" aria-labelledby="send-h"><span class="skel send__w"></span></section>
   </section>
 
+  <!-- the newest game for somebody who is back: are today's spins still there, or how did it go (start.js). Strangers get it as loud as the pitch, below the scores -->
+  <section class="pfr" id="perf-row" aria-labelledby="pfr-h">
+    <h2 id="pfr-h">Perfect season</h2>
+    <a class="pfr__a" href="/perfect" id="pfr-a"><span class="pfr__fan" id="pfr-fan" aria-hidden="true"></span><span class="pfr__t"><b id="pfr-b">Today's spins are in</b> <span id="pfr-p">One try. Can you go 82 and 0?</span></span> <span class="btn is-go btn--loud pfr__go" id="pfr-go">Spin</span></a>
+  </section>
+
   <section class="strip" id="live" aria-label="Scores"><div id="day" hidden></div><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
+
+  <!-- the newest game, as loud as the pitch: the slot machine of /perfect. All of it stands here, start.js only puts the shirts and the clubs in and lets it roll once -->
+  <section class="pfs is-new" id="perf" aria-labelledby="perf-h">
+    <a class="pfs__a" href="/perfect" id="perf-a">
+      <div class="pfs__t"><span class="pfs__new" id="perf-new">New</span> <h2 id="perf-h"><span>Can you go</span> <b><span id="perf-w">82</span> <i>and</i> 0?</b></h2></div>
+      <span class="pfs__m" id="perf-m">
+        <span class="pfs__fan" id="perf-fan" aria-hidden="true"></span>
+        <span class="pfs__cab"><span class="pfs__sign">Perfect season</span><span class="pfs__win" id="perf-win" aria-hidden="true"><span class="pfs__r"><span class="pfs__s"><b class="pfs__f">'90s</b></span></span><span class="pfs__r"><span class="pfs__s"><span class="pfs__f"><i></i><b>Bulls</b></span></span></span></span><span class="btn is-go btn--loud pfs__go">Spin</span></span>
+        <span class="pfs__lever" id="perf-lever" aria-hidden="true"><i></i></span>
+      </span>
+      <span class="pfs__say"><b id="perf-say">Spin a team and ten years. Take one legend. Do it five times.</b> <span>Your chat gets the same spins. Worst record gets exiled.</span></span>
+    </a>
+  </section>
 
   <section class="week is-new" id="week" aria-labelledby="week-h">
     <div class="hd"><h2 id="week-h" tabindex="-1">How a week goes</h2></div>

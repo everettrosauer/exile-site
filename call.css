@@ -80,3 +80,5 @@
   .sg--nba .sg__bg svg{top:20px;height:116%;-webkit-mask-image:linear-gradient(transparent 80px,#000 170px);mask-image:linear-gradient(transparent 80px,#000 170px)} .lv__q{padding:22px 20px 24px;border-radius:26px;background:rgba(16,28,112,.8);box-shadow:inset 0 0 0 1px rgba(178,196,255,.4),0 30px 60px -24px rgba(2,6,32,.95)} .cb{height:118px} .cb__p svg{width:98px;height:98px} .ask{min-height:64px} .lad__c i{height:26px;font-size:.7rem} .fgs{grid-template-columns:1fr 1fr} .ct-sk{height:480px} .nx__m svg{width:190px} .nx__in{padding:8px 26px 28px} .nx__b{grid-template-columns:190px 170px;justify-content:center} .gc{width:176px}
 }
 @media (prefers-reduced-motion:reduce){.sg__ball,.fin::before,.fin,.fin__a svg,.fin__w .big,.fin__n,.ask__v{animation:none;transition:none}} .calm :is(.sg__ball,.fin::before,.fin,.fin__a svg,.fin__w .big,.fin__n,.ask__v){animation:none;transition:none}
+/* waiting for the game: the same places, gray (call.js, bones) */
+.cb.cb--sk{background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14),rgba(255,255,255,.06));background-size:200% 100%;box-shadow:none;cursor:default} .lv .lp:empty{min-height:58px}

@@ -2,6 +2,8 @@
    White is what is lit or yours, gold is a box that won or is winning right now. Player colors come from squares.js as --k (box) and --i (its letters). */
 .sq{--gap:2px}
 .sq h1{font-size:clamp(3.4rem,17vw,6.4rem)}
+.sq-top{position:relative} .sq-blank{position:absolute;right:0;top:4px;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 13px 0 11px;box-sizing:border-box;border-radius:14px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(200,212,255,.32);color:#fff;font:700 .84rem/1.15 var(--ui);text-decoration:none;white-space:nowrap;-webkit-tap-highlight-color:transparent} .sq-blank .ico,.bk-blank .ico{flex:none;width:19px;height:19px} .sq-blank:active{transform:scale(.96)} .sq-blank:hover{background:rgba(255,255,255,.18)} .sq-blank:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media (max-width:359px){.sq-blank{white-space:normal;max-width:128px;font-size:.78rem}} @media (min-width:1000px){.sq-blank{position:static;margin-top:18px}}
 .sq-top .sub{margin-top:10px} .sq-top__go{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .sq button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .sq-fine{margin:0 0 10px;font-size:.86rem;color:#D3DCFF}

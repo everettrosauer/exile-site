@@ -84,7 +84,7 @@
   function shareRow(){ const b = btn("", "shr", card); b.append(h("span", "shr__c", guy(), el("i")), h("span", null, el("b", null, "Share your card"), el("small", null, "Level, flame and your three best.")), ico("send")); AR.fill("m-share", b); }
 
   /* ---------- the trophy wall ---------- */
-  const WHERE = {first:"/streak", flame5:"/games", flame30:"/games", shift:"/games", mind:"/mystery", lie:"/wrongguy", grid:"/grid", mile:"/higher", run5:"/streak", run10:"/streak", hit:"/slips", six:"/slips", goblin:"/slips", broke:"/slips", cheese:"/slips"};
+  const WHERE = {first:"/streak", flame5:"/games", flame30:"/games", shift:"/games", mind:"/mystery", lie:"/wrongguy", grid:"/grid", mile:"/higher", unbeaten:"/perfect", run5:"/streak", run10:"/streak", hit:"/slips", six:"/slips", goblin:"/slips", broke:"/slips", cheese:"/slips"};
   const brief = at => new Date(at).toLocaleDateString("en-US", {month:"short", day:"numeric"}), has = () => new Map(((S.me && S.me.badges) || []).map(b => [b.k, b]));
   function medal(b){
     const got = has().get(b.k), art = h("div", "kart medal" + (got ? "" : " is-dark"), STK.badge(b.k, !!got)); if (got) AR.confetti(40);

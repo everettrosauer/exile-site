@@ -55,6 +55,8 @@
     if (game === "grid"){ const n = Math.round(9 * q); let p = 0; for (let i = 0; i < n; i++) p += 40 + Math.round(58 * d()); return {p, n, x:10 * n}; }
     if (game === "path"){ const n = Math.round(3 * q); let p = 0; for (let i = 0; i < n; i++) p += 20 + Math.round(13 * d()); return {p, n, x:15 * n}; }
     if (game === "huddle"){ const n = q > .62 ? 4 : Math.min(2, Math.round(3.4 * q)); return {p:n === 4 ? q > .9 ? 100 : q > .8 ? 80 : q > .7 ? 60 : 40 : 10 * n, n, x:10 * n}; }      /* nobody finds three groups: the fourth is what is left */
+    if (game === "perfect"){ const all = league === "nba" ? 82 : 17, n = Math.round(all * (league === "nba" ? .5 + .46 * q : .35 + .5 * q)), p = Math.round(100 * n / all); return {p, n, x:5 * Math.round(p / 10)}; }
+    if (game === "blind"){ const n = Math.round(1 + 10 * q), p = Math.round(100 * (3 * n + (15 - n) * .4) / 45); return {p, n, x:5 * Math.round(p / 10)}; }
     if (game === "five"){ const n = Math.min(99, Math.round(46 + 50 * q + 3 * d())); return {p:n, n, x:30}; }
     const n = Math.round(Math.pow(q, 1.9) * 24 + 2 * d()); return {p:10 * n, n, x:Math.min(100, 5 * n)};
   });
@@ -71,7 +73,7 @@
       if (game === "xp"){ let all = 0; for (let d = FROM, i = 0; d <= day && i < 800; d = plus(d, 1), i++) all += xpOn(k, d); r.points = days.reduce((s, d) => s + xpOn(k, d), 0); r.extra = AR.level(all).name; }
       else if (game === "streak"){ const x = runs(k, day); r.points = span === "day" ? x.run : span === "week" ? x.week : x.best; r.extra = span !== "day" && x.run > 0 ? "On " + x.run + " now" : ""; r.asleep = false; }
       else if (game === "slips"){ const x = bank(k, day); r.points = span === "day" ? x.won : span === "week" ? x.coins : x.best; r.extra = span === "day" ? some(x.now, "slip hit", "slips hit") : span === "week" && x.all ? x.hit + " of " + x.all + " hit" : ""; }
-      else { const got = days.map(d => one(k, game, g, d)).filter(Boolean); r.points = got.reduce((s, x) => s + x.p, 0); const x = got[0]; r.extra = span !== "day" ? some(got.length, "day", "days") : !x ? "" : game === "mystery" ? (x.n ? some(x.n, "try", "tries") : "Missed it") : game === "wrongguy" ? x.n + " of 5" : game === "grid" ? x.n + " of 9" : game === "path" ? x.n + " of 3" : game === "huddle" ? x.n + " of 4" : game === "five" ? "Grade " + x.n : x.n + " in a row"; }
+      else { const got = days.map(d => one(k, game, g, d)).filter(Boolean); r.points = got.reduce((s, x) => s + x.p, 0); const x = got[0]; r.extra = span !== "day" ? some(got.length, "day", "days") : !x ? "" : game === "mystery" ? (x.n ? some(x.n, "try", "tries") : "Missed it") : game === "wrongguy" ? x.n + " of 5" : game === "grid" ? x.n + " of 9" : game === "path" ? x.n + " of 3" : game === "huddle" ? x.n + " of 4" : game === "five" ? "Grade " + x.n : game === "perfect" || game === "blind" ? AR.said(game, g, {wins:x.n, places:x.n}) : x.n + " in a row"; }
       if (r.asleep) r.extra = "Slept through it"; return r;
     }).sort((a, b) => b.points - a.points);
     return AR.placed(rows);

@@ -1,6 +1,7 @@
 /* The arcade hall (/games), made to play in three seconds. On top the next daily game this phone has not played yet, with one button to play it and
    one that spins through the games and opens one by itself. Then today's card: a hole for each of the seven daily games and the free pack.
    Below that every game of Exile as a small tile, a section for each kind in AR.GAMES, a box to type in and one chip for each kind.
+   What just came in has a flag until its last day in NEW, and Perfect season the big card on top of the hall. After that day it is a small tile like the others.
    Reads AR.arcade("me") and the knockout boards. Works without a login: then this device knows what was played. */
 (function(){
   "use strict";
@@ -34,7 +35,7 @@
   }
   /* one tap: the games fly by for less than a second, also on a slow phone, then the last one opens */
   async function roll(card, pic, title, text, tag){
-    if (turning) return; turning = true; const left = SEVEN.filter(g => !done(g.k)), more = AR.GAMES.filter(g => ["kick", "threes", "iq", "tiers", "trade", "rookie", "wheel", "streak"].includes(g.k)), pool = AR.shuffle(left.concat(left, more)).filter(g => !card.classList.contains("tile--" + g.k)), to = pool[0];
+    if (turning) return; turning = true; const left = SEVEN.filter(g => !done(g.k)), more = AR.GAMES.filter(g => ["perfect", "kick", "threes", "iq", "tiers", "trade", "rookie", "wheel", "streak"].includes(g.k)), pool = AR.shuffle(left.concat(left, more)).filter(g => !card.classList.contains("tile--" + g.k)), to = pool[0];
     card.querySelectorAll("button").forEach(b => { b.disabled = true; }); card.querySelector(".nx__go").inert = true; tag.textContent = "No take backs"; text.textContent = "";
     const put = g => { card.className = "nx is-roll tile--" + g.k; pic.replaceChildren(sticker(g.k)); title.textContent = g.name; };
     const t0 = performance.now(); if (!AR.CALM.matches) for (const [i, g] of AR.shuffle(AR.GAMES.filter(x => x !== to)).slice(0, 10).entries()){ if (performance.now() - t0 > 800) break; put(g); AR.buzz(5); AR.snd("tick", {pitch:.8 + i * .06, vol:.4}); await new Promise(r => setTimeout(r, 46 + i * i * 1.1)); }
@@ -53,7 +54,8 @@
   }
 
   /* ---------- the hall: small tiles, like the first page of a phone ---------- */
-  const small = (g, badge) => { const a = link(g.path, "gs", h("span", "gs__a tile--" + g.k, sticker(g.k), badge ? h("em", null, ...badge) : null), el("b", null, SHORT[g.k] || g.name)); a.dataset.g = g.k; return name(a, g.name + ". " + g.text); };
+  const NEW = {perfect:"2027-01-31", blind:"2027-01-31"}, isNew = g => AR.day() <= (NEW[g.k] || "");
+  const small = (g, badge) => { const a = link(g.path, "gs", h("span", "gs__a tile--" + g.k, sticker(g.k), badge ? h("em", null, ...badge) : isNew(g) ? el("em", "is-new", "New") : null), el("b", null, SHORT[g.k] || g.name)); a.dataset.g = g.k; return name(a, g.name + ". " + (isNew(g) ? "New. " : "") + g.text); };
   const wide = g => { const a = link(g.path, "gw tile--" + g.k, h("span", "gw__s", sticker(g.k)), h("span", "gw__t", el("b", null, g.name), el("small", null, g.text)), h("span", "ggo", ico("next"))); a.dataset.g = g.k; return lean(a); };
   const kind = k => AR.GAMES.filter(g => g.kind === k);
   function poster(){
@@ -61,18 +63,24 @@
     const line = ({l, b, live}) => { const n = el("b"); if (!live) AR.count(n, b.first_at, boards); return h("span", "ko__r", STK.ball(l), h("span", null, l.toUpperCase() + " " + b.name), live ? h("em", null, el("i", "livedot"), "Live") : n); }, none = l => h("span", "ko__r", STK.ball(l), h("span", null, l === "nba" ? "NBA, four nights a week" : "NFL, every week"));
     const a = link("/knockout", "ko", h("span", "ko__a", STK.island(["ex-a", "ex-b", "ex-c", "ex-d", "ex-e"], 14)), h("span", "ko__t", el("b", null, "Knockout"), el("small", null, "Everybody picks 3. The worst scores get exiled.")), h("span", "ko__b", ...first().map(l => { const r = rows.find(x => x.l === l); return r ? line(r) : none(l); }))); a.dataset.g = "knockout"; AR.fill("g-ko", a);
   }
+  /* the slot machine of /perfect as a card: legends look out of the top. The same as on the front page */
+  const LEGENDS = {nba:[["MIN", "'04", "Garnett"], ["MIA", "'13", "James"], ["CHI", "'90", "Jordan"], ["LAL", "'00", "O'Neal"], ["GS", "'16", "Curry"]], nfl:[["MIN", "'03", "Moss"], ["NE", "'07", "Brady"], ["SF", "'93", "Rice"], ["KC", "'18", "Mahomes"], ["DET", "'97", "Sanders"]]};
+  function big(){
+    const n = $("g-new"), g = AR.GAMES.find(x => x.k === "perfect"); if (!isNew(g)) return n.remove(); const lg = AR.chose() === "nfl" ? "nfl" : "nba", fan = h("span", "gpf__fan", ...LEGENDS[lg].map(([t, y, who]) => h("span", null, ART.jersey(t, y, lg, who)))); fan.setAttribute("aria-hidden", "true");
+    const a = link(g.path + "?league=" + lg, "gpf", fan, h("span", "gpf__t", el("em", null, "New"), " ", el("b", null, g.name), " ", el("small", null, g.text)), " ", el("span", "btn is-go btn--loud gpf__go", "Spin")); a.dataset.g = g.k; AR.fill(n, a);
+  }
   function hall(){
     const m = S.me || {}, r = (m.records && m.records.streak) || {run:0}, v = AR.store.get("pickem") || {}, open = Object.values(v.s || {}).filter(z => z && !z.r).reduce((a, z) => a + Object.keys(z.p || {}).length, 0), badge = {slips:m.open ? [String(m.open) + " in"] : null, streak:r.run ? [String(r.run)] : null, pickem:open ? [String(open) + " in"] : null};      /* the shape is on top of pickem.js */
-    AR.fill("g-friends", ...kind("friends").filter(g => g.k !== "knockout").concat(AR.GAMES.filter(g => ["group", "island"].includes(g.k))).map(g => small(g))); AR.fill("g-daily", ...kind("daily").map(g => small(g, done(g.k) || (g.k === "cards" && !packs()) ? [ico("check")] : null)));
+    AR.fill("g-friends", ...kind("friends").filter(g => g.k !== "knockout" && (g.k !== "perfect" || !isNew(g))).concat(AR.GAMES.filter(g => ["group", "island"].includes(g.k))).map(g => small(g))); AR.fill("g-daily", ...kind("daily").map(g => small(g, done(g.k) || (g.k === "cards" && !packs()) ? [ico("check")] : null)));
     AR.fill("g-iq", wide(AR.GAMES.find(g => g.k === "iq"))); ["picks", "play", "live", "chat", "read"].forEach(k => AR.fill("g-" + k, ...kind(k).filter(g => !["group", "island", "iq"].includes(g.k)).map(g => small(g, badge[g.k]))));
     AR.fill("g-around", ...[["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t)));
   }
 
   /* ---------- finding one: a chip shows one kind, a word shows every game that knows it. The address remembers the chip, so the back button comes back to it ---------- */
-  const KINDS = [["", "All"], ["friends", "Friends"], ["picks", "Picks"], ["daily", "Daily"], ["play", "Quick"], ["live", "Live"], ["chat", "Chat"], ["read", "Read"]], ALSO = {knockout:"survivor pool group week exile", duel:"one versus friend head to head bet dare", draft:"snake team fantasy", slips:"parlay over under props coins", streak:"run row", pickem:"pick em winners spread week", playoffs:"bracket seeds standings", bracket:"playoffs office pool super bowl wild card", mystery:"wordle guess who", wrongguy:"stats blind", grid:"immaculate boxes", higher:"lower more less", path:"career teams jerseys", huddle:"connections groups words", five:"budget lineup", cards:"packs cards locker collect", kick:"field goal football wind", threes:"basketball shoot hoop", call:"live drive play", bingo:"card tv", squares:"super bowl boxes grid", tv:"screen big party", iq:"quiz trivia test", tiers:"rank ranking list", wheel:"punishment spin loser names", rookie:"jersey name card photo", trade:"swap players machine", island:"exiled out", group:"chat table friends", rundown:"stories news recap highlights", paper:"news newspaper headlines"};
+  const KINDS = [["", "All"], ["friends", "Friends"], ["picks", "Picks"], ["daily", "Daily"], ["play", "Quick"], ["live", "Live"], ["chat", "Chat"], ["read", "Read"]], ALSO = {knockout:"survivor pool group week exile", perfect:"82-0 legends decade spin draft wheel best five goat", blind:"blind ranking tier top five tiktok", duel:"one versus friend head to head bet dare", draft:"snake team fantasy", slips:"parlay over under props coins", streak:"run row", pickem:"pick em winners spread week", playoffs:"bracket seeds standings", bracket:"playoffs office pool super bowl wild card print blank", mystery:"wordle guess who", wrongguy:"stats blind", grid:"immaculate boxes", higher:"lower more less", path:"career teams jerseys", huddle:"connections groups words", five:"budget lineup", cards:"packs cards locker collect", kick:"field goal football wind", threes:"basketball shoot hoop", call:"live drive play", bingo:"card tv", squares:"super bowl boxes grid print blank numbers", tv:"screen big party", iq:"quiz trivia test", tiers:"rank ranking list", wheel:"punishment spin loser names", rookie:"jersey name card photo", trade:"swap players machine", island:"exiled out", group:"chat table friends", rundown:"stories news recap highlights", paper:"news newspaper headlines"};
   let cur = "";
   function show(k, quiet){
-    cur = KINDS.some(x => x[0] === k) ? k : ""; const q = $("g-q").value.trim().toLowerCase(), main = $("main"), hits = q ? AR.GAMES.filter(g => q.split(/\s+/).every(w => (g.name + " " + g.text + " " + g.kind + " " + (ALSO[g.k] || "") + (g.k === "kick" ? " nfl" : g.k === "threes" ? " nba" : " nfl nba")).toLowerCase().split(/[^a-z0-9]+/).some(x => x.startsWith(w)))) : [];
+    cur = KINDS.some(x => x[0] === k) ? k : ""; const q = $("g-q").value.trim().toLowerCase(), words = q.split(/[^\p{L}\p{N}]+/u).filter(Boolean), main = $("main"), hits = words.length ? AR.GAMES.filter(g => words.every(w => (g.name + " " + g.text + " " + g.kind + " " + (ALSO[g.k] || "") + (g.k === "kick" ? " nfl" : g.k === "threes" ? " nba" : " nfl nba")).toLowerCase().split(/[^a-z0-9]+/).some(x => x.startsWith(w)))) : [], called = g => words.every(w => g.name.toLowerCase().split(/[^a-z0-9]+/).some(x => x.startsWith(w))) ? 0 : 1; hits.sort((a, b) => called(a) - called(b));      /* the game that is called that goes first: "wheel" is The wheel, not everything that has one */
     main.classList.toggle("is-find", !!(q || cur)); main.classList.toggle("is-q", !!q); $("g-hall").hidden = !!q; $("g-hall").querySelectorAll("section").forEach(n => { n.hidden = cur ? n.dataset.kind !== cur : n.dataset.kind === "daily"; }); $("g-chips").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(!q && b.dataset.k === cur)));
     AR.fill("g-found", ...(q ? hits.length ? hits.map(g => wide(g)) : [h("div", "none", STK.empty("search"), el("h3", null, "Nobody by that name"), el("p", null, "Try quiz, cards, live or trade."), btn("Show all games", "btn", () => { $("g-q").value = ""; show(""); }))] : []));
     if (!quiet){ const u = new URL(location.href); if (cur) u.searchParams.set("kind", cur); else u.searchParams.delete("kind"); try { history.replaceState(history.state, "", u); } catch (_) {} }
@@ -87,7 +95,7 @@
   async function load(){ try { S.me = await AR.arcade("me"); S.err = ""; } catch (e) { S.err = e.message; } draw(); }
   async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); }
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
-  hall(); finder(); poster(); load(); boards();
+  big(); hall(); finder(); poster(); load(); boards();
   addEventListener("pageshow", e => { if (e.persisted){ turning = false; off = 0; load(); boards(); } });      /* back from a game: the card has to show the new hole */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 20e3){ load(); boards(); } });
 })();

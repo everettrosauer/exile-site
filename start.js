@@ -9,7 +9,9 @@
   if (AR.store.get("calm")){ document.documentElement.classList.add("calm"); try { Object.defineProperty(AR.CALM, "matches", {value:true, configurable:true}); } catch (_) {} }      /* "Reduced effects" on /me */
   const {$, el} = EX, {h, btn, ico} = AR, root = document.documentElement, CALM = AR.CALM.matches, WIDE = matchMedia("(min-width:1000px)"), been = root.classList.contains("been"), BOTH = ["nfl", "nba"];
   const link = (to, cls, ...k) => { const a = h("a", cls, ...k); a.href = to; return a; }, wait = ms => new Promise(ok => setTimeout(ok, ms)), last = n => { const p = String(n).split(" "); return (p.length > 2 && /^(Jr|Sr|I{2,3}|IV|V)\.?$/.test(p[p.length - 1]) ? p.slice(1, -1) : p.slice(1)).join(" ") || n; };
-  const near = (n, fn, m) => { if (!n) return; const o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)){ o.disconnect(); fn(); } }, {rootMargin:(m === undefined ? 420 : m) + "px 0px"}); o.observe(n); };
+  /* draws a part when it comes near. ahead: only drawing, nothing to ask for. Those are also drawn one by one while somebody still looks at the top and the phone has nothing to do, so the first long scroll is smooth */
+  const early = [], near = (n, fn, m, ahead) => { if (!n) return; let gone = false; const go = () => { if (gone) return; gone = true; o.disconnect(); fn(); }, o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) go(); }, {rootMargin:(m === undefined ? 420 : m) + "px 0px"}); o.observe(n); if (ahead) early.push(go); };
+  const ahead = () => { if (!window.requestIdleCallback) return; const one = () => { const f = early.shift(); if (f){ f(); setTimeout(() => requestIdleCallback(one), 60); } }; setTimeout(() => requestIdleCallback(one), 900); };
   /* fn(true) when n is on the screen and the page is looked at, fn(false) when not */
   const watch = (n, fn) => { let there = false, on = null; const say = () => { const v = there && !document.hidden; if (v !== on){ on = v; fn(v); } }; new IntersectionObserver(e => { there = e[e.length - 1].isIntersecting; say(); }, {threshold:.12}).observe(n); document.addEventListener("visibilitychange", say); };
   const play = n => watch(n, v => n.classList.toggle("mv", v));
@@ -29,7 +31,7 @@
   const FIRST = [["KC", "15", "nfl", "Mahomes"], ["LAL", "77", "nba", "Doncic"], ["BUF", "17", "nfl", "Allen"], ["GS", "30", "nba", "Curry"], ["CIN", "1", "nfl", "Chase"], ["DEN", "15", "nba", "Jokic"], ["DET", "0", "nfl", "Gibbs"], ["MIA", "7", "nba", "Antetokounmpo"]];
 
   /* ---------- today's boards: the hero, and a second try a little later for somebody whose phone was slow */
-  let boardsP = null; const boards = () => boardsP || (boardsP = EX.call("knockout", {action:"lines"}, true).then(d => { if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; return (d.boards || []).map(b => Object.assign(b, {lines:b.lines || [], more:b.more || []})); }));
+  let boardsP = null; const boards = () => boardsP || (boardsP = EX.call("knockout", {action:"lines"}, true).then(d => { if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; return (d.boards || []).map(b => Object.assign(b, {lines:b.lines || [], more:b.more || []})); }).catch(e => { boardsP = null; throw e; }));
   const open = l => !AR.shut_(l), prop = l => l.kind === "prop" && l.card && l.card.t;
 
   /* ================= somebody new ================= */
@@ -101,7 +103,7 @@
   const go = () => { location.href = at(board && board.league); };
   /* all three are in: the next page is where they get locked, so go there. Somebody who comes back from it finds the button */
   function full(fresh){
-    line = null; $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h3", null, "That's your 3."), el("p", null, "Lock them in, then send the link to your chat. Worst score gets exiled.")), btn("Lock them in", "btn is-go btn--loud btn--wide", go))); if (fresh) setTimeout(() => { if (mine.length > 2) go(); }, CALM ? 1500 : 1200);
+    line = null; $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h2", null, "That's your 3."), el("p", null, "Lock them in, then send the link to your chat. Worst score gets exiled.")), btn("Lock them in", "btn is-go btn--loud btn--wide", go))); if (fresh) setTimeout(() => { if (mine.length > 2) go(); }, CALM ? 1500 : 1200);
   }
   function seats(fresh){
     const n = $("seats"), k = mine.length; n.className = "seats kbar" + (k ? " is-up" : "") + (fresh ? " is-fresh" : ""); $("pitch").classList.toggle("has-one", k > 0);
@@ -109,10 +111,10 @@
     n.querySelectorAll(".kslot:not(.is-on)").forEach(x => x.setAttribute("aria-hidden", "true"));
   }
   /* no board, or no line to be had: one button instead of the card */
-  function plain(){ const b = link("/knockout", "btn is-go btn--loud btn--wide", "Make your 3 picks"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h3", null, "Over or under. Three times."), el("p", null, "NFL every weekend. NBA four nights a week.")), b)); hide("seats"); $("seats").style.display = "none"; }
+  function plain(){ const b = link("/knockout", "btn is-go btn--loud btn--wide", "Make your 3 picks"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h2", null, "Over or under. Three times."), el("p", null, "NFL every weekend. NBA four nights a week.")), b)); hide("seats"); $("seats").style.display = "none"; }
   /* no board at all, a Tuesday without games: one of today's games is the thing to do, and the next board gets a clock */
   function quiet(){
-    const k = three()[0], g = G(k), p = el("p", null, "New ones come up every week."); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", pic(k)), h("div", null, el("h3", null, "Nothing to pick today."), p), link(g.path, "btn is-go btn--loud btn--wide", "Play " + g.name))); $("seats").style.display = "none";
+    const k = three()[0], g = G(k), p = el("p", null, "New ones come up every week."); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", pic(k)), h("div", null, el("h2", null, "Nothing to pick today."), p), link(g.path, "btn is-go btn--loud btn--wide", "Play " + g.name))); $("seats").style.display = "none";
     soonest().then(nx => { if (nx) p.replaceChildren((nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens), "."); const j = $("jumbo"), big = el("b", "jumbo__n"); if (nx && j){ AR.count(big, nx.opens); j.replaceChildren(el("span", "jumbo__t", (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in"), big); } });
   }
   const soonest = () => Promise.all(BOTH.map(g => next(g).then(n => n && Object.assign({lg:g}, n)))).then(l => l.filter(Boolean).sort((a, b) => Date.parse(a.opens) - Date.parse(b.opens))[0] || null);
@@ -175,7 +177,38 @@
   const doneBy = (me, k) => { const p = me && me.played && me.played[k], d = me && me.today && me.today[k]; if (!p) return null; const g = Object.keys(p).sort((a, b) => p[b] - p[a])[0]; let t = ""; try { t = DID[k] && d && d[g] ? DID[k](d[g]) : ""; } catch (_) {} return {points:p[g], text:t, g, all:Object.keys(p)}; };
   const quick = () => $("threes").replaceChildren(...three().map(k => { const g = G(k); return link(g.path, "big3 tile--" + k, h("span", "big3__s", pic(k)), h("span", "big3__t", el("b", null, g.name), el("small", null, g.text)), el("span", "big3__go", "Play")); }));
   /* four strong ones out of the hall. All the others are in there */
-  const four = () => { $("four-all").textContent = "All " + AR.GAMES.length + " games"; $("four-l").replaceChildren(...["duel", "iq", "rookie", "kick"].map(k => AR.tile(G(k)))); };
+  const four = () => { $("four-all").textContent = "All " + AR.GAMES.length + " games"; $("four-l").replaceChildren(...["duel", "blind", "iq", "rookie"].map(k => AR.tile(G(k)))); };
+
+  /* ================= the newest game ================= */
+  /* Perfect season (/perfect), the machine of its start screen, made of what is here already: ART's shirts and helmets, no file of its own. It plays once, when somebody can see it:
+     the lever, the reels, and the men jump out. Football for somebody who has picked football */
+  const PERF = {nba:{men:[["MIN", "'04", "Garnett"], ["MIA", "'13", "James"], ["CHI", "'90", "Jordan"], ["LAL", "'00", "O'Neal"], ["GS", "'16", "Curry"]], reel:[["CHI", "'90s", "Bulls"], ["LAL", "'00s", "Lakers"], ["MIA", "'10s", "Heat"], ["GS", "'10s", "Warriors"]]},
+    nfl:{men:[["MIN", "'03", "Moss"], ["NE", "'07", "Brady"], ["SF", "'93", "Rice"], ["KC", "'18", "Mahomes"], ["DET", "'97", "Sanders"]], reel:[["SF", "'90s", "49ers"], ["NE", "'00s", "Patriots"], ["GB", "'10s", "Packers"], ["KC", "'20s", "Chiefs"]]}}, NEW = "2027-01-31";      /* the last day it is called new */
+  /* the looks are a file of their own (start-machine.css), asked for once the page is there: the first picture does not wait for something further down. An iPhone sometimes says very late that it has a style, so nobody waits long for that */
+  let dress = null; const dressed = () => dress || (dress = new Promise(ok => { const l = el("link"); l.rel = "stylesheet"; l.href = "/start-machine.css"; l.onload = ok; l.onerror = () => ["perf", "perf-row"].forEach(hide); document.head.append(l); setTimeout(ok, 900); }));
+  const men = (lg, list) => list.map(m => h("span", null, ART.jersey(m[0], m[1], lg, m[2])));
+  /* today's run of a league, {w, l}, or null. There is one try a day, and it stays on this phone (the shape is on top of perfect.js) */
+  const ranOff = g => { const P = AR.store.get("perfect") || {}, t = (P.today || {})[g], d = t && t.day === AR.day() && (P.done || {})[t.key]; return d && Number.isFinite(d.w) && Number.isFinite(d.l) ? d : null; };
+  function perf(){
+    const lg = MINE === "nfl" ? "nfl" : "nba", X = PERF[lg], box = $("perf"), fan = $("perf-fan"), [yr, cl] = [...$("perf-win").querySelectorAll(".pfs__s")]; if (AR.day() > NEW) $("perf-new").hidden = true;
+    if (lg === "nfl"){ $("perf-w").textContent = "17"; $("perf-say").textContent = "Spin a team and ten years. Take one legend. Do it six times."; $("perf-a").href = "/perfect?league=nfl"; }
+    const done = () => { const d = ranOff(lg); if (d){ box.querySelector(".pfs__sign").textContent = d.w + " and " + d.l + " today"; box.querySelector(".pfs__go").textContent = "Dare your chat"; } }; done(); addEventListener("pageshow", e => { if (e.persisted) done(); });
+    box.style.setProperty("--c1", ART.team(X.reel[0][0], lg).c1); fan.append(...men(lg, X.men));
+    /* a reel is a strip: the one it stops at, the others, and the same one again, where it starts from. So nothing jumps when it begins to roll */
+    const strip = CALM ? [X.reel[0]] : X.reel.concat([X.reel[0]]); yr.replaceChildren(...strip.map(r => el("b", "pfs__f", r[1]))); cl.replaceChildren(...strip.map(r => h("span", "pfs__f", ART.mark(r[0], lg), el("b", null, r[2])))); play(box); if (CALM || !fan.animate) return;
+    fan.classList.add("is-in"); const from = "translateY(-" + 100 * (strip.length - 1) / strip.length + "%)", o = new IntersectionObserver(e => { if (!e.some(x => x.isIntersecting)) return; o.disconnect(); box.classList.add("is-roll");
+      $("perf-lever").firstChild.animate([{transform:"none"}, {transform:"scaleY(-.5)", offset:.36, easing:"cubic-bezier(.3,1.5,.5,1)"}, {transform:"none"}], {duration:760, easing:"ease-in"});
+      [yr, cl].forEach((s, i) => s.animate([{transform:from}, {transform:"translateY(1.6%)", offset:.9, easing:"ease-out"}, {transform:"none"}], {duration:950 + i * 420, delay:180, easing:"cubic-bezier(.35,0,.3,1)", fill:"backwards"}));
+      setTimeout(() => { box.classList.remove("is-roll"); fan.classList.remove("is-in"); [...fan.children].forEach((n, i) => n.animate([{transform:"translateY(64%)", easing:"cubic-bezier(.2,.7,.4,1)"}, {transform:"translateY(-20%)", offset:.42, easing:"ease-in"}, {transform:"translateY(5%) scale(1.04,.96)", offset:.7, easing:"ease-out"}, {transform:"none"}], {duration:620, delay:[150, 80, 0, 80, 150][i], fill:"backwards"})); }, 1500);
+    }, {threshold:.7, rootMargin:"0px 0px -" + (WIDE.matches ? 0 : 84) + "px 0px"}); o.observe($("perf-win"));
+  }
+  /* the small one, for somebody who is back: today's spins are the same for everybody. Not played, half done, or how it went */
+  function perfRow(){
+    const live = (AR.store.get("perfect") || {}).live || {}, open = g => !!live["t-" + g] && live["t-" + g].day === AR.day();
+    const list = BOTH.slice().sort(mineFirst), lg = list.find(ranOff) || list.find(open) || MINE || "nba", d = ranOff(lg), other = list.find(g => g !== lg), d2 = ranOff(other), full = g => g === "nba" ? "82 and 0" : "17 and 0", rec = x => { const b = el("span", "n", String(x.w)); b.append(" ", el("i", null, "and"), " " + x.l); return b; };
+    $("pfr-a").href = "/perfect?league=" + lg; if (!$("pfr-fan").firstChild) $("pfr-fan").append(...men(lg, PERF[lg].men.slice(1, 4))); $("pfr-b").replaceChildren(...(d ? [rec(d), " today"] : [open(lg) ? "You are not done yet" : "Today's spins are in"]));
+    $("pfr-p").textContent = d ? !d.l ? "Perfect. Nobody beats that." : d2 ? "In the " + NAME[other] + " it was " + d2.w + " and " + d2.l + "." : "Your chat gets the same spins. Dare them." : open(lg) ? "Your team is waiting for the next man." : "One try. Can you go " + full(lg) + "?"; $("pfr-go").textContent = d ? "Dare" : open(lg) ? "Go on" : "Spin";
+  }
 
   /* ================= what is left today ================= */
   /* three daily games (others every day), the pack, one streak pick. A line that is done says how it went */
@@ -280,7 +313,7 @@
     if (on && inn && G0.chance !== null && G0.chance !== undefined && G0.chance >= .3) return danger(d, g);
     /* in and calm: his three, how they stand, who is still missing */
     const pics = me.picks.map(p => { const l = lineOf(b, p.l), hit = (mine.picks || []).find(x => x.l === p.l); if (!l) return null; const n = AR.dye(h("span", "mi__p" + (hit && hit.hit === 1 ? " is-hit" : hit && hit.hit === 0 ? " is-miss" : ""), l.kind === "prop" && l.card ? ART.jersey(l.card.t, l.card.n, g) : ART.mark(AR.view(l).mine || AR.view(l).t[0], g), h("i", null, hit && hit.hit === 1 ? ico("check") : hit && hit.hit === 0 ? ico("x") : AR.mark(l, p.s))), AR.view(l).mine || AR.view(l).t[0], g); n.title = said1(b, p); return n; });
-    const hits = mine.hits || 0, slow = (G0.waiting || []).slice(0, 2), t = el("b", "n"); const n = link(at(g), "job job--in", h("span", "job__t", el("b", null, on ? (inn ? AR.pct(G0.chance || 0) + " chance of exile" : hits + " of 3 hit") : G0.name), h("small", null, on ? (inn ? hits + " of 3 hit so far." : "The best score in exile gets back in.") : h("span", null, g === "nba" ? "NBA starts in " : "NFL starts in ", AR.count(t, b.first_at)))), h("span", "job__p", ...pics), ico("next"));
+    const hits = mine.hits || 0, slow = (G0.waiting || []).slice(0, 2), t = el("b", "n"); const n = link(at(g), "job job--in", h("span", "job__t", el("b", null, on ? (inn ? AR.pct(G0.chance || 0) + " chance of exile" : hits + " of 3 hit") : G0.name), h("small", null, on ? (inn ? hits + " of 3 hit so far." : "The best score in exile gets back in.") : h("span", null, g === "nba" ? "NBA starts in " : "NFL starts in ", AR.count(t, b.first_at, () => t.parentNode && t.parentNode.replaceChildren((g === "nba" ? "Tip off" : "Kickoff") + " any second now"))))), h("span", "job__p", ...pics), ico("next"));
     const box = [n]; if (!on && slow.length){ const poke = AR.btnIco("send", "Poke " + slow.join(" and "), "btn btn--ghost btn--small poke", () => EX.share({text:(slow.length > 1 ? slow.join(" and ") + ", you" : slow[0] + ", you") + " still have to pick 3. Don't get exiled.", url:location.origin + "/knockout?code=" + (G0.code || "")})); box.push(poke); }
     return {rank:on ? 3 : 4, say:on ? (inn ? "Safe for now." : "Win your way back.") : "Your 3 are in.", nodes:box};
   }
@@ -318,7 +351,7 @@
     try { RINGS.fill($("rings")); } catch (_) { hide("rings"); }
     const box = $("now"); box.after($("day")); $("news").after($("crew")); todo(); AR.arcade("me").then(m => { M = m; top(m); todo(); }).catch(() => hide("me")); AR.arcade("streak").then(r => { RUN = r; todo(); }).catch(() => {});
     const inn = await EX.token().catch(() => null), load = sport => inn ? EX.call("knockout", Object.assign({action:"load"}, sport ? {sport} : null), true).catch(() => null) : null, [nfl, nba, sl] = await Promise.all([load(), load("nba"), AR.arcade("slips").then(slips).catch(() => null)]), G0 = [nfl, nba].map(d => d && d.group).find(Boolean) || null;
-    const jobs = [[nfl, "nfl"], [nba, "nba"]].sort((a, b) => mineFirst(a[1], b[1])).map(([d, g]) => { try { return d && stand(d, g); } catch (_) { return null; } }).filter(Boolean); if (!jobs.length){ const g = await boards().then(guest).catch(() => null); jobs.push(g || await idle()); } if (sl) jobs.push(sl); const off = MINE && inn && !await boards().then(l => l.some(b => b.league === MINE && b.knockout !== false && b.status !== "final"), () => true) ? (MINE === "nba" ? nba : nfl) : null; if (off && off.next && !off.board && !jobs.some(j => j.nodes[0].querySelector(".boss__off"))) jobs.push({rank:4, nodes:[link(at(MINE), "job job--off", h("span", "job__t", el("b", null, "No " + NAME[MINE] + " knockout today"), el("small", null, back_(off.next).trim())), ico("next"))]}); jobs.sort((a, b) => a.rank - b.rank); send(G0);
+    const jobs = [[nfl, "nfl"], [nba, "nba"]].sort((a, b) => mineFirst(a[1], b[1])).map(([d, g]) => { try { return d && stand(d, g); } catch (_) { return null; } }).filter(Boolean); if (!jobs.length){ let lost = false; const g = await boards().then(guest).catch(() => { lost = true; return null; }); jobs.push(g || (lost ? gone() : await idle())); } if (sl) jobs.push(sl); const off = MINE && inn && !await boards().then(l => l.some(b => b.league === MINE && b.knockout !== false && b.status !== "final"), () => true) ? (MINE === "nba" ? nba : nfl) : null; if (off && off.next && !off.board && !jobs.some(j => j.nodes[0].querySelector(".boss__off"))) jobs.push({rank:4, nodes:[link(at(MINE), "job job--off", h("span", "job__t", el("b", null, "No " + NAME[MINE] + " knockout today"), el("small", null, back_(off.next).trim())), ico("next"))]}); jobs.sort((a, b) => a.rank - b.rank); send(G0);
     let H = null; if (!jobs.some(j => j.lead)){ const n = M && M.me && M.me.name, first = jobs.find(j => j.say); if (first) jobs.unshift(...jobs.splice(jobs.indexOf(first), 1)); H = h("h1", "hey"); AR.loud(H, first ? first.say : n ? "Good to see you, " + AR.first(n) + "." : "There you are."); }
     else { let first = true; jobs.forEach(j => { if (j.lead && !first) j.nodes.forEach(n => n.querySelectorAll("h1").forEach(x => { const y = el("h2", x.className); y.append(...x.childNodes); x.replaceWith(y); })); if (j.lead) first = false; }); }
     const all = G0 ? (G0.rows || []).concat(G0.exile || []) : [], nodes = jobs.flatMap(j => j.nodes), poke = nodes.find(n => n.classList.contains("poke")); if (all.length > 1){ hide("crew"); if (G0.id){ const b = h("div", "now__b", link("/group?g=" + encodeURIComponent(G0.id), "btn btn--ghost btn--small", ico("chat"), "Group chat")); if (poke){ nodes[nodes.indexOf(poke)] = b; b.prepend(poke); } else nodes.splice(nodes.findIndex(n => n.matches(".job,.boss")) + 1, 0, b); } }
@@ -344,6 +377,12 @@
     return {rank:2, lead:true, nodes:[h("div", "boss boss--idle", h("div", "boss__g", pic(k)), H, h("p", "boss__c", ico("clock"), nx ? h("span", null, (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens)) : "The next board is on its way."), h("div", "boss__b", link(g.path, "btn is-go btn--loud", "Play " + g.name)))]};
   }
 
+  /* the server did not answer: say so, give them a game for the wait, and ask again (arena.js presses that button by itself) */
+  function gone(){
+    const k = three().find(k => !doneBy(M, k)) || three()[0], g = G(k), H = h("h1", "boss__q"); AR.loud(H, "No signal.");
+    return {rank:2, lead:true, nodes:[h("div", "boss boss--idle", h("div", "boss__g", pic(k)), H, h("p", "boss__c", "Your picks did not load. We keep trying."), h("div", "boss__b", link(g.path, "btn is-go btn--loud", "Play " + g.name), btn("Try again", "btn btn--ghost btn--loud", () => back())))]};
+  }
+
   /* the login is the biggest file of all, and somebody who has never been here does not need it to see the page. start.html leaves it out for them, it comes
      once everything else is there (AR.lib in arena.js), or at the first tap on Log in */
   const lib = AR.lib;
@@ -352,7 +391,8 @@
   /* ================= start ================= */
   /* what is out of view lies still, the blinking stickers of the kit too */
   const rest = new IntersectionObserver(e => e.forEach(x => x.target.classList.toggle("off", !x.isIntersecting)), {rootMargin:"120px 0px"}); document.querySelectorAll(".st>section,.st>.story").forEach(n => rest.observe(n));
-  if (been) { back(); near($("live"), hot, 700); } else { stage(); hero(); near($("four"), four); near($("three"), quick); locker(); }
+  if (been) { back(); near($("live"), hot, 700); near($("perf-row"), () => { dressed(); perfRow(); play($("perf-row")); }, 200, true); addEventListener("pageshow", e => { if (e.persisted) perfRow(); }); } else { stage(); hero(); near($("perf"), () => dressed().then(perf), 160, true); near($("four"), four, undefined, true); near($("three"), quick, undefined, true); locker(); }
   if (been) strip(); else boards().catch(() => {}).then(() => calmly(strip, 1500));      /* the first man goes before the scores: a tap on him is answered at once */
-  near($("week"), week); near($("packs"), pack); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew);
+  near($("week"), week, undefined, true); near($("packs"), pack, undefined, true); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew, undefined, true);
+  const rest_ = () => { ahead(); setTimeout(dressed, 900); }; if (document.readyState === "complete") rest_(); else addEventListener("load", rest_);
 })();

@@ -61,7 +61,8 @@
     <div><h1>Scores</h1><p class="sub" id="sc-sub">Every game. Every point.</p></div>
     <div id="sc-lg" class="sc-lg"><div class="seg" aria-hidden="true"><button type="button" tabindex="-1" aria-pressed="true">NFL</button><button type="button" tabindex="-1">NBA</button></div></div>
   </header>
-  <section id="sc-live" class="lv" aria-label="Live now" hidden></section>
+  <section id="sc-live" class="lv" aria-label="Live now" hidden><div class="lv__h" aria-hidden="true"><i class="skel lv__k"></i></div><i class="skel lv__w" aria-hidden="true"></i></section>
+  <script>/* the strip on top (live now, or kickoff in) comes with the data. On a day and at an hour when games are on or close its place is free from the start, so nothing jumps */(function(n){try{var t=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),h=t.getHours(),d=t.getDay(),m=t.getMonth()+1;if(((m>9||m<7)&&(h>14||h<1))||((m>8||m<3)&&d===0&&h>8)||((m===12||m===1)&&d===6&&h>8))n.hidden=false}catch(e){}})(document.getElementById("sc-live"))</script>
   <nav id="sc-when" class="wh" aria-label="Pick a week or a day"><i class="wh__a skel"></i><span class="wh__sk"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></span><i class="wh__a skel"></i></nav>
   <p class="sr" id="sc-say" role="status"></p>
   <div id="sc-list" class="sc-list"><div class="gmz gmz--first">
