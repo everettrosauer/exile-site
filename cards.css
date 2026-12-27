@@ -184,3 +184,5 @@ html.is-ripping{overflow:hidden}
   .packbtn__f,.packbtn__glow,.pack__sheen,.rip__float,.rip__swipe i,.rip__rays i,.show__ray,.is-alive .pc__holo::before,.is-alive .pc__shine,.pull>.slot,.say__r.is-slam{animation:none!important} .rc,.rc__in,.turn__in{transition:none} .rc.is-hand .rc__sh{animation:none} .rip__swipe{display:none}
   .rc__in{transform:none!important} .rc__back,.rc__front{transform:none;transition:opacity .25s} .rc__front{opacity:0} .rc.is-up .rc__front{opacity:1} .rc.is-up .rc__back{opacity:0} .is-ripping .rip{animation:kfade .2s}
 }
+/* a phone with the browser's bars: the pack is smaller, so "Open it" stands above the tabs */
+@media (max-width:899px) and (max-height:740px){.shop[data-s="ready"] .sub{display:none} .shop[data-s="ready"] .shop__p{min-height:0} .shop[data-s="ready"] .packbtn{--pw:154px;margin:6px auto 12px} .shop[data-s="ready"] .packbtn__glow{width:270px;height:320px;margin:-160px -135px}}

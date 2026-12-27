@@ -6,12 +6,14 @@
      AR.api("scores", {league})      reads the sports function. Remembers answers for a few seconds. Asks twice on a bad line, gives up after 12 seconds. Throws a sentence for people
      AR.speak(text) spoken(button, words)      read out loud, not shown. A button whose long name is only heard
      AR.view(line) pic(line) card(line, o) peek(line, o)            a line from the boards as words, as art, as a player card, as a pop out
-     AR.tray(node, o)                the slip at the bottom of a phone, at the side of a laptop
+     AR.tray(node, o)                the slip at the bottom of a phone, at the side of a laptop. tease: fn, what a tap on the button does while picks are missing
      AR.sheet(title, ...kids) shut() toast(text, bad)               a kid with the class "kart" becomes the picture on top
      AR.fly(from, to) confetti(n) boom({title, text, art}) roll(node, from, to) buzz(ms)
      AR.guy(person, mood)            a photo, or their own little guy
      AR.poster({...})                a square picture for the group chat, as a File
      AR.login({...})                 sign in by text code, in a pop out
+     AR.league()                     the league to start with, always "nfl" or "nba": the switch tapped here, then ?league= in the address, then the player's own choice (the last switch, or First league on /me), then nfl
+     AR.chose()                      the same, but null when nobody ever chose. For a page with an All switch: AR.chose() || "all". Never read the store or the address by hand
      AR.store.get/set  rng(words)  shuffle(list, dice)  GAMES */
 (function(){
   "use strict";
@@ -31,7 +33,8 @@
   /* ---------- making nodes ---------- */
   const h = AR.h = (tag, cls, ...kids) => { const n = el(tag, cls); n.append(...kids.flat().filter(k => k !== null && k !== undefined && k !== false && k !== "")); return n; };
   const btn = AR.btn = (text, cls, fn) => { const b = el("button", cls, text); b.type = "button"; if (fn) b.addEventListener("click", fn); return b; };
-  AR.fill = (id, ...kids) => { const n = typeof id === "string" ? $(id) : id, k = kids.flat().filter(Boolean); n.replaceChildren(...k); n.hidden = !k.length; return n; };
+  /* Fills a box and shows it, an empty one goes away. One that the page put away with n.setAttribute("hidden", "keep") is filled and stays away. */
+  AR.fill = (id, ...kids) => { const n = typeof id === "string" ? $(id) : id, k = kids.flat().filter(Boolean); n.replaceChildren(...k); if (n.getAttribute("hidden") !== "keep") n.hidden = !k.length; return n; };
   const TRI = {up:'<path d="M6 1.200 11.300 10a.7.7 0 0 1-.6 1H1.300a.7.7 0 0 1-.6-1z"/>', down:'<path d="M6 10.800.7 2a.7.7 0 0 1 .6-1h9.400a.7.7 0 0 1 .6 1z"/>'};
   const INK = AR.INK = {
     check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>', x:'<path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/>', clock:'<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', chev:'<path d="M6.500 9.500 12 15l5.500-5.500"/>', next:'<path d="M9.500 6.500 15 12l-5.500 5.500"/>', back:'<path d="M14.500 6.500 9 12l5.500 5.500"/>',
@@ -82,7 +85,9 @@
     const go = () => { if (over || !tries) return; tries--; on++; ask(!tries).then(x => end(ok, x), e => { on--; said = e; if ((e && e.status >= 400 && e.status < 500) || navigator.onLine === false || (!tries && !on)) end(no, e); else if (tries) wait.push(setTimeout(go, 700)); }); };
     wait.push(setTimeout(() => end(no, said || new Error((o && o.late) || "That took too long. Check your internet and try again.")), (o && o.ms) || 12e3), setTimeout(go, 6e3)); go();
   });
-  const call = EX.call; EX.call = (fn, body, open) => fn === "arcade" ? call(fn, body, open) : patient(() => call(fn, body, open), fn === "knockout" && body && /^(lines|load)$/.test(body.action) ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."});      /* the arcade has its own patience, in pocket.js */
+  /* Scores that stop coming: when did each question get its last answer? shell.js says so in a small bar, once the numbers on the page are old. A page does nothing for it. */
+  const heard = AR.heard = new Map(), listen = (k, p) => { p.then(() => { heard.set(k, Date.now()); dispatchEvent(new CustomEvent("exile:heard", {detail:k})); }, e => { if (heard.has(k) && !(e && e.status >= 400 && e.status < 500)) dispatchEvent(new CustomEvent("exile:quiet", {detail:k})); }); return p; };
+  const call = EX.call; EX.call = (fn, body, open) => { if (fn === "arcade") return call(fn, body, open); const ask = fn === "knockout" && body && /^(lines|load)$/.test(body.action), p = patient(() => call(fn, body, open), ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p; };      /* the arcade has its own patience, in pocket.js */
 
   /* ---------- the sports function: players, teams, scores, lines ---------- */
   const kept = new Map();
@@ -94,7 +99,7 @@
       try { out = await r.json(); } catch (_) {}
       if (!r.ok || !out) throw Object.assign(new Error((out && out.error) || "That did not load. Try again."), {status:r.ok ? 0 : r.status}); if (out.now) if (a === "scores" || a === "game" || a === "lines"){ const d = Date.parse(out.now) - Date.now(); AR.skew = Math.abs(d) > 20 * MIN ? d : 0; } return out;
     });
-    kept.set(key, {at:Date.now(), p}); p.then(() => cut && cut.abort(), () => { kept.delete(key); if (cut) cut.abort(); }); return p;
+    kept.set(key, {at:Date.now(), p}); if (/^(scores|game|lines)$/.test(a)) listen(a, p); p.then(() => cut && cut.abort(), () => { kept.delete(key); if (cut) cut.abort(); }); return p;
   };
 
   /* ---------- a line from the boards ---------- */
@@ -120,7 +125,7 @@
   AR.art = art;
   AR.spark = (last, line) => { const m = Math.max(line * 1.3, ...last.map(x => x.v), 1), n = el("span", "spark"); n.setAttribute("aria-hidden", "true"); n.style.setProperty("--at", Math.min(100, line / m * 100) + "%"); last.forEach(x => { const i = el("i", x.v > line ? "is-up" : ""); i.style.height = Math.max(8, x.v / m * 100) + "%"; n.append(i); }); return n; };
   AR.bars = (last, line) => {      /* his last games against the line. Every bar has its number on it, so the color is never the only sign */
-    const m = Math.max(line * 1.25, ...last.map(x => x.v), 1), n = el("div", "bars" + (last.length > 7 ? " is-many" : "")); n.dataset.line = line; n.style.setProperty("--at", line / m * 100 + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Last games: " + last.map(x => x.v + (!x.o ? "" : x.o[0] === "@" ? " at " + x.o.slice(1) : " against " + x.o)).join(", ") + ". The line is " + line + ".");
+    const m = Math.max(line * 1.25, ...last.map(x => x.v), 1), n = el("div", "bars" + (last.length > 7 ? " is-many" : "")); n.dataset.line = line; n.style.setProperty("--at", line / m * 78 + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Last games: " + last.map(x => x.v + (!x.o ? "" : x.o[0] === "@" ? " at " + x.o.slice(1) : " against " + x.o)).join(", ") + ". The line is " + line + ".");
     last.forEach((x, k) => { const i = el("i"), s = h("span", x.v > line ? "is-up" : "", el("b", null, String(x.v)), i, el("small", null, x.o || "")); i.style.height = Math.max(0, x.v) / m * 78 + "%"; i.style.animationDelay = k * 50 + "ms"; n.append(s); }); return n;
   };
 
@@ -138,19 +143,21 @@
   };
   /* A card that leans toward the mouse. Phones and people who asked for less motion get a card that lies still. */
   const MOUSE = matchMedia("(hover:hover) and (pointer:fine)"), tilt = AR.tilt = c => { if (CALM.matches || !MOUSE.matches) return; c.addEventListener("pointermove", e => { const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; c.style.setProperty("--ry", (x - .5) * 9 + "deg"); c.style.setProperty("--rx", (.5 - y) * 7 + "deg"); c.style.setProperty("--mx", x * 100 + "%"); c.style.setProperty("--my", y * 100 + "%"); }); c.addEventListener("pointerleave", () => { c.style.setProperty("--ry", "0deg"); c.style.setProperty("--rx", "0deg"); }); };
-  /* The pop out behind a card: the shirt up close, his last games against the line, and the same two buttons, bigger. */
+  /* The pop out behind a card: the shirt up close, his last games against the line, and the same two buttons, bigger. o.void: what a line without a result means here */
+  const HALF = "Counts as half a hit.", VOID = {knockout:HALF, group:HALF, island:HALF, slips:"It drops out, your slip plays on.", streak:"Your streak stays the same.", any:"Half a hit in the knockout. A slip plays on without it."};
   AR.peek = (l, o) => {
     o = o || {}; const v = AR.view(l), last = l.card && l.card.last || [], ups = last.filter(x => x.v > l.line).length, s = o.side ? o.side : o.sideOf ? o.sideOf() : null, shut = AR.shut_(l), n = l.now, kids = [art(l, "peek kart", l.kind === "prop" && l.card ? v.last.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "") : "")];
     const t = ART.team(v.mine, v.g), g = l.game.split(" at ");
     kids.push(el("p", "sub", l.kind === "prop" ? (v.mine ? t.nick + (l.card.pos ? " " + l.card.pos : "") + (l.card.n ? ", number " + l.card.n : "") + ". " : "") + l.game + ", " + AR.whenZ(l.starts) + "." : l.kind === "total" ? "Every point both teams score, added up. " + AR.whenZ(l.starts) + "." : l.game + ", " + AR.whenZ(l.starts) + ". " + l.who + " have to " + l.what + "."));
-    if (n || l.result) kids.push(h("p", "tag2" + (l.result && l.result !== "void" ? " tag2--hit" : ""), !l.result ? el("i", "livedot") : null, l.result === "void" ? (l.why || "No result") + ". Counts as half." : n && n.v !== null && n.v !== undefined ? n.v + " " + AR.stat(l.what || "") + (l.result ? ". Final." : " so far. " + EX.clock(n.clock)) : (n && n.text) || "Finished"));
+    if (n || l.result) kids.push(h("p", "tag2" + (l.result && l.result !== "void" ? " tag2--hit" : ""), !l.result ? el("i", "livedot") : null, l.result === "void" ? (l.why || "No result") + ". " + (o.void || VOID[location.pathname.slice(1)] || VOID.any) : n && n.v !== null && n.v !== undefined ? n.v + " " + AR.stat(l.what || "") + (l.result ? ". Final." : " so far. " + EX.clock(n.clock)) : (n && n.text) || "Finished"));
     if (last.length) kids.push(h("h3", null, "Last " + last.length + " games"), AR.bars(last, l.line), h("p", "sub", "Over " + l.line + " in ", el("b", null, ups + " of " + last.length), l.card.avg !== null && l.card.avg !== undefined ? ". Averages " + l.card.avg + " this season." : "."));
     if (l.pid) { const a = h("a", "linkbtn", "Everything about " + l.who); a.href = "/player?id=" + encodeURIComponent(l.pid) + "&league=" + v.g; kids.push(a); }
-    if (o.pick && !shut){ const go = h("div", "kc__go" + (s ? " is-on" : "")); go.style.padding = "18px 0 6px"; ["a", "b"].forEach(x => { const k = btn("", "kb kb--xl", () => { AR.shut(); o.pick(l, x, null); }); k.append(AR.word(l, x), l.kind === "spread" ? "" : el("small", null, String(l.line)), AR.mark(l, x)); k.setAttribute("aria-pressed", String(s === x)); k.setAttribute("aria-label", l.label + ". " + l[x]); go.append(k); }); kids.push(go); }
+    if (o.pick && !shut){ const go = h("div", "kc__go" + (s ? " is-on" : "")); go.style.padding = "18px 0 6px"; ["a", "b"].forEach(x => { const k = btn("", "kb kb--xl", () => { AR.shut(); o.pick(l, x, null); }); k.append(AR.word(l, x) + " ", l.kind === "spread" ? "" : el("small", null, String(l.line)), AR.mark(l, x)); k.setAttribute("aria-pressed", String(s === x)); k.setAttribute("aria-label", l.label + ". " + l[x]); go.append(k); }); kids.push(go); }
     return AR.sheet(l.kind === "total" ? g[0] + " at " + g[1] : l.who + (l.kind === "prop" ? "" : ""), ...kids);
   };
 
-  /* The slip. o: {picks:[{l:line, s}], need, max, word, ready, go, drop(line), title, extra}. word: what the big button says. */
+  /* The slip. o: {picks:[{l:line, s}], need, max, word, ready, go, drop(line), title, extra, tease}. word: what the big button says.
+     tease: while picks are missing the button stays alive and a tap calls this (scroll to the first card, say). Without it the button is off until ready. */
   AR.tray = (n, o) => {
     const seats = el("div", "kslots");
     for (let i = 0; i < Math.max(o.max || o.need, o.picks.length); i++){
@@ -158,7 +165,7 @@
       const v = AR.view(p.l), stuck = p.stuck, b = btn("", "kslot is-on" + (o.fresh === p.l ? " is-in" : ""), () => !stuck && o.drop && o.drop(p.l)); AR.dye(b, v.mine || v.t[0], v.g); b.dataset.l = p.key || p.l.id;
       b.append(p.l.kind === "prop" ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g), h("span", "kslot__s", stuck ? ico("lock") : AR.mark(p.l, p.s)), h("span", "kslot__t", el("b", null, v.last), el("small", null, p.l.kind === "spread" ? (p.s === "a" ? "Win" : "Don't win") + (/\d/.test(v.num) ? " by " + v.num : "") : AR.word(p.l, p.s) + " " + p.l.line + " " + v.stat)), h("span", "kslot__x", stuck ? null : ico("x"))); AR.spoken(b, AR.say(p.l, p.s) + (stuck ? ". Started" : ". Take it off")); seats.append(b);
     }
-    const t = el("span", "sr kbar__n", o.ready ? "" : o.word); t.setAttribute("role", "status"); const go = btn(o.word, "btn" + (o.ready ? " is-go" : ""), o.go); go.id = o.id || "k-lock"; go.disabled = !o.ready;
+    const t = el("span", "sr kbar__n", o.ready ? "" : o.word); t.setAttribute("role", "status"); const go = btn(o.word, "btn" + (o.ready ? " is-go" : o.tease ? " is-tease" : ""), o.ready || !o.tease ? o.go : o.tease); go.id = o.id || "k-lock"; go.disabled = !o.ready && !o.tease;
     n.replaceChildren(h("div", "kbar__in", h("div", "kbar__h", el("h2", null, o.title || "Your 3"), el("span", "n", o.picks.length + " of " + (o.max || o.need))), seats, o.extra || null, t, go)); return seats;
   };
 
@@ -193,22 +200,50 @@
   /* Back to the button that opened it. The browser does that by itself, unless the button was drawn again in the meantime: then to the one that stands there now. */
   const spot = () => { const n = document.activeElement; if (!n || n === document.body) return null; const k = n.closest("[data-l]"); return {n, id:n.id, c:n.classList[0] || "", l:k ? k.dataset.l : null, s:n.dataset.s}; };
   const goHome = () => { if (AR.open()) return; const f = came, a = document.activeElement; came = null; if (!f || (a && a !== document.body)) return; let n = f.n.isConnected ? f.n : f.id ? $(f.id) : null; if (!n && f.l && f.c) n = [...document.getElementsByClassName(f.c)].find(x => { const k = x.closest("[data-l]"); return k && k.dataset.l === f.l && x.dataset.s === f.s; }); if (n) n.focus({preventScroll:true}); };
-  /* The page behind stands still: a finger only moves what can move inside the pop out (iPhones pass the rest on to the page). */
+  /* The page behind stands still: a finger only moves what can move inside the pop out (iPhones pass the rest on to the page). On a phone it is pulled down to close, from the top of what scrolls in it. */
+  const rolls = (n, o) => n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(o.overflowY), LOCK = {passive:false, capture:true};
+  const lock = e => { for (let n = e.target; n && n !== D && D.contains(n); n = n.parentElement) if (rolls(n, getComputedStyle(n))) return; e.preventDefault(); };
   const hold = d => {
-    let x = 0, y = 0, free = null; d.addEventListener("touchstart", e => { free = null; x = e.touches[0].clientX; y = e.touches[0].clientY; }, {passive:true});
-    d.addEventListener("touchmove", e => { if (!e.cancelable || e.touches.length > 1) return; if (free === null){ const dx = e.touches[0].clientX - x, dy = e.touches[0].clientY - y, side = Math.abs(dx) > Math.abs(dy); free = !!e.target.closest("input,textarea,select"); for (let n = e.target; n && n !== d && !free; n = n.parentElement){ const o = getComputedStyle(n), can = x => /auto|scroll/.test(x); free = (n.scrollHeight > n.clientHeight + 1 && can(o.overflowY)) || (side && n.scrollWidth > n.clientWidth + 1 && can(o.overflowX)); } } if (!free) e.preventDefault(); }, {passive:false});
-    d.addEventListener("wheel", e => { if (e.target === d) e.preventDefault(); }, {passive:false});
+    let x = 0, y = 0, free = null, pull = null, t0 = 0; const move = v => { d.style.transform = v ? "translateY(" + v + "px)" : ""; };
+    d.addEventListener("touchstart", e => { free = pull = null; x = e.touches[0].clientX; y = e.touches[0].clientY; t0 = e.timeStamp; }, {passive:true});
+    d.addEventListener("touchmove", e => {
+      if (!e.cancelable || e.touches.length > 1) return; const dx = e.touches[0].clientX - x, dy = e.touches[0].clientY - y;
+      if (free === null){ if (Math.hypot(dx, dy) < 6) return; const side = Math.abs(dx) > Math.abs(dy); free = !!e.target.closest("input,textarea,select"); let down = !free && !side && dy > 0 && innerWidth < 600 && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName); for (let n = e.target; n && n !== d; n = n.parentElement){ const o = getComputedStyle(n), v = rolls(n, o); if ((v && n.scrollTop > 0) || o.touchAction === "none") down = false; free = free || v || (side && n.scrollWidth > n.clientWidth + 1 && /auto|scroll/.test(o.overflowX)); } if (down) pull = 0; }
+      if (pull !== null) move(pull = Math.max(0, dy)); if (pull !== null || !free) e.preventDefault();
+    }, {passive:false});
+    ["touchend", "touchcancel"].forEach(k => d.addEventListener(k, e => { if (!pull) return; const far = pull > 120 || (pull > 40 && pull / (e.timeStamp - t0) > .4), end = () => { move(0); if (far) AR.shut(); }, from = {transform:d.style.transform}; pull = null; if (CALM.matches || !d.animate) return end(); d.animate([from, {transform:far ? "translateY(100%)" : "none"}], {duration:170, easing:"ease-out"}).onfinish = end; if (!far) move(0); }));
   };
   AR.sheet = (title, ...kids) => {
-    if (!D){ D = el("dialog", "pop"); D.id = "ar-sheet"; D.setAttribute("aria-labelledby", "ar-sheet-t"); const x = btn("", "pop__x", () => AR.shut()); x.id = "ar-sheet-x"; x.setAttribute("aria-label", "Close"); x.append(ico("x")); const t = el("h2"); t.id = "ar-sheet-t"; t.tabIndex = -1; t.style.outline = "none"; const a = el("div"); a.id = "ar-sheet-a"; const b = el("div"); b.id = "ar-sheet-b"; D.append(h("div", "pop__in", x, a, t, b)); inner = voice(D); document.body.append(D); hold(D); D.addEventListener("close", goHome);
+    if (!D){ D = el("dialog", "pop"); D.id = "ar-sheet"; D.setAttribute("aria-labelledby", "ar-sheet-t"); const x = btn("", "pop__x", () => AR.shut()); x.id = "ar-sheet-x"; x.setAttribute("aria-label", "Close"); x.append(ico("x")); const t = el("h2"); t.id = "ar-sheet-t"; t.tabIndex = -1; t.style.outline = "none"; const a = el("div"); a.id = "ar-sheet-a"; const b = el("div"); b.id = "ar-sheet-b"; D.append(h("div", "pop__in", x, a, t, b)); inner = voice(D); document.body.append(D); hold(D); D.addEventListener("close", () => { removeEventListener("wheel", lock, LOCK); goHome(); leave(); });
       D.addEventListener("click", e => { if (e.target !== D) return; const r = D.getBoundingClientRect(); if (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right || e.clientY > r.bottom) AR.shut(); }); }
     const k = kids.flat().filter(Boolean), top = k[0] && k[0].classList && k[0].classList.contains("kart") ? k.shift() : null; $("ar-sheet-a").replaceChildren(...(top ? [top] : [])); const T = $("ar-sheet-t"); T.replaceChildren(); AR.loud(T, title); $("ar-sheet-b").replaceChildren(...k);
-    if (!D.open){ came = spot(); if (D.showModal) D.showModal(); else D.setAttribute("open", ""); } else if (!D.contains(document.activeElement)) T.focus({preventScroll:true}); D.firstChild.scrollTop = 0; return D;
+    const was = D.open; if (!was){ came = spot(); if (D.showModal) D.showModal(); else D.setAttribute("open", ""); addEventListener("wheel", lock, LOCK); enter(); } if (!was || !D.contains(document.activeElement)) T.focus({preventScroll:true}); D.firstChild.scrollTop = 0; return D;
   };
   AR.shut = () => { if (D && D.open) D.close(); };
   AR.open = () => !!(D && D.open);
+  /* Back closes a pop out and stays on the page. An open pop out lies on a step of its own in the browser's history, closing it any other way takes that step out again.
+     Pages that write the address themselves never notice: a pushState takes over the extra step, a replaceState is done again on the page's own step, and the popstate and
+     hashchange our step makes are kept from them (this file listens first). A page that is about to leave is left alone, history.back() would stop it. */
+  const H = history, push = H.pushState.bind(H), swap = H.replaceState.bind(H), whole = u => u === undefined || u === null ? location.href : new URL(u, document.baseURI).href;
+  let step = false, base = "", owed = null, away = 0, off = 0, leaving = 0, mute = 0;      /* step: ours is on top. base: the address under it. owed: what the page wrote meanwhile. leaving: our own way back is running */
+  const roll = v => { try { H.scrollRestoration = v; } catch (_) {} };
+  const enter = () => { if (step || leaving || !AR.open()) return; try { base = location.href; owed = null; roll("manual"); push(Object.assign({}, H.state, {pop:1}), ""); roll("auto"); step = true; } catch (_) { roll("auto"); } };
+  const landed = () => { roll("auto"); if (!owed) return; const o = owed; owed = null; if (o[1].split("#")[1] !== location.href.split("#")[1]) mute = Date.now() + 400; try { swap(o[0], "", o[1]); } catch (_) {} };
+  const leave = ms => { clearTimeout(off); off = setTimeout(() => { if (!step || leaving || AR.open() || Date.now() - away < 9000) return; step = false; leaving = setTimeout(() => { leaving = 0; enter(); }, 1200); H.back(); }, ms || 280); };
+  H.pushState = (s, t, u) => { if (!step) return push(s, t, u); swap(s, t, u); step = false; owed = null; if (AR.open()) setTimeout(enter, 0); };
+  H.replaceState = (s, t, u) => { if (!step) return swap(s, t, u); const to = whole(u); swap(Object.assign({}, s, {pop:1}), t, to); owed = [s, to]; };
+  addEventListener("popstate", e => {
+    const ours = !!(e.state && e.state.pop);
+    if (leaving && !ours){ clearTimeout(leaving); leaving = 0; e.stopImmediatePropagation(); landed(); enter(); return; }
+    if (ours){ e.stopImmediatePropagation(); clearTimeout(leaving); leaving = 0; if (!step){ step = true; base = location.href; if (!AR.open()) leave(1); } return; }      /* forward again, onto a step whose pop out is gone */
+    if (!step) return; step = false; const mine = location.href === base; if (mine){ e.stopImmediatePropagation(); landed(); } else { owed = null; roll("auto"); } AR.shut();
+  });
+  addEventListener("hashchange", e => { if (Date.now() < mute){ mute = 0; e.stopImmediatePropagation(); } });
+  addEventListener("beforeunload", () => { away = Date.now(); }); addEventListener("pageshow", e => { if (e.persisted){ away = 0; if (step && !AR.open()) leave(); } });
+  document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("a[href]"); if (a && !a.target && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && a.href.split("#")[0] !== location.href.split("#")[0]) away = Date.now(); });
+  if (H.state && H.state.pop){ const s = Object.assign({}, H.state); delete s.pop; step = true; base = ""; owed = [Object.keys(s).length ? s : null, location.href]; leave(60); }      /* loaded again with a pop out open: that step is taken out first thing */
   /* one short sentence at the bottom. The same as EX.toast, only that it also shows over a pop out */
-  let tz = 0; AR.toast = EX.toast = (text, bad) => { let t = $("ar-toast"); if (t) t.remove(); t = el("div", "toast" + (bad ? " is-bad" : ""), text); t.id = "ar-toast"; t.setAttribute("aria-hidden", "true"); over(t); AR.speak(text); requestAnimationFrame(() => requestAnimationFrame(() => t.classList.add("is-on"))); clearTimeout(tz); tz = setTimeout(() => { t.classList.remove("is-on"); setTimeout(() => t.remove(), 300); }, 3400); };
+  let tz = 0; AR.toast = EX.toast = (text, bad) => { let t = $("ar-toast"); if (t) t.remove(); t = el("div", "toast" + (bad ? " is-bad" : ""), text); t.id = "ar-toast"; t.setAttribute("aria-hidden", "true"); over(t); AR.speak(text); t.getBoundingClientRect(); t.classList.add("is-on"); clearTimeout(tz); tz = setTimeout(() => { t.classList.remove("is-on"); setTimeout(() => t.remove(), 300); }, 3400); };
 
   /* ---------- people ---------- */
   AR.guy = (p, mood) => { const n = el("span", "guy" + (p && p.me ? " is-me" : "")); if (p && p.avatar) n.append(EX.avatar(p)); else if (window.STK){ const look = p && p.me ? AR.store.get("guy_look") || {} : {}; n.append(STK.guy(mood || look.mood || "happy", (p && (p.id || p.name)) || "x", look.hat || undefined)); } else n.append(EX.avatar(p || {})); n.setAttribute("aria-hidden", "true"); return n; };
@@ -224,24 +259,39 @@
     const tone = {blue:["#4C67F8", "#1A2BB0", "#080F3E"], red:["#F2402C", "#A3170B", "#2A0508"], gold:["#5B72F6", "#1A2BB0", "#080F3E"], green:["#2A8F86", "#123C8C", "#080F3E"]}[o.tone || "blue"], g = x.createRadialGradient(W / 2, -80, 60, W / 2, 200, 1250); g.addColorStop(0, tone[0]); g.addColorStop(.45, tone[1]); g.addColorStop(1, tone[2]); x.fillStyle = g; x.fillRect(0, 0, W, W);
     x.save(); x.globalAlpha = .1; x.fillStyle = "#fff"; [[-.5, .16], [-.12, .1], [.2, .12], [.55, .16]].forEach(([d, w]) => { x.beginPath(); x.moveTo(W / 2, -260); x.lineTo(W / 2 + d * 1900 - w * 900, W); x.lineTo(W / 2 + d * 1900 + w * 900, W); x.fill(); }); x.restore();
     x.fillStyle = "rgba(4,8,38,.5)"; x.fillRect(0, W - 132, W, 132);
-    const fit = (t, face, max, width) => { let s = max; for (; s > 40; s -= 4){ x.font = face.replace("$", s + "px"); if (x.measureText(t).width <= width) break; } return s; }, shade = (on, a) => { x.shadowColor = on ? "rgba(3,6,34," + (a || .55) + ")" : "transparent"; x.shadowBlur = on ? 34 : 0; x.shadowOffsetY = on ? 14 : 0; };
+    const fit = (t, face, max, width, min) => { let s = max; for (; s > (min || 40); s -= 4){ x.font = face.replace("$", s + "px"); if (x.measureText(t).width <= width) break; } return s; }, shade = (on, a) => { x.shadowColor = on ? "rgba(3,6,34," + (a || .55) + ")" : "transparent"; x.shadowBlur = on ? 34 : 0; x.shadowOffsetY = on ? 14 : 0; };
     let y = 96; x.textAlign = "center"; x.fillStyle = "#C9D5FF"; x.font = "600 38px Sora"; if (o.over) x.fillText(o.over, W / 2, y);
     if (o.sticker && window.STK && STK.image){ try { const im = await STK.image(o.sticker, 700), k = o.stickerH || (o.big && o.title ? 320 : 400), w = k * (im.width / im.height || 1); shade(true); x.drawImage(im, W / 2 - w / 2, y + 26, w, k); shade(false); y += 26 + k; } catch (_) {} }
     if (o.cells){ const n = o.cells[0].length, m = o.cells.length, s = Math.min(92, 760 / n, 420 / m), G = s * .16; y += 40; o.cells.forEach((r, i) => r.forEach((v, j) => { x.fillStyle = {g:"#45E7A2", y:"#FFD25E", r:"#F2402C", b:"#6C86FF", i:"#EAF0FF", x:"rgba(6,12,52,.6)"}[v] || v; const X = W / 2 - (n * s + (n - 1) * G) / 2 + j * (s + G), Y = y + i * (s + G); x.beginPath(); if (x.roundRect) x.roundRect(X, Y, s, s, s * .22); else x.rect(X, Y, s, s); x.fill(); })); y += m * (s + G); }
     if (o.big){ const s = fit(o.big, "800 $ 'Saira Condensed'", o.bigMax || (o.title ? 230 : 330), 940); y += s * .8 + 24; shade(true); x.fillStyle = "#fff"; x.fillText(o.big, W / 2, y); shade(false); y += 10; }
-    const words = String(o.title || "").toUpperCase().split(" "); let L = [], s = 168; for (; s > 60; s -= 6){ x.font = "italic 900 " + s + "px Saira"; L = [""]; words.forEach(w => { const n = L[L.length - 1] ? L[L.length - 1] + " " + w : w; if (x.measureText(n).width > 950 && L[L.length - 1]) L.push(w); else L[L.length - 1] = n; }); if (L.length * s * .92 < W - 190 - y - (o.sub ? 90 : 0) && L.every(t => x.measureText(t).width <= 960)) break; }
-    y += Math.max(0, (W - 190 - (o.sub ? 80 : 0) - y - L.length * s * .92) / 2); shade(true); x.fillStyle = "#fff"; L.forEach(t => { y += s * .92; x.fillText(t, W / 2, y - s * .12); }); shade(false);
-    if (o.sub){ x.fillStyle = "#DCE4FF"; fit(o.sub, "600 $ Sora", 42, 940); x.fillText(o.sub, W / 2, y + 62); }
+    x.font = "600 40px Sora"; const wide = t => x.measureText(t).width, W2 = String(o.sub || "").split(" "), sub = !o.sub ? [] : wide(o.sub) <= 940 || W2.length < 2 ? [o.sub] : W2.slice(1).map((_, i) => [W2.slice(0, i + 1).join(" "), W2.slice(i + 1).join(" ")]).sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0], low = sub.length && 38 + sub.length * 52;      /* too long for one line: two of about the same length */
+    const words = String(o.title || "").toUpperCase().split(" "); let L = [], s = 168; for (; s > 60; s -= 6){ x.font = "italic 900 " + s + "px Saira"; L = [""]; words.forEach(w => { const n = L[L.length - 1] ? L[L.length - 1] + " " + w : w; if (x.measureText(n).width > 950 && L[L.length - 1]) L.push(w); else L[L.length - 1] = n; }); if (L.length * s * .92 < W - 190 - y - low && L.every(t => x.measureText(t).width <= 960)) break; }
+    y += Math.max(0, (W - 190 - (low && low - 10) - y - L.length * s * .92) / 2); shade(true); x.fillStyle = "#fff"; L.forEach(t => { y += s * .92; x.fillText(t, W / 2, y - s * .12); }); shade(false);
+    x.fillStyle = "#DCE4FF"; const big = sub.length ? Math.min(...sub.map(t => fit(t, "600 $ Sora", 42, 940, 24))) : 0; if (big) x.font = "600 " + big + "px Sora"; sub.forEach((t, i) => x.fillText(t, W / 2, y + 62 + i * 52));
     x.textAlign = "left"; x.fillStyle = "#C9D5FF"; x.font = "600 36px Sora"; const ft = o.foot || "joinexile.com"; x.fillText(ft.length > 36 ? ft.slice(0, 35) + "…" : ft, 60, W - 54); x.textAlign = "right"; x.fillStyle = "#fff"; x.font = "italic 900 62px Saira"; x.fillText("EXILE.", W - 58, W - 46);
     return new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], "exile.png", {type:"image/png"})) : no(new Error("no picture")), "image/png"));
   };
-  /* The share button. The picture is drawn ahead of time, so the phone's share sheet opens on the tap itself. */
-  AR.shareBtn = (label, cls, o) => { let file = null; if (o.poster) AR.poster(o.poster).then(f => { file = f; }).catch(() => {}); return btnIco("send", label, cls || "btn is-go", async () => { const url = o.url || location.origin + location.pathname, text = typeof o.text === "function" ? o.text() : o.text; if (o.done) o.done(); try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url}); return; } } catch (e) { if (e && e.name === "AbortError") return; } EX.share({text, url}); }); };
+  /* The share button. The picture is drawn ahead of time, so the phone's share sheet opens on the tap itself.
+     o.poster: what goes on the kit's poster. Or o.pic: the page's own picture, a function that gives a canvas, a Blob or a File (or a promise of one).
+     The picture has changed since? button.redraw() asks for it again. */
+  const asFile = async x => { if (x && x.toBlob) x = await new Promise(ok => x.toBlob(ok, "image/png")); return !x || x instanceof File ? x : new File([x], "exile." + (/jpe?g/.test(x.type) ? "jpg" : "png"), {type:x.type || "image/png"}); };
+  AR.shareBtn = (label, cls, o) => { let file = null, turn = 0, busy = null; const redraw = () => { const t = ++turn; file = null; busy = (async () => o.pic ? asFile(await o.pic()) : o.poster ? AR.poster(o.poster) : null)().then(f => { if (t === turn) file = f; }).catch(() => {}); }; redraw(); return Object.assign(btnIco("send", label, cls || "btn is-go", async () => { const url = o.url || location.origin + location.pathname, text = typeof o.text === "function" ? o.text() : o.text; if (o.done) o.done(); if (o.pic && !file) await Promise.race([busy, new Promise(ok => setTimeout(ok, 1500))]); try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url}); return; } } catch (e) { if (e && e.name === "AbortError") return; } EX.share({text, url}); }), {redraw}); };
+  /* No share sheet and no clipboard (a browser inside another app): the old way of copying, and if that is off too, the words themselves to hold a finger on */
+  EX.share = async data => {
+    try { if (navigator.share){ await navigator.share(data); return "shared"; } } catch (e) { if (e && e.name === "AbortError") return "no"; }
+    const t = [data.text, data.url].filter(Boolean).join("\n"); try { await navigator.clipboard.writeText(t); AR.toast("Copied."); return "copied"; } catch (_) {}
+    const x = el("textarea", "copyit"); x.value = t; x.readOnly = true; x.setAttribute("aria-label", "The words and the link"); const at = AR.open() ? D : document.body, had = document.activeElement; at.append(x); x.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (_) {} x.remove(); if (had && had.focus) had.focus({preventScroll:true}); if (ok){ AR.toast("Copied."); return "copied"; }
+    const was = back_(); x.classList.add("is-on"); x.rows = Math.min(6, Math.ceil(t.length / 34) + (data.url && data.text ? 1 : 0)); x.addEventListener("focus", () => x.select()); AR.sheet("Copy it by hand", el("p", "sub", "Hold your finger on it, tap Copy, paste it in the chat."), x, btn(was ? "Back" : "Done", "btn btn--wide is-go", () => was ? was() : AR.shut())); x.setSelectionRange(0, t.length); return "no";
+  };
   const btnIco = AR.btnIco = (k, label, cls, fn) => { const b = btn("", cls, fn); b.append(ico(k), label); return b; };
 
   /* ---------- sign in by text code ---------- */
   const field = AR.field = (label, attrs, cls) => { const i = el("input", cls); Object.keys(attrs).forEach(k => i.setAttribute(k, attrs[k])); return {f:h("label", "field", label, i), i}; };
-  const status = AR.status = () => { const s = el("p", "form__status"); s.setAttribute("role", "status"); s.say = (t, bad) => { s.textContent = t || ""; s.classList.toggle("is-error", !!bad); }; return s; };
+  const status = AR.status = () => { const s = el("p", "form__status"); s.setAttribute("role", "status"); s.say = (t, bad) => { s.textContent = t || ""; s.classList.toggle("is-error", !!bad); if (t && bad) seen(s); }; return s; };
+  /* A mistake is no use below the edge of a small phone, or behind its keyboard: the words and the button under them come into sight, after the browser has moved to the field */
+  const seen = s => requestAnimationFrame(() => setTimeout(() => { const box = s.closest(".pop__in"); if (!box) return; const v = window.visualViewport, end = Math.min(box.getBoundingClientRect().bottom, v ? v.offsetTop + v.height : innerHeight) - 14, b = s.nextElementSibling, low = (b && b.matches(".btn") ? b : s).getBoundingClientRect().bottom + 6, by = low - end, top = s.getBoundingClientRect().top - box.getBoundingClientRect().top - 60; if (by > 0) box.scrollBy({top:Math.min(by, Math.max(0, top)), behavior:CALM.matches ? "auto" : "smooth"}); }, 40));
+  /* What the pop out shows now, to put it back later just as it was, with what was typed */
+  const back_ = () => { if (!AR.open()) return null; const t = $("ar-sheet-t").textContent, a = [...$("ar-sheet-a").childNodes], b = [...$("ar-sheet-b").childNodes]; return () => { AR.sheet(t, ...a, ...b); }; };
   AR.usPhone = v => { let d = String(v || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return /^[2-9]\d{2}[2-9]\d{6}$/.test(d) ? "+1" + d : null; };
   const showPhone = p => "(" + p.slice(2, 5) + ") " + p.slice(5, 8) + " " + p.slice(8);
   AR.otpError = msg => {
@@ -255,24 +305,28 @@
   };
   /* The number, and for a new player the 18 and over box. Used inside a form: kids to show, send() to text the code and go on. */
   AR.phoneBits = (fresh, back) => {
-    const num = field("Mobile number", {type:"tel", inputmode:"tel", autocomplete:"tel-national", placeholder:"555 555 0123", maxlength:"20", id:"k-phone"}), kids = [num.f], tick = el("input"); tick.type = "checkbox"; tick.id = "k-adult";
+    const num = field("Mobile number", {type:"tel", inputmode:"tel", autocomplete:"tel-national", placeholder:"555 555 0123", maxlength:"20", id:"k-phone"}), kids = [num.f], tick = el("input"); tick.type = "checkbox"; tick.id = "k-adult"; num.i.value = AR.store.get("phone") || "";
     if (fresh){ const t = el("span"), a = (x, u) => { const n = el("a", null, x); n.href = u; n.target = "_blank"; return n; }; t.append("I am 18 or older, and I agree to the ", a("terms", "/terms"), " and the ", a("privacy page", "/privacy"), "."); kids.push(h("label", "check", tick, t)); }
-    const mail = el("a", null, "Log in with email instead"); mail.href = "/account?in=1&next=" + encodeURIComponent(back || location.pathname + location.search);
-    const fine = h("p", "form__fine", "Only used to log you in. No promo texts. US numbers for now. Carrier message rates may apply. ", mail, ".");
+    const mail = el("a", null, fresh ? "Use email instead" : "Log in with email instead"); mail.href = "/account?" + (fresh ? "new=1" : "in=1") + "&next=" + encodeURIComponent(back || location.pathname + location.search);
+    const fine = h("p", "form__fine", "Only used to log you in. No promo texts. Carrier message rates may apply. Number from abroad? ", mail, ".");
     return {kids, fine, async send(st, go, done){
       const phone = AR.usPhone(num.i.value);
-      if (!phone){ st.say("Enter a 10 digit US mobile number, like 555 555 0123.", true); num.i.focus(); return; }
+      if (!phone){ const v = num.i.value.trim(), far = /^(\+|00)(?!1)/.test(v) || v.replace(/\D/g, "").length > 11, to = mail.cloneNode(true); st.say(far ? "Texts only go to US numbers for now. " : v ? "That is not a US mobile number. It has 10 digits. From abroad? " : "Type your US mobile number, 10 digits. From abroad? ", true); st.append(to, "."); num.i.focus(); return; }
       if (fresh && !tick.checked){ st.say("Tick the box to confirm you are 18 or older and agree to the terms.", true); tick.focus(); return; }
-      if (await text(phone, fresh, st, go)) codeStep(phone, fresh, done);
+      AR.store.set("phone", num.i.value.trim()); const out = codeOut(), was = back_();
+      if (out && out.phone === phone && Date.now() - out.at < 60e3) return codeStep(phone, fresh, done, was, out.at);      /* one is on its way already. A second one so soon would only be refused */
+      if (await text(phone, fresh, st, go)) codeStep(phone, fresh, done, was);
     }};
   };
+  /* A code is out: for ten minutes this phone knows it, so a tab that was thrown away while somebody read their texts opens on the code again */
+  const codeOut = () => { const c = AR.store.get("code"); return c && /^\+1\d{10}$/.test(c.phone) && Date.now() - c.at >= 0 && Date.now() - c.at < 10 * MIN ? c : null; }, codeDone = () => AR.store.set("code", null);
   async function text(phone, fresh, st, go){
-    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}}), {once:true, ms:20e3}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); return true; }
+    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}}), {once:true, ms:20e3}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); AR.store.set("code", {phone, fresh:!!fresh, at:Date.now(), path:location.pathname}); return true; }
     catch (_) { st.say("No connection. Check your internet and try again.", true); return false; } finally { go.disabled = false; }
   }
-  function codeStep(phone, fresh, done){
+  function codeStep(phone, fresh, done, was, at){
     const form = el("form"), st = status(), otp = field("6 digit code", {type:"text", inputmode:"numeric", autocomplete:"one-time-code", pattern:"[0-9]*", maxlength:"6", placeholder:"000000", id:"k-otp"}, "otp"), go = btn("Continue", "btn btn--wide btn--loud is-go"), again = btn("Send a new code", "linkbtn"); go.type = "submit"; form.noValidate = true;
-    let wait = 60; const cool = () => { again.disabled = wait > 0; again.textContent = wait > 0 ? "Send a new code in " + wait + "s" : "Send a new code"; if (wait-- > 0 && again.isConnected) setTimeout(cool, 1000); };
+    let wait = Math.max(0, Math.min(60, 60 - Math.round((Date.now() - (at || Date.now())) / 1000))); const cool = () => { again.disabled = wait > 0; again.textContent = wait > 0 ? "Send a new code in " + wait + "s" : "Send a new code"; if (wait-- > 0 && again.isConnected) setTimeout(cool, 1000); };
     again.addEventListener("click", async () => { if (await text(phone, fresh, st, go)){ wait = 60; cool(); st.say("Sent again."); } });
     otp.i.addEventListener("input", () => { const v = otp.i.value.replace(/\D/g, "").slice(0, 6); if (v !== otp.i.value) otp.i.value = v; if (v.length === 6 && !go.disabled) form.requestSubmit ? form.requestSubmit() : go.click(); });
     form.addEventListener("submit", async e => {
@@ -282,16 +336,19 @@
       try {
         go.disabled = AR.busy = true; st.say("Checking the code."); const r = await patient(() => EX.sb.auth.verifyOtp({phone, token, type:"sms"}), {once:true, ms:20e3});
         if (r.error || !r.data || !r.data.session){ st.say(AR.otpError(r.error ? r.error.message : ""), true); otp.i.select(); return; }
-        inn = true; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t));
+        inn = true; codeDone(); if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t));
       } catch (x) { if (inn && done.failed) await done.failed(x); else st.say(x.message, true); }      /* they are logged in by now, so the next try skips the code */
       finally { go.disabled = AR.busy = false; }
     });
-    form.append(otp.f, go, st, h("p", "form__fine", "Sent to " + showPhone(phone) + ". ", again)); AR.sheet("Check your texts", form); cool(); otp.i.focus();
+    const other = btn("Wrong number?", "linkbtn", () => { codeDone(); if (was) was(); else AR.login({fresh, done:() => location.reload()}); const i = $("k-phone"); if (i){ i.focus(); i.select(); } });
+    form.append(otp.f, st, go, h("p", "form__fine code__f", "Sent to " + showPhone(phone) + ". ", other, again)); const box = AR.sheet("Check your texts", form); cool(); otp.i.focus(); box.addEventListener("close", () => { const c = codeOut(); if (c && form.isConnected && !AR.busy) AR.store.set("code", Object.assign(c, {shut:true})); }, {once:true});      /* closed on purpose: then it stays closed */
   }
+  /* The page was loaded again with a code out. The page's own next step is gone, so after the code it loads once more and everything it kept is there */
+  addEventListener("load", () => setTimeout(async () => { const c = codeOut(); if (!c || c.shut || c.path !== location.pathname || AR.open()) return; if (await EX.me().catch(() => null)) return codeDone(); if (!AR.open()) codeStep(c.phone, c.fresh, async () => { AR.shut(); location.reload(); }, null, c.at); }, 500));
   /* o: {fresh: a new player may sign up, title, text, done(): after it worked}. Asks for a name only when o.name is set: o.name(name) saves it. */
   AR.login = o => {
     o = o || {}; const form = el("form"), st = status(), ph = AR.phoneBits(!!o.fresh), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), name = o.fresh && o.name ? field("Your name, as friends will see it", {type:"text", maxlength:"40", autocomplete:"name", placeholder:"First name works", id:"k-name"}) : null; go.type = "submit"; form.noValidate = true; if (name) name.i.value = AR.store.get("ko_name") || "";
-    form.append(...[o.text ? el("p", "sub", o.text) : null, name && name.f, ...ph.kids, go, st, ph.fine].filter(Boolean));
+    form.append(...[o.text ? el("p", "sub", o.text) : null, name && name.f, ...ph.kids, st, go, ph.fine].filter(Boolean));
     form.addEventListener("submit", e => { e.preventDefault(); const who = name ? name.i.value.trim() : ""; if (name && who.length < 2){ st.say("Add your name so friends know who you are.", true); name.i.focus(); return; } if (name) AR.store.set("ko_name", who); ph.send(st, go, async say => { if (name) await o.name(who, say); AR.shut(); if (o.done) await o.done(); else location.reload(); }); });
     if (!o.fresh) form.append(h("p", "form__fine", "New here? ", btn("Sign up", "linkbtn", () => AR.login(Object.assign({}, o, {fresh:true, title:"Sign up"}))))); AR.sheet(o.title || (o.fresh ? "Sign up" : "Log in"), form);
   };
@@ -304,8 +361,8 @@
     {k:"mystery", name:"Mystery player", path:"/mystery", text:"8 tries to name him.", kind:"daily"}, {k:"wrongguy", name:"Wrong Guy", path:"/wrongguy", text:"Two stat lines. Which one is him?", kind:"daily"}, {k:"grid", name:"Grid", path:"/grid", text:"Nine boxes. Nine players.", kind:"daily"}, {k:"higher", name:"Higher", path:"/higher", text:"Who has more? One miss, you're out.", kind:"daily"},
     {k:"path", name:"Career path", path:"/path", text:"His teams, in order. Who is it?", kind:"daily"}, {k:"huddle", name:"Huddle", path:"/huddle", text:"16 players. Find the four groups.", kind:"daily"}, {k:"five", name:"15 coin five", path:"/five", text:"15 coins. Build the best five.", kind:"daily"}, {k:"cards", name:"Packs", path:"/cards", text:"A free pack every day. Fill your locker.", kind:"daily"},
     {k:"kick", name:"The kick", path:"/kick", text:"Flick it through. Mind the wind.", kind:"play"}, {k:"threes", name:"Three point contest", path:"/threes", text:"25 balls. 60 seconds. Get hot.", kind:"play"},
-    {k:"playoffs", name:"Playoff machine", path:"/playoffs", text:"Pick every game. See who gets in.", kind:"picks"},
-    {k:"call", name:"Call it", path:"/call", text:"Touchdown or punt? Call it live.", kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"},
+    {k:"playoffs", name:"Playoff machine", path:"/playoffs", get text(){ return AR.league() === "nba" ? "Who is in right now? The whole bracket." : "Pick every game. See who gets in."; }, kind:"picks"},
+    {k:"call", name:"Call it", path:"/call", get text(){ return AR.league() === "nba" ? "Who wins the next 3 minutes?" : "Touchdown or punt? Call it live."; }, kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"},
     {k:"tv", name:"TV mode", path:"/tv", text:"The big screen runs itself.", kind:"live"},
     {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"rookie", name:"Rookie card", path:"/rookie", text:"Your name on a jersey. Your own card.", kind:"chat"}, {k:"trade", name:"Trade machine", path:"/trade", text:"Swap the stars. Who says no?", kind:"chat"}, {k:"island", name:"The island", path:"/island", text:"Life after you got exiled.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
     {k:"rundown", name:"The rundown", path:"/rundown", text:"Last night in 60 seconds.", kind:"read"}, {k:"paper", name:"The Daily Exile", path:"/paper", text:"A loud front page every morning.", kind:"read"},
@@ -315,12 +372,13 @@
   AR.hero = o => h("header", "hero", o.tags && o.tags.length ? h("div", "tags hero__tags", ...o.tags) : null, h("div", "hero__in", h("div", "hero__t", AR.loud(el("h1"), o.title), o.sub ? el("p", "sub", o.sub) : null), h("span", "hero__s", o.art || AR.sticker(o.game))), o.foot || null);
   AR.tag = (kids, cls) => h("span", "tag2" + (cls ? " tag2--" + cls : ""), ...[].concat(kids));
   /* NFL | NBA. Remembers the last choice on this device: AR.league() */
-  let tapped = ""; AR.league = set => { if (set){ tapped = set; AR.store.set("league", set); } const q = EX.q.get("league"); return tapped || (q === "nba" || q === "nfl" ? q : AR.store.get("league")) || "nfl"; };
+  let tapped = ""; const LG = k => k === "nba" || k === "nfl" ? k : null; AR.chose = () => tapped || LG(EX.q.get("league")) || LG(AR.store.get("league")); AR.league = set => { if (LG(set)){ tapped = set; AR.store.set("league", set); } return AR.chose() || "nfl"; };
   AR.leagues = (cur, fn, more) => { const n = h("div", "seg"); n.setAttribute("role", "group"); n.setAttribute("aria-label", "League"); [["nfl", "NFL"], ["nba", "NBA"]].concat(more || []).forEach(([k, t]) => { const b = btn("", "", () => { if (b.getAttribute("aria-pressed") === "true") return; n.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (k === "nfl" || k === "nba") AR.league(k); AR.buzz(8); fn(k); }); if (k === "nfl" || k === "nba") b.append(STK.ball(k)); b.append(t); b.setAttribute("aria-pressed", String(k === cur)); n.append(b); }); return n; };
   /* How it works, in a pop out: steps [[a node or an icon name, "words"], ...] */
   AR.how = (title, steps, foot) => AR.sheet(title, h("ol", "how", ...steps.map(([a, t], i) => h("li", null, h("span", "how__a", typeof a === "string" ? ico(a) : a), h("span", null, el("b", null, String(i + 1)), AR.loud(el("span"), t))))), foot ? el("p", "sub", foot) : null, btn("Got it", "btn btn--wide is-go", () => AR.shut()));
   /* A dare that came with the link: /higher?beat=14&from=Maya */
-  AR.dare = () => { const s = EX.q.get("beat"), n = (EX.q.get("from") || "").replace(/[^\p{L}\p{N} .']/gu, "").trim().slice(0, 20); return s && /^\d{1,4}$/.test(s) ? {score:Number(s), name:n || "A friend"} : null; };
+  const TOP = {mystery:100, wrongguy:5, path:100, huddle:100, grid:900, higher:100, threes:34, kick:99, iq:200, streak:200};      /* the best anybody can do there, from each game's own file. A link that says more is a joke, and no dare */
+  AR.dare = () => { const s = EX.q.get("beat"), n = (EX.q.get("from") || "").replace(/[^\p{L}\p{N} .']/gu, "").trim().slice(0, 20); return s && /^\d{1,4}$/.test(s) && Number(s) <= (TOP[location.pathname.slice(1)] || 999) ? {score:Number(s), name:n || "A friend"} : null; };
   AR.dareUrl = (score, more) => { const u = new URL(location.origin + location.pathname); if (more) Object.entries(more).forEach(([k, v]) => u.searchParams.set(k, v)); u.searchParams.set("beat", score); const n = AR.store.get("ko_name"); if (n) u.searchParams.set("from", AR.first(n)); return u.href; };
   /* What to play next: tiles for the daily games not played yet today */
   AR.next = except => { const box = h("section", "nexts"); (async () => { let me = null; try { me = await AR.arcade("me"); } catch (_) {} const done = (me && me.played) || {}, left = AR.GAMES.filter(g => g.k !== except && g.kind === "daily" && !done[g.k]).slice(0, 3), list = left.length ? left : AR.GAMES.filter(g => g.k !== except && g.kind !== "daily").slice(0, 3); box.append(h("div", "hd", el("h2", null, left.length ? "Next up" : "Keep going"), Object.assign(el("a", null, "All games"), {href:"/games"})), h("div", "tiles", ...list.map(g => AR.tile(g)))); })(); return box; };

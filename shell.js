@@ -6,7 +6,8 @@
      SHELL.isApp()                      it runs from the home screen already
      SHELL.finished()                   a game is over (arcade scores count by themselves). After the third one, or on the second day, a small card asks once
      SHELL.sound(true|false)            the speaker, for a settings page. No argument: is it on?
-   It also keeps this page for when there is no connection (sw.js), and says so in a small bar when there is none, or when a newer Exile is out.
+   It also keeps this page for when there is no connection (sw.js), and says so in a small bar when there is none, when the scores have stopped coming
+   (arena.js tells it who answered last), or when a newer Exile is out.
    Looks: shell.css. Pictures and the manifest of the new app: /app/ and app.webmanifest. */
 (function(){
   "use strict"; if (window.SHELL || !window.AR || !window.EX || !document.body.classList.contains("ar")) return;
@@ -136,12 +137,16 @@
   }
 
   /* ---------- a small bar, only when it is true: no connection, or a newer Exile is out ---------- */
-  let strip = null, stripK = ""; const say = async (k, icon, text, label, fn) => { if (stripK === k) return; stripK = k; if (strip){ const n = strip; strip = null; n.classList.add("is-off"); setTimeout(() => n.remove(), AR.CALM.matches ? 0 : 240); } if (!k) return; await dressed; if (stripK !== k) return; const x = btn("", "shbar__x", () => { say(""); }); x.append(ico("x")); x.setAttribute("aria-label", "Close"); strip = h("div", "shbar is-" + k, draw("0 0 24 24", icon, "ico"), el("span", null, text), label ? btn(label, "shbar__go", fn) : null, x); strip.setAttribute("role", "status"); document.body.append(strip); place(strip); };
+  let strip = null, stripK = ""; const say = async (k, icon, text, label, fn) => { if (stripK === k) return; stripK = k; if (strip){ const n = strip; strip = null; n.classList.add("is-off"); setTimeout(() => n.remove(), AR.CALM.matches ? 0 : 240); } if (!k) return; await dressed; if (stripK !== k) return; const x = btn("", "shbar__x", () => { if (k === "old") hushed = Date.now(); say(""); }); x.append(ico("x")); x.setAttribute("aria-label", "Close"); strip = h("div", "shbar is-" + k, draw("0 0 24 24", icon, "ico"), el("span", null, text), label ? btn(label, "shbar__go", fn) : null, x); strip.setAttribute("role", "status"); document.body.append(strip); place(strip); };
   const CLOUD = '<path d="M7.500 18.500h9a4 4 0 0 0 1.300-7.800 5.800 5.800 0 0 0-10.900-1.500 4.700 4.700 0 0 0 .6 9.300z"/><path d="M4 4l16 16"/>', SPARK = '<path d="M12 3.500l1.900 5.100 5.100 1.900-5.100 1.900L12 17.500l-1.900-5.100L5 10.500l5.100-1.900zM18.500 16.500v4M16.500 18.500h4"/>', online = async () => { if (navigator.onLine === false) return false; const c = new AbortController(), t = setTimeout(() => c.abort(), 5000); try { const r = await fetch("/robots.txt?t=" + Date.now(), {cache:"no-store", signal:c.signal}); return r.status < 500; } catch (_) { return false; } finally { clearTimeout(t); } };
   const again = () => location.reload(), sameDay = kept && new Date(kept).toDateString() === new Date().toDateString();
   const line = async () => { const ok = await online(); if (!ok) return say("lost", CLOUD, kept ? "No connection. Saved " + (sameDay ? "at " + AR.time(kept) : AR.short(kept)) + "." : "No connection right now."); if (kept) return say("back", SPARK, "You are back online.", "Reload", again); if (stripK === "lost") say(""); };
   addEventListener("offline", () => setTimeout(() => { if (navigator.onLine === false) line(); }, 900)); addEventListener("online", () => setTimeout(line, 500)); if (kept || navigator.onLine === false) line();
   if (kept) setInterval(() => { if (!document.hidden && stripK !== "back") line(); }, 20e3);
+  /* The phone says it is online, but nothing answers: then the scores on the page are old and look new. Said on every page that keeps asking, gone with the next answer, or when the page stops asking. The TV has its own words for it */
+  const HAND = '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>'; let oldK = "", asked = 0, hushed = 0;
+  addEventListener("exile:quiet", e => { const at = AR.heard && AR.heard.get(e.detail), t = Date.now(); asked = t; if (!at || t - at < 75e3 || t - hushed < 3e5 || kept || page === "tv" || document.hidden || stripK === "new") return; const own = EX.$("sc-sub"); if (own && /No new scores/.test(own.textContent) && own.getBoundingClientRect().bottom > 70) return; oldK = e.detail; say("old", HAND, "No new scores since " + AR.time(at + AR.skew) + ". Still trying."); });
+  addEventListener("exile:heard", e => { if (stripK === "old" && e.detail === oldK) say(""); }); setInterval(() => { if (stripK === "old" && !document.hidden && Date.now() - asked > 9e4) say(""); }, 15e3);
 
   /* ---------- works without a connection: sw.js keeps every page that ran, whole ---------- */
   const secure = location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname), tell = m => new Promise(async ok => { const w = navigator.serviceWorker && (navigator.serviceWorker.controller || ((await navigator.serviceWorker.getRegistration("/")) || {}).active); if (!w) return ok(null); const c = new MessageChannel(); c.port1.onmessage = e => ok(e.data); setTimeout(() => ok(null), 25e3); w.postMessage(m, [c.port2]); });

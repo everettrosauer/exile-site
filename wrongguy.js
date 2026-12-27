@@ -51,8 +51,8 @@
   }
 
   /* ---------- words ---------- */
-  const YES = ["Got him. {W} is free to go.", "That is {him}. You watch too much {ball}.", "Case closed. {W} was just standing there.", "{H} never had a chance.", "You knew {H} from {clue}. Go outside.", "Busted. {clue} gave him away.", "{H} leaves that line everywhere.", "Take him away. {W} wants an apology.", "Easy. {H} did not even wear a hat.", "{H} wants to know who told you.", "You looked him right in the {stat}.", "That is {him}. His mom needed longer."];
-  const NO = ["That was {wrong}. It is always {wrong}.", "You just locked up {wrong}. He had plans tonight.", "{H} walked right past you.", "{W} has never been so flattered.", "{H} is already at the airport.", "{W} gets that a lot.", "That is {wrong}. His lawyer is on the phone.", "{H} says thanks.", "Look again. {H} had {clue}.", "{W} wants a word with you.", "Nice try. {wrong} has an alibi and {wclue}.", "{H} is buying {W} dinner."];
+  const YES = ["Got him. {W} is free to go.", "That is {him}. You watch too much {ball}.", "Case closed. {W} was just standing there.", "{H} never had a chance.", "You knew {H} from {clue}. Go outside.", "Got him. {clue} gave him away.", "{H} leaves that line everywhere.", "There he is. {W} wants an apology.", "Easy. {H} did not even wear a hat.", "{H} wants to know who told you.", "You looked him right in the {stat}.", "That is {him}. His coach needed longer."];
+  const NO = ["That was {wrong}. It is always {wrong}.", "You picked {wrong}. He had plans tonight.", "{H} walked right past you.", "{W} has never been so flattered.", "{H} is already at practice.", "{W} gets that a lot.", "That is {wrong}. His coach is on the phone.", "{H} says thanks.", "Look again. {H} had {clue}.", "{W} wants a word with you.", "Nice try. {wrong} has an alibi and {wclue}.", "{H} is buying {W} dinner."];
   const last = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
   const show = (k, v) => k === "fg" ? Number(v).toFixed(1) + "%" : ["pts", "reb", "ast", "tpm", "blk", "ypc"].includes(k) ? Number(v).toFixed(1) : AR.num(v);
   const CLUE = {passYds:"pass yards", passTD:"pass TDs", int:"picks", rushYds:"rush yards", rushTD:"rush TDs", rec:"catches", recYds:"receiving yards", recTD:"touchdowns", ypc:"yards a catch", gp:"games", tkl:"tackles", sacks:"sacks", pts:"points", reb:"rebounds", ast:"assists", tpm:"threes", blk:"blocks", fg:"shooting"};
@@ -71,14 +71,14 @@
     files.classList.toggle("is-big", !!big); files.replaceChildren(...Array.from({length:5}, (_, i) => {
       const c = S.cards[i], p = S.picks[i], now = !p && i === S.at, li = h("li", "file" + (p ? p.ok ? " is-hit" : " is-miss" : now ? " is-now" : "") + (p && S.tapped && i === S.picks.length - 1 && !big ? " is-new" : "")); if (!c) return li;
       const inside = [h("span", "file__pic", p ? ART.jersey(c.him.t, c.him.num, S.league) : el("i", null, "?")), h("span", "file__t", AR.big("", p ? last(c.him) : "Case " + (i + 1)), el("small", null, p ? p.ok ? "Solved" : "Fooled by " + last(c.not) : now ? "On it" : "Sealed")), h("span", "file__ok", p ? ico(p.ok ? "check" : "x") : el("b", "n", String(i + 1)))];
-      if (p){ const b = btn("", "file__in", () => look(i)); inside.forEach(n => n.setAttribute("aria-hidden", "true")); b.append(...inside); b.setAttribute("aria-label", "Case " + (i + 1) + ", " + c.him.name + ". " + (p.ok ? "Solved" : "You said " + c.not.name) + ". Open the file"); AR.dye(b, c.him.t, S.league); li.append(b); } else { const n = h("span", "file__in", ...inside); if (now) li.setAttribute("aria-current", "step"); li.append(n); }
+      if (p){ const b = btn("", "file__in", () => look(i)); inside.forEach(n => n.setAttribute("aria-hidden", "true")); b.append(...inside); b.setAttribute("aria-label", "Case " + (i + 1) + ", " + c.him.name.replace(/\.$/, "") + ". " + (p.ok ? "Solved" : "You said " + c.not.name) + ". Open the file"); AR.dye(b, c.him.t, S.league); li.append(b); } else { const n = h("span", "file__in", ...inside); if (now) li.setAttribute("aria-current", "step"); li.append(n); }
       li.style.setProperty("--i", i); return li;
     }));
   }
   /* a closed case, opened again: both men with their real shirts and numbers */
   function look(i){
     const c = S.cards[i], p = S.picks[i], rows = ROWS[c.k], a = c.side === "a" ? c.him : c.not, b = c.side === "a" ? c.not : c.him, man = r => { const n = h("a", "vs__m" + (r === c.him ? " is-him" : ""), ART.jersey(r.t, r.num, S.league, last(r)), el("b", null, r.name), el("small", null, r === c.him ? "Him" : "Wrong guy")); n.href = "/player?id=" + encodeURIComponent(r.id) + "&league=" + S.league; return AR.dye(n, r.t, S.league); };
-    AR.sheet("Case " + (i + 1), h("div", "vs", man(a), man(b)), h("dl", "vs__l", ...rows.map(([k, t], j) => h("div", c.tell.includes(j) ? "is-tell" : "", el("dd", "n", show(k, val(a.s, k))), el("dt", null, t), el("dd", "n", show(k, val(b.s, k)))))), el("p", "sub", p.ok ? "You got him." : "You said " + c.not.name + "."));
+    AR.sheet("Case " + (i + 1), h("div", "vs", man(a), man(b)), h("dl", "vs__l", ...rows.map(([k, t], j) => h("div", c.tell.includes(j) ? "is-tell" : "", el("dd", "n", show(k, val(a.s, k))), el("dt", null, t), el("dd", "n", show(k, val(b.s, k)))))), el("p", "sub", p.ok ? "You got him." : "You said " + c.not.name.replace(/\.$/, "") + "."));
   }
 
   /* ---------- the lineup ---------- */
@@ -100,12 +100,12 @@
       S.tapped = true; const ok = s === c.side, me = s === "a" ? A : B, you = s === "a" ? B : A; S.picks[i] = {h:c.him.id, w:c.not.id, s, ok:ok ? 1 : 0}; keep(); AR.buzz(12);
       let hurry = calm(); const pause = ms => hurry ? null : Promise.race([wait(ms), new Promise(r => { S.skip = () => { hurry = true; r(); }; })]);
       me.classList.add("is-tap"); box.classList.add("is-shut"); await pause(170); if (turn !== S.turn) return;
-      box.classList.add("is-lit"); [A, B].forEach(b => { const r = who[b.dataset.s], him = r === c.him; b.classList.add(him ? "is-him" : "is-not"); const pic = b.querySelector(".sus__pic"); pic.querySelector(".sus__dark").replaceWith(h("span", "sus__man", ART.jersey(r.t, r.num, S.league, last(r)))); AR.dye(b, r.t, S.league); pic.querySelector(".plate").replaceWith(h("span", "plate plate--name", el("small", null, r.first), AR.big("", last(r)))); b.setAttribute("aria-label", r.name + ". " + (him ? "Him" : "Wrong guy")); });
+      box.classList.add("is-lit"); [A, B].forEach(b => { const r = who[b.dataset.s], him = r === c.him; b.classList.add(him ? "is-him" : "is-not"); const pic = b.querySelector(".sus__pic"); pic.querySelector(".sus__dark").replaceWith(h("span", "sus__man", ART.jersey(r.t, r.num, S.league, last(r)))); AR.dye(b, r.t, S.league); pic.querySelector(".plate").replaceWith(h("span", "plate plate--name", el("small", null, r.first), AR.big("", last(r)))); b.setAttribute("aria-label", r.name.replace(/\.$/, "") + ". " + (him ? "Him" : "Wrong guy")); });
       AR.buzz(ok ? [14, 40, 22] : [60, 30, 60]); await pause(230); if (turn !== S.turn) return;
       if (AR.snd) AR.snd(ok ? "coin" : "stamp"); me.querySelector(".sus__pic").append(stamp(ok)); box.classList.add(ok ? "is-yes" : "is-no"); await pause(170); if (turn !== S.turn) return;
       you.querySelector(".sus__pic").append(stamp(!ok)); await pause(150); if (turn !== S.turn) return;
       const line = joke(c, ok), head = el("b", "ask__v", ok ? "Got him" : "Wrong guy"), txt = strip.querySelector(".ask__t"); if (strip.querySelector(".ask__l")) strip.querySelector(".ask__l").remove(); txt.replaceChildren(head, el("p", null, line.replace(/^(Got him|Wrong guy)\. /, ""))); strip.classList.add(ok ? "is-yes" : "is-no"); box.classList.add("is-told");
-      box.querySelectorAll("[data-j]").forEach(n => n.classList.toggle("is-tell", c.tell.includes(Number(n.dataset.j)))); $("wg-say").textContent = (ok ? "Right. " : "Wrong. That was " + c.not.name + ". ") + line; S.open = false; S.skip = null; drawFiles(); go.hidden = false; go.focus({preventScroll:true}); sight();
+      box.querySelectorAll("[data-j]").forEach(n => n.classList.toggle("is-tell", c.tell.includes(Number(n.dataset.j)))); $("wg-say").textContent = (ok ? "Right. " : "Wrong. That was " + c.not.name.replace(/\.$/, "") + ". ") + line; S.open = false; S.skip = null; drawFiles(); go.hidden = false; go.focus({preventScroll:true}); sight();
       if (ok) AR.fly(me.querySelector(".sus__man"), files.children[i]);
     };
     S.tap = tap;
@@ -132,7 +132,7 @@
     if (fresh && n === five){ AR.boom({title:"5 for 5", text:"Nobody fools you.", art:[STK.badge("lie", true)], confetti:170}); }
     if (S.prize && !fresh){ const box = AR.prize(S.prize); if (S.prize.old) box.classList.add("is-old"); prize.append(box); return; }
     try { const r = await AR.arcade("score", {game:GAME, league, day:S.day, points:n * 20, detail:{right:n, picks:S.picks}}); S.prize = {xp:r.xp, gained:r.gained, level:r.level, flame:r.flame, badges:r.badges || []}; keep(); if (S.league === league && S.over) prize.append(AR.prize(S.prize), r.rank && r.of > 1 ? h("p", "wg-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", Object.assign(el("a", null, "See the ranks"), {href:"/ranks?game=" + GAME + "&league=" + league})) : ""); }
-    catch (x) { if (S.league === league && S.over) prize.append(h("div", "pan wg-oops", el("p", null, "Your result is safe on this phone, but it did not save yet."), btn("Save it", "btn btn--small", () => finish(false)))); }
+    catch (x) { if (S.league === league && S.over) prize.append(h("div", "pan wg-oops", el("p", null, "Your result is only here so far. Save it and it counts."), btn("Save it", "btn btn--small", () => finish(false)))); }
   }
   /* five cards, face down, each with its tick: the picture for the group chat says how it went and never who it was */
   function cardsArt(){

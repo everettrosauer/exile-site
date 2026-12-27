@@ -1,15 +1,19 @@
-/* The row of round story rings, like the ones on top of Instagram: five reels of the rundown. RINGS.fill(node) puts them in any box.
+/* The row of round story rings, like the ones on top of Instagram: the reels of the rundown, your own week first. RINGS.fill(node) puts them in any box.
    Needs only the kit (arena.js, art.js). Brings its own rings.css. Asks nobody anything, so it is there at once, and its height never changes.
    A bright ring is a reel nobody watched on this device today, a gray one is done. rundown.js uses the same list and the same memory:
      RINGS.list            the reels: {k, name, text}
-     RINGS.kept()          what this device saw today: {day, seen:{last:true}, at:{tonight:3}}. Starts over at 4 am in New York
+     RINGS.kept()          what this device saw today: {day, seen:{last:true}, at:{tonight:3}, you}. Starts over at 4 am in New York
      RINGS.mark(k)  RINGS.place(k, i)  RINGS.favs()  RINGS.face(k)      seen, the card where somebody stopped, the teams they follow, the drawing in a ring */
 (function(){
   "use strict";
   const {h} = AR, KEY = "rundown", NS = "http://www.w3.org/2000/svg", me = document.currentScript && document.currentScript.src, CSS = me ? me.replace(/rings\.js/, "rings.css") : "/rings.css";
-  const R = window.RINGS = {list:[{k:"last", name:"Last night", text:"The night in 60 seconds"}, {k:"tonight", name:"Tonight", text:"What to watch"}, {k:"hot", name:"Hot hands", text:"Who can't miss"}, {k:"hurt", name:"Who's hurt", text:"Who sits, who might"}, {k:"mine", name:"Your teams", text:"Only the ones you love"}]};
-  R.kept = () => { const v = AR.store.get(KEY), day = AR.day(); return v && v.day === day && v.seen && v.at ? v : {day, seen:{}, at:{}}; };
-  R.mark = k => { const v = R.kept(); v.seen[k] = true; delete v.at[k]; AR.store.set(KEY, v); };
+  const R = window.RINGS = {list:[{k:"you", name:"Your week", text:"All about you"}, {k:"last", name:"Last night", text:"The night in 60 seconds"}, {k:"tonight", name:"Tonight", text:"What to watch"}, {k:"hot", name:"Hot hands", text:"Who can't miss"}, {k:"hurt", name:"Who's hurt", text:"Who sits, who might"}, {k:"mine", name:"Your teams", text:"Only the ones you love"}]};
+  /* your week, Tuesday to Monday. On Tuesday and Wednesday the last one, unless run */
+  R.week = run => { const d = new Date(AR.now()), s = (d.getDay() + 5) % 7, at = n => new Date(d.getFullYear(), d.getMonth(), d.getDate() - s + n - (s < 2 && !run ? 7 : 0)), day = t => new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); return {a:+at(0), z:+at(7), from:day(at(0)), to:day(at(6)), late:s < 2}; };
+  R.own = () => { try { const G = k => AR.store.get(k) || {}, p = G("pocket"), c = G("week"); return [R.week(), R.week(1)].find(w => { const D = d => d >= w.from && d <= w.to, on = q => (q = Date.parse(q.starts)) >= w.a && q < w.z; return c.k === w.from && c.n > 2 || (p.slips || []).some(x => /won|lost/.test(x.status) && x.picks.some(on)) || (p.turns || []).some(t => /hit|miss/.test(t.result) && on(t.pick)) || Object.entries(p.days || {}).some(([d, g]) => D(d) && /"points":[1-9]/.test(JSON.stringify(g))) || [G("kick"), G("threes")].some(k => D(k.day) && k.dayBest); }) || null; } catch (_) { return null; } };
+  R.who = mood => { let id = AR.store.get("guy") || "you"; try { id = JSON.parse(localStorage.getItem(EX.sb.auth.storageKey)).user.id; } catch (_) {} return STK.guy(mood, id, (AR.store.get("guy_look") || {}).hat); };
+  R.kept = () => { const v = AR.store.get(KEY) || {}, day = AR.day(), o = v.day === day && v.seen && v.at ? v : {day, seen:{}, at:{}, you:v.you}, w = R.own(); o.seen.you = !!w && o.you === w.from; return o; };
+  R.mark = k => { const v = R.kept(); v.seen[k] = true; delete v.at[k]; if (k === "you") v.you = (R.own() || {}).from; AR.store.set(KEY, v); };
   R.place = (k, i) => { const v = R.kept(); if (i) v.at[k] = i; else delete v.at[k]; AR.store.set(KEY, v); };
   /* the teams somebody follows, kept by the scores page. It has been written in three ways, so read all three */
   R.favs = () => { const v = AR.store.get("teams"), out = [], add = (lg, t) => { lg = String(lg).toLowerCase(); t = ART.abbr(t, lg); if (t && !out.some(x => x.t === t && x.lg === lg)) out.push({lg, t}); };
@@ -22,6 +26,7 @@
     if (k === "last"){ const t = one(ART.all.nfl); return AR.dye(h("span", "ring__a", ART.mark(t, "nfl")), t, "nfl"); }
     if (k === "tonight"){ const t = one(ART.all.nba); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), "nba")), t, "nba"); }
     if (k === "hot") return h("span", "ring__a is-flame", R.flame());
+    if (k === "you") return h("span", "ring__a", R.who("happy"));
     if (k === "hurt") return h("span", "ring__a is-patch", R.patch());
     return mine ? AR.dye(h("span", "ring__a", ART.mark(mine.t, mine.lg)), mine.t, mine.lg) : h("span", "ring__a is-add", AR.ico("plus"));
   };
@@ -29,9 +34,9 @@
   const css = () => sheet || (sheet = new Promise(ok => { if ([...document.styleSheets].some(s => String(s.href || "").includes("/rings.css"))) return ok(); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = CSS; l.onload = l.onerror = () => ok(); document.head.append(l); setTimeout(ok, 1500); }));
   R.fill = node => {
     if (!node) return null; const row = h("nav", "rings"); row.setAttribute("aria-label", "The rundown"); row.style.cssText = "height:112px;opacity:0;overflow:hidden";      /* the height is set before the css is here, so nothing below ever moves */
-    const seen = R.kept().seen, all = R.list.map(x => { const a = h("a", "ring" + (seen[x.k] ? " is-seen" : ""), h("span", "ring__o", h("i", "ring__glow"), h("span", "ring__a is-wait")), h("span", "ring__t", x.name)); a.href = "/rundown?reel=" + x.k; a.dataset.reel = x.k; if (seen[x.k]) a.setAttribute("aria-label", x.name + ", watched"); return a; });
+    const seen = R.kept().seen, all = R.list.filter(x => x.k !== "you" || R.own()).map(x => { const a = h("a", "ring" + (seen[x.k] ? " is-seen" : ""), h("span", "ring__o", h("i", "ring__glow"), h("span", "ring__a is-wait")), h("span", "ring__t", x.name)); a.href = "/rundown?reel=" + x.k; a.dataset.reel = x.k; if (seen[x.k]) a.setAttribute("aria-label", x.name + ", watched"); return a; });
     row.append(...all); node.replaceChildren(row); node.hidden = false;
-    css().then(() => { row.style.opacity = ""; row.style.overflow = ""; requestAnimationFrame(() => all.forEach(a => { try { a.querySelector(".ring__a").replaceWith(R.face(a.dataset.reel)); } catch (_) {} })); });
+    css().then(() => { const six = all.length > 5 && innerWidth < 420; row.style.opacity = ""; row.style.overflow = six ? "auto hidden" : ""; if (six) all.forEach(a => a.style.flex = "0 0 62px"); requestAnimationFrame(() => all.forEach(a => { try { a.querySelector(".ring__a").replaceWith(R.face(a.dataset.reel)); } catch (_) {} })); });
     if (!R.on){ R.on = true; addEventListener("pageshow", e => { if (!e.persisted) return; const s = R.kept().seen; document.querySelectorAll(".rings .ring").forEach(a => a.classList.toggle("is-seen", !!s[a.dataset.reel])); }); }      /* back from the rundown with the back button: the rings have to know */
     return row;
   };

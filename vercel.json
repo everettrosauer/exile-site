@@ -150,6 +150,19 @@
           "value": "public, max-age=60, must-revalidate"
         }
       ]
+    },
+    {
+      "source": "/:file([^/]+\\.ics)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/calendar; charset=utf-8"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600"
+        }
+      ]
     }
   ]
 }

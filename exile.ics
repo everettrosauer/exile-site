@@ -1,0 +1,361 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Exile//Remind me//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Exile
+X-WR-CALDESC:Three small reminders a week\, so nobody gets exiled for forge
+ tting.
+X-APPLE-CALENDAR-COLOR:#2338D0
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:nfl26-w16-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20261229T043000Z
+DTEND:20261229T044500Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. The fewest hits ge
+ t exiled. Go see who is packing.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w17-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20261230T230000Z
+DTEND:20261230T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:Ten fresh lines for Week 17. Tap your 3 before your friends do.
+ \nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w17-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270103T163000Z
+DTEND:20270103T164500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The early Sunday games start soon. A pick locks when its game s
+ tarts. No picks means exile. Already in? You can still swap.\nhttps://www.
+ joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w17-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270105T043000Z
+DTEND:20270105T044500Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. The fewest hits ge
+ t exiled. Go see who is packing.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w18-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270106T230000Z
+DTEND:20270106T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:Ten fresh lines for Week 18. Tap your 3 before your friends do.
+ \nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w18-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270110T163000Z
+DTEND:20270110T164500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The early Sunday games start soon. A pick locks when its game s
+ tarts. No picks means exile. Already in? You can still swap.\nhttps://www.
+ joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-w18-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270111T044500Z
+DTEND:20270111T050000Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. One winner\, every
+ body else goes home. Go see who.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-wc-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270113T230000Z
+DTEND:20270113T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:The playoffs are here and everybody is back in. Ten fresh lines
+  for Wild Card weekend. Tap your 3 before your friends do.\nhttps://www.jo
+ inexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-wc-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270116T200000Z
+DTEND:20270116T201500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The first playoff game starts soon. A pick locks when its game 
+ starts. No picks means exile. Already in? You can still swap.\nhttps://www
+ .joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-wc-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270119T043000Z
+DTEND:20270119T044500Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. The fewest hits ge
+ t exiled. Go see who is packing.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-div-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270120T230000Z
+DTEND:20270120T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:Ten fresh lines for the Divisional round. Tap your 3 before you
+ r friends do.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-div-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270123T200000Z
+DTEND:20270123T201500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The first game of the weekend starts soon. A pick locks when it
+ s game starts. No picks means exile. Already in? You can still swap.\nhttp
+ s://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-div-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270125T024500Z
+DTEND:20270125T030000Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. The fewest hits ge
+ t exiled. Go see who is packing.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-conf-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270127T230000Z
+DTEND:20270127T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:Two games\, ten fresh lines\, one step from the Super Bowl. Tap
+  your 3 before your friends do.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-conf-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270131T183000Z
+DTEND:20270131T184500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The first of two games starts soon. A pick locks when its game 
+ starts. No picks means exile. Already in? You can still swap.\nhttps://www
+ .joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-conf-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270201T024500Z
+DTEND:20270201T030000Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. The fewest hits ge
+ t exiled. Go see who is packing.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-sb-open@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270208T230000Z
+DTEND:20270208T231500Z
+SUMMARY:Exile: the new board is open
+DESCRIPTION:The Super Bowl board. One game\, ten lines\, one winner. Tap yo
+ ur 3 before your friends do.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: the new board is open
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-sb-last@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270214T220000Z
+DTEND:20270214T221500Z
+SUMMARY:Exile: last call for picks
+DESCRIPTION:The Super Bowl starts soon and every pick locks at kickoff. No 
+ picks means exile. Already in? You can still swap.\nhttps://www.joinexile.
+ com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile: last call for picks
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nfl26-sb-night@joinexile.com
+DTSTAMP:20261227T070000Z
+SEQUENCE:0
+DTSTART:20270215T034500Z
+DTEND:20270215T040000Z
+SUMMARY:Exile night: who goes home?
+DESCRIPTION:The last game is over\, or very close to it. One winner\, every
+ body else goes home. Go see who.\nhttps://www.joinexile.com/knockout
+URL:https://www.joinexile.com/knockout
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Exile night: who goes home?
+TRIGGER:PT0S
+END:VALARM
+END:VEVENT
+END:VCALENDAR

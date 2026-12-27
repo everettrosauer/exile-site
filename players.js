@@ -35,7 +35,7 @@
     o = o || {}; const a = el("a", "pc"), x = PL.st(p.st); a.href = PL.url(p); AR.dye(a, p.t, p.g);
     const top = h("span", "pc__a", ART.jersey(p.t, p.num, p.g), x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.s) : null, o.ball ? h("span", "pc__b", STK.ball(p.g)) : null); top.dataset.t = p.t;
     a.append(top, h("span", "pc__in", el("span", "pc__f", p.first || " "), AR.big("pc__n", p.last), el("span", "pc__p", p.sub || [p.pos, p.t].filter(Boolean).join(" · ")), PL.stat(p)));
-    a.setAttribute("aria-label", p.name + ", " + [p.pos, ART.team(p.t, p.g).nick, p.num ? "number " + p.num : ""].filter(Boolean).join(", ") + (x ? ". " + x.words : "") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "")); return a;
+    return AR.spoken(a, p.name + ", " + [p.pos, ART.team(p.t, p.g).nick, p.num ? "number " + p.num : ""].filter(Boolean).join(", ") + (x ? ". " + x.words : "") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : ""));
   };
   /* A grid that fills itself as the reader comes near its end: never more than 60 new cards at once, a dozen a frame. Gives back a stop */
   PL.wall = (grid, list, o) => {
@@ -66,6 +66,12 @@
   PL.link = (text, cls, url) => { const a = el("a", cls, text); a.href = url; return a; };
   PL.say = e => e && e.message && !/^(Type|Reference|Range|Syntax)Error$/.test(e.name) ? e.message : "Something came back wrong. Try again in a minute.";      /* our own words to the reader, never the machine's */
   PL.gone = e => /^no such|nothing here|nobody|not found/i.test(e && e.message || "");
+  /* what a club was called when it drafted somebody: [last draft with that name, name, first one]. Same nickname in a new city needs no line (Rams, Raiders, Chargers, Nets, Grizzlies).
+     Washington's football team had two older names, the city says it for both */
+  const OLD = {nba:{OKC:[2008, "SuperSonics"], NO:[2012, "Hornets"], CHA:[2013, "Bobcats", 2004], WSH:[1996, "Bullets"]}, nfl:{WSH:[2021, "Washington"], TEN:[1998, "Oilers"]}};
+  PL.was = (t, year, g) => { const o = OLD[g][t]; return o && year <= o[0] && year >= (o[2] || 0) ? o[1] : ART.team(t, g).nick || t; };
+  /* a season by its first year: 2018 on grass, 2018/19 in the NBA */
+  PL.year = (y, g) => g === "nba" ? y + "/" + String((y + 1) % 100).padStart(2, "0") : String(y);
   /* "4th best defense", "worst defense", in words from its place out of n */
   PL.def = (r, n) => r <= n / 2 ? (r === 1 ? "best" : EX.ord(r) + " best") : (r === n ? "worst" : EX.ord(n - r + 1) + " worst");
 
@@ -73,7 +79,7 @@
   PL.row = (t, g, o) => {
     o = o || {}; const a = h("a", "tr" + (o.me ? " is-me" : "")); a.href = PL.teamUrl(t.t, g); AR.dye(a, t.t, g); if (o.me) a.setAttribute("aria-current", "true");
     a.append(el("span", "tr__k", String(o.k)), h("span", "tr__m", ART.mark(t.t, g)), h("span", "tr__t", el("b", null, t.nick), el("small", null, o.small || t.fate || t.city)), el("span", "tr__r", t.w + "-" + t.l + (t.d ? "-" + t.d : "")), el("span", "tr__s" + (/^W/.test(t.streak) ? " is-w" : ""), /^[WL]\d/.test(t.streak || "") ? t.streak : ""));
-    a.setAttribute("aria-label", o.k + ". " + t.name + ", " + t.w + " wins, " + t.l + " losses" + (t.fate ? ". " + t.fate : "")); return a;
+    return AR.spoken(a, o.k + ". " + t.name + ", " + AR.plural(t.w, "win") + ", " + AR.plural(t.l, "loss", "losses") + (t.fate ? ". " + t.fate : ""));
   };
 
   /* ---------- the search: answers on every letter, knows nicknames and forgives spelling. gs: the leagues to look in ---------- */
@@ -111,20 +117,20 @@
   const fan = men => AR.fill("pl-fan", ...[men[1], men[0], men[2]].filter(Boolean).map(p => ART.jersey(p.t, p.num, p.g))), fanT = teams => { const top = teams.slice().sort((a, b) => b.pct - a.pct); AR.fill("pl-fan", ...[top[1], top[0], top[2]].filter(Boolean).map((t, i) => ART.mark(t.t, S.g, i === 2))); };
 
   /* every team in a row: tap one for its page */
-  const rail = () => { const all = ART.all[S.g].slice().sort((a, b) => ART.team(a, S.g).city.localeCompare(ART.team(b, S.g).city) || a.localeCompare(b)); $("pl-rail").replaceChildren(...all.map(t => { const c = ART.team(t, S.g), a = h("a", "tm", h("span", "tm__m", ART.mark(t, S.g)), el("b", null, t)); a.href = PL.teamUrl(t, S.g); a.setAttribute("aria-label", c.city + " " + c.nick); a.title = c.city + " " + c.nick; return AR.dye(a, t, S.g); })); $("pl-rail").scrollLeft = 0; PL.arrows($("pl-teams").querySelector(".hd"), $("pl-rail")); };
+  const rail = () => { const all = ART.all[S.g].slice().sort((a, b) => ART.team(a, S.g).city.localeCompare(ART.team(b, S.g).city) || a.localeCompare(b)); $("pl-rail").replaceChildren(...all.map(t => { const c = ART.team(t, S.g), a = h("a", "tm", h("span", "tm__m", ART.mark(t, S.g)), el("b", null, t)); a.href = PL.teamUrl(t, S.g); a.title = c.city + " " + c.nick; return AR.dye(AR.spoken(a, a.title), t, S.g); })); $("pl-rail").scrollLeft = 0; PL.arrows($("pl-teams").querySelector(".hd"), $("pl-rail")); };
 
   /* the ten biggest names, as cards somebody would want to own */
   const face = (p, i) => {                    /* with no place (i is null) the corner says his position: the one man a search found */
     const lone = i === null, corner = lone ? (p.pos.length < 3 ? p.pos : "") : String(i + 1);
     const c = ART.team(p.t, p.g), x = PL.st(p.st), art = h("span", "fc__a", h("span", "fc__j", ART.jersey(p.t, p.num, p.g))), foil = el("span", "fc__foil"); art.dataset.t = p.t; foil.setAttribute("aria-hidden", "true");
     const a = h("a", "fc" + (i === 0 ? " is-one" : ""), art, corner ? el("span", "fc__k" + (lone ? " fc__k--pos" : ""), corner) : null, x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.words) : null, h("span", "fc__in", el("span", "fc__f", p.first), AR.big("fc__n", p.last), h("span", "fc__r", h("span", "fc__m", ART.mark(p.t, p.g)), h("span", "fc__v", p.v1 ? el("b", null, PL.n(p.v1)) : null, el("small", null, p.v1 ? PL.unit(p.k1, p.v1) : "No stats yet")))), foil);
-    a.href = PL.url(p); AR.dye(a, p.t, p.g); a.style.setProperty("--i", i || 0); a.setAttribute("aria-label", (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); AR.tilt(a); return a;
+    a.href = PL.url(p); AR.dye(a, p.t, p.g); a.style.setProperty("--i", i || 0); AR.spoken(a, (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); AR.tilt(a); return a;
   };
 
   /* the leaders: three jerseys on steps, and all ten in a pop out */
   const PER = {nba:"A game", nfl:"This season"};
   const pod = (c, g) => {
-    const man = (r, k) => { if (!r) return el("span", "pod__m pod__m--" + k); const a = h("a", "pod__m pod__m--" + k, ART.jersey(r.t, r.num, g), h("span", "pod__s", h("span", "pod__n", AR.big("", PL.back(PL.names(r.name)[1]))), el("b", null, PL.n(r.v)), el("i", null, String(k)))); a.href = PL.url({id:r.id, g}); a.setAttribute("aria-label", EX.ord(k) + ", " + r.name + ", " + PL.n(r.v)); return a; };
+    const man = (r, k) => { if (!r) return el("span", "pod__m pod__m--" + k); const a = h("a", "pod__m pod__m--" + k, ART.jersey(r.t, r.num, g), h("span", "pod__s", h("span", "pod__n", AR.big("", PL.back(PL.names(r.name)[1]))), el("b", null, PL.n(r.v)), el("i", null, String(k)))); a.href = PL.url({id:r.id, g}); return AR.spoken(a, EX.ord(k) + ", " + r.name + ", " + PL.n(r.v)); };
     const all = btn("Top ten", "pod__all", () => ten(c, g)); all.setAttribute("aria-label", "Top ten, " + c.label); all.append(ico("next"));
     return h("article", "pan pod", h("div", "pod__h", h("h3", null, c.label), all), h("div", "pod__in", man(c.rows[1], 2), man(c.rows[0], 1), man(c.rows[2], 3)));
   };
@@ -145,7 +151,7 @@
   /* today's argument: two big names who do the same job, the same two for everybody all day. A tap settles it */
   const argue = men => {
     const g = S.g, dice = AR.rng("argue " + g + " " + AR.day()), top = men.filter(p => p.v1 && p.num && !/^(K|P|LS|OT|OL)$/.test(p.pos) && (g === "nba" || !/^(G|C)$/.test(p.pos))).slice(0, 44), a = top[Math.floor(dice() * Math.min(30, top.length))], pal = a ? top.filter(p => p !== a && p.pos === a.pos && p.t !== a.t && p.k1 === a.k1).sort((x, y) => Math.abs(x.i - a.i) - Math.abs(y.i - a.i)).slice(0, 4) : [], b = pal[Math.floor(dice() * pal.length)], n = $("pl-vs"); n.hidden = !b; if (!b) return;
-    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); n.setAttribute("aria-label", "Today's argument. " + a.name + " or " + b.name + "? Settle it"); AR.dye(n, a.t, g, b.t);
+    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); AR.spoken(n, "Today's argument. " + a.name + " or " + b.name + "? Settle it"); AR.dye(n, a.t, g, b.t);
   };
   const mine = men => { const ids = new Set(PL.stars("stars").filter(x => x.league === S.g).map(x => String(x.id))), list = men.filter(p => ids.has(p.id)); AR.fill("pl-stars", ...(list.length ? [h("div", "hd hd--first", el("h2", null, "You follow"), el("span", "pl-note n", String(list.length))), h("div", "rail pcs", ...list.map(p => PL.card(p)))] : [])); };
 
@@ -155,7 +161,7 @@
   const look = () => {
     tick = 0; const q = S.q.trim(), box = $("pl-hits"), on = !!q; root.classList.toggle("pl-is-find", on); $("pl-x").hidden = !on; if (halt){ halt(); halt = null; } if (!on){ box.hidden = true; box.replaceChildren(); $("pl-say").textContent = ""; first = null; return; }
     const gs = [S.g, other(S.g)]; let men = PL.find(q, gs); const clubs = teamsFor(q), guess = !men.length && !clubs.length; if (guess) men = PL.near(q, gs); const wait = !hay.nfl || !hay.nba; first = men[0] || null; box.hidden = false; $("pl-say").textContent = men.length ? AR.plural(men.length, "player") : wait ? "" : "Nobody";
-    const head = h("div", "hd hd--first", h("h2", null, men.length && guess ? "Did you mean" : men.length ? AR.num(men.length) + (men.length === 1 ? " player" : " players") : wait ? "Looking" : "Nobody"), clubs.length ? h("div", "tmr", ...clubs.map(([t, g, c]) => { const a = h("a", "tmb", ART.mark(t, g), el("span", null, c.nick)); a.href = PL.teamUrl(t, g); a.setAttribute("aria-label", c.city + " " + c.nick + ", the team"); return a; })) : null);
+    const head = h("div", "hd hd--first", h("h2", null, men.length && guess ? "Did you mean" : men.length ? AR.num(men.length) + (men.length === 1 ? " player" : " players") : wait ? "Looking" : "Nobody"), clubs.length ? h("div", "tmr", ...clubs.map(([t, g, c]) => { const a = h("a", "tmb", ART.mark(t, g), el("span", null, c.nick)); a.href = PL.teamUrl(t, g); return AR.spoken(a, c.city + " " + c.nick + ", the team"); })) : null);
     if (!men.length){ box.replaceChildren(head, wait ? h("div", "pg", ...Array.from({length:6}, () => el("i", "skel pc"))) : h("div", "pan none", STK.empty("search"), el("p", null, "Nobody by that name. Try his last name, a team or a number."), h("div", "actions", btn("Clear the search", "btn", clear), PL.link("Make your own card", "btn", "/rookie")))); return; }
     if (men.length === 1) {                   /* one man: the big card, and the men he plays with */
       const p = men[0], old = box.querySelector(".pl-one"); if (old && old._p === p){ box.firstChild.replaceWith(head); return; } const one = h("div", "pl-one", face(p, null)); one._p = p; box.replaceChildren(head, one); if (!p.t) return;

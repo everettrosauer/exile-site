@@ -25,7 +25,7 @@ html.signed-in body.ar{padding-bottom:0}
 .ar .top{padding-top:calc(10px + env(safe-area-inset-top,0px));padding-left:max(clamp(12px,3vw,28px),env(safe-area-inset-left,0px));padding-right:max(clamp(12px,3vw,28px),env(safe-area-inset-right,0px))}
 .ar .top__in{max-width:1240px;min-height:56px;padding:7px 8px 7px 18px;background:rgba(9,17,66,.6);border-color:var(--edge);box-shadow:0 14px 34px -20px rgba(2,6,32,.9)}
 .ar .wordmark{font:italic 900 1.62rem/1 var(--disp);letter-spacing:-.01em;text-transform:uppercase;color:#fff}
-.ar .wordmark::after{color:var(--red)}
+.ar .wordmark::after{color:var(--red)} .ar .top .wordmark{position:relative} .ar .top .wordmark::before{content:"";position:absolute;inset:-13px -12px}      /* a thumb is bigger than the word */
 .ar .top .link{color:var(--mute);font:600 .88rem/1.5 var(--ui)} .ar .top button.link{border:0;background:none;cursor:pointer}
 .ar .link:hover,.ar .link[aria-current="page"]{color:#fff;background:var(--glass-2)}
 .top__r{display:flex;align-items:center;gap:8px}
@@ -42,6 +42,12 @@ html.signed-in body.ar{padding-bottom:0}
 .tab__ko svg{width:30px;height:30px;stroke-width:2.3}
 @media (min-width:900px){.tab{display:none} .ar .top .only-lap{display:inline-flex} }
 @media (max-width:899px){.ar .top .lap{display:none}}
+/* a phone on its side: the height belongs to the game. The tabs go, their pages stand in the top bar instead, and the bar scrolls away with the page */
+@media (orientation:landscape) and (max-height:430px) and (min-width:540px){
+  html:root:root:root{--tabs:env(safe-area-inset-bottom,0px)} .tab{display:none}      /* three times: many pages say 74 px for phones in their own file */
+  .ar .top{position:relative;padding-top:calc(6px + env(safe-area-inset-top,0px))} .ar .top__in{min-height:46px;padding-top:1px;padding-bottom:1px}
+}
+@media (orientation:landscape) and (max-height:430px) and (min-width:540px) and (max-width:899px){.ar .top .only-lap:is([href="/games"],[href="/knockout"],[href="/scores"]){display:inline-flex;padding:12px 10px}}
 
 /* ---------- the page ---------- */
 .ar-main{max-width:calc(1240px + 2 * var(--pad));margin:0 auto;padding:20px var(--pad) 48px}
@@ -84,6 +90,7 @@ html.signed-in body.ar{padding-bottom:0}
 .ar .btn--small{--up:3px;min-height:44px;padding:0 15px;border-radius:14px;font-size:.86rem}
 .ar .btn--wide{width:100%}
 .ar .btn--loud{min-height:58px;font:italic 900 1.4rem/1 var(--disp);letter-spacing:.012em;text-transform:uppercase}
+.ar .btn.is-tease{--up:0px;background:rgba(255,255,255,.13);color:#E3EAFF;box-shadow:inset 0 0 0 1.5px rgba(190,205,255,.5)} .ar .btn.is-tease:active{transform:scale(.97);background:rgba(255,255,255,.2)}      /* picks are missing, but a tap shows where to go */
 .ar .btn.is-go{--side:#8DA2F5;overflow:hidden;background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:inset 0 1.5px 0 #fff,0 var(--up) 0 var(--side),0 0 34px rgba(160,182,255,.65)}
 .ar .btn.is-go:hover{background:linear-gradient(180deg,#fff,#E0E8FF)}
 .ar .btn.is-go:active{box-shadow:inset 0 1.5px 0 #fff,0 0 0 var(--side),0 0 20px rgba(160,182,255,.5)}
@@ -154,7 +161,7 @@ html.signed-in body.ar{padding-bottom:0}
 .bars{position:relative;display:flex;align-items:end;gap:10px;height:148px;margin:26px 46px 26px 0;border-bottom:1.5px solid rgba(178,196,255,.4)}
 .bars>span{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .bars i{display:block;width:min(100%,44px);min-height:3px;border-radius:5px 5px 0 0;background:#5468CF;transform-origin:bottom;animation:kgrow .5s var(--ease) backwards} .bars .is-up i{background:linear-gradient(180deg,#fff,#C9D6FF)}
-.bars b{margin-bottom:5px;font:800 1.25rem/1 var(--num)} .bars small{position:absolute;top:calc(100% + 7px);font:600 .7rem/1 var(--ui);color:var(--mute);white-space:nowrap}
+.bars b{position:relative;z-index:2;margin-bottom:5px;font:800 1.25rem/1 var(--num);text-shadow:0 0 4px #101B6C,0 0 4px #101B6C,0 0 3px #101B6C,0 0 2px #101B6C} .bars small{position:absolute;top:calc(100% + 7px);font:600 .7rem/1 var(--ui);color:var(--mute);white-space:nowrap}
 .bars::after{content:attr(data-line);position:absolute;right:-46px;bottom:var(--at,50%);transform:translateY(50%);width:42px;font:800 1.15rem/1 var(--num);color:#fff;text-align:left} .bars::before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:var(--at,50%);border-top:2px dashed rgba(255,255,255,.75)}
 .bars.is-many{gap:5px} .bars.is-many b{font-size:.98rem} .bars.is-many small{font-size:.58rem;letter-spacing:-.03em}
 @keyframes kgrow{from{transform:scaleY(0)}}
@@ -200,6 +207,9 @@ html.signed-in body.ar{padding-bottom:0}
 .kart{position:relative;display:block;margin:calc(-1 * clamp(20px,5vw,30px)) calc(-1 * clamp(20px,5vw,30px)) 16px;overflow:hidden}                              /* a picture across the top of a pop out: first thing you hand to AR.sheet */
 /* a player, up close (AR.peek) */
 .peek{height:228px;border-radius:0} .peek::before{font-size:13rem} .peek .pic{top:20px;-webkit-mask-image:none;mask-image:none} .peek .art--jersey{width:234px} .peek .art--helmet{width:220px} .peek .art--ball{width:180px} .peek .pic.is-two .art{width:172px;margin-top:22px} .peek .pic.is-two .art--ball{width:140px}
+@media (max-height:720px){.peek{height:170px} .peek .pic{top:14px} .peek .art--jersey{width:180px} .peek .art--helmet{width:168px} .peek .art--ball{width:140px} .peek .pic.is-two .art{width:140px;margin-top:14px} .peek .pic.is-two .art--ball{width:116px}}
+/* over and under are always in reach, however long the rest is */
+#ar-sheet-b>.kc__go{position:sticky;z-index:3;bottom:calc(-22px - env(safe-area-inset-bottom,0px));margin:0 calc(-1 * clamp(20px,5vw,30px)) calc(-22px - env(safe-area-inset-bottom,0px));padding:22px clamp(20px,5vw,30px) calc(20px + env(safe-area-inset-bottom,0px)) !important;background:linear-gradient(180deg,rgba(11,20,80,0),#0D175C 22px)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none} .facts li{padding:10px 8px;border-radius:15px;background:rgba(6,12,52,.5);box-shadow:var(--ring);text-align:center;font-size:.7rem;font-weight:500;line-height:1.2;color:var(--mute)} .facts b{display:block;margin-bottom:4px;font:800 1.5rem/1 var(--num);color:#fff}
 
 /* ---------- the top of a game page, game tiles, how it works ---------- */
@@ -214,6 +224,7 @@ html.signed-in body.ar{padding-bottom:0}
 
 /* ---------- moments ---------- */
 .ar .toast{z-index:90;bottom:calc(var(--tabs) + 18px);padding:14px 20px;border-radius:18px;background:linear-gradient(180deg,#fff,#D9E3FF);color:#14208C;font-weight:600;box-shadow:0 18px 50px -10px rgba(1,4,28,.9)} html.signed-in .ar .toast{bottom:calc(var(--tabs) + 18px)} .ar .toast.is-bad{background:linear-gradient(180deg,#F55542,#C2230F);color:#fff}
+.ar .toast:popover-open{top:calc(6px + env(safe-area-inset-top,0px)) !important;right:auto;bottom:auto !important;margin:0}      /* over an open pop out it hangs from the top, not on its buttons */
 body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(--tabs) + 106px)}
 .kconf{position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
 .boom{position:fixed;inset:0;z-index:85;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fff;overflow:hidden;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 60% at 50% 46%,rgba(60,87,243,.85),rgba(5,10,40,.94) 78%);text-align:center;animation:kfade .18s} .boom.is-off{opacity:0;transition:opacity .25s}
@@ -235,7 +246,9 @@ body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(-
 .prize{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px} .prize__l svg{display:block;width:58px;height:auto} .prize__h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px} .prize__h strong{font:italic 900 1.25rem/1 var(--disp);text-transform:uppercase} .prize__x{color:var(--pos);font-weight:700;font-size:.86rem} .prize__x b{font-size:1.3rem} .prize small{display:block;margin-top:7px;font-size:.74rem;color:var(--mute)} .prize__f{text-align:center} .prize__f svg{display:block;width:44px;height:auto;margin:0 auto}
 .prize__b{grid-column:1/-1;display:grid;gap:8px} .prize__b>span{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:linear-gradient(100deg,rgba(255,210,94,.22),rgba(255,255,255,.06));box-shadow:inset 0 0 0 1px rgba(255,210,94,.5);animation:krise .5s .5s var(--spring) backwards} .prize__b svg{width:64px;height:auto} .prize__b b{font:italic 900 1.15rem/1 var(--disp);text-transform:uppercase}
 .levelbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
-.ar .form__fine{margin-top:16px} .ar .field{color:#D3DCFF} .ar .field input{min-height:54px;font-size:1.06rem;border-radius:16px} .ar .check{color:#D3DCFF} .ar .check input{width:24px;height:24px;accent-color:#6C86FF}
+.ar .form__fine{margin-top:16px} .ar .form__status a{color:inherit;font-weight:700} .code__f .linkbtn{margin-right:14px} .code__f .linkbtn[disabled]{color:var(--mute);text-decoration:none}
+.copyit{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px} .copyit.is-on{position:static;display:block;width:100%;height:auto;margin:14px 0 18px;padding:14px 16px;border:0;border-radius:16px;background:rgba(6,12,52,.6);box-shadow:var(--ring);opacity:1;color:#fff;font:600 1rem/1.45 var(--ui);resize:none;-webkit-user-select:text;user-select:text}
+ .ar .field{color:#D3DCFF} .ar .field input{min-height:54px;font-size:1.06rem;border-radius:16px} .ar .check{color:#D3DCFF} .ar .check input{width:24px;height:24px;accent-color:#6C86FF}
 .ar .foot2{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:.8rem;color:var(--mute)} .foot2 a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--mute)} .foot2 a:hover{color:#fff}
 @media (prefers-reduced-motion:reduce){.hero__s,.ar .btn.is-go::after,.livedot::after,.kc__foil::after{animation:none} .kc,.pic{transition:none}}
 /* the same for somebody who turned the glitter down on /me */

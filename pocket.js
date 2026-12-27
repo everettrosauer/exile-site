@@ -7,7 +7,7 @@
 (function(){
   "use strict";
   const KEY = "pocket", START = 1000, PAYS = [1, 1, 3, 6, 10, 20, 40], HOUR = 3600e3, XP = {first:10, slip:40, hit:15}, copy = x => JSON.parse(JSON.stringify(x));
-  const LEVELS = [["Rookie", 0], ["Practice squad", 100], ["Backup", 300], ["Starter", 700], ["Captain", 1500], ["Pro Bowler", 3000], ["All Pro", 6000], ["MVP", 12000], ["Hall of Famer", 25000], ["GOAT", 50000]];
+  const LEVELS = [["Rookie", 0], ["Benchwarmer", 100], ["Backup", 300], ["Starter", 700], ["Captain", 1500], ["All Star", 3000], ["Superstar", 6000], ["MVP", 12000], ["Hall of Famer", 25000], ["GOAT", 50000]];
   const BADGES = [["first", "On the board", "Make your first pick."], ["exiled", "Sent packing", "Get exiled for the first time."], ["back", "Back from the dead", "Come back from exile."], ["perfect", "Hat trick", "Hit all three picks in one knockout round."], ["egg", "Goose egg", "Miss all three picks in one knockout round."], ["ghost", "Ghosted", "Get exiled because you never made your picks."],
     ["roach", "Cockroach", "Survive three knockout rounds in a row."], ["champ", "Last one standing", "Win a whole knockout."], ["flame5", "Heating up", "Play five days in a row."], ["flame30", "Eternal flame", "Play thirty days in a row."], ["shift", "Full time job", "Play four daily games in one day."], ["mind", "Mind reader", "Get the mystery player in two guesses or fewer."],
     ["lie", "Lie detector", "Go five for five on Wrong Guy."], ["grid", "Gridlock", "Fill all nine boxes in the grid."], ["mile", "Mile high", "Get 20 right in a row in Higher."], ["run5", "Hot hand", "Hit five in a row on the streak."], ["run10", "Unconscious", "Hit ten in a row on the streak."], ["hit", "It hit", "Win your first slip."],
@@ -41,7 +41,7 @@
   const settle = (got, stake) => { const n = got.filter(g => g !== .5).length; if (got.includes(0)) return {status:"lost", mult:PAYS[n], paid:0}; if (n < 2) return {status:"void", mult:1, paid:stake}; return got.includes(null) ? null : {status:"won", mult:PAYS[n], paid:stake * PAYS[n]}; };
   const grade = (s, m) => {
     let moved = false;
-    const at = AR.now(); s.slips.filter(x => x.status === "open").forEach(x => { const got = x.picks.map(p => hit(p, m.get(p.b + "|" + p.l))), r = settle(got, x.stake); if (!r) return; moved = true; Object.assign(x, r, {got, over:at}); if (x.week === s.coins.week) s.coins.n += r.paid; if (r.status === "won"){ s.xp += XP.slip; s.f.won++; s.f.best_win = Math.max(s.f.best_win, r.paid); s.f.legs = Math.max(s.f.legs, got.filter(g => g === 1).length); } else if (r.status === "lost") s.f.lost++; s.f.best_bank = Math.max(s.f.best_bank, START, s.coins.n); });
+    const at = AR.now(); s.slips.filter(x => x.status === "open").forEach(x => { const got = x.picks.map(p => hit(p, m.get(p.b + "|" + p.l))), r = settle(got, x.stake); if (!r) return; moved = true; Object.assign(x, r, {got, over:at}); if (x.week === s.coins.week || r.status === "won") s.coins.n += r.paid; /* a win pays whenever it is looked at, also after Monday. A stake that comes back belongs to its own week */ if (r.status === "won"){ s.xp += XP.slip; s.f.won++; s.f.best_win = Math.max(s.f.best_win, r.paid); s.f.legs = Math.max(s.f.legs, got.filter(g => g === 1).length); } else if (r.status === "lost") s.f.lost++; s.f.best_bank = Math.max(s.f.best_bank, START, s.coins.n); });
     s.turns.slice().reverse().forEach(t => { if (t.result) return; const g = hit(t.pick, m.get(t.pick.b + "|" + t.pick.l)); if (g === null) return; moved = true; t.result = g === 1 ? "hit" : g === 0 ? "miss" : "void"; if (g === 1){ s.streak.run++; s.xp += XP.hit; s.streak.best = Math.max(s.streak.best, s.streak.run); } else if (g === 0) s.streak.run = 0; t.run = s.streak.run; });
     if (moved) medals(s, true); return moved;
   };
@@ -91,7 +91,7 @@
      Rankings and the chat only live on the server. */
   AR.arcadeUp = () => !!(window.EXILE && window.EXILE.arcade);
   const nap = ms => new Promise(ok => setTimeout(ok, ms)), LIMIT = 15e3, READS = new Set(["me", "slips", "streak", "ranks", "chat"]), OUT = "Your login ran out. Log in again. Nothing is lost.";
-  const once = (action, b) => READS.has(action) ? AR.patient(() => EX.call("arcade", Object.assign({action}, b), true), {late:"That took too long. Check your connection and try again."}) : Promise.race([EX.call("arcade", Object.assign({action}, b), true), nap(LIMIT).then(() => { throw no("That took too long. Check your connection and try again."); })]);
+  const once = (action, b) => READS.has(action) ? AR.patient(() => EX.call("arcade", Object.assign({action}, b), true), {late:"That took too long. Check your internet and try again."}) : Promise.race([EX.call("arcade", Object.assign({action}, b), true), nap(LIMIT).then(() => { throw no("That took too long. Check your internet and try again."); })]);
   /* A login the server does not take any more is made new once. "me" does not say no, it answers as for a stranger. */
   const ask = async (action, b) => {
     const go = async () => { const r = await once(action, b); if (action === "me" && !r.me && await EX.token().catch(() => null)) throw no(OUT, 401); return r; };

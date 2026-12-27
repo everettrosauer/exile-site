@@ -62,8 +62,8 @@
     const tail = n => n ? " and get " + AR.num(n) + " back." : " and get zero back.";
     if (x.lg === "nba") for (const [k, w, min] of [["pts", "points", 5], ["reb", "rebounds", 4], ["ast", "assists", 3]]){ const p = sum(G, k), q = sum(R, k); if (p - q >= min) return "They give up " + AR.num(p) + " " + w + " a night" + tail(q); }
     else if (G[0]){ const k = KEY[G[0].k1], p = sum(G, k), q = sum(R, k); if (k && p > q * 1.25 && p > 9) return "They give up " + AR.num(p) + " " + WORD[G[0].k1] + tail(q); }
-    if (G[0] && R[0] && G[0].age && R[0].age && R[0].age - G[0].age >= 3) return "They send out a man of " + G[0].age + " and get one of " + R[0].age + ".";
-    if (out.length < back.length && G[0] && G[0].v > (R[0] ? R[0].v : 0) * 1.2) return "They give up the best man in the deal and get " + (back.length === 2 ? "two" : back.length === 3 ? "three" : "four") + " pieces of change.";
+    if (G[0] && R[0] && G[0].age && R[0].age && R[0].age - G[0].age >= 3) return "They send a guy who is " + G[0].age + " and get one who is " + R[0].age + ".";
+    if (out.length < back.length && G[0] && G[0].v > (R[0] ? R[0].v : 0) * 1.2) return "They give up the best guy in the deal and get " + (back.length === 2 ? "two" : back.length === 3 ? "three" : "four") + " pieces of change.";
     return "They give up " + Math.max(v.va, v.vb) + " and get " + Math.min(v.va, v.vb) + " on the scale.";
   }
   const best = (D, l) => l.slice().sort((p, q) => val(D, q) - val(D, p)), nameOf = (D, i, full) => PICK[i] ? PICK[i][1] : D.men.has(i) ? (full ? D.men.get(i).name : D.men.get(i).last) : "a mystery man", many = (l, k) => { const n = l.filter(i => i === k).length; return n > 1 ? ["", "", "two", "three", "four"][n] + " " + PICK[k][0].toLowerCase() + "s" : n ? PICK[k][1] : ""; }, headline = (D, x) => { const f = s => { const l = list(x, s).slice().sort((p, q) => val(D, q) - val(D, p)), w = l.filter(i => !PICK[i]).map(i => nameOf(D, i, true)).concat(many(l, "F"), many(l, "S")).filter(Boolean); return w.length ? AR.names(w).replace(/^a /, "A ").replace(/^t/, "T") + " to the " + nick(x[other(s)], x.lg) : ""; }; return [f("a"), f("b")].filter(Boolean).join(", ") + "."; };
@@ -163,7 +163,7 @@
   }
 
   /* ---------- a friend's trade: look, then vote ---------- */
-  const notes = (D, x) => { const l = moved(D, x).map(m => m.last + " plays for the " + nick(m.t, x.lg) + " now. This trade is a bit old."), c = clash(D, x); if (gone(D, x)) l.push("One of the men in here is not in the league any more."); if (c) l.push(c); return l.length ? h("ul", "td-notes", ...l.slice(0, 3).map(t => h("li", null, ico("info"), t))) : null; };
+  const notes = (D, x) => { const l = moved(D, x).map(m => m.last + " plays for the " + nick(m.t, x.lg) + " now. This trade is a bit old."), c = clash(D, x); if (gone(D, x)) l.push("One of these guys is not in the league any more."); if (c) l.push(c); return l.length ? h("ul", "td-notes", ...l.slice(0, 3).map(t => h("li", null, ico("info"), t))) : null; };
   function vote(D, x, by, again){
     const cast = said => { keep({x:code(x), by, said}); snd(said === "in" ? "coin" : "pop"); AR.buzz(20); route(); scrollTo(0, 0); }, yes = btn("I'm in", "btn is-go btn--loud", () => cast("in")), no = btn("I hang up", "btn btn--loud", () => cast("out")); no.prepend(ico("x")); yes.prepend(ico("check"));
     paint("vote", h("header", "td-hd", h("div", null, el("h1", null, again ? "Counter offer!" : "Who says no?"), el("p", "sub", (again ? by + " changed the trade." : by + " made up this trade.") + " Are you in?"))), h("div", "td-stages", stage(D, x, "a", {big:1, enter:1}), stage(D, x, "b", {big:1, enter:1})), notes(D, x), h("div", "td-go td-go--two", no, yes), h("p", "td-fine", "Made up by " + by + ". Not real, not planned.")); say(by + " made up a trade. " + headline(D, x));

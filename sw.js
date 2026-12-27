@@ -22,7 +22,7 @@
 "use strict";
 const OFF = false, KEPT = "exile-kept-1", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("start games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island").split(" "));
+  + "iq tiers wheel squares bingo playoffs call rundown group tv duel draft kick threes rookie trade island how").split(" "));
 const ALONE = ["kick", "threes", "rookie"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const TYPE = {html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
 const MAY = /^\/(?:[\w-]+\.(?:js|css)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition */
