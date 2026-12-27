@@ -15,6 +15,7 @@
 .shbar.is-off{opacity:0;transform:translate(-50%,14px)} .shbar .ico{width:20px;height:20px;color:var(--blue-2)} .shbar.is-new .ico,.shbar.is-back .ico{color:#fff;fill:currentColor;stroke-width:1.400}
 .shbar__go{min-height:44px;margin:0 -6px 0 2px;padding:0 12px;border:0;border-radius:999px;background:none;color:#fff;font:700 .82rem/1 var(--ui);cursor:pointer;-webkit-tap-highlight-color:transparent} .shbar__go::before{content:"";display:none} .shbar__go{position:relative;isolation:isolate} .shbar__go::after{content:"";position:absolute;z-index:-1;inset:7px 0;border-radius:999px;background:linear-gradient(180deg,#4F6AFA,#2B44E0);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .shbar__x{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-left:-4px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer;-webkit-tap-highlight-color:transparent} .shbar__x .ico{width:16px;height:16px;color:inherit;stroke-width:2.600} .shbar__x:hover{color:#fff}
+.shbar>span{padding:7px 0;text-wrap:balance}
 @media (max-width:359px){.shbar{font-size:.76rem;gap:7px;padding-left:12px}}
 @keyframes shrise{from{opacity:0;transform:translate(-50%,26px) scale(.94)}}
 

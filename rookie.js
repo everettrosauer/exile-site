@@ -10,30 +10,30 @@
   /* ---------- the lists. Links point into them by place, so only ever add at the end ---------- */
   /* a rating: its name, what the card says when it is the best one, when it is the worst one, a scouting line for each */
   const RATE = [
-    ["Group chat", "Answers in four seconds", "Leaves it on read", "Runs the group chat like a two minute drill.", "Last seen in the group chat in October."],
-    ["Couch coaching", "Calls the play before the coach", "Punts on 4th and inches", "Has never been wrong from a couch.", "Got outcoached by a throw pillow."],
-    ["4th quarter snacks", "Never runs out of chips", "Empty bowl by halftime", "Best hands in the league, until the chips are gone.", "Fumbled the queso on the goal line."],
-    ["Blaming the ref", "Saw the flag before the ref", "Thinks the ref did fine", "Never lost a game. The refs lost plenty.", "Once agreed with a ref. Out loud."],
-    ["Reading the room", "Knows when to go quiet", "Cheers for the wrong team", "Sees the blitz coming. Sees your bad day too.", "Reads defenses. Cannot read the room."],
+    ["Group chat", "Answers in four seconds", "Leaves it on read", "Runs the group chat like the last two minutes.", "Last seen in the group chat in October."],
+    ["Couch coaching", "Calls the play before the coach", "Calls a timeout. Has none", "Has never been wrong from a couch.", "Got outcoached by a throw pillow."],
+    ["4th quarter snacks", "Never runs out of chips", "Empty bowl by halftime", "Best hands in the league, until the chips are gone.", "Dropped the queso at the buzzer."],
+    ["Blaming the ref", "Saw the foul before the ref", "Thinks the ref did fine", "Never lost a game. The refs lost plenty.", "Once agreed with a ref. Out loud."],
+    ["Reading the room", "Knows when to go quiet", "Cheers for the wrong team", "Sees the screen coming. Sees your bad day too.", "Reads defenses. Cannot read the room."],
     ["Office free throws", "Paper balls never miss", "Airballs the trash can", "Automatic from the desk. Do not foul.", "The trash can is two feet away. Still short."],
-    ["Remote control", "Two games at once, misses nothing", "Changes the channel on 4th down", "Great hands. Mostly on the remote.", "Lost the remote. It was in the other hand."],
+    ["Remote control", "Two games at once, misses nothing", "Changes the channel in overtime", "Great hands. Mostly on the remote.", "Lost the remote. It was in the other hand."],
     ["Being on time", "Early, with chips", "On the way means still at home", "First one in the building. Nobody asked.", "Said on my way. Was not on the way."],
-    ["Fantasy lineup", "Never starts a guy on bye", "Starts a guy on bye", "Sets the lineup at 6 am and sleeps great.", "Started two guys on bye. Blames the app."],
+    ["Fantasy lineup", "Never starts a guy on his day off", "Starts a guy on his day off", "Sets the lineup at 6 am and sleeps great.", "Started two guys on a day off. Blames the app."],
     ["Trash talk", "Talks first, backs it up later", "Too polite to win", "Talks so much trash the city sends a truck.", "The trash talk sounds like a thank you note."],
     ["Taking a loss", "Shakes hands, goes home", "The game was rigged", "Loses like a pro. Gets plenty of practice.", "Still fighting a loss from third grade."],
     ["Video games", "Retired undefeated", "Loses to little cousins", "Undefeated against a nine year old.", "Got blown out by a nine year old. Twice."],
     ["Parking lot throws", "Perfect spiral, zero cars hit", "One car hit so far", "Threw a perfect spiral over two minivans.", "Perfect spiral. Wrong minivan."],
-    ["Grill work", "Burgers land every time", "Calls it extra crispy", "Runs the grill like a two minute offense.", "Burned the buns. Called it a game plan."],
-    ["Parallel parking", "One move and done", "Still circling the block", "Fits a truck into a slot receiver's spot.", "Four tries at one spot. Turnover on downs."],
+    ["Grill work", "Burgers land every time", "Calls it extra crispy", "Runs the grill like the last two minutes.", "Burned the buns. Called it a game plan."],
+    ["Parallel parking", "One move and done", "Still circling the block", "Fits a truck where a bike would not go.", "Four tries at one spot. Lost it to a scooter."],
     ["Karaoke", "Hits the note, holds the pose", "Every song in the wrong key", "Drops the mic. Catches it too.", "Sang the anthem. It asked for a review."],
     ["Bad jokes", "Lands them with no shame", "Explains the joke after", "Tells a joke so bad it draws a flag.", "Laughs before the punchline. Every time."],
-    ["Naps", "Asleep by kickoff, up for overtime", "Too wired to nap", "Can nap through a touchdown and still cheer.", "Went down in the first. Woke up in the fourth."],
+    ["Naps", "Asleep by the anthem, up for overtime", "Too wired to nap", "Can nap through a game winner and still cheer.", "Went down in the first. Woke up in the fourth."],
     ["Board games", "Wins it all by nine", "Flips the table", "Reads the rule book for fun. Uses it as a weapon.", "Flipped one table. The table was fine."],
     ["Road trips", "Never needs a map", "Misses the exit while pointing at it", "Nine hours, one playlist, no complaints.", "Took the scenic route. It was a mall."],
     ["Picking a movie", "Decides in ten seconds", "Scrolls for two hours", "Picks a movie in ten seconds. A legend.", "Scrolled so long the sequel came out."],
     ["Birthdays", "Knows every single one", "Happy belated is a lifestyle", "Knows your birthday. Knows your dog's birthday.", "Showed up for the party. A week later."],
-    ["Texting back", "Under a minute, full sentences", "Just answered one from March", "Returns texts faster than punts.", "Will text you back. Give it a season."],
-    ["Building furniture", "No screws left over", "Eleven screws left over", "Built a shelf in one drive. No penalties.", "Built a chair. It is a table now."],
+    ["Texting back", "Under a minute, full sentences", "Just answered one from March", "Answers before you hit send.", "Will text you back. Give it a season."],
+    ["Building furniture", "No screws left over", "Eleven screws left over", "Built a shelf in one go. No penalties.", "Built a chair. It is a table now."],
     ["Ping pong", "Spin nobody can see", "Serves into the fish tank", "Plays ping pong like the rent is due on Mars.", "Lost the ball. Lost the paddle. Lost."],
     ["Mini golf", "Owns the windmill", "The windmill is 9 and 0", "Beat the windmill so badly it stopped turning.", "The windmill is still undefeated."],
     ["Bowling", "Strikes on command", "Best friends with the gutter", "Throws strikes. Walks home in the shoes.", "Loves the gutter. The gutter loves back."],
@@ -41,7 +41,7 @@
     ["High fives", "Loud ones, never misses", "Goes in for a fist bump", "Every high five sounds like thunder.", "Missed a high five in front of everybody."],
     ["Weather calls", "Smells the rain first", "Said it would be sunny", "Called the rain an hour early. Nobody listened.", "Said no jacket needed. It snowed."],
     ["Playlist", "Nobody ever skips", "The same song four times", "Runs the speaker like a franchise.", "Lost the speaker in week 2. No date to return."],
-    ["Fixing the wifi", "Unplugs it, plugs it back, hero", "Unplugged the game", "Fixed the wifi with two minutes left.", "Unplugged the wifi on 4th and goal."],
+    ["Fixing the wifi", "Unplugs it, plugs it back, hero", "Unplugged the game", "Fixed the wifi with two minutes left.", "Unplugged the wifi on the last play."],
     ["Not jinxing it", "Says nothing until it is zero", "Said it was over in the third", "Never says it is over until it is over.", "Said this one is over. It was not over."],
     ["Hot takes", "Loud, early, somehow right", "Loud, early, never right", "Called it in August. Will not stop saying so.", "Every take is hot. None of them are done."],
     ["Carrying groceries", "All the bags, one trip", "Two trips, one lost egg", "All the bags, one trip, no help wanted.", "Dropped the eggs. The dog recovered them."],
@@ -49,7 +49,7 @@
     ["Staying awake", "Sees every late game to the end", "Out cold by the second quarter", "Has watched every late game ever played.", "Has never seen a fourth quarter."],
     ["Keeping a secret", "A vault. With snacks", "Told four people already", "Knows everything. Says nothing. Smiles a lot.", "Cannot hold a secret or a lead."],
     ["Rock paper scissors", "Three moves ahead", "Always rock. Everybody knows", "Plays rock paper scissors like chess.", "Always picks rock. Always shocked."],
-    ["Instant replay", "Remembers every play since 2009", "Already forgot the score", "Can quote a third down from 2011.", "Asked who is playing. In overtime."],
+    ["Instant replay", "Remembers every play since 2009", "Already forgot the score", "Can quote a timeout from 2011.", "Asked who is playing. In overtime."],
     ["Halftime show", "Dances like nobody is filming", "Everybody is filming", "Saves the best moves for halftime.", "Pulled something at halftime. A curtain."],
     ["Finding the car", "Walks straight to it", "Beeping the key since Sunday", "Finds the car in the dark after a loss.", "Still in the parking lot from last week."],
   ];
@@ -375,8 +375,8 @@
       },
     };
     async function roll(){
-      if (st.busy) return; st.busy = true; dice.disabled = done.disabled = true; const keepN = {last:c.last, first:c.first, by:c.by, pal:c.pal}, l = ["nfl", "nba"][rnd(2)], end = blank(Object.assign({l, t:TEAMS[l][rnd(TEAMS[l].length)], p:rnd(POS[l].length), nick:NICKS[rnd(NICKS.length)], z:rnd(250)}, keepN)); let nd = c.d; while (nd === c.d) nd = rnd(DES.length); end.d = nd; stage.flip(false);
-      const n = CALM() ? 0 : 15; for (let i = 0; i < n; i++){ const sl = i % 2 ? "nfl" : "nba", q = Object.assign({}, end, {l:sl, t:TEAMS[sl][rnd(TEAMS[sl].length)], no:rnd(100), p:rnd(8), nick:NICKS[rnd(NICKS.length)], d:i < n - 5 ? (c.d + i) % DES.length : i < n - 2 ? (nd + n - i) % DES.length : nd}); draw(q); snd("tick", {pitch:.8 + i * .05}); AR.buzz(4); await new Promise(ok => setTimeout(ok, 46 + i * i * 1.15)); if (!root.contains(dice)) { st.busy = false; return; } }
+      if (st.busy) return; st.busy = true; dice.disabled = done.disabled = true; const keepN = {last:c.last, first:c.first, by:c.by, pal:c.pal}, l = sport(c), end = blank(Object.assign({l, t:TEAMS[l][rnd(TEAMS[l].length)], p:rnd(POS[l].length), nick:NICKS[rnd(NICKS.length)], z:rnd(250)}, keepN)); let nd = c.d; while (nd === c.d) nd = rnd(DES.length); end.d = nd; stage.flip(false);
+      const n = CALM() ? 0 : 15; for (let i = 0; i < n; i++){ const sl = l, q = Object.assign({}, end, {l:sl, t:TEAMS[sl][rnd(TEAMS[sl].length)], no:rnd(100), p:rnd(8), nick:NICKS[rnd(NICKS.length)], d:i < n - 5 ? (c.d + i) % DES.length : i < n - 2 ? (nd + n - i) % DES.length : nd}); draw(q); snd("tick", {pitch:.8 + i * .05}); AR.buzz(4); await new Promise(ok => setTimeout(ok, 46 + i * i * 1.15)); if (!root.contains(dice)) { st.busy = false; return; } }
       Object.assign(c, end); draw(c); tab(st.tab === "skill" ? "name" : st.tab); title(); stage.glint(); snd("win", {vol:.6}); AR.buzz([14, 30, 22]); say(sayCard(c)); st.busy = false; dice.disabled = done.disabled = false;
     }
     async function sign_(){

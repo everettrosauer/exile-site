@@ -12,7 +12,7 @@
   /* ---------- today's three ---------- */
   const SUF = /\s+(Jr\.?|Sr\.?|I{2,3}|IV|V)$/, bare = n => String(n || "").replace(SUF, ""), flat = n => String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[.'’]/g, "").replace(/-/g, " ").trim();
   const hash = s => { let a = 2166136261; for (const c of String(s)) a = Math.imul(a ^ c.charCodeAt(0), 16777619); return (a ^ (a >>> 13)) >>> 0; }, dayNo = d => Math.round(Date.parse(d + "T12:00:00Z") / 864e5);
-  const BACK = {"LeBron James":1};      /* started and ended somewhere twice, and the pool keeps every team once */
+  const BACK = {"LeBron James":1, "Damian Lillard":1, "Jakob Poeltl":1, "Clint Capela":1, "Tim Hardaway Jr.":1};      /* started and ended somewhere twice, and the pool keeps every team once */
   const roadOf = (r, g) => { const a = (r.clubs || []).slice().reverse(), d = r.draft && r.draft.t, at = d ? a.indexOf(d) : -1; if (at > 0 && (g === "nfl" || BACK[r.name])) a.unshift(d); return a; };
   const cost = n => n < 3 ? 12 : Math.max(2, Math.min(10, Math.round(21 / (n - 1))));
   const NEW = "2026-12-28", SKILL = /^(QB|RB|WR|TE)$/;      /* from this day on: longer roads, better known men, nobody twice in two weeks. The days before stay as they were */
@@ -53,7 +53,7 @@
   /* ---------- the page ---------- */
   const stage = $("pa-stage"), ask = $("pa-ask"), play = $("pa-play"), end = $("pa-end"), main = $("main");
   let G = AR.league(), S = null, rows = [], busy = false, turn = 0;
-  const DARE = AR.dare(), DG = G, dared = () => G === DG ? DARE : null;      /* a dare is about the league it was made in */
+  const DARE = (d => d && d.score <= 100 ? d : null)(AR.dare()), DG = G, dared = () => G === DG ? DARE : null;      /* a dare is about the league it was made in */
   const keep = () => AR.store.set("path_" + G, S), wait = ms => new Promise(ok => setTimeout(ok, AR.CALM.matches ? Math.min(ms, 40) : ms)), man = () => S.men[S.at], worth = m => Math.max(LEAST, TOP[m.k] - (m.shown - 1) * cost(m.road.length) - (m.used4 ? FOUR : 0)), total = () => S.men.reduce((s, m) => s + m.pts, 0);
   const node = (tag, at) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); return n; };
   /* the shape of a shirt nobody has seen yet */
@@ -79,7 +79,7 @@
   const lengthAt = i => { if (!line || i <= 0) return 0; const L = line.getTotalLength(), z = P.at[i]; let lo = 0, best = 0, far = 1e9; for (let k = 0; k <= 160; k++){ const p = line.getPointAtLength(L * k / 160), q = Math.hypot(p.x - z.x, p.y - z.y); if (q < far - .5){ far = q; best = L * k / 160; } } void lo; return best; };
   const stop = (m, i, W) => {
     const z = P.at[i], n = m.road.length, on = i < m.shown || m.over, last = i === n - 1, box = i === n ? h("div", "st st--who" + (m.over ? " is-" + m.over : ""), h("span", "st__q", m.over === "right" ? ico("check") : m.over ? ico("x") : "?")) : null; let b = box;
-    if (!b && on){ const t = m.road[i], c = ART.team(t, G), y = m.over && m.years && m.years[i]; b = h("div", "st" + (m.over ? " is-lit" : i === m.shown - 1 ? " is-hot" : ""), h("span", "st__j", m.over && last ? ART.jersey(t, m.n, G, bare(m.l)) : ART.jersey(t, "", G)), h("span", "st__t", c.nick, y ? el("small", null, y[1] === null ? "since " + y[0] : y[0] === y[1] ? String(y[0]) : y[0] + " to " + y[1]) : null)); AR.dye(b, t, G); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Team " + (i + 1) + ": " + c.city + " " + c.nick + (y ? ", " + (y[1] === null ? "since " + y[0] : y[0] + " to " + y[1]) : "")); }
+    if (!b && on){ const t = m.road[i], c = ART.team(t, G), y = m.over && m.years && m.years[i], yr = n => G === "nba" ? n + "/" + String((n + 1) % 100).padStart(2, "0") : String(n), when = y && (y[1] === null ? "since " + yr(y[0]) : y[0] === y[1] ? yr(y[0]) : G === "nba" ? "from " + yr(y[0]) : yr(y[0]) + " to " + yr(y[1])); b = h("div", "st" + (m.over ? " is-lit" : i === m.shown - 1 ? " is-hot" : ""), h("span", "st__j", m.over && last ? ART.jersey(t, m.n, G, bare(m.l)) : ART.jersey(t, "", G)), h("span", "st__t", c.nick, y ? el("small", null, when) : null)); AR.dye(b, t, G); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Team " + (i + 1) + ": " + c.city + " " + c.nick + (y ? ", " + when : "")); }
     else if (!b && i === m.shown && !m.used4){ b = btn("", "st st--next", more); b.append(h("span", "st__j", ghost(), h("span", "st__p", "−" + cost(n))), h("span", "st__t", "Show it"), el("span", "sr", ", the next team")); }
     else if (!b) b = h("div", "st st--dark", h("span", "st__j", ghost(), ico("lock")));
     b.dataset.i = i; b.style.left = z.x + "px"; b.style.top = z.y + "px"; b.style.setProperty("--sz", P.size + "px"); return b;
@@ -174,7 +174,7 @@
   };
 
   /* ---------- the top, and getting going ---------- */
-  const how = () => AR.how("How it works", [[ART.jersey("", "?", G), "These are his teams, first one first. Who is it?"], [h("span", "pa__m pa__m--big", "−7"), "Every next team costs points. So does a wrong name, and the four choices."], ["check", "Know him early? Up to 34 points a player, 100 a day."]], "Three players a day. Easy, medium, hard. The same for everybody.");
+  const how = () => AR.how("How it works", [[ART.jersey("", "?", G), "These are his teams, first one first. Who is it?"], [h("span", "pa__m pa__m--big", "−7"), "Each new team costs points. So does a wrong name, and the four choices."], ["check", "Know him early? Up to 34 points a player, 100 a day."]], "Three players a day. Easy, medium, hard. The same for everybody.");
   /* what it costs, for a laptop: next to the road there is room for it */
   const price = () => { let n = $("pa-key"); if (!n){ n = h("ul", "pa__legend"); n.id = "pa-key"; $("pa-bar").after(n); } const c = S && !S.done ? cost(man().road.length) : 7; n.replaceChildren(...[[S && !S.done ? String(TOP[S.at]) : "34", "The first jersey", "Know him right away"], ["−" + c, "The next team", "A tap, or a wrong name"], ["−" + FOUR, "4 choices", "One shot, no second try"]].map(([v, a, b]) => h("li", null, el("b", "n", v), h("span", null, el("strong", null, a), el("small", null, b))))); };
   const bar = () => { const q = AR.btnIco("info", "How", "btn btn--ghost btn--small", how); q.setAttribute("aria-label", "How it works"); AR.fill("pa-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };

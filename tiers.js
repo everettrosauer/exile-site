@@ -98,7 +98,7 @@
   /* ---------- all sets, and the lists you made ---------- */
   function home(){
     document.title = "Tier list | Exile"; const s = all(), made = SETS.filter(x => { const l = mine(x.k); return l && l.done; }), box = h("div", "sets");
-    SETS.filter(x => !made.includes(x)).concat(made).forEach((x, i) => {
+    SETS.filter(x => !made.includes(x)).sort((a, b) => (b.g === AR.league()) - (a.g === AR.league())).concat(made).forEach((x, i) => {
       const l = mine(x.k), n = l ? count(l.t) : 0, a = h("a", "set set--" + x.k, h("span", "set__a"), h("span", "set__t", el("b", null, x.name), el("small", null, l && l.done ? "Done. Open it" : n ? n + " of " + l.q.length + ". Keep going" : x.pals ? "Up to 12 names" : (x.team ? "12 or all " : "Top 12 or all ") + x.n)), l && l.done ? h("span", "set__ok", ico("check")) : null); a.href = "/tiers?set=" + x.k; a.style.setProperty("--i", i);
       a.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go({set:x.k}); }); const at = a.querySelector(".set__a"), put = list => { at.replaceChildren(...list.map(p => h("i", null, art(p)))); };
       if (x.pals) put((s.us && s.us.length > 2 ? s.us : ["Maya", "Jake", "Priya"]).slice(0, 3).map(pal)); else if (x.team) put(LOUD[x.g].slice(0, 3).map(t => team(t, x.g))); else { put([0, 1, 2].map(() => ({kind:"man", t:"", num:"", g:x.g}))); book(x).then(b => { if (a.isConnected) put(b.list.slice(0, 3)); }).catch(() => {}); }
@@ -106,7 +106,7 @@
     });
     const list = h("div", "mades"); made.forEach(x => { const l = mine(x.k), c = btn("", "made", () => go({set:x.k})); c.setAttribute("aria-label", "Open your list: " + x.name); c.append(h("span", "made__h", el("b", null, x.name), el("small", null, AR.date(new Date(l.at).toISOString()))), h("span", "made__b", ...KEY.map(k => h("span", "made__r tr--" + k)))); list.append(c); book(x).then(async b => { await b.find(l.q); c.querySelectorAll(".made__r").forEach((r, i) => r.replaceChildren(el("em"), ...l.t[i].slice(0, 8).map(id => b.have.get(id)).filter(Boolean).map(p => h("i", null, art(p, false, i)))));}).catch(() => {}); });
     paint("home", AR.hero({game:"tiers", title:"Tier list", sub:"Rank them all, Elite to Exiled. Then send it and start a fight."}), made.length ? h("section", null, h("div", "hd", el("h2", null, "Your lists"), el("span", "sub", "On this phone only")), list) : null, made.length ? h("div", "hd", el("h2", null, "Rank something else")) : null, box, AR.next("tiers"));
-    if (lap.matches) root.querySelectorAll(".hd .sub").forEach(n => { n.textContent = "On this device only"; });
+    if (lap.matches) root.querySelectorAll(".hd .sub").forEach(n => { n.textContent = "On this laptop only"; });
   }
 
   /* ---------- your friends: type the names, they become little guys ---------- */
@@ -114,7 +114,7 @@
     let us = (all().us || []).map(clean).filter(Boolean).slice(0, 12); const f = AR.field("A first name", {type:"text", maxlength:"12", autocomplete:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"done", placeholder:"Maya", id:"tl-add"}), form = h("form", "crew__f", f.f, Object.assign(btn("Add", "btn"), {type:"submit"})), yard = h("div", "crew__g"), start = btn("Rank them", "btn is-go btn--loud btn--wide", () => { L = fresh(us); save(); go({set:"us"}, true); }), note = el("p", "sub");
     const draw = last => { yard.replaceChildren(...Array.from({length:12}, (_, i) => { const n = us[i]; if (!n) return h("span", "crew__s", el("i", null, String(i + 1))); const b = btn("", "crew__s is-on" + (n === last ? " is-new" : ""), () => { us = us.filter(x => x !== n); draw(); f.i.focus(); }); b.append(STK.guy("happy", n), AR.big("", n), h("span", "crew__x", ico("x"))); b.setAttribute("aria-label", "Take " + n + " off"); return b; })); start.disabled = us.length < 3; note.textContent = us.length < 3 ? "Three or more to start. " + (3 - us.length) + " to go." : us.length === 12 ? "Full house. Now be honest." : us.length + " in. Room for " + (12 - us.length) + " more."; keep(s => { s.us = us; }); };
     form.addEventListener("submit", e => { e.preventDefault(); String(f.i.value).split(/[,\n]/).map(clean).filter(Boolean).forEach(n => { n = cap(n); if (us.length >= 12) return AR.toast("Twelve is the limit. Somebody has to stay home.", true); if (us.some(x => x.toLowerCase() === n.toLowerCase())) return AR.toast(n + " is already in.", true); us.push(n); AR.buzz(10); draw(n); say(n + " is in."); }); f.i.value = ""; f.i.focus(); });
-    paint("crew", top("Your friends"), h("p", "sub crew__p", "Who is in the chat? First names only. They stay on this device until you send the list."), form, note, yard, start); draw(); if (lap.matches) f.i.focus();
+    paint("crew", top("Your friends"), h("p", "sub crew__p", "Who is in the chat? First names only. They stay here until you send the list."), form, note, yard, start); draw(); if (lap.matches) f.i.focus();
   }
   const top = (t, ...kids) => { const b = btn("", "th__b", () => go()); b.append(ico("back")); b.setAttribute("aria-label", "All tier lists"); return h("header", "th", b, Object.assign(el("h1", "th__t"), {}).appendChild(AR.big("", t)).parentNode, ...kids); };
 

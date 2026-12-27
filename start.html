@@ -64,6 +64,7 @@
   <section class="pitch" id="pitch" aria-labelledby="pitch-h">
     <div class="stg" id="stg" aria-hidden="true"></div>
     <div class="pitch__say">
+      <a class="how20" href="/how"><span class="how20__o" aria-hidden="true"><i></i><span id="how20"></span></span><span class="how20__t"><b>New here?</b> <span>20 seconds.</span></span></a>
       <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
       <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
       <p class="sub">Free game for your group chat. Worst picks go home every week.</p>
@@ -73,7 +74,7 @@
       <div class="jumbo" id="jumbo" aria-hidden="true"><span class="jumbo__t">Tonight on the line</span><b class="jumbo__n">Pick 3</b></div>
       <div class="floor" id="floor" aria-hidden="true"><div class="floor__row" id="floor-row"></div><i class="floor__line"></i><i class="floor__pit"></i></div>
       <div class="pitch__card" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
-      <p class="pitch__more"><button class="linkbtn" type="button" id="how">How it works</button><span>No money. 18 and up.</span></p>
+      <p class="pitch__more"><button class="linkbtn" type="button" id="how">How it works</button><span>No money. 18 and over.</span></p>
     </div>
   </section>
 
@@ -99,7 +100,7 @@
   </section>
 
   <section class="crew" id="crew" aria-labelledby="crew-h">
-    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Give it something to fight about. One link, everybody is in.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
+    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Pick your 3 first. Then name the group and send one link.</p><a class="btn is-go btn--loud" href="/knockout">Start a group</a></div></div>
   </section>
 
   <section class="four is-new" id="four" aria-labelledby="four-h">
@@ -125,7 +126,7 @@
     <a class="tease tease--news" href="/paper"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">Last night as one loud front page. Fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
   </section>
 
-  <footer class="foot2 fine"><p class="fine__b">Free. No money. No prizes. 18 and up.</p><nav aria-label="More"><a href="/rules">Rules</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/league">The weekly league with real slips</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></nav><p class="fine__s">Exile is a game between friends. Not a sportsbook, not part of any league or team. Coins are free and worth nothing.</p></footer>
+  <footer class="foot2 fine"><p class="fine__b">Free. No money. No prizes. 18 and over.</p><nav aria-label="More"><a href="/rules">Rules</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/league">The weekly league with real slips</a><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></nav><p class="fine__s">Exile is a game between friends. Not a sportsbook, not part of any league or team. Coins are free and worth nothing.</p></footer>
 </main>
 
 <nav class="tab" aria-label="Pages">
@@ -138,13 +139,12 @@
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
-<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (start.js) */if(/has-acct|been/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
 <script defer src="/app.js"></script>
 <script defer src="/art.js"></script>
 <script defer src="/stickers.js"></script>
 <script defer src="/arena.js"></script>
-<script defer src="/pocket.js"></script>
-<script defer src="/rings.js"></script>
+<script>/* the pocket and the rings are for somebody who has been here */if(document.documentElement.classList.contains("been"))document.write('<script defer src="/pocket.js"><\/script><script defer src="/rings.js"><\/script>')</script>
 <script defer src="/start.js"></script>
 </body>
 </html>

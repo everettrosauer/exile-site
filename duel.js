@@ -1,12 +1,14 @@
-/* 1 on 1: "I'll take the other side of that." One friend makes five calls on real lines and names a stake, the link goes to one buddy,
+/* 1 on 1: "I'll take the other side of that." One friend makes five calls on real lines and names a dare ("stake" in the code), the link goes to one buddy,
    and the buddy has the other side of all five. The buddy may steal one call, taps "It's on" and sends the link back, so both have the same fight.
    The link carries everything (#d=...): boards, lines, sides, the number of each line at that time, the stake, first names. No server knows about it.
    Numbers and results come from the boards of the knockout, so a duel settles itself. Every duel this device has seen stays here (AR.store "duels").
+   A link that comes later may only add an answer: a name, a time and one steal. Calls, numbers, names and dare stay the ones this device saved first (see open).
    Words used below: role "a" is the challenger, always on the left. Role "b" is the buddy, always on the right. Side "a" is over (or yes), "b" is under (or no). */
 (function(){
   "use strict";
   const {$, el} = EX, {h, btn, ico} = AR, root = $("duel"), NEED = 5, LEAST = 3, KEEP = "duels", MIN = 60e3, LAP = matchMedia("(min-width:1000px)");
-  const S = {view:"", all:null, by:new Map(), board:new Map(), picks:[], stake:null, own:"", league:"all", more:0, rec:null, d:null, steal:-1, file:null, tick:0, last:"", busy:false, vs:""};
+  const liked = () => [EX.q.get("league"), AR.store.get("league")].find(g => g === "nfl" || g === "nba") || "all";
+  const S = {view:"", all:null, by:new Map(), board:new Map(), picks:[], stake:null, own:"", league:liked(), more:0, rec:null, d:null, steal:-1, file:null, tick:0, last:"", busy:false, vs:""};
   const say = t => { $("duel-say").textContent = t; }, other = s => s === "a" ? "b" : "a", foe = r => r === "a" ? "b" : "a", snd = (n, o) => { try { AR.snd(n, o); } catch (_) {} };
 
   /* What the loser does. Free, harmless, done in a day, and it reads on after "The loser". */
@@ -40,7 +42,7 @@
       const d = {id, from:name_(from) || "A friend", stake:whole(stake, 0, STAKES.length - 1) ? stake : 0, calls:[]}; if (typeof stake === "string"){ const t = stake_(stake); d.stake = t && !MONEY.test(t) && !DRINK.test(t) ? t : 0; }
       for (const c of calls){ if (!Array.isArray(c) || !whole(c[0], 0, boards.length - 1) || typeof c[1] !== "string" || !/^m?\d{1,3}$/.test(c[1]) || (c[2] !== 0 && c[2] !== 1) || typeof c[3] !== "number" || !Number.isFinite(c[3]) || Math.abs(c[3]) > 999 || (c[3] * 2) % 1) return null; d.calls.push({b:boards[c[0]], l:c[1], s:c[2] ? "b" : "a", n:c[3]}); }
       if (new Set(d.calls.map(c => c.b + "." + c.l)).size !== NEED) return null;
-      if (to !== undefined){ if (!Array.isArray(to) || to.length !== 5 || !whole(to[1], -1, NEED - 1) || !whole(to[2], 1.7e9, 4e9) || !whole(to[3], 0, 31) || !/^[a-z0-9]{4}$/.test(to[4])) return null; d.to = {name:name_(to[0]) || "Your buddy", steal:to[1], at:to[2], out:to[3], tag:to[4]}; }
+      if (to !== undefined){ if (!Array.isArray(to) || to.length !== 5 || !whole(to[1], -1, NEED - 1) || !whole(to[2], 1.7e9, 4e9) || !whole(to[3], 0, 31) || !/^[a-z0-9]{4}$/.test(to[4])) return null; const n = name_(to[0]) || "Your buddy"; d.to = {name:n === d.from ? cut(n, 13) + "2" : n, steal:to[1], at:to[2], out:to[3], tag:to[4]}; }
       return d;
     } catch (_) { return null; }
   }
@@ -66,7 +68,7 @@
   function judge(d, i){
     const c = d.calls[i], l = lineOf(c), mine = sideOf(d, i, "a"), b = S.board.get(c.b), x = {i, l, mine, st:"pre", win:null, p:.5, v:null, sure:false, why:""};
     if (!l) return Object.assign(x, b ? {st:"out", sure:true, why:"That line is gone"} : {st:"wait"});
-    if (d.to && ((d.to.out >> i & 1) || Date.parse(l.starts) <= d.to.at * 1000)) return Object.assign(x, {st:"out", sure:true, why:"Started before the bell"});
+    if (d.to && Date.parse(l.starts) <= d.to.at * 1000) return Object.assign(x, {st:"out", sure:true, why:"Started before the bell"});      /* the clock decides, not the bits in the link: anybody could write those */
     const n = l.now, post = !!(n && n.state === "post") || !!(b && b.status === "final"); x.v = n ? n.v : null; let r = l.result;
     if (r === "void") return Object.assign(x, {st:"push", sure:true, why:l.why || "No result"});
     if (l.was !== undefined){ r = null; if (l.kind !== "spread"){ if (n && n.v !== null && n.v !== undefined) r = n.v > c.n ? "a" : post ? (n.v < c.n ? "b" : "even") : null; } else { const m = gap(l); if (post && m !== null) r = m > -c.n ? "a" : m < -c.n ? "b" : "even"; } if (post && !r) r = "even"; }
@@ -108,7 +110,7 @@
   const what = l => l.kind === "spread" ? l.what : l.line + " " + AR.stat(l.what);
   function flag(d, x, role){ const s = role === "a" ? x.mine : other(x.mine), l = x.l, won = x.win === role, lost = x.win && x.win !== role, up = !x.win && x.st === "live" && (role === "a" ? x.p > .5 : x.p < .5); return h("span", "du-flag du-flag--" + role + (won ? " is-won" : lost ? " is-lost" : up ? " is-up" : ""), l ? AR.mark(l, s) : null, el("b", null, l ? short(l, s) : "")); }
   function row(d, x, o){
-    o = o || {}; const l = x.l, c = d.calls[x.i], stolen = (d.to ? d.to.steal : S.steal) === x.i; if (!l) return h("div", "du-call is-out", h("span", "du-call__top", h("span", "du-call__m", h("span", "du-call__t", el("b", "du-call__n", x.st === "wait" ? "Loading" : "Gone"), el("small", null, x.why)))));
+    o = o || {}; const l = x.l, c = d.calls[x.i], stolen = (d.to ? d.to.steal : S.steal) === x.i; if (!l) return h("div", "du-call is-out", h("span", "du-call__top", h("span", "du-call__m", h("span", "du-call__t", el("b", "du-call__n", x.st === "wait" ? "One sec" : "Gone"), el("small", null, x.why)))));
     const v = AR.view(l), lean = x.st === "out" || x.st === "push" ? "" : x.win ? " to-" + x.win : x.st === "live" && Math.abs(x.p - .5) > .03 ? " to-" + (x.p > .5 ? "a" : "b") : "", b = btn("", "du-call is-" + x.st + lean + (stolen ? " is-stolen" : "") + (o.steal ? " can" : ""), o.steal || (() => AR.peek(x.st === "push" ? Object.assign({}, l, {now:null, result:null}) : l, {}))); b.style.setProperty("--i", x.i); b.dataset.i = x.i; b.disabled = !!o.off;
     const m = h("span", "du-call__m", pic(l), h("span", "du-call__t", loud("du-call__n", last(l)), el("small", null, what(l)))); if (stolen) m.append(h("i", "du-stole", "Stolen"));
     b.append(h("span", "du-call__top", flag(d, x, "a"), m, flag(d, x, "b")));
@@ -118,7 +120,7 @@
     if (l.was !== undefined && x.st !== "out") b.append(el("small", "du-call__s is-moved", "Locked at " + Math.abs(c.n) + ". The books say " + Math.abs(l.was) + " now."));
 b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". " + nameOf(d, "b") + ": " + short(l, other(x.mine)) + "." + (x.win ? " " + nameOf(d, x.win) + " has it." : "") + (o.steal ? (stolen ? " Stolen. Tap to give it back" : " Tap to steal it") : ""))); return b;
   }
-  const paper = (d, o) => { o = o || {}; const n = h("div", "du-paper" + (o.paid ? " is-paid" : ""), el("small", "du-paper__h", o.head || "What is at stake"), h("p", null, el("b", null, o.who || "The loser"), " " + stakeOf(d) + "."), h("span", "du-paper__f", h("span", null, el("i", null, d.from), el("small", null, "signed")), h("span", null, el("i", null, d.to ? d.to.name : "Sign here"), el("small", null, d.to ? "signed" : "not yet")))); if (o.paid) n.append(h("span", "du-paper__s", STK.stamp("Paid"))); return n; };
+  const paper = (d, o) => { o = o || {}; const n = h("div", "du-paper" + (o.paid ? " is-paid" : ""), el("small", "du-paper__h", o.head || "The dare"), h("p", null, el("b", null, o.who || "The loser"), " " + stakeOf(d) + "."), h("span", "du-paper__f", h("span", null, el("i", null, d.from), el("small", null, "signed")), h("span", null, el("i", null, d.to ? d.to.name : "Sign here"), el("small", null, d.to ? "signed" : "not yet")))); if (o.paid) n.append(h("span", "du-paper__s", STK.stamp("Paid"))); return n; };
 
   /* ---------- the pages ---------- */
   function show(view, ...kids){ S.view = view; S.sig = ""; clearTimeout(S.timer); root.className = "is-" + view; AR.fill(root, ...kids); window.scrollTo(0, 0); }
@@ -129,7 +131,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
 
   function home(){
     at(""); S.rec = S.d = null; const list = book(), go = AR.btnIco("bolt", "Call somebody out", "btn btn--loud btn--wide is-go", start);
-    const steps = h("ol", "du-steps", ...[["swap", "You make 5 calls"], ["send", "Your buddy gets the other side"], ["cup", "The loser does the stake"]].map(([k, t], i) => h("li", null, h("span", "du-steps__i", ico(k), el("b", null, String(i + 1))), el("span", null, t))));
+    const steps = h("ol", "du-steps", ...[["swap", "You make 5 calls"], ["send", "Your buddy gets the other side"], ["cup", "The loser does the dare"]].map(([k, t], i) => h("li", null, h("span", "du-steps__i", ico(k), el("b", null, String(i + 1))), el("span", null, t))));
     show("home", h("section", "du-home", h("div", "du-post du-post--home", h("div", "du-post__t", el("h1", "du-h1", "1 on 1"), el("p", "du-line", "Five calls. Your buddy gets the other side.")), faces(SAMPLE, [h("span", "du-plate du-plate--a", "Maya"), h("span", "du-plate du-plate--b", "Jake")]), h("div", "du-post__go", go)), h("div", "du-home__s", steps, list.length ? mine(list) : null)));
     if (list.length) refresh(list);
   }
@@ -145,10 +147,12 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   /* ---------- make it: five cards, then the stake and a name ---------- */
   const open_ = l => !AR.shut_(l), free = () => (S.all || []).filter(l => open_(l) && (S.league === "all" || l.league === S.league)), picked = l => { const p = S.picks.find(x => x.l.k === l.k); return p ? p.s : null; };
   async function make(){
+    const my = S.turn = (S.turn || 0) + 1, here = () => S.view === "make" && S.turn === my;      /* three fast taps start this three times: only the last one goes on */
     show("make", h("div", "du-make__h", h("div", null, el("h1", "du-h2", S.vs ? "Five for " + S.vs : "Make five calls"), el("p", "du-line", "Tap over or under. Your buddy gets the other side.")), h("div", "du-make__f", el("span", "skel du-skel--seg"))), h("div", "duo du-duo", h("div", null, h("div", "kgrid", ...Array.from({length:6}, () => el("span", "skel du-skel--card")))), h("div", "kbar du-tray", el("span", "skel du-skel--tray"))));
-    try { S.all = await ask(); } catch (e) { if (S.view !== "make") return; AR.fill(root, none("The lines did not load", e.message, btn("Try again", "btn is-go", make))); return; } if (S.view !== "make") return;
-    S.picks = S.picks.map(p => ({l:S.by.get(p.l.k), s:p.s})).filter(p => p.l && open_(p.l)); if (S.league !== "all" && !free().length) S.league = "all"; if (free().length < NEED){ AR.fill(root, none("No lines right now", "New ones come every morning. Come back then and start something.", Object.assign(el("a", "btn is-go", "All games"), {href:"/games"}))); return; }
+    try { S.all = await ask(); } catch (e) { if (!here()) return; AR.fill(root, none("The lines did not load", e.message, btn("Try again", "btn is-go", make))); return; } if (!here()) return;
+    S.picks = S.picks.map(p => ({l:S.by.get(p.l.k), s:p.s})).filter(p => p.l && open_(p.l)); const few = S.league === "all" ? NEED : free().length, dry = few < NEED ? S.league : ""; if (dry) S.league = "all"; if (free().length < NEED){ AR.fill(root, none("No lines right now", "New ones come every morning. Come back then and start something.", Object.assign(el("a", "btn is-go", "All games"), {href:"/games"}))); return; }
     const both = new Set(S.all.filter(open_).map(l => l.league)).size > 1; if (both){ const seg = AR.leagues(S.league, k => { S.league = k; S.more = 0; cards(); }, [["all", "All"]]); seg.prepend(seg.lastChild); root.querySelector(".du-make__f").replaceChildren(seg); } else root.querySelector(".du-make__f").remove();
+    if (dry) root.querySelector(".du-make__h .du-line").textContent = (few ? "Only " + AR.plural(few, dry.toUpperCase() + " line") + " left, so here is everything." : "No " + dry.toUpperCase() + " lines left right now, so this is " + (dry === "nba" ? "football" : "basketball") + ".") + " Your buddy gets the other side.";
     cards(); tray();
   }
   const FAME = l => (l.kind === "prop" ? 0 : 1);
@@ -172,7 +176,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     S.fresh = null; snd("flip"); AR.buzz([10, 30, 10]); tray(true); cards();
   }
   function tray(all){
-    const box = root.querySelector(".du-tray"); if (!box) return; const n = S.picks.length, ready = n === NEED, word = ready ? "Set the stake" : n ? "Pick " + (NEED - n) + " more" : "Deal me five", again = n ? AR.btnIco("dice", ready ? "New five" : "Deal the rest", "btn btn--ghost btn--small du-deal", deal) : null;
+    const box = root.querySelector(".du-tray"); if (!box) return; const n = S.picks.length, ready = n === NEED, word = ready ? "Pick the dare" : n ? "Pick " + (NEED - n) + " more" : "Deal me five", again = n ? AR.btnIco("dice", ready ? "New five" : "Deal the rest", "btn btn--ghost btn--small du-deal", deal) : null;
     AR.tray(box, {picks:S.picks.map(p => ({l:p.l, s:p.s, key:p.l.k})), need:NEED, max:NEED, title:"Your five", word, ready:ready || !n, go:ready ? stake : deal, drop:off, id:"du-go", fresh:S.fresh, extra:again}); if (!n){ const b = $("du-go"); b.prepend(ico("dice")); } box.classList.toggle("is-deal", !!all); document.body.classList.add("has-tray");
   }
 
@@ -228,7 +232,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     let out = 0; d.calls.forEach((c, i) => { if (begun(lineOf(c))) out |= 1 << i; }); if (NEED - d.calls.filter((_, i) => out >> i & 1).length < LEAST){ offed(d, d.calls.filter((_, i) => out >> i & 1).length); return; }
     const x = Object.assign({}, d, {to:{name:n === d.from ? cut(n, 13) + "2" : n, steal:out >> Math.max(0, S.steal) & 1 ? -1 : S.steal, at:Math.floor(AR.now() / 1000), out, tag:mix(4)}}), rec = {k:key(x), code:pack(x), role:"b", at:Date.now(), sent:false}; keep(rec); at(rec.code); S.busy = true; await bell(x); S.busy = false; fight(x, rec);
   }
-  const bell = (d, mine) => { snd("horn"); const a = head(d, "a", "smug"), b = head(d, "b", "smug"); return AR.boom({title:"It's on", text:mine && d.to.steal >= 0 ? d.to.name + " is in, and stole one of your calls." : d.from + " against " + d.to.name + ". Five calls. One stake.", art:[h("span", "du-boom", h("span", null, a), h("span", null, b))], confetti:90, ms:2100}); };
+  const bell = (d, mine) => { snd("horn"); const a = head(d, "a", "smug"), b = head(d, "b", "smug"); return AR.boom({title:"It's on", text:mine && d.to.steal >= 0 ? d.to.name + " is in, and stole one of your calls." : d.from + " against " + d.to.name + ". Five calls. One dare.", art:[h("span", "du-boom", h("span", null, a), h("span", null, b))], confetti:90, ms:2100}); };
 
   /* ---------- the fight: a tug of war over the exile pit ---------- */
   function fight(d, rec){
@@ -253,7 +257,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
     P.head.replaceChildren(plate("a"), h("span", "du-score__m", mid), plate("b")); if (was) ["a", "b"].forEach(r => { if (s[r] > was[r]){ const n = P.head.querySelector(".du-score__" + r + " .n"); n.classList.add("is-pop"); snd("coin"); } });
     const k = Math.sign(s.pull) * Math.pow(Math.abs(s.pull), .75); S.ring.style.setProperty("--k", (-k).toFixed(3)); S.ring.classList.toggle("is-live", s.live && !s.over); S.ring.classList.toggle("is-over", !!s.over && !!s.win); S.ring.dataset.win = s.win || "";
     ["a", "b"].forEach(r => { const m = s.over ? (s.win === r ? "happy" : s.win ? "dead" : "sad") : mood(r, s); if (S.mood[r] !== m){ S.mood[r] = m; S.men[r].querySelector(".du-head").replaceChildren(head(d, r, m)); } S.men[r].style.setProperty("--lean", ((r === "a" ? 1 : -1) * -k * 9).toFixed(1) + "deg"); });
-    const lead = s.pull > .06 ? "a" : s.pull < -.06 ? "b" : "", line = !has(d) ? (S.err ? S.err : "Getting the numbers") : s.over ? "" : !s.begun ? (first ? "Both guys grab the rope. First game " + AR.when(first.l.starts) + "." : "Waiting for the first game.") : lead ? you(lead) + (lead === me ? " are" : " is") + " pulling" + (Math.abs(s.pull) > .5 ? " hard" : "") + ". " + (lead === me ? nameOf(d, foe(me)) + " smells the pit." : me ? "Dig in." : nameOf(d, foe(lead)) + " is sliding.") : "Dead even. Nobody blinks.";
+    const lead = s.pull > .06 ? "a" : s.pull < -.06 ? "b" : "", line = !has(d) ? (S.err ? S.err : "Getting the numbers") : s.over ? "" : !s.begun ? (first ? "Both sides grab the rope. First game " + AR.when(first.l.starts) + "." : "Waiting for the first game.") : lead ? you(lead) + (lead === me ? " are" : " is") + " pulling" + (Math.abs(s.pull) > .5 ? " hard" : "") + ". " + (lead === me ? nameOf(d, foe(me)) + " smells the pit." : me ? "Dig in." : nameOf(d, foe(lead)) + " is sliding.") : "Dead even. Nobody blinks.";
     P.word.textContent = line; P.word.hidden = !line; S.ring.setAttribute("aria-label", nameOf(d, "a") + " " + s.a + ", " + nameOf(d, "b") + " " + s.b + ". " + (line || "The duel is over.")); if (line !== S.last){ S.last = line; say(line); }
     const rows = s.c.map(x => row(d, x)); P.l.replaceChildren(h("div", "du-names", el("span", null, you("a")), el("span", null, you("b"))), ...rows.slice(0, 3)); P.r.replaceChildren(h("div", "du-names du-names--lap", el("span", null, you("a")), el("span", null, you("b"))), ...rows.slice(3));
     AR.fill(P.need, s.over || !has(d) ? null : [needs(d, s, "a", me), needs(d, s, "b", me)]); top(d, rec, s, me); P.act.parentNode.classList.toggle("is-end", !!s.over); const h1 = P.act.parentNode.querySelector("h1.sr"); if (h1) h1.hidden = !!s.over;
@@ -275,8 +279,9 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
       if (w){ const p = paper(d, {head:"It is official", who:nameOf(d, l), paid:rec.paid}); if (owed) p.append(btn("Paid", "btn btn--small du-pay", () => { patch(rec, {paid:true}); snd("stamp"); AR.buzz([30, 40]); S.sig = ""; paint(); AR.toast(l === me ? "Debt settled. Head up." : "Marked as paid. Honor restored."); })); kids.push(p); }
       acts.push(AR.btnIco("send", "Share the result", "btn btn--loud btn--wide is-go", q), AR.btnIco("swap", "Rematch", "btn btn--wide", () => rematch(d, me || "a")));
     } else if (rec.role === "w") kids.push(h("div", "pan du-ask", el("h2", null, "Who are you?"), h("div", "du-ask__b", ...["a", "b"].map(r => { const b = btn("", "du-ask__g", () => { rec.role = r; keep(rec); S.sig = ""; paint(); }); b.append(head(d, r, "happy"), el("b", null, nameOf(d, r))); return b; })), el("p", "sub", "Just watching? Then sit back.")));
-    else if (rec.role === "b" && !rec.sent){ const q = share(d, "on"); kids.push(h("div", "du-send", h("p", null, el("b", null, "One more tap. "), "Send it back so " + d.from + (d.to.steal >= 0 ? " sees your steal." : " knows it's on.")), AR.btnIco("send", "Send it back", "btn btn--loud btn--wide is-go", async () => { const r = await q(); if (r !== "no" && r !== "hand"){ patch(rec, {sent:true}); S.sig = ""; paint(); } }))); }
+    else if (rec.role === "b" && !rec.sent){ const q = share(d, "on"); kids.push(h("div", "du-send", h("p", null, el("b", null, "One more tap. "), "Send it back" + (s.begun ? " so " : " before kickoff, so ") + d.from + (d.to.steal >= 0 ? " sees your steal." : " knows it's on.")), AR.btnIco("send", "Send it back", "btn btn--loud btn--wide is-go", async () => { const r = await q(); if (r !== "no" && r !== "hand"){ patch(rec, {sent:true}); S.sig = ""; paint(); } }))); }
     else { const q = share(d, rec.role === "b" ? "on" : "fight", s); acts.push(AR.btnIco("send", rec.role === "b" ? "Send it back again" : "Share the fight", "btn btn--ghost btn--wide", q)); }
+    if (rec.late) kids.push(h("p", "du-tip is-late", ico("clock"), h("span", null, el("b", null, "Came in after kickoff. "), "The link says " + d.to.name + " was in at " + AR.short(new Date(d.to.at * 1000).toISOString()) + ". You decide.")));
     AR.fill(P.top, ...kids); AR.fill(P.stk, s.over ? null : h("div", "du-stk", h("small", null, "The loser"), el("b", null, stakeOf(d) + "."))); acts.push(btn("All your duels", "linkbtn du-all", home)); AR.fill(P.act, ...acts);
   }
   /* same people, fresh lines, sides turned around: who had the over gets the under. The same men where they have a line again */
@@ -303,12 +308,20 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   }
 
   /* ---------- which page: from the address, and from what this device knows about the duel in it ---------- */
-  async function open(d, rec){
-    const all = book(), own = all.find(r => r.role === "a" && (r.k === d.id || r.k.startsWith(d.id + "."))), known = rec || rec_(key(d));
-    if (!d.to){ const got = all.find(r => r.k.startsWith(d.id + ".")); if (got){ at(got.code); fight(read(got.code), got); return; } at(pack(d)); if (own) sent(d, own); else poster(d); return; }
-    at(pack(d)); if (known){ fight(d, known); return; }
-    if (own){ const r = {k:key(d), code:pack(d), role:"a", at:Date.now()}; if (rec_(d.id)) drop(d.id); keep(r); await bell(d, true); fight(d, r); return; }      /* the link came back: now both have the same fight */
-    fight(d, {k:key(d), code:pack(d), role:"w", at:Date.now()});
+  /* the duel without its answer, cleaned until it does not change any more: two links are the same duel when this is the same */
+  const firm = d => { let c = pack(Object.assign({}, d, {to:undefined})); for (let i = 0; i < 5; i++){ const x = read(c), n = x ? pack(x) : c; if (n === c) break; c = n; } return c; };
+  const saved = x => { at(x.r.code); if (x.d.to) fight(x.d, x.r); else sent(x.d, x.r); };
+  function fake(x){ S.d = null; at(x ? x.r.code : ""); show("broken", none("Nice try", "Somebody changed this link. " + (x ? "The duel you " + (x.r.role === "b" ? "said yes to" : "sent") + " is safe on this phone, call for call." : "Ask for the real one."), x ? btn("Show the real one", "btn btn--loud is-go", () => saved(x)) : null, btn("Your duels", "btn btn--ghost", home))); }
+  async function open(d){
+    const kin = book().filter(r => r.k === d.id || r.k.startsWith(d.id + ".")).map(r => ({r, d:read(r.code)})).filter(x => x.d), on = kin.filter(x => x.d.to), key_ = firm(d), pal = d.to && d.to.name;
+    if (kin.length && !kin.some(x => firm(x.d) === key_)){ fake(on[0] || kin[0]); return; }
+    const got = d.to ? kin.find(x => x.r.k === key(d)) || on.find(x => x.d.to.name === pal) : on[0] || kin[0];      /* one name, one answer: the first one counts */
+    if (got){ saved(got); if (d.to && got.r.k !== key(d)) AR.toast((got.r.role === "b" ? "You" : pal) + " said yes once already. The first one counts."); return; }
+    at(pack(d)); if (!d.to){ poster(d); return; }
+    S.d = d; wait(); try { await ask(boardsOf(d)); } catch (e) { if (S.d === d && S.view === "load") show("err", none("The ring lights are out", e.message, btn("Try again", "btn is-go", () => open(d)))); return; } if (S.d !== d || S.view !== "load") return;
+    const yes = d.to.at * 1000, starts = d.calls.map(lineOf).filter(Boolean).map(l => Date.parse(l.starts)); if (yes > AR.now() + 10 * MIN || NEED - starts.filter(t => t <= yes).length < LEAST){ fake(kin[0]); return; }      /* our own button never says yes tomorrow, and never to fewer than three */
+    if (!kin.some(x => x.r.role === "a")){ fight(d, {k:key(d), code:pack(d), role:"w", at:Date.now()}); return; }
+    const r = {k:key(d), code:pack(d), role:"a", at:Date.now()}; if (starts.some(t => t > yes && t <= AR.now())) r.late = true; if (rec_(d.id)) drop(d.id); keep(r); await bell(d, true); if (S.d === d) fight(d, r);      /* the link came back: now both have the same fight */
   }
   function route(){
     AR.shut(); const m = /[#&]d=([^&]*)/.exec(location.hash); if (!m){ home(); return; } const d = read(m[1]); if (d){ open(d); return; }

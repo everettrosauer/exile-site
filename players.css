@@ -69,7 +69,7 @@
 
 /* all the teams, a row of helmets or balls */
 .pl-rail{gap:9px} .pl-rail>.skel{width:84px;height:88px;border-radius:19px}
-.tm{display:grid;justify-items:center;gap:5px;width:84px;padding:9px 0 10px;border-radius:19px;background:radial-gradient(80% 70% at 50% 24%,color-mix(in srgb,var(--g) 40%,transparent),transparent 76%),linear-gradient(180deg,var(--c1),color-mix(in srgb,var(--c1) 46%,#0F1B66));box-shadow:var(--ring),0 4px 0 rgba(3,8,40,.72);color:#fff;text-decoration:none;transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent} .tm:active{transform:translateY(4px);box-shadow:var(--ring)}
+.tm{position:relative;display:grid;justify-items:center;gap:5px;width:84px;padding:9px 0 10px;border-radius:19px;background:radial-gradient(80% 70% at 50% 24%,color-mix(in srgb,var(--g) 40%,transparent),transparent 76%),linear-gradient(180deg,var(--c1),color-mix(in srgb,var(--c1) 46%,#0F1B66));box-shadow:var(--ring),0 4px 0 rgba(3,8,40,.72);color:#fff;text-decoration:none;transition:transform .1s,box-shadow .1s;-webkit-tap-highlight-color:transparent} .tm:active{transform:translateY(4px);box-shadow:var(--ring)}
 .tm__m .art{display:block;width:70px;height:auto;filter:drop-shadow(0 6px 5px rgba(3,7,36,.5));transition:transform .3s var(--spring)} .tm__m .art--bball{width:76px} .tm b{font:800 .98rem/1 var(--num);letter-spacing:.06em;text-shadow:0 1px 3px rgba(3,7,36,.85)} .tm:hover .art{transform:scale(1.1) rotate(-4deg)}
 
 /* the ten faces */
@@ -116,7 +116,7 @@ i.fc{background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.14
 /* the search: one man alone gets the big card, and the teams that fit */
 .pl-one{display:grid;justify-items:center;gap:26px;padding:6px 0 10px} .pl-mates{width:100%;min-width:0} .pl-mates>.hd{margin-top:0} .fc .fc__k--pos{font-size:1.22rem;letter-spacing:.02em}
 @media (min-width:900px){.pl-one{grid-template-columns:234px minmax(0,1fr);align-items:start;gap:30px} .pl-mates>.hd{margin-top:-58px}}
-.tmr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none} .hd .tmb{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;padding:0 13px 0 7px;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:var(--ring);color:#fff} .tmb .art{width:42px;height:auto}
+.tmr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none} .hd .tmb{position:relative;display:inline-flex;align-items:center;gap:7px;flex:none;min-height:44px;padding:0 13px 0 7px;border-radius:14px;background:rgba(255,255,255,.12);box-shadow:var(--ring);color:#fff} .tmb .art{width:42px;height:auto}
 
 /* the standings */
 i.tb{display:block;height:300px;border-radius:24px;margin-top:16px} .tbh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px} .backl{display:inline-flex;align-items:center;gap:3px;min-height:44px;padding-right:10px;color:var(--blue-2);font:600 .92rem/1 var(--ui);text-decoration:none} .backl:hover{color:#fff}

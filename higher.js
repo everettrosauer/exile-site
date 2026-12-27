@@ -51,7 +51,7 @@
   const val = (r, k) => { const v = k === "num" ? (r.num === "" || r.num === null ? null : Number(r.num)) : ["ht", "wt", "age", "exp"].includes(k) ? r[k] : r.s ? r.s[k] : null; return v === undefined || v === null || !isFinite(v) ? null : Number(v); };
 
   /* ---------- what is kept on this device: today's tries, and the best run ever ---------- */
-  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = AR.dare(), theirs = dare && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = dare ? [dare.name, dare.score, EX.q.get("try"), EX.q.get("day")].join(" ") : "";
+  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = (d => d && d.score <= 100 ? d : null)(AR.dare()), theirs = dare && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = dare ? [dare.name, dare.score, EX.q.get("try"), EX.q.get("day")].join(" ") : "";
   const same = () => !!theirs && theirs.day === S.day && theirs.league === S.league, order = m => "higher " + S.league + " " + S.day + " try " + (m.as || m.t);      /* as: this try runs in a friend's order */
   const book = () => { const s = AR.store.get(GAME); return s && s.day === S.day ? s : {day:S.day}; };
   const mine = () => Object.assign({t:1, run:0, live:true, best:0, plays:0}, book()[S.league]);
@@ -70,7 +70,7 @@
     const best = S.best, max = Math.max(10, S.run + 3, best + 2, dare ? dare.score + 2 : 0), at = v => Math.min(100, v / max * 100) + "%";
     if (!bar){ const flame = el("span", "rb__f"), n = el("b", "n rb__n", "0"), fill = el("i", "rb__fill"), mark = h("span", "rb__best", el("small")), flag = dare ? h("span", "rb__flag", flagArt(), el("small", null, dare.name + " " + dare.score)) : null; bar = {box:h("div", "rb", flame, n, h("div", "rb__t", fill, mark, flag, el("small", "rb__hint", "One miss and you are out"))), flame, n, fill, mark, flag}; bar.box.setAttribute("role", "img"); bar.track = bar.box.lastChild; }
     const f = S.run >= 30 ? 30 : S.run >= 14 ? 14 : S.run >= 7 ? 7 : S.run >= 3 ? 3 : 1; if (bar.was !== f){ bar.was = f; bar.flame.replaceChildren(STK.flame(f)); } bar.flame.classList.toggle("is-cold", !S.run); bar.track.querySelector(".rb__hint").hidden = !!(S.run || best || dare);
-    bar.track.querySelectorAll(".rb__tick").forEach(t => t.remove()); for (let k = 5; k < max; k += 5){ const t = el("i", "rb__tick" + (S.run >= k ? " is-past" : "")); t.style.left = at(k); bar.fill.after(t); } bar.n.textContent = String(S.run); bar.box.style.setProperty("--v", at(S.run)); bar.mark.hidden = !best; bar.mark.style.left = at(best); bar.mark.firstChild.textContent = "Best " + best; bar.mark.classList.toggle("is-past", S.run > best); bar.mark.classList.toggle("is-left", best / max > .8);
+    bar.track.querySelectorAll(".rb__tick").forEach(t => t.remove()); for (let s = Math.max(5, Math.ceil(max / 50) * 5), k = s; k < max; k += s){ const t = el("i", "rb__tick" + (S.run >= k ? " is-past" : "")); t.style.left = at(k); bar.fill.after(t); } bar.n.textContent = String(S.run); bar.box.style.setProperty("--v", at(S.run)); bar.mark.hidden = !best; bar.mark.style.left = at(best); bar.mark.firstChild.textContent = "Best " + best; bar.mark.classList.toggle("is-past", S.run > best); bar.mark.classList.toggle("is-left", best / max > .8);
     if (bar.flag){ bar.flag.style.left = at(dare.score); bar.flag.classList.toggle("is-past", S.run > dare.score); bar.flag.classList.toggle("is-left", dare.score / max > .7); }
     bar.box.setAttribute("aria-label", "Run " + S.run + (best ? ", your best is " + best : "") + (dare ? ", " + dare.name + " got " + dare.score : "")); return bar.box;
   }
@@ -82,7 +82,7 @@
     const t = ART.team(r.t, S.league), n = h("article", "pl" + (hide ? " is-hid" : ""), h("span", "pl__art", ART.jersey(r.t, r.num, S.league, last(r))), h("div", "pl__t", el("span", "pl__first", r.first || ""), AR.big("", last(r)), el("span", "pl__team", t.nick + " " + r.pos)), h("div", "slot", el("b", "n slot__n"), el("small", "slot__u")));
     n.dataset.t = r.t; AR.dye(n, r.t, S.league); n.num = n.querySelector(".slot__n"); n.unit = n.querySelector(".slot__u"); n.r = r; set(n, c, v, hide); return n;
   }
-  function set(n, c, v, hide, told){ n.classList.toggle("is-hid", !!hide); n.unit.textContent = c.unit; const t = hide ? "?" : c.show(v); n.num.replaceChildren(t); n.num.style.setProperty("--len", Math.max(3, t.length)); n.setAttribute("aria-label", n.r.name + ". " + (hide ? "Hidden" : t + " " + c.unit));
+  function set(n, c, v, hide, told){ n.classList.toggle("is-hid", !!hide); n.unit.textContent = c.unit; const t = hide ? "?" : c.show(v); n.num.replaceChildren(t); n.num.style.setProperty("--len", Math.max(3, t.length)); n.setAttribute("aria-label", n.r.name.replace(/\.$/, "") + ". " + (hide ? "Hidden" : t + " " + c.unit));
     const old = n.querySelector(".pl__no"), top = !hide && S.lead && S.lead[c.k] && S.lead[c.k].indexOf(n.r.id) + 1; if (old) old.remove(); if (top > 1 || (top && told)) n.querySelector(".pl__art").append(el("span", "pl__no" + (top === 1 ? " is-first" : ""), (top === 1 ? "Most" : top + ["th", "st", "nd", "rd"][top > 3 ? 0 : top]) + " in the " + S.league.toUpperCase())); }
   /* the slot machine: every digit is a strip that runs and stops, the left one first */
   function reels(n, text, ms){
@@ -147,7 +147,7 @@
     if (S.prize && !fresh){ prize.append(AR.prize(S.prize)); return; }
     if (!fresh && !run && !mine().plays) return;
     try { const r = await AR.arcade("score", {game:GAME, league, day:S.day, points:Math.min(1000, run * 10), detail:{run}}); S.prize = {xp:r.xp, gained:r.gained, level:r.level, flame:r.flame, badges:r.badges || []}; keep({prize:S.prize}); if (S.phase === "over" && S.league === league && prize.isConnected) prize.append(AR.prize(S.prize), r.rank && r.of > 1 ? h("p", "hi-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", Object.assign(el("a", null, "See the ranks"), {href:"/ranks?game=" + GAME + "&league=" + league})) : ""); }
-    catch (x) { if (S.phase === "over" && prize.isConnected) prize.append(h("div", "pan hi-oops", el("p", null, "This run is safe on this phone, but it did not save yet."), btn("Save it", "btn btn--small", () => over(false)))); }
+    catch (x) { if (S.phase === "over" && prize.isConnected) prize.append(h("div", "pan hi-oops", el("p", null, "This run is only here so far. Save it and it counts."), btn("Save it", "btn btn--small", () => over(false)))); }
   }
   /* a friend's link opens on the friend: who, how many, one button */
   function faceOff(){

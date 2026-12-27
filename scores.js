@@ -143,7 +143,7 @@
       if (show){ if (w && w.score !== null && w.score !== undefined && w.score !== t.score && !quiet){ AR.roll(P[k + "n"], w.score, t.score); if (t.score > w.score) boom(c, k, w.score, t.score); } else if (P[k + "n"].textContent !== String(t.score)) P[k + "n"].textContent = String(t.score); }
       P[k + "r"].textContent = t.rec || ""; P[k + "b"].hidden = !(st === "in" && g.poss === t.t);
     });
-    once(c, "chip", [st, g.clock, heat], () => { P.chip.className = "gm__chip gm__chip--" + st; P.chip.replaceChildren(...(st === "in" ? [el("i", "livedot"), g.clock || "Live"] : st === "post" ? [g.clock || "Final", lg === "nfl" && !/^To/.test(SC.when(g.starts)) ? el("small", "gm__day", new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts))) : null].filter(Boolean) : st === "off" ? [g.clock] : [g.tbd ? "Time not set" : SC.when(g.starts)])); });
+    once(c, "chip", [st, g.clock, heat, SC.when(g.starts)], () => { P.chip.className = "gm__chip gm__chip--" + st; P.chip.replaceChildren(...(st === "in" ? [el("i", "livedot"), g.clock || "Live"] : st === "post" ? [g.clock || "Final", lg === "nfl" && !/^To/.test(SC.when(g.starts)) ? el("small", "gm__day", new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts))) : null].filter(Boolean) : st === "off" ? [g.clock] : [g.tbd ? "Time not set" : SC.when(g.starts)])); });
     once(c, "mid", [st, g.starts, g.tbd, st === "pre" && Math.floor((Date.parse(g.starts) - AR.now()) / 864e5) < 1], () => {
       if (st !== "pre"){ P.mid.replaceChildren(); P.mid.hidden = true; return; } P.mid.hidden = false; const soon = !g.tbd && Date.parse(g.starts) - AR.now() < 864e5, t = Date.parse(g.starts), ct = el("span", "gm__ct n");
       P.mid.replaceChildren(...(g.tbd ? [el("b", "gm__tm", "TBD")] : [el("b", "gm__tm", AR.time(g.starts)), soon ? (t > AR.now() ? AR.count(ct, g.starts, () => load(true)) : (ct.textContent = "Any second now", ct)) : null].filter(Boolean)));
@@ -162,15 +162,15 @@
     if (st === "pre"){
       const f = [[SC.line(g.spread), "Spread"], [g.total === null || g.total === undefined ? "" : String(g.total), "Total"], [g.tv, "TV"]].filter(x => x[0]); if (f.length) out.push(h("ul", "gm__facts", ...f.map(([v, k]) => h("li", v.length > 9 ? "is-long" : "", el("b", null, v), k)))); const t = SC.tug(g, lg); if (t) out.push(t);
     }
-    if (st === "off") out.push(el("p", "gm__last", /cancel/i.test(g.clock || "") ? "This one will not be played." : "Not today. We will show the new time when there is one."));
+    if (st === "off") out.push(el("p", "gm__last", /cancel/i.test(g.clock || "") ? "This one will not be played." : "Not today. The new time shows up here."));
     if (st !== "pre" && (g.stars || []).length) out.push(h("ul", "gm__stars", ...g.stars.slice(0, 3).map(s => h("li", null, h("span", "gm__j", ART.jersey(s.t, SC.num(lg, s.id) || "", lg)), h("span", "gm__sn", AR.big("", SC.last(s.name))), el("small", null, SC.bits(s.line))))));
     if (mine.length){ const b = btn("", "gm__pk", () => SC.pickSheet(mine, g, lg)); b.append(ico("slip"), mine.length + " of your picks"); foot.append(b); }
     if (g.tv && st !== "pre" && st !== "post") foot.append(tag(ico("tv"), g.tv)); if (g.sky && st !== "post") foot.append(SC.sky(g.sky)); if (g.note && !/postpone|cancel/i.test(g.note)) foot.append(tag(ico("info"), g.note)); if (foot.childNodes.length) out.push(foot); return out;
   }
   /* Somebody scored: the card lights up in that team's color, the number rolls, and the word flies up */
   function boom(c, k, from, to){
-    const p = c.P[k + "p"], t = ART.team(c.g[k === "a" ? "away" : "home"].t, c.lg), w = SC.score(from, to, c.lg); p.textContent = w; c.n.classList.remove("is-boom", "is-boom-a", "is-boom-h"); void c.n.offsetWidth; c.n.classList.add("is-boom", "is-boom-" + k); setTimeout(() => c.n.classList.remove("is-boom", "is-boom-" + k), 2600);
-    $("sc-say").textContent = w.replace("+", "") + (/^\+/.test(w) ? " points" : "") + " " + t.nick + ". " + t.nick + " " + to + ", " + ART.team(c.g[k === "a" ? "home" : "away"].t, c.lg).nick + " " + c.g[k === "a" ? "home" : "away"].score + "."; if (S.favs.has(c.lg + ":" + c.g[k === "a" ? "away" : "home"].t)) AR.buzz([20, 40, 20]);
+    const p = c.P[k + "p"], t = ART.team(c.g[k === "a" ? "away" : "home"].t, c.lg), w = SC.score(from, to, c.lg); p.textContent = w; c.n.classList.remove("is-boom", "is-boom-a", "is-boom-h"); void c.n.offsetWidth; c.n.classList.add("is-boom", "is-boom-" + k); clearTimeout(c["t" + k]); c["t" + k] = setTimeout(() => { c.n.classList.remove("is-boom", "is-boom-" + k); p.textContent = ""; }, 2600);
+    $("sc-say").textContent = w.replace("+", "") + (w === "+1" ? " point" : /^\+/.test(w) ? " points" : "") + " " + t.nick + ". " + t.nick + " " + to + ", " + ART.team(c.g[k === "a" ? "home" : "away"].t, c.lg).nick + " " + c.g[k === "a" ? "home" : "away"].score + "."; if (S.favs.has(c.lg + ":" + c.g[k === "a" ? "away" : "home"].t)) AR.buzz([20, 40, 20]);
   }
 
   /* the page: groups of cards. Cards stay the same nodes, so a number can roll from what it was */
@@ -187,18 +187,21 @@
   }
   function draw(moved){
     const d = S.d; if (!d) return; S.favs = SC.favs(); const list = d.games || [], lg = d.league, box = $("sc-list");
-    if (!list.length){ S.sig = ""; S.cards.clear(); const n = h("div", "none pan", STK.empty("games"), el("h2", null, "No games"), el("p", null, lg === "nba" ? "Nobody plays this day. Even legs need a day off." : "Nobody plays this week."), h("div", "actions", d.next !== null && d.next !== undefined ? btn("Next games", "btn is-go", () => go(d.next)) : null, d.prev !== null && d.prev !== undefined ? btn("Games before", "btn btn--ghost", () => go(d.prev)) : null)); box.replaceChildren(n, SC.acts(["call", "/call", "Replay a finish"], ["rundown", "/rundown", "The rundown"], ["mystery", "/games", "Today's games"])); $("sc-sub").textContent = "Quiet out there."; return; }
-    const gs = groups(list, lg), sig = lg + "|" + d.key + "|" + gs.map(x => x.t + ":" + x.l.map(g => g.id)).join("|"); let i = 0;
+    if (!list.length){ S.sig = ""; S.cards.clear(); const n = h("div", "none pan", STK.empty("games"), el("h2", null, "No games"), el("p", null, lg === "nba" ? "Nobody plays. Even legs need a day off." : "Nobody plays this week."), h("div", "actions", d.next !== null && d.next !== undefined ? btn("Next games", "btn is-go", () => go(d.next)) : null, d.prev !== null && d.prev !== undefined ? btn("Games before", "btn btn--ghost", () => go(d.prev)) : null)); box.replaceChildren(n, SC.acts(["call", "/call", "Replay a finish"], ["rundown", "/rundown", "The rundown"], ["mystery", "/games", "Today's games"])); $("sc-sub").textContent = "Quiet out there."; return; }
+    const gs = groups(list, lg); if (scrollY > 120 && S.sig){ const at = new Map([...box.querySelectorAll(".gm")].map((n, i) => [n.dataset.id, i])), k = g => at.has(g.id) ? at.get(g.id) : 99; gs.forEach(x => { if (x.cls || x.t === "Your teams") x.l.sort((a, b) => k(a) - k(b)); }); }      /* best one first, but nothing is dealt new while somebody reads further down */
+    const sig = lg + "|" + d.key + "|" + gs.map(x => x.t + ":" + x.l.map(g => g.id)).join("|"); let i = 0;
+    const first = S.sig.split("|").slice(0, 2).join() !== sig.split("|").slice(0, 2).join(), keep = first || scrollY < 120 ? [] : [...box.querySelectorAll(".gm")].map(n => [n, n.getBoundingClientRect(), n.closest(".sc-g")]).filter(([, r, s]) => s && r.bottom > 90 && r.top < innerHeight).map(([n, r, s]) => [n, r.top, s.dataset.t]);
     list.forEach(g => { const k = lg + g.id; let c = S.cards.get(k); if (!c){ c = card(g, lg); S.cards.set(k, c); paint(c, g, true); } else paint(c, g, moved === "quiet"); });
-    if (sig !== S.sig){ const first = S.sig.split("|").slice(0, 2).join() !== sig.split("|").slice(0, 2).join(); S.sig = sig; pack(gs); const at = document.activeElement, had = box.contains(at), keep = first || scrollY < 120 ? [] : [...box.querySelectorAll(".gm")].map(n => [n, n.getBoundingClientRect()]).filter(([, r]) => r.bottom > 90 && r.top < innerHeight).map(([n, r]) => [n, r.top]);
-      box.replaceChildren(...gs.map(x => { const n = h("section", "sc-g", h("div", "hd", el("h2", null, x.t), el("span", "sc-c", AR.plural(x.l.length, "game"))), h("div", "gmz " + x.cls + (first ? " rise" : ""), ...x.l.map((g, j) => { const c = S.cards.get(lg + g.id); c.n.style.setProperty("--i", i++); c.n.style.setProperty("--w", x.w[j]); return c.n; }))); n.style.setProperty("--s", x.s); return n; }));
-      if (keep.length){ const by = keep.filter(([n]) => n.isConnected).map(([n, y]) => n.getBoundingClientRect().top - y).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; if (by) scrollBy({top:by, behavior:"instant"}); } if (had && at.isConnected) at.focus({preventScroll:true});      /* a card moved to another group: what you were looking at stays where it is */
+    if (sig !== S.sig){ S.sig = sig; pack(gs); const at = document.activeElement, had = box.contains(at);
+      box.replaceChildren(...gs.map(x => { const n = h("section", "sc-g", h("div", "hd", el("h2", null, x.t), el("span", "sc-c", AR.plural(x.l.length, "game"))), h("div", "gmz " + x.cls + (first ? " rise" : ""), ...x.l.map((g, j) => { const c = S.cards.get(lg + g.id); c.n.style.setProperty("--i", i++); c.n.style.setProperty("--w", x.w[j]); return c.n; }))); n.style.setProperty("--s", x.s); n.dataset.t = x.t; return n; })); if (had && at.isConnected) at.focus({preventScroll:true});
       [...S.cards.keys()].forEach(k => { if (!list.some(g => lg + g.id === k)) S.cards.delete(k); }); }
+    const by = keep.filter(([n, , t]) => n.isConnected && n.closest(".sc-g").dataset.t === t).map(([n, y]) => n.getBoundingClientRect().top - y).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; if (Math.abs(by || 0) > .5) scrollBy({top:by, behavior:"instant"});      /* a card got longer or a game moved up, down or to the finals: what you were looking at stays where it is, and nobody is dragged along with a game that ended */
     word2(); const ids = list.flatMap(g => (g.stars || []).map(s => s.id)); if (ids.length) SC.askNums(lg, ids, () => draw("quiet"));
   }
   function sub(){
+    if (S.bad && hot(S.d) && Date.now() - S.okAt > 6e4){ $("sc-sub").textContent = "No new scores since " + AR.time(S.okAt + AR.skew) + ". We keep trying."; return; }      /* old numbers say that they are old */
     const l = S.d.games, on = l.filter(g => state(g) === "in").length, pre = l.filter(g => state(g) === "pre" && !g.tbd).sort((a, b) => Date.parse(a.starts) - Date.parse(b.starts)), done = l.filter(g => state(g) === "post").length, all = String(S.d.key) === String(S.now[S.lg]) ? ["nfl", "nba"].reduce((n, x) => n + (S.live[x] ? S.live[x].games.filter(g => state(g) === "in").length : 0), 0) : on;      /* the board under it shows both leagues */
-    $("sc-sub").textContent = on ? (all > on ? all + " on right now." + (pre.length ? " " + AR.plural(pre.length, S.lg.toUpperCase() + " game") + " to come." : "") : AR.plural(on, "game") + " on right now." + (pre.length ? " " + pre.length + " more to come." : "")) : pre.length ? (Date.parse(pre[0].starts) - AR.now() < 4 * 36e5 ? "First up: " + ART.team(pre[0].away.t, S.lg).nick + " at " + ART.team(pre[0].home.t, S.lg).nick + "." : "Next one: " + ART.team(pre[0].away.t, S.lg).nick + " at " + ART.team(pre[0].home.t, S.lg).nick + ", " + SC.soon(pre[0].starts) + ".") : done ? "All done. Tap a game for the full story." : "Nothing on.";
+    $("sc-sub").textContent = on ? (all > on ? all + " on right now." + (pre.length ? " " + AR.plural(pre.length, S.lg.toUpperCase() + " game") + " to come." : "") : AR.plural(on, "game") + " on right now." + (pre.length ? " " + pre.length + " more to come." : "")) : pre.length ? (Date.parse(pre[0].starts) - AR.now() < 4 * 36e5 ? (done ? pre.length > 1 ? "Next up: " : "Last one: " : "First up: ") + ART.team(pre[0].away.t, S.lg).nick + " at " + ART.team(pre[0].home.t, S.lg).nick + "." : "Next one: " + ART.team(pre[0].away.t, S.lg).nick + " at " + ART.team(pre[0].home.t, S.lg).nick + ", " + SC.soon(pre[0].starts) + ".") : done ? "All done. Tap a game for the full story." : "Nothing on.";
   }
 
   /* ---------- weeks and days ---------- */
@@ -229,17 +232,21 @@
   function paintRow(b, x, first){
     const g = x.g, lg = x.lg, was = b.g, heat = SC.heat(g, lg); b.g = g; b.n.className = "bug" + (first ? " bug--top" : "") + (heat > 1 ? " is-hot" : "") + (x.d.me ? " is-me" : "");
     [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => { const v = t.score || 0; if (w && v !== w.score && w.score !== null){ AR.roll(b[k], w.score, v); if (v > w.score) cheer(b, k, SC.score(w.score, v, lg)); } else b[k].textContent = String(v); b[k].classList.toggle("is-low", v < ((k === "a" ? g.home : g.away).score || 0)); b[k + "p"].hidden = g.poss !== t.t; });
-    const s = [x.d.why, x.d.also, g.clock, g.tv, first, x.d.me].join("|"); if (b.s !== s){ b.s = s; b.why.replaceChildren(...(x.d.me ? [ico("slip")] : heat > 1 ? [SC.flame()] : []), x.d.why); b.also.textContent = [first && x.d.also ? x.d.also : g.clock, String(g.tv || "").split(",")[0]].filter(Boolean).join(" · "); }
+    const s = [x.d.why, x.d.also, g.clock, g.tv, first, x.d.me].join("|"); if (b.s !== s){ b.s = s; b.why.replaceChildren(...(x.d.me ? [ico("slip")] : heat > 1 ? [SC.flame()] : []), x.d.why); b.also.textContent = [first && x.d.also ? x.d.also : x.d.why.startsWith(g.clock) ? "" : g.clock, String(g.tv || "").split(",")[0]].filter(Boolean).join(" · "); }
   }
   /* Somebody scored: the row lights up. A touchdown runs the whole row over */
   function cheer(b, k, w){
     if (document.hidden) return; b.n.style.setProperty("--c", k === "a" ? "var(--at)" : "var(--ht)"); const f = b.n.querySelector(".bug__f"); f.classList.remove("is-on"); void f.offsetWidth; f.classList.add("is-on"); if (w !== "Touchdown") return;
     const t = b.g[k === "a" ? "away" : "home"].t, n = h("span", "bug__td", h("span", null, ART.mark(t, b.lg, k === "h")), el("b", null, "Touchdown")); n.style.setProperty("--c", k === "a" ? "var(--a)" : "var(--h)"); n.setAttribute("aria-hidden", "true"); b.n.append(n); setTimeout(() => n.remove(), 2700); try { AR.snd("crowd"); } catch (_) {}
   }
+  /* The board on top gets a row more or less while you read further down: what you read stays where it is */
   function strip(){
+    const n = scrollY > 120 ? [...document.querySelectorAll("#sc-list .gm")].find(x => x.getBoundingClientRect().bottom > 90) : null, y = n ? n.getBoundingClientRect().top : 0; board(); if (!n || !n.isConnected) return; const by = n.getBoundingClientRect().top - y; if (Math.abs(by) > .5) scrollBy({top:by, behavior:"instant"});
+  }
+  function board(){
     const box = $("sc-live"); let all = []; [S.lg, S.lg === "nfl" ? "nba" : "nfl"].forEach(lg => { const d = S.live[lg]; if (d) d.games.filter(g => state(g) === "in").forEach(g => all.push({g, lg, k:lg + g.id, d:drama(g, lg)})); }); if (all.length === 1 && all[0].lg === S.lg && S.d && S.d.games.some(g => g.id === all[0].g.id)) all = [];      /* the only one is already the first card */
-    if (!all.length){ S.bugs = null; soon(box); word2(); return; } all = best(all); box.hidden = false; S.soon = "";
-    if (!S.bugs){ S.bugs = new Map(); box.replaceChildren(h("div", "lv__h", el("i", "livedot"), el("h2", null, "Live now"), el("small", null, all.length > 1 ? "Best one first" : "")), el("div", "bd")); } const bd = box.querySelector(".bd");
+    if (!all.length){ S.bugs = null; soon(box); word2(); return; } all = best(all); const own = all.filter(x => x.lg === S.lg), other = all.filter(x => x.lg !== S.lg), more = other.splice(own.length ? 2 : 1).length; all = own.concat(other); box.hidden = false; S.soon = "";      /* the league you picked is all there, of the other one only the best */
+    if (!S.bugs){ S.bugs = new Map(); box.replaceChildren(h("div", "lv__h", el("i", "livedot"), el("h2", null, "Live now"), el("small", null, all.length > 1 ? "Best one first" : "")), el("div", "bd")); } const bd = box.querySelector(".bd"), say = box.querySelector(".lv__h small"), t = more ? more + " more in the " + other[0].lg.toUpperCase() : all.length > 1 ? "Best one first" : ""; if (say.textContent !== t) say.textContent = t;
     all.forEach((x, i) => { let b = S.bugs.get(x.k); if (!b){ b = row(x.g, x.lg); S.bugs.set(x.k, b); } paintRow(b, x, !i); }); [...S.bugs.keys()].forEach(k => { if (!all.some(x => x.k === k)) S.bugs.delete(k); });
     const to = all.map(x => S.bugs.get(x.k).n); if (to.length !== bd.children.length || to.some((n, i) => bd.children[i] !== n)){ const old = new Map([...bd.children].map(n => [n, n.offsetTop])), at = document.activeElement; bd.replaceChildren(...to); if (at && bd.contains(at)) at.focus({preventScroll:true}); if (!AR.CALM.matches) to.forEach(n => { const y = old.has(n) ? old.get(n) - n.offsetTop : 0; if (y && n.animate) n.animate([{transform:"translateY(" + y + "px)"}, {transform:"none"}], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"}); }); }
     word2();
@@ -257,10 +264,10 @@
   async function load(loud){
     const lg = S.lg, key = S.key, turn = ++S.busy; S.at = Date.now();
     try {
-      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip();
+      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; S.okAt = Date.now(); S.bad = false; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip();
       if (first) SC.picks().then(p => { S.picks = p; if (p.length){ draw("quiet"); strip(); } }); fill(d, lg);
     } catch (e) {
-      if (turn !== S.busy) return; if (S.d) return;      /* what is on the page stays, the next look comes by itself */
+      if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */
       const again = btn("Try again", "btn is-go", () => { bones(); load(true); }); $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
     }
   }
