@@ -26,6 +26,7 @@ Money never matters here. Exile never reads or stores a stake, so a $1 slip and 
 - `config.js` contact addresses and the public Supabase settings
 - `vendor/` the pinned Supabase browser library
 - `vercel.json` clean URLs, redirects from old pages, security headers
+- `api/sports.js` the only code here that does not run in a browser: a small Vercel function that asks our Supabase functions once for everybody (scores, players, lines, the open boards) and lets Vercel keep the answer for a few seconds. No secrets, no logins. `near` in `config.js` turns it on, and a page that gets no good answer from it asks Supabase itself
 
 ## The look
 - A light blue ground, frosted glass panels, deep navy text, one cobalt blue for actions. Green and red are only gains and losses.

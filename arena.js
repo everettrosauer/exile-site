@@ -88,7 +88,20 @@
   });
   /* Scores that stop coming: when did each question get its last answer? shell.js says so in a small bar, once the numbers on the page are old. A page does nothing for it. */
   const heard = AR.heard = new Map(), listen = (k, p) => { p.then(() => { heard.set(k, Date.now()); dispatchEvent(new CustomEvent("exile:heard", {detail:k})); }, e => { if (heard.has(k) && !(e && e.status >= 400 && e.status < 500)) dispatchEvent(new CustomEvent("exile:quiet", {detail:k})); }); return p; };
-  const call = EX.call; EX.call = (fn, body, open) => { if (fn === "arcade") return call(fn, body, open); const ask = fn === "knockout" && body && /^(lines|load)$/.test(body.action), p = patient(() => call(fn, body, open), ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p; };      /* the arcade has its own patience, in pocket.js */
+  /* What is the same for everybody waits close by: api/sports.js on our own address asks once for all of us and Vercel keeps the answer (config.js, "near"). Only the first try goes there.
+     It says nothing useful, or is not there? Then this visit asks the source itself from now on, like every other address than joinexile.com always does. */
+  let near = /(^|\.)joinexile\.com$/.test(location.hostname) && window.EXILE && window.EXILE.near || ""; try { if (sessionStorage.getItem("exile_far")) near = ""; } catch (_) {}
+  const byNear = async (q, signal) => {
+    let r, out = null; try { r = await fetch(near + "?" + q, {signal}); } catch (_) { return null; } try { out = await r.json(); } catch (_) {}
+    if (r.ok && out && out.now){ const age = Number(r.headers.get("age")) || 0; if (age > 0) out.now = new Date(Date.parse(out.now) + age * 1e3).toISOString(); return out; }      /* it was written down a moment ago: the time it says moves along */
+    if (r.status === 404 && out && out.error) throw Object.assign(new Error(out.error), {status:404});
+    if (signal && signal.aborted) return null; near = ""; try { sessionStorage.setItem("exile_far", "1"); } catch (_) {} return null;
+  };
+  const allSame = async b => { const k = Object.keys(b).filter(x => b[x] !== undefined && b[x] !== null).sort().join(); return k === "action" && b.action === "lines" ? "a=boards" : /^action(,sport)?$/.test(k) && b.action === "load" && !await EX.token().catch(() => "x") ? "a=board&league=" + (b.sport === "nba" ? "nba" : "nfl") : ""; };      /* the open boards, and the knockout of somebody who is not logged in */
+  const call = EX.call; EX.call = (fn, body, open) => {
+    if (fn === "arcade") return call(fn, body, open); const ask = fn === "knockout" && body && /^(lines|load)$/.test(body.action);      /* the arcade has its own patience, in pocket.js */
+    const p = patient(async again => { if (near && ask && open && !again){ const q = await allSame(body), out = q ? await byNear(q) : null; if (out) return out; } return call(fn, body, open); }, ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p;
+  };
 
   /* ---------- the sports function: players, teams, scores, lines ---------- */
   const kept = new Map();
@@ -96,9 +109,13 @@
     const q = new URLSearchParams(Object.assign({a}, params || {})); q.set("forceFunctionRegion", "us-east-1"); const key = q.toString(), had = kept.get(key);
     if (had && Date.now() - had.at < (fresh || 12e3)) return had.p;
     const cut = window.AbortController ? new AbortController() : null, p = patient(async again => {
-      let r, out = null; try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key, {signal:cut ? cut.signal : undefined, cache:again ? "no-store" : "default"}); } catch (_) { throw new Error("No connection. Check your internet and try again."); }
-      try { out = await r.json(); } catch (_) {}
-      if (!r.ok || !out) throw Object.assign(new Error((out && out.error) || "That did not load. Try again."), {status:r.ok ? 0 : r.status}); if (out.now) if (a === "scores" || a === "game" || a === "lines"){ const d = Date.parse(out.now) - Date.now(); AR.skew = Math.abs(d) > 20 * MIN ? d : 0; } return out;
+      const signal = cut ? cut.signal : undefined; let r, out = near && !again ? await byNear(key.replace(/&?forceFunctionRegion=[^&]*/, ""), signal) : null;
+      if (!out){
+        try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key, {signal, cache:again ? "no-store" : "default"}); } catch (_) { throw new Error("No connection. Check your internet and try again."); }
+        try { out = await r.json(); } catch (_) {}
+        if (!r.ok || !out) throw Object.assign(new Error((out && out.error) || "That did not load. Try again."), {status:r.ok ? 0 : r.status});
+      }
+      if (out.now && (a === "scores" || a === "lines" || (a === "game" && out.game && out.game.state !== "post"))){ const d = Date.parse(out.now) - Date.now(); AR.skew = Math.abs(d) > 20 * MIN ? d : 0; } return out;      /* a game that is over stays in the phone for an hour: its time is no clock */
     });
     kept.set(key, {at:Date.now(), p}); if (/^(scores|game|lines)$/.test(a)) listen(a, p); p.then(() => cut && cut.abort(), () => { kept.delete(key); if (cut) cut.abort(); }); return p;
   };
