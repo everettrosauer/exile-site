@@ -66,12 +66,20 @@
 
   /* ---------- your open picks: slips, the streak, and the knockout if this device knows them ---------- */
   let had = null;
+  /* The knockout page leaves a copy of what you locked in (ko_mine). The numbers come fresh from the board while it runs. */
+  async function koPicks(){
+    const out = []; for (const g of ["nfl", "nba"]){
+      const k = AR.store.get("ko_mine" + (g === "nba" ? "_nba" : "")); if (!k || !Array.isArray(k.picks) || Date.now() - k.at > 8 * 864e5) continue; let b = null;
+      try { if (await EX.token()){ const d = await EX.call("knockout", Object.assign({action:"load"}, g === "nba" ? {sport:"nba"} : {}), true); b = d && d.board && d.board.id === k.b ? d.board : null; } } catch (_) {}
+      k.picks.forEach(p => { const l = b && b.lines.find(x => x.id === p.l); out.push(l ? Object.assign({}, p, {now:l.now, hit:!l.result || l.result === "void" ? null : l.result === p.s ? 1 : 0}) : p); });
+    } return out;
+  }
   SC.picks = async () => {
     if (had && Date.now() - had.at < 40e3) return had.p; const dev = AR.store.get("pocket") || {}, here = (dev.slips || []).some(x => x.status === "open") || (dev.turns || []).some(x => !x.result);
     had = {at:Date.now(), p:(async () => {
       const out = [], seen = new Set(), put = (p, from) => { if (!p || !Array.isArray(p.teams) || p.teams.length < 2) return; const k = [p.b, p.l, p.s].join("|"); if (seen.has(k)) return; seen.add(k); out.push(Object.assign({}, p, {from})); };
       if (here || (AR.arcadeUp() && await EX.token().catch(() => null))){ const [s, k] = await Promise.all([AR.arcade("slips").catch(() => null), AR.arcade("streak").catch(() => null)]); ((s && s.open) || []).forEach(x => (x.picks || []).forEach(p => put(p, "Slip"))); if (k && k.live) put(k.live, "Streak"); }
-      const ko = AR.store.get("ko_picks"); (Array.isArray(ko) ? ko : ko && Array.isArray(ko.picks) ? ko.picks : []).forEach(p => put(p, "Knockout")); return out;
+      (await koPicks()).forEach(p => put(p, "Knockout")); return out;
     })().catch(() => [])}; return had.p;
   };
   SC.mine = (list, g, lg) => list.filter(p => (p.league || "nfl") === lg && p.teams.includes(g.away.t) && p.teams.includes(g.home.t) && Math.abs(Date.parse(p.starts || g.starts) - Date.parse(g.starts)) < 20 * 3600e3);

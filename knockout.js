@@ -40,6 +40,7 @@
     const old = S && S.board && S.board.id, had = tapping0(), before = S && S.me && S.board ? new Map(S.board.lines.map(l => [l.id, l.result])) : null; S = out; at = Date.now(); AR.skew = Date.parse(out.now) - at;
     if (S.group){ box.set("group", S.group.id); if (code){ code = ""; history.replaceState(null, "", PATH); } }
     if (S.me && window.EXILE.setSignedIn) window.EXILE.setSignedIn(true);
+    if (has()) box.set(own("mine"), {b:S.board.id, at:Date.now(), picks:S.me.picks.map(p => { const l = line(p.l), v = l && AR.view(l); return l && {b:S.board.id, l:l.id, s:p.s, league:sport, kind:l.kind, who:l.who, label:l.label, t:l.card ? l.card.t : l.kind === "spread" ? v.mine : (l.teams || [])[0], num:l.card ? l.card.n : "", teams:l.teams, starts:l.starts, what:l.kind === "prop" ? AR.stat(l.what) : l.what, say:l.kind === "spread" ? AR.word(l, p.s) : AR.word(l, p.s) + " " + l.line}; }).filter(Boolean)});      /* a copy for the scores page */
     const top = document.querySelector("[data-guy]"), face = S.me ? S.me.id + (S.me.avatar || "") : ""; if (S.me && top && top.dataset.face !== face){ top.dataset.face = face; top.replaceChildren(AR.guy({id:S.me.id, avatar:S.me.avatar})); }      /* the kit draws it on load, but not after signing in here */
     if (S.board && (fresh || !had || old !== S.board.id)){
       const kept = box.get(own("picks")), ok = kept && kept.b === S.board.id ? kept : null, nba = sport === "nba";
