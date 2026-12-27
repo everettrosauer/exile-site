@@ -46,10 +46,10 @@
   const lock = async (k, kind, text) => { const iv = crypto.getRandomValues(new Uint8Array(12)), c = new Uint8Array(await sub.encrypt(how(iv, kind), await keyOf(k), bytes(text))), all = new Uint8Array(12 + c.length); all.set(iv); all.set(c, 12); return to64(all); };
   const unlock = async (k, kind, s) => { try { const b = from64(s); return b && b.length > 28 ? new TextDecoder("utf-8", {fatal:true}).decode(await sub.decrypt(how(b.slice(0, 12), kind), await keyOf(k), b.slice(12))) : null; } catch (_) { return null; } };
 
-  /* ---------- the three questions. An error means: no connection, or a server in trouble ---------- */
+  /* ---------- the three questions. An error means: no connection, or a server in trouble. The key (everybody has it) stands in the address when we only ask: a header would make the browser ask permission first, twice the way every few seconds ---------- */
   async function ask(fn, body, get){
     const c = new AbortController(), t = setTimeout(() => c.abort(), 9000), u = SB.url + "/rest/v1/rpc/" + fn;
-    try { const r = await fetch(get ? u + "?" + new URLSearchParams(body) : u, get ? {headers:{apikey:SB.key}, signal:c.signal, cache:"no-store"} : {method:"POST", headers:{apikey:SB.key, "Content-Type":"application/json"}, body:JSON.stringify(body), signal:c.signal, keepalive:true}); if (!r.ok) throw new Error("room " + r.status); const d = await r.json(); if (!d || typeof d !== "object") throw new Error("room"); return d; } finally { clearTimeout(t); }
+    try { const r = await fetch(get ? u + "?" + new URLSearchParams({...body, apikey:SB.key}) : u, get ? {signal:c.signal, cache:"no-store"} : {method:"POST", headers:{apikey:SB.key, "Content-Type":"application/json"}, body:JSON.stringify(body), signal:c.signal, keepalive:true}); if (!r.ok) throw new Error("room " + r.status); const d = await r.json(); if (!d || typeof d !== "object") throw new Error("room"); return d; } finally { clearTimeout(t); }
   }
   const get = (code, v) => ask("rm_get", {p_code:code, p_v:v || 0}, true), put = (code, v, body) => ask("rm_put", {p_code:code, p_v:v, p_body:body}), make = (kind, body, seal) => ask("rm_new", seal ? {p_kind:kind, p_body:body, p_seal:true} : {p_kind:kind, p_body:body});
 
