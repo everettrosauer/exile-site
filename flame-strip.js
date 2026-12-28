@@ -22,12 +22,12 @@
     return P.S = {v:1, name:FL.clean(s.name || AR.first(store.get("ko_name") || "") || obj(store.get("seven")).name || obj(store.get("vote")).me), hat:Number.isInteger(s.hat) ? s.hat : Math.max(0, (window.STK && STK.hats || []).indexOf(obj(store.get("guy_look")).hat) + 1), cur:F[s.cur] ? s.cur : null, F}; };
   P.change = fn => { const S = P.fresh(); fn(S); Object.values(S.F).forEach(x => { if (!x.f.men.some(m => m.k === x.me)) x.me = null; }); store.set(KEY, Object.assign({}, S, {F:Object.fromEntries(Object.entries(S.F).map(([id, x]) => [id, {t:FL.pack(x.f), me:x.me, at:x.at, seen:x.seen}]))})); return S; };
 
-  /* ---------- my days. NFL or NBA, any of the seven ---------- */
-  const any = p => GAMES.some(g => Object.keys(obj(obj(p)[g])).length), pocket = d => obj(obj(obj(store.get("pocket")).days)[d]), games = d => GAMES.filter(g => Object.keys(obj(pocket(d)[g])).length); let mine = {day:"", l:[]};
+  /* ---------- my days. NFL or NBA, any of the seven, or a show of Trapdoor (that one is only known on this phone) ---------- */
+  const any = p => GAMES.some(g => Object.keys(obj(obj(p)[g])).length), pocket = d => obj(obj(obj(store.get("pocket")).days)[d]), trap = d => [].concat(obj(store.get("trapdoor")).days || []).includes(d), games = d => GAMES.filter(g => Object.keys(obj(pocket(d)[g])).length).concat(trap(d) ? ["trapdoor"] : []); let mine = {day:"", l:[]};
   P.read = async () => { const day = AR.day(), l = new Set(games(day)); mine = {day, l:[...l]}; let m = null; try { m = await AR.arcade("me"); } catch (_) {} if (m && m.day === day) GAMES.forEach(g => { if (Object.keys(obj(obj(m.played)[g])).length) l.add(g); }); if (AR.day() === day) mine = {day, l:[...l]}; return mine.l; };
   P.played = () => mine.day === AR.day() ? mine.l : games(AR.day());
   P.putIn = () => { const now = FL.at(AR.now()), out = []; P.change(s => Object.keys(s.F).forEach(id => { const x = s.F[id], me = x.f.men.find(m => m.k === x.me); if (!me) return; const was = FL.pack(x.f), from = FL.since(me), has = d => { const i = FL.num(d) - x.f.b; return i >= 0 && !!x.f.men.find(m => m.k === x.me).d[i] && x.f.men.find(m => m.k === x.me).d[i] !== "-"; };
-    if (P.played().length && !has(now.d)) x.f = FL.put(x.f, x.me, now.d, now.t); for (let i = 1; i < 36; i++){ const d = FL.plus(now.d, -i); if (d < from) break; if (!has(d) && any(pocket(d))) x.f = FL.put(x.f, x.me, d, FL.LATE); } if (FL.pack(x.f) !== was) out.push(id); })); return out; };
+    if (P.played().length && !has(now.d)) x.f = FL.put(x.f, x.me, now.d, now.t); for (let i = 1; i < 36; i++){ const d = FL.plus(now.d, -i); if (d < from) break; if (!has(d) && (any(pocket(d)) || trap(d))) x.f = FL.put(x.f, x.me, d, FL.LATE); } if (FL.pack(x.f) !== was) out.push(id); })); return out; };
 
   /* ---------- how it stands ---------- */
   P.view = id => { const x = P.S.F[id]; if (!x) return null; const f = x.f, i = Math.max(0, f.men.findIndex(m => m.k === x.me)), o = f.men[1 - i], V = FL.see(f, AR.day()), left = Date.parse(AR.nextDay()) - AR.now(), done = V.did[i], theirs = V.did[1 - i];

@@ -2,8 +2,8 @@
    A card is only a look. The message itself stays a sentence that anybody could have typed ("70 at Mystery player. Beat it. joinexile.com/mystery"): an old page, a ping and a screen reader get the same words.
    The words. This part needs no page, node can run it (tests/dare/brain.mjs), the games come from AR.GAMES:
      DARE.read(text)        what a message is, or null for plain talk. {t:"dare", k, lg, r:"4 of 5", v:4, say}   {t:"answer", k, lg, r, v, r2, v2, foe, how:"win"|"loss"|"tie"}   {t:"brag", k, say, to} a sentence with a link to a page of ours
-                            {t:"poke", who:["Marcus"]}   {t:"last", say}   {t:"ask", q, a, b}
-     DARE.write(o)          the sentence for {k, lg, n, top}, the answer with foe:{name, n}, {k, say, to:"?p=..."}, {poke:[names]}, {last:"..."}, {ask:[a, b], q}. At most 300 letters
+                            {t:"poke", who:["Marcus"]}   {t:"last", say}   {t:"ask", q, a, b}   {t:"night", how:"in"|"open"|"won"|"alone", code, win, house, falls:[["Jake", 9]]} Trapdoor tonight (trapdoor-tonight.js)
+     DARE.write(o)          the sentence for {k, lg, n, top}, the answer with foe:{name, n}, {k, say, to:"?p=..."}, {poke:[names]}, {last:"..."}, {ask:[a, b], q}, {night:"in", code}. At most 300 letters
      DARE.clean(text)       our own links without what stands behind the #. Live links carry their key there, and our server never sees it
      DARE.short(text)       the sentence without the link, for one line
    On a page:
@@ -20,8 +20,12 @@
   const ODD = /^(is|are|am|was|were|do|does|did|don't|can|can't|could|will|won't|would|should|shall|have|has|had|who|whose|what|when|where|why|how|which|you|you're|it|it's|that|that's|this|there|so|but|and|or|if|ok|okay|hey|yo|bro|dude|wait|anybody|anyone|somebody|someone|nobody|he|she|he's|she's|they|we|i|i'm|let's|go|real|really|seriously|not|no|nah|nope|whatever|nothing|something|anything|else|never|idk|later|maybe|less|more)\b/i;
   const side = s => /^[\p{Lu}\p{N}][\p{L}\p{N}'’.&+ -]*$/u.test(s) && s.length <= 24 && s.split(" ").length <= 3 && !ODD.test(s) && !/ or /i.test(s), byName = n => A().GAMES.find(g => g.name.toLowerCase() === String(n).toLowerCase()) || null, names = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1];
 
+  /* Trapdoor tonight: who is in, the doors, who won. "at the end" is the closest number after question twelve, 13 in here */
+  const NIGHT = {in:/^I['’]m in for Trapdoor tonight[.!]?$/i, open:/^The doors are open[.!]?$/i, won:/^(I|.{1,24}?)( from the house)? won Trapdoor tonight[.!](?: (.{1,230}?)[.!])?$/i, alone:/^Nobody showed up for Trapdoor tonight[.!].{0,60}$/i};
+  const night = all => { const l = LINK.exec(all), q = l && l[1] === "/trapdoor" ? /^\?tonight(?:=([0-9A-Za-z]{10}))?$/.exec(l[2] || "") : null, t = l ? one(all.slice(0, l.index)) : all, how = l && !q ? "" : Object.keys(NIGHT).find(k => NIGHT[k].test(t)); if (!how || (!q && /open|won/.test(how))) return null; const o = {t:"night", how, code:q && q[1] || ""}; if (how !== "won") return o; const m = NIGHT.won.exec(t); return Object.assign(o, {win:m[1] === "I" ? "" : m[1], house:!!m[2], falls:(m[3] || "").split(", ").map(x => /^([^.]{1,20}?) (?:fell )?at (\d{1,2}|the end)$/.exec(x)).filter(Boolean).map(x => [x[1], x[2] === "the end" ? 13 : Number(x[2])])}); };
+
   function read(text){
-    const all = one(text); let m; if (!all || all.length > 320) return null;
+    const all = one(text); let m; if (!all || all.length > 320) return null; if (/trapdoor/i.test(all) && (m = night(all))) return m;
     if ((m = /^(.{1,120}), make your picks[.!]?$/i.exec(all))){ const who = m[1].split(/, | and /).map(one).filter(Boolean); return who.length && who.length < 9 && who.every(w => w.length < 41) ? {t:"poke", who} : null; }
     if ((m = /^last words: ?(.{1,200})$/i.exec(all))) return {t:"last", say:m[1].replace(LINK, "")};
     if ((m = /^(?:(.{2,70}?[?:.!]) )?([^?]{1,24}?) or ([^?]{1,24})\?$/.exec(all)) && side(m[2]) && side(m[3]) && m[2].toLowerCase() !== m[3].toLowerCase()) return {t:"ask", q:m[1] || "", a:m[2], b:m[3]};
@@ -34,6 +38,7 @@
   }
   function write(o){
     const g = o.k && game(o.k), at = g ? " at " + g.name + (o.lg ? ", " + o.lg.toUpperCase() : "") + ". " : "", url = g ? " " + HOME + g.path + (o.to || "") : "", cut = (t, n) => [...one(t)].slice(0, n).join("").trim(), dot = t => /[.!?]$/.test(t) ? t : t + ".";
+    if (o.night){ const c = n => cut(String(n).replace(/[,.]/g, ""), 20); return (o.night === "in" ? "I'm in for Trapdoor tonight." : o.night === "open" ? "The doors are open." : o.night === "alone" ? "Nobody showed up for Trapdoor tonight. I was there." : (o.win ? c(o.win) + (o.house ? " from the house" : "") : "I") + " won Trapdoor tonight." + ((o.falls || []).length ? " " + o.falls.slice(0, 8).map(([n, q], i) => c(n) + (i ? " at " : " fell at ") + (q > 12 ? "the end" : q)).join(", ") + "." : "")) + " " + HOME + "/trapdoor?tonight" + (/^[0-9A-Za-z]{10}$/.test(o.code || "") ? "=" + o.code : ""); }
     if (o.poke) return cut(names(o.poke), 200) + ", make your picks."; if (o.last !== undefined) return "Last words: " + dot(cut(o.last, 200));
     if (o.ask) return (o.q ? dot(cut(o.q, 70)) + " " : "") + cap(cut(o.ask[0], 24)) + " or " + cap(cut(o.ask[1], 24)) + "?"; if (o.say !== undefined) return dot(cut(o.say, 150)) + url;
     const v = num(o.n); if (o.foe){ const w = num(o.foe.n), u = UNIT.exec(o.n), z = UNIT.exec(o.foe.n); return (u && z && u[0] === z[0] ? String(o.n).slice(0, u.index) : o.n) + (v > w ? " beats " : v < w ? " loses to " : " ties ") + o.foe.n + at + (v > w ? "Sit down, " : v < w ? "Respect, " : "Rematch, ") + cut(o.foe.name, 20) + "." + url; }

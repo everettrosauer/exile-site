@@ -73,7 +73,8 @@
     if (f.chat && VX.over(f.chat) || f.side !== null && !(f.chat && !mine(f))) return over_(my); ask(); more();      /* somebody who comes after the bell sees how it ended */
   }
   const mine = f => f.chat && f.chat.my ? f.chat.votes.find(v => v.id === f.chat.my) : null;
-  const addr = f => { const c = f.chat, u = c ? "/versus#" + (Y && Y.live && Y.room ? "r=" + Y.room.code + Y.room.key : VX.long(c)) : f.day ? "/versus" : "/versus?a=" + f.men[0].id + "&b=" + f.men[1].id + "&league=" + f.lg; try { history.replaceState(null, "", u); } catch (_) {} was = location.hash; document.title = f.men[0].last + " or " + f.men[1].last + "? Who you got? | Exile"; };
+  const two = c => "/versus?a=" + c.a + "&b=" + c.b + "&league=" + c.lg;      /* the two stand in front of the #, so the picture in a chat can show their shirts (api/card.js) */
+  const addr = f => { const c = f.chat, u = c ? two(c) + "#" + (Y && Y.live && Y.room ? "r=" + Y.room.code + Y.room.key : VX.long(c)) : f.day ? "/versus" : "/versus?a=" + f.men[0].id + "&b=" + f.men[1].id + "&league=" + f.lg; try { history.replaceState(null, "", u); } catch (_) {} was = location.hash; document.title = f.men[0].last + " or " + f.men[1].last + "? Who you got? | Exile"; };
   let was = "";
   function ask(){
     const f = F, c = f.chat, n = c ? c.votes.length : 0; look("ask"); if (c) words(h("span", "fx-tag", (c.votes[0] ? c.votes[0].by : "The chat") + " wants to know")); else words(h("span", "fx-tag" + (f.day ? " is-gold" : ""), f.strap || "Fight " + tonight));
@@ -187,7 +188,7 @@
   }
 
   /* ---------- the two buttons at the bottom ---------- */
-  const big = (t, cls, fn, i) => { const b = i ? AR.btnIco(i, t, "btn btn--loud " + cls, fn) : btn(t, "btn btn--loud " + cls, fn); return b; }, urls = f => Y && Y.id === f.chat.id ? Y.url() : location.origin + "/versus#" + VX.long(f.chat);
+  const big = (t, cls, fn, i) => { const b = i ? AR.btnIco(i, t, "btn btn--loud " + cls, fn) : btn(t, "btn btn--loud " + cls, fn); return b; }, urls = f => Y && Y.id === f.chat.id ? Y.url() : location.origin + two(f.chat) + "#" + VX.long(f.chat);
   let sent = null;
   /* who uses a keyboard does not have to start at the top again when a button was drawn anew */
   const back = f => { const b = $("fx-cta").querySelector("button"), a = document.activeElement; if (b && alive(f) && (!a || a === document.body || a.closest("dialog:not([open])"))) b.focus({preventScroll:true}); };
@@ -205,7 +206,7 @@
   /* ---------- the chat ---------- */
   const untie = () => { if (Y) Y.stop(); Y = null; }, keep = f => change(s => { s.fights[f.chat.id] = Object.assign({}, f.chat, {at:AR.now()}); }), newId = n => { let s = ""; const b = crypto.getRandomValues(new Uint8Array(n)); b.forEach(x => { s += (x % 36).toString(36); }); return s; };
   function tie(f, r, got){
-    if (!RM) return; untie(); const c = f.chat, id = c.id, y = Y = RM.sync({kind:"versus", id, path:"/versus", room:r, got, read:() => VX.pack(f.chat), merge:t => { const g = VX.open(t); if (!g || g.id !== id) return; f.chat = Object.assign({}, f.chat, VX.join(g, f.chat)); keep(f); }, news:() => { if (Y === y && alive(f)) news(f); }, long:() => location.origin + "/versus#" + VX.long(f.chat)}); let live = y.live; y.watch(() => { if (Y !== y || live === y.live) return; live = y.live; if (alive(f)){ addr(f); if (f.state === "done") foot(); } });
+    if (!RM) return; untie(); const c = f.chat, id = c.id, y = Y = RM.sync({kind:"versus", id, path:two(c), room:r, got, read:() => VX.pack(f.chat), merge:t => { const g = VX.open(t); if (!g || g.id !== id) return; f.chat = Object.assign({}, f.chat, VX.join(g, f.chat)); keep(f); }, news:() => { if (Y === y && alive(f)) news(f); }, long:() => location.origin + two(f.chat) + "#" + VX.long(f.chat)}); let live = y.live; y.watch(() => { if (Y !== y || live === y.live) return; live = y.live; if (alive(f)){ addr(f); if (f.state === "done") foot(); } });
   }
   /* somebody tapped on another phone: he lands in his corner, the crack moves, nothing else jumps */
   let had = 0;

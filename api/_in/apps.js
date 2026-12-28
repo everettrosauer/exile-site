@@ -6,3 +6,9 @@ const WORDS = ["[^u]bot", "facebookexternalhit", "facebookcatalog", "meta-extern
 export const isApp = ua => new RegExp(WORDS.join("|"), "i").test(String(ua || ""));
 export const SOURCE = WORDS.join("|");
 export const PATTERN = ".*(" + WORDS.map(w => w.replace(/[a-z]/g, c => "[" + c.toUpperCase() + c + "]").replace("[^[Uu]]", "[^Uu]")).join("|") + ").*";
+/* The same for the pages everybody can find (api/card.js): only what draws a preview in a chat or a feed. No search engine is on it, they get the page itself (Googlebot, bingbot, Applebot and friends),
+   and no "bot" in general, so the names stand here one by one. iMessage says facebookexternalhit and Twitterbot, Signal says WhatsApp, Messages on Android and small chat apps come as okhttp or Dalvik. */
+const CHATS = ["facebookexternalhit", "facebot", "facebookcatalog", "meta-external", "twitterbot", "whatsapp", "discordbot", "slackbot", "slack-imgproxy", "telegrambot", "linkedinbot", "redditbot", "snap url preview", "skypeuripreview", "groupmebot", "pinterestbot", "kakaotalk-scrap", "line-poker", "mastodon", "cardyb", "iframely", "embedly", "vkshare", "google-pagerenderer", "link preview", "linkpreview", "cfnetwork", "okhttp", "dalvik"];
+export const isChat = ua => new RegExp(CHATS.join("|"), "i").test(String(ua || ""));
+export const CHAT = CHATS.join("|");
+export const CHAT_PATTERN = ".*(" + CHATS.map(w => w.replace(/[a-z]/g, c => "[" + c.toUpperCase() + c + "]")).join("|") + ").*";

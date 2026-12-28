@@ -24,7 +24,7 @@
 "use strict";
 const OFF = false, KEPT = "exile-kept-3", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind vote sit awards wrapped roast calledit seven sweat superbowl bookie picksix recap rewind rivals flame drill reel versus trapdoor support print-bracket print-squares").split(" "));
+  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind vote sit awards wrapped roast calledit seven sweat superbowl bookie picksix recap rewind rivals flame drill reel versus trapdoor closet support print-bracket print-squares").split(" "));
 const ALONE = ["kick", "threes", "rookie", "drill", "rewind"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const SETS = {perfect:["/perfect-nba.json", "/perfect-nfl.json"], rewind:["/rewind-tapes.json"]};      /* the lists of a page that was never opened. An open one names the ones it has used (shell.js) */
 const TYPE = {json:"application/json; charset=utf-8", html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
@@ -126,7 +126,7 @@ async function ping(data){
 self.addEventListener("notificationclick", e => { e.notification.close(); if (!OFF) e.waitUntil(lead(inside((e.notification.data || {}).url))); });
 async function lead(to){      /* a tab that is there already, then any of the new pages, then any page of ours, then a new one */
   const all = await tabs(), ours = all.filter(w => pageOf(new URL(w.url))), w = all.find(x => at(x, to)) || ours.find(x => x.focused) || ours.find(x => x.visibilityState === "visible") || ours[0] || all[0];
-  if (w) try { await w.focus().catch(() => {}); if (at(w, to)) return; if (await w.navigate(to).catch(() => null) || await heard(w, {do:"go", url:to})) return; } catch (_) {}
+  if (w) try { await w.focus().catch(() => {}); if (at(w, to)){ const u = new URL(to, location.origin); if (u.hash && new URL(w.url).hash !== u.hash) await heard(w, {do:"go", url:to}); return; }      /* the group is open already, the ping wants its chat */ if (await w.navigate(to).catch(() => null) || await heard(w, {do:"go", url:to})) return; } catch (_) {}
   return self.clients.openWindow(to);
 }
 /* The browser threw the address of this phone away. A new one right here, and the next page with push.js sees that it is another one and passes it on (only a page knows who is logged in) */
