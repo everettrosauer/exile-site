@@ -116,3 +116,5 @@ html{overflow-anchor:none}      /* the page decides itself where it scrolls: to 
 }
 @media (min-width:900px) and (max-height:780px){.man{width:340px;height:302px;margin-left:-170px} .stage.is-done .man{width:290px;height:258px;margin-left:-145px} .stage__name .big{--fs:3.4rem}}
 @media (prefers-reduced-motion:reduce){.stage *,.stage *::before,.stage *::after,.flood::before,.gt,.mg.is-new .gt,.mg__h,.ask__g,.find,.clue,.bulbs__b,.tries i{animation:none!important} .stage__beam{transition:none}}
+/* big letters: three names in a row keep their words in one piece */
+@media (max-width:899px){.big-text .starts__b{gap:3px;padding-left:4px;padding-right:4px} .big-text .starts__b>span{font-size:min(1rem,3.9vw);line-height:1.05;overflow-wrap:normal;word-break:normal;hyphens:none}}

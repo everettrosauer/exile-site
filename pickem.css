@@ -10,7 +10,7 @@
 
 /* ---------- the top: a loud title, the old fellow, and what he has to say ---------- */
 .pk-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(124px,41vw,196px);grid-template-areas:"h h" "t b" "s b";gap:0 10px;align-items:start;margin:0 0 18px}
-.pk-hero h1{grid-area:h;font-size:clamp(3.3rem,19.4vw,6rem)} .pk-hero .sub{grid-area:t;margin-top:12px;font-size:.96rem}
+.pk-hero h1{position:relative;z-index:2;grid-area:h;font-size:clamp(3.3rem,19.4vw,6rem);pointer-events:none} .pk-hero .sub{grid-area:t;margin-top:12px;font-size:.96rem}
 .pk-boss{grid-area:b;align-self:end;position:relative;z-index:1;margin-top:-10px;aspect-ratio:1;filter:drop-shadow(0 18px 18px rgba(2,6,32,.55))} .pk-boss svg{transform-origin:50% 96%;animation:pk-sway 4.2s ease-in-out infinite} .pk-boss .pk-b--laugh{animation:pk-laugh .42s ease-in-out infinite} .pk-boss .pk-b--sweat{animation:pk-shiver .3s linear infinite} .pk-boss .pk-b--lost{animation:pk-dizzy 2.4s ease-in-out infinite}
 @keyframes pk-sway{50%{transform:rotate(2.5deg) translateY(-3px)}} @keyframes pk-laugh{0%,to{transform:none}50%{transform:translateY(-6px) scale(1.03,.97) rotate(-2deg)}} @keyframes pk-shiver{0%,to{transform:translateX(-1px)}50%{transform:translateX(1.5px)}} @keyframes pk-dizzy{0%,to{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
 .pk-brow{animation:pk-brow 5s ease-in-out infinite} @keyframes pk-brow{0%,70%,to{transform:none}78%,88%{transform:translateY(-4px)}}

@@ -87,3 +87,5 @@
 @media (prefers-reduced-motion:reduce){.gf-l:not(.gf-l--b),.gfb__b .arw,.pl.is-new{animation:none} .gfb__b,.vs__b i,.duel__j svg,.sog__j svg,.bx__o .ico{transition:none} .stg.is-boom-a .stg__s--a .gm__pop,.stg.is-boom-h .stg__s--h .gm__pop{animation:none;opacity:1} .stg.is-boom-a .stg__wash::after,.stg.is-boom-h .stg__wash::after,.stg.is-boom-a .stg__n--a,.stg.is-boom-h .stg__n--h{animation:none}}
 /* a laptop answers the mouse */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.stg__m:hover{filter:brightness(1.08)} .pa__go:hover{filter:brightness(1.08)}}
+/* ---------- the film room (film.css): under the star, or under the field while it is on. A laptop gives it the whole width, right under the stage ---------- */
+.gp-film{order:0;scroll-margin-top:4px} .on-film .sbug{opacity:0;visibility:hidden;translate:0 -14px;transition:opacity .2s,translate .2s,visibility 0s .2s}      /* the film has its own score on the picture, one is enough */ @media (min-width:1000px){.gp-film{order:-1;grid-column:1/-1}}

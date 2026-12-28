@@ -13,3 +13,4 @@ Disallow: /group
 Disallow: /classic
 
 Sitemap: https://www.joinexile.com/sitemap.xml
+Sitemap: https://www.joinexile.com/sitemap-players.xml

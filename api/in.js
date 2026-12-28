@@ -11,7 +11,7 @@
    A bad code, a group that is gone, a server that is down: the preview of /knockout, never an error. Every question to the server counts as one invite opened,
    so Vercel keeps the page for a minute and the picture for ten. A person who ends up here anyway is sent on (three ways: the answer, a line of script, a plain link). There is no way back
    from /knockout to here, so nothing can go in circles, and an app is never sent anywhere. */
-import {tidy, person} from "./_in/words.js";
+import {tidy, person, under} from "./_in/words.js";
 import {isApp, SOURCE} from "./_in/apps.js";
 import {draw} from "./_in/draw.js";
 const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 1;      /* LOOK: one more when the drawing changes */
@@ -33,7 +33,7 @@ function words(g){
   const name = g.title || "Your group chat", many = g.count + " are in. ";
   return {
     title:g.full ? name + ": " + many + "It's full." : g.count < 2 ? (g.by || "A friend") + " wants you in" + (g.title ? " " + g.title : "") : name + ": " + many + (g.late ? "You're late." : "Are you?"),
-    text:g.full ? "No seat left in this one. Start your own: pick 3 players, the worst score goes home. Free, no app." : g.late ? "They already started, so you start in exile. Pick 3 players, the best score there gets in. Free, no app." : (g.nba ? "NBA night. " : "") + "Pick 3 players. The worst score goes home. Free, no app.",
+    text:under(g),
     alt:name + ". " + (g.count === 1 ? "1 is in" : g.count + " are in") + ", standing on a ledge over a red pit" + (g.full ? "." : ", next to an empty place that says you.")};
 }
 

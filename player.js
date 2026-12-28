@@ -200,11 +200,21 @@
 
   /* ---------- putting it together ---------- */
   const back = () => [PL.link("All players", "btn is-go", "/players?league=" + g)];
+  /* His last game, drawn (film.js): where he caught it, ran it or shot it. It goes under the poster when it is there. No answer, or nothing of his in it: no trace of it */
+  const reel = () => Promise.all(["link", "script"].map(t => new Promise((ok, no) => { if (window.FILM) return ok(); const n = el(t); n.onload = ok; n.onerror = no; if (t === "link"){ n.rel = "stylesheet"; n.href = "/film.css"; } else n.src = "/film.js"; document.head.append(n); })));
+  async function film(d){
+    const x = (d.last || [])[0], under = box.firstElementChild; if (!x || !/^\d+$/.test(x.id || "") || !under) return;
+    try {
+      const [f] = await Promise.all([AR.api("film", {league:g, id:x.id}, 6e5), reel()]); if (under.parentNode !== box) return; const r = /^([WLT]) (\d+)-(\d+)/.exec(x.res || ""), hold = el("div"), n = h("section", "lastg", h("div", "fr__h", el("h2", "", "His last game"), el("p", "", (x.day ? dF.format(day(x.day)) + " " : "") + (/^@/.test(x.opp || "") ? "at the " : "against the ") + nick(String(x.opp || "").replace("@", "")) + (r ? ", " + {W:"won", L:"lost", T:"tied"}[r[1]] + " " + r[2] + " to " + r[3] : "") + ".")), hold), up = under.getBoundingClientRect().bottom < 0 && !CSS.supports("overflow-anchor", "auto"), tall = document.documentElement.scrollHeight; under.after(n);
+      if (!FILM.room(hold, f, {who:id, only:true, wide:true})) n.remove(); else { n.append(PL.link("The whole game, drawn", "btn btn--ghost btn--wide", "/game?id=" + x.id + "&league=" + g + "#film")); if (up) scrollBy(0, document.documentElement.scrollHeight - tall); }
+    } catch (_) {}
+  }
   function show(d){
     const p = d.p; document.title = p.name + (p.t ? ", " + nick(p.t) : "") + " | Exile";
+    if (p.v1 >= {"PASS YDS":150, "RUSH YDS":100, "REC YDS":100, TKL:30, SACK:2, INT:2, FG:5, PUNTS:15, PTS:3, REB:3, AST:3, BLK:1}[p.k1] && p.id !== "4567123") document.head.append(Object.assign(document.createElement("link"), {rel:"canonical", href:"https://www.joinexile.com/" + g + "/" + p.name.normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}));      /* his page for search engines (api/page.js, who has one: tests/pages/gen.mjs). 4567123: the second Byron Young */
     const at = (n, k) => { if (n) n.classList.add("o-" + k); return n; }, left = [at(season(d), 1), at(years(d), 4)].filter(Boolean), right = [at(path(d), 2), at(shelf(d), 3)].filter(Boolean);
     AR.dye(box, p.t, g); box.replaceChildren(...[poster(d), h("div", "pcols" + (left.length && right.length ? "" : " is-one"), left.length ? h("div", "pcol", ...left) : null, right.length ? h("div", "pcol", ...right) : null), like(d), h("p", "foot2", "Numbers can lag a few minutes. Exile is free and not part of the " + LG + ".")]);
-    const vs = EX.q.get("vs"); if (vs && /^\d+$/.test(vs) && vs !== String(p.id)) PL.men(g).then(m => { const q = m.find(x => x.id === vs); if (q) versus(d, q); }).catch(() => {});
+    film(d); const vs = EX.q.get("vs"); if (vs && /^\d+$/.test(vs) && vs !== String(p.id)) PL.men(g).then(m => { const q = m.find(x => x.id === vs); if (q) versus(d, q); }).catch(() => {});
   }
   async function load(){
     if (!/^\d{1,12}$/.test(id)){ box.replaceChildren(PL.oops("Who?", "This link has no player in it. Pick one from the wall.", ...back())); return; }

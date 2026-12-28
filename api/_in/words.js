@@ -1,6 +1,7 @@
 /* The word filter of the group chat, for the names that go on the invite picture. The lists and the check are those of exile-server/functions/arcade/words.ts, only the types are gone:
    change them there and carry them over (tests/invite/unit.mjs compares the two). The lists stay turned by 13 letters, nobody wants to read them by accident.
-   What is added here: tidy() makes a name out of whatever a stranger typed. */
+   What is added here: tidy() makes a name out of whatever a stranger typed, under() is the line under the picture. */
+import ROAD from "../../road-brain.js";
 const turn = s => s.replace(/[a-z]/gi, (c) => { const n = c.charCodeAt(0), b = n < 97 ? 65 : 97; return String.fromCharCode((n - b + 13) % 26 + b); });
 const ANY = turn([
   "avttre avttn avttne avttbe avtth snttbg snttvg crqbcuvy cnrqbcuvy xvyylbhefrys xvyyhefrys xvyylnfrys xvyyhfrys xvyylbfrys unatlbhefrys fnaqavt"].join("")).split(" ");
@@ -111,3 +112,11 @@ export function tidy(raw){
 }
 /** The first name of whoever sent it, or "" */
 export function person(raw){ const n = String(raw || "").replace(/[^\p{L}\p{M}'\- ]/gu, "").trim().split(" ")[0]; return n.length < 2 || n.length > 16 || rude(n) ? "" : n; }
+/** What the chat app says under the picture. g: {nba, late, full}. Before the playoffs a late friend reads that it is not for long, and in the days before the first Wild Card game it is about the real one.
+    The dates are those of the site (road-brain.js), so it changes by itself. Never longer than 125 letters */
+export function under(g, now = Date.now()){
+  const big = g.nba ? null : ROAD.big(now), day = big && ROAD.long(big.first, "America/New_York");
+  if (g.full) return "No seat left in this one. Start your own: pick 3 players, the worst score goes home. Free, no app.";
+  if (g.late) return "They already started, so you start in exile. " + (day ? "On " + day + " everybody starts fresh. Pick 3 players. Free, no app." : "Pick 3 players, the best score there gets in. Free, no app.");
+  return big && big.up ? "The playoffs run starts " + day + ". Four rounds, one of you wins on Super Bowl Sunday. Free, no app." : (g.nba ? "NBA night. " : "") + "Pick 3 players. The worst score goes home. Free, no app.";
+}

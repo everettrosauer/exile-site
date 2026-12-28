@@ -188,3 +188,8 @@ body:has(dialog[open]) main *{animation-play-state:paused}
 @media (hover:hover) and (pointer:fine){.lg__t:hover{transform:translateY(-3px)} .lg__s:not(:disabled):hover{filter:brightness(1.12)}}
 @media (prefers-reduced-motion:reduce){.lg.is-told .lg__say{animation:none} .lg__it,.lg__pic .art{transition:none!important}}
 @media (min-width:700px) and (max-width:899px){.lg__q,.lg__q.is-two{grid-template-columns:minmax(110px,140px) minmax(0,1fr);gap:16px} .lg__art{height:150px} .lg__pic .art{width:134px} .lg__pic.is-two .art{width:84px} .lg__name{--fs:2.5rem}}
+/* players and hot: no game on top, so no words about it, and the first name comes sooner. The words of the headline are the way past the game, for whoever came for the real lines */
+@media (max-width:999px){.ln:has(>#ln-guess[hidden]) .ln-hero{margin-bottom:8px} .ln:has(>#ln-guess[hidden]) .ln-hero .sub{display:none} .ln:has(>#ln-guess[hidden]) .ln-hero h1{font-size:clamp(2.6rem,13vw,4rem)} .ln:has(>#ln-guess[hidden]) .ln-hero__s{width:62px;margin:-8px 0}}
+.ar .ln-down{color:#fff;font-weight:600;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
+/* big letters on a phone: the question mark alone next to the leagues, no row for the word gold, so the first line is on the first screen */
+@media (max-width:599px){.big-text .ar .ln-bar{grid-template-columns:minmax(0,1fr) auto;gap:8px} .big-text .ar :is(.ln-bar__v,.ln-at){grid-column:1/-1} .big-text .ar .ln-how{gap:0;padding:0 14px;font-size:0} .big-text .ln-how__q{display:grid} .big-text .ar .ln-best{display:none} .big-text .ln-find{gap:8px} .big-text .ln-find__i{padding:0 6px 0 38px} .big-text .ln-find__b .ico{left:12px} .big-text .lg__cap{font-size:.68rem;text-align:center}}
