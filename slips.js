@@ -210,7 +210,7 @@
   }
   const medal = list => (list || []).length ? h("div", "prn__g", ...list.slice(0, 2).map(b => h("span", null, STK.badge(b.k, true), h("span", null, el("b", null, b.name), el("small", null, b.text))))) : null;
   function winner(x, more2){
-    const n = el("b", "n", "0"), t = ticket(x, {still:true}); stage("prn--won", "Your slip hit", h("div", "prn__c", STK.coins(Math.min(40, Math.max(6, x.paid / 50)))), h("h2", "prn__t", "It hit!"), h("div", "prn__w", el("span", null, "+"), n, el("small", null, "coins")), h("div", "prn__p", t), h("div", "prn__a", shareSlip(x, "Show the chat", "btn btn--loud is-go"), h("div", "prn__b", btn(more2 ? AR.plural(more2, "more win") : "Run it back", "btn btn--ghost", () => { bye(); view(more2 ? "mine" : "board"); }))));
+    const n = el("b", "n", "0"), t = ticket(x, {still:true}); stage("prn--won", "Your slip hit", h("div", "prn__c", STK.coins(Math.min(40, Math.max(6, x.paid / 50)))), h("h2", "prn__t", "It hit!"), h("div", "prn__w", el("span", null, "+"), n, el("small", null, "coins")), h("div", "prn__p", t), h("div", "prn__a", AR.dare({k:"slips", say:"My slip hit. " + AR.num(x.stake) + " coins turned into " + AR.num(x.paid) + "."}), shareSlip(x, "Show the chat", "btn btn--loud is-go"), h("div", "prn__b", btn(more2 ? AR.plural(more2, "more win") : "Run it back", "btn btn--ghost", () => { bye(); view(more2 ? "mine" : "board"); }))));
     AR.confetti(170, ["#FFD25E", "#FFF3BF", "#FFFFFF", "#45E7A2", "#A9BAFF"]); buzz([20, 40, 20, 40, 60]); setTimeout(() => AR.roll(n, 0, x.paid, v => AR.num(Math.round(v))), 350);
   }
 
@@ -413,7 +413,7 @@
   /* ---------- how it works ---------- */
   function how(){
     const j = S.all.find(l => l.card && l.card.n) || null, big = h("i", "hw__b", "Over", ico("up")), one = h("span", "hw hw--1", ART.jersey(j ? j.card.t : "", j ? j.card.n : "", j ? j.league : "nfl"), big), two = h("span", "hw hw--2", ...[2, 3, 4, 5, 6].map(i => { const x = el("i"); x.style.setProperty("--k", i - 1); return x; }), el("b", "n", "40x")), three = h("span", "hw hw--3", AR.sticker("slips"));
-    AR.how("How slips work", [[one, "Tap over or under on 2 to 6 players, from two games or more."], [two, "Every pick makes it pay more. Two pay 3x, six pay 40x."], [three, "They all hit, you win. One miss and the slip gets exiled."]], "Everybody gets 1,000 free coins on Monday. The biggest pile wins the week. Coins are worth nothing but bragging.");
+    AR.how("How slips work", [[one, "A slip is 2 to 6 picks from two games or more. Over is more than the number, under is less."], [two, "Every pick makes it pay more. Two pay 3x, six pay 40x."], [three, "They all hit, you win. One miss and the slip gets exiled."]], "Everybody gets 1,000 free coins on Monday. The biggest pile wins the week. Coins are worth nothing but bragging.");
   }
 
   /* ---------- keeping it fresh. Only while somebody looks ---------- */

@@ -75,3 +75,4 @@
 /* a laptop answers the mouse */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .pf-switch:hover{background:rgba(20,32,104,.62)}}
 @media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */
+.pf-hero .is-dare{margin:9px 0 0;padding-block:5px;border-radius:16px;line-height:1.2;white-space:normal}   /* from a card in the group chat: "Maya went 71 and 11. Beat it." */

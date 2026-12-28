@@ -116,6 +116,8 @@
 
 /* ---------- a laptop: the fight in the middle, the calls left and right ---------- */
 @media (max-width:999px){.du-names--lap{display:none}}
+/* a tablet: the two colors go to the edges of the screen, the words stay in the middle */
+@media (min-width:660px) and (max-width:999px){.du{max-width:none;padding-left:calc(50% - 310px);padding-right:calc(50% - 310px)} .du-post::before,.du-post::after{left:calc(50% - 50vw);right:calc(50% - 50vw)}}
 @media (min-width:1000px){
   .du{max-width:none;padding-left:max(var(--pad),calc(50% - 620px));padding-right:max(var(--pad),calc(50% - 620px))}
   .du-ring{--m:36cqw;--s:7cqw}

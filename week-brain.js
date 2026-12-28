@@ -84,9 +84,10 @@
     let say = K.L[0]; let sent = false; const P = {over:who + (K.over[0] === "'" ? /s$/.test(who) ? K.over.replace("'s", "'") : K.over : ", " + K.over), title:say, sub, tone:K.tone, sticker:art(how, me)}, q = el("b", "wk__q"), pic = h("div", "kart wk wk--" + K.tone, el("small", "wk__o", P.over), h("span", "wk__a", art(how, me)), q, el("small", "wk__s", sub));
     const go = A.shareBtn(K.go, "btn btn--wide btn--loud is-go", {url:o.url, text:() => say, poster:P, done:() => { box().set("ko_said" + (o.nba ? "_nba" : ""), {k:o.key, how, say}); sent = true; if (o.done) o.done(say); }});
     const own = A.field("Or in your own words", {maxlength:64, type:"text", autocomplete:"off", enterkeyhint:"done", placeholder:"I have nothing to say"}), L = h("div", "wk__l", ...K.L.map(t => { const x = btn(t, "wk__c", () => { own.i.value = ""; put(t); A.buzz(8); }); return x; })); let t = 0;
-    const put = (x, wait) => { say = x; q.textContent = x; q.style.setProperty("--n", x.length); L.querySelectorAll("button").forEach(n => n.setAttribute("aria-pressed", String(n.textContent === x))); P.title = x; clearTimeout(t); t = setTimeout(() => go.redraw(), wait || 0); };
+    const chat = A.dare && o.g.id ? A.dare({[["cut", "ghost", "gone"].includes(how) ? "last" : "text"]:() => say, g:{id:o.g.id, name:o.g.name}, done:() => { box().set("ko_said" + (o.nba ? "_nba" : ""), {k:o.key, how, say}); sent = true; if (o.done) o.done(say); }}) : null;      /* the same words into the group's chat, where last words hang over it until the next board (dare.js) */
+    const put = (x, wait) => { say = x; q.textContent = x; q.style.setProperty("--n", x.length); L.querySelectorAll("button").forEach(n => n.setAttribute("aria-pressed", String(n.textContent === x))); P.title = x; clearTimeout(t); t = setTimeout(() => { go.redraw(); if (chat && chat.redraw) chat.redraw(); }, wait || 0); };
     own.i.addEventListener("input", () => { const v = own.i.value.replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/\s+/g, " ").trim(); put(v || K.L[0], 350); }); own.i.addEventListener("keydown", e => { if (e.key === "Enter") own.i.blur(); });
-    style().then(() => { put(say, 1); A.sheet(K.q, pic, L, go, own.f).addEventListener("close", () => { if (sent && o.after) o.after(); }, {once:true}); });
+    style().then(() => { put(say, 1); A.sheet(K.q, pic, L, chat, go, own.f).addEventListener("close", () => { if (sent && o.after) o.after(); }, {once:true}); });
   }
   const spoke = d => seen(d, "ko_said");
 

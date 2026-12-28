@@ -62,6 +62,7 @@
     if (d && d.broken){ note("That link is broken", "Something got lost on the way. Ask for it again, or play today's lists and send yours."); dare = null; return start(); }
     if (d) return dared(d, my, hero);
     hero("Blind rank", "One name at a time. Lock each one 1 to 5 before you see who is next."); const st = h("span", "bl-hero__s", AR.sticker("blind")); st.setAttribute("aria-hidden", "true"); $("bl-hero").append(st);
+    const foe = todays(lg) || (EX.q.get("league") || lg) !== lg ? null : AR.dare(); if (foe && foe.score <= ALL) $("bl-hero").querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, foe.name + " got ", el("b", null, foe.score + " of " + ALL), ". Beat it.")));      /* from a card in the group chat: ?beat=11&from=Maya */
     const t = todays(lg), open = S.live["t-" + lg], other = S.live.x && S.live.x.lg === lg ? S.live.x : null, fresh = open && open.day === AR.day(), free = () => other ? enter("x") : begin("free"), mine = () => begin("my");
     const goBtn = t ? big(other ? "Keep going" : "Free play", other ? isMy(other.seed) ? "Your open list" : "Your open lists" : "New lists every time", free) : big(fresh ? "Keep going" : "Play today", fresh ? "Your lists are still open" : "Three lists. One try", fresh ? () => enter("t-" + lg) : () => begin("today"));
     AR.fill("bl-stage", demo(lg, goBtn)); const tops = h("ol", "bl-tops", ...[0, 1, 2].map(() => h("li", "skel")));
@@ -196,7 +197,7 @@
     const send = AR.btnIco("send", group ? "Send it back" : "Dare the chat", "btn btn--loud is-go bl-send", () => share(D, X, run, R, out)), again = btn("New lists", "btn btn--ghost bl-again", () => { S.lg = lg; begin("free"); });
     const side = h("div", "bl-side", group ? board(table, out) : null, answers(D, X, table, run), h("div", "bl-pics", AR.btnIco("out", "Get the picture", "btn btn--ghost", () => picture(D, X, run, R)), group ? btn("Change my name", "btn btn--ghost", () => ask(run, () => result(k))) : null), Object.assign(h("div", ""), {id:"bl-prize"}), today ? after() : waits(lg));
     try { history.replaceState({bl:{res:k}}, "", link(run).slice(location.origin.length)); } catch (_) {}      /* whoever copies the address sends the dare */
-    box.replaceChildren(h("div", "bl-left", card), side, h("div", "bl-cta", h("div", "bl-cta__in", send, again))); AR.speak(W.title + ". " + R.right + " of 15 right, " + pts(R.points) + ". " + W.line);
+    box.replaceChildren(h("div", "bl-left", card, today ? AR.dare({k:"blind", lg, n:R.right + " of 15", top:15}) : null), side, h("div", "bl-cta", h("div", "bl-cta__in", send, again))); AR.speak(W.title + ". " + R.right + " of 15 right, " + pts(R.points) + ". " + W.line);
     if (fresh && !calm()){ card.classList.add("is-new"); if (R.right === ALL) AR.confetti(220, ["#FFD25E", "#F5A81C", "#FFFFFF", "#FFF3C8"]); else if (R.right >= 9) AR.confetti(90); if (out) setTimeout(() => { if (my === turn){ snd("stamp"); AR.buzz(30); } }, 1100); }
   }
   /* the table: everybody with the same names, the last one goes */

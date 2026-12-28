@@ -141,3 +141,4 @@ html.tl-tight .ar-main{padding-top:6px;padding-bottom:10px}
   .is-crew{max-width:680px;margin:0 auto} .crew__g{grid-template-columns:repeat(6,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:reduce){.has-held .tr__l,.tr.is-hit,.tr__s,.ghostfly__s,.ft{animation:none}}
+@media (max-width:699px){.big-text .set__t b{font-size:min(1.36rem,6.1vw)}}      /* large letters: "Quarterbacks" in one piece */
