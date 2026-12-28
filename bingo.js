@@ -253,7 +253,7 @@
     return fresh;
   };
   const load = async () => {
-    clearTimeout(timer); const me = ++loading; let d = null; try { d = await AR.api("game", {league:L, id}, 10e3); } catch (e) { if (me !== loading) return; if (!D) return broken(e.message); }
+    clearTimeout(timer); const me = ++loading; let d = null; try { d = await AR.api("game", {league:L, id}, 10e3); } catch (e) { if (me !== loading) return; if (!D) return broken(EX.why(e)); }
     if (me !== loading) return;
     if (d && d.game){
       const before = D ? D.game.state : null; D = d; const fresh = read(d); if (!cards.length){ if (!ui.strip) return build(); side(); return next(); }      /* nobody has a name yet: leave the pop out alone, somebody may be typing */ if (before === null) cards.forEach(c => AR.dye(c.node, d.game.away.t, L, d.game.home.t));
@@ -352,7 +352,7 @@
   const list = async () => {
     const box = $("bg-games") || h("div", "bgs"); try { const d = await AR.api("scores", {league:L}); if (id) return; const on = d.games.filter(g => g.state === "in"), pre = d.games.filter(g => g.state === "pre" && !g.tbd), end = d.games.filter(g => g.state === "post"); if (!d.games.length) return AR.fill(box, h("div", "none", STK.empty("games"), h("p", null, AR.rest() || (AR.off(L) ? AR.off(L) + " " : "No games on this board. ") + "Try the other league."), AR.rest() ? h("div", "actions", Object.assign(h("a", "btn is-go", "All games"), {href:"/games"})) : null));
       AR.fill(box, on.length ? h("section", null, h("p", "bgs__l", h("i", "livedot"), "On right now"), h("div", "bgs__g", ...on.map(tile))) : null, pre.length ? h("section", null, h("p", "bgs__l", "Up next"), h("div", "bgs__g", ...pre.map(tile))) : null, end.length ? h("section", null, h("p", "bgs__l", "Already over. See who would have won"), h("div", "bgs__g", ...end.map(tile))) : null); }
-    catch (e) { if (!id) AR.fill(box, h("div", "none", STK.empty("oops"), h("p", null, e.message), h("div", "actions", btn("Try again", "btn", list)))); }
+    catch (e) { if (!id) AR.fill(box, h("div", "none", STK.empty("oops"), h("p", null, EX.why(e)), h("div", "actions", btn("Try again", "btn", list)))); }
   };
   const lobby = () => {
     document.documentElement.classList.remove("bg-on", "bg-in"); root.classList.remove("is-dealt", "is-blank"); const games = h("div", "bgs"); games.id = "bg-games"; games.append(h("div", "bgs__g", ...[0, 1, 2, 3].map(() => h("div", "bgm skel"))));

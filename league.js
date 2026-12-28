@@ -392,7 +392,7 @@
     } catch (e) {
       if (quiet && V) return plan();                           /* a refresh that failed keeps what is on screen */
       if (e.status === 401) return show("l-out");
-      $("l-oops-d").textContent = e.message; show("l-oops");
+      $("l-oops-d").textContent = EX.why(e); show("l-oops");
     }
   }
   $("l-reload").addEventListener("click", () => { show("l-wait"); load(); });

@@ -334,7 +334,7 @@
       if (first) SC.picks().then(p => { S.picks = p; S.picked = true; if (p.length){ draw("quiet"); strip(); } ride(); }); fill(d, lg);
     } catch (e) {
       if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */
-      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
+      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, EX.why(e)), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
     }
   }
   /* An nba card whose last play is only "foul": look into the game once for one that means something, two games a turn */

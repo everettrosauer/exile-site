@@ -219,7 +219,7 @@
       const m = mine(); if (dare && AR.store.get(GAME + "_dare") !== token && !(m.live && m.run)){ if (!m.live) keep({t:m.t + 1, as:0, run:0, live:true, said:null, prize:null}); S.best = Math.max(top(), m.best); faceOff(); return; }
       if (m.live){ play(true); if (m.run) shout("Back at " + m.run); return; }
       S.run = m.run; S.best = Math.max(top(), m.best); S.prize = m.prize || null; S.next = deal(S.pool, league, order(m), S.day); S.q = S.next(m.run); over(false);
-    } catch (x) { if (league === S.league) stage.replaceChildren(h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, x.message), h("div", "actions", btn("Try again", "btn is-go", () => start())))); }
+    } catch (x) { if (league === S.league) stage.replaceChildren(h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, EX.why(x)), h("div", "actions", btn("Try again", "btn is-go", () => start())))); }
   }
   const pickLeague = k => { S.league = k; start(); };
   document.addEventListener("keydown", e => {

@@ -101,7 +101,7 @@
       await need("/clip.js"); CLIP.wake(); if (!CLIP.can()) throw new Error("NoFilm"); tune.stop(); box.classList.add("is-film"); await Promise.all(["italic 900 100px Saira", "700 30px Sora"].map(f => document.fonts.load(f)));
       const c = el("canvas"), s = DA.show(Object.assign(setup(), {calm:false}), 1), d = DB.of(o.d), m = o.men[0]; c.width = 720; c.height = 1280; let left = "";
       const f = await CLIP.make({canvas:null, w:720, h:1280, ms:DB.SECS * 1000, bits:4e6, signal:my.signal, name:"exile-" + plain(m.last).replace(/ /g, "-") + "-" + o.d, draw:(t, q) => { q.setTransform(1, 0, 0, 1, 0, 0); s.draw(q, t * 2, 0, 1280, true); blit(q.canvas); }, sound:(ac, out, at) => DA.music(ac, out, at, d.mood, d.hits), on:k => { ring.style.setProperty("--k", k.toFixed(3)); const n = String(Math.max(1, Math.ceil(DB.SECS * (1 - k)))); if (n !== left) ring.textContent = left = n; }});
-      s.free(); if (my !== ctl) return; film = null; made = f; box.classList.remove("is-film"); AR.buzz(25); AR.snd("coin"); AR.speak && AR.speak("Your video is ready"); go_(); again(); PAGE.file = f;
+      s.free(); if (my !== ctl) return; film = null; made = f; if (window.CNT) CNT.done("dance"); box.classList.remove("is-film"); AR.buzz(25); AR.snd("coin"); AR.speak && AR.speak("Your video is ready"); go_(); again(); PAGE.file = f;
     } catch (e) { if (my !== ctl || e.name === "AbortError") return; film = null; ctl = null; box.classList.remove("is-film"); go_(); again(); AR.toast("No video on this phone right now. The picture and the link work.", true); main.replaceChildren(ico("send"), "Send the picture"); main.go = () => link.click(); }
   }
   /* what is being made stands in the middle of the stage, all of it, on its own blurred sides */

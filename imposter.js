@@ -160,6 +160,7 @@
   }
   function again(){ put(g => { I.begin(g, AR.now()); I.squash(g); Object.assign(g, {at:"deal", i:0, lap:0, told:0}); }); snd("rip"); play(); }
   function ending(g, R, o){
+    if (o.first && window.CNT) CNT.done("imposter");
     const {F, c, O, p, at} = o, men = menOf(g, at), T = I.table(g), pts = h("ul", "im-pts", ...T.filter(r => at.includes(r.id)).map((r, k) => { const v = p[r.id] || 0; return h("li", (F.bad.includes(r.id) ? "is-bad" : "") + (v ? " is-up" : ""), el("span", "n", String(k + 1)), AR.guy(who(r.name)), el("b", null, r.name), F.bad.includes(r.id) ? el("small", null, "Imposter") : null, el("i", "n", v ? "+" + v : ""), el("strong", "n", String(r.pts))); }));
     const next = big("Next round", "New card, new imposter", o.next), share = shareB(g, R, O, c, at, F);
     const ok = show("done", {hero:hero(c.kind === "day" ? c.name : bigOf(c), O.t + ".", c.kind === "man" ? "The player was" : c.kind === "team" ? "The team was" : "It was"), ctl:ctl(o.wait || next, h("div", "im-row", share, null), h("section", "im-tab", h("div", "hd", el("h2", null, "The table"), el("span", null, "Round " + R.r)), pts), h("div", "im-row im-row--b", ...(o.more || [])), o.low || null)});

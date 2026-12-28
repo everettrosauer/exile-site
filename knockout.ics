@@ -11,8 +11,7 @@ DURATION:PT15M
 RRULE:FREQ=WEEKLY;UNTIL=20270213T160000Z
 EXDATE:20270206T160000Z
 SUMMARY:Exile: tap your 3 picks
-DESCRIPTION:The board is up. No picks means exile. https://www.joinexile.co
- m/knockout
+DESCRIPTION:The board is up. Tap your 3. https://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 TRANSP:TRANSPARENT
 BEGIN:VALARM

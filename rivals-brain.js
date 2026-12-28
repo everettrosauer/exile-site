@@ -49,11 +49,12 @@
   RV.join = (mine, theirs, long) => { if (!theirs || !mine || mine.id !== theirs.id) return mine || theirs; const bd = {}; [mine, theirs].forEach(f => Object.keys(f.bd).forEach(b => { bd[b] = bd[b] ? bigger(bd[b], f.bd[b]) : f.bd[b]; })); const a = seat(mine.a, theirs.a, long), b = seat(mine.b, theirs.b, long), f = {id:mine.id, sp:long ? mine.sp : theirs.sp, t:Math.min(mine.t, theirs.t), a, b:b && b.h === a.h ? null : b, bd}; return RV.open(RV.pack(f)) || mine; };
 
   /* ---------- what my own phone knows: an answer of the function knockout (load), boiled down to numbers ---------- */
-  const rows = g => (g && g.rows || []).concat(g && g.exile || []), sec = iso => Math.floor(Date.parse(iso) / 1000);
+  const rows = g => (g && g.rows || []).concat(g && g.exile || []), own = r => !!r.picked && !r.penny, hits = r => own(r) ? Number(r.hits) || 0 : 0,      /* Penny picked for somebody who forgot: that saves them in their own group, and here it is still a zero */
+    sec = iso => Math.floor(Date.parse(iso) / 1000);
   RV.rep = (s, now) => {
     const g = s && s.group, b = s && s.board; if (!g) return null; const t = s.now ? sec(s.now) : now, q = {gid:g.id, name:clean(g.name), m:Math.max(1, g.players || rows(g).length), t, sp:s.sport === "nba" ? "nba" : "nfl", b:null}; if (!b || !b.first_at) return q;
-    const R = rows(g), P = R.filter(r => r.picked), first = sec(b.first_at), last = Math.max(first, sec(b.last_at || b.first_at)), over = b.status === "final";
-    return Object.assign(q, {m:Math.max(1, R.length || q.m), b:[b.id, clean(b.name, 24), first, Math.max(first, sec(b.shut_at || b.last_at || b.first_at)), last], p:P.length, h:Math.round(P.reduce((x, r) => x + (Number(r.hits) || 0), 0) * 2), o:over ? 0 : P.reduce((x, r) => x + (r.picks || []).filter(k => k.hidden || k.hit === null || k.hit === undefined).length, 0), f:over ? 1 : 0});
+    const R = rows(g), P = R.filter(own), first = sec(b.first_at), last = Math.max(first, sec(b.last_at || b.first_at)), over = b.status === "final";
+    return Object.assign(q, {m:Math.max(1, R.length || q.m), b:[b.id, clean(b.name, 24), first, Math.max(first, sec(b.shut_at || b.last_at || b.first_at)), last], p:P.length, h:Math.round(P.reduce((x, r) => x + hits(r), 0) * 2), o:over ? 0 : P.reduce((x, r) => x + (r.picks || []).filter(k => k.hidden || k.hit === null || k.hit === undefined).length, 0), f:over ? 1 : 0});
   };
   /* writes it into one side. The same numbers again are no news, but once in five minutes they say: we are still here */
   RV.report = (f, k, q, beat) => {
@@ -62,7 +63,7 @@
     return RV.pack(f) !== was;
   };
   /* our own corner, with names. It never leaves this phone. by: what the average would lose or win without them. Nobody is the worst before one of his picks has missed */
-  RV.corner = g => { const R = rows(g), M = R.length, H = R.reduce((x, r) => x + (Number(r.hits) || 0), 0), by = r => M > 1 ? H / M - (H - (Number(r.hits) || 0)) / (M - 1) : 0, L = R.map(r => ({r, by:by(r)})).sort((x, y) => y.by - x.by || (y.r.picked ? 1 : 0) - (x.r.picked ? 1 : 0)), low = L.slice().reverse().find(x => x.by < -.004 && (!x.r.picked || (x.r.picks || []).some(k => k.hit === 0))) || null; return {n:M, best:L.length && L[0].by > .004 ? L[0] : null, worst:low, sleep:R.filter(r => !r.picked)}; };
+  RV.corner = g => { const R = rows(g), M = R.length, H = R.reduce((x, r) => x + hits(r), 0), by = r => M > 1 ? H / M - (H - hits(r)) / (M - 1) : 0, L = R.map(r => ({r, by:by(r)})).sort((x, y) => y.by - x.by || (own(y.r) ? 1 : 0) - (own(x.r) ? 1 : 0)), low = L.slice().reverse().find(x => x.by < -.004 && (!own(x.r) || (x.r.picks || []).some(k => k.hit === 0))) || null; return {n:M, best:L.length && L[0].by > .004 ? L[0] : null, worst:low, sleep:R.filter(r => !own(r))}; };
 
   /* ---------- who leads, and what is still possible ---------- */
   RV.cur = f => RV.ids(f).pop() || null;

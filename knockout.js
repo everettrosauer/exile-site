@@ -62,7 +62,7 @@
       const w = where(); let out = await ask("load", w, true); if (turn !== asked) return;
       if (w.group && !out.group && out.me){ box.set("group", null); out = await ask("load", {}, true); if (turn !== asked) return; }      /* not in that group any more */
       if (idle_(out)){ out = await nba_(out, turn); if (!out) return; }
-      else if (!S && !fixed && !code && out.group && pull_(out, sport) < 2){ out = await turn_(out, turn); if (!out) return; }
+      else if (!S && !fixed && out.group && !out.invite && pull_(out, sport) < 2){ out = await turn_(out, turn); if (!out) return; }
       if (came_ && !window.CHAIRS){ await Promise.race([chairs_().catch(() => null), new Promise(ok => setTimeout(ok, 2500))]); if (turn !== asked) return; }      /* the seats come first, or the board would be there for a blink */
       const old = quiet && !AR.open() ? zones() : null; take(out); seen(); if (old) crossed(old); side_(); if (new__ && S.me) named();
     } catch (e) { if (turn === asked && (!quiet || !S)){ $("k-wait").hidden = true; $("k-page").hidden = !S; $("k-oops").hidden = !!S; $("k-oops-t").textContent = e.crowd ? "Full house" : "That did not load"; $("k-oops-d").textContent = why(e); if ($("k-oops").firstChild.tagName !== "svg") $("k-oops").prepend(STK.empty("oops")); if (S) AR.toast(why(e), true); }

@@ -1,6 +1,6 @@
 /* THE FIGHT: what Exile is, in seven seconds and without a word to read. Eight friends stand on posts in the sea, a red line runs over their heads. Every pick that hits lifts somebody
    over it, at the horn two are still below, the posts go down and they land on the island. Then everybody hops to another seat and it starts again with other people.
-     FIGHT.show(node, {size:"hero"|"card", lg:"nfl"|"nba", free:.4})     draws into the node and plays while somebody looks at it. free: that part of the width stays empty at the left, for words (wide ones only)
+     FIGHT.show(node, {free:.4})     draws into the node and plays while somebody looks at it, as big as the node is. free: that part of the width stays empty at the left, for words (wide ones only)
      node.fight = {at(s), stop(), play()}                                one moment as a picture (tests, reduced motion), stand still, go on
    The node has its size before this file is here (.fight in arena.css: sky, line and sea in plain css), so nothing jumps. Everything is a function of the time: draw(t) puts it where it is at that second,
    that is why reduced motion can show the best single picture (the moment they fall). While it plays nobody counts pixels: a round is worked out once (film), and the browser moves the finished pictures by itself

@@ -941,7 +941,7 @@
     } catch (e) {
       if (e.status === 401) return show("m-out");
       if (!first && M){ plan(); return; }             /* a failed refresh keeps the last good view, and tries again later */
-      $("m-oops-d").textContent = e.message; show("m-oops");
+      $("m-oops-d").textContent = EX.why(e); show("m-oops");
     }
   }
 

@@ -211,7 +211,7 @@
   async function load(quiet){
     const mine = ++turn, g = game(); if (touched) remember(); asked = Date.now(); const box = $("r-table"); if (!quiet){ box.setAttribute("aria-busy", "true"); box.classList.add("is-busy"); }
     try { const d = await AR.arcade("ranks", Object.assign({game:at.game, span:at.span}, g.two ? {league:at.league} : {}, at.group ? {group:at.group} : {})); if (mine !== turn) return; const same = quiet && data && JSON.stringify([d.rows, d.me, d.waiting]) === JSON.stringify([data.rows, data.me, data.waiting]); data = d; if (d.pocket) d.me = here(AR.day()); if (!same) table(); }
-    catch (e) { if (mine !== turn || quiet) return; box.setAttribute("aria-busy", "false"); fill(box, h("div", "pan none", STK.empty("oops"), el("h2", null, "The scoreboard is out"), el("p", null, String(e.message).replace(/^Could not reach the server\. /, "")), h("div", "actions", btn("Try again", "btn is-go", () => load())))); }
+    catch (e) { if (mine !== turn || quiet) return; box.setAttribute("aria-busy", "false"); fill(box, h("div", "pan none", STK.empty("oops"), el("h2", null, "The scoreboard is out"), el("p", null, EX.why(e).replace(/^Could not reach the server\. /, "")), h("div", "actions", btn("Try again", "btn is-go", () => load())))); }
     finally { if (mine === turn) box.classList.remove("is-busy"); }
   }
   (async () => {

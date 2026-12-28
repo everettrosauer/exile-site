@@ -130,7 +130,7 @@
   /* ---------- the page ---------- */
   let league = AR.league(), tab = "teams", find = "", team = EX.q.get("team") || "", me = null; const fresh = new Set();
   const leagueTo = g => { league = g; AR.league(g); if (team && !ART.all[g].includes(team)) go(""); need(g).then(() => { shop(); locker(); }).catch(oops); shop(); locker(); };
-  const oops = e => { if (lists[league]) return; fill("c-go", h("div", "shop__oops", el("p", null, (e && e.message) || "That did not load. Try again."), btn("Try again", "btn is-go", boot))); };
+  const oops = e => { if (lists[league]) return; fill("c-go", h("div", "shop__oops", el("p", null, EX.why(e)), btn("Try again", "btn is-go", boot))); };
   /* the top: a pack to tear, a pack that is still open, or what came out and when the next one comes */
   const shop = () => {
     const s = look(), n = ready(s), left = s.open ? SIZE - s.open.at.length : 0, box = $("c-pack"); $("shop").dataset.s = s.open ? "open" : n ? "ready" : "done";

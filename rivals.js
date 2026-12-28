@@ -81,7 +81,7 @@
   /* more than two chats is another page */
   const wars = () => { const a = h("a", "rv-wars", h("span", "rv-wars__c", ...["9z", "28", "c3"].map(c => crest({c}))), h("span", "", el("b", null, "More than two? House wars"), el("small", null, "Up to 16 chats on one wall")), ico("next")); a.href = "/wars"; return a; };
   const fine = () => h("p", "rv-fine", ico("lock"), "They see your group's name and four numbers. Never who you are.");
-  const oops = e => String(e && e.message || "That did not load.").replace(/^Could not reach the server\. /, "");
+  const oops = e => EX.why(e).replace(/^Could not reach the server\. /, "");
   /* no login, or no group: both ways lead to a group, and back here */
   function pop(inn, wait){
     wait = wait || {u:"#go", n:"", sp:AR.league(), had:W.groups.map(g => g.id)}; const away = btn("", "btn btn--wide btn--loud is-go rv-go", () => { RV.wait(wait); location.href = "/knockout?start=1" + (wait.sp === "nba" ? "&league=nba" : ""); }); away.append(h("span", "", ico("bolt"), "Start a group"), el("small", null, "20 seconds. Then you come back here"));

@@ -144,7 +144,7 @@
       if (S.mine){ S.f = [...S.mine.f].map(Number); S.last = {f:S.mine.f, vs:"house", game:R.play(S.b, S.mine.f, houseOf(S.b, S.mine.f)), old:true}; S.mode = "done"; } else S.mode = "build"; show();
     } catch (e) { if (run === S.run) fail(e); }
   }
-  const fail = e => { AR.fill("fv-app", h("div", "none pan", STK.empty("oops"), el("h2", null, "No board yet"), el("p", null, e && e.message || "That did not load."), h("div", "actions", btn("Try again", "btn is-go", () => load())))); AR.fill("fv-more"); AR.fill("fv-foot"); };
+  const fail = e => { AR.fill("fv-app", h("div", "none pan", STK.empty("oops"), el("h2", null, "No board yet"), el("p", null, EX.why(e)), h("div", "actions", btn("Try again", "btn is-go", () => load())))); AR.fill("fv-more"); AR.fill("fv-foot"); };
 
   /* ---------- the floor, the board and the purse ---------- */
   const spots = [], cells = [];
