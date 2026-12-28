@@ -24,8 +24,11 @@
   const NIGHT = {in:/^I['’]m in for Trapdoor tonight[.!]?$/i, open:/^The doors are open[.!]?$/i, won:/^(I|.{1,24}?)( from the house)? won Trapdoor tonight[.!](?: (.{1,230}?)[.!])?$/i, alone:/^Nobody showed up for Trapdoor tonight[.!].{0,60}$/i};
   const night = all => { const l = LINK.exec(all), q = l && l[1] === "/trapdoor" ? /^\?tonight(?:=([0-9A-Za-z]{10}))?$/.exec(l[2] || "") : null, t = l ? one(all.slice(0, l.index)) : all, how = l && !q ? "" : Object.keys(NIGHT).find(k => NIGHT[k].test(t)); if (!how || (!q && /open|won/.test(how))) return null; const o = {t:"night", how, code:q && q[1] || ""}; if (how !== "won") return o; const m = NIGHT.won.exec(t); return Object.assign(o, {win:m[1] === "I" ? "" : m[1], house:!!m[2], falls:(m[3] || "").split(", ").map(x => /^([^.]{1,20}?) (?:fell )?at (\d{1,2}|the end)$/.exec(x)).filter(Boolean).map(x => [x[1], x[2] === "the end" ? 13 : Number(x[2])])}); };
 
+  /* the island of a group (isle.js): who haunts whom tonight, and the pot that is full */
+  const beach = all => { const at = "(?:https?:\\/\\/)?(?:www\\.)?joinexile\\.com\\/group\\?", m = new RegExp("^(.{1,24}?) is haunting (.{1,24}?) tonight\\. " + at + "isle=([0-9A-Za-z]{10})\\.([a-z0-9-]{4,24})$", "i").exec(all), p = new RegExp("^The pot is full\\..{0,60}? " + at + "pot=(\\d{4}-\\d\\d-\\d\\d)$", "i").exec(all); return m ? {t:"isle", how:"haunt", x:m[1], v:m[2], code:m[3], b:m[4]} : p ? {t:"isle", how:"pot", w:p[1]} : null; };
+
   function read(text){
-    const all = one(text); let m; if (!all || all.length > 320) return null; if (/trapdoor/i.test(all) && (m = night(all))) return m;
+    const all = one(text); let m; if (!all || all.length > 320) return null; if (/trapdoor/i.test(all) && (m = night(all))) return m; if (/\/group\?(?:isle|pot)=/i.test(all) && (m = beach(all))) return m;
     if ((m = /^(.{1,120}), make your picks[.!]?$/i.exec(all))){ const who = m[1].split(/, | and /).map(one).filter(Boolean); return who.length && who.length < 9 && who.every(w => w.length < 41) ? {t:"poke", who} : null; }
     if ((m = /^last words: ?(.{1,200})$/i.exec(all))) return {t:"last", say:m[1].replace(LINK, "")};
     if ((m = /^(?:(.{2,70}?[?:.!]) )?([^?]{1,24}?) or ([^?]{1,24})\?$/.exec(all)) && side(m[2]) && side(m[3]) && m[2].toLowerCase() !== m[3].toLowerCase()) return {t:"ask", q:m[1] || "", a:m[2], b:m[3]};

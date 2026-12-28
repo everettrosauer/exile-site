@@ -3,7 +3,7 @@
                                 before kickoff: three cards to vote on, "Add yours", the clock. While they play: a sign with light bulbs, and who stands under it. Counted: who has to do what, and who saw it.
                                 Under it, one line each, what somebody still owes from the rounds before
      STAKES.row(box, d, o)      /knockout: one row that leads there. "The stakes: 2 of 5 have voted"
-     STAKES.must(g, board)      /knockout, exile night and the film: {t, name, pic, by} of a round, as far as this phone knows it. STAKES.ready(g, board) looks into the room first, it never fails
+     STAKES.must(g, board)      /knockout, exile night and the film: {t, name, pic, by} of a round, as far as this phone knows it. STAKES.ready(g, board) looks into the room first, it never fails. A vote it could not read stays unknown (null), nobody gets a guess for a vote
      STAKES.fate(g, board, cls) the same as a line that fills itself: "Marcus has to sing the anthem."
    The room is made by whoever votes first, its code goes into the chat once. No room, no chat, no connection: the first card counts, and nobody is asked to vote.
    It asks as little as it can: a room is read when the section comes near the screen, the line stays open only while people vote, and after a tap for a moment. */
@@ -152,7 +152,7 @@
     try { const c = await AR.arcade("chat", {group:r.g.id}), l = S.codes(c.messages || [], r.b.id); r.asked = AR.now(); if (!l.length){ r.none = true; keep(r); return false; } r.code = l[0]; r.all = l; keep(r); return true; } catch (_) { return false; }
   }
   const getting = new Map();
-  S.ready = (g, b) => { if (!g || !b || !g.id) return Promise.resolve(null); const r = round(g, b); if (getting.has(r.k)) return getting.get(r.k); const p = (async () => { try { if (!(r.read > r.lock) && !r.S.f && await find(r)) await open(r, r.all || [r.code]); } catch (_) {} settle(r); return S.must(g, b); })(); getting.set(r.k, p); p.finally(() => { if (AR.now() < r.lock) getting.delete(r.k); }); return p; };
+  S.ready = (g, b) => { if (!g || !b || !g.id) return Promise.resolve(null); const r = round(g, b); if (getting.has(r.k)) return getting.get(r.k); const p = (async () => { try { if (!(r.read > r.lock) && !r.S.f && await find(r)) await open(r, r.all || [r.code]); } catch (_) {} if (r.read || r.none || r.at || r.S.f) settle(r); return S.must(g, b); })(); getting.set(r.k, p); p.finally(() => { if (AR.now() < r.lock) getting.delete(r.k); }); return p; };
   S.must = (g, b) => { if (!g || !b || !g.id || all(g).length < 2) return null; const r = round(g, b), x = S.what(r.S, r.D, r.lock); return !r.read && !r.S.f && !r.at && (r.code || (rooms() && r.g.code && AR.arcadeUp && AR.arcadeUp() && !r.none)) ? null : {t:x.t, name:x.name, pic:x.pic, by:x.by}; };
   /* the same for the last picture of the film (exile-clip.js): "Has to sing the anthem". "" when nobody knows, and for a champion */
   S.said = (g, b) => { const x = g && g.result && !g.result.champion ? S.must(g, b) : null, n = x ? S.who(g).length : 0; return n ? (n > 1 ? "Have to " : "Has to ") + x.t : ""; };
