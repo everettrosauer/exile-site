@@ -60,7 +60,7 @@
   /* ---------- which of the three is on the screen ---------- */
   function view(v){ main.dataset.view = v; document.documentElement.classList.toggle("pf-on", v === "play"); $("pf-start").hidden = v !== "start"; $("pf-play").hidden = v !== "play"; $("pf-res").hidden = v !== "done"; clearInterval(ticking); if (v !== "play") $("pf-play").replaceChildren(); if (v !== "done") $("pf-res").replaceChildren(); main.setAttribute("aria-busy", "false"); }
   const at = o => { try { history.replaceState({pf:o}, ""); } catch (_) {} }, go = (o, url) => { try { history.pushState({pf:o}, "", url || "/perfect?league=" + L); } catch (_) {} };
-  const top_ = () => scrollTo(0, 0), oops = (e, again) => h("div", "none pan pf-oops", STK.empty("oops"), el("h2", null, "Time out"), el("p", null, e && e.message || "That did not load."), h("div", "actions", btn("Try again", "btn is-go", again)));
+  const top_ = () => scrollTo(0, 0), oops = (e, again) => h("div", "none pan pf-oops", STK.empty("oops"), el("h2", null, "Time out"), el("p", null, EX.why(e)), h("div", "actions", btn("Try again", "btn is-go", again)));
 
   /* ---------- the machine on the start screen: a picture of the real one ---------- */
   const SHOW = {nba:[["CHI", 1990], ["LAL", 2000], ["SA", 2000], ["GS", 2010], ["SEA", 1990], ["MIA", 2010], ["BOS", 2000], ["PHX", 2000], ["OKC", 2020]], nfl:[["NE", 2000], ["SF", 1990], ["KC", 2020], ["MIN", 1990], ["PIT", 2000], ["DET", 1990], ["SEA", 2010], ["GB", 2010], ["BAL", 2000]]};

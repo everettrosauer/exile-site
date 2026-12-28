@@ -215,7 +215,7 @@
   }
 
   /* ---------- loading, and again while games are on ---------- */
-  function oops(e){ const m = $("px-main"); m.removeAttribute("aria-busy"); m.replaceChildren(h("div", "none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", "sub", (e && e.message) || "Check your internet."), btn("Try again", "btn is-go", () => load()))); }
+  function oops(e){ const m = $("px-main"); m.removeAttribute("aria-busy"); m.replaceChildren(h("div", "none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", "sub", EX.why(e)), btn("Try again", "btn is-go", () => load()))); }
   const print = () => JSON.stringify([D.G.map(g => [g.id, g.state, g.sa, g.sh, g.clock, g.chance]), D.L, locked(), Object.values(S.box).map(b => Object.values(b.m).reduce((n, q) => n + q[0], 0)), Object.values(D.C).map(c => [c.out, c.seed, Math.round(c.in * 20)])]);
   async function load(quick){
     const id = ++trip; clearTimeout(poll); if (lg === "nba"){ draw(); return; }

@@ -583,7 +583,7 @@
     try { await load(true); }
     catch (e) {
       if (e.status === 401){ me = null; show("b-out"); return; }
-      if (!warm){ me = null; $("b-oops-d").textContent = e.message; show("b-oops"); return; }
+      if (!warm){ me = null; $("b-oops-d").textContent = EX.why(e); show("b-oops"); return; }
     }
     show("b-in");
     /* "Add a pick" on another page lands here with the sheet already open */

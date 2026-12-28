@@ -82,6 +82,11 @@
     <p class="ln-best"><b class="ln-gold">Gold</b> is the best price.</p>
   </div>
 
+  <!-- a phone: the next three games with their numbers, then the guess as a small card that opens (lines.js). Whoever was dared gets the guess first -->
+  <section class="ln-three" id="ln-three" aria-label="The next games"><div class="skel g3-skel"></div><div class="skel g3-skel"></div><div class="skel g3-skel"></div></section>
+  <button class="lgs" id="ln-gs" type="button"><span class="lgs__s" id="ln-gs-s" aria-hidden="true"></span><span class="lgs__t"><b>You set the line</b><small id="ln-gs-t">Guess five numbers. 100 points.</small></span><span class="lgs__go">Play</span></button>
+  <script>(function(){var d=document,q=location.search;if(/[?&]beat=/.test(q)||location.hash==="#guess")d.getElementById("main").classList.add("is-guess");else if(matchMedia("(max-width:999px)").matches)d.getElementById("ln-gs").after(d.getElementById("ln-guess"));if(/[?&]line=|view=(players|hot)/.test(q))d.getElementById("ln-three").hidden=true})()</script>
+
   <div class="ln-body" id="ln-body">
     <section id="ln-tools" class="ln-tools" aria-label="Filters"><div class="skel sk-jump"></div><div class="skel sk-gaps"></div></section>
     <section id="ln-out" class="ln-out" aria-label="Lines" aria-busy="true">

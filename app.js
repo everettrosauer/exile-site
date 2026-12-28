@@ -385,4 +385,6 @@
   EX.calm = () => { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (_) { return false; } };
   EX.login = () => { location.href = "/account?in=1&next=" + encodeURIComponent(location.pathname + location.search); };
   EX.show = (views, id) => views.forEach(v => { const n = EX.$(v); if (n) n.hidden = v !== id; });
+  /* what somebody reads when a page stops: the sentence of the server, and never the words of a script that broke */
+  EX.why = e => e && e.message && !(e instanceof TypeError || e instanceof ReferenceError || e instanceof RangeError || e instanceof SyntaxError) ? e.message : "Something broke on our side. Try again in a minute.";
 })();

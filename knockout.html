@@ -70,6 +70,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:190px;height:54px"></div></div><button class="btn btn--ghost btn--small" type="button" id="k-how">How it works</button></div>
   <div id="k-wait" role="status" aria-label="One sec">
+    <div class="fight kfi0" aria-hidden="true"></div><script>if(/has-acct/.test(document.documentElement.className)||/[?&](code|start)\b/.test(location.search))document.querySelector(".kfi0").remove()</script>
     <p class="ko__h" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p>
     <span class="skel" style="width:72%;height:20px;margin:16px 0 34px"></span>
     <div class="kgrid ktap" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
@@ -77,6 +78,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <div class="none pan" id="k-oops" hidden><h2 id="k-oops-t">That did not load</h2><p id="k-oops-d"></p><div class="actions"><button class="btn is-go" type="button" id="k-again">Try again</button></div></div>
   <p class="sr" role="status" id="k-say"></p>
   <div id="k-page" hidden>
+    <div id="k-door"></div>
     <div id="k-group"></div>
     <div class="ko__cols" id="k-cols">
       <div class="ko__a">
@@ -109,7 +111,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">A survivor pool where the losers can come back</h2>
     <p class="about__p">Everybody in your group gets the same ten close calls and picks three. The worst scores go home, and the last one left wins.</p>
-    <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. No picks means you go too.</span></li></ol>
+    <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. Forgot to pick? Penny picks for you, once.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Is this a normal survivor pool?</summary><p>Same thrill, other rules. You don't pick one team to win and you never run out of teams. You pick three lines, and only the worst scores in your group go.</p></details>
       <details><summary>What happens if I get exiled?</summary><p>You keep picking from the island. The best score down there gets back in.</p></details>

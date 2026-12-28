@@ -47,14 +47,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-w17-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270103T163000Z
 DTEND:20270103T164500Z
 SUMMARY:Exile: last call for picks
 DESCRIPTION:The early Sunday games start soon. A pick locks when its game s
- tarts. No picks means exile. Already in? You can still swap.\nhttps://www.
- joinexile.com/knockout
+ tarts. Forget it and Penny picks for you\, once. Already in? You can still
+  swap.\nhttps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
@@ -102,14 +102,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-w18-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270110T163000Z
 DTEND:20270110T164500Z
 SUMMARY:Exile: last call for picks
 DESCRIPTION:The early Sunday games start soon. A pick locks when its game s
- tarts. No picks means exile. Already in? You can still swap.\nhttps://www.
- joinexile.com/knockout
+ tarts. Forget it and Penny picks for you\, once. Already in? You can still
+  swap.\nhttps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
@@ -158,14 +158,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-wc-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270116T200000Z
 DTEND:20270116T201500Z
 SUMMARY:Exile: last call for picks
 DESCRIPTION:The first playoff game starts soon. A pick locks when its game 
- starts. No picks means exile. Already in? You can still swap.\nhttps://www
- .joinexile.com/knockout
+ starts. Forget it and Penny picks for you\, once. Already in? You can stil
+ l swap.\nhttps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
@@ -213,14 +213,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-div-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270123T200000Z
 DTEND:20270123T201500Z
 SUMMARY:Exile: last call for picks
 DESCRIPTION:The first game of the weekend starts soon. A pick locks when it
- s game starts. No picks means exile. Already in? You can still swap.\nhttp
- s://www.joinexile.com/knockout
+ s game starts. Forget it and Penny picks for you\, once. Already in? You c
+ an still swap.\nhttps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
@@ -268,14 +268,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-conf-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270131T183000Z
 DTEND:20270131T184500Z
 SUMMARY:Exile: last call for picks
 DESCRIPTION:The first of two games starts soon. A pick locks when its game 
- starts. No picks means exile. Already in? You can still swap.\nhttps://www
- .joinexile.com/knockout
+ starts. Forget it and Penny picks for you\, once. Already in? You can stil
+ l swap.\nhttps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
@@ -323,14 +323,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:nfl26-sb-last@joinexile.com
-DTSTAMP:20261227T070000Z
-SEQUENCE:0
+DTSTAMP:20261228T221338Z
+SEQUENCE:1
 DTSTART:20270214T220000Z
 DTEND:20270214T221500Z
 SUMMARY:Exile: last call for picks
-DESCRIPTION:The Super Bowl starts soon and every pick locks at kickoff. No 
- picks means exile. Already in? You can still swap.\nhttps://www.joinexile.
- com/knockout
+DESCRIPTION:The Super Bowl starts soon and every pick locks at kickoff. For
+ get it and Penny picks for you\, once. Already in? You can still swap.\nht
+ tps://www.joinexile.com/knockout
 URL:https://www.joinexile.com/knockout
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT

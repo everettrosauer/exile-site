@@ -167,7 +167,7 @@
       const d = await EX.call("knockout", {action:"lines"}, true); if (d.now){ const x = Date.parse(d.now) - Date.now(); AR.skew = Math.abs(x) > 20 * 60e3 ? x : 0; } D.boards = d.boards || []; D.err = "";
       const p = cur(), miss = has(p) ? [...new Set(p.list.map(m => m.b))].filter(b => !D.boards.some(x => x.id === b) && !(D.gone.has(b) && p.list.filter(m => m.b === b).every(m => { const l = find(m); return l && l.result; }))) : [];
       if (miss.length){ const r = await EX.call("knockout", {action:"lines", boards:miss.slice(0, 12)}, true).catch(() => null); ((r && r.boards) || []).forEach(b => { if (miss.includes(b.id)) D.gone.set(b.id, b); }); }
-    } catch (e) { if (!D.boards) D.err = (e && e.message) || "That did not load. Try again."; }
+    } catch (e) { if (!D.boards) D.err = EX.why(e); }
     busy = false; D.at = Date.now(); learn(); board(); if (!D.priced && canAdd()) prices();
   }
   /* The books come second: the board is there right away, the prices land on it */

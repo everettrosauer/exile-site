@@ -24,7 +24,7 @@
   function cards({boards, open, lg, two}){
     if (open) return [row("/slips#mine", open === 1 ? "Your slip is in" : open + " slips are in", "See how they look")];
     const mine = (tray().p || []).filter(Array.isArray); if (mine.length) return [row("/slips", AR.plural(mine.length, "pick") + " on your slip", mine.length < 2 ? "One more and it counts" : "Not locked yet")];
-    const L = lines(boards, lg), first = L[0]; return first ? [first].concat(two ? L.filter(x => x.l.game !== first.l.game).slice(0, 1) : []).map(card) : [];
+    const L = lines(boards, lg), first = L[0], out = first ? [first] : []; if (two) [1, 0].forEach(far => L.forEach(x => { if (out.length < (two === true ? 2 : two) && out.every(y => y.l.who !== x.l.who && (!far || y.l.game !== x.l.game))) out.push(x); })); return out.map(card);
   }
   window.SLIPDOOR = {cards};
 })();

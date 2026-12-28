@@ -73,9 +73,9 @@
   };
   SC.arrow = () => svg("0 0 12 12", "arw", '<path d="M3 1.500 9.500 6 3 10.500z" fill="currentColor"/>');
 
-  /* ---------- who wins this? A rope between two teams ---------- */
+  /* ---------- who wins this? A rope between two teams. Two flat colors and no knot: with one it looks like something to drag ---------- */
   SC.tug = (g, lg, label) => {
-    if (typeof g.chance !== "number") return null; const p = clamp(g.chance, 0, 1), a = AR.pct(1 - p), b = AR.pct(p), n = h("div", "tug", h("span", "tug__s", el("b", null, a), g.away.t), h("span", "tug__b", el("i"), el("i"), el("em")), h("span", "tug__s tug__s--h", g.home.t, el("b", null, b)));
+    if (typeof g.chance !== "number") return null; const p = clamp(g.chance, 0, 1), a = AR.pct(1 - p), b = AR.pct(p), n = h("div", "tug", h("span", "tug__s", el("b", null, a), g.away.t), h("span", "tug__b", el("i"), el("i")), h("span", "tug__s tug__s--h", g.home.t, el("b", null, b)));
     n.style.setProperty("--p", clamp((1 - p) * 100, 2, 98) + "%"); n.setAttribute("role", "img"); n.setAttribute("aria-label", (label || "Chance to win") + ": " + ART.team(g.away.t, lg).nick + " " + a + ", " + ART.team(g.home.t, lg).nick + " " + b); return n;
   };
 
@@ -299,16 +299,23 @@
     const n = !first && scrollY > 120 ? [...document.querySelectorAll("#sc-list .gm")].find(x => x.getBoundingClientRect().bottom > 90) : null, y = n ? n.getBoundingClientRect().top : 0; board(); if (!n || !n.isConnected) return; const by = n.getBoundingClientRect().top - y; if (Math.abs(by) > .5) scrollBy({top:by, behavior:"instant"});
   }
   function board(){
-    const box = $("sc-live"); let all = []; [S.lg, S.lg === "nfl" ? "nba" : "nfl"].forEach(lg => { const d = S.live[lg]; if (d) d.games.filter(g => state(g) === "in").forEach(g => all.push({g, lg, k:lg + g.id, d:drama(g, lg)})); }); const here = all.length > 0 && all.length < 3 && all.every(x => x.lg === S.lg && S.d && S.d.games.some(g => g.id === x.g.id)); if (here) all = [];      /* one or two are already the first cards: nothing is shown twice */
+    const box = $("sc-live"); let all = []; [S.lg, S.lg === "nfl" ? "nba" : "nfl"].forEach(lg => { const d = S.live[lg]; if (d) d.games.filter(g => state(g) === "in").forEach(g => all.push({g, lg, k:lg + g.id, d:drama(g, lg)})); }); const guest = all.filter(x => x.lg !== S.lg); if (guest.length === all.length) all = []; under(all.length ? null : best(guest)[0], guest.length); const here = all.length > 0 && all.length < 3 && all.every(x => x.lg === S.lg && S.d && S.d.games.some(g => g.id === x.g.id)); if (here) all = [];      /* one or two are already the first cards: nothing is shown twice */
     if (!all.length){ S.bugs = null; if (here){ S.soon = ""; box.hidden = true; box.replaceChildren(); } else soon(box); word2(); return; } all = best(all); const own = all.filter(x => x.lg === S.lg), other = all.filter(x => x.lg !== S.lg), more = other.splice(own.length ? 2 : 1).length; all = own.concat(other); box.hidden = false; S.soon = "";      /* the league you picked is all there, of the other one only the best */
     if (!S.bugs){ S.bugs = new Map(); box.replaceChildren(h("div", "lv__h", el("i", "livedot"), el("h2", null, "Live now"), el("small", null, all.length > 1 ? "Best one first" : "")), el("div", "bd")); } const bd = box.querySelector(".bd"), say = box.querySelector(".lv__h small"), t = more ? more + " more in the " + other[0].lg.toUpperCase() : all.length > 1 ? "Best one first" : ""; if (say.textContent !== t) say.textContent = t;
     all.forEach((x, i) => { let b = S.bugs.get(x.k); if (!b){ b = row(x.g, x.lg); S.bugs.set(x.k, b); } paintRow(b, x, !i); }); [...S.bugs.keys()].forEach(k => { if (!all.some(x => x.k === k)) S.bugs.delete(k); });
     const to = all.map(x => S.bugs.get(x.k).n); if (to.length !== bd.children.length || to.some((n, i) => bd.children[i] !== n)){ const old = new Map([...bd.children].map(n => [n, n.offsetTop])), at = document.activeElement; bd.replaceChildren(...to); if (at && bd.contains(at)) at.focus({preventScroll:true}); if (!AR.CALM.matches) to.forEach(n => { const y = old.has(n) ? old.get(n) - n.offsetTop : 0; if (y && n.animate) n.animate([{transform:"translateY(" + y + "px)"}, {transform:"none"}], {duration:460, easing:"cubic-bezier(.2,.8,.2,1)"}); }); }
     word2();
   }
+  /* The league you picked comes first. When only the other one plays, its best game is one thin row under the first card, and a green dot sits on its name in the switch */
+  function under(x, n){
+    [...$("sc-lg").querySelectorAll("button")].forEach((b, i) => b.classList.toggle("is-on", n > 0 && S.lg === (i ? "nfl" : "nba"))); const f = S.far; if (f && (!x || f.k !== x.k)){ f.n.remove(); S.far = null; } if (!x) return;
+    if (!S.far){ const b = row(x.g, x.lg), say = el("small"); S.far = {k:x.k, b, say, n:h("section", "lv lv--far", h("div", "lv__h", el("i", "livedot"), el("h2", null, "On in the " + x.lg.toUpperCase()), say), b.n)}; }
+    paintRow(S.far.b, x, false); const t = n > 1 ? AR.plural(n - 1, "more game") : ""; if (S.far.say.textContent !== t) S.far.say.textContent = t; tuck();
+  }
+  function tuck(){ const f = S.far, box = $("sc-list"), g = innerWidth < 760 && box.querySelector('.sc-g:first-child:not([data-t="Final"]) .gm'), at = g || (S.sky && S.sky.parentNode === box ? S.sky.previousElementSibling === (f && f.n) ? f.n.previousElementSibling : S.sky.previousElementSibling : box.firstElementChild); if (f && at && at.nextElementSibling !== f.n) at.after(f.n); }
   /* Nothing on yet, but soon: the clock runs, and there is something to do until then */
   function soon(box){
-    const l = ["nfl", "nba"].flatMap(lg => (S.live[lg] ? S.live[lg].games : []).filter(g => state(g) === "pre" && !g.tbd && Date.parse(g.starts) - AR.now() < 4 * 36e5 && Date.parse(g.starts) > AR.now() - 20 * 6e4).map(g => ({g, lg}))).sort((x, y) => Date.parse(x.g.starts) - Date.parse(y.g.starts)), one = l[0], late = !!one && Date.parse(one.g.starts) <= AR.now(); box.hidden = !one; const sig = one ? one.g.id + (late ? " now" : "") : ""; if (S.soon === sig && box.childNodes.length) return; S.soon = sig; if (!one) return void box.replaceChildren();
+    const l = (S.far ? [S.lg] : ["nfl", "nba"]).flatMap(lg => (S.live[lg] ? S.live[lg].games : []).filter(g => state(g) === "pre" && !g.tbd && Date.parse(g.starts) - AR.now() < 4 * 36e5 && Date.parse(g.starts) > AR.now() - 20 * 6e4).map(g => ({g, lg}))).sort((x, y) => (y.lg === S.lg) - (x.lg === S.lg) || Date.parse(x.g.starts) - Date.parse(y.g.starts)), one = l[0], late = !!one && Date.parse(one.g.starts) <= AR.now(); box.hidden = !one; const sig = one ? one.g.id + (late ? " now" : "") : ""; if (S.soon === sig && box.childNodes.length) return; S.soon = sig; if (!one) return void box.replaceChildren();
     const {g, lg} = one, n = l.filter(x => x.g.starts === g.starts).length, q = "?id=" + encodeURIComponent(g.id) + "&league=" + lg;
     box.replaceChildren(h("div", "lv__h", el("h2", null, (lg === "nfl" ? "Kickoff" : "Tip off") + (late ? "" : " in")), late ? el("b", "n lv__t", "Any second now") : AR.count(el("b", "n lv__t"), g.starts, () => load(true)), el("small", null, n > 1 ? AR.plural(n, "game") + " at once" : ART.team(g.away.t, lg).nick + " at " + ART.team(g.home.t, lg).nick)), SC.acts(["slips", "/slips?league=" + lg, "Get your picks in"], ["squares", "/squares" + q, "Fill the squares"], ["bingo", "/bingo" + q, "Grab a bingo card"]));
   }
@@ -327,7 +334,7 @@
       if (first) SC.picks().then(p => { S.picks = p; S.picked = true; if (p.length){ draw("quiet"); strip(); } ride(); }); fill(d, lg);
     } catch (e) {
       if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */
-      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, e.message), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
+      const again = btn("Try again", "btn is-go", () => { bones(); load(true); }), strip = $("sc-live"); if (strip.querySelector(".lv__w")) strip.hidden = true; $("sc-list").replaceChildren(h("div", "none pan", STK.empty("oops"), el("h2", null, "No signal"), el("p", null, EX.why(e)), h("div", "actions", again))); $("sc-sub").textContent = "The scoreboard went dark."; rail();
     }
   }
   /* An nba card whose last play is only "foul": look into the game once for one that means something, two games a turn */

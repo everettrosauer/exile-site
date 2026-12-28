@@ -393,7 +393,7 @@
       if (lg === "nba"){ const d = await AR.api("teams", {league:"nba"}, 6e4); if (me !== trip) return; job++; askNo++; lad = []; sims = null; g.classList.add("is-nba"); g.dataset.view = "seeds"; g.dataset.conf = S.conf; $("po-strip").hidden = $("po-live").hidden = $("po-guest").hidden = true; document.body.classList.remove("po-picking"); halt(); drawNba(d); return; }
       const d = await season(); if (me !== trip) return; take(d); sims = null; makeLadder(0); makeLadder(1); makeStrip(); say(...sayNow);
       const q = EX.q.get("p"); if (q && !guest && !load.seen){ load.seen = true; guest = decode(q, clean(EX.q.get("from")) || "A friend"); if (guest){ S.view = "bracket"; drawGuest(); } } go(S.view, true); simulate(false); again();
-    } catch (e) { if (me !== trip) return; g.dataset.view = "pick"; AR.fill("po-mid", h("div", "none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", "sub", e.message), btn("Try again", "btn is-go", load))); [0, 1].forEach(k => { if (lap.matches) $("po-l" + k).replaceChildren(); }); }
+    } catch (e) { if (me !== trip) return; g.dataset.view = "pick"; AR.fill("po-mid", h("div", "none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", "sub", EX.why(e)), btn("Try again", "btn is-go", load))); [0, 1].forEach(k => { if (lap.matches) $("po-l" + k).replaceChildren(); }); }
     finally { if (me === trip) g.removeAttribute("aria-busy"); }
   }
   /* games go final while somebody is picking: look again, every 20 seconds while one is on, else every two minutes */

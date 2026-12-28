@@ -10,7 +10,8 @@
    Nobody can make us write something: an address holds a code and nothing else, the name comes from the group and goes through the word filter (_in/words.js).
    A bad code, a group that is gone, a server that is down: the preview of /knockout, never an error. Every question to the server counts as one invite opened,
    so Vercel keeps the page for a minute and the picture for ten. A person who ends up here anyway is sent on (three ways: the answer, a line of script, a plain link). There is no way back
-   from /knockout to here, so nothing can go in circles, and an app is never sent anywhere. */
+   from /knockout to here, so nothing can go in circles, and an app is never sent anywhere. What stands behind a # (who the chat still waits for, three picks for a friend: chairs.js) never gets
+   here, no server sees it: the browser carries it along, over the answer by itself, over the line of script because that one adds it. */
 import {tidy, person, under} from "./_in/words.js";
 import {isApp, SOURCE} from "./_in/apps.js";
 import {draw} from "./_in/draw.js";
@@ -74,7 +75,7 @@ export default {
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
-<script>if(!/${SOURCE}/i.test(navigator.userAgent))location.replace(${JSON.stringify(to)})</script>
+<script>if(!/${SOURCE}/i.test(navigator.userAgent))location.replace(${JSON.stringify(to)}+location.hash)</script>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A1440;font:600 1.1rem system-ui,sans-serif}a{padding:18px 28px;border-radius:16px;background:#fff;color:#2338D0}</style>
 </head>
 <body><a href="${esc(to)}">${esc(g && g.title ? "Go to " + g.title : "Go to Exile")}</a></body>

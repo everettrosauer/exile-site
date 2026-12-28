@@ -869,9 +869,16 @@
     paintTalk();
     $("m-share").hidden = !!M.hidden;                         /* nothing to share while a score is hidden */
     SEND.hidden = !!M.hidden;
-    show("m-in");
+    show("m-in"); seats();
     plan();
     if (openPick && $("p-pick").open){ const s = sideOf(openPick.k); const again = s && s.slots.find(x => !x.empty && x.id === openPick.id); if (again) pick(again, openPick.k); }
+  }
+
+  /* Whoever runs the league saved me a seat in the Knockout: one strip on top, one tap (chairs.js). Asked once a visit, and not for half an hour when there is none */
+  let seated = false; async function seats(){
+    if (seated || demo || !M.me) return; seated = true; const user = (sideOf(M.me) || {}).user;
+    try { if (Date.now() - Number(localStorage.getItem("exile_chairs_no") || 0) < 18e5) return; const s = (await call("knockout", {action:"load"})).saved || []; if (!s.length) return localStorage.setItem("exile_chairs_no", String(Date.now()));
+      if (!window.CHAIRS) await new Promise((ok, no) => { const x = document.createElement("script"); x.src = "/chairs.js"; x.onload = ok; x.onerror = no; document.head.append(x); }); await CHAIRS.ready; CHAIRS.door($("m-chairs"), s, {me:user, strip:true}); } catch (_) {}
   }
 
   /* The league's special event this week: one line under the scoreboard that opens its own page. */
@@ -934,7 +941,7 @@
     } catch (e) {
       if (e.status === 401) return show("m-out");
       if (!first && M){ plan(); return; }             /* a failed refresh keeps the last good view, and tries again later */
-      $("m-oops-d").textContent = e.message; show("m-oops");
+      $("m-oops-d").textContent = EX.why(e); show("m-oops");
     }
   }
 

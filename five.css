@@ -143,7 +143,7 @@
 /* a phone shows the first shelf before the first scroll: a lower court, smaller shirts on it, one line less on top */
 @media (max-width:599px){
   .fv{padding-top:12px} .fv__hero{margin-bottom:10px} .fv__hero .hero__s svg{width:clamp(72px,22vw,96px)} .fv__hero .sub{margin-top:6px;font-size:.92rem;line-height:1.38} .fv__top{margin-bottom:11px}
-  .fv__floor--big,.fv__stage.skel{height:clamp(206px,62vw,262px)} .fv__spot--0,.fv__spot--1{--w:min(86px,22vw);--y:55%} .fv__spot--2,.fv__spot--3{--w:min(76px,19.5vw);--y:25%} .fv__spot--4{--w:min(72px,18.5vw);--y:15%}
+  .fv__floor--big,.fv__stage.skel{height:clamp(180px,52vw,240px)} .fv__spot--0,.fv__spot--1{--w:min(72px,18.5vw);--y:53%} .fv__spot--2,.fv__spot--3{--w:min(66px,17vw);--y:21%} .fv__spot--4{--w:min(64px,16.5vw);--y:12%}
 }
 .big-text .fv__cols{font-size:.62rem} .big-text .fv__gt .tags>:last-child{font-size:.6rem} .big-text .fv__dn b{font-size:2rem} .big-text .fv__dn small{font-size:.62rem}
 /* nobody picked yet: the first shelf hops once, and on a short phone the bag waits until there is something in it */
