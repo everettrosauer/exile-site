@@ -116,7 +116,7 @@
     knockout(d){
       const b = d && d.board, me = d && d.me; if (!b || !me || !(me.picks || []).length) return []; const by = new Map((b.lines || []).map(l => [l.id, l])), league = b.league || d.sport || "nfl", g = d.group && d.group.rows ? d.group : null;
       const legs = me.picks.map(p => { const l = by.get(p.l); return l ? leg(Object.assign({}, l, {b:b.id, league:l.league || league}), p.s, !l.result ? null : l.result === "void" ? .5 : l.result === p.s ? 1 : 0, {mark:camps(g, p)}) : null; }).filter(Boolean);
-      return legs.length ? [ticket("knockout", b.id, "Knockout", "/knockout" + (league === "nba" ? "?league=nba" : ""), legs, {note:b.name || "", league, status:b.status === "final" ? "done" : "open", final:!!b.final, group:g ? stand(g, b) : null})] : [];
+      return legs.length ? [ticket("knockout", b.id, "Knockout", "/knockout" + (league === "nba" ? "?league=nba" : "?league=nfl"), legs, {note:b.name || "", league, status:b.status === "final" ? "done" : "open", final:!!b.final, group:g ? stand(g, b) : null})] : [];
     },
     /* Slips. hit comes with every pick, from the server or from pocket.js. One miss ends a slip: its other picks do not ride any more (idle), unless they are on something else too */
     slips(d){

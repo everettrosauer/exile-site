@@ -194,5 +194,5 @@
   /* ---------- go ---------- */
   /* the words further down are about the playoffs. The floor of the NBA has its own */
   if (nba()){ const li = document.querySelectorAll(".about__s span")[1], q = [...document.querySelectorAll("details")].find(d => /when does it start/i.test(d.textContent)); if (li) li.lastChild.data = "Three players, over or under. A new board every Monday, Wednesday, Friday and Sunday."; if (q) q.querySelector("p").textContent = "Every Monday. Four nights a week, and by Sunday night one is left. The NFL playoffs have their own Big One, from January 16 to the Super Bowl."; }
-  ART_.ready().then(() => fit()).catch(() => {}); paint(); load(); window.BIGPAGE = {S, stage, load, again, fall, pending, lastDone, get filming(){ return filming; }};
+  paint(); setTimeout(() => { ART_.ready().then(() => fit()).catch(() => {}); load(); }, 0); window.BIGPAGE = {S, stage, load, again, fall, pending, lastDone, get filming(){ return filming; }};
 })();

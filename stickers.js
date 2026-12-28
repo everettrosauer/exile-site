@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -348,6 +348,12 @@
       const sh = "M0 -53Q22 -41 47 -42V-2C47 28 26 46 0 55C-26 46 -47 28 -47 -2V-42Q-22 -41 0 -53Z", one = (x, y, r, m, f, rim, side) => { const t = at(x, y, r, 1.16); return [G(t, P(sh)), g(f), G(t, P("M0 -43Q19 -33 38 -33V-2C38 22 21 37 0 45C-21 37 -38 22 -38 -2V-33Q-19 -33 0 -43Z", "none", `stroke="${rim}" stroke-width="4" opacity=".9"`) + L("M-39 -8V-35", W, 5, O(.85)) + G(`translate(0 1) scale(${m * .84} .84)`, U("f-mad"))), side, 6]; };
       return [glow("r", 40, 110, 86, .7) + glow("i", 160, 110, 86, .65) + L("M8 48L-4 40M0 76H-10M192 48L204 40M200 76H210", ICE, 6, 'class="s-rush"'), pic().add(...one(50, 120, 13, 1, "red", "#FFC2B8", "#8E1408")).add(...one(150, 120, -13, -1, "cob", SKY, S_COB)).add(P(star(100, 64, 44, .55, 11)), g("gold"), P(star(100, 64, 26, .55, 11, -74), W)).add(P(spark(58, 20, 15)), "#FFE08A").add(P(spark(146, 16, 17)), W).add(P(spark(100, 3, 9)), "#FFE08A")];
     },
+    wars(){      /* the wall of the houses: one chain has snapped, the crest hangs by the other one, and the water is already waiting */
+      const sh = "M0 -53Q22 -41 47 -42V-2C47 28 26 46 0 55C-26 46 -47 28 -47 -2V-42Q-22 -41 0 -53Z", t = at(104, 106, 18, 1.2), ring = (x, y, r) => [G(at(x, y, r), E(0, 0, 9.5, 14)), g("silver"), G(at(x, y, r), E(0, 0, 3.6, 7.6, "#141E5C")), S_SIL, 3], b = (x, y, w) => R(x, y, w, 40, 10);
+      return [glow("o", 100, 92, 106, .8), pic().add(b(4, 12, 58) + b(68, 12, 66) + b(140, 12, 56) + b(-4, 58, 44) + b(46, 58, 108) + b(160, 58, 44) + b(4, 104, 52) + b(62, 104, 78) + b(146, 104, 50), g("cob"), L("M14 22H40M150 22H176M4 68H20M170 68H190M14 114H30", W, 4, O(.45)), S_NAV, 5).add(C(88, 12, 9), g("nav")).add(...ring(86, 24, 8)).add(...ring(79, 44, 24)).add(...ring(181, 34, 62)).on(L("M158 40L164 26M168 58L184 62M146 52L142 38", "#FFE08A", 6))
+        .add(G(t, P(sh)), g("gold"), G(t, P("M0 -43Q19 -33 38 -33V-2C38 22 21 37 0 45C-21 37 -38 22 -38 -2V-33Q-19 -33 0 -43Z", g("red")) + L("M-42 -8V-36", W, 4, O(.8)) + G("translate(0 1) scale(.84)", U("f-panic"))), S_GOLD, 6)
+        .add("M-6 170Q12 150 32 166T72 164T112 166T152 164T206 162V186Q206 198 192 198H8Q-6 198 -6 186Z", g("sky"), L("M10 182H44M92 184H132M160 180H186", W, 4.5, O(.7)), S_COB, 3)];
+    },
     duel(){
       const top = (x, c) => { const t = at(x, 157, 0, .78) + " translate(-50 -48)"; return [G(t, P(J)), NAVY, G(t, U("j-" + c) + N("1", 50, 82, 50, W))]; }, man = (c, f) => pic().put("", tok(58, 84, 43, c, "mad", 5)).put("translate(58 84) rotate(5) scale(-1.075 1.075)", HATS.band(f));
       return [glow("r", 40, 100, 84, .75) + glow("i", 156, 100, 84, .6) + L("M84 14L78 1M66 22L55 10M116 14L122 1M134 22L145 10", "#FFE9AD", 6, 'class="s-rush"'), pic().add(...top(50, "red")).add(...top(150, "cob")).put("", man("red", "ice")).put(TURN, man("cob", "ice"))
@@ -485,6 +491,12 @@
     versus(){      /* two gloves, one question */
       const l = at(-1, 78, -10, .73), r = "translate(201 78) rotate(10) scale(-.73 .73)", cuff = "M10 38H42V92H10Q2 92 2 84V46Q2 38 10 38Z", fist = "M38 32C44 11 73 2 101 6 130 10 146 29 145 56 144 85 125 105 95 106H48Q35 106 35 92V46C35 41 36 36 38 32Z", thumb = "M52 40C59 23 86 18 101 29 112 38 108 52 94 55L66 60C53 62 47 52 52 40Z", hand = (t, m, dark) => [G(t, P(fist)), g(m), G(t, P(thumb, g(m), LINE(5)) + L("M61 35Q70 27 84 28M118 21Q131 26 135 39", W, 6, O(.85))), dark, 6];
       return [glow("y", 100, 78, 104, .85), pic().add(P(star(100, 66, 66, .58, 11)), g("gold"), P(star(100, 66, 43, .56, 11, -74), W)).add(G(l, P(cuff)), W, G(l, L("M14 53H34M14 66H34M14 79H34", "#B9C6F2", 5)), S_ICE, 5).add(G(r, P(cuff)), W, G(r, L("M14 53H34M14 66H34M14 79H34", "#B9C6F2", 5)), S_ICE, 5).add(...hand(l, "red", "#7E0F06")).add(...hand(r, "cob", S_COB))];
+    },
+    capsule(){      /* steel, sand up to the belly, and one more letter on its way in */
+      const e = at(74, 34, -13), v = at(150, 128, 11), riv = [58, 79, 121, 142].map(x => C(x, 144 - Math.abs(x - 100) * .08, 3.400, W, LINE(2))).join("");
+      return [glow("y", 100, 78, 104, .95), pic().add(G(v, R(-6, -92, 12, 120, 4)), g("bronze"), "", S_BRZ, 4).add(G(v, R(-23, -108, 46, 23, 9)), g("red"), G(v, L("M-14 -101H4", W, 5, O(.8))), "#7E0F06", 4)
+        .add("M46 66V170H154V66Z", g("silver"), P("M46 96Q100 112 154 96V134Q100 150 46 134Z", g("cob"), LINE(4)) + riv.replace(/cy="[^"]*"/g, 'cy="158"') + L("M60 86V92M60 140V166", W, 7, O(.85)), S_SIL, 5).add(C(100, 123, 21), g("gold"), P(star(100, 123, 14, .5, 5), W), S_GOLD, 4).add(E(100, 66, 62, 19), g("silver"), E(100, 66, 47, 11.500, g("gold"), LINE(4)) + L("M44 62Q52 52 72 50", W, 4, O(.9)), S_SIL, 5)
+        .add(G(e, R(-42, -28, 84, 56, 8)), g("ice"), G(e, L("M-38 -22L0 8 38 -22M-38 24L-12 2M38 24L12 2", COB, 4.500)) + G(e, C(0, 6, 12, g("red"), LINE(3))), S_ICE, 5).add("M2 176C18 152 44 150 66 160 88 168 112 168 134 160 156 150 184 154 198 176V184Q196 197 180 197H20Q4 197 2 184Z", g("sand"), L("M20 166Q36 158 54 164M148 164Q166 158 180 168", W, 5, O(.85)) + L("M60 184q8 -5 16 0M120 184q8 -5 16 0", "#B9764A", 4, O(.7)), S_SAND, 5)];
     },
     calledit(){      /* a paper and hot wax. From now on nobody can change it */
       const t = at(88, 88, -8), r = at(128, 136, 7), w = "M0 -46C14 -50 24 -40 34 -34 48 -26 44 -12 47 2 50 18 40 26 32 35 22 47 10 43 -2 47 -16 50 -26 40 -35 32 -47 22 -43 8 -47 -4 -49 -20 -38 -26 -31 -36 -22 -48 -12 -43 0 -46Z";
@@ -648,7 +660,7 @@
   let quick = 6, eye = null, line = false; const late = new Map(), now_ = s => { const f = late.get(s); if (f){ late.delete(s); if (eye) eye.unobserve(s); const t = f(); s.innerHTML = t; stir(s, t); } }, drawIn = n => { for (const s of [...late.keys()]) if (n === s || (n && n.contains && n.contains(s))) now_(s); return n; };
   const slack = () => { if (line || !late.size) return; line = true; const go = d => { line = false; let i = 0; for (const s of [...late.keys()]){ now_(s); if (++i > 11 || (d && d.timeRemaining && d.timeRemaining() < 6)) break; } slack(); }; if (window.requestIdleCallback) setTimeout(() => requestIdleCallback(go, {timeout:900}), 60); else setTimeout(go, 160); };
   const game = k => { const n = BOTH[k] && hoops() ? "-nba" : "", make = () => keep("g-" + (GAME[k] ? k : "knockout") + n, () => (GAME[k] || GAME.knockout)().map(p => done("g" + k + n, p)).join(""));
-    if (quick-- > 0 || !window.IntersectionObserver) return svg("game", [make()]); const s = svg("game", []); late.set(s, make); eye = eye || new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting) now_(e.target); }), {rootMargin:"300px 200px"}); eye.observe(s); slack(); return s; };
+    if (quick-- > 0 || !window.IntersectionObserver) return svg("game", [make()]); const s = svg("game", []); late.set(s, make); eye = eye || new IntersectionObserver(l => { const t0 = performance.now(); l.forEach(e => { if (!e.isIntersecting) return; if (performance.now() - t0 < 12) now_(e.target); else setTimeout(now_, 0, e.target); }); }, {rootMargin:"300px 200px"}); eye.observe(s); slack(); return s; };
   const level = n => { n = Math.max(1, Math.min(10, Math.round(+n) || 1)); return svg("level", [keep("l-" + n, () => (n > 5 ? glow(n > 9 ? "i" : "b", 100, 100, 100, .6) : "") + done("l" + n, LEVEL[n - 1][1](pic())))]); };
   function badge(k, got = true){
     if (!BADGE[k]) k = "new"; const [m, draw] = BADGE[k] || ["bronze", () => pic().add(star(0, 0, 44, .5), W, "", S_ICE, 4)], shape = m === "rare" ? BURST : SCAL;

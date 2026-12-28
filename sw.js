@@ -27,7 +27,7 @@
 "use strict";
 const OFF = false, KEPT = "exile-kept-3", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
-  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind vote sit awards wrapped roast calledit seven sweat superbowl bookie picksix recap rewind rivals flame drill reel versus trapdoor closet exile punishments big map fans support print-bracket print-squares").split(" "));
+  + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind vote sit awards wrapped roast calledit seven sweat superbowl bookie picksix recap rewind rivals flame drill reel versus trapdoor closet exile punishments big map fans capsule wars support print-bracket print-squares").split(" "));
 const ALONE = ["kick", "threes", "rookie", "drill", "rewind"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
 const SETS = {perfect:["/perfect-nba.json", "/perfect-nfl.json"], rewind:["/rewind-tapes.json"]};      /* the lists of a page that was never opened. An open one names the ones it has used (shell.js) */
 const TYPE = {json:"application/json; charset=utf-8", html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};

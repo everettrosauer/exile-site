@@ -72,17 +72,19 @@
   function sampleOf(i){ const T = 1.79e9, f = {id:"sample", sp:"nfl", t:T, a:Object.assign({h:"aaaa", m:6, at:T, u:T, r:[0, 0], w:{x16:{k:null, r:[T + 9, 6, 5, demo[i][0] * 2, 3, 0]}}}, SAMPLE[0]), b:Object.assign({h:"bbbb", m:7, at:T, u:T, r:[0, 0], w:{x16:{k:null, r:[T + 9, 7, 7, demo[i][1] * 2, 4, 0]}}}, SAMPLE[1]), bd:{x16:["Week 16", T, T + 9e3, T + 9e4]}}; return {f, v:RV.view(f, "x16", T + 99)}; }
   function start(){
     const sp0 = AR.league(), P = {sp:sp0, gid:EX.q.get("g") || store.get("ko_group") || ""}, s = sampleOf(0), rg = ring(s.f, "a"); rg.set(s.v, [AR.tag([el("i", "livedot"), "Sample fight"])], true); const hero = h("header", "rv-hero", el("h1", null, "Your chat vs theirs"), h("p", "sub", "Best average wins.", el("span", null, " No picks is a zero."))); rg.n.prepend(hero); rg.n.classList.add("is-demo");
-    const who = h("div", "rv-who"), go = big("Challenge another chat", "One link. They bring their group", () => pick()), list = h("div", ""), on = RV.all().some(x => x.f.b && x.r.gid), here = show("start", rg.n, on ? ctl(list, go, who, steps(), fine()) : ctl(go, who, list, steps(), fine())); let i = 0; rg.n.classList.toggle("is-short", on);      /* fights of your own? Then those, not the sample */
+    const who = h("div", "rv-who"), go = big("Challenge another chat", "One link. They bring their group", () => pick()), list = h("div", ""), on = RV.all().some(x => x.f.b && x.r.gid), here = show("start", rg.n, on ? ctl(list, go, who, wars(), steps(), fine()) : ctl(go, who, list, wars(), steps(), fine())); let i = 0; rg.n.classList.toggle("is-short", on);      /* fights of your own? Then those, not the sample */
     if (!calm() && !on) (async () => { while (here()){ await nap(2600); if (document.hidden || scrollY > innerHeight * .8) continue; i = (i + 1) % demo.length; if (here()) rg.set(sampleOf(i).v); } })();
     const pick = async () => { if (!W.known){ go.disabled = true; await load(P.sp, P.gid).catch(() => {}); go.disabled = false; } if (W.err && !W.groups.length) return AR.toast(oops(W.err), true); if (!W.inn) return pop(null); if (!W.groups.length) return pop(true); make(P.sp, W.groups.some(g => g.id === P.gid) ? P.gid : W.groups[0].id); };
     const draw = () => { if (!here()) return; const G = W.groups; if (G.length && !G.some(g => g.id === P.gid)) P.gid = G[0].id; AR.fill(list, fights(P.gid)); if (!G.length) return AR.fill(who); AR.fill(who, h("div", "rv-pick", ...G.map(g => { const b = btn("", "rv-chip", () => { P.gid = g.id; store.set("ko_group", g.id); draw(); snd("tick"); }); b.append(CREST.svg(g.id, {n:g.players}), el("span", null, g.name)); b.setAttribute("aria-pressed", String(g.id === P.gid)); return b; })), AR.leagues(P.sp, k => { P.sp = k; })); };
     draw(); load(P.sp, P.gid).then(draw, draw); if (EX.q.get("go") && !start.gone){ start.gone = true; pick(); }
   }
+  /* more than two chats is another page */
+  const wars = () => { const a = h("a", "rv-wars", h("span", "rv-wars__c", ...["9z", "28", "c3"].map(c => crest({c}))), h("span", "", el("b", null, "More than two? House wars"), el("small", null, "Up to 16 chats on one wall")), ico("next")); a.href = "/wars"; return a; };
   const fine = () => h("p", "rv-fine", ico("lock"), "They see your group's name and four numbers. Never who you are.");
   const oops = e => String(e && e.message || "That did not load.").replace(/^Could not reach the server\. /, "");
   /* no login, or no group: both ways lead to a group, and back here */
   function pop(inn, wait){
-    wait = wait || {u:"#go", n:"", sp:AR.league(), had:W.groups.map(g => g.id)}; const away = btn("", "btn btn--wide btn--loud is-go rv-go", () => { RV.wait(wait); location.href = "/knockout" + (wait.sp === "nba" ? "?league=nba" : ""); }); away.append(h("span", "", ico("bolt"), "Start a group"), el("small", null, "20 seconds. Then you come back here"));
+    wait = wait || {u:"#go", n:"", sp:AR.league(), had:W.groups.map(g => g.id)}; const away = btn("", "btn btn--wide btn--loud is-go rv-go", () => { RV.wait(wait); location.href = "/knockout?start=1" + (wait.sp === "nba" ? "&league=nba" : ""); }); away.append(h("span", "", ico("bolt"), "Start a group"), el("small", null, "20 seconds. Then you come back here"));
     AR.sheet(inn ? "You need a chat first" : "Who are you fighting for?", h("div", "kart rv-kart", duo(crest(SAMPLE[0]), Q())), el("p", "sub", inn ? "A group is your chat on Exile. Everybody picks 3, and your average is your score." : "In a group already? Log in, and your crest is in the ring."), h("div", "rv-two", away, inn ? null : btn("I'm in a group. Log in", "btn btn--wide btn--ghost", () => AR.login({title:"Log in", fresh:false, done:() => location.reload()}))));
   }
   /* the match is made on the tap, and the live link right after it, before anybody needs the share button */
@@ -136,9 +138,9 @@
     rg.set(null, tags, true); 
     up = () => { const wait = {id:f.id, u:location.hash, n:f.a.n, c:f.a.c, sp:f.sp, had:W.groups.map(g => g.id)};
       if (!W.known && !W.err) return AR.fill(who, el("div", "skel rv-sk"), el("div", "skel rv-sk")); const G = W.groups.filter(g => RV.side(f, g.id) !== "a"); if (!G.length){ if (!W.inn) return AR.fill(who, away_(wait), btn("I'm in a group. Log in", "btn btn--wide btn--ghost rv-in2", () => { RV.wait(wait); AR.login({title:"Log in", done:() => location.reload()}); })); return AR.fill(who, away_(wait)); }
-      AR.fill(who, el("h2", null, "Which chat is yours?"), ...G.map(g => yes_(f, g)), btn("Another chat? Start a group", "linkbtn", () => { RV.wait(wait); location.href = "/knockout" + (f.sp === "nba" ? "?league=nba" : ""); })); }; up();
+      AR.fill(who, el("h2", null, "Which chat is yours?"), ...G.map(g => yes_(f, g)), btn("Another chat? Start a group", "linkbtn", () => { RV.wait(wait); location.href = "/knockout?start=1" + (f.sp === "nba" ? "&league=nba" : ""); })); }; up();
   }
-  const away_ = wait => { const b = big("No group yet? 20 seconds", "Name your chat, then you come back here", () => { RV.wait(wait); location.href = "/knockout" + (wait.sp === "nba" ? "?league=nba" : ""); }, "bolt"); return b; };
+  const away_ = wait => { const b = big("No group yet? 20 seconds", "Name your chat, then you come back here", () => { RV.wait(wait); location.href = "/knockout?start=1" + (wait.sp === "nba" ? "&league=nba" : ""); }, "bolt"); return b; };
   const faster = f => note("Another chat was faster", "One link, one fight. Watch this one, or call them out yourself.");
   function on_(id){ const f = RV.of(id); if (!f || !f.b) return; const s = sideOf(f), a = f[s.k || "a"], b = f[RV.foe(s.k || "a")]; AR.boom({title:"It's on", text:a.n + " vs " + b.n, art:[duo(crest(a), crest(b))], confetti:70}); }
 
@@ -208,7 +210,7 @@
   function route(){
     const r = window.ROOM && ROOM.at(), u = location.hash; stand = location.href; if (at){ RV.untie(at); at = null; } stood = ""; if (r) return through(r);
     if (/^#1/.test(u)){ const f = RV.unlink(u); if (!f) return wall("Half a link", "It got cut off on the way. Ask for it again and tap the whole thing.", fresh()); const had = RV.of(f.id), both = had ? RV.join(had, f, true) : f, nu = had && !had.b && both.b; RV.put(f.id, {t:RV.pack(both)}); open_(f.id); if (nu) on_(f.id); return; }
-    const w = RV.wait(); if (w && w.u !== "#go" && !EX.q.get("g")){ if (RV.of(w.id) && RV.of(w.id).b) RV.wait(null); else { addr("/rivals" + w.u); return route(); } } start();
+    const w = RV.wait(); if (w && w.u !== "#go" && w.p !== "/wars" && !EX.q.get("g")){ if (RV.of(w.id) && RV.of(w.id).b) RV.wait(null); else { addr("/rivals" + w.u); return route(); } } start();
   }
   ["popstate", "hashchange"].forEach(e => addEventListener(e, () => { if (!AR.open() && location.href !== stand) route(); }));      /* one tap on a link fires both */
   let looked = 0; addEventListener("pointerdown", () => { const Y = at && RV.tied(at); if (Y && Y.live && Date.now() - looked > 2e4){ looked = Date.now(); Y.look(); } }, {passive:true});

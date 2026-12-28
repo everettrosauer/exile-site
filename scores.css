@@ -39,7 +39,7 @@ svg [class^="s-"],svg [class^="a-"]{animation:none!important}
 .sc-g .hd{margin:28px 0 30px;align-items:center} .sc-c{font:600 .82rem/1 var(--ui);color:var(--mute)}
 .gmz{display:grid;grid-template-columns:minmax(0,1fr);gap:32px 18px} .gmz--first{padding-top:40px}
 .gm{position:relative;border-radius:24px;background:linear-gradient(180deg,#14217A 0,#0D175A 46%,#080F3D 100%);box-shadow:var(--ring),var(--drop);container-type:inline-size;color:#fff;transition:transform .2s var(--ease),box-shadow .2s}
-.gm__go{position:absolute;inset:0;z-index:1;border-radius:inherit;-webkit-tap-highlight-color:transparent} .gm__go:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.gm--box{min-height:340px} .gm__go{position:absolute;inset:0;z-index:1;border-radius:inherit;-webkit-tap-highlight-color:transparent} .gm__go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .gm__st{position:relative;height:clamp(118px,36cqw,196px)}
 .gm__bg{position:absolute;inset:0;overflow:hidden;border-radius:24px 24px 0 0;background:radial-gradient(34% 90% at 20% 20%,color-mix(in srgb,var(--ag) 62%,transparent),transparent 74%),radial-gradient(34% 90% at 80% 20%,color-mix(in srgb,var(--hg) 62%,transparent),transparent 74%),linear-gradient(180deg,transparent 46%,#14217A),linear-gradient(104deg,color-mix(in srgb,var(--a) 84%,#2238C8) 49.5%,rgba(255,255,255,.85) 49.6% 50.4%,color-mix(in srgb,var(--h) 84%,#2238C8) 50.5%)}
 .gm__bg::after{content:"";position:absolute;inset:0;opacity:0}

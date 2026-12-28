@@ -1,5 +1,5 @@
 /* The Big One. The whole first screen is the stage: one canvas (big-art.js), and over it the words, the board of lights on the edge of the floor, and what there is to do. */
-.bg{position:relative;max-width:none;padding:0 0 48px} .arena{background:linear-gradient(180deg,#050A30 0,#050A30 120px,#0A1454 60%,#070D42)} .arena__beams{display:none}      /* the night goes on behind the head of the page */
+.bg{position:relative;max-width:none;padding:0 0 48px} .arena{background:linear-gradient(180deg,#050A30 0,#050A30 120px,#0A1454 60%,#070D42)} .arena .arena__beams{display:none}      /* the night goes on behind the head of the page */
 .bg-in{overflow-x:clip;max-width:calc(1060px + 2*var(--pad));margin:0 auto;padding:0 var(--pad)}
 .bg-stage{--yf:60%;--th:58px;position:relative;height:calc(100svh - 76px - var(--tabs));min-height:470px;max-height:880px;margin-top:-8px;overflow:hidden;background:linear-gradient(180deg,#050A30,#16229B 30%,#263AD0 34%,#0A1250);isolation:isolate}
 .bg-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

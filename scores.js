@@ -139,19 +139,31 @@
   /* one game. Its picture of the city comes when the card is close to the screen */
   const near = window.IntersectionObserver ? new IntersectionObserver(l => l.forEach(e => { if (e.isIntersecting){ near.unobserve(e.target); e.target._place(); } }), {rootMargin:"400px 0px"}) : null;
   function card(g, lg){
-    const n = h("article", "gm"), P = {}, c = {n, g:null, lg}, A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg); SC.wear(n, g, lg); n.dataset.id = g.id;
-    const side = (k, t, T) => { const who = ART.abbr(t, lg); if (!who) T = {city:"Still", nick:"Open"}; P[k + "n"] = el("b", "gm__n n"); P[k + "p"] = el("span", "gm__pop"); P[k + "b"] = h("span", "gm__poss", STK.ball("nfl")); P[k] = h("span", "gm__s gm__s--" + k, h("span", "gm__m", who ? ART.mark(t, lg, k === "h") : el("b", "gm__huh", "?")), P[k + "n"], P[k + "p"]); P[k + "r"] = el("small", "gm__r"); P[k + "f"] = !who ? Object.assign(el("span", "fav"), {again(){}}) : SC.starBtn(lg, t, () => { draw(true); strip(); }); return h("span", "gm__t gm__t--" + k, P[k + "f"], h("span", "gm__w", el("small", "gm__c", T.city), h("span", "gm__nk", AR.big("", T.nick)), h("span", "gm__rr", P[k + "r"], P[k + "b"]))); };
+    const n = h("article", "gm"), c = {n, g, lg, sig:{}, P:null}; n.dataset.id = g.id; n._place = () => { c.near = true; if (!c.P) build(c); else town_(c); }; if (near) near.observe(n); return c;
+  }
+  /* The first cards are there at once. The others are boxes with their size, and each is drawn when it comes near the screen or when the phone has a moment, a few thousandths of a second at a time: sixteen games in one go
+     were a whole second in which an old phone did not answer a finger */
+  const todo = new Set(), FIRST = () => innerWidth > 999 ? 6 : innerWidth > 759 ? 4 : 2; let busy = false, finger = 0;
+  const work = () => { busy = false; const t0 = performance.now(); if (t0 >= finger) for (const c of todo){ todo.delete(c); if (!c.P && c.n.isConnected) build(c); if (performance.now() - t0 > 7) break; } if (todo.size) later_(); };
+  const later_ = () => { if (busy) return; busy = true; if (window.requestIdleCallback) requestIdleCallback(work, {timeout:500}); else setTimeout(work, 40); };
+  addEventListener("pointerdown", () => { finger = performance.now() + 250; }, {passive:true, capture:true});      /* whoever taps goes first */
+  const town_ = c => { const P = c.P, lg = c.lg; SC.city(() => CITY.card(P.city, c.g, lg)); SC.fans(() => FANS.stand(P.fa, P.fh, c.g, lg, {n:2, size:1})); };
+  function build(c){
+    todo.delete(c); const {n, g, lg} = c, P = {}; SC.wear(n, g, lg); const A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg);
+    const side = (k, t, T) => { const who = ART.abbr(t, lg); if (!who) T = {city:"Still", nick:"Open"}; P[k + "n"] = el("b", "gm__n n"); P[k + "p"] = el("span", "gm__pop"); P[k + "b"] = el("span", "gm__poss"); P[k] = h("span", "gm__s gm__s--" + k, h("span", "gm__m", who ? ART.mark(t, lg, k === "h") : el("b", "gm__huh", "?")), P[k + "n"], P[k + "p"]); P[k + "r"] = el("small", "gm__r"); P[k + "f"] = !who ? Object.assign(el("span", "fav"), {again(){}}) : SC.starBtn(lg, t, () => { draw(true); strip(); }); return h("span", "gm__t gm__t--" + k, P[k + "f"], h("span", "gm__w", el("small", "gm__c", T.city), h("span", "gm__nk", AR.big("", T.nick)), h("span", "gm__rr", P[k + "r"], P[k + "b"]))); };
     const ta = side("a", g.away.t, A), th = side("h", g.home.t, H); P.chip = el("span", "gm__chip"); P.mid = el("span", "gm__mid"); P.body = el("div", "gm__b"); P.go = link("gm__go", SC.href(g, lg)); P.city = el("span", "gm__city"); P.fa = el("span", "gm__fan gm__fan--a"); P.fh = el("span", "gm__fan gm__fan--h");      /* the place behind the game (city.js) and the people in front of it (fans.js). Empty they take no room */
-    n.append(P.go, h("div", "gm__in", h("div", null, h("div", "gm__st", el("span", "gm__bg"), P.city, P.fa, P.fh, P.a, P.h, P.mid, P.chip), h("div", "gm__ts", ta, th)), P.body)); c.P = P; n._place = () => { c.near = true; if (c.g) SC.city(() => CITY.card(P.city, c.g, lg)); if (c.g) SC.fans(() => FANS.stand(P.fa, P.fh, c.g, lg, {n:2, size:1})); }; if (near) near.observe(n); c.sig = {}; return c;
+    n.append(P.go, h("div", "gm__in", h("div", null, h("div", "gm__st", el("span", "gm__bg"), P.city, P.fa, P.fh, P.a, P.h, P.mid, P.chip), h("div", "gm__ts", ta, th)), P.body)); c.P = P; c.g = null; paint(c, g, true);
   }
   const once = (c, k, v, fn) => { const s = JSON.stringify(v === undefined ? null : v); if (c.sig[k] === s) return; c.sig[k] = s; fn(); };
+  const has = (n, on) => { n.hidden = !on; if (on && !n.firstChild) n.append(STK.ball("nfl")); };      /* the ball next to who has it: drawn for him, not for all thirty-two */
   function paint(c, g, quiet){
-    const P = c.P, was = c.g, lg = c.lg, st = state(g), D = st === "in" ? drama(g, lg) : {}, A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg), heat = SC.heat(g, lg), mine = SC.mine(S.picks, g, lg), n = c.n; c.g = g;
+    const P = c.P, was = c.g, lg = c.lg, st = state(g); if (!P){ c.g = g; c.n.className = "gm gm--box is-" + st + (c.n.classList.contains("is-close") ? " is-close" : ""); return; }      /* not drawn yet: it only remembers what is new */
+    const D = st === "in" ? drama(g, lg) : {}, A = ART.team(g.away.t, lg), H = ART.team(g.home.t, lg), heat = SC.heat(g, lg), mine = SC.mine(S.picks, g, lg), n = c.n; c.g = g;
     n.className = "gm is-" + st + (n.classList.contains("is-close") ? " is-close" : "") + (heat ? " is-hot is-hot" + heat : "") + (mine.length ? " is-mine" : "") + (n.classList.contains("is-boom") ? " is-boom" : "");
     [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => {
       const show = t.score !== null && t.score !== undefined && st !== "pre" && st !== "off"; P[k + "n"].hidden = !show; P[k].classList.toggle("is-lose", st === "post" && !t.win && (k === "a" ? g.home : g.away).win); n.classList.toggle("lose-" + k, P[k].classList.contains("is-lose")); P[k].classList.toggle("is-win", st === "post" && !!t.win);
       if (show){ if (w && w.score !== null && w.score !== undefined && w.score !== t.score && !quiet){ AR.roll(P[k + "n"], w.score, t.score); if (t.score > w.score) boom(c, k, w.score, t.score); } else if (P[k + "n"].textContent !== String(t.score)) P[k + "n"].textContent = String(t.score); }
-      P[k + "r"].textContent = t.rec || ""; P[k + "b"].hidden = !(st === "in" && g.poss === t.t);
+      P[k + "r"].textContent = t.rec || ""; has(P[k + "b"], st === "in" && g.poss === t.t);
     });
     once(c, "chip", [st, g.clock, heat, SC.when(g.starts)], () => { P.chip.className = "gm__chip gm__chip--" + st; P.chip.replaceChildren(...(st === "in" ? [el("i", "livedot"), g.clock || "Live"] : st === "post" ? [g.clock || "Final", lg === "nfl" && !/^To/.test(SC.when(g.starts)) ? el("small", "gm__day", new Intl.DateTimeFormat("en-US", {weekday:"short"}).format(new Date(g.starts))) : null].filter(Boolean) : st === "off" ? [g.clock] : [g.tbd ? "Time not set" : SC.when(g.starts)])); });
     once(c, "mid", [st, g.starts, g.tbd, st === "pre" && Math.floor((Date.parse(g.starts) - AR.now()) / 864e5) < 1], () => {
@@ -220,16 +232,16 @@
     box.replaceChildren(...out);
   }
   function draw(moved){
-    const d = S.d; if (!d) return; S.favs = SC.favs(); const list = d.games || [], lg = d.league, box = $("sc-list");
+    const d = S.d; if (!d) return; let first_ = FIRST(); S.favs = SC.favs(); const list = d.games || []; if (first_ < 3 && list.filter(g => state(g) === "in").length > 2) first_ = 0;      /* on a phone the board of live games fills the first screen */ const lg = d.league, box = $("sc-list");
     if (nobody(list, lg)){ const k = "someday|" + d.key; word2(); if (S.sig === k) return; S.sig = k; S.cards.clear(); someday(d, box, k); return; }
     if (!list.length){ S.sig = ""; S.cards.clear(); const n = h("div", "none pan", STK.empty("games"), el("h2", null, "No games"), el("p", null, AR.off(lg) || (lg === "nba" ? "Nobody plays. Even legs need a day off." : "Nobody plays this week.")), h("div", "actions", d.next !== null && d.next !== undefined ? btn("Next games", "btn is-go", () => go(d.next)) : null, d.prev !== null && d.prev !== undefined ? btn("Games before", "btn btn--ghost", () => go(d.prev)) : null)); box.replaceChildren(n, SC.acts(["call", "/call", "Replay a finish"], ["rundown", "/rundown", "The rundown"], ["mystery", "/games", "Today's games"])); $("sc-sub").textContent = "Quiet out there."; return; }
     const gs = groups(list, lg); if (scrollY > 120 && S.sig){ const at = new Map([...box.querySelectorAll(".gm")].map((n, i) => [n.dataset.id, i])), k = g => at.has(g.id) ? at.get(g.id) : 99; gs.forEach(x => { if (x.cls || x.t === "Your teams") x.l.sort((a, b) => k(a) - k(b)); }); }      /* best one first, but nothing is dealt new while somebody reads further down */
     const sig = lg + "|" + d.key + "|" + gs.map(x => x.t + ":" + x.l.map(g => g.id)).join("|"); let i = 0;
     const first = S.sig.split("|").slice(0, 2).join() !== sig.split("|").slice(0, 2).join(), keep = first || scrollY < 120 ? [] : [...box.querySelectorAll(".gm")].map(n => [n, n.getBoundingClientRect(), n.closest(".sc-g")]).filter(([, r, s]) => s && r.bottom > 90 && r.top < innerHeight).map(([n, r, s]) => [n, r.top, s.dataset.t]);
-    list.forEach(g => { const k = lg + g.id; let c = S.cards.get(k); if (!c){ c = card(g, lg); S.cards.set(k, c); paint(c, g, true); } else paint(c, g, moved === "quiet"); });
+    list.forEach(g => { const k = lg + g.id; let c = S.cards.get(k); if (!c){ c = card(g, lg); S.cards.set(k, c); } paint(c, g, moved === "quiet"); });
     if (sig !== S.sig){ S.sig = sig; pack(gs); const at = document.activeElement, had = box.contains(at);
       box.replaceChildren(...gs.map(x => { const n = h("section", "sc-g", h("div", "hd", el("h2", null, x.t), el("span", "sc-c", AR.plural(x.l.length, "game"))), h("div", "gmz " + x.cls + (first ? " rise" : ""), ...x.l.map((g, j) => { const c = S.cards.get(lg + g.id); c.n.style.setProperty("--i", i++); c.n.style.setProperty("--w", x.w[j]); c.n.classList.toggle("is-close", state(g) === "post" && close(g, lg)); return c.n; }))), only = x.t === "Final" ? onlyClose(x.l, lg, n) : null; if (only) n.querySelector(".sc-c").replaceWith(only); n.style.setProperty("--s", x.s); n.dataset.t = x.t; return n; })); let wide = 0; box.insertBefore(sky(), box.children[gs.findIndex(x => (wide += x.s || 6) >= 6) + 1] || null); if (had && at.isConnected) at.focus({preventScroll:true});
-      [...S.cards.keys()].forEach(k => { if (!list.some(g => lg + g.id === k)) S.cards.delete(k); }); clearTimeout(S.lazy); S.lazy = setTimeout(calmly, 2500); }
+      [...S.cards.keys()].forEach(k => { if (!list.some(g => lg + g.id === k)) S.cards.delete(k); }); todo.clear(); gs.forEach(x => x.l.forEach(g => { const c = S.cards.get(lg + g.id); if (c.P) return; if (first_-- > 0) build(c); else todo.add(c); })); if (todo.size) later_(); clearTimeout(S.lazy); S.lazy = setTimeout(calmly, 2500); }
     const by = keep.filter(([n, , t]) => n.isConnected && n.closest(".sc-g").dataset.t === t).map(([n, y]) => n.getBoundingClientRect().top - y).sort((a, b) => Math.abs(a) - Math.abs(b))[0]; if (Math.abs(by || 0) > .5) scrollBy({top:by, behavior:"instant"});      /* a card got longer or a game moved up, down or to the finals: what you were looking at stays where it is, and nobody is dragged along with a game that ended */
     word2(); const ids = list.flatMap(g => (g.stars || []).map(s => s.id)); if (ids.length) SC.askNums(lg, ids, () => draw("quiet"));
   }
@@ -266,12 +278,12 @@
   /* Best first, but a row does not change places for a few points: eight to a step, and who was higher stays higher */
   function best(l, lg){ const at = S.place = S.place || {}, w = l.map(x => { const g = x.g || x, k = (x.lg || lg) + g.id, d = x.d || drama(g, x.lg || lg); return {x, k, d, s:Math.round(d.n / 8)}; }).sort((a, b) => b.s - a.s || (at[a.k] === undefined || at[b.k] === undefined ? b.d.n - a.d.n : at[a.k] - at[b.k])); return w.map((y, i) => { at[y.k] = i; return y.x; }); }
   function row(g, lg){
-    const b = {n:SC.wear(link("bug", SC.href(g, lg)), g, lg), lg, g:null}, side = (k, t) => { b[k] = el("b", "n bug__n"); b[k + "p"] = h("i", "bug__p", STK.ball("nfl")); return h("span", "bug__s bug__s--" + k, h("span", "bug__m", ART.mark(t, lg, k === "h")), h("span", "bug__v", b[k], h("small", null, t, b[k + "p"]))); };
+    const b = {n:SC.wear(link("bug", SC.href(g, lg)), g, lg), lg, g:null}, side = (k, t) => { b[k] = el("b", "n bug__n"); b[k + "p"] = el("i", "bug__p"); return h("span", "bug__s bug__s--" + k, h("span", "bug__m", ART.mark(t, lg, k === "h")), h("span", "bug__v", b[k], h("small", null, t, b[k + "p"]))); };
     b.why = el("b", "bug__y"); b.also = el("small", "bug__o"); b.tv = el("span", "bug__go"); b.n.append(el("i", "bug__f"), side("a", g.away.t), h("span", "bug__c", b.why, b.also, b.tv), side("h", g.home.t)); return b;
   }
   function paintRow(b, x, first){
     const g = x.g, lg = x.lg, was = b.g, heat = SC.heat(g, lg); b.g = g; b.n.className = "bug" + (first ? " bug--top" : "") + (heat > 1 ? " is-hot" : "") + (x.d.me ? " is-me" : "") + (first && heat > 1 ? " is-beat" : "");
-    [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => { const v = t.score || 0; if (w && v !== w.score && w.score !== null){ AR.roll(b[k], w.score, v); if (v > w.score) cheer(b, k, SC.score(w.score, v, lg)); } else b[k].textContent = String(v); b[k].classList.toggle("is-low", v < ((k === "a" ? g.home : g.away).score || 0)); b[k + "p"].hidden = g.poss !== t.t; });
+    [["a", g.away, was && was.away], ["h", g.home, was && was.home]].forEach(([k, t, w]) => { const v = t.score || 0; if (w && v !== w.score && w.score !== null){ AR.roll(b[k], w.score, v); if (v > w.score) cheer(b, k, SC.score(w.score, v, lg)); } else b[k].textContent = String(v); b[k].classList.toggle("is-low", v < ((k === "a" ? g.home : g.away).score || 0)); has(b[k + "p"], g.poss === t.t); });
     const s = [x.d.why, x.d.also, g.clock, g.tv, first, x.d.me].join("|"); if (b.s !== s){ b.s = s; b.why.replaceChildren(...(x.d.me ? [ico("slip")] : heat > 1 ? [SC.flame()] : []), x.d.why); const tv = String(g.tv || "").split(",")[0]; b.also.textContent = [first && x.d.also ? x.d.also : x.d.why.startsWith(g.clock) ? "" : first && heat ? "" : g.clock, first ? "" : tv].filter(Boolean).join(" · "); b.tv.hidden = !first || !tv; b.tv.replaceChildren(...(first && tv ? [ico("tv"), "Put on " + tv] : [])); }      /* which one to switch to, and where */
   }
   /* Somebody scored: the row lights up. A touchdown runs the whole row over */
@@ -280,8 +292,8 @@
     const t = b.g[k === "a" ? "away" : "home"].t, n = h("span", "bug__td", h("span", null, ART.mark(t, b.lg, k === "h")), el("b", null, "Touchdown")); n.style.setProperty("--c", k === "a" ? "var(--a)" : "var(--h)"); n.setAttribute("aria-hidden", "true"); b.n.append(n); setTimeout(() => n.remove(), 2700); try { AR.snd("crowd"); } catch (_) {}
   }
   /* The board on top gets a row more or less while you read further down: what you read stays where it is */
-  function strip(){
-    const n = scrollY > 120 ? [...document.querySelectorAll("#sc-list .gm")].find(x => x.getBoundingClientRect().bottom > 90) : null, y = n ? n.getBoundingClientRect().top : 0; board(); if (!n || !n.isConnected) return; const by = n.getBoundingClientRect().top - y; if (Math.abs(by) > .5) scrollBy({top:by, behavior:"instant"});
+  function strip(first){      /* first: nothing was there before, so there is nothing to hold in its place (asking where things are costs a whole layout) */
+    const n = !first && scrollY > 120 ? [...document.querySelectorAll("#sc-list .gm")].find(x => x.getBoundingClientRect().bottom > 90) : null, y = n ? n.getBoundingClientRect().top : 0; board(); if (!n || !n.isConnected) return; const by = n.getBoundingClientRect().top - y; if (Math.abs(by) > .5) scrollBy({top:by, behavior:"instant"});
   }
   function board(){
     const box = $("sc-live"); let all = []; [S.lg, S.lg === "nfl" ? "nba" : "nfl"].forEach(lg => { const d = S.live[lg]; if (d) d.games.filter(g => state(g) === "in").forEach(g => all.push({g, lg, k:lg + g.id, d:drama(g, lg)})); }); const here = all.length > 0 && all.length < 3 && all.every(x => x.lg === S.lg && S.d && S.d.games.some(g => g.id === x.g.id)); if (here) all = [];      /* one or two are already the first cards: nothing is shown twice */
@@ -308,7 +320,7 @@
   async function load(loud){
     const lg = S.lg, key = S.key, turn = ++S.busy; S.at = Date.now();
     try {
-      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; S.okAt = Date.now(); S.bad = false; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; rail(); } strip(); ride();
+      const d = await AR.api("scores", params(lg, key), loud ? 5e3 : 9e3); if (turn !== S.busy) return; S.okAt = Date.now(); S.bad = false; if (!key){ S.now[lg] = String(d.key); S.key = null; } if (String(d.key) === String(S.now[lg])) S.live[lg] = d; const first = !S.d; let later = false; S.d = d; draw(first ? "quiet" : undefined); if (first || S.railKey !== lg + d.key + S.now[lg]){ S.railKey = lg + d.key + S.now[lg]; later = true; } strip(first); if (later) first ? requestAnimationFrame(() => setTimeout(rail, 0)) : rail(); ride();      /* the rail measures itself: that makes the browser work out the whole page. So the first time it comes after the first picture, its place is there already */
       if (first) SC.picks().then(p => { S.picks = p; S.picked = true; if (p.length){ draw("quiet"); strip(); } ride(); }); fill(d, lg);
     } catch (e) {
       if (turn !== S.busy) return; if (S.d){ S.bad = true; sub(); return; }      /* what is on the page stays, the next look comes by itself */

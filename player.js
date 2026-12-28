@@ -19,9 +19,9 @@
   function poster(d){
     const p = d.p, t = p.t || "", c = ART.team(t, g), has = !!c.k, x = PL.st(p.status), last = p.last || p.name, me = {id:p.id, name:p.name, g};
     const scene = g === "nba" ? ART.court() : ART.field({ends:(c.nick || "Exile").toUpperCase()}), bg = h("div", "pp__bg", scene); bg.setAttribute("aria-hidden", "true"); bg.dataset.t = has ? t : "";
-    const front = ART.jersey(t, p.num || "", g), back = ART.jersey(t, p.num || "", g, PL.back(last)), flip = btn("", "pp__flip", () => turn()), inner = h("span", "pp__both", h("span", "pp__side", front), h("span", "pp__side pp__side--b", back)); flip.append(inner); flip.setAttribute("aria-label", "Turn his jersey around");
-    let round = false; const turnB = btn("", "pp__turn", () => turn()); turnB.append(ico("swap")); turnB.setAttribute("aria-hidden", "true"); turnB.tabIndex = -1;
-    const turn = () => { round = !round; flip.classList.toggle("is-back", round); flip.setAttribute("aria-pressed", String(round)); AR.buzz(14); };
+    const front = ART.jersey(t, p.num || "", g), back = ART.jersey(t, p.num || "", g, PL.back(last)), flip = btn("", "pp__flip", () => man && !round ? man() : turn()), inner = h("span", "pp__both", h("span", "pp__side", front), h("span", "pp__side pp__side--b", back)); flip.append(inner); flip.setAttribute("aria-label", "Turn his jersey around");
+    let round = false, man = null; const turnB = btn("", "pp__turn", () => turn()); turnB.append(ico("swap")); turnB.setAttribute("aria-hidden", "true"); turnB.tabIndex = -1;
+    const turn = () => { round = !round; flip.classList.toggle("is-back", round); (man ? turnB : flip).setAttribute("aria-pressed", String(round)); if (man) flip.setAttribute("aria-label", round ? "Turn him back" : "Watch his move"); AR.buzz(14); };
     if (matchMedia("(hover:hover) and (pointer:fine)").matches && !AR.CALM.matches) flip.addEventListener("pointermove", e => { const r = flip.getBoundingClientRect(); flip.style.setProperty("--tx", ((e.clientX - r.left) / r.width - .5) * 24 + "deg"); flip.style.setProperty("--ty", (.5 - (e.clientY - r.top) / r.height) * 12 + "deg"); }), flip.addEventListener("pointerleave", () => { flip.style.setProperty("--tx", "0deg"); flip.style.setProperty("--ty", "0deg"); });
     const home = has ? h("a", "pp__team", ART.mark(t, g), h("span", null, el("b", null, c.nick), el("small", null, c.city))) : h("span", "pp__team", h("span", null, el("b", null, "Free agent"), el("small", null, "No team right now"))); if (has) home.href = PL.teamUrl(t, g);
     const star = PL.star("stars", s => String(s.id) === String(p.id) && s.league === g, {id:p.id, league:g, name:p.name}, p.name);
@@ -32,8 +32,18 @@
     const act = (i, w, u) => { const a = typeof u === "string" ? PL.link("", "act", u) : btn("", "act", u); a.append(ico(i), w); return a; }, set = g === "nba" ? ["stars", "stars"] : {QB:["qb", "QBs"], RB:["rb", "backs"], WR:["wr", "receivers"], TE:["wr", "receivers"]}[p.pos];
     const acts = h("div", "acts pp__acts", best3(d).length ? act("swap", "Compare him", () => versus(d)) : null, has && best3(d).length ? act("bolt", "Who you got?", "/versus?p=" + encodeURIComponent(p.id) + "&league=" + g) : null, has && (g === "nba" || /^(QB|RB|FB|WR|TE)$/.test(p.pos)) ? act("check", "Start him?", "/sit?p=" + encodeURIComponent(p.id) + (g === "nba" ? "&league=nba" : "")) : null, has ? act("users", "Trade him", "/trade?p=" + encodeURIComponent(p.id) + "&league=" + g) : null, set ? act("cup", "Rank the " + set[1], "/tiers?set=" + set[0]) : null, act("send", "Send his card", () => share(d)));
     const n = h("section", "pp" + (has ? "" : " pp--free"), bg, h("div", "pp__bar", home, star), h("div", "pp__in", h("div", "pp__shirt", flip, turnB), h("div", "pp__txt", name, call(d)), h("div", "pp__more", acts, facts, bits.length ? h("ul", "pp__bits", ...bits) : null)));
-    n.setAttribute("aria-label", p.name); AR.dye(n, t, g); return n;
+    n.setAttribute("aria-label", p.name); AR.dye(n, t, g);
+    /* The man himself (figure.js). The shirt is there at once, he comes in when the page has a moment and keeps the shirt on his back: a tap and he does his move, the round button turns him around */
+    calmly(() => figs().then(() => {
+      if (!flip.isConnected || round) return; const o = {lg:g, stand:1, name:""}, s = FIG.svg(p, o), [u, v, mid] = s.dataset.u.split(" ").map(Number), side = flip.querySelector(".pp__side");
+      const fit = () => { const r = flip.getBoundingClientRect(), up = LAP.matches ? 60 : 50, k = Math.min((flip.offsetHeight + up) / Math.max(v, 330), Math.min(innerWidth - 28, flip.offsetWidth * 1.5) / u); s.style.width = (u * k).toFixed(1) + "px"; s.style.height = (v * k).toFixed(1) + "px"; s.style.marginLeft = (-mid * k).toFixed(1) + "px"; };
+      fit(); addEventListener("resize", fit); s.classList.add("pp__man"); s.addEventListener("animationend", () => s.classList.add("is-in"), {once:true}); side.append(s); flip.classList.add("has-man"); flip.setAttribute("aria-label", "Watch his move"); flip.removeAttribute("aria-pressed"); turnB.removeAttribute("aria-hidden"); turnB.tabIndex = 0; turnB.setAttribute("aria-label", "Turn his jersey around");
+      if (AR.CALM.matches) flip.setAttribute("aria-label", "Turn his jersey around"); else man = () => { AR.buzz(14); FIG.play(s, p, o); };
+    }).catch(() => {})); return n;
   }
+  const LAP = matchMedia("(min-width:1000px)"), calmly = f => { const go = () => window.requestIdleCallback ? requestIdleCallback(f, {timeout:900}) : setTimeout(f, 200); document.readyState === "complete" ? go() : addEventListener("load", go, {once:true}); };
+  const tallOf = p => p.ht ? FIG.feet(FIG.inches(p.ht)).replace('"', "''") : "";
+  let figP = null; const figs = () => window.FIG ? Promise.resolve() : figP || (figP = new Promise((ok, no) => { const s = el("script"); s.src = "/figure.js"; s.onload = () => setTimeout(ok); s.onerror = no; document.head.append(s); }));
 
   /* ---------- the call ---------- */
   function call(d){
@@ -151,6 +161,37 @@
     if (with_) fight(with_); else pick();
   }
 
+  /* ---------- how big is he? Him on the wall next to somebody else, true to scale, a line for every foot ---------- */
+  const AVG = {id:"avg", ht:69, wt:199, t:"", num:"", pos:""}, long_ = n => n < 12 ? AR.plural(n, "inch", "inches").replace(/inchs$/, "inches") : Math.floor(n / 12) + (n < 24 ? " foot" : " feet") + (n % 12 ? " " + n % 12 : "");      /* the average man in America: 5 foot 9, 199 pounds (CDC) */
+  function how(d){
+    const p = d.p; if (!p.ht || !p.wt) return null; const last = p.last || p.name, wall = h("div", "hb__w"), say_ = el("p", "hb__s"), chips = h("div", "hb__c"), foot = h("div", "hb__f"), n = h("section", "hb", hd("How big is he?"), h("div", "pan", wall, say_, chips, foot)); n.id = "size"; wall.setAttribute("role", "img"); say_.setAttribute("role", "status"); chips.setAttribute("role", "group"); chips.setAttribute("aria-label", "Next to who?");
+    let who = null, key = "avg", stars = null; const url = () => location.origin + "/player?id=" + encodeURIComponent(p.id) + "&league=" + g + "&big=" + key;
+    const pool = () => stars = stars || AR.api("pool", {league:g}, 6e5).then(r => r.rows.filter(x => x.ht && x.wt && String(x.id) !== String(p.id)).sort((a, b) => b.ht - a.ht || b.fame - a.fame)).catch(e => { stars = null; throw e; });
+    const CH = [["avg", "Average guy", async () => ({p:AVG, lg:"man", name:"Average guy", say:"the average guy"})], ["tall", "Tallest star", async () => (await pool())[0]], ["small", "Smallest star", async () => (await pool()).slice(-1)[0]], ["", "Somebody else", null]];
+    const man = x => x.p ? x : {p:x, lg:g, name:x.last || x.name, say:x.name};
+    const words = () => { const a = FIG.inches(p.ht), b = FIG.inches(who.p.ht), z = a - b, by = Math.abs(z), A = p.name; return z ? [A + " is " + long_(by) + (z > 0 ? " taller" : " shorter") + " than " + who.say + ".", z > 0 ? by > 17 ? "Bring a ladder." : by > 11 ? "He changes light bulbs without a chair." : by > 5 ? "Do not sit behind him at the movies." : "Shoes included, probably." : by > 11 ? "He still wants the ball." : by > 5 ? "Try to catch him, though." : "Do not tell him."] : [A + " and " + who.say + " are the same height.", "Somebody check the shoes."]; };
+    const draw = () => { if (!who || !wall.clientWidth) return; const H = 350, k = wall.clientHeight / H, W = Math.max(300, wall.clientWidth / k); wall.innerHTML = FIG.wall([{p, lg:g, name:last}, who], {w:Math.round(W), h:H, pad:Math.max(40, (W - 460) / 2)}); const w = words(); wall.setAttribute("aria-label", w[0]); say_.replaceChildren(el("b", null, w[0]), " " + w[1]); foot.replaceChildren(sendBtn("Send it", () => bigPic(d, who, w), w[0] + " " + w[1], url(), w[0])); [...chips.children].forEach((b, i) => b.setAttribute("aria-pressed", String(CH[i][0] === key || (!CH[i][0] && /^\d+$/.test(key))))); };
+    const put = async (k, get) => { const old = key; key = k; try { await figs(); who = man(await get()); draw(); wall.classList.remove("is-new"); wall.getBoundingClientRect(); wall.classList.add("is-new"); } catch (e) { key = old; AR.toast(PL.say(e), true); } };
+    const other = x => put(String(x.id), async () => { const o = await AR.api("player", {league:g, id:x.id}, 6e5); if (!o.p.ht) throw new Error("Nobody ever measured him."); return o.p; });
+    chips.append(...CH.map(([k, w, get]) => { const b = btn(w, "hb__b", () => { AR.buzz(10); if (get) put(k, get); else ask(); }); b.setAttribute("aria-pressed", String(k === key)); return b; }));
+    /* anybody by name */
+    const ask = async () => {
+      const f = AR.field("Next to who?", {type:"search", placeholder:"Name or team", autocomplete:"off", autocapitalize:"off", spellcheck:"false", id:"hb-q"}), res = el("div", "vs__r"); AR.sheet("How big is he?", f.f, res); let men = []; try { men = await PL.men(g); } catch (e) { res.replaceChildren(el("p", "sub", PL.say(e))); return; } PL.index(g, men);
+      const list = () => { const w = f.i.value.trim(), a = (w ? PL.find(w, [g]) : men.slice(0, 12)).concat(), hit = (a.length ? a : PL.near(w, [g])).filter(x => x.id !== String(p.id)).slice(0, 12); res.replaceChildren(...(hit.length ? hit.map(x => { const b = btn("", "vs__p", () => { AR.shut(); other(x); }); b.append(ART.jersey(x.t, x.num, g), h("span", null, el("b", null, x.name), el("small", null, [x.pos, nick(x.t)].join(", ")))); AR.dye(b, x.t, g); return b; }) : [el("p", "sub", "Nobody by that name.")])); };
+      f.i.addEventListener("input", list); f.i.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const b = res.querySelector("button"); if (b) b.click(); } }); list(); if (matchMedia("(min-width:700px)").matches) f.i.focus();
+    };
+    /* the wall is drawn when somebody comes near it. A link from the chat says next to who, and goes there */
+    const from = EX.q.get("big") || "", first = () => figs().then(() => { const c = CH.find(x => x[0] && x[0] === from); if (/^\d+$/.test(from)) return other({id:from}).then(() => who || put("avg", CH[0][2])); return put((c || CH[0])[0], (c || CH[0])[2]); }).catch(() => n.remove());
+    if (from) { first(); setTimeout(() => n.isConnected && n.scrollIntoView({block:"start"}), 60); } else if (window.IntersectionObserver) new IntersectionObserver((x, o) => { if (x.some(e => e.isIntersecting)){ o.disconnect(); first(); } }, {rootMargin:"500px"}).observe(wall); else first();
+    let rz = 0, wide = innerWidth; addEventListener("resize", () => { if (innerWidth === wide) return; wide = innerWidth; clearTimeout(rz); rz = setTimeout(draw, 160); }); return n;
+  }
+  /* the same wall as a picture for the chat */
+  async function bigPic(d, who, w){
+    const W = 1080, H = 1350, cv = el("canvas"), x = cv.getContext("2d"), p = d.p; cv.width = W; cv.height = H; await fonts(); const im = await FIG.image(FIG.wall([{p, lg:g, name:p.last || p.name}, who], {w:382, h:350}), W);
+    x.fillStyle = "#0B1450"; x.fillRect(0, 0, W, H); const top = x.createLinearGradient(0, 0, 0, 330); top.addColorStop(0, "#4C67F8"); top.addColorStop(1, "#2338C8"); x.fillStyle = top; x.fillRect(0, 0, W, 300); x.drawImage(im, 0, 250, W, 990); x.textAlign = "center"; x.fillStyle = "#fff"; x.shadowColor = "rgba(3,6,34,.5)"; x.shadowBlur = 22; x.shadowOffsetY = 8; const t = "HOW BIG IS HE?", s = fit(x, t, "italic 900 $ Saira", 140, 960); x.fillText(t, W / 2, 60 + s * .74); x.shadowColor = "transparent"; x.fillStyle = "#EAF0FF"; fit(x, w[0], "600 $ Sora", 40, 980); x.fillText(w[0], W / 2, 60 + s * .74 + 70);
+    x.fillStyle = "#0B1450"; x.fillRect(0, 1232, W, H - 1232); x.textAlign = "left"; x.fillStyle = "#C9D5FF"; x.font = "600 34px Sora"; x.fillText("joinexile.com", 60, 1300); x.textAlign = "right"; x.fillStyle = "#fff"; x.font = "italic 900 58px Saira"; x.fillText("EXILE.", W - 58, 1304); return file(cv, "exile-how-big-is-" + PL.plain(p.last || p.name).replace(/ /g, "-"));
+  }
+
   /* ---------- the picture that settles it: two jerseys on their own colors, the score, every number with the winner lit ---------- */
   async function settle(p, q, list, A, B, up){
     const W = 1080, H = 1350, cv = el("canvas"), x = cv.getContext("2d"), c = ART.team(p.t || "", g), o = ART.team(q.t || "", g), rows = list.slice(0, 10), u = rows.length > 7 ? 84 : 0, z = 500 - u;      /* many numbers: all of it moves up by u, so the rows add up to the score */ cv.width = W; cv.height = H; await fonts();
@@ -165,7 +206,7 @@
   const fonts = () => Promise.all(["italic 900 100px Saira", "800 100px 'Saira Condensed'", "600 40px Sora"].map(f => document.fonts.load(f))), box_ = (x, X, Y, w, h, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X, Y, w, h, r); else x.rect(X, Y, w, h); }, fit = (x, t, face, max, width) => { let s = max; for (; s > 14; s -= s > 60 ? 4 : 1){ x.font = face.replace("$", s + "px"); if (x.measureText(t).width <= width) break; } return s; };
   const file = (cv, name) => new Promise((ok, no) => cv.toBlob(b => b ? ok(new File([b], name + ".png", {type:"image/png"})) : no(new Error("no picture")), "image/png"));
 
-  /* ---------- a card to send: his jersey, his name and three numbers in his team's colors ---------- */
+  /* ---------- a card to send: he himself on his stand (his jersey when figure.js does not come), his name and three numbers in his team's colors ---------- */
   async function picture(d){
     const W = 1080, H = 1350, p = d.p, c = ART.team(p.t || "", g), cv = el("canvas"), x = cv.getContext("2d"); cv.width = W; cv.height = H; await fonts();
     const mix = (a, b, k) => { const q = z => [1, 3, 5].map(i => parseInt(z.slice(i, i + 2), 16)), A = q(a), B = q(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join(""); };
@@ -173,8 +214,9 @@
     x.save(); x.translate(W / 2, 480); x.fillStyle = "rgba(255,255,255,.09)"; for (let i = 0; i < 24; i++){ x.rotate(Math.PI / 12); x.beginPath(); x.moveTo(0, 0); x.lineTo(-90, -1500); x.lineTo(90, -1500); x.fill(); } x.restore();
     const lamp = x.createRadialGradient(W / 2, 440, 30, W / 2, 440, 560); lamp.addColorStop(0, mix(c.g, "#FFFFFF", .5) + "E0"); lamp.addColorStop(.5, c.g + "55"); lamp.addColorStop(1, c.g + "00"); x.fillStyle = lamp; x.fillRect(0, 0, W, 1100);
     x.textAlign = "center"; x.fillStyle = "rgba(255,255,255,.2)"; fit(x, c.k || "EXILE", "italic 900 $ Saira", 560, 1040); x.fillText(c.k || "EXILE", W / 2, 520);
-    const im = await STK.image(PL.whole(ART.jersey(p.t || "", p.num || "", g)), 900); x.save(); x.shadowColor = "rgba(3,6,34,.6)"; x.shadowBlur = 50; x.shadowOffsetY = 30; x.drawImage(im, W / 2 - 430, 84, 860, 860 * 178 / 200); x.restore();
-    const dark = x.createLinearGradient(0, 650, 0, 900); dark.addColorStop(0, "rgba(6,11,52,0)"); dark.addColorStop(1, "rgba(6,11,52,.94)"); x.fillStyle = dark; x.fillRect(0, 650, W, H - 650);
+    const man = await figs().then(() => FIG.html(p, {lg:g, stand:1, name:tallOf(p)})).catch(() => ""), [u, v, mid] = man ? man.match(/data-u="([\d.]+) ([\d.]+) ([\d.]+)"/).slice(1).map(Number) : [200, 178, 100], k = man ? Math.min(794 / Math.max(v, 268), 960 / u) : 4.3, im = await (man ? FIG.image(man, Math.round(u * k)) : STK.image(PL.whole(ART.jersey(p.t || "", p.num || "", g)), 900));
+    x.save(); x.shadowColor = "rgba(3,6,34,.6)"; x.shadowBlur = 50; x.shadowOffsetY = 30; x.drawImage(im, W / 2 - mid * k, man ? 868 - v * k : 84, u * k, v * k); x.restore();
+    const dark = x.createLinearGradient(0, man ? 760 : 650, 0, man ? 960 : 900); dark.addColorStop(0, "rgba(6,11,52,0)"); dark.addColorStop(1, "rgba(6,11,52,.94)"); x.fillStyle = dark; x.fillRect(0, 650, W, H - 650);
     x.textAlign = "left"; x.fillStyle = "#fff"; x.font = "600 48px Sora"; x.fillText(p.first || "", 82, 842); const nm = (p.last || p.name).toUpperCase(), s = fit(x, nm, "italic 900 $ Saira", 190, 916); x.fillText(nm, 78, 852 + s * .8);
     const three = best3(d), y = 1066; three.forEach((t, i) => { const w = 294, X = 82 + i * (w + 17); box_(x, X, y, w, 158, 30); x.fillStyle = "rgba(255,255,255,.12)"; x.fill(); x.strokeStyle = t.rank === 1 ? "#FFD25E" : "rgba(255,255,255,.4)"; x.lineWidth = 3; x.stroke(); x.textAlign = "center"; x.fillStyle = t.rank === 1 ? "#FFD25E" : "#fff"; fit(x, PL.n(t.v), "800 $ 'Saira Condensed'", 96, w - 30); x.fillText(PL.n(t.v), X + w / 2, y + 92); x.fillStyle = "#DCE4FF"; fit(x, t.label, "600 $ Sora", 28, w - 24); x.fillText(t.label, X + w / 2, y + 134); });
     x.textAlign = "left"; x.fillStyle = "#C9D5FF"; x.font = "600 32px Sora"; x.fillText([p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", "), 82, 1290); x.textAlign = "right"; x.fillStyle = "#fff"; x.font = "italic 900 54px Saira"; x.fillText("EXILE.", W - 82, 1292);
@@ -195,7 +237,7 @@
   }
   function share(d){
     const p = d.p, url = location.origin + "/player?id=" + encodeURIComponent(p.id) + "&league=" + g, words = best3(d).map(s => PL.n(s.v) + " " + PL.unit(s.k, s.v)).join(", ");
-    show_("Send his card", () => picture(d), p.name + (words ? ": " + words + "." : "."), url, "A card with " + p.name + ", his jersey and three numbers");
+    show_("Send his card", () => picture(d), p.name + (words ? ": " + words + "." : "."), url, "A card with " + p.name + " and three numbers");
   }
 
   /* ---------- putting it together ---------- */
@@ -213,7 +255,7 @@
     const p = d.p; document.title = p.name + (p.t ? ", " + nick(p.t) : "") + " | Exile";
     if (p.v1 >= {"PASS YDS":150, "RUSH YDS":100, "REC YDS":100, TKL:30, SACK:2, INT:2, FG:5, PUNTS:15, PTS:3, REB:3, AST:3, BLK:1}[p.k1] && p.id !== "4567123") document.head.append(Object.assign(document.createElement("link"), {rel:"canonical", href:"https://www.joinexile.com/" + g + "/" + p.name.normalize("NFD").replace(/[\u0300-\u036f'’.]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}));      /* his page for search engines (api/page.js, who has one: tests/pages/gen.mjs). 4567123: the second Byron Young */
     const at = (n, k) => { if (n) n.classList.add("o-" + k); return n; }, left = [at(season(d), 1), at(years(d), 4)].filter(Boolean), right = [at(path(d), 2), at(shelf(d), 3)].filter(Boolean);
-    AR.dye(box, p.t, g); box.replaceChildren(...[poster(d), h("div", "pcols" + (left.length && right.length ? "" : " is-one"), left.length ? h("div", "pcol", ...left) : null, right.length ? h("div", "pcol", ...right) : null), like(d), h("p", "foot2", "Numbers can lag a few minutes. Exile is free and not part of the " + LG + ".")]);
+    AR.dye(box, p.t, g); box.replaceChildren(...[poster(d), how(d), h("div", "pcols" + (left.length && right.length ? "" : " is-one"), left.length ? h("div", "pcol", ...left) : null, right.length ? h("div", "pcol", ...right) : null), like(d), h("p", "foot2", "Numbers can lag a few minutes. Exile is free and not part of the " + LG + ".")]);
     film(d); const vs = EX.q.get("vs"); if (vs && /^\d+$/.test(vs) && vs !== String(p.id)) PL.men(g).then(m => { const q = m.find(x => x.id === vs); if (q) versus(d, q); }).catch(() => {});
   }
   async function load(){
