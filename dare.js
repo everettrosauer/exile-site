@@ -12,7 +12,7 @@
      DARE.bar(node, o)      the button at the end of a game. AR.dare(o) in arena.js loads this file for it. DARE.poke(o) the pop out behind "Poke Marcus" */
 (function(root){
   "use strict"; if (root.DARE) return;      /* two buttons on one page each ask for this file */
-  const HOME = "joinexile.com", A = () => root.AR, game = k => A().GAMES.find(g => g.k === k) || null, num = r => { const m = /\d[\d,]*/.exec(String(r)); return m ? Number(m[0].replace(/,/g, "")) : 0; }, one = s => String(s === null || s === undefined ? "" : s).replace(/\s+/g, " ").trim(), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const HOME = "joinexile.com", A = () => root.AR, game = k => A().GAMES.find(g => g.k === k) || null, num = r => { const m = /\d[\d,]*/.exec(String(r)); return m ? Number(m[0].replace(/,/g, "")) : 0; }, one = s => String(s === null || s === undefined ? "" : s).replace(/\s+/g, " ").replace(/\b(Jr|Sr|St)\.\.(?!\.)/g, "$1.").trim(), cap = t => t.charAt(0).toUpperCase() + t.slice(1);
   const R = "\\d{1,4}(?:,\\d{3})?(?: (?:of|and) \\d{1,3}| in a row| yards| points| questions?| right)?", IS = {dare:new RegExp("^(?:I got )?(" + R + ") at (.{2,30}?)(?:, (NFL|NBA))?[.!](?: (.{1,80}))?$", "i"), answer:new RegExp("^(" + R + ") (?:beats|loses to|ties) (" + R + ") at (.{2,30}?)(?:, (NFL|NBA))?[.!](?: (.{1,80}))?$", "i")};
   const UNIT = / (?:in a row|yards|points|questions?|right)$/;      /* "9 loses to 14 in a row": what is counted is said once */
   const LINK = /\s*(?:https?:\/\/)?(?:www\.)?joinexile\.com(\/[a-z0-9-]*)?\/?(\?[^\s#]*)?(#\S*)?\s*$/i;

@@ -95,7 +95,7 @@
     }
     return {worth, board, all, team, cost, sum, legal, mark, letter, beats, play, num, games, no, dayOf, shelves};
   })();
-  window.FIVE = R;
+  window.FIVE = R; if (!document.getElementById("fv-how")) return;      /* /studio takes the board from here too */
 
   /* ---------- the page ---------- */
   const {$, el} = EX, {h, btn, ico, store} = AR, NS = "http://www.w3.org/2000/svg", CALM = () => AR.CALM.matches, wait = ms => new Promise(ok => setTimeout(ok, ms));

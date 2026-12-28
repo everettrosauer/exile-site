@@ -138,7 +138,8 @@
   const alone = fn => navigator.locks && navigator.locks.request ? navigator.locks.request("exile pocket", fn) : fn(), wrong = e => e.status === 400 || e.status === 409;
   const waits = s => Object.keys(s.days).sort().filter(d => d >= plus(today(), -7)).flatMap(day => Object.keys(s.days[day]).flatMap(game => Object.keys(s.days[day][game]).filter(l => !s.days[day][game][l].up).map(league => ({game, league, day, points:s.days[day][game][league].points, detail:s.days[day][game][league].detail || {}}))));
   const early = p => Date.parse(p.starts) > AR.now() + 3e3; let lifting = null, rest = 0;
-  const lift = () => lifting || (Date.now() < rest ? Promise.resolve() : (lifting = alone(async () => {
+  const full_ = () => EX.house ? EX.house.left("arcade") : 0;      /* a full house (app.js): what waits here waits longer every time */
+  const lift = () => lifting || (Date.now() < rest || full_() ? Promise.resolve() : (lifting = alone(async () => {
     const new_ = !AR.store.get("pocket_in") && odd(open())[0]; if (new_) await asks(new_.game);      /* somebody who just signed up: everything in one go */
     const s0 = open(), list = waits(s0).filter(x => knows(x.game)), ride = s0.slips.filter(x => x.status === "open" && !x.left).reverse(), turn = s0.turns.find(t => !t.result && !t.left); if (!list.length && !ride.length && !turn) return;
     const n = AR.store.get("ko_name"), who = n && String(n).trim().length > 1 ? {name:n} : {}, t = {games:0, xp:0, slips:0, streak:0, left:0}; let last = null, late = 0;
@@ -150,7 +151,7 @@
     for (const x of ride){ let ok = x.picks.every(early); if (ok) try { await ask("slip", Object.assign({picks:x.picks.map(p => ({b:p.b, l:p.l, s:p.s})), stake:x.stake}, who)); } catch (e) { if (!wrong(e)) throw e; ok = e.status === 409; } drop(x.id, "slips", ok); if (ok) t.slips++; else t.left++; }
     if (turn){ let ok = early(turn.pick); if (ok) try { if ((await ask("streak")).live) ok = false; else await ask("streak_pick", Object.assign({b:turn.pick.b, l:turn.pick.l, s:turn.pick.s}, who)); } catch (e) { if (!wrong(e)) throw e; ok = false; } drop(turn.id, "turns", ok); if (ok) t.streak = 1; else t.left++; }
     if (late) AR.toast(late > 1 ? "Your results are saved." : "Your result is saved."); if (t.games || t.slips || t.streak || t.left){ t.level = last && last.level; t.back = !!AR.store.get("pocket_in") || !!last && last.xp > t.xp; AR.store.set("pocket_tale", t); setTimeout(tale, 900); }
-  }).catch(e => { rest = Date.now() + 15e3; throw e; }).finally(() => { lifting = null; })));
+  }).catch(e => { rest = Date.now() + Math.max(15e3, full_()); throw e; }).finally(() => { lifting = null; })));
   /* Said once, after a login, when nothing else is open */
   const tale = () => {
     const t = AR.store.get("pocket_tale"); if (!t) return; if (AR.open() || document.hidden || AR.busy){ setTimeout(tale, 1500); return; } AR.store.set("pocket_tale", null); const p = (...x) => AR.h("p", "sub", ...x), b = x => EX.el("b", null, x), won = [];
@@ -158,13 +159,14 @@
     AR.sheet(t.games || rode ? "It came with you" : "You are in", won.length ? p(...won) : null, rode ? p(rode.replace(/^y/, "Y") + (t.slips + t.streak > 1 ? " are" : " is") + " on your account now.") : null, t.left ? p((t.left > 1 ? AR.plural(t.left, "pick or slip", "picks and slips") + " were" : "One pick or slip was") + " already in play. Those stay behind.") : null, p(t.back ? "Your coins, your run and your slips are where you left them." : "Coins, runs and finished slips start fresh for everybody, so nobody gets a head start. You get 1,000 coins a week."), AR.btn("Let's go", "btn btn--wide is-go", () => AR.shut()));
   };
   if (AR.store.get("pocket_tale")) setTimeout(tale, 1200);
-  let later = 0; const soon = () => { clearTimeout(later); later = setTimeout(() => { if (waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(soon); }, 20e3); }; addEventListener("online", () => { rest = 0; if (AR.arcadeUp() && waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(() => {}); });
+  let later = 0; const soon = () => { clearTimeout(later); later = setTimeout(() => { if (waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(soon); }, Math.max(20e3, full_()) + 2e4 * Math.random()); }; addEventListener("online", () => { rest = 0; if (AR.arcadeUp() && waits(open()).some(x => knows(x.game))) EX.token().then(t => t && lift()).catch(() => {}); });
 
   /* Something went wrong on the way. A result is kept here and goes up later. For the rest we look whether it was done after all before anybody pays twice. */
   const hold = async b => { const r = await DO.score(b), s = open(), q = ((s.days[r.day] || {})[r.game] || {})[r.league]; if (q && !q.up){ q.held = 1; close(s); } return r; };
   async function mend(action, b, e){
     const lost = !e.status || e.status >= 500, now = () => new Date(AR.now()).toISOString();
     if (action === "score" && !wrong(e)){ await hold(b); rest = 0; soon(); AR.toast(e.status === 401 ? "Your login ran out. This result is safe on this phone. Log in and it counts." : "That did not save yet. The result is safe on this phone and goes up by itself.", true); throw e; }
+    if ((e.was === 402 || e.was === 429) && action !== "score" && !READS.has(action)) throw Object.assign(no(action === "slip" ? "Everybody is here at once. No coins were taken, your slip stays right here. Give it another tap in a minute." : e.message, e.status), {full:true, was:e.was});      /* a full house turned it away at the door: nothing was done, so there is nothing to look up. After a 5xx nobody knows, that one is looked up like before */
     if (action === "slip" && lost){ const r = await ask("slips").catch(() => null), x = r && r.open.find(q => keyOf(q.picks) === keyOf(b.picks)); if (x) return {now:now(), week:r.week, coins:r.coins, slip:x, badges:[]}; throw no(r ? "That did not go through. No coins were taken. Try again." : "The connection dropped. Look at My slips before you try again.", e.status); }
     if (action === "refill" && lost){ const r = await ask("slips").catch(() => null); if (r && r.refill.next && r.coins >= r.refill.coins) return {now:now(), week:r.week, coins:r.coins, refill:r.refill, badges:[]}; }
     if (action === "streak_pick" && lost){ const r = await ask("streak").catch(() => null); if (r && r.live && r.live.b === b.b && r.live.l === b.l && r.live.s === b.s) return Object.assign(r, {badges:[]}); throw no(r ? "That pick did not go through. Tap it again." : "The connection dropped. Reload the page to see if your pick is in.", e.status); }

@@ -40,6 +40,8 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/knockout.css">
 <link rel="stylesheet" href="/road.css">
+<link rel="stylesheet" href="/stakes.css">
+<link rel="stylesheet" href="/table.css">
 <link rel="stylesheet" href="/about.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/knockout#app","name":"Knockout by Exile","url":"https://www.joinexile.com/knockout","description":"A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/knockout.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/knockout#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Knockout","item":"https://www.joinexile.com/knockout"}]}]}</script>
 </head>
@@ -94,6 +96,8 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
       <div class="ko__b">
         <section id="k-list" hidden></section>
         <section id="k-road" class="kroad" hidden></section>
+        <section id="k-stakes" class="kstakes" aria-label="The stakes" hidden></section>
+        <section id="k-week" class="kweek" aria-label="Your matchup" hidden></section>
         <section id="k-doors" hidden></section>
         <section id="k-past" hidden></section>
       </div>
@@ -138,6 +142,12 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <script defer src="/week-brain.js"></script>
 <script defer src="/road-brain.js"></script>
 <script defer src="/road.js"></script>
+<script defer src="/punish-list.js"></script>
+<script defer src="/punish-art.js"></script>
+<script defer src="/stakes-brain.js"></script>
+<script defer src="/stakes.js"></script>
+<script defer src="/table-brain.js"></script>
+<script defer src="/table.js"></script>
 <script defer src="/knockout.js"></script>
 </body>
 </html>

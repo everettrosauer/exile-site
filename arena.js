@@ -92,7 +92,7 @@
   const patient = AR.patient = (ask, o) => new Promise((ok, no) => {
     let tries = o && o.once ? 1 : 2, on = 0, said = null, over = false; const wait = [], end = (fn, x) => { if (over) return; over = true; wait.forEach(clearTimeout); fn(x); };
     const go = () => { if (over || !tries) return; tries--; on++; ask(!tries).then(x => end(ok, x), e => { on--; said = e; if ((e && e.status >= 400 && e.status < 500) || navigator.onLine === false || (!tries && !on)) end(no, e); else if (tries) wait.push(setTimeout(go, 700)); }); };
-    wait.push(setTimeout(() => end(no, said || new Error((o && o.late) || "That took too long. Check your internet and try again.")), (o && o.ms) || 12e3), setTimeout(go, 6e3)); go();
+    wait.push(setTimeout(() => { const away = !(o && (o.late || o.once)) && navigator.onLine !== false && EX.house; if (away && !said && o && o.fn) EX.house.bad(o.fn); end(no, said || (away ? EX.house.error(0, false, o && o.fn) : new Error((o && o.late) || "That took too long. Check your internet and try again."))); }, (o && o.ms) || 12e3), setTimeout(() => { if (!EX.house || !EX.house.sick()) go(); }, 6e3)); go();      /* a full house: no second one beside it */
   });
   /* Scores that stop coming: when did each question get its last answer? shell.js says so in a small bar, once the numbers on the page are old. A page does nothing for it. */
   const heard = AR.heard = new Map(), listen = (k, p) => { p.then(() => { heard.set(k, Date.now()); dispatchEvent(new CustomEvent("exile:heard", {detail:k})); }, e => { if (heard.has(k) && !(e && e.status >= 400 && e.status < 500)) dispatchEvent(new CustomEvent("exile:quiet", {detail:k})); }); return p; };
@@ -102,34 +102,71 @@
   /* A page may send its first question from its head, before one script is here (index.html, knockout.html): window.EARLY = {"a=boards": a fetch, '{"action":"load","code":"..."}': a fetch}.
      The answer is taken over once, by whoever asks the same thing first. Nothing useful in it: the question goes out again, the normal way */
   const early = k => { const E = window.EARLY, p = E && E[k]; if (p) delete E[k]; return p || null; };
+  const HS = EX.house || {left:() => 0, bad(){}, good(){}, error:() => new Error("That did not load. Try again.")};      /* a full house: app.js knows how long a question waits */
   const byNear = async (q, signal) => {
+    const fn = /^a=boards?(&|$)/.test(q) ? "knockout" : "sports";
     let r, out = null; try { r = await (early(q) || fetch(near + "?" + q, {signal})); } catch (_) { return null; } try { out = await r.json(); } catch (_) {}
-    if (r.ok && out && out.now){ const age = (Number(r.headers.get("age")) || 0) + (r.at ? (Date.now() - r.at) / 1e3 : 0); if (age > 0) out.now = new Date(Date.parse(out.now) + age * 1e3).toISOString(); return out; }      /* it was written down a moment ago: the time it says moves along */
+    if (r.headers.get("x-exile-source") === "down" && (r.status === 402 || r.status === 429 || r.status >= 500)){ HS.bad(fn, r.status); return null; }      /* the copy is fine, the source behind it is not: this visit stays with the copy */
+    if (r.ok && out && out.now){ HS.good(fn); out.made = out.now; const age = (Number(r.headers.get("age")) || 0) + (r.at ? (Date.now() - r.at) / 1e3 : 0); if (age > 0) out.now = new Date(Date.parse(out.now) + age * 1e3).toISOString(); return out; }      /* it was written down a moment ago: the time it says moves along */
     if (r.status === 404 && out && out.error) throw Object.assign(new Error(out.error), {status:404});
     if (signal && signal.aborted) return null; near = ""; try { sessionStorage.setItem("exile_far", "1"); } catch (_) {} return null;
   };
   const allSame = async b => { const k = Object.keys(b).filter(x => b[x] !== undefined && b[x] !== null).sort().join(); return k === "action" && b.action === "lines" ? "a=boards" : /^action(,sport)?$/.test(k) && b.action === "load" && !await EX.token().catch(() => "x") ? "a=board&league=" + (b.sport === "nba" ? "nba" : "nfl") : ""; };      /* the open boards, and the knockout of somebody who is not logged in */
+  /* ---------- a member's page that stays open while games are on. The numbers on the board are the same for everybody and wait close by. What only the server can say (who is out, who is in danger, what the others
+     picked) is asked again when it can have changed: a line is decided, a game begins or ends, the chances have moved (now.p, the very numbers the server works out the danger from), it is another board, or it was five
+     minutes ago. In between its last word stands, with the new numbers next to it. Nothing about a person is ever worked out here ---------- */
+  const own = new Map(), whose = async b => { const t = await EX.token().catch(() => null); return t ? [t.slice(-32), b.sport || "nfl", b.group || ""].join(" ") : ""; }, ASK_AGAIN = 5 * MIN;
+  const news = (S, d) => {
+    const a = S.board, b = d.board, same = (x, y) => JSON.stringify(x) === JSON.stringify(y); if (!a || !b || a.id !== b.id || a.status !== b.status || b.status !== "open" || a.lines.length !== b.lines.length || !same(a.tie.result, b.tie.result)) return true;
+    const t0 = Date.parse(S.now), t1 = Math.max(AR.now(), Date.parse(d.now)), begun = x => { const t = Date.parse(x); return t > t0 && t <= t1; }; if ([a.first_at, a.shut_at, b.shut_at, a.tie.starts].some(begun)) return true; let far = 0;
+    return b.lines.some((l, i) => { const o = a.lines[i], x = o.now, y = l.now; if (o.id !== l.id || o.line !== l.line || o.starts !== l.starts || !same(o.result, l.result) || !same(o.off, l.off) || !x !== !y || begun(l.starts)) return true; if (!y) return false; const p = Math.abs((Number(y.p) || 0) - (Number(x.p) || 0)); far += p; return x.state !== y.state || !x.p !== !y.p || p >= .1 || far >= .25; });
+  };
+  const lately = async b => {
+    const k = b.code ? "" : await whose(b), had = k && own.get(k); if (!had || Date.now() - had.at > (AR.now() >= had.first ? ASK_AGAIN : 100e3)) return null;      /* before the first game somebody picks every minute: that is asked for as often as ever */
+    const S = JSON.parse(had.text), t = Date.now(), again = {now:new Date(AR.now()).toISOString(), board:JSON.parse(had.board), next:S.next}; if (t - had.look < 50e3) return news(S, again) ? null : Object.assign(S, again);      /* the numbers move once a minute: more looks than that show nothing new */
+    const d = await byNear("a=board&league=" + (b.sport === "nba" ? "nba" : "nfl")); if (!d) return null; const old = Date.parse(d.made) <= had.made; if (news(S, old ? again : d)) return null;
+    had.look = t; if (old) return Object.assign(S, again); had.made = Date.parse(d.made); had.board = JSON.stringify(d.board); return Object.assign(S, {now:d.now, board:d.board, next:d.next});      /* a copy close by can be some seconds older than what I have: then what I have stays */
+  };
+  const keep = async (b, out) => { const k = b.code || !out || !out.me || !out.board || !out.now || out.board.status !== "open" ? "" : await whose(b); if (k) own.set(k, {at:Date.now(), look:Date.now(), made:Date.parse(out.now), first:Date.parse(out.board.first_at), board:JSON.stringify(out.board), text:JSON.stringify(out)}); return out; };
   const call = EX.call; EX.call = (fn, body, open) => {
     if (fn === "arcade") return call(fn, body, open); const ask = fn === "knockout" && body && /^(lines|load)$/.test(body.action);      /* the arcade has its own patience, in pocket.js */
+    if (ask && HS.left(fn)) return Promise.reject(HS.error(1));
+    const load = ask && open && near && body.action === "load"; if (fn === "knockout" && !ask && body.action !== "ping") own.clear();      /* I changed something: the next answer is a whole one */
     const p = patient(async again => { if (ask && open && !again){ const e = early(JSON.stringify(body)), r = e && await e.catch(() => null), out = r && r.ok ? await r.json().catch(() => null) : null; if (out && out.now){ if (r.at) out.now = new Date(Date.parse(out.now) + Date.now() - r.at).toISOString(); return out; } }
-      if (near && ask && open && !again){ const q = await allSame(body), out = q ? await byNear(q) : null; if (out) return out; } return call(fn, body, open); }, ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p;
+      if (near && ask && open && !again){ const q = await allSame(body), out = q ? await byNear(q) : null; if (out) return out; } if (load && !again){ const out = await lately(body).catch(() => null); if (out) return out; } const out = await call(fn, body, open); return load ? keep(body, out).catch(() => out) : out; }, ask ? null : {once:true, ms:20e3, late:"That took too long. Reload the page to see if it went through."}); return ask ? listen("knockout " + body.action, p) : p;
   };
 
+  /* ---------- three picks that could not go up because the house was full. They wait on this phone and go up by themselves, from whatever page is open, as long as their board takes them. Each time it waits longer. Did
+     the first try get through after all, or is the board another one by now? Then nothing is sent. The server decides what counts, like always ---------- */
+  const LATER = "ko_later"; let lateT = 0, lateN = 0; const lateGo = ms => { clearTimeout(lateT); if (AR.store.get(LATER)) lateT = setTimeout(lateUp, ms); };
+  AR.later = x => { AR.store.set(LATER, Object.assign({at:Date.now()}, x)); EX.me().then(u => { const l = AR.store.get(LATER); if (l && u) AR.store.set(LATER, Object.assign(l, {who:u.id})); }).catch(() => {}); lateN = 0; lateGo(Math.max(12e3, HS.left("knockout")) + 1e4 * Math.random()); };
+  const lateUp = async () => {
+    const x = AR.store.get(LATER); if (!x) return; const drop = say => { AR.store.set(LATER, null); if (say) AR.toast(say, true); }, more = x.sport === "nba" ? {sport:"nba"} : {}; if (Date.now() - x.at > 2880 * MIN) return drop(); const u = await EX.me().catch(() => null); if (!u || x.who && x.who !== u.id) return lateGo(6e4);      /* nobody is logged in, or somebody else on the same phone: these three are not theirs */
+    try {
+      const d = await EX.call("knockout", Object.assign({action:"load"}, more, x.group ? {group:x.group} : {})); if (!d.board || d.board.id !== x.b || d.board.status !== "open") return drop("Your 3 could not go up in time. There is a new board."); const had = d.me && d.me.picks || [], as = l => l.map(p => p.l + p.s).sort().join();
+      if (!(had.length && (!x.swap || as(had) === as(x.picks)))) await EX.call("knockout", Object.assign({action:"save", board:x.b, picks:x.picks, guess:x.guess}, more, x.group ? {group:x.group} : {}, x.name ? {name:x.name} : {}));
+      AR.store.set(LATER, null); const k = "ko_picks" + (x.sport === "nba" ? "_nba" : ""), q = AR.store.get(k); if (q && q.b === x.b && as(q.picks || []) === as(x.picks)) AR.store.set(k, null); AR.toast("Your 3 are in. Thanks for waiting."); document.dispatchEvent(new Event("visibilitychange"));      /* every page asks again when it comes back into view */
+    } catch (e) { if (!e.status || e.status === 401 || e.status >= 500 || e.status === 429){ lateN++; lateGo(Math.max(HS.left("knockout"), Math.min(6e5, 15e3 * 2 ** lateN) * (.6 + .4 * Math.random())) + 1e4 * Math.random()); } else drop(e.message); }
+  };
+  lateGo(4e3 + Math.random() * 6e3);
+
   /* ---------- the sports function: players, teams, scores, lines ---------- */
-  const kept = new Map();
+  const kept = new Map(), idle = d => { const g = d.games || []; return g.some(x => x.state === "in") ? 0 : Date.now() + Math.min(3 * MIN, Math.min(...g.filter(x => x.state === "pre").map(x => Date.parse(x.starts) || 0)) - AR.now() - 9e4); };      /* scores of a league in which nobody plays: they stand still until a minute and a half before the next game. A page may ask every 20 seconds, the question goes out every three minutes. Every request counts at Vercel (one million a month) */
   AR.api = async (a, params, fresh) => {
     const q = new URLSearchParams(Object.assign({a}, params || {})); q.set("forceFunctionRegion", "us-east-1"); const key = q.toString(), had = kept.get(key);
-    if (had && Date.now() - had.at < (fresh || 12e3)) return had.p;
+    if (had && Date.now() - had.at < (fresh || 12e3)) return had.p; if (had && a === "scores" && !(fresh < 6e3) && Date.now() < had.idle){ had.out.now = new Date(AR.now()).toISOString(); heard.set(a, Date.now()); return had.p; } if (HS.left("sports")) throw HS.error(1, false, "sports");
     const cut = window.AbortController ? new AbortController() : null, p = patient(async again => {
       const signal = cut ? cut.signal : undefined; let r, out = near && !again ? await byNear(key.replace(/&?forceFunctionRegion=[^&]*/, ""), signal) : null;
       if (!out){
-        try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key, {signal, cache:again ? "no-store" : "default"}); } catch (_) { throw new Error("No connection. Check your internet and try again."); }
+        if (HS.left("sports")) throw HS.error(1, false, "sports");
+        try { r = await fetch(EX.cfg.url + "/functions/v1/sports?" + key, {signal, cache:again ? "no-store" : "default"}); } catch (_) { if (navigator.onLine !== false && !(signal && signal.aborted)){ HS.bad("sports"); throw HS.error(0, false, "sports"); } throw new Error("No connection. Check your internet and try again."); }
         try { out = await r.json(); } catch (_) {}
+        if (r.status === 402 || r.status >= 500 || (r.status === 429 && !(out && out.error))){ HS.bad("sports", r.status); throw HS.error(r.status, false, "sports"); } if (r.ok) HS.good("sports");
         if (!r.ok || !out) throw Object.assign(new Error((out && out.error) || "That did not load. Try again."), {status:r.ok ? 0 : r.status});
       }
       if (out.now && (a === "scores" || a === "lines" || (a === "game" && out.game && out.game.state !== "post"))){ const d = Date.parse(out.now) - Date.now(); AR.skew = Math.abs(d) > 20 * MIN ? d : 0; } return out;      /* a game that is over stays in the phone for an hour: its time is no clock */
-    });
-    kept.set(key, {at:Date.now(), p}); if (/^(scores|game|lines)$/.test(a)) listen(a, p); p.then(() => cut && cut.abort(), () => { kept.delete(key); if (cut) cut.abort(); }); return p;
+    }, {fn:"sports"});
+    const mem = {at:Date.now(), p}; kept.set(key, mem); if (a === "scores") p.then(d => { mem.out = d; mem.idle = idle(d); }, () => {}); if (/^(scores|game|lines)$/.test(a)) listen(a, p); p.then(() => cut && cut.abort(), () => { kept.delete(key); if (cut) cut.abort(); }); return p;
   };
 
   /* ---------- a line from the boards ---------- */
@@ -323,7 +360,7 @@
      o.poster: what goes on the kit's poster. Or o.pic: the page's own picture, a function that gives a canvas, a Blob or a File (or a promise of one).
      The picture has changed since? button.redraw() asks for it again. */
   const asFile = async x => { if (x && x.toBlob) x = await new Promise(ok => x.toBlob(ok, "image/png")); return !x || x instanceof File ? x : new File([x], "exile." + (/jpe?g/.test(x.type) ? "jpg" : "png"), {type:x.type || "image/png"}); };
-  AR.shareBtn = (label, cls, o) => { let file = null, turn = 0, busy = null; const redraw = () => { const t = ++turn; file = null; busy = (async () => o.pic ? asFile(await o.pic()) : o.poster ? AR.poster(o.poster) : null)().then(f => { if (t === turn) file = f; }).catch(() => {}); }; redraw(); return Object.assign(btnIco("send", label, cls || "btn is-go", async () => { const url = o.url || location.origin + location.pathname, text = typeof o.text === "function" ? o.text() : o.text; if (o.done) o.done(); if (o.pic && !file) await Promise.race([busy, new Promise(ok => setTimeout(ok, 1500))]); try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url}); return; } } catch (e) { if (e && e.name === "AbortError") return; } EX.share({text, url}); }), {redraw}); };
+  AR.shareBtn = (label, cls, o) => { let file = null, turn = 0, busy = null; const redraw = () => { const t = ++turn; file = null; busy = (async () => o.pic ? asFile(await o.pic()) : o.poster ? AR.poster(o.poster) : null)().then(f => { if (t === turn) file = f; }).catch(() => {}); }; redraw(); return Object.assign(btnIco("send", label, cls || "btn is-go", async () => { const url = o.url || location.origin + location.pathname, text = String((typeof o.text === "function" ? o.text() : o.text) || "").replace(/\b(Jr|Sr|St)\.\.(?!\.)/g, "$1."); if (o.done) o.done(); if (o.pic && !file) await Promise.race([busy, new Promise(ok => setTimeout(ok, 1500))]); try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url}); return; } } catch (e) { if (e && e.name === "AbortError") return; } EX.share({text, url}); }), {redraw}); };
   /* No share sheet and no clipboard (a browser inside another app): the old way of copying, and if that is off too, the words themselves to hold a finger on */
   EX.share = async data => {
     try { if (navigator.share){ await navigator.share(data); return "shared"; } } catch (e) { if (e && e.name === "AbortError") return "no"; }
@@ -425,7 +462,7 @@
     {k:"reel", name:"The reel", path:"/reel", get text(){ return AR.league() === "nba" ? "The last baskets as cartoons. Swipe." : "Every touchdown as a cartoon. Swipe."; }, kind:"live"},
     {k:"call", name:"Call it", path:"/call", get text(){ return AR.league() === "nba" ? "Who wins the next 3 minutes?" : "Touchdown or punt? Bring the chat."; }, kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"}, {k:"superbowl", name:"The big game", path:"/superbowl", text:"The countdown, the winner, the whole party.", kind:"live"},
     {k:"tv", name:"TV mode", path:"/tv", text:"The big screen runs itself.", kind:"live"},
-    {k:"versus", name:"Who you got?", path:"/versus", text:"Two players. One tap. Who is wrong?", kind:"chat"}, {k:"roast", name:"Talk trash", path:"/roast", text:"Your friend on 16 posters. Send one.", kind:"chat"}, {k:"exile", name:"Exile a friend", path:"/exile", text:"Your friend flies. Ten seconds, with sound.", kind:"chat"}, {k:"closet", name:"The closet", path:"/closet", text:"Dress your guy. Win, and dress the loser.", kind:"chat"}, {k:"wrapped", name:"Your team, wrapped", path:"/wrapped", text:"The season in ten cards. Some of them hurt.", kind:"chat"}, {k:"calledit", name:"Called it", path:"/calledit", text:"Say it now. Sealed with a date.", kind:"chat"}, {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"rookie", name:"Rookie card", path:"/rookie", text:"Your name on a jersey. Your own card.", kind:"chat"}, {k:"trade", name:"Trade machine", path:"/trade", text:"Swap the stars. Who says no?", kind:"chat"}, {k:"island", name:"The island", path:"/island", text:"Life after you got exiled.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
+    {k:"versus", name:"Who you got?", path:"/versus", text:"Two players. One tap. Who is wrong?", kind:"chat"}, {k:"roast", name:"Talk trash", path:"/roast", text:"Your friend on 16 posters. Send one.", kind:"chat"}, {k:"exile", name:"Exile a friend", path:"/exile", text:"Your friend flies. Ten seconds, with sound.", kind:"chat"}, {k:"closet", name:"The closet", path:"/closet", text:"Dress your guy. Win, and dress the loser.", kind:"chat"}, {k:"punishments", name:"Punishments", path:"/punishments", text:"100 ideas for last place. Let the chat vote.", kind:"chat"}, {k:"wrapped", name:"Your team, wrapped", path:"/wrapped", text:"The season in ten cards. Some of them hurt.", kind:"chat"}, {k:"calledit", name:"Called it", path:"/calledit", text:"Say it now. Sealed with a date.", kind:"chat"}, {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"rookie", name:"Rookie card", path:"/rookie", text:"Your name on a jersey. Your own card.", kind:"chat"}, {k:"trade", name:"Trade machine", path:"/trade", text:"Swap the stars. Who says no?", kind:"chat"}, {k:"island", name:"The island", path:"/island", text:"Life after you got exiled.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
     {k:"rundown", name:"The rundown", path:"/rundown", text:"Last night in 60 seconds.", kind:"read"}, {k:"recap", name:"The recap", path:"/recap", text:"Your group's week as a late night show.", kind:"read"}, {k:"paper", name:"The Daily Exile", path:"/paper", text:"A loud front page every morning.", kind:"read"},
   ];
   AR.sticker = k => { try { const n = STK.game(k); if (n) return n; } catch (_) {} return STK.game("mystery"); };
@@ -451,7 +488,7 @@
   AR.face();
   /* The server was away when a page opened: every page has a button "Try again" then, and it is pressed by itself every twenty seconds or so (never by all phones at once), so nobody sits in
      front of an error that is long over. In a pop out nothing happens by itself, and a chat message that did not go out waits for its writer */
-  setInterval(() => { if (document.hidden) return; const b = [...document.querySelectorAll("button:not(.ms__again)")].find(x => x.textContent.trim() === "Try again" && !x.disabled && x.offsetWidth && !x.closest("dialog")); if (b) b.click(); }, 17e3 + Math.random() * 6e3);
+  setInterval(() => { if (document.hidden || HS.left()) return; const b = [...document.querySelectorAll("button:not(.ms__again)")].find(x => x.textContent.trim() === "Try again" && !x.disabled && x.offsetWidth && !x.closest("dialog")); if (b) b.click(); }, 17e3 + Math.random() * 6e3);
   document.addEventListener("touchstart", () => {}, {passive:true});      /* an iPhone shows a button going down only when the page listens for touches */
   /* What is around the pages (shell.js): works without a connection, goes on the home screen, makes sounds. Loaded last, nobody waits for it */
   AR.snd = () => {}; addEventListener("load", () => setTimeout(() => { const s = document.createElement("script"); s.src = "/shell.js"; s.async = true; document.body.append(s); }, 900));

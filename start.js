@@ -10,7 +10,11 @@
   const {$, el} = EX, {h, btn, ico} = AR, root = document.documentElement, CALM = AR.CALM.matches, WIDE = matchMedia("(min-width:1000px)"), been = root.classList.contains("been"), BOTH = ["nfl", "nba"];
   const link = (to, cls, ...k) => { const a = h("a", cls, ...k); a.href = to; return a; }, wait = ms => new Promise(ok => setTimeout(ok, ms)), last = n => { const p = String(n).split(" "); return (p.length > 2 && /^(Jr|Sr|I{2,3}|IV|V)\.?$/.test(p[p.length - 1]) ? p.slice(1, -1) : p.slice(1)).join(" ") || n; };
   /* draws a part when it comes near. ahead: only drawing, nothing to ask for. Those are also drawn one by one while somebody still looks at the top and the phone has nothing to do, so the first long scroll is smooth */
-  const early = [], near = (n, fn, m, ahead) => { if (!n) return; let gone = false; const go = () => { if (gone) return; gone = true; o.disconnect(); fn(); }, o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) go(); }, {rootMargin:(m === undefined ? 420 : m) + "px 0px"}); o.observe(n); if (ahead) early.push(go); };
+  /* The stickers are the biggest file on this page and nobody needs one to tap on the first man. So somebody new gets them once he stands there (ink), or as soon as a part of the page wants one, or after three seconds.
+     Somebody who has been here has them in the page already (index.html). inked(fn): draw this when they are there. now: and get them, if nobody has yet */
+  let inkP = null, inkOk = null; const drawn = new Promise(ok => { inkOk = ok; }), ink = () => inkP || (inkP = new Promise(ok => { if (window.STK) return ok(); const had = document.querySelector('script[src="/stickers.js"]'), get = n => { const s = el("script"); s.src = "/stickers.js"; s.onload = ok; s.onerror = () => { if (n) setTimeout(get, 2500, n - 1); }; document.head.append(s); }; if (had){ had.addEventListener("load", ok); had.addEventListener("error", () => get(2)); } else get(3); }).then(inkOk));
+  const inked = (fn, now) => { if (window.STK) return fn(); if (now) ink(); return drawn.then(fn); }; if (been) ink(); else setTimeout(ink, 3000);
+  const early = [], near = (n, fn, m, ahead) => { if (!n) return; let gone = false; const go = () => { if (gone) return; gone = true; o.disconnect(); inked(fn, true); }, o = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) go(); }, {rootMargin:(m === undefined ? 420 : m) + "px 0px"}); o.observe(n); if (ahead) early.push(go); };
   const ahead = () => { if (!window.requestIdleCallback) return; const one = () => { const f = early.shift(); if (f){ f(); setTimeout(() => requestIdleCallback(one), 60); } }; setTimeout(() => requestIdleCallback(one), 900); };
   /* fn(true) when n is on the screen and the page is looked at, fn(false) when not */
   const watch = (n, fn) => { let there = false, on = null; const say = () => { const v = there && !document.hidden; if (v !== on){ on = v; fn(v); } }; new IntersectionObserver(e => { there = e[e.length - 1].isIntersecting; say(); }, {threshold:.12}).observe(n); document.addEventListener("visibilitychange", say); };
@@ -43,7 +47,7 @@
     const bg = $("stg"); try { const s = ART.stadium(); s.classList.add("is-still"); bg.append(s); } catch (_) {}
     for (let i = 0; i < 9; i++){ const f = el("i", "flash"); f.style.cssText = `left:${[8, 19, 31, 44, 57, 66, 76, 87, 95][i]}%;--y:${[0, 26, 9, 34, 4, 30, 14, 22, 6][i]};--d:-${(i * 1.7) % 6}s`; bg.append(f); }
     const row = $("floor-row");
-    for (let i = 0; i < 5; i++){ const s = {n:h("div", "spot", el("i", "spot__beam"), el("span", "spot__s"), h("span", "spot__d", el("i"), el("i")), el("span", "spot__x"))}; s.s = s.n.children[1]; s.x = s.n.children[3]; s.n.style.setProperty("--i", i); put(s, FIRST[i]); try { s.x.append(STK.stamp("Exiled")); } catch (_) {} row.append(s.n); spots.push(s); }
+    for (let i = 0; i < 5; i++){ const s = {n:h("div", "spot", el("i", "spot__beam"), el("span", "spot__s"), h("span", "spot__d", el("i"), el("i")), el("span", "spot__x"))}; s.s = s.n.children[1]; s.x = s.n.children[3]; s.n.style.setProperty("--i", i); put(s, FIRST[i]); inked(() => { try { s.x.append(STK.stamp("Exiled")); } catch (_) {} }); row.append(s.n); spots.push(s); }
     if (CALM){ const s = spots[WIDE.matches ? 4 : 3]; s.n.classList.add("is-low"); return; }
     spots.forEach((s, i) => s.s.animate([{transform:"translateY(-46vh) rotate(-8deg)", opacity:0}, {opacity:1, offset:.3}, {transform:"translateY(0) scale(1.06,.92)", offset:.62, easing:"ease-out"}, {transform:"translateY(-12%) rotate(1deg)", offset:.8, easing:"ease-in"}, {transform:"none"}], {duration:760, delay:120 + i * 90, easing:"cubic-bezier(.5,0,.9,.6)", fill:"backwards"}));
     watch($("floor"), v => { stageOn = v; $("pitch").classList.toggle("mv", v); if (v) again(1500); else clearTimeout(tick); });
@@ -76,12 +80,12 @@
   /* plays Penny without an account (knockout.js keeps those three in "ko_guest"): nothing to lock in here, only the way to the score */
   const vsPenny = () => { const g = board && !coins() && AR.store.get("ko_guest" + (board.league === "nba" ? "_nba" : "")); return !!g && g.b === board.id && (g.picks || []).length > 2 && g.picks.every(p => { const l = board.lines.find(x => x.id === p.l); return !l || !open(l) || mine.some(x => x.l === l && x.s === p.s); }); };
   async function hero(){
-    $("how20").append(STK.guy("panic", "Jake"));      /* the way into /how, for somebody who has never made a pick */
+    inked(() => $("how20").append(STK.guy("panic", "Jake")));      /* the way into /how, for somebody who has never made a pick */
     seats(); $("how").addEventListener("click", () => { $("week").scrollIntoView({behavior:CALM ? "auto" : "smooth", block:"start"}); $("week-h").focus({preventScroll:true}); });
-    let list; try { list = await boards(); } catch (_) { return plain(); }
+    let list; try { list = await boards(); } catch (_) { return inked(plain, true); }
     const men = list.flatMap(b => b.lines.concat(b.more).filter(l => prop(l) && open(l)).map(l => ({l, b}))).sort((x, y) => rank(x.l.who) - rank(y.l.who)), star = b => Math.min(1e4, ...b.lines.filter(l => prop(l) && open(l)).map(l => rank(l.who))), sunday = b => b.league === "nfl" && b.lines.some(l => open(l) && AR.day(Date.parse(l.starts)) === AR.day()) ? 0 : 1;
     /* the board where something is picked already, else football on a day with football, else the one with the best known man */
-    const main = list.filter(b => b.knockout !== false && b.status !== "final" && b.lines.filter(open).length > 2).sort((x, y) => mineFirst(x.league, y.league) || sunday(x) - sunday(y) || star(x) - star(y)); board = main.find(b => draft(b).picks.length) || main[0]; if (!board && !list.find(up_)) board = tonight(list); if (!board) return quiet(list.find(up_)); clock(board);
+    const main = list.filter(b => b.knockout !== false && b.status !== "final" && b.lines.filter(open).length > 2).sort((x, y) => mineFirst(x.league, y.league) || sunday(x) - sunday(y) || star(x) - star(y)); board = main.find(b => draft(b).picks.length) || main[0]; if (!board && !list.find(up_)) board = tonight(list); if (!board) return inked(() => quiet(list.find(up_)), true); clock(board);
     /* a day for coins: then the line under the headline says what these three are for */
     if (coins()){ const s = document.querySelector(".pitch .sub"); if (s) s.textContent = "Free game for your group chat. Tonight all 3 right pays " + 100 * ((AR.PAYS || {})[3] || 6) + " free coins."; }
     /* their league has no board right now: say so, and say when it is back */
@@ -90,12 +94,13 @@
     /* tonight's own stars take over from the fixed ones, one team each */
     const seen = new Set(), up = men.filter(m => { const k = m.b.league + m.l.card.t; if (seen.has(k) || rank(m.l.who) > 900) return false; seen.add(k); return true; }).slice(0, 10).map(m => [m.l.card.t, m.l.card.n, m.b.league, last(m.l.who)]);
     seats(); deal(); if (line && prop(line)){ const me = [line.card.t, line.card.n, board.league, last(line.who)]; kept = 2; queue = up.filter(x => x[3] !== me[3]).concat(queue).slice(0, 9); swap(spots[2], me); }
+    requestAnimationFrame(() => setTimeout(ink, 60));
   }
   const swap = (s, who) => { if (!s || !who || s.who[3] === who[3]) return; if (CALM || !s.s.animate) return put(s, who); const a = s.s.animate([{transform:"none"}, {transform:"scaleX(0)"}], {duration:170, easing:"ease-in", fill:"forwards"}); a.onfinish = () => { put(s, who); a.cancel(); s.s.animate([{transform:"scaleX(0)"}, {transform:"scaleX(1.08)", offset:.7}, {transform:"none"}], {duration:300, easing:"ease-out"}); }; };
   const key = l => l.kind === "prop" ? l.who : l.id;
   /* the next one, best known first, until there are three */
   function deal(fresh){
-    const has = new Set(mine.map(p => key(p.l))), been_ = l => coins() && mine.some(p => p.l.game === l.game) ? 1 : 0; line = mine.length > 2 || vsPenny() ? null : board.lines.filter(l => open(l) && !has.has(key(l))).sort((x, y) => been_(x) - been_(y) || (prop(y) ? 1 : 0) - (prop(x) ? 1 : 0) || rank(x.who) - rank(y.who))[0]; if (!line) return full(fresh);
+    const has = new Set(mine.map(p => key(p.l))), been_ = l => coins() && mine.some(p => p.l.game === l.game) ? 1 : 0; line = mine.length > 2 || vsPenny() ? null : board.lines.filter(l => open(l) && !has.has(key(l))).sort((x, y) => been_(x) - been_(y) || (prop(y) ? 1 : 0) - (prop(x) ? 1 : 0) || rank(x.who) - rank(y.who))[0]; if (!line) return inked(() => full(fresh), true);
     const had = $("pitch-card").contains(document.activeElement), c = card(null); if (!fresh) return; if (!CALM && c.animate) c.animate([{transform:"translateX(46px) rotate(2deg)", opacity:0}, {transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,.9,.3,1)"}); if (had) c.querySelector(".kb").focus({preventScroll:true});
   }
   function card(side){
@@ -334,6 +339,14 @@
   async function crew(){ const n = $("crew"); if (await way() && !OURS && ROAD.tease(n, null, {until:true, start:"/knockout?league=nfl"})) return named(n); if (!OURS) table(); }
   /* lone: they have a group and nobody in it yet, that is the whole road with their empty seats */
   async function ours(d, lone){ const n = $("crew"), on = !!(d && d.group) && await way(); if (lone && !on) return; OURS = true; if (on && ROAD[lone ? "show" : "row"](n, d, {lg:"nfl", seen:!d.group.counted || AR.store.get("ko_over") === WEEK.key(d), ping:() => EX.call("knockout", {action:"ping", kind:"share", group:d.group.id}).catch(() => {})})) return named(n); n.hidden = true; }
+  /* my opponent of the week in one row: "You and Jake: 2 to 1", a tap opens /group#week (table.js). It is there when the answer brings the rounds before along, and there is somebody to play. Two leagues: the one that plays now,
+     else the one they look at more. The row lives in #now, under the buttons of the group, and stays the same one when the cards around it are drawn again */
+  let week_ = null; const weekIn = () => { const b = $("now"), c = b.querySelector(".now__b"); if (week_ && week_.parentNode !== b) c ? c.after(week_) : b.append(week_); };
+  async function foe(l){
+    const hush = d => !!d.group.counted && AR.store.get("ko_over") !== WEEK.key(d); l = l.filter(d => d && d.group && d.group.rounds); if (!l.length){ if (week_) week_.hidden = true; return; }
+    if (!(window.TBL && TBL.row)){ const get = (t, a) => new Promise((ok, no) => document.head.append(Object.assign(document.createElement(t), a, {onload:ok, onerror:no}))); await Promise.all([get("link", {rel:"stylesheet", href:"/table.css"}), get("script", {src:"/table-brain.js"}).then(() => get("script", {src:"/table.js"}))]); }
+    const plays = d => { const t = TBL.read(d, AR.now(), {hush:hush(d)}); return !!(t && t.week && t.week.state === "live"); }, d = l.find(plays) || l[0]; if (!week_){ week_ = h("div", "kweek"); week_.id = "hweek"; week_.hidden = true; } weekIn(); TBL.row(week_, d, {hush:hush(d)});
+  }
   function table(){
     const say = ["Over. Trust me.", "Who let Jake pick?", "I faded you."], who = ["maya", "jake", "priya", "theo", "dre", "nico"], mood = ["smug", "panic", "happy", "hope", "happy", "smug"], t = $("table");
     t.append(h("div", "tb", el("i", "tb__glow"), ...who.map((w, i) => { const g = h("span", "tb__g tb__g--" + (i + 1), STK.guy(mood[i], w)); if (i < 3) g.append(el("span", "tb__say tb__say--" + (i + 1), say[i])); return g; }), h("span", "tb__top", el("i"), h("span", "tb__cup", STK.trophy())), h("span", "tb__you", ico("plus"), el("b", null, "You")))); play(t);
@@ -489,10 +502,10 @@
     let H = null; if (!jobs.some(j => j.lead)){ const n = M && M.me && M.me.name, first = jobs.find(j => j.say); if (first) jobs.unshift(...jobs.splice(jobs.indexOf(first), 1)); H = h("h1", "hey"); AR.loud(H, first ? first.say : n ? "Good to see you, " + AR.first(n) + "." : "There you are."); }
     else { let first = true; jobs.forEach(j => { if (j.lead && !first) j.nodes.forEach(n => n.querySelectorAll("h1").forEach(x => { const y = el("h2", x.className); y.append(...x.childNodes); x.replaceWith(y); })); if (j.lead) first = false; }); }
     const sw = jobs[0].nodes[0].querySelector('a[href="/sweat"]') ? null : sweat([nfl, nba]); if (sw) jobs.splice(1, 0, sw);
-    const all = G0 ? (G0.rows || []).concat(G0.exile || []) : [], nodes = jobs.flatMap(j => j.nodes), poke = nodes.find(n => n.classList.contains("poke")); if (all.length === 1) ours(nfl, true).catch(() => {}); if (all.length > 1){ ours(nfl).catch(() => hide("crew")); if (G0.id){ const b = h("div", "now__b", link("/group?g=" + encodeURIComponent(G0.id) + "#chat", "btn btn--ghost btn--small", ico("chat"), "Group chat")); b.dataset.g = G0.id; if (!poke) b.append(link("/roast", "btn btn--ghost btn--small", ico("bolt"), "Talk trash")); if (poke){ nodes[nodes.indexOf(poke)] = b; b.prepend(poke); } else nodes.splice(nodes.findIndex(n => n.matches(".job,.boss")) + 1, 0, b); } }
+    const all = G0 ? (G0.rows || []).concat(G0.exile || []) : [], nodes = jobs.flatMap(j => j.nodes), poke = nodes.find(n => n.classList.contains("poke")); if (all.length === 1) ours(nfl, true).catch(() => {}); if (all.length > 1){ foe([[nfl, "nfl"], [nba, "nba"]].sort((x, y) => mineFirst(x[1], y[1])).map(x => x[0])).catch(() => {}); ours(nfl).catch(() => hide("crew")); if (G0.id){ const b = h("div", "now__b", link("/group?g=" + encodeURIComponent(G0.id) + "#chat", "btn btn--ghost btn--small", ico("chat"), "Group chat")); b.dataset.g = G0.id; if (!poke) b.append(link("/roast", "btn btn--ghost btn--small", ico("bolt"), "Talk trash")); if (poke){ nodes[nodes.indexOf(poke)] = b; b.prepend(poke); } else nodes.splice(nodes.findIndex(n => n.matches(".job,.boss")) + 1, 0, b); } }
     const dr = await Promise.race([door_(nodes).catch(() => null), wait(1200).then(() => null)]); if (dr) nodes.push(dr);
     if (my_ !== turn_) return; const due = [nfl, nba].flatMap(d => d ? [d.board && d.board.first_at, d.board && d.board.shut_at, d.next && d.next.opens] : []).map(x => Date.parse(x) - AR.now() + 6e3).filter(x => x > 6e3).concat(jobs[0] && jobs[0].live ? 12e4 : []).sort((a, b) => a - b)[0]; if (due && due < 864e5) tick_ = setTimeout(() => again_(1), due); document.body.classList.toggle("in-danger", !!jobs[0] && jobs[0].rank === 0);
-    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); talk_(); fit("now"); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (inn) weekly(box).catch(() => {});
+    box.replaceChildren(...[H].concat(nodes).filter(Boolean)); if (week_){ if (all.length < 2) week_.hidden = true; else weekIn(); } talk_(); fit("now"); const r = box.querySelector(".rail--slips"); if (r) arrows(r); if (inn) weekly(box).catch(() => {});
   }
   /* one real line of tonight with Over and Under on it, the first half of a slip (slip-door.js, the same as on /games). Not while a slip is in, and not when something up here leads to the slips already */
   async function door_(nodes){

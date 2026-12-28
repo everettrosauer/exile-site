@@ -39,14 +39,15 @@
   const tickets = () => Object.values(A.t).flat(), build = () => S.board(tickets(), {now:now(), games:A.games, league:A.view});
   /* A source is asked every time while one of its picks is on or about to start, else only every fifth time */
   const warm = k => (A.t[k] || []).some(t => t.legs.some(x => x.hit === null && !(x.mark && x.mark.idle) && Date.parse(x.starts) < now() + 2 * MIN));
+  const COINS = new Set(["slips", "streak"]); A.got = {};      /* these two are asked at the server every time, and the numbers in them move once a minute: once in 50 seconds is enough */
   async function load(all){
-    if (A.busy) return; A.busy = true; A.at = Date.now(); A.tok = !!await Promise.resolve(EX.token()).catch(() => null); const want = Object.keys(SRC).filter(k => { if (!SRC[k].on()){ delete A.t[k]; delete A.off[k]; return false; } return all || A.off[k] || warm(k); });
-    await Promise.all(want.map(async k => { try { A.t[k] = await SRC[k].get(); delete A.off[k]; delete A.bare[k]; } catch (e) { A.off[k] = e; if (!A.t[k] && SRC[k].bare) try { A.t[k] = SRC[k].bare(); A.bare[k] = true; } catch (_) {} } })); if (A.first && Object.keys(A.t).length) draw();
+    if (A.busy) return; A.busy = true; A.at = Date.now(); A.tok = !!await Promise.resolve(EX.token()).catch(() => null); const want = Object.keys(SRC).filter(k => { if (!SRC[k].on()){ delete A.t[k]; delete A.off[k]; return false; } if (COINS.has(k) && A.t[k] && !A.off[k] && Date.now() - (A.got[k] || 0) < 50e3) return false; return all || A.off[k] || warm(k); });
+    await Promise.all(want.map(async k => { try { A.t[k] = await SRC[k].get(); A.got[k] = Date.now(); delete A.off[k]; delete A.bare[k]; } catch (e) { A.off[k] = e; if (!A.t[k] && SRC[k].bare) try { A.t[k] = SRC[k].bare(); A.bare[k] = true; } catch (_) {} } })); if (A.first && Object.keys(A.t).length) draw();
     const L = new Set(tickets().flatMap(t => t.legs).filter(x => Math.abs(Date.parse(x.starts) - now()) < 30 * 60 * MIN).map(x => x.league)); await Promise.all([...L].map(async lg => { try { put(lg, (await AR.api("scores", {league:lg}, 10e3)).games || []); delete A.off["scores_" + lg]; } catch (e) { A.off["scores_" + lg] = e; } }));
     A.busy = false; try { draw(); } finally { A.first = false; plan(); }
   }
   let timer = 0; function plan(){ clearTimeout(timer); if (document.hidden) return; const b = A.b, soon = b && b.first ? b.first.at - now() : 1e12, ms = b && b.live.length ? FAST : soon < 12 * MIN ? 45e3 : SLOW; timer = setTimeout(() => { A.tick++; load(A.tick % 5 === 0 || !b || !b.live.length); }, Math.max(4e3, Math.min(ms, soon > 0 ? soon + 3e3 : ms))); }
-  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else if (Date.now() - A.at > 12e3) load(true); else plan(); }); addEventListener("pageshow", e => { if (e.persisted) load(true); }); addEventListener("online", () => load(true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else if (Date.now() - A.at > 12e3){ A.got = {}; load(true); } else plan(); }); addEventListener("pageshow", e => { if (e.persisted){ A.got = {}; load(true); } }); addEventListener("online", () => { A.got = {}; load(true); });
 
   /* ================= the picture: line, couch, TV, sea ================= */
   const NAVY = "#0A1440", ICE = "#EAF0FF", DROP = "M0 -14C7 -4 10 1 10 7A10 10 0 0 1 -10 7C-10 1 -7 -4 0 -14Z", BEAT = "l9 0 4 -4 4 4 5 0 3 3 5 -20 6 27 4 -10 6 0q5 -7 9 0l5 0", ropeY = t => 51 + 44 * t * (1 - t);
