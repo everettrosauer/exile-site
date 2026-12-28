@@ -10,6 +10,9 @@
     },
     "api/card.js": {
       "maxDuration": 15
+    },
+    "api/page.js": {
+      "maxDuration": 15
     }
   },
   "redirects": [
@@ -303,6 +306,22 @@
     {
       "source": "/in/:code",
       "destination": "/api/in?code=:code"
+    },
+    {
+      "source": "/:lg(nfl|nba)",
+      "destination": "/api/page?lg=:lg"
+    },
+    {
+      "source": "/:lg(nfl|nba)/teams/:club",
+      "destination": "/api/page?lg=:lg&club=:club"
+    },
+    {
+      "source": "/:lg(nfl|nba)/:who",
+      "destination": "/api/page?lg=:lg&who=:who"
+    },
+    {
+      "source": "/sitemap-players.xml",
+      "destination": "/api/page?map=1"
     }
   ],
   "headers": [

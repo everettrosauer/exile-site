@@ -12,7 +12,7 @@
    Not there, or broken? arena.js asks Supabase itself, the way it always did. */
 const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/", NEXT_DOOR = "?forceFunctionRegion=us-east-1";
 const WORDS = {
-  a: /^(players|player|teams|team|scores|game|pool|lines|props|hot|leaders|rewind|boards|board)$/,
+  a: /^(players|player|teams|team|scores|game|film|pool|lines|props|hot|leaders|rewind|boards|board)$/,
   league: /^(nfl|nba)$/, id: /^\d{1,12}$/, week: /^\d{1,2}$/, day: /^\d{4}-\d\d-\d\d$/, t: /^[A-Za-z]{2,5}$/
 };
 const SLOW = /^(players|teams|leaders|pool)$/;      /* good enough from this morning when the source is down. Scores are not */

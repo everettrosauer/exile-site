@@ -164,7 +164,7 @@
   /* Share with the phone's own sheet, or copy when there is none. */
   EX.share = async (data) => {
     try { if (navigator.share){ await navigator.share(data); return "shared"; } } catch (e) { if (e && e.name === "AbortError") return "no"; }
-    try { await navigator.clipboard.writeText([data.text, data.url].filter(Boolean).join("\n")); EX.toast("Copied."); return "copied"; }
+    try { await navigator.clipboard.writeText([data.text, data.url].filter(Boolean).join("\n")); EX.toast("Copied. Paste it in the chat."); return "copied"; }
     catch (_) { EX.toast("Could not copy. Select the text and copy it by hand.", true); return "no"; }
   };
   /* Weekly honors, worked out from finished weeks. Status only: no points move.

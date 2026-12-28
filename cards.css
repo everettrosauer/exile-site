@@ -267,3 +267,5 @@ html.calm :is(.tb__cone,.seat__o .ico,.seat:not(.is-on) .seat__f .guy,.seat.is-n
 /* very large letters: the buttons grow, the small icons go, the cards make room */
 .big-text .tb__foot .btn{height:auto;padding:9px 8px} .big-text .tb__two .btn>.ico{display:none} .big-text .tb__go small{font-size:.62rem} .big-text .tb__hd h2{font-size:1.5rem!important} .big-text .tb__hd p{font-size:.74rem} .big-text .seat__n small{font-size:.62rem} .big-text .sw__c{width:min(100%,calc((100vh - 484px) / 1.4))} .big-text .sw__h b{font-size:1rem} .big-text .sw__w{font-size:.62rem} .big-text .want{grid-template-columns:62px minmax(0,1fr)} .big-text .want>.btn{grid-column:1/-1}
 @media (prefers-reduced-motion:reduce){.bt__s,.bt__k,.sw__c.is-new,.sw__ok,.got__ray{animation:none!important}} html.calm :is(.bt__s,.bt__k,.sw__c.is-new,.sw__ok,.got__ray){animation:none!important}
+/* a pack that is still open is one big button, and what it says to a screen reader is its first child: two on top and three under them, like everywhere else */
+.pull>.sr+.slot{grid-column:2/span 2} .pull>.sr+.slot+.slot{grid-column:4/span 2} .pull>.sr+.slot+.slot~.slot{grid-column:span 2}

@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -425,6 +425,11 @@
     roast(){      /* wanted, for crimes against parlays */
       const t = "rotate(-6 100 100)", tear = "M32 22L52 17 74 22 98 16 122 21 146 16 168 22 171 52 167 84 172 116 167 148 171 182 146 178 122 184 98 179 74 184 52 179 31 183 35 150 30 116 34 84 29 52Z";
       return [glow("o", 100, 100, 104, .5), pic().add(G(t, P(tear)), g("sand"), G(t, L("M44 69H156M46 171H154", "#8A5530", 4) + T("WANTED", 99, 61, 37, "#5E2F12")), S_SAND, 5).put("", tok(99, 127, 35, "cob", "smug", -6)).put("translate(99 127) rotate(-6) scale(.875)", HATS.west("cob")).add(C(97, 17, 8), g("red"), C(94, 14, 2.600, W), "#7E0F06", 4)];
+    },
+    exile(){      /* a very big boot, and a friend on the way out */
+      const m = at(134, 146, 24, .37), leg = "M-62 -250H62V-470H-62Z", boot = "M-78 -250L78 -250C84 -160 86 -80 92 -20 96 10 96 30 92 44H-222C-250 30 -252 -20 -222 -44 -190 -70 -140 -74 -108 -104 -86 -126 -80 -190 -78 -250Z", star = "M0 -30L8 -13 25 -19 17 -3 32 7 14 11 15 29 1 18 -13 30 -13 12 -31 9 -17 -3 -25 -19 -8 -13Z";
+      return [glow("o", 100, 100, 104, .62) + L("M22 128L10 146M38 142L32 162M10 108L-4 116", ICE, 6, 'class="s-rush"'), pic().add(G(m, P(leg)), W, G(m, P("M-62 -300H62V-344H-62ZM-62 -388H62V-432H-62Z", "#F2402C")), "#8E1207", 5).add(G(m, P(boot)), g("hot"), G(m, P("M-222 -44C-250 -20 -250 30 -222 40H-146C-136 8 -146 -42 -172 -64 -196 -58 -210 -52 -222 -44Z", "#FFD25E") + P("M-236 30H98C106 48 106 68 98 80H40L34 66H-20L-26 80H-226C-246 72 -248 46 -236 30Z", "#26304F") + L("M-98 -108L-34 -84M-84 -156L-18 -134", W, 18)), "#7A2E08", 6).add(G(m, R(-94, -290, 188, 56, 24)), g("ice"), "", S_ICE, 4)
+        .add(G(at(66, 114, 10, .92), P(star)), g("gold"), "", S_GOLD, 3).put("", tok(64, 69, 39, "cob", "panic", -20)).put("translate(54 61) rotate(-31) scale(.9)", HATS.west("cob")).on(P(spark(104, 40, 9) + spark(18, 26, 7) + spark(108, 92, 6), W, 'class="s-pulse"'))];
     },
     closet(){      /* the doors were open. He found the good hat */
       const z = at(99, 121, -3, 1.14), hang = x => L(`M${x} 34V40L${x - 10} 48H${x + 10}L${x} 40`, "#C9D5FF", 3.400);
