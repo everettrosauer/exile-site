@@ -140,7 +140,10 @@
   let stop = null, turn = 0; const SORT = {fame:(a, b) => a.i - b.i, name:(a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first), num:(a, b) => (a.num === "" ? 200 : Number(a.num) - (a.num === "00" ? .5 : 0)) - (b.num === "" ? 200 : Number(b.num) - (b.num === "00" ? .5 : 0)) || a.i - b.i};
   const everybody = men => {
     const list = men.filter(p => !S.pos || PL.inGroup(p, S.pos)); if (S.sort !== "fame") list.sort(SORT[S.sort]);
-    $("pl-count").textContent = AR.num(list.length) + (list.length === 1 ? " man" : " men"); if (stop) stop(); stop = PL.wall($("pl-grid"), list, {});
+    $("pl-count").textContent = AR.num(list.length) + (list.length === 1 ? " man" : " men"); if (stop) stop();
+    /* the page has an end: the best known ones, and the other 2,500 only for who asks. A position or a sort is asking too */
+    const box = $("pl-grid"), cols = getComputedStyle(box).gridTemplateColumns.split(" ").length, cut = !S.pos && S.sort === "fame" && !S.all && list.length > 60 ? cols * (lap() ? 3 : 5) : 0; let b = $("pl-more"); stop = PL.wall(box, cut ? list.slice(0, cut) : list, {first:cut || (S.all ? 60 : 24)});
+    if (!cut){ if (b) b.remove(); return; } if (!b){ b = btn("", "btn btn--wide pl-more"); b.id = "pl-more"; box.after(b); } b.textContent = "Show all " + AR.num(list.length); b.onclick = () => { S.all = true; everybody(men); const next = box.children[cut]; if (next) next.focus({preventScroll:true}); };
   };
   const bar = men => {
     const go = fn => () => { const deep = $("pl-grid").getBoundingClientRect().top < 130; fn(); keep(); AR.buzz(8); bar(men); everybody(men); if (deep) scrollTo({top:$("pl-grid").getBoundingClientRect().top + scrollY - (lap() ? 176 : 142)}); };

@@ -1,13 +1,41 @@
-/* Privacy and terms: long words, easy to read, in the same stadium as everything else */
-.paper-in{max-width:760px;margin:0 auto}
-.doc{padding:clamp(20px,5vw,40px)}
+/* Privacy and terms: the short version first and big, the long one folded up section by section, every word of it still there */
+.doc{padding:clamp(20px,5vw,34px)}
 .ar .doc h1{font-size:clamp(3rem,14vw,4.6rem)}
 .doc__date{margin:10px 0 0;color:var(--mute);font-size:.86rem}
-.ar .doc h2{margin:34px 0 10px;font-size:1.6rem}
+.ar .doc h2{margin:26px 0 14px;font-size:1.6rem}
 .doc p,.doc li{color:#DCE4FF;font-size:1rem;line-height:1.6;text-wrap:pretty}
 .doc p{margin:0 0 12px}
-.doc ul{margin:0;padding:0;list-style:none;display:grid;gap:11px}
+.doc ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
 .doc li{position:relative;padding-left:24px}
 .doc li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:3px;background:linear-gradient(180deg,#8CA1FF,#4661F6);transform:rotate(45deg)}
 .doc b{color:#fff}
-.doc a{color:#fff;font-weight:700;text-underline-offset:3px}
+.doc a:not(.btn){color:#fff;font-weight:700;text-underline-offset:3px}
+/* the short version: a check for every point */
+.doc.pan li{padding-left:2.25em;color:#EDF1FF;line-height:1.5}
+.doc.pan li::before{left:0;top:0;width:1.5em;height:1.5em;border-radius:50%;transform:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 12.500l3.400 3.300L17 9'/%3E%3C/svg%3E") center/100% no-repeat,linear-gradient(180deg,#5E78FF,#3148D6)}
+/* the long one */
+.doc--long{padding:0;margin-top:34px}
+.ar .doc--long .doc__long{margin:0 0 12px}
+.doc--long details+details{border-top:1px solid var(--line)}
+.doc--long summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:12px 18px;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.doc--long summary::-webkit-details-marker{display:none}
+.ar .doc--long summary h2{margin:0;font-size:1.24rem;line-height:1.08}
+.doc--long summary::after{content:"";flex:none;width:11px;height:11px;margin:-6px 4px 0 0;border:solid #C9D5FF;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .24s var(--spring),margin .24s}
+.doc--long details[open] summary::after{transform:rotate(-135deg);margin-top:6px}
+.doc--long summary:focus-visible{outline:3px solid #fff;outline-offset:-4px;border-radius:20px}
+.doc--long details>div{padding:2px 18px 22px}
+.doc--long details>div>:last-child{margin-bottom:0}
+.doc--long details p+ul,.doc--long details ul+p{margin-top:14px}
+.doc p.doc__end{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}
+.doc__end .btn{flex:1 1 200px}
+@supports (interpolate-size:allow-keywords){.doc--long details{interpolate-size:allow-keywords}.doc--long details::details-content{height:0;overflow:clip;transition:height .3s var(--ease),content-visibility .3s allow-discrete}.doc--long details[open]::details-content{height:auto}}
+@media (prefers-reduced-motion:reduce){.doc--long details::details-content,.doc--long summary::after{transition:none}}
+@media (hover:hover){.doc--long summary:hover h2{color:#fff}.doc--long summary:hover::after{border-color:#fff}}
+@media (min-width:1000px){
+  .paper-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:0 32px;align-items:start}
+  .doc.pan{position:sticky;top:96px}
+  .doc--long{margin:0}
+  .ar .doc--long .doc__long{margin:20px 0 14px}
+  .doc--long summary{padding:14px 26px}
+  .doc--long details>div{padding:2px 26px 26px}
+}

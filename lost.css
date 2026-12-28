@@ -17,4 +17,5 @@
   html:not(.calm) .lost__guy{animation:lost 4.6s cubic-bezier(.5,0,.8,.4) infinite}
   @keyframes lost{0%{transform:translateY(-190%) rotate(-14deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}13%{transform:translateY(0) scale(1.08,.9);animation-timing-function:ease-out}18%{transform:translateY(-9%) scale(.98,1.03)}23%,58%{transform:none}60%{transform:translateX(-4%) rotate(-3deg)}62%{transform:translateX(4%) rotate(3deg)}64%{transform:translateX(-4%) rotate(-3deg)}66%{transform:translateX(4%) rotate(3deg)}68%{transform:none;animation-timing-function:cubic-bezier(.3,.9,.6,1)}73%{transform:translateY(-12%) rotate(4deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}86%,100%{transform:translateY(150%) rotate(26deg)}}
 }
-@media (min-width:1000px){.lost__pic{width:520px}}
+/* a laptop has room: the three games stand in one row as wide as the page and end where the buttons begin */
+@media (min-width:1000px){.lost__pic{width:480px} .lost__more{max-width:940px;margin-top:34px;text-align:left} .lost__more .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

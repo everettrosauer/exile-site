@@ -1,0 +1,94 @@
+/* One board of the knockout, seen by one player: where it stands, what has to happen, what the last one did to them, and what they have to say about it.
+   The front page and /knockout both ask here, so they never tell two stories. Every number is the server's (d: its answer to "load"), nothing is asked for in here.
+     WEEK.ours(d)          does this player, or this group, play this league at all? A board nobody touched is not their news
+     WEEK.at(d)            {k, me, all, room, sure, out, solo}     k: "pick" (nothing in yet, three can still be had) "ready" (in, first game to come) "live" "forgot" (closed without them) "over" or ""
+                           sure: "safe" or "gone" as soon as nothing can change it any more, by the hits and what is still open. A chance of 0% is not enough
+     WEEK.need(d)          {l, s, t:"19 more yards by Lamb", n: the same after "You need", p:"Then it's 12%. If not, 78%."} or null
+     WEEK.story(d)         {t, p} the first words on a new board: who is out, who comes back, who sent you home
+     WEEK.keep(d)          notes the chance while the games are on, and who stayed right above the line, on this phone
+     WEEK.ride(d)          "Sunday 3:40 pm it was only 8%. Exiled anyway." or ""
+     WEEK.speak(how, o)    the pop out with the picture for the chat: last words, an excuse, a brag. o: {g, b, me, key, nba, url, done: it is out, after: and the pop out is closed}     WEEK.spoke(d) said already?
+   The first part needs no page, tools can run it with node (AR is asked for only inside). */
+(function(root){
+  "use strict";
+  const all = g => ((g && g.rows) || []).concat((g && g.exile) || []), none = x => x === null || x === undefined, box = () => root.AR && root.AR.store, now = () => root.AR ? root.AR.now() : Date.now(), T = Date.parse;
+  const NBA = d => d && d.sport === "nba" ? "_nba" : "", key = d => d.board.id + (d.group ? d.group.id : ""), names = (l, n) => root.AR ? root.AR.names(l, n) : l.join(", "), one = n => String(n || "").split(" ")[0], pct = p => root.AR ? root.AR.pct(p) : Math.round(p * 100) + "%";
+  const last = n => { const p = String(n).split(" "); return (p.length > 2 && /^(Jr|Sr|I{2,3}|IV|V)\.?$/.test(p[p.length - 1]) ? p.slice(1, -1) : p.slice(1)).join(" ") || n; };
+  /* first names, and one letter more when two of them share it */
+  const nick = (g, n) => { const w = String(n || "").split(" "); return w[1] && all(g).filter(r => one(r.name) === w[0]).length > 1 ? w[0] + " " + w[1].charAt(0).toUpperCase() : w[0]; };
+  const count = (n, w, more) => n + " " + (n === 1 ? w : more || w + "s");
+
+  function ours(d){
+    if (!d || !d.board) return false; const g = d.group, kept = box() && box().get("ko_mine" + NBA(d)), pen = box() && box().get("ko_penny"), lg = d.sport === "nba" ? "nba" : "nfl";
+    return !!((d.me && d.me.picks) || []).length || all(g).some(r => r.picked) || !!(g && (g.past || []).length) || !!(kept && kept.at > Date.now() - 10 * 864e5) || !!(pen && (pen.ids || []).some(i => String(i).startsWith(lg)));
+  }
+
+  const left = r => (r.picks || []).filter(p => p.hidden || none(p.hit)).length, low = r => r.hits || 0, high = r => low(r) + left(r);
+  /* decided long before the last whistle: more people above you than there are seats, or too few who could still pass you. The same score is never decided, the closer guess takes it */
+  function sure(d, me, L, room){
+    const b = d.board, g = d.group; if (!me || !me.picked || !room || g.counted || now() < T(b.shut_at || b.last_at)) return "";
+    const rest = L.filter(r => r !== me && r.picked && !r.ghost), could = rest.filter(r => high(r) >= low(me)).length, above = rest.filter(r => low(r) > high(me)).length; return could < room ? "safe" : above >= room ? "gone" : "";
+  }
+  function at(d){
+    const b = d && d.board, g = d && d.group, A = all(g), me = A.find(r => r.me) || null, out = !!g && g.state === "out", solo = A.length < 2, w = {k:"", me, all:A, out, solo, room:0, sure:""}; if (!b || !d.me) return w;
+    const has = (d.me.picks || []).length > 0, n = now(), free = (b.lines || []).filter(l => !l.result && !l.off && T(l.starts) > n).length, L = out ? g.exile || [] : g ? g.rows : [];
+    w.room = !g ? 0 : out ? b.final ? 0 : Math.max(1, g.back || 1) : b.final ? 1 : g.safe || 0;
+    if (b.status === "final" || (g && g.counted)){ const nx = d.next && T(d.next.opens); w.k = !solo && !g.result ? "" : solo && !has ? "" : nx ? n < nx + 36e5 ? "over" : "" : n - T(b.last_at) < 84 * 36e5 ? "over" : ""; return w; }      /* it is the news until the next board is up */
+    w.k = has ? n < T(b.first_at) ? "ready" : "live" : free > 2 && n < T(b.shut_at || b.last_at) ? "pick" : solo ? "" : "forgot"; if (w.k === "live" && !solo) w.sure = sure(d, me, L, w.room); return w;
+  }
+
+  /* the one line to shout at the TV about, in words */
+  function need(d){
+    const g = d.group, R = g && g.root, b = d.board, l = R && b.lines.find(x => x.id === R.l); if (!l) return null; const v = l.now && l.now.v, on = !none(v), a = R.s === "a", st = n => root.AR ? root.AR.stat(l.what, n) : l.what, who = l.kind === "prop" ? last(l.who) : l.kind === "total" ? "both teams" : "The " + l.who, up = Math.floor(l.line) + 1, by = Math.ceil(l.line) - 1;
+    const by_ = String(l.what).replace(/^win by (\S+) or more$/, "win by $1+"), t = l.kind === "spread" ? who + (a ? " have to " : " must not ") + by_ : l.kind === "total" ? on ? a ? count(Math.max(1, up - v), "more point") + " in this one" : by - v > 0 ? "Only " + count(by - v, "more point") + " in this one" : "No more points in this one" : (a ? up + " points or more" : by + " points or less") + " in this one"
+      : on ? a ? Math.max(1, up - v) + " more " + st(Math.max(1, up - v)) + " by " + who : by - v > 0 ? "Only " + (by - v) + " more " + st(by - v) + " for " + who : "Nothing more for " + who : a ? up + " " + st(up) + " by " + who : who + " under " + (by + 1) + " " + st(2);
+    const out = g.state === "out", win = b.final && !out, p = x => out || win ? 1 - x : x, y = p(R.hit), n = p(R.miss), good = out || win, top = good ? y >= .985 : y <= .015;
+    return {l, s:R.s, t, n:l.kind === "spread" ? who + (a ? " to " : " not to ") + by_ : t, p:(top ? out ? "Then you're as good as back." : win ? "Then it's as good as yours." : "Then you're as good as safe." : "Then it's " + pct(y) + ".") + " If not, " + pct(n) + "."};
+  }
+
+  /* a new board is up. What did the last one do to them? */
+  function story(d){
+    const g = d.group, L = g && (g.past || []).slice(-1)[0], me = all(g).find(r => r.me); if (!L || !me) return null; const f = n => nick(g, n), gone = L.cut.concat(L.ghosts), oth = gone.filter(n => n !== me.name), foe = box() && box().get("ko_foe" + NBA(d)), his = foe && foe.g === g.id && foe.b !== d.board.id && all(g).find(r => r.id === foe.id), next = d.board.final ? "One wins it all" : count(g.cut, "goes home", "go home"), back = L.back.filter(n => n !== me.name);
+    if (L.champion) return L.champion === me.name ? {t:"Do it again.", p:"You won the last one. Now everybody wants your spot."} : {t:"Everybody is back in.", p:f(L.champion) + " won the last one. This is a new run."};
+    if (gone.includes(me.name) && g.state === "out") return L.ghosts.includes(me.name) ? {t:"You sent yourself home.", p:"You forgot to pick last time. This time, pick. The best score in exile gets back in.", foe:me} : his ? {t:f(his.name) + " sent you home.", p:f(his.name) + (his.picked ? " picked again already. " : " picks again now. ") + "So can you. The best score in exile gets back in.", foe:his} : {t:"Get even.", p:"You got exiled last time. The best score in exile gets back in."};
+    if (L.back.includes(me.name)) return {t:"You're back in.", p:"Don't waste it. " + (oth.length ? names(oth.map(f), 4) + " took your place in exile. " : "") + next + "."};
+    if (g.state === "out") return {t:"Pick 3. Leave exile.", p:(back.length ? names(back.map(f)) + " got out last time. " : "") + "The best score in exile gets back in."};
+    return {t:(g.rows || []).length + " left. " + (d.board.final ? "One wins." : count(g.cut, "goes home", "go home") + "."), p:(oth.length ? names(oth.map(f), 4) + (oth.length > 1 ? " are out. " : " is out. ") : "") + (back.length ? names(back.map(f)) + (back.length > 1 ? " are" : " is") + " back in." : "")};
+  }
+
+  /* ---------- what this phone remembers of a board ---------- */
+  const seen = (d, k) => { const x = box() && box().get(k + NBA(d)); return x && x.k === key(d) ? x : null; };
+  function keep(d){
+    const g = d && d.group, b = d && d.board, me = g && all(g).find(r => r.me); if (!box() || !me || !b) return; const w = at(d);
+    if (w.k === "live" && !w.solo && !none(g.chance)){ const o = seen(d, "ko_ride") || {k:key(d)}, p = Math.round(g.chance * 1000) / 1000, n = now(); if (!o.hi || p > o.hi[0]) o.hi = [p, n]; if (!o.lo || p < o.lo[0]) o.lo = [p, n]; box().set("ko_ride" + NBA(d), o); }
+    if (g.counted && g.result && ["cut", "ghost"].includes(me.how)){ const s = g.rows.filter(r => r.how === "stay" && !r.me), x = s[s.length - 1]; if (x) box().set("ko_foe" + NBA(d), {g:g.id, b:b.id, id:x.id, name:x.name, tie:x.hits === me.hits}); }
+  }
+  function ride(d){
+    const o = d && d.group && seen(d, "ko_ride"), me = o && all(d.group).find(r => r.me); if (!me) return ""; const say = x => root.AR.when(new Date(x[1]).toISOString()) + " ", h = me.how, hi = o.hi, lo = o.lo;
+    return h === "cut" ? lo[0] < .5 ? say(lo) + "it was only " + pct(lo[0]) + ". Exiled anyway." : "" : h === "stay" ? hi[0] >= .3 ? say(hi) + "it was " + pct(hi[0]) + " to go home. Still here." : "" : h === "back" ? lo[0] < .5 ? say(lo) + "you had " + pct(lo[0]) + ". Back anyway." : "" : h === "exile" ? hi[0] >= .3 ? say(hi) + "you had " + pct(hi[0]) + " to get out. So close." : "" : h === "win" ? hi[0] > .5 ? say(hi) + "you had " + pct(1 - hi[0]) + ". Won it anyway." : "" : h === "lost" ? lo[0] < .7 ? say(lo) + "you had " + pct(1 - lo[0]) + " to win it all." : "" : "";
+  }
+
+  /* ---------- your own words, as a picture for the chat ---------- */
+  const SAID = {
+    cut:{q:"Any last words?", over:"'s last words", tone:"red", go:"Send it to the chat", L:["Tell my flame I love it.", "I want a recount.", "I regret nothing. Except my picks.", "It was windy. In a dome.", "Water my plants.", "I was robbed by a backup tight end.", "Remember me as 3 for 3."]},
+    ghost:{q:"What's your excuse?", over:"'s excuse", tone:"red", go:"Send it to the chat", L:["I forgot to pick. I remembered to get exiled.", "My phone was on silent. So was I.", "I was saving my picks for later.", "The dog ate my picks.", "Wait, that was today?"]},
+    stay:{q:"Rub it in", over:"still in", tone:"green", go:"Send it to the chat", L:["Still in. I will not be taking questions.", "The line came for me. I moved.", "You can send me a postcard.", "Skill. Pure skill. Do not look it up.", "I knew it the whole time. I did not."]},
+    win:{q:"Say something", over:"champion", tone:"gold", go:"Send it to the chat", L:["Last one standing. Frame it.", "I would like to thank nobody.", "One knee is fine.", "It was never close. It was very close."]},
+    back:{q:"Say something", over:"back from exile", tone:"green", go:"Send it to the chat", L:["I'm back from exile. I know things now.", "Did you miss me?", "The island sends its regards.", "You should have locked the door."]},
+    exile:{q:"A word from exile", over:"still in exile", tone:"blue", go:"Send it to the chat", L:["Exile is nice. Nobody here knows ball either.", "Send sunscreen.", "The coconut and I have an understanding.", "I live here now."]}};
+  SAID.gone = SAID.cut; SAID.safe = SAID.stay; SAID.lost = Object.assign({}, SAID.cut, {q:"Say something", over:"so close", tone:"blue", L:["I want a word with the fourth quarter.", "Second place is just loud last place.", "Next run is mine."]});
+  let css = null; const style = () => css || (css = new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/week.css"; l.onload = l.onerror = ok; document.head.append(l); }));
+  const art = (how, me) => { const S = root.STK, id = (me && me.id) || "you"; return how === "win" ? S.trophy() : ["stay", "safe"].includes(how) ? S.shield() : how === "back" ? S.badge("back", true) : how === "gone" || how === "lost" ? S.guy("sad", id) : S.island([id], 1); };
+  function speak(how, o){
+    const A = root.AR, {el} = root.EX, {h, btn} = A, K = SAID[how] || SAID.cut, me = o.me || {}, who = one(me.name) || "Me", board = o.b.name, sub = o.g.name + ", " + board + (me.picked && me.picks && me.hits !== undefined && ["cut", "stay", "back", "exile", "win", "lost"].includes(how) ? ". " + String(me.hits).replace(".5", "½").replace(/^0½/, "½") + " for " + me.picks.length + "." : ".");
+    let say = K.L[0]; let sent = false; const P = {over:who + (K.over[0] === "'" ? /s$/.test(who) ? K.over.replace("'s", "'") : K.over : ", " + K.over), title:say, sub, tone:K.tone, sticker:art(how, me)}, q = el("b", "wk__q"), pic = h("div", "kart wk wk--" + K.tone, el("small", "wk__o", P.over), h("span", "wk__a", art(how, me)), q, el("small", "wk__s", sub));
+    const go = A.shareBtn(K.go, "btn btn--wide btn--loud is-go", {url:o.url, text:() => say, poster:P, done:() => { box().set("ko_said" + (o.nba ? "_nba" : ""), {k:o.key, how, say}); sent = true; if (o.done) o.done(say); }});
+    const own = A.field("Or in your own words", {maxlength:64, type:"text", autocomplete:"off", enterkeyhint:"done", placeholder:"I have nothing to say"}), L = h("div", "wk__l", ...K.L.map(t => { const x = btn(t, "wk__c", () => { own.i.value = ""; put(t); A.buzz(8); }); return x; })); let t = 0;
+    const put = (x, wait) => { say = x; q.textContent = x; q.style.setProperty("--n", x.length); L.querySelectorAll("button").forEach(n => n.setAttribute("aria-pressed", String(n.textContent === x))); P.title = x; clearTimeout(t); t = setTimeout(() => go.redraw(), wait || 0); };
+    own.i.addEventListener("input", () => { const v = own.i.value.replace(/\s*[\u2013\u2014]\s*/g, ", ").replace(/\s+/g, " ").trim(); put(v || K.L[0], 350); }); own.i.addEventListener("keydown", e => { if (e.key === "Enter") own.i.blur(); });
+    style().then(() => { put(say, 1); A.sheet(K.q, pic, L, go, own.f).addEventListener("close", () => { if (sent && o.after) o.after(); }, {once:true}); });
+  }
+  const spoke = d => seen(d, "ko_said");
+
+  root.WEEK = {ours, at, need, story, keep, ride, speak, spoke, key, nick, SAID};
+})(typeof window === "undefined" ? globalThis : window);

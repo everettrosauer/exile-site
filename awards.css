@@ -126,3 +126,6 @@ html.aw-on,html.aw-on body{overflow:hidden} .aw-st{position:fixed;inset:0;z-inde
   body.ar>*:not(.aw-print):not(#aw-defs){display:none!important} body.ar>.aw-print{display:block!important} .aw-page{display:grid;place-items:center;height:7.300in;overflow:hidden;break-inside:avoid;break-after:page;page-break-after:always} .aw-page:last-child{break-after:auto;page-break-after:auto} .aw-page svg.aw-cert{display:block;width:9.700in;max-width:100%;max-height:100%;height:auto;margin:0 auto}
   .aw-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* the start: what there is to win. On a laptop one shelf under the carpet, on a phone below the form */
+.aw-shelf{margin-top:14px} .aw-shelf h2{margin:0 0 12px;font-size:1.500rem} .aw-shelf .aw-cat{height:100%} .aw-shelf .aw-cat small{min-height:3.900em}
+@media (min-width:900px){.aw[data-view="start"] .aw-box{grid-template-areas:"place hero" "place ctl" "shelf shelf"} .aw-shelf{grid-area:shelf;margin-top:12px} .aw-shelf .aw-cats{grid-template-columns:repeat(6,minmax(0,1fr))} .aw-shelf .aw-cat{transition:transform .18s,box-shadow .18s} .aw-shelf .aw-cat:hover{transform:translateY(-5px)} .aw-shelf .aw-cat:active{transform:translateY(4px)} [data-view="start"] .aw-carpet{height:min(48svh,430px)}}

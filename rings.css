@@ -9,11 +9,14 @@
 .ring__a svg{display:block;width:92%;height:auto;filter:drop-shadow(0 5px 5px rgba(2,6,32,.5))}
 .ring__a.is-shirt svg{width:86%;transform:translateY(9%)}
 .ring__a.is-flame{background:radial-gradient(circle at 50% 100%,#5C2BD0,#1A1266)} .ring__a.is-flame svg{width:52%}
+.ring__a.is-reel{background:radial-gradient(circle at 50% 10%,#8FA8FF,#2B3FD6 62%,#1A2796)} .ring__a.is-reel svg{width:90%;transform:translateY(2%)}
 .ring__a.is-patch{background:radial-gradient(circle at 50% 8%,#7C95FF,#2336C8 70%)} .ring__a.is-patch svg{width:88%;transform:rotate(-32deg)}
 .ring__a.is-add svg{width:44%;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}
 .ring__a.is-wait{background:#1A2A92}
 .ring__t{max-width:100%;font:600 .74rem/1.15 var(--ui,Sora,system-ui,sans-serif);letter-spacing:-.01em;white-space:nowrap;text-align:center}
 .ring.is-seen .ring__o{background:#5A68AE} .ring.is-seen .ring__glow{display:none} .ring.is-seen .ring__t{color:#B4C1F5}
+/* six or seven on a phone: the row runs to the edge of the screen and can be pushed */
+.rings.is-long{justify-content:flex-start;gap:8px;margin-right:-16px;padding-right:16px;overflow:auto hidden;scrollbar-width:none;overscroll-behavior-x:contain} .rings.is-long::-webkit-scrollbar{display:none} .rings.is-long .ring{flex:0 0 64px}
 @media (max-width:359px){.rings{gap:4px}.ring__t{font-size:.63rem;letter-spacing:-.03em}}
 @media (min-width:900px){.rings{justify-content:flex-start;gap:14px;max-width:620px}.ring{flex:0 0 96px}.ring:hover .ring__o{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.ring__glow{animation:none}.ring__o{transition:none}}

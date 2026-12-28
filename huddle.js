@@ -115,9 +115,9 @@
   const SHAPES = ['<circle cx="12" cy="12" r="8.500"/>', '<rect x="4" y="4" width="16" height="16" rx="3"/>', '<path d="M12 3.200 21.500 20h-19z"/>', '<path d="m12 2.500 2.900 6.100 6.700.9-4.900 4.600 1.200 6.700L12 17.500l-5.900 3.300 1.200-6.700L2.400 9.500l6.700-.9z"/>'];
   const shape = (k, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "shp shp--" + KEYS[k] + (cls ? " " + cls : "")); s.setAttribute("aria-hidden", "true"); s.innerHTML = SHAPES[k]; return s; };
   const grid = $("hu-grid"), foot = $("hu-foot"), end = $("hu-end"), main = $("main"), LG = {nfl:"NFL", nba:"NBA"};
-  let G = AR.league(), S = null, busy = false, turn = 0;
+  let G = AR.league(), S = null, busy = false, turn = 0, today = null, OT = null, ahead = null;      /* OT: overtime is on, and the board of the day waits in "today" */
   const DARE = (d => d && d.score <= 100 ? d : null)(AR.dare()), DG = G, dared = () => G === DG ? DARE : null;      /* a dare is about the league it was made in */
-  const keep = () => AR.store.set("huddle_" + G, S), wait = ms => new Promise(ok => setTimeout(ok, AR.CALM.matches ? Math.min(ms, 60) : ms));
+  const keep = () => S.free || AR.store.set("huddle_" + G, S), wait = ms => new Promise(ok => setTimeout(ok, AR.CALM.matches ? Math.min(ms, 60) : ms));
   const left = () => S.order.filter(i => !S.found.includes(i >> 2)), says = p => p === 100 ? "Perfect huddle" : p >= 80 ? "Great huddle" : p >= 60 ? "Got there" : p >= 40 ? "That was close" : "";
 
   /* a long last name breaks at its hyphen or its space, so the letters stay big */
@@ -183,22 +183,45 @@
   };
   const close = how => { S.over = how; S.pts = how === "won" ? 100 - 20 * S.miss : 10 * S.found.length; };
 
+  /* ---------- overtime: board after board, and the four mistakes have to last. Same rules, nothing of it touches today's board ---------- */
+  const shelf = lg => { const o = (AR.store.get("huddle_ot") || {})[lg] || {}, d = AR.day(); return o.day === d ? o : {day:d, best:o.best || 0, used:0}; }, shelve = (lg, o) => { const all = AR.store.get("huddle_ot") || {}; all[lg] = o; AR.store.set("huddle_ot", all); };
+  /* made with the dice of a day nobody will ever play, while the last board is still being looked at, so nobody waits and no coming board is given away */
+  const prep = () => { const lg = G, mine = turn, day = AR.day(), at = shelf(lg).used, far = k => new Date(Date.parse(day + "T12:00:00Z") + (3000 + at * 3 + k) * 864e5).toISOString().slice(0, 10); return ahead = {lg, day, at, p:(async () => { const d = await AR.api("pool", {league:lg}); await wait(60); if (mine !== turn) return null; for (let k = 0; k < 3; k++){ const p = make(d.rows || [], lg, far(k)); if (p) return p; } return null; })()}; };
+  const overtime = async fresh => {
+    if (busy) return; busy = true; const lg = G, mine = turn, o = shelf(lg), a = ahead && ahead.lg === lg && ahead.at === o.used && ahead.day === AR.day() ? ahead : prep(); let p = null; try { p = await a.p; } catch (_) {} if (mine !== turn) return; busy = false; ahead = null;
+    if (!p){ AR.toast("No connection right now. Check it and try again."); return; }
+    if (!S.free) today = S; if (fresh || !OT) OT = {n:0, got:0, miss:0}; o.used++; shelve(lg, o); S = {day:today.day, p, order:p.order, sel:[], found:[], tries:[], miss:OT.miss, over:null, pts:0, free:true};
+    end.hidden = true; end.replaceChildren(); draw(); AR.snd("whistle"); scrollTo({top:0, behavior:"auto"}); $("hu-pop") && pop(OT.n ? "Board " + (OT.n + 1) : "Overtime", "is-hit");
+    if (!AR.CALM.matches) grid.querySelectorAll(".ht").forEach((n, i) => n.animate([{opacity:0, transform:"translateY(-26px) rotate(" + (i % 2 ? 5 : -5) + "deg)"}, {opacity:1, transform:"none"}], {duration:300, delay:i * 16, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}));
+  };
+  const leave = () => { if (busy) return; S = today; OT = null; end.replaceChildren(); draw(); finish(true); scrollTo({top:0, behavior:"auto"}); };
+  const overEnd = () => {
+    const won = S.over === "won", o = shelf(G), was = o.best, left = 4 - S.miss; if (won) OT.n++; OT.got += S.found.length; OT.miss = S.miss; const got = OT.got, best = got > was, short = was - got; if (best){ o.best = got; shelve(G, o); } prep();
+    const line = won ? (left === 1 ? "One mistake left. No pressure." : AR.plural(left, "mistake") + " left, and they have to last.") : !got ? "Not one group. That was quick." : best ? (was ? "New best. The old one was " + was + "." : "Your first overtime is in the books.") : !short ? "Same as your best. One more." : short < 4 ? "So close. " + short + " short of your best." : "Your best is " + was + ".";
+    const go = btn(won ? "Next board" : "Go again", "btn btn--loud btn--wide is-go", () => overtime(!won)); go.id = "hu-next";
+    const share = won ? null : AR.shareBtn("Dare a friend", "btn btn--loud btn--wide", {text:"Huddle overtime, " + LG[G] + ". " + AR.plural(got, "group") + " before the fourth mistake. Your turn.", url:location.origin + "/huddle?league=" + G, poster:{over:"Huddle, overtime", big:String(got), title:got === 1 ? "One group" : got + " groups", sub:"Four mistakes for the whole overtime. Your turn.", tone:got > 3 ? "blue" : "red"}});
+    AR.fill(end, h("div", "pan hu__res hu__res--ot" + (won || (best && got) ? " is-won" : " is-lost"), h("div", "hu__sum", h("div", "hu__face", won ? STK.flame(OT.n) : STK.guy(best && got ? "smug" : got > 4 ? "panic" : got ? "sad" : "dead", "huot" + got)), h("div", "hu__say", AR.loud(el("h2"), won ? "Board " + OT.n + " done" : got ? G === "nba" ? "Fouled out" : "Out of helmets" : "Exiled"), h("p", "hu__big", el("b", "n hu__pts", String(got)), el("span", null, got === 1 ? "group" : "groups")))), el("p", "sub hu__beat", line), h("div", "hu__pair" + (won ? " is-one" : ""), go, share), btn("Back to today's score", "linkbtn hu__back", leave)));
+    const low = end.getBoundingClientRect().bottom - (innerHeight - 84); if (innerWidth < 1000 && low > 0) scrollBy({top:low, behavior:AR.CALM.matches ? "auto" : "smooth"}); if (best && got > 3 && !won) AR.confetti(110); go.focus({preventScroll:true});
+  };
+
   /* ---------- the end ---------- */
   const rowsOf = s => s.tries.map(t => t.map(i => KEYS[i >> 2]).join(""));
   /* saved first, then shown: somebody who closes the page during the fireworks keeps the points */
   const send = async (s, g) => { try { const r = await AR.arcade("score", {game:"huddle", league:g, day:s.day, points:s.pts, detail:{groups:s.found.length, miss:s.miss, rows:rowsOf(s)}}); if (s.saved){ r.gained = 0; r.badges = []; } s.saved = true; AR.store.set("huddle_" + g, s); return r; } catch (_) { return null; } };
   const finish = async quiet => {
-    const won = S.over === "won", mine = turn, sent = send(S, G);
+    if (S.free) return overEnd(); const won = S.over === "won", mine = turn, sent = send(S, G);
     if (!quiet) await AR.boom({title:won ? says(S.pts) : "Exiled", text:won ? S.pts + " points. " + (S.miss ? AR.plural(S.miss, "mistake") + "." : "Not one mistake.") : "Four mistakes. You found " + S.found.length + " of 4.", art:won ? S.p.groups[3].m.slice(0, 3).map(i => ART.jersey(S.p.men[i].t, S.p.men[i].n, G)) : [STK.guy("sad", "huddle")], confetti:won ? 140 : 0});
     const r = await sent; if (mine === turn) over(r, quiet);
   };
   const prize = r => { const n = AR.prize(r); if (!r.gained) n.querySelectorAll(".prize__x").forEach(x => x.remove()); return n; };      /* no "+0 xp" when he comes back to look */
+  /* one line about how it went, the way a friend would say it */
+  const quip = () => S.over === "won" ? ["All four groups. Not one mistake. Show off.", "All four, one mistake. Nobody has to know.", "All four, two mistakes. A win is a win.", "All four, with one " + (G === "nba" ? "ball" : "helmet") + " left."][S.miss] : ["Four mistakes, no group. Bold.", "One group. The other twelve want a word.", "Two groups. Almost respectable.", "Three of four. That last one hurts."][S.found.length] || "";
   const over = (r, quiet) => {
     const dare = dared(), won = S.over === "won", other = G === "nfl" ? "nba" : "nfl", date = AR.date(S.day + "T17:00:00Z"), beat = dare && (S.pts > dare.score ? "You beat " + dare.name + ", " + S.pts + " to " + dare.score + "." : S.pts === dare.score ? "A tie with " + dare.name + ", " + S.pts + " each." : dare.name + " wins, " + dare.score + " to " + S.pts + ".");
     const rows = S.tries.map(t => t.map(i => i >> 2)), pts = el("b", "n hu__pts", String(S.pts)), clock = el("b", "n");
-    const text = "Huddle, " + LG[G] + ", " + date + ". " + AR.plural(S.pts, "point") + ".\n" + rows.map(x => x.map(k => FACE[k]).join("")).join("\n"), share = AR.shareBtn("Dare a friend", "btn btn--loud btn--wide is-go", {text, url:AR.dareUrl(S.pts, {league:G}), poster:{over:"Huddle, " + LG[G] + ", " + date, cells:rows.map(x => x.map(k => INKS[k])), title:won ? S.pts + " points" : "Exiled", sub:won ? says(S.pts) + ". Beat that." : "I found " + S.found.length + " of 4. Do better.", tone:won ? "blue" : "red"}});
+    const text = "Huddle, " + LG[G] + ", " + date + ". " + AR.plural(S.pts, "point") + ". " + (won ? ["Not one mistake. Frame it.", "One mistake. It was the wind.", "Two mistakes. Both on purpose.", "One " + (G === "nba" ? "ball" : "helmet") + " left. My heart."][S.miss] : "Exiled. Send help.") + "\n" + rows.map(x => x.map(k => FACE[k]).join("")).join("\n"), share = AR.shareBtn("Dare a friend", "btn btn--loud btn--wide", {text, url:AR.dareUrl(S.pts, {league:G}), poster:{over:"Huddle, " + LG[G] + ", " + date, cells:rows.map(x => x.map(k => INKS[k])), title:won ? S.pts + " points" : "Exiled", sub:won ? says(S.pts) + ". Beat that." : "I found " + S.found.length + " of 4. Do better.", tone:won ? "blue" : "red"}});
     const squares = h("div", "hu__rows", ...rows.map(x => h("span", null, ...x.map(k => shape(k))))); squares.setAttribute("role", "img"); squares.setAttribute("aria-label", "Your tries: " + rows.map(x => x.map(k => WORDS[k]).join(" ")).join(". "));
-    AR.fill(end, h("div", "pan hu__res" + (won ? " is-won" : " is-lost"), h("div", "hu__sum", h("div", "hu__say", AR.loud(el("h2"), won ? says(S.pts) : "Exiled"), h("p", "hu__big", pts, el("span", null, "points")), beat ? el("p", "sub hu__beat", beat) : el("p", "sub", won ? (S.miss ? "All four groups, " + AR.plural(S.miss, "mistake") + "." : "All four groups. Not one mistake.") : "You found " + S.found.length + " of 4 groups.")), squares), share),
+    AR.fill(end, h("div", "pan hu__res" + (won ? " is-won" : " is-lost"), h("div", "hu__sum", h("div", "hu__face", STK.guy(S.pts === 100 ? "smug" : won ? (S.miss > 2 ? "panic" : "happy") : S.found.length ? "sad" : "dead", "huddle" + S.pts)), h("div", "hu__say", AR.loud(el("h2"), won ? says(S.pts) : "Exiled"), h("p", "hu__big", pts, el("span", null, "points")))), el("p", "sub hu__beat", beat || quip()), h("div", "hu__pair", btn("Overtime", "btn btn--loud btn--wide is-go", () => overtime(true)), share), el("p", "hu__ot", "Overtime: board after board, four mistakes for all of it." + (shelf(G).best ? " Best " + AR.plural(shelf(G).best, "group") + "." : "")), squares),
       r ? prize(r) : null, h("div", "pan pan--flat hu__next", h("span", "hu__clock", ico("clock"), h("span", null, el("small", null, "Next huddle in"), AR.count(clock, AR.nextDay(), () => location.reload()))), btn("Play the " + LG[other] + " one", "btn btn--small", () => { AR.league(other); G = other; top(); bar(); start(); scrollTo({top:0, behavior:AR.CALM.matches ? "auto" : "smooth"}); })), AR.next("huddle"));
     if (!quiet){ AR.roll(pts, 0, S.pts); end.querySelector("h2").setAttribute("tabindex", "-1"); const y = end.getBoundingClientRect().top; if (innerWidth < 1000) scrollBy({top:y - 96, behavior:AR.CALM.matches ? "auto" : "smooth"}); }
   };
@@ -210,7 +233,7 @@
   const bar = () => { const q = AR.btnIco("info", "How", "btn btn--ghost btn--small", how); q.setAttribute("aria-label", "How it works"); AR.fill("hu-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };
   const top = () => { const dare = dared(), n = AR.hero({game:"huddle", title:"Huddle", sub:"Find the four groups of four.", tags:[AR.tag([ico("cal"), "Today, " + AR.date(AR.day() + "T17:00:00Z")])]}); if (dare) n.querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, dare.name + " got ", el("b", null, String(dare.score)), ". Beat it."))); AR.fill("hu-top", n); };
   const start = async () => {
-    const lg = G; turn++; busy = false; end.hidden = true; end.replaceChildren(); foot.hidden = false; const day = AR.day(), had = AR.store.get("huddle_" + lg);
+    const lg = G; turn++; busy = false; OT = ahead = null; end.hidden = true; end.replaceChildren(); foot.hidden = false; const day = AR.day(), had = AR.store.get("huddle_" + lg);
     if (had && had.day === day && had.p && had.p.men){ S = had; draw(); if (S.over) finish(true); return; }
     S = null; main.classList.remove("is-over"); main.dataset.g = lg; grid.setAttribute("aria-busy", "true"); grid.replaceChildren(...Array.from({length:16}, () => el("span", "ht skel"))); foot.replaceChildren(el("span", "skel hu__skfoot"));
     try {

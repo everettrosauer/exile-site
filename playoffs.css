@@ -9,7 +9,7 @@
 .po-nav{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
 .po .po-tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;flex:1}
 .po .po-tabs button{padding:0 6px;font-size:.86rem;white-space:nowrap} .po-only-ph{display:inline-flex}
-.po-fine{margin:26px 0 0;color:var(--mute);font-size:.82rem;line-height:1.5;max-width:70ch}
+.po-fine{margin:26px 0 0;border-radius:18px;background:rgba(6,12,52,.55);box-shadow:var(--ring)} .po-fine summary{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:8px 18px;color:#fff;font:600 .96rem/1.2 var(--ui);list-style:none;cursor:pointer} .po-fine summary::-webkit-details-marker{display:none} .po-fine summary::after{content:"";width:9px;height:9px;margin:-5px 3px 0 0;border:solid #C9D5FF;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s} .po-fine[open] summary::after{margin-top:5px;transform:rotate(-135deg)} .po-fine summary:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:18px} .po-fine p{margin:0;padding:0 18px 18px;color:#DCE4FF;font-size:.94rem;line-height:1.55;max-width:70ch}
 
 /* the ladder */
 .po-lad{min-width:0}
