@@ -20,7 +20,7 @@ svg.ps-svg{overflow:visible} .ps-paper svg.ps-svg,.ps-paper .ps-sk{display:block
 .ar .ps-mode{display:grid;grid-template-columns:1fr 1fr} .ar .ps-mode button[disabled]{opacity:.6;cursor:default}
 .ps-note{margin:0;color:#D3DCFF;font-size:.92rem;line-height:1.4;text-align:center;text-wrap:balance}
 .ps-two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .ps-two .btn,.ps-go,.ps-pdf{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding-left:8px;padding-right:8px;text-decoration:none;text-align:center;line-height:1.1} .ar .ps-two .btn{font-size:.92rem;white-space:nowrap}
-@media (max-width:359px){.ps-two{grid-template-columns:minmax(0,1fr)} .ps-paper .ps-look{top:-28px;width:36px;height:36px}}
+@media (max-width:389px){.ps-top .sub{font-size:.9rem}} @media (max-width:359px){.ps-two{grid-template-columns:minmax(0,1fr)} .ps-paper .ps-look{top:-28px;width:36px;height:36px}}
 .ar .ps-go{min-height:58px;font-size:1.560rem} .ps-go .ico{width:27px;height:27px;stroke-width:2.300}
 .ps-note .ps-wipe{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 /* a phone: the fat button rides along at the bottom until its own place comes up */

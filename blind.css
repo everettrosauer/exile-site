@@ -4,7 +4,7 @@
 .bl-sk{height:min(420px,62vh);border-radius:28px} .bl-sk1{height:54px;margin-top:12px;border-radius:17px} .bl-sk--r{height:min(560px,76vh)}
 .bl button:focus-visible,.bl a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .bl-hero h1{margin:0;font-size:clamp(2.5rem,14.6vw,4.6rem);line-height:.88;overflow-wrap:anywhere;text-wrap:balance} .bl-hero .sub{margin:9px 0 0;font-size:1rem;line-height:1.36;text-wrap:balance}
-.bl-hero{position:relative} .bl-hero__s{display:none} @media (min-width:360px) and (max-width:899px){.bl-hero__s{position:absolute;right:-4px;top:-9px;display:block;width:80px} .bl-hero__s svg{display:block;width:100%;height:auto}}
+.bl-hero{position:relative} .bl-hero__s{display:none} @media (min-width:360px) and (max-width:899px){.bl-hero__s{position:absolute;right:-4px;top:-9px;display:block;width:80px} .bl-hero__s svg{display:block;width:100%;height:auto}} @media (min-width:360px) and (max-width:399px){.bl-hero__s{width:60px;top:-10px}}
 .bl[data-view="play"] :is(.about,.foot2),.bl[data-view="play"]::before{display:none!important} .bl[data-view="play"]{padding-top:4px;padding-bottom:10px}
 
 /* ---------- the stage on the start screen ---------- */
@@ -95,3 +95,4 @@
 /* a laptop answers the mouse */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .bl-mine:hover{filter:brightness(1.1)}}
 @media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */
+.bl-hero .is-dare{margin:9px 0 0;padding-block:5px;border-radius:16px;line-height:1.2;white-space:normal}   /* from a card in the group chat: "Maya got 11 of 15. Beat it." */

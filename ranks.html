@@ -128,7 +128,7 @@
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
-<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
 <script defer src="/app.js"></script>
 <script defer src="/art.js"></script>
 <script defer src="/stickers.js"></script>

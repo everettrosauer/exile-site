@@ -285,7 +285,7 @@
     const d = S.dare, won = g && g.win === 0, lg = S.g.toUpperCase(), text = () => vs === "friend" && g ? (won ? "I beat " + d.name + "'s five " + g.score[0] + " to " + g.score[1] + " in 15 coin five. Think you can beat mine?" : d.name + " got me " + g.score[1] + " to " + g.score[0] + " in 15 coin five. Your turn. Beat my five.") : "My " + lg + " 15 coin five got " + (/^[AF]/.test(R.letter(grade)) ? "an " : "a ") + R.letter(grade) + ". You see who is in it when yours is built. Beat it.";
     const img = el("img", "fv__pic"), box = h("section", "fv__send pan"), save = AR.h("a", "fv__save", ico("out"), "Save the picture"), img2 = el("img", "fv__pic"), star = () => art(R.team(S.b, f).slice().sort((a, z) => z.price - a.price)[0]); img.alt = "Your five on the floor, with the grade"; img2.alt = ""; img.width = img.height = 1080; save.download = "my-15-coin-five.png"; save.hidden = true;
     send = {text, url:() => url(f), file:null, pic2:h("span", "fv__picw", star(), img2)}; const now = send, draw = () => (vs === "friend" && g ? duelPoster(f, d, g) : poster(f, grade)).then(x => { now.file = x; const u = URL.createObjectURL(x); [img, img2].forEach(k => { k.src = u; k.classList.add("is-in"); }); save.href = u; save.hidden = false; }).catch(() => {}); now.draw = draw;
-    box.append(h("div", "fv__sendin", h("span", "fv__picw", star(), img), h("div", null, el("h2", null, vs === "friend" ? "Your move" : "Your five can fight"), el("p", "sub", vs === "friend" ? "Send the score with your five on it. Then it is " + d.name + "'s turn again, or somebody else's." : "Send it to anybody. They get 15 coins to build a better one. Then the two of you play, right there."))), btnSend(vs === "friend" ? "Send it back" : "Make a friend beat it"), save); draw(); return box;
+    box.append(h("div", "fv__sendin", h("span", "fv__picw", star(), img), h("div", null, el("h2", null, vs === "friend" ? "Your move" : "Your five can fight"), el("p", "sub", vs === "friend" ? "Send the score with your five on it. Then it is " + d.name + "'s turn again, or somebody else's." : "Send it to anybody. They get 15 coins to build a better one. Then the two of you play, right there."))), ...[today() ? AR.dare({k:"five", lg:S.g, n:grade, top:100}) : null].filter(Boolean), btnSend(vs === "friend" ? "Send it back" : "Make a friend beat it"), save); draw(); return box;
   }
   let send = null;      /* what goes out: the words, the link and the picture, drawn ahead so the phone's own sheet opens on the tap */
   const out = async () => { const u = send.url(), t = send.text(), file = send.file; try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:t + "\n" + u}); return; } } catch (e) { if (e && e.name === "AbortError") return; } EX.share({text:t, url:u}); };
@@ -336,8 +336,9 @@
   }
 
   /* ---------- putting it together ---------- */
+  const foe = EX.q.get("f") ? null : AR.dare(), FG = S.g, sub_ = document.querySelector(".fv__hero .sub"), pill = foe && sub_ ? h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, foe.name + " got ", el("b", null, String(foe.score)), ". Beat it.")) : null;      /* from a card in the group chat (?beat=78&from=Maya): who has to be beaten, as long as today's five is not built */
   function show(top){
-    $("main").classList.toggle("fv--done", S.mode === "done");
+    $("main").classList.toggle("fv--done", S.mode === "done"); if (pill){ const on = S.mode === "build" && S.g === FG && today(); (on ? sub_ : pill).replaceWith(on ? pill : sub_); }
     if (S.mode === "build"){ const w = store.get("five_draft_" + S.g); if (!S.mine && w && w.day === S.day && /^[0-5]{5}$/.test(w.f) && R.cost(w.f) <= COINS && !full()) S.f = [...w.f].map(Number); buildView(); } else if (S.mode === "done") doneView(top); dareView(); if (top) window.scrollTo({top:0, behavior:"auto"});
   }
   const hero = $("fv-art"); if (hero) hero.replaceChildren(purse("15"));

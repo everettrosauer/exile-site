@@ -91,7 +91,7 @@
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">How long can you stay hot?</h2>
     <p class="about__p">You get one real line at a time. Over or under, that is the whole question, and every right answer makes the fire bigger.</p>
-    <ol class="about__s"><li><span><b>Tap over or under</b>Don't like the line? Swipe to the next one.</span></li><li><span><b>Watch him play</b>The card follows his game live.</span></li><li><span><b>Keep it alive</b>A hit and your run grows. A miss and it is back to zero.</span></li></ol>
+    <ol class="about__s"><li><span><b>Tap over or under</b>More than the number, or less? Don't like it? Swipe on.</span></li><li><span><b>Watch him play</b>The card follows his game live.</span></li><li><span><b>Keep it alive</b>A hit and your run grows. A miss and it is back to zero.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>What happens if my player sits out?</summary><p>Nothing bad. Your run stays where it is and you pick somebody else.</p></details>
       <details><summary>Can I change my pick?</summary><p>Yes, until his game starts. After that it is locked.</p></details>
@@ -112,7 +112,7 @@
 
 <script defer src="/config.js"></script>
 <script defer src="/site.js"></script>
-<script defer src="/vendor/supabase-2.119.2.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
 <script defer src="/app.js"></script>
 <script defer src="/art.js"></script>
 <script defer src="/stickers.js"></script>

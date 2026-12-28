@@ -11,6 +11,8 @@
 .wp-c b{position:relative;font:italic 900 .92rem/.94 var(--disp);text-transform:uppercase;color:#fff} .wp-c svg{display:block;width:100%;height:auto} .wp-c__m{width:78px;margin:0 -8px} .wp-c__f{width:58px}
 .wp-c__bar{position:absolute;left:8px;right:8px;top:7px;height:3px;border-radius:3px;background:linear-gradient(90deg,#fff 40%,rgba(255,255,255,.35) 40%)}
 .wp-c--1{transform:translate(-37px,9px) rotate(-14deg) scale(.86);background:linear-gradient(170deg,#46548A,#0A0F26)} .wp-c--3{transform:translate(37px,9px) rotate(14deg) scale(.86);background:var(--hot)} .wp-c--3 b{color:var(--hon)} .wp-c--2{animation:wp-bob 4.6s ease-in-out infinite alternate}
+@media (max-width:399px){.wp-c--1{transform:translate(-24px,9px) rotate(-12deg) scale(.86)} .wp-c--3{transform:translate(24px,9px) rotate(12deg) scale(.86)}}      /* three cards in a fan: on a phone they move together, not over the edge */
+@media (max-width:359px){.wp-c--1{transform:translate(-12px,9px) rotate(-8deg) scale(.86)} .wp-c--3{transform:translate(12px,9px) rotate(8deg) scale(.86)}}
 @keyframes wp-bob{from{transform:translateY(3px) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
 .wp-ctl{display:flex;gap:10px;align-items:stretch;margin:16px 0 14px} .wp-ctl #wp-seg{flex:none} .wp-sk{width:176px;height:54px;border-radius:17px}
 .wp-find{position:relative;flex:1 1 0;min-width:0} .wp-find .ico{position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;color:#C9D5FF;pointer-events:none} .ar .wp-find input{width:100%;height:100%;min-height:54px;margin:0;padding:0 12px 0 42px;border:0;border-radius:17px;background:rgba(6,12,52,.62);box-shadow:var(--ring);color:#fff;font:600 1rem/1 var(--ui);-webkit-appearance:none;appearance:none} .wp-find input::placeholder{color:#B9C6FF;opacity:1}
@@ -26,6 +28,9 @@
 html.big-text .wp-hero{grid-template-columns:minmax(0,1fr)} html.big-text .wp-fan{display:none} html.big-text .wp-ctl{flex-wrap:wrap} html.big-text .wp-find{flex-basis:100%} html.big-text .wp-wall{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (min-width:760px){.wp-hero{grid-template-columns:minmax(0,1fr) 380px;min-height:250px} .ar .wp-hero h1{font-size:clamp(4rem,8vw,6.6rem)} .wp-hero .sub{font-size:1.14rem;max-width:34ch} .wp-fan{height:250px} .wp-c{width:138px;height:232px;margin:-116px 0 0 -69px;padding:14px 10px;border-radius:22px;gap:10px} .wp-c b{font-size:1.44rem} .wp-c__m{width:128px} .wp-c__f{width:96px} .wp-c__bar{left:14px;right:14px;top:12px;height:4px} .wp-c--1{transform:translate(-96px,12px) rotate(-12deg) scale(.88)} .wp-c--3{transform:translate(96px,12px) rotate(12deg) scale(.88)}
   .wp-ctl{max-width:640px} .wp-wall{grid-template-columns:repeat(8,minmax(0,1fr));gap:14px} .ar .wp-t{min-height:118px;padding:10px 6px 12px;border-radius:22px} .wp-t b{font-size:1.08rem} .wp-mine{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:980px}}
+@media (min-width:760px) and (max-width:999px){.ar .wp-t b{font-size:.86rem;letter-spacing:-.01em} .wp-wall{gap:10px}}      /* eight in a row on a tablet: "Buccaneers" to its last letter */
+@media (min-width:760px){.wp-wall:has(>:nth-child(30):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}} @media (min-width:1200px){.wp-wall:has(>:nth-child(30):last-child){grid-template-columns:repeat(10,minmax(0,1fr))}}      /* 30 clubs in the NBA: rows that come out even */
+@media (max-width:389px){.ar .wp-t b{font-size:min(.92rem,3.75vw);letter-spacing:-.015em}}
 
 /* ---------- the story: the frame ---------- */
 html.wr-on,html.wr-on body{overflow:hidden} .wr[hidden]{display:none}

@@ -40,6 +40,7 @@
     {every:45e3, run:async () => { D.boards = (await call("knockout", {action:"lines"}, true)).boards || []; }, first:700},
     {every:HOUR, run:async () => { const r = await Promise.allSettled(["nfl", "nba"].map(lg => AR.api("leaders", {league:lg}, 5 * MIN).then(x => { D.lead[lg] = x; }))); if (r.every(x => x.status === "rejected")) throw r[0].reason; deal(); }, first:1800},
     {every:20 * MIN, run:async () => { const r = await Promise.allSettled(["nfl", "nba"].map(lg => AR.api("hot", {league:lg}, 5 * MIN).then(x => { D.hot[lg] = x; }))); if (r.every(x => x.status === "rejected")) throw r[0].reason; }, first:2500},
+    {every:MIN, run:async () => { const L = live().concat(done()); if (!L.length) return; if (!window.REELTV) await new Promise((ok, no) => { const s = el("script"); s.src = "/reel-tv.js"; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("reel")); }; document.head.append(s); }); if (await REELTV.load(L) && cur && !after && !live().some(crunch) && !/reel/.test(cur.k + trail.slice(-4).join())){ after = "reel"; text("tv-what", "Next: The reel"); } }, first:6e3},      /* the plays of the reel, drawn. Its files come when the show is running. Somebody has just scored: the drawing of it is the next picture, but not all the time */
   ];
   /* The questions for the couch: two of the ten best at something, from different teams. Three out of every list, and a new deal when all of them were asked */
   function deal(){ if (D.deck.length) return; D.deck = AR.shuffle(["nfl", "nba"].flatMap(lg => ((D.lead[lg] || {}).cats || []).flatMap(c => { const R = c.rows.filter(r => r.v && r.num).slice(0, 8); return AR.shuffle(R.flatMap((a, i) => R.slice(i + 1).filter(b => b.v !== a.v && b.t !== a.t).map(b => ({lg, what:c.label.toLowerCase(), M:AR.shuffle([a, b])})))).slice(0, 3); }))); }
@@ -57,6 +58,8 @@
   }
   let crewAt = 0;
   function take(out){ if (!out) return; if (!out.group && !out.invite){ none++; D.S = out; return; } none = 0; const was = D.S, t = Date.now(), new_ = t - crewAt < 75e3; crewAt = t; D.S = out; if (was && was.group && out.group && was.board && out.board && was.board.id === out.board.id){ if (new_) called(was, out); falls(was, out); } }
+  /* whose pick is the man on the reel: the group's open picks that go over on him */
+  const had = p => { const C = crewOf(), low = t => String(t || "").toLowerCase(); if (!C || !p.who) return []; const L = C.board.lines.filter(l => { if (l.kind !== "prop") return false; if (l.pid && p.pid) return String(l.pid) === String(p.pid); const v = AR.view(l); return v.mine === p.t && low(v.last) === low(RB.last(p.who)); }).map(l => l.id); return L.length ? C.group.rows.concat(C.group.exile || []).filter(r => (r.picks || []).some(k => k && !k.hidden && k.s === "a" && L.includes(k.l))).map(r => AR.first(r.name)) : []; };
   const crewOf = () => D.S && D.S.group && D.S.board ? D.S : null, link = () => { const c = (D.S && ((D.S.group && D.S.group.code) || (D.S.invite && code))) || code; return AR.invite(c, c && sport === "nba").replace(location.origin, "https://www.joinexile.com"); };
 
   /* ---------- breaking in ---------- */
@@ -172,6 +175,7 @@
         n.up(); return n;
       }},
     /* the group's own news: the last ones who had to go, as a postcard, and who goes the most */
+    {k:"reel", bare:true, name:() => "The reel", secs:23, ok:() => !!window.REELTV && REELTV.ok(), dye:() => { const p = REELTV.play; return duo(p.away, p.home, p.lg); }, make(){ const r = REELTV.make({box:$("tv-stage"), hold:() => stopped || !!onAir, had}); this.secs = r.secs; return r.node; }},
     {k:"isle", name:() => "Postcard from exile", secs:15, ok:() => !!gone(), dye:() => ["#A3170B", "#101C5C"],
       make(){
         const g = D.S.group, r = gone(), P = g.rows.concat(g.exile), who = x => P.find(p => p.name === x) || {id:x, name:x}, win = r.champion, out = r.cut.concat(r.ghosts), often = P.map(p => [p, fell(p.name)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3);
@@ -199,6 +203,7 @@
       make(){ const n = h("div", "join"); n.up = () => { const u = room ? location.origin + "/call#r=" + room : link(), g = !room && D.S && (D.S.group || D.S.invite); once(n, [u, g && g.name], () => { const c = h("div", "join__q"); try { c.append(QR.svg(u, {quiet:4, dark:"#0A1440", label:"QR code to join"})); } catch (_) {} return [c, h("div", "join__t", g ? h("p", "join__k", D.S.group ? CREST.svg(D.S.group.id) : null, g.name + " wants you in") : null, AR.loud(el("h2"), room ? "Call it from the couch." : "Scan it. Pick 3. Don't get exiled."), h("p", "join__u", ico("phone" in AR.INK ? "phone" : "link"), u.replace(/^https?:\/\/(www\.)?|[?#].*$/g, "")), el("p", "join__s", room ? "Say how the drive ends before it does. Phone camera on, point it at the TV." : "Free. Takes one minute. Phone camera on, point it at the TV.")), h("span", "join__g", STK.guy("happy", "tv1"), STK.guy("panic", "tv7"), STK.guy("smug", "tv3"))]; }); }; n.up(); return n; }},
   ];
   SCENES.splice(-1, 0, Object.assign({}, SCENES.find(s => s.k === "quiz"), {k:"quiz2"}));      /* twice around, it is the best thing on */
+  SCENES.splice(1, 0, Object.assign({}, SCENES.find(s => s.k === "reel"), {k:"reel2", ok:() => !live().length && !!window.REELTV && REELTV.ok()}));      /* between the games the reel comes twice as well */
   const BY = Object.fromEntries(SCENES.map(s => [s.k, s])), STATS = {pts:"points", reb:"rebounds", ast:"assists", stl:"steals", blk:"blocks", yds:"yards", TD:"touchdowns", INT:"picked off", "rec yds":"catch yards"}, ONE = {TD:"touchdown", pts:"point", reb:"rebound", ast:"assist", stl:"steal", blk:"block", yds:"yard"};
 
   const rounds = () => { const g = crewOf() && D.S.group; return g ? (g.past || []).concat(g.counted && g.result && !(g.past || []).some(p => p.board === g.result.board) ? [g.result] : []) : []; }, gone = () => rounds().reverse().find(r => r.champion || r.cut.length || r.ghosts.length), fell = name => rounds().filter(r => r.cut.includes(name) || r.ghosts.includes(name)).length;
@@ -246,7 +251,7 @@
   /* ---------- the director ---------- */
   const trail = []; let cur = null, node = null, next = "", after = null, spent = 0, busy = false, stopped = false, begun = false;
   /* When a game is close at the end, every other picture is one of those, and nobody gets a quiz or a postcard */
-  function choose(){ const tight = live().some(crunch), L = SCENES.filter(s => s.ok() && !(tight && /^(quiz|quiz2|isle|soon|join)$/.test(s.k))), hot = L.find(s => s.k === "big" && s.hot()), R = L.filter(s => s.k !== "door" && (!hot || s.k !== "big")), from = SCENES.findIndex(s => s.k === next); if (BY.door.ok() && !trail.slice(-3).includes("door")) return "door"; if (hot && !trail.slice(tight ? -1 : -3).includes("big")) return "big"; const s = R.find(s => SCENES.indexOf(s) > from) || R[0]; if (!s) return "big"; next = s.k; return s.k; }
+  function choose(){ const tight = live().some(crunch), L = SCENES.filter(s => s.ok() && !(tight && /^(quiz2?|reel2?|isle|soon|join)$/.test(s.k))), hot = L.find(s => s.k === "big" && s.hot()), R = L.filter(s => s.k !== "door" && (!hot || s.k !== "big")), from = SCENES.findIndex(s => s.k === next); if (BY.door.ok() && !trail.slice(-3).includes("door")) return "door"; if (hot && !trail.slice(tight ? -1 : -3).includes("big")) return "big"; const s = R.find(s => SCENES.indexOf(s) > from) || R[0]; if (!s) return "big"; next = s.k; return s.k; }
   const step = d => { if (busy || !begun) return; const then = after; after = null; if (d < 0){ trail.pop(); const k = trail.pop(); show(k && BY[k].ok() ? k : choose()); } else show(then || choose()); };
   async function show(k){
     if (busy) return; busy = true; const s = BY[k]; try { const w = s.before && s.before(); if (w) await Promise.race([w, new Promise(r => setTimeout(r, 2500))]); } catch (_) {}

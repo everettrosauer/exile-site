@@ -65,6 +65,8 @@
 html.big-text .rv-steps{grid-template-columns:minmax(0,1fr)} html.big-text .rv-yes{grid-template-columns:52px minmax(0,1fr)} html.big-text .rv-yes__go{grid-column:1/-1;text-align:center} html.big-text .rv-row{grid-template-columns:84px minmax(0,1fr)} html.big-text .rv-row__n{grid-column:2} html.big-text .rv-man{grid-template-columns:54px minmax(0,1fr)} html.big-text .rv-man .n{grid-column:2}
 
 /* ---------- a laptop: the ring is a stage, the rest stands under it in two columns ---------- */
+/* a tablet: the two colors go to the edges of the screen */
+@media (min-width:660px) and (max-width:999px){.rv-ring{margin:0 calc(50% - 50vw);padding-left:calc(50vw - 310px);padding-right:calc(50vw - 310px)}}
 @media (min-width:1000px){
   .rv-box{max-width:1120px;gap:24px} .rv-ring{--p:200px;margin:0 calc(50% - 50vw);padding:30px calc(50vw - 460px) 30px} .rv-ring.is-big{--p:230px} .rv-dig{font-size:104px} .rv-nm .big{--fs:40px} .rv-nm.is-two .big{--fs:32px} .rv-nm{min-height:44px} .rv-cors{gap:80px} .rv-hero h1{font-size:5.4rem} .rv-ring__l,.rv-ring__r,.rv-ring__z{inset:-90px 0 -40px}
   .rv-ctl{max-width:620px;margin:0 auto;width:100%} [data-view="fight"] .rv-ctl{max-width:1000px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 28px;align-items:start} [data-view="fight"] .rv-head{grid-column:1/-1} [data-view="fight"] .rv-clock{grid-column:1/-1;justify-self:center;min-width:420px} [data-view="fight"] .rv-cta{grid-column:1/-1;max-width:520px;width:100%;justify-self:center} [data-view="fight"] .rv-season{grid-column:1/-1} .rv-sea{max-width:560px;justify-self:center;width:100%} .is-wait{min-height:642px}

@@ -73,3 +73,4 @@
 @media (max-width:899px) and (max-height:720px){.hu__res--ot{padding-top:12px} .hu__res--ot .hu__face{width:88px} .hu__res--ot .hu__pts{font-size:3.800rem} .hu__res--ot .hu__beat{margin-top:10px}}
 @media (max-width:359px){.hu__face{width:88px} .ar .hu__pair .btn{padding:0 8px;font-size:1rem} .hu__pair{gap:8px} .hu__pair .btn .ico{display:none}}
 @media (min-width:1000px){.hu__face{width:132px} .hu__say h2{font-size:2.300rem} .ar .hu__beat{font-size:1.120rem} .hu__ot{text-align:left} .hu__res .hu__rows{margin-left:0} .hu.is-over .hu__side .hero{margin-bottom:0}}
+@media (max-width:899px){.big-text .hu .hero h1{font-size:min(1.9rem,7vw);white-space:nowrap}}      /* large letters: "Huddle" in one piece next to NFL and NBA */

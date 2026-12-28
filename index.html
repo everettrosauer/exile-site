@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <script>/* the first question goes out now, while the scripts are still on their way. arena.js takes the answer over (EARLY). Above the styles on purpose: a script below them waits for them */
 (function(d,w){try{if(!d.dataset.kept&&/(^|\.)joinexile\.com$/.test(location.hostname)&&!sessionStorage.getItem("exile_far")){var k="a=boards",p=fetch("/api/sports?"+k).then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,7 +39,7 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame","ko_guest","ko_guest_nba","ko_penny"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
@@ -82,6 +82,9 @@
       <p class="pitch__more"><button class="linkbtn" type="button" id="how" hidden>How it works</button><span>Free. No money. 18 and over.</span></p>
     </div>
   </section>
+
+  <!-- somebody new: the best touchdown of the day, drawn, runs here by itself. reel-card.js fills it, start.js asks for that when it comes near -->
+  <section class="potd is-new" id="potd" aria-labelledby="potd-h"><a class="potd__a" href="/reel"><span class="potd__s" aria-hidden="true"></span><div class="potd__in"><div class="potd__t"><h2 id="potd-h"><span>Every touchdown.</span> <b>Drawn.</b></h2></div><div class="potd__bug" aria-hidden="true"></div><div class="potd__who"></div><span class="btn is-go btn--loud potd__go">Watch the reel</span></div></a></section>
 
   <!-- somebody who is back: right now, what is left today, and one thing for the chat -->
   <section class="back" id="back" aria-label="Your day">
@@ -135,7 +138,7 @@
 
   <section class="three is-new" id="three" aria-labelledby="three-h">
     <div class="hd three__hd"><div><h2 id="three-h">Alone on the couch?</h2><p class="sub">Three quick ones. New every morning.</p></div></div>
-    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span></div>
+    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait big3--easy"></span></div>
   </section>
 
   <section class="packs is-new" id="packs" aria-labelledby="packs-h">

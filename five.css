@@ -152,3 +152,4 @@
   .is-build:not(:has(.fv__spot.is-on)) .fv__bar{display:none} .fv__floor--big,.fv__stage.skel{height:clamp(150px,47vw,200px)} .fv__spot--0,.fv__spot--1{--w:min(66px,17.5vw);--y:52%} .fv__spot--2,.fv__spot--3{--w:min(60px,16vw);--y:20%} .fv__spot--4{--w:min(56px,15vw);--y:8%} .fv__want{font-size:.8rem}
 }
 @media (prefers-reduced-motion:reduce){.is-build .fv__cols+.fv__row .fv__c .fv__j{animation:none!important}}
+.fv__hero .is-dare{margin:9px 0 0;padding-block:5px;border-radius:16px;line-height:1.2;white-space:normal}   /* from a card in the group chat: "Maya got 78. Beat it." */

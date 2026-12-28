@@ -83,6 +83,7 @@
     if (d && d.broken){ note("That link is broken", "Something got lost on the way. Ask for it again, or show them how it's done."); dare = null; return start(); }
     if (d) return dared(d, my, hero);
     hero("Perfect season", (lg === "nba" ? "Five spins, five legends. " : "Six spins, six picks. ") + "Fill all five bars and nobody beats you.");
+    const foe = todays(lg) || (EX.q.get("league") || lg) !== lg ? null : AR.dare(); if (foe && foe.score <= games(lg)) $("pf-hero").querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, foe.name + " went ", el("b", null, foe.score + " and " + (games(lg) - foe.score)), ". Beat it.")));      /* from a card in the group chat: ?beat=71&from=Maya */
     const t = todays(lg), open = S.live["t-" + lg], other = S.live.x && S.live.x.lg === lg ? S.live.x : null, fresh = open && open.day === AR.day();
     const say = el("p", "pf-say"), play = () => begin("today"), free = () => other ? enter("x") : begin("free"), goBtn = t ? big(other ? "Keep going" : "Free play", other ? (other.top ? "Beat " + other.top : "Your open run") : "New spins every time", free) : big(fresh ? "Keep going" : "Play today", fresh ? "Your run is still open" : "One try. Same spins for all", fresh ? () => enter("t-" + lg) : play);
     AR.fill("pf-cabin", cabin(lg, {w:games(lg), l:0, word:"Can you go", go:goBtn})); goBtn.disabled = false;
@@ -165,7 +166,7 @@
       gone ? h("section", "pan pf-gone", el("h2", null, "The one that got away"), h("div", "pf-gone__p", h("span", "is-took", man(D, gone.took)), h("span", "pf-gone__a", ico("next")), h("span", "is-left", man(D, gone.left)), h("b", "pf-gone__n n", "+" + gone.more, el("small", null, gone.more === 1 ? "win" : "wins"))), el("p", null, cap(said(D, gone.left)) + " instead of " + said(D, gone.took) + " was worth " + AR.plural(gone.more, "more win") + ".")) : null,
       h("div", "pf-pics", AR.btnIco("out", "Get the picture", "btn btn--ghost", () => picture(D, run, men, R)), group ? btn("Change my name", "btn btn--ghost", () => ask(run, () => result(k))) : null), Object.assign(h("div", ""), {id:"pf-prize"}), today ? after(D, lg, R) : waits(lg));
     try { history.replaceState({pf:{res:k}}, "", link(run).slice(location.origin.length)); } catch (_) {}      /* whoever copies the address sends the dare */
-    box.replaceChildren(h("div", "pf-left", card), side, cta); AR.speak(W.title + ". " + rec(R) + ". " + W.line);
+    box.replaceChildren(h("div", "pf-left", card, today ? AR.dare({k:"perfect", lg, n:rec(R)}) : null), side, cta); AR.speak(W.title + ". " + rec(R) + ". " + W.line);
     if (fresh && !calm()){ card.classList.add("is-new"); if (!R.l) AR.confetti(220, ["#FFD25E", "#F5A81C", "#FFFFFF", "#FFF3C8"]); else if (T === "great") AR.confetti(90); if (out) setTimeout(() => { if (my === turn){ snd("stamp"); AR.buzz(30); } }, 1100); }
   }
   const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
