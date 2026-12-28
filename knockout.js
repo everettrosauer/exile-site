@@ -45,7 +45,7 @@
     pace();
   }
   /* week-brain.js: what has to happen, who sent you home, how likely it was, and the pop out with your own words. Without it the page only says less */
-  const W_ = () => window.WEEK || null, speak = how => W_() && W_().speak(how, {g:S.group, b:S.board, me:S.group.rows.concat(S.group.exile || []).find(x => x.me), nba:sport === "nba", key:W_().key(S), url:linkOf(S.group), done:() => ping("card"), after:() => S && paint()});
+  const W_ = () => window.WEEK || null, speak = async how => (["cut", "ghost", "exile"].includes(how) && !window.ISLE && await new Promise(ok => { const x = EX.el("script"); x.src = "/isle-brain.js"; x.onload = x.onerror = ok; setTimeout(ok, 1500); document.head.append(x); }), S && S.group && W_()) && W_().speak(how, {say:["cut", "ghost", "exile"].includes(how) && window.ISLE && window.ISLE.deal ? window.ISLE.deal(S, box.get(own("foe"))) : null, g:S.group, b:S.board, me:S.group.rows.concat(S.group.exile || []).find(x => x.me), nba:sport === "nba", key:W_().key(S), url:linkOf(S.group), done:() => ping("card"), after:() => S && paint()});
   const copy = () => { if (my()) box.set(own("mine"), {b:S.board.id, at:Date.now(), picks:my().picks.map(p => { const l = line(p.l), v = l && AR.view(l); return l && {b:S.board.id, l:l.id, s:p.s, league:sport, kind:l.kind, who:l.who, label:l.label, t:l.card ? l.card.t : l.kind === "spread" ? v.mine : (l.teams || [])[0], num:l.card ? l.card.n : "", teams:l.teams, starts:l.starts, what:l.kind === "prop" ? AR.stat(l.what) : l.what, say:l.kind === "spread" ? AR.word(l, p.s) : AR.word(l, p.s) + " " + l.line}; }).filter(Boolean)}); };      /* a copy for the scores page */
   const tapping0 = () => !!(S && S.board && tapping() && mine.length);
   function take(out, fresh){

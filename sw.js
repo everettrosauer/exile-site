@@ -15,7 +15,10 @@
    from a newer deploy. Two pages kept before and after a deploy each keep their own files. That is why there is no "copy first,
    refresh later" and no fallback for single scripts: a page is all network or all copy.
 
-   KILL SWITCH. Set OFF to true and deploy. Browsers look at this file on every visit (it is never cached, see shell.js), the new one takes over at
+   Names with a print. Since build/build.mjs a file's address says which one it is (/arena.js?v=4f3a9c21), and the page's HTML says which ones it wants. So an edition is as new as its HTML: the same HTML means
+   there is nothing to fetch and nothing to look at. Editions from before that (and a folder that is served without the build) have plain names, and are kept and looked at the old way: every file by its bytes.
+
+   KILL SWITCH. Set OFF to true and deploy. The pages ask for this file under its print (shell.js), so the next page somebody opens brings the new one. It takes over at
    once, throws all copies away, turns the pings of this phone off and removes itself. Nobody has to do anything, open pages keep running. The next page
    with push.js then has the phone forgotten on the other end too (it reads the line with OFF in this file, so leave that line as it is). Do not just delete the file:
    a 404 leaves the old worker in place. (On the page side the same: shell:false in config.js.)
@@ -29,6 +32,7 @@ const ALONE = ["kick", "threes", "rookie", "drill", "rewind"];                  
 const SETS = {perfect:["/perfect-nba.json", "/perfect-nfl.json"], rewind:["/rewind-tapes.json"]};      /* the lists of a page that was never opened. An open one names the ones it has used (shell.js) */
 const TYPE = {json:"application/json; charset=utf-8", html:"text/html; charset=utf-8", js:"text/javascript; charset=utf-8", css:"text/css; charset=utf-8", svg:"image/svg+xml", png:"image/png", woff2:"font/woff2"};
 const MAY = /^\/(?:[\w-]+\.(?:js|css|json)|vendor\/[\w.-]+\.js|fonts\/[\w.-]+\.woff2|app\/[\w.-]+\.(?:js|css|svg|png))$/;      /* what may be part of an edition. The PDFs in /print never are: whoever wants one saves it */
+const V = /^([^?]+)(?:\?v=(\w+))?$/, bare = f => (V.exec(f) || [])[1] || "", printOf = f => (V.exec(f) || [])[2] || "", may = f => MAY.test(bare(f)), printed = html => /<script\b[^>]*\bsrc="\/[\w-]+\.js\?v=\w+"/.test(html);
 const isList = f => f.endsWith(".json");                            /* the players of /perfect: a new list is not a new version of the page, so it does not count for the id of an edition */
 const pageOf = u => { const m = /^\/([a-z]+(?:-[a-z]+)*)$/.exec(u.pathname), p = u.pathname === "/" ? "home" : m && m[1]; return p && PAGES.has(p) ? p : null; }, urlOf = p => p === "home" ? "/" : "/" + p;
 
@@ -48,7 +52,7 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
 self.addEventListener("fetch", e => {
   if (OFF || e.request.method !== "GET") return; const u = new URL(e.request.url); if (u.origin !== location.origin) return;
   if (e.request.mode === "navigate"){ const p = pageOf(u); if (p) e.respondWith(page(e, p)); return; }
-  if (u.pathname.startsWith(AT)) e.respondWith(piece(u.pathname.slice(AT.length)));
+  if (u.pathname.startsWith(AT)) e.respondWith(piece(u.pathname.slice(AT.length) + u.search));
 });
 const fresh = new Map();                                            /* the HTML that just went by, for the edition that is about to be kept */
 async function page(e, p){
@@ -64,34 +68,39 @@ async function offline(){ const r = await record("offline"); return r ? serve("o
 
 /* ---------- editions: <page> is a note {id, at, html, files:{"/arena.js":"<hash>.js"}}, f/<hash>.js is a file. Same bytes are kept once ---------- */
 const box = () => caches.open(KEPT), hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].slice(0, 9).map(x => x.toString(16).padStart(2, "0")).join("");
-const record = async p => { try { const r = await (await box()).match(AT + "note/" + p); return r ? await r.json() : null; } catch (_) { return null; } };
+const record = async p => { try { const r = await (await box()).match(AT + "note/" + p), n = r ? await r.json() : null; return n && [...n.html.matchAll(/\bsrc="(\/[\w-]+\.js\?v=\w+)"/g)].every(m => n.files[m[1]]) ? n : null; } catch (_) { return null; } };      /* a page whose files are not all here is no copy */
 const esc = p => AT + p;
 const serve = (p, had) => {
-  const html = had.html.replace(/<html\b/, '<html data-kept="' + had.at + '"').replace(/\b(src|href)="(\/[^"]+)"/g, (all, a, f) => had.files[f] ? a + '="' + esc(p) + f + '"' : all).replace(/url\("(\/[^"]+)"\)/g, (all, f) => had.files[f] ? 'url("' + esc(p) + f + '")' : all)
-    .replace(/(<script\b[^>]*\/arena\.js"[^>]*><\/script>)/, (all) => had.files["/app/kept.js"] ? all + '\n<script defer src="' + esc(p) + '/app/kept.js"></script>' : all);      /* remembers the last answers of the server, see there */
+  const kept = had.files["/app/kept.js"] && '<script defer src="' + esc(p) + '/app/kept.js', html = had.html.replace(/<html\b/, '<html data-kept="' + had.at + '"').replace(/\b(src|href)="(\/[^"]+)"/g, (all, a, f) => had.files[f] ? a + '="' + esc(p) + f + '"' : all).replace(/url\("(\/[^"]+)"\)/g, (all, f) => had.files[f] ? 'url("' + esc(p) + f + '")' : all)
+    .replace(/<script\b[^>]*\bdata-run\b/, all => kept ? kept + '?shelf"></script>\n' + all : all).replace(/(<script\b[^>]*\/arena\.js(?:\?v=\w+)?"[^>]*><\/script>)/, all => kept ? all + "\n" + kept + '"></script>' : all);      /* remembers the last answers of the server, see there. In a pack arena.js is run by the page's own pack, so this one waits on the shelf too */
   return new Response(html, {headers:{"Content-Type":TYPE.html, "Cache-Control":"no-store", "X-Exile":"kept"}});
 };
 async function piece(rest){
-  const i = rest.indexOf("/"), p = rest.slice(0, i), f = rest.slice(i), had = await record(p), k = had && had.files[f], r = k && await (await box()).match(AT + "f/" + k);
+  const i = rest.indexOf("/"), p = rest.slice(0, i), shelf = rest.endsWith("?shelf"), f = rest.slice(i).replace(/\?shelf$/, ""), had = await record(p), k = had && had.files[f], r = k && await (await box()).match(AT + "f/" + k);
   if (!r) return isList(f) && MAY.test(f) ? fetch(f).catch(() => new Response("", {status:404})) : new Response("", {status:404}); const x = k.split(".").pop(), head = {"Content-Type":TYPE[x] || "application/octet-stream", "Cache-Control":"no-store"};
   if (x !== "js" && x !== "css") return new Response(await r.blob(), {headers:head});
-  const lists = Object.keys(had.files).filter(isList); return new Response((await r.text()).replace(/(["'(])(\/[\w./-]+)(?=["')])/g, (all, q, a) => had.files[a] || (a.endsWith("-") && lists.some(f => f.startsWith(a))) ? q + esc(p) + a : all), {headers:head});      /* fonts in a style, scripts a script loads later, a list whose name is put together ("/perfect-" + league + ".json") */
+  const lists = Object.keys(had.files).filter(isList), t = (await r.text()).replace(/(["'(])(\/[\w./-]+(?:\?v=\w+)?)(?=["')])/g, (all, q, a) => had.files[a] || (a.endsWith("-") && lists.some(f => f.startsWith(a))) ? q + esc(p) + a : all); return new Response(shelf ? 'XF.f["' + f + '"]=function(){\n' + t + "\n};" : t, {headers:head});      /* fonts in a style, scripts a script loads later, a list whose name is put together ("/perfect-" + league + ".json") */
 }
 
 /* Look at the page as it is on the network now and say its edition's id. store: keep it. how: "default" takes the bytes the page just ran with, "no-cache" asks the server. */
 const EXTRA = ["/art2.js", "/shell.js", "/shell.css", "/app/kept.js", "/fonts/saira-latin-900-italic.woff2", "/fonts/sora.woff2", "/fonts/saira-condensed-latin-800-normal.woff2", "/fonts/saira-condensed-latin-600-normal.woff2"];
-async function edition(p, how, store, more, html){
+async function edition(p, how, store, more, html, had){
   if (!html){ const r = await fetch(urlOf(p), {cache:how}); if (!r.ok) throw new Error("no page"); html = await r.text(); }
-  const list = [...html.matchAll(/\b(?:src|href)="(\/[^"?#]+)"/g)].map(m => m[1]).concat(p === "offline" ? [] : EXTRA, more || []).filter((f, i, a) => MAY.test(f) && a.indexOf(f) === i && (store || !isList(f))), files = {}, got = new Map();
-  await Promise.all(list.map(async f => { const r = await fetch(f, {cache:how}); if (!r.ok || r.redirected){ if (EXTRA.includes(f) || !html.includes('"' + f + '"')) return; throw new Error("missing " + f); } const b = await r.arrayBuffer(), k = await hex(b) + "." + f.split(".").pop(); files[f] = k; got.set(k, b); }));
-  const id = await hex(new TextEncoder().encode(html + JSON.stringify(Object.keys(files).filter(f => !isList(f)).sort().map(f => f + files[f]))));
-  if (store){ const c = await box(), had = await record(p); if (!had || had.id !== id || Object.keys(files).some(f => files[f] !== had.files[f])) for (const [k, b] of got) if (!await c.match(AT + "f/" + k)) await c.put(AT + "f/" + k, new Response(b)); await c.put(AT + "note/" + p, new Response(JSON.stringify({id, at:new Date().toISOString(), html, files}))); }
+  const full = printed(html), all = (more || []).filter(f => isList(f) || !full || printOf(f)); let id = full ? await hex(new TextEncoder().encode(html)) : "";      /* full: the names have prints. Then the HTML alone says which version this is: one request, not thirty */
+  if (full && !store) return id; const note = files => box().then(c => c.put(AT + "note/" + p, new Response(JSON.stringify({id, at:new Date().toISOString(), html, files}))));
+  if (full && had && had.id === id && all.every(f => !may(f) || had.files[f])){ await note(had.files); return id; }      /* nothing new: only the time is written down */
+  const named = [...html.matchAll(/\b(?:src|href)="(\/[^"#]+)"/g)].map(m => m[1]), files = full && had && had.id === id ? Object.assign({}, had.files) : {}, got = new Map(), texts = [], list = named.concat(all, p === "offline" || full ? [] : EXTRA).filter((f, i, a) => may(f) && a.indexOf(f) === i && (store || !isList(f)));
+  const take = async f => { if (files[f]) return; const r = await fetch(f, {cache:how}); if (!r.ok || r.redirected){ if (EXTRA.includes(f) || !html.includes('"' + f + '"')) return; throw new Error("missing " + f); } const b = await r.arrayBuffer(), k = await hex(b) + "." + bare(f).split(".").pop(), v = printOf(f), t = /\.(js|css)$/.test(bare(f)) ? new TextDecoder().decode(b) : ""; if (v && !t.includes('"' + v + '"')) throw new Error("another version of " + f); files[f] = k; got.set(k, b); if (/\.js$/.test(bare(f))) texts.push(t); };
+  await Promise.all(list.map(take));
+  if (full && p !== "offline") for (let left = EXTRA, i = 0; left.length && i < 3; i++){ const now = left.map(f => [f, /^\/[\w-]+\.(js|css)$/.test(f) ? texts.map(t => t.split('"' + f + "?v=")[1]).filter(Boolean).map(t => f + "?v=" + /^\w*/.exec(t)[0])[0] : f]); left = now.filter(x => !x[1]).map(x => x[0]); await Promise.all(now.map(x => x[1]).filter(Boolean).map(f => take(f).catch(() => {}))); }      /* what the scripts of this very edition call them: shell.js is named in the kit, shell.css in shell.js */
+  if (!full) id = await hex(new TextEncoder().encode(html + JSON.stringify(Object.keys(files).filter(f => !isList(f)).sort().map(f => f + files[f]))));
+  if (store){ const c = await box(); if (!had || had.id !== id || Object.keys(files).some(f => files[f] !== had.files[f])) for (const [k, b] of got) if (!await c.match(AT + "f/" + k)) await c.put(AT + "f/" + k, new Response(b)); await note(files); }
   return id;
 }
 let busy = Promise.resolve(); const inLine = fn => { const p = busy.then(fn, fn); busy = p.catch(() => {}); return p; };      /* one at a time, so the tidying never throws away a file that is about to be used */
 const keep = (p, more) => inLine(async () => {
-  const had = await record(p), html = fresh.get(p); fresh.delete(p); const id = await edition(p, "default", true, (more || []).concat(had ? Object.keys(had.files).filter(isList) : []), html);      /* a list from an earlier visit stays */
-   if (had && had.id === id) return id;      /* nothing new: the time was written down, that is all */
+  const had = await record(p), html = fresh.get(p); fresh.delete(p); const id = await edition(p, "default", true, (more || []).concat(had ? Object.keys(had.files).filter(isList) : []), html, had);      /* a list from an earlier visit stays */
+  if (had && had.id === id) return id;      /* nothing new: the time was written down, that is all */
   const c = await box(), notes = (await c.keys()).filter(r => r.url.includes(AT + "note/")), used = new Set();
   for (const n of notes) Object.values((await (await c.match(n)).json()).files).forEach(k => used.add(k));
   for (const r of await c.keys()){ const i = r.url.indexOf(AT + "f/"); if (i > 0 && !used.has(r.url.slice(i + AT.length + 2))) await c.delete(r); } return id;
@@ -100,7 +109,7 @@ const keep = (p, more) => inLine(async () => {
 /* ---------- what shell.js asks ---------- */
 self.addEventListener("message", e => {
   const d = e.data || {}, say = x => { if (e.ports && e.ports[0]) e.ports[0].postMessage(x); }; if (OFF || !d.do) return; const p = String(d.page || "");
-  if (d.do === "keep" && PAGES.has(p)) e.waitUntil(keep(p, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})).then(async () => { const o = await record("offline"); if (!o || Date.now() - Date.parse(o.at) > 864e5) await keep("offline").catch(() => {}); if (!d.thrifty) for (const q of ALONE){ const h = await record(q); if (q !== p && (!h || Date.now() - Date.parse(h.at) > 7 * 864e5)) await keep(q, SETS[q]).catch(() => {}); } }));
+  if ((d.do === "hold" || d.do === "keep") && PAGES.has(p)) e.waitUntil(keep(p, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})).then(async () => { const o = await record("offline"); if (!o || Date.now() - Date.parse(o.at) > 7 * 864e5) await keep("offline").catch(() => {}); if (!d.thrifty) for (const q of ALONE){ const h = await record(q); if (q !== p && (!h || Date.now() - Date.parse(h.at) > 30 * 864e5)) await keep(q, SETS[q]).catch(() => {}); } }));      /* "keep" is what a tab from before the prints says, "hold" what shell.js says now: a worker from before the prints does not know it, and that is right, it would keep the page with holes. The five of ALONE: about 16 requests once, then five a month */
   if (d.do === "look" && PAGES.has(p)) e.waitUntil(edition(p, "no-cache", false, Array.isArray(d.more) ? d.more.map(String) : []).then(id => say({id}), () => say({id:null})));      /* is there a new version of the page that is open? */
   if (d.do === "all") e.waitUntil((async () => { for (const q of PAGES) if (!await record(q)) await keep(q, SETS[q]).catch(() => {}); say({id:"all"}); })());      /* Exile on the home screen: every page works on the plane, also the ones not opened yet */
 });

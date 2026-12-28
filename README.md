@@ -1,6 +1,6 @@
 # Exile site
 
-Static site for Exile. No build step. Vercel serves the files as they are.
+Static site for Exile. The files in this folder are the site: open one, change it, look at it, nothing to install. When it goes live Vercel runs `node build/build.mjs` once and serves what that leaves in `out/`: the same files, with a print behind every script and style (`/table.js?v=4f3a9c21`) and the ones every page shares in one pack, so a second visit asks for the page and nothing else. How it works and how to switch it off stands on top of that file.
 
 Exile is a free sports pick league for friends, built around the NFL playoffs. Football and basketball lead, and any sport works. Each manager brings three picks a week: screenshots of bets or parlays they already made in any sportsbook or pick app. All three count the same. Every pick is read from a screenshot, followed live from public data and scored 0 to 100, so a week is out of 300. Managers face off head to head each week, and last place gets exiled.
 

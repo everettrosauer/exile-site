@@ -1,0 +1,85 @@
+/* What stands where on /group, and why. A group is a home and not a feed: whoever opens it on a Tuesday at noon wants something else than on a Sunday at kickoff. This file knows the
+   moment, says in two short sentences where I stand, what has changed since I was here, and which parts of the page are open. Everything else is one line that opens on a tap.
+     ORDER.moment(f)          the name of the moment, one of the keys of TABLE
+     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true}
+     ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
+     ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
+     f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, on, over, hush, counted, can: it can still be picked, fresh: my first
+       minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names],
+       men:[ids], pk:[ids who picked], under:[ids below the line], three:[ids with 3 of 3], tonight:{at, end}|null, when(iso) the words for a time}
+   No page in here: node runs it (tests/group/order.mjs). */
+(function(root){
+  "use strict";
+  const MIN = 6e4, H = 36e5, T = Date.parse;
+  /* the table: the moment, and the parts that have something to say then. What is not named stands further down, folded, in the chapter it belongs to */
+  const TABLE = {
+    alone:["do", "tonight"],                        /* just me */
+    fresh:["race", "week", "stakes"],               /* I came in a minute ago: who is here, whom do I play, what can happen to me */
+    todo:["week", "stakes", "race"],                /* the board is up, my three are missing */
+    ready:["stakes", "week", "race"],               /* mine are in, nothing has started: now it is about the others */
+    live:["race", "week", "stakes"],                /* games on, I am over the line */
+    low:["race", "stakes", "week"],                 /* games on, I am below it: how far, what I would have to do, and at least I beat Jake */
+    sea:["race", "isle", "week"],                   /* games on, I am in exile and swimming */
+    isle:["isle", "week", "pot"],                   /* in exile, before the games */
+    hush:[],                                        /* it is counted and I have not seen it: nothing here gives it away */
+    after:["past", "isle", "table"],                /* the night of the count */
+    idle:["tonight", "pot", "table"]                /* nothing on: what the group does together today */
+  };
+  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "fresh"], AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
+  const list = (L, max) => { const l = L.length > (max || 3) ? L.slice(0, (max || 3) - 1).concat(L.length - (max || 3) + 1 + " more") : L; return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
+
+  function moment(f){
+    const me = f.me; if (f.players < 2) return "alone"; if (f.hush) return "hush"; if (!f.b) return me && me.zone === "out" ? "isle" : "idle";
+    if (f.over) return f.counted && f.now - T(f.b.last) > AWAY ? "idle" : "after"; if (f.on) return !me || !["low", "out"].includes(me.zone) ? "live" : me.zone === "low" ? "low" : "sea";
+    if (me && me.zone === "out") return "isle"; if (me && !me.picked && f.can) return f.fresh ? "fresh" : "todo"; return "ready";
+  }
+  /* two things pull a part up, whatever the moment is: a show that starts soon, and somebody who calls the whole chat out */
+  function plan(k, f, o){
+    o = o || {}; const has = x => !o.have || o.have.includes(x), mine = o.mine || {}, soon = f.tonight && f.now < f.tonight.end && f.tonight.at - f.now < (NIGHT.includes(k) ? 3 : 1) * H, now = (TABLE[k] || TABLE.ready).slice();
+    const m = f.me; if (m && !f.on && !f.hush && !f.champion && k !== "alone" && (m.zone === "out" || ["cut", "ghost", "exile"].includes(m.how))) now.splice(0, now.length, ...["isle"].concat(now.filter(x => x !== "isle")).slice(0, 3));      /* whoever went home lives on the island, and that is where their page starts: last words, the ghosts, the way back. Once games are on the line comes first */
+    if (soon && k !== "hush" && !now.includes("tonight")){ if (NIGHT.includes(k)) now.unshift("tonight"); else now.splice(1, 0, "tonight"); } if (o.fight && k !== "hush" && !now.includes("rivals")) now.splice(Math.min(2, now.length), 0, "rivals");
+    const up = now.filter(x => has(x) && mine[x] !== 0); return {k, now:up, rest:CHAPTERS.map(([c, L]) => [c, L.filter(x => has(x) && !up.includes(x))]), open:x => up.includes(x) || !!o.all || mine[x] === 1};
+  }
+
+  /* ---------- where I stand ---------- */
+  const HOW = {stay:["blue", "You survived", "smug"], win:["gold", "You won it all", "smug"], cut:["red", "You got exiled", "dead"], ghost:["red", "You forgot to pick", "sleep"], lost:["red", "So close", "sad"], back:["gold", "You are back", "smug"], exile:["sea", "Still in exile", "sad"]};
+  function me(f){
+    const m = f.me, k = moment(f), W = f.when || String, x = f.next, soon = f.b && T(f.b.first) - f.now, away = !x ? "The season is over." : T(x.opens) <= f.now ? x.name + " goes up any minute." : x.name + " opens " + W(x.opens) + ".", out = (tone, word, line, mood) => ({k, tone, word, line, mood}), back = f.back > 1 ? "The best " + f.back + " down here get back in." : "The best one down here gets back in.", zz = f.asleep || [];
+    if (k === "alone") return out("blue", "Just you", "That makes you the champion and the loser. Bring somebody.", "hope");
+    if (k === "hush") return out("dark", "It's decided", f.champion ? "One of you won it all. Look before somebody tells you." : f.goes ? (f.goes === 1 ? "One goes home." : f.goes + " go home.") + " Look before somebody tells you." : "Look before somebody tells you.", "hope");
+    if (f.over && !f.counted) return out("blue", "Counting", "The games are over. The final table is on its way.", "hope");
+    if (f.over && m && m.how){ const h = HOW[m.how] || HOW.stay, late = k === "idle"; return out(late && h[0] === "red" ? "sea" : h[0], late && m.how === "stay" ? "Still in" : late && ["cut", "ghost"].includes(m.how) ? "On the island" : h[1], ["cut", "ghost", "exile"].includes(m.how) ? (x && x.new_run ? "Then everybody is back in. " : "Next one is your way back. ") + away : m.how === "stay" ? (f.left ? f.left + " left. " : "") + away : away, late && h[2] === "dead" ? "hope" : h[2]); }
+    if (!f.b) return out(m && m.zone === "out" ? "sea" : "blue", m && m.zone === "out" ? "On the island" : x ? "Day off" : "That's it", x ? away : "The season is over. See you next season.", x ? "happy" : "smug");
+    if (f.over) return out("blue", "It's over", f.goes ? away : "Nobody picked, so nobody went home. " + away, "happy");
+    if (!m) return out("blue", "Look around", away, "happy");
+    if (f.on){
+      const left = m.left === undefined ? "" : m.left ? s_(m.left, "pick") + " to go." : "All your picks are done.", ch = m.chance === null || m.chance === undefined ? "" : pc(m.chance);
+      if (m.zone === "out") return m.picked ? out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "Lost at sea", (ch ? ch + " to get back in. " : back + " ") + left, "hope") : out("sea", "Still in exile", "You never picked, so you stay a while.", "sleep");
+      if (!m.picked) return out("red", "No picks", "No picks is a ticket to the island.", "sleep");
+      if (m.zone === "low") return out("red", "In danger", (ch ? f.b.final ? pc(1 - m.chance) + " to win it. " : ch + " to go home. " : "") + (m.left ? (m.left === 1 ? "Your last pick has to hit." : "One more hit can save you.") : "Now somebody else has to miss."), "panic");
+      return m.lead ? out("gold", "On top", (f.b.final ? "Only one gets out alive. " : "Everybody roots against you. ") + left, "smug") : out("blue", m.left ? "Safe for now" : "Looking good", (ch && !f.b.final && m.chance >= .05 ? ch + " to go home. " : f.b.final ? "Only one gets out alive. " : "") + left, "happy");
+    }
+    if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
+    if (!m.picked && f.can){
+      if (soon < 3 * H) return out("red", "Last call", "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
+      return f.fresh ? out("blue", "You're in", "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
+    }
+    const home = f.b.final ? "Only one gets out alive." : f.cut === 1 ? "One of you goes home." : f.cut + " of you go home.";
+    return m.picked ? out("ok", "You're set", zz.length ? list(zz) + (zz.length > 1 ? " are" : " is") + " still asleep." : "Everybody is in. " + home, "smug") : out("blue", "Too late", "This board is closed for new picks.", "sad");
+  }
+
+  /* ---------- what is new since I was here ---------- */
+  const snap = f => ({at:f.now, b:f.b ? f.b.id : "", st:!f.b ? "" : f.over ? f.counted ? "done" : "over" : f.on ? "on" : "up", men:f.men || [], pk:f.pk || [], low:f.on ? f.under || [] : [], three:f.three || [], out:(f.home || [])});
+  /* was: a snap from before. is: the one of now. Nothing about a result as long as f.hush */
+  function news(was, is, f){
+    if (!was) return []; const N = [], add = (w, k, t, who, go) => N.push({w, k, t, who:who || [], go}), nm = f.name || String, gone = L => L.filter(x => x !== f.my), new_ = (a, b) => gone(a.filter(x => !(b || []).includes(x))), same = was.b === is.b, say = (L, one_, more) => list(L.map(nm)) + (L.length > 1 ? more : one_);
+    const joined = new_(is.men, was.men); if (was.men.length && joined.length) add(85, "join", say(joined, " just joined", " just joined"), joined, "stage");
+    if (f.hush) return N;
+    if (!same && is.b && is.st === "up") add(f.me && !f.me.picked ? 95 : 60, "board", f.b.name + " is up", [], "pick");
+    if (is.st === "done" && (was.st !== "done" || !same)){ const g = (f.home || []); if (g.length) add(92, "exiled", list(g.map(x => x === f.my ? "You" : nm(x))) + " got exiled", g, "past"); }
+    if (is.st === "on"){ if (!same || was.st !== "on") add(70, "live", "The games are on", [], "race"); else { const fell = new_(is.low, was.low), up = gone((was.low || []).filter(x => !is.low.includes(x))); if (fell.length) add(88, "fell", say(fell, " dropped below the line", " dropped below the line"), fell, "race"); if (up.length) add(64, "up", say(up, " climbed back over the line", " climbed back over the line"), up, "race"); } const t = new_(is.three, same ? was.three : []); if (t.length) add(80, "three", say(t, " went 3 for 3", " went 3 for 3"), t, "race"); }
+    if (is.st === "up"){ const p = new_(is.pk, same ? was.pk : []); if (p.length) add(p.length > 1 ? 66 : 58, "picked", p.length >= f.players - 1 && f.players > 2 ? "Everybody else picked" : say(p, " picked", " picked"), p, "stage"); }
+    return N.sort((a, b) => b.w - a.w);
+  }
+  const ORDER = {TABLE, CHAPTERS, moment, plan, me, snap, news, list, one}; root.ORDER = ORDER; if (typeof module !== "undefined" && module.exports) module.exports = ORDER;
+})(typeof window !== "undefined" ? window : globalThis);

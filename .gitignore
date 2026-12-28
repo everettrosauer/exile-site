@@ -1,0 +1,4 @@
+# what build/build.mjs makes
+out/
+node_modules/
+.vercel/
