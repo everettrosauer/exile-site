@@ -95,7 +95,7 @@
   let z = 0; rail.addEventListener("scroll", () => { clearTimeout(z); z = setTimeout(() => { if (WIDE.matches || making) return; const mid = rail.scrollLeft + rail.clientWidth / 2, r = three.filter(x => x.see.isConnected).sort((a, b) => Math.abs(a.see.offsetLeft + a.see.offsetWidth / 2 - mid) - Math.abs(b.see.offsetLeft + b.see.offsetWidth / 2 - mid))[0]; if (r && r !== now && (!now || now.day)) pick(r); }, 90); }, {passive:true});
 
   /* ---------- make more: every kind, new dice, three opening lines ---------- */
-  const M = {kind:"higher", league:"nba", hook:0, n:1}, ICON = {name:"path", rank:"blind", higher:"higher", five:"five", wrong:"wrongguy", exile:"exile", td:"reel", big:"big", night:""}; let one = null, begun = false;
+  const M = {kind:"higher", league:"nba", hook:0, n:1}, ICON = {name:"path", rank:"blind", higher:"higher", five:"five", wrong:"wrongguy", exile:"exile", td:"reel", big:"big", night:"", capsule:"capsule", fan:"fans"}; let one = null, begun = false;
   const deal = async () => { if (making === one && one.stop) one.stop.abort(); Q = Q.filter(r => r !== one); drawMore(); const f = await load(one, {kind:M.kind, league:M.league, seed:"more " + day + " " + M.kind + " " + M.league + " " + M.n, hook:M.hook}); drawMore(); if (f && now !== one && !making) pick(one); };
   function drawMore(){
     const K = PF.KINDS[M.kind], f = one.f && one.spec.kind === M.kind ? one.f : null, focus = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : "";

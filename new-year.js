@@ -1,0 +1,41 @@
+/* New Year's Eve on the front page: from noon on December 31 to noon on January 1, on the reader's own clock. start.js asks for this file only then, and nothing in here asks a server.
+     NYE.sky(box)   fireworks over the stadium, a canvas behind the words. They fly only while somebody can see them, and never with reduced motion
+     NYE.card()     the card of the day, always the same node: the time capsule (/capsule) with the clock to midnight, "Happy New Year" the moment it is over, and until noon a last chance
+   Who has a capsule on this phone (the store "capsules", capsule.js writes it) reads about that one. */
+(() => {
+  "use strict"; if (window.NYE || !window.AR) return;
+  const {el} = EX, {h, btn} = AR, calm = () => AR.CALM.matches, obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, HOUR = 36e5;
+  const midnight = () => { const d = new Date(AR.now()); return new Date(d.getFullYear() + (d.getMonth() ? 1 : 0), 0, 1).getTime(); };
+  const CSS = `.nye-sky{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}.stg>.nye-sky{height:auto;opacity:.5}
+.boss.nye{background:linear-gradient(180deg,#060B34 0,#13208A 44%,#2F46DE 100%);box-shadow:inset 0 0 0 1.5px rgba(255,210,94,.6),inset 0 2px 0 rgba(255,255,255,.35),0 28px 44px -22px rgba(2,6,32,1)}.nye>.nye-sky{z-index:0!important;opacity:.85}.nye::after{content:"";position:absolute;z-index:0;left:-10%;right:-10%;bottom:-64px;height:112px;border-radius:50% 50% 0 0/36% 36% 0 0;background:linear-gradient(180deg,#FFE3AE,#D99C74 60%)}
+.nye .nye__n{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px;margin:0;font:600 1rem/1.25 var(--ui)}.nye .nye__n b{color:#FFD25E;font:800 clamp(2.9rem,15vw,4.4rem)/.86 var(--num);font-variant-numeric:tabular-nums;text-shadow:0 3px 0 #060B34}.nye .boss__p{text-shadow:0 1px 6px rgba(6,11,52,.7)}.now .nye:not(:has(.nye__n)) .boss__q{min-height:130px}
+.nye--in{margin-top:30px}@media (min-width:1000px){.nye--in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:980px;margin-inline:auto}.nye--in.nye{padding:26px 150px 40px 28px;gap:10px 26px}.nye--in .boss__q,.nye--in .nye__n{grid-column:1}.nye--in .boss__p,.nye--in .boss__b{grid-column:2;margin-right:0!important}.nye--in .boss__p{grid-row:1;align-self:end}.nye--in .boss__b{grid-row:2;align-self:end}}`;
+  const dress = () => { if (document.getElementById("nye-css")) return; const s = el("style"); s.id = "nye-css"; s.textContent = CSS; document.head.append(s); };
+
+  /* ---------- fireworks. A rocket goes up, bursts, falls and is gone: at most four at a time, thirty pictures a second ---------- */
+  const COL = ["#FFD25E", "#8EA4FF", "#FF8D7E", "#45E7A2", "#FFFFFF", "#C9A6FF"], R = (a, b) => a + Math.random() * (b - a);
+  function sky(box, o){
+    if (!box || calm()) return null; dress(); o = Object.assign({low:.5, big:1, gap:1}, o); const c = el("canvas", "nye-sky"), x = c.getContext("2d"), B = []; let there = false, raf = 0, last = 0, due = .2, k = 1; c.setAttribute("aria-hidden", "true");
+    const svg = box.querySelector(":scope>svg"); if (svg) svg.after(c); else box.prepend(c);
+    const size = () => { const w = box.clientWidth; k = Math.min(1.5, devicePixelRatio || 1) * (w > 900 ? .7 : 1); c.width = Math.round(w * k); c.height = Math.round((o.tall || box.clientHeight) * k); if (o.tall) c.style.height = o.tall + "px"; };
+    const up = at => { const w = c.width, t = c.height; B.push({x:at === undefined ? w * R(.06, .94) : w * at, y:t * R(.1, o.low), r:Math.min(w, t * 1.6) * R(.13, .23) * o.big, t:-.55, a:R(0, 6), c:COL[Math.floor(R(0, 6))], d:COL[Math.floor(R(0, 6))]}); };
+    const draw = dt => { x.clearRect(0, 0, c.width, c.height); x.lineCap = "round"; for (let i = B.length - 1; i >= 0; i--){ const b = B[i]; b.t += dt; if (b.t < 0){ const q = 1 + b.t / .55, y = c.height + (b.y - c.height) * (1 - (1 - q) * (1 - q)); x.globalAlpha = .9; x.strokeStyle = "#FFF3C9"; x.lineWidth = 2.4 * k; x.beginPath(); x.moveTo(b.x, y); x.lineTo(b.x, y + 16 * k * (1.3 - q)); x.stroke(); continue; } const q = b.t / 1.5; if (q >= 1){ B.splice(i, 1); continue; }
+        const e = 1 - Math.pow(1 - q, 3), n = 20, f = q * q * b.r * .34; if (q < .14){ const g = x.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r); g.addColorStop(0, "rgba(255,255,255,.8)"); g.addColorStop(1, "rgba(255,244,214,0)"); x.globalAlpha = 1 - q / .14; x.fillStyle = g; x.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2); } x.globalAlpha = 1 - q * q; for (let j = 0; j < n * 2; j++){ const a = b.a + j / n * Math.PI, z = b.r * e * (j % 2 ? .55 : 1), y = z * (.68 + .26 * q); x.strokeStyle = j % 2 ? b.d : b.c; x.lineWidth = Math.max(1, (1 - q) * 4.4 * k); x.beginPath(); x.moveTo(b.x + Math.cos(a) * y, b.y + Math.sin(a) * y + f); x.lineTo(b.x + Math.cos(a) * z, b.y + Math.sin(a) * z + f); x.stroke(); } } x.globalAlpha = 1; };
+    const step = ts => { raf = 0; if (!there || document.hidden || !c.isConnected){ last = 0; return; } const dt = last ? (ts - last) / 1000 : 0; if (!last || dt > .031){ last = ts; const d = Math.min(.08, dt); due -= d; if (due < 0 && B.length < 4){ up(); due = R(.55, 1.5) * o.gap; } draw(d); } raf = requestAnimationFrame(step); }, go = () => { if (!raf && there && !document.hidden) raf = requestAnimationFrame(step); };
+    size(); addEventListener("resize", size); document.addEventListener("visibilitychange", go); if (window.IntersectionObserver) new IntersectionObserver(l => { there = l[l.length - 1].isIntersecting; if (there && !c.width) size(); go(); }).observe(c); else { there = true; go(); }
+    return {fire(n){ for (let i = 0; i < n; i++) setTimeout(() => { up((i % 5 + .5) / 5); go(); }, i * 160); }};
+  }
+
+  /* ---------- the card ---------- */
+  let node = null, air = null; const link = (to, cls, t) => { const a = el("a", cls, t); a.href = to; return a; };
+  const own = () => Object.entries(obj(obj(AR.store.get("capsules")).list)).map(([id, e]) => Object.assign({id}, obj(e))).filter(x => /^[a-z2-9]{8}$/.test(x.id) && Number(x.shut) > 0).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0))[0] || null;
+  function fill(loud){
+    const t = midnight(), late = AR.now() - t, mine = own(), open = mine && mine.shut > AR.now(), to = mine ? "/capsule#my=" + mine.id : "/capsule", H = el("h2", "boss__q"), n = mine ? Number(mine.n) || 1 : 0, b = el("b", "n"); let say, act, clock = null;
+    if (late < 0){ AR.loud(H, open ? "Yours is still open." : mine ? "The lid is on." : "Say it before midnight."); say = open ? (n > 1 ? n + " are in. " : "Only you are in. ") + "Who else dares?" : mine ? "Seven calls, sealed. Nobody changes a word now." : "Seven calls each, one tap at a time. In a year we see who was right."; act = open ? "Bring the others" : mine ? "Look at it" : "Put mine in"; if (!mine || open) clock = h("p", "nye__n", AR.count(b, new Date(open ? Math.min(mine.shut, t) : t).toISOString(), () => { fill(true); }), el("span", null, "until the lid goes on")); }
+    else { AR.loud(H, "Happy New Year."); say = open ? "Yours is still open. Bring the last ones in." : mine ? "The lid is on. We open it in a year." : late < HOUR ? "The lid is on. Late? Bury yours today." : "Late is fine. Bury your seven calls today, we open them in a year."; act = open ? "Bring the others" : mine ? "Look at it" : "Put mine in"; }
+    const sky_ = node.querySelector(".nye-sky"), g = h("div", "boss__g"), k = n => { if (window.STK) return g.replaceChildren(AR.sticker("capsule")); if (n) setTimeout(k, 400, n - 1); }; k(40); node.replaceChildren(...[sky_, g, H, clock, el("p", "boss__p", say), h("div", "boss__b", link(to, "btn is-go btn--loud", act))].filter(Boolean));
+    if (loud){ if (air) air.fire(9); AR.speak("Happy New Year."); if (!calm() && node.isConnected){ AR.confetti(140, ["#FFD25E", "#FFF3BF", "#fff", "#8EA4FF"]); H.animate([{transform:"scale(1.5) rotate(-3deg)", opacity:0}, {transform:"none", opacity:1}], {duration:360, easing:"cubic-bezier(.2,1.3,.4,1)"}); } }
+  }
+  const card = cls => { if (!node){ dress(); node = h("div", "boss boss--idle boss--day nye" + (cls ? " " + cls : "")); fill(); air = sky(node, {low:.42, big:.85, gap:1.5}); } return node; };
+  window.NYE = {sky, card, get mine(){ return own(); }};
+})();

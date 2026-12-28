@@ -12,7 +12,7 @@
      AR.guy(person, mood)            a photo, or their own little guy
      AR.poster({...})                a square picture for the group chat, as a File
      AR.dare({k, lg, n})             the button that puts a result into the group's chat, or null (dare.js). Also {k, say}, {ask:[a, b], q}, {last}, {poke:[names], g, text}. Without a word: the dare that came with the link
-     AR.login({...})                 sign in by text code, in a pop out
+     AR.login({...})                 sign in, in a pop out: a name is enough when config.js says guest (seat.js), else by text code. phone:true, it has to be a number. AR.guest(): sits here with only a name
      AR.league()                     the league to start with, always "nfl" or "nba": the switch tapped here, then ?league= in the address, then the player's own choice (the last switch, or First league on /me), then nfl
      AR.chose()                      the same, but null when nobody ever chose. For a page with an All switch: AR.chose() || "all". Never read the store or the address by hand
      AR.store.get/set  rng(words)  shuffle(list, dice)  GAMES */
@@ -91,6 +91,7 @@
   AR.when = iso => { const d = new Date(iso), far = d - AR.now() > 6 * 864e5; return dayF.format(d) + (far ? ", " + dateF.format(d) + "," : "") + " " + time(iso); };
   AR.whenZ = iso => AR.when(iso) + (AR.ZONE ? " " + AR.ZONE : "");
   AR.short = iso => dyF.format(new Date(iso)) + " " + time(iso);                                     /* "Sun 10 am" */
+  AR.near = (iso, mid) => { const d = new Date(iso), n = new Date(AR.now()), k = x => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5, q = k(d) - k(n), w = q === 0 ? d.getHours() > 16 ? "Tonight" : "Today" : q === 1 ? "Tomorrow" : ""; return !w ? AR.short(iso) : (mid ? w.toLowerCase() + " at " : w + " ") + time(iso); };      /* "Tonight 7:30 pm", "Today 1 pm", "Tomorrow 8:15 pm", else "Sun 10 am". mid: in the middle of a sentence, "tonight at 7:30 pm". Never in a link or a picture for the chat: a day later it is wrong */
   AR.date = iso => dateF.format(new Date(iso));
   AR.windowOf = iso => { const p = nyF.formatToParts(new Date(iso)), at = k => p.find(x => x.type === k).value, hr = Number(at("hour")); return at("weekday") + (hr < 12 ? " morning" : hr < 15 ? " early" : hr < 19 ? " late" : " night"); };
   AR.day = ms => { const at = new Date(ms || AR.now()), d = nyDay.format(at); return Number(nyF.formatToParts(at).find(x => x.type === "hour").value) < 4 ? new Date(Date.parse(d + "T12:00:00Z") - 864e5).toISOString().slice(0, 10) : d; };      /* the daily games turn over at 4 am in New York, by the clock on the wall like on the server. "Four hours ago" is an hour off in the two nights the clocks change */
@@ -192,7 +193,7 @@
   /* n: how many of them, so that it says "1 catch" and not "1 catches" */
   AR.stat = (s, n) => { const w = SHORT[s] || s; return n === 1 && w && !/\+/.test(w) ? w.replace(/ches$/, "ch").replace(/s$/, "") : w; };
   AR.view = l => {
-    const g = l.league || "nfl", t = l.teams && l.teams[0] ? l.teams : String(l.game || " at ").split(" at ").map(x => ART.abbr(x, g)), c = l.card, at = AR.short(l.starts), v = {g, t, at, num:String(l.line), tag:t.join(" @ "), vs:""};
+    const g = l.league || "nfl", t = l.teams && l.teams[0] ? l.teams : String(l.game || " at ").split(" at ").map(x => ART.abbr(x, g)), c = l.card, at = AR.near(l.starts), v = {g, t, at, num:String(l.line), tag:t.join(" @ "), vs:""};
     if (l.kind === "prop"){ const k = l.who.indexOf(" "), mine = (c && c.t) || "", home = mine === t[1]; return Object.assign(v, {first:k < 0 ? "" : l.who.slice(0, k), last:k < 0 ? l.who : l.who.slice(k + 1), mine, no:c ? c.n : "", tag:mine ? mine + (c.pos ? " · " + c.pos : "") : v.tag, vs:mine ? (home ? "vs " + t[0] : "@ " + t[1]) : "", stat:AR.stat(l.what)}); }
     if (l.kind === "total") return Object.assign(v, {first:"Both teams", last:t.join(" @ "), mine:"", stat:"total points", tag:"Total", vs:l.game});
     const by = /\d+/.exec(l.what || ""), mine = ART.abbr(l.who, g); return Object.assign(v, {first:"The", last:l.who, mine, num:by ? by[0] + "+" : "Win", stat:by ? "point win" : "", pre:by ? "win by" : "", tag:mine, vs:l.game});      /* read top down: The Saints win by 3+? Yes or no */
@@ -409,18 +410,18 @@
     return "That did not work. Try again, or write to hello@joinexile.com.";
   };
   /* The number, and for a new player the 18 and over box. Used inside a form: kids to show, send() to text the code and go on. */
-  AR.phoneBits = (fresh, back) => {
+  AR.phoneBits = (fresh, back, keep) => {
     const num = field("Mobile number", {type:"tel", inputmode:"tel", autocomplete:"tel-national", placeholder:"555 555 0123", maxlength:"20", id:"k-phone"}), kids = [num.f], tick = el("input"); tick.type = "checkbox"; tick.id = "k-adult"; num.i.value = AR.store.get("phone") || "";
     if (fresh){ const t = el("span"), a = (x, u) => { const n = el("a", null, x); n.href = u; n.target = "_blank"; return n; }; t.append("I am 18 or older, and I agree to the ", a("terms", "/terms"), " and the ", a("privacy page", "/privacy"), "."); kids.push(h("label", "check", tick, t)); }
-    const mail = el("a", null, fresh ? "Use email instead" : "Log in with email instead"); mail.href = "/account?" + (fresh ? "new=1" : "in=1") + "&next=" + encodeURIComponent(back || location.pathname + location.search);
+    const mail = el("a", null, fresh || keep ? "Use email instead" : "Log in with email instead"); mail.href = "/account?" + (fresh || keep ? "new=1" : "in=1") + "&next=" + encodeURIComponent(back || location.pathname + location.search);
     const fine = h("p", "form__fine", "Only used to log you in. No promo texts. Carrier message rates may apply. Number from abroad? ", mail, ".");
     return {kids, fine, async send(st, go, done){
       const phone = AR.usPhone(num.i.value);
       if (!phone){ const v = num.i.value.trim(), far = /^(\+|00)(?!1)/.test(v) || v.replace(/\D/g, "").length > 11, to = mail.cloneNode(true); st.say(far ? "Texts only go to US numbers for now. " : v ? "That is not a US mobile number. It has 10 digits. From abroad? " : "Type your US mobile number, 10 digits. From abroad? ", true); st.append(to, "."); num.i.focus(); return; }
       if (fresh && !tick.checked){ st.say("Tick the box to confirm you are 18 or older and agree to the terms.", true); tick.focus(); return; }
       AR.store.set("phone", num.i.value.trim()); mailTo = mail.href; const out = codeOut(), was = back_();
-      if (out && out.phone === phone && Date.now() - out.at < 60e3) return codeStep(phone, fresh, done, was, out.at);      /* one is on its way already. A second one so soon would only be refused */
-      if (await text(phone, fresh, st, go)) codeStep(phone, fresh, done, was);
+      if (out && out.phone === phone && Date.now() - out.at < 60e3 && !out.way === !keep) return codeStep(phone, fresh, done, was, out.at, out.way);      /* one is on its way already. A second one so soon would only be refused */
+      const how = await text(phone, fresh, st, go, keep && "keep"); if (how) codeStep(phone, fresh, done, was, 0, how === true ? "" : how);
     }};
   };
   /* A code is out: for ten minutes this phone knows it, so a tab that was thrown away while somebody read their texts opens on the code again */
@@ -429,39 +430,50 @@
      it comes once everything else is there, or when somebody wants to log in. Whatever talks to EX.sb after a tap waits for AR.lib() first */
   let libP = null; const lib = AR.lib = () => libP || (libP = new Promise((ok, no) => { if (EX.sb) return ok(); const s = el("script"); s.src = "/vendor/supabase-2.119.2.js"; s.onload = () => { const c = window.EXILE.supabase; EX.sb = EX.sb || window.supabase.createClient(c.url, c.key); ok(); }; s.onerror = () => { libP = null; s.remove(); no(new Error("No internet right now. Try again in a moment.")); }; document.head.append(s); }));
   if (!EX.sb && EX.cfg) addEventListener("load", () => setTimeout(() => lib().catch(() => {}), 1200));
-  async function text(phone, fresh, st, go){
-    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => lib().then(() => EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}})), {once:true, ms:20e3}); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); AR.store.set("code", {phone, fresh:!!fresh, at:Date.now(), path:location.pathname}); return true; }
+  /* A seat without a phone number (seat.js): it comes the first time somebody is about to need a login, or when this phone sits here with only a name */
+  let seatP = null; AR.seat = () => window.SEAT ? Promise.resolve(window.SEAT) : seatP || (seatP = new Promise((ok, no) => { const s = el("script"); s.src = "/seat.js"; s.onload = () => ok(window.SEAT); s.onerror = () => { seatP = null; s.remove(); no(new Error("no seat")); }; document.head.append(s); }));
+  AR.guest = () => { try { return !!JSON.parse(localStorage.getItem("sb-" + new URL(EX.cfg.url).hostname.split(".")[0] + "-auth-token")).user.is_anonymous; } catch (_) { return false; } };
+  /* way: "keep", the number goes on the seat of whoever sits here. "had", it turned out to have an account already: a code to log in there, and the seat moves over. Otherwise a plain login */
+  async function text(phone, fresh, st, go, way){
+    try { go.disabled = true; st.say("Texting you a code."); const r = await patient(() => lib().then(() => way === "keep" ? EX.sb.auth.updateUser({phone}) : EX.sb.auth.signInWithOtp({phone, options:{shouldCreateUser:!!fresh}})), {once:true, ms:20e3}); if (r.error && way === "keep" && (r.error.code === "phone_exists" || /already.*registered/i.test(r.error.message))) return await text(phone, false, st, go, "had"); if (r.error){ st.say(AR.otpError(r.error.message), true); return false; } st.say(""); AR.store.set("code", {phone, fresh:!!fresh, at:Date.now(), path:location.pathname, way:way || undefined}); return way || true; }
     catch (_) { st.say("No connection. Check your internet and try again.", true); return false; } finally { go.disabled = false; }
   }
   let mailTo = "";      /* a code that never comes: after the minute there is a second way in, by email */
-  function codeStep(phone, fresh, done, was, at){
+  function codeStep(phone, fresh, done, was, at, way){
     const slow = el("a", "linkbtn", "No text? Use email"); slow.href = mailTo || "/account?in=1&next=" + encodeURIComponent(location.pathname + location.search); slow.hidden = true;
     const form = el("form"), st = status(), otp = field("6 digit code", {type:"text", inputmode:"numeric", autocomplete:"one-time-code", pattern:"[0-9]*", maxlength:"6", placeholder:"000000", id:"k-otp"}, "otp"), go = btn("Continue", "btn btn--wide btn--loud is-go"), again = btn("Send a new code", "linkbtn"); go.type = "submit"; form.noValidate = true;
     let wait = Math.max(0, Math.min(60, 60 - Math.round((Date.now() - (at || Date.now())) / 1000))); const cool = () => { again.disabled = wait > 0; slow.hidden = wait > 0; again.textContent = wait > 0 ? "Send a new code in " + wait + "s" : "Send a new code"; if (wait-- > 0 && again.isConnected) setTimeout(cool, 1000); };
-    again.addEventListener("click", async () => { if (await text(phone, fresh, st, go)){ wait = 60; cool(); st.say("Sent again."); } });
+    again.addEventListener("click", async () => { if (await text(phone, fresh, st, go, way)){ wait = 60; cool(); st.say("Sent again."); } });
     otp.i.addEventListener("input", () => { const v = otp.i.value.replace(/\D/g, "").slice(0, 6); if (v !== otp.i.value) otp.i.value = v; if (v.length === 6 && !go.disabled) form.requestSubmit ? form.requestSubmit() : go.click(); });
     form.addEventListener("submit", async e => {
       e.preventDefault(); if (go.disabled) return; const token = otp.i.value.replace(/\D/g, "");
       if (token.length !== 6){ st.say("Enter the 6 digit code from the text.", true); otp.i.focus(); return; }
       let inn = false;
       try {
-        go.disabled = AR.busy = true; st.say("Checking the code."); const r = await patient(() => lib().then(() => EX.sb.auth.verifyOtp({phone, token, type:"sms"})), {once:true, ms:20e3});
+        go.disabled = AR.busy = true; st.say("Checking the code."); const r = await patient(() => lib().then(async () => {
+          const S = way !== "keep" && AR.guest() ? await AR.seat().then(async s => await s.mark(EX.sb) && s).catch(() => null) : null, r = await EX.sb.auth.verifyOtp({phone, token, type:way === "keep" ? "phone_change" : "sms"});      /* sits here with only a name, and logs in to an account: the picks and the group come along */
+          if (!r.error && way === "keep") await EX.sb.auth.refreshSession().catch(() => null); if (!r.error && S) await S.adopt(EX.sb).catch(() => {}); return r; }), {once:true, ms:25e3});
         if (r.error || !r.data || !r.data.session){ st.say(AR.otpError(r.error ? r.error.message : ""), true); otp.i.select(); return; }
-        inn = true; codeDone(); if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t));
+        inn = true; codeDone(); if (!AR.guest()) AR.store.set("seat", null); if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true); AR.face(); await done(t => st.say(t)); setTimeout(hi, 700);
       } catch (x) { if (inn && done.failed) await done.failed(x); else st.say(x.message, true); }      /* they are logged in by now, so the next try skips the code */
       finally { go.disabled = AR.busy = false; }
     });
-    const other = btn("Wrong number?", "linkbtn", () => { codeDone(); if (was) was(); else AR.login({fresh, done:() => location.reload()}); const i = $("k-phone"); if (i){ i.focus(); i.select(); } });
-    form.append(otp.f, st, go, h("p", "form__fine code__f", "Sent to " + showPhone(phone) + ". ", other, again, slow)); const box = AR.sheet("Check your texts", form); cool(); otp.i.focus(); box.addEventListener("close", () => { const c = codeOut(); if (c && form.isConnected && !AR.busy) AR.store.set("code", Object.assign(c, {shut:true})); }, {once:true});      /* closed on purpose: then it stays closed */
+    const other = btn("Wrong number?", "linkbtn", () => { codeDone(); if (was) was(); else AR.login({fresh, phone:true, done:() => location.reload()}); const i = $("k-phone"); if (i){ i.focus(); i.select(); } });
+    form.append(...(way === "had" ? [el("p", "sub", "That number has an account already. Type the code, and your seat moves in there.")] : []), otp.f, st, go, h("p", "form__fine code__f", "Sent to " + showPhone(phone) + ". ", other, again, slow)); const box = AR.sheet("Check your texts", form); cool(); otp.i.focus(); box.addEventListener("close", () => { const c = codeOut(); if (c && form.isConnected && !AR.busy) AR.store.set("code", Object.assign(c, {shut:true})); }, {once:true});      /* closed on purpose: then it stays closed */
   }
   /* The page was loaded again with a code out. The page's own next step is gone, so after the code it loads once more and everything it kept is there */
-  addEventListener("load", () => setTimeout(async () => { const c = codeOut(); if (!c || c.shut || c.path !== location.pathname || AR.open()) return; if (await EX.me().catch(() => null)) return codeDone(); if (!AR.open()) codeStep(c.phone, c.fresh, async () => { AR.shut(); location.reload(); }, null, c.at); }, 500));
+  addEventListener("load", () => setTimeout(async () => { const c = codeOut(); if (!c || c.shut || c.path !== location.pathname || AR.open()) return; const u = await EX.me().catch(() => null); if (u && !u.is_anonymous) return codeDone(); if (!AR.open()) codeStep(c.phone, c.fresh, async () => { if (c.way === "keep") AR.store.set("seat_hi", {t:"Seat saved. Your number opens it on any phone.", at:Date.now()}); AR.shut(); location.reload(); }, null, c.at, c.way); }, 500));
+  /* what came along with a login (seat.js) is said on the page that is there after it. A seat that could not move yet is tried again */
+  const hi = () => { const m = AR.store.get("seat_hi"); if (!m) return; AR.store.set("seat_hi", null); if (Date.now() - m.at < MIN) AR.toast(m.t); };
+  addEventListener("load", () => setTimeout(() => { hi(); if (AR.store.get("seat_from") && !AR.guest() && document.documentElement.classList.contains("signed-in")) Promise.all([AR.seat(), lib()]).then(([s]) => s.adopt(EX.sb)).then(hi).catch(() => {}); }, 1100));
   /* o: {fresh: a new player may sign up, title, text, done(): after it worked}. Asks for a name only when o.name is set: o.name(name) saves it. */
-  AR.login = o => {
-    o = o || {}; const form = el("form"), st = status(), ph = AR.phoneBits(!!o.fresh), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), name = o.fresh && o.name ? field("Your name, as friends will see it", {type:"text", maxlength:"40", autocomplete:"name", placeholder:"First name works", id:"k-name"}) : null; go.type = "submit"; form.noValidate = true; if (name) name.i.value = AR.store.get("ko_name") || "";
+  /* config.js, guest: whoever is new says a name and is in (seat.js). phone:true asks for a number all the same. Somebody who sits here with only a name and wants more puts their number on it */
+  AR.login = o => { o = o || {}; const mine = AR.guest(); if (o.fresh && (mine || (!o.phone && (window.EXILE || {}).guest === true))) return AR.seat().then(s => s.login(o)).catch(() => false).then(yes => { if (!yes) byCode(o); }); byCode(o); return Promise.resolve(); };
+  const byCode = o => {
+    const form = el("form"), st = status(), ph = AR.phoneBits(!!o.fresh), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), name = o.fresh && o.name ? field("Your name, as friends will see it", {type:"text", maxlength:"40", autocomplete:"name", placeholder:"First name works", id:"k-name"}) : null; go.type = "submit"; form.noValidate = true; if (name) name.i.value = AR.store.get("ko_name") || "";
     form.append(...[o.text ? el("p", "sub", o.text) : null, name && name.f, ...ph.kids, st, go, ph.fine].filter(Boolean));
     form.addEventListener("submit", e => { e.preventDefault(); const who = name ? name.i.value.trim() : ""; if (name && who.length < 2){ st.say("Add your name so friends know who you are.", true); name.i.focus(); return; } if (name) AR.store.set("ko_name", who); ph.send(st, go, async say => { if (name) await o.name(who, say); AR.shut(); if (o.done) await o.done(); else location.reload(); }); });
-    if (!o.fresh) form.append(h("p", "form__fine", "New here? ", btn("Sign up", "linkbtn", () => AR.login(Object.assign({}, o, {fresh:true, title:"Sign up"}))))); AR.sheet(o.title || (o.fresh ? "Sign up" : "Log in"), form);
+    if (!o.fresh && !AR.guest()) form.append(h("p", "form__fine", "New here? ", btn("Sign up", "linkbtn", () => AR.login(Object.assign({}, o, {fresh:true, title:"Sign up"}))))); AR.sheet(o.title || (o.fresh ? "Sign up" : "Log in"), form);
   };
   document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("[data-login]"); if (b){ e.preventDefault(); AR.login({done:() => location.reload()}); } });
 
@@ -477,11 +489,12 @@
     {k:"kick", name:"The kick", path:"/kick", text:"Flick it through. Mind the wind.", kind:"play"}, {k:"threes", name:"Three point contest", path:"/threes", text:"25 balls. 60 seconds. Get hot.", kind:"play"}, {k:"drill", name:"Two minute drill", path:"/drill", text:"Down 4. 75 yards. One thumb.", kind:"play"}, {k:"rewind", name:"Rewind", path:"/rewind", text:"Play last night again. Do you survive?", kind:"play"},
     {k:"playoffs", name:"Playoff machine", path:"/playoffs", get text(){ return AR.league() === "nba" ? "Who is in right now? The whole bracket." : "Pick every game. See who gets in."; }, kind:"picks"}, {k:"lines", name:"Set the line", path:"/lines", text:"Guess the number before the books show it.", kind:"picks"},
     {k:"sweat", name:"The sweat", path:"/sweat", text:"Everything you have riding, live.", kind:"live"},
+    {k:"watch", name:"Watch the cartoon", path:"/watch", text:"Missed the game? Every play, acted out.", kind:"live"},
     {k:"reel", name:"The reel", path:"/reel", get text(){ return AR.league() === "nba" ? "The last baskets as cartoons. Swipe." : "Every touchdown as a cartoon. Swipe."; }, kind:"live"},
     {k:"call", name:"Call it", path:"/call", get text(){ return AR.league() === "nba" ? "Who wins the next 3 minutes?" : "Touchdown or punt? Bring the chat."; }, kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"}, {k:"superbowl", name:"The big game", path:"/superbowl", text:"The countdown, the winner, the whole party.", kind:"live"},
     {k:"map", name:"The map", path:"/map", text:"Every game tonight, seen from space.", kind:"live"},
     {k:"tv", name:"TV mode", path:"/tv", text:"The big screen runs itself.", kind:"live"},
-    {k:"versus", name:"Who you got?", path:"/versus", text:"Two players. One tap. Who is wrong?", kind:"chat"}, {k:"fans", name:"Which fan are you?", path:"/fans", text:"62 teams. 62 ways to dress up.", kind:"chat"}, {k:"roast", name:"Talk trash", path:"/roast", text:"Your friend on 16 posters. Send one.", kind:"chat"}, {k:"exile", name:"Exile a friend", path:"/exile", text:"Your friend flies. Ten seconds, with sound.", kind:"chat"}, {k:"closet", name:"The closet", path:"/closet", text:"Dress your guy. Win, and dress the loser.", kind:"chat"}, {k:"punishments", name:"Punishments", path:"/punishments", text:"100 ideas for last place. Let the chat vote.", kind:"chat"}, {k:"wrapped", name:"Your team, wrapped", path:"/wrapped", text:"The season in ten cards. Some of them hurt.", kind:"chat"}, {k:"capsule", name:"Time capsule", path:"/capsule", text:"Say it now. Dig it up in a year.", kind:"chat"}, {k:"calledit", name:"Called it", path:"/calledit", text:"Say it now. Sealed with a date.", kind:"chat"}, {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"rookie", name:"Rookie card", path:"/rookie", text:"Your name on a jersey. Your own card.", kind:"chat"}, {k:"trade", name:"Trade machine", path:"/trade", text:"Swap the stars. Who says no?", kind:"chat"}, {k:"island", name:"The island", path:"/island", text:"Life after you got exiled.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
+    {k:"versus", name:"Who you got?", path:"/versus", text:"Two players. One tap. Who is wrong?", kind:"chat"}, {k:"dance", name:"Make him dance", path:"/dance", text:"Any player does the worm. Send the video.", kind:"chat"}, {k:"fans", name:"Which fan are you?", path:"/fans", text:"62 teams. 62 ways to dress up.", kind:"chat"}, {k:"roast", name:"Talk trash", path:"/roast", text:"Your friend on 16 posters. Send one.", kind:"chat"}, {k:"exile", name:"Exile a friend", path:"/exile", text:"Your friend flies. Ten seconds, with sound.", kind:"chat"}, {k:"closet", name:"The closet", path:"/closet", text:"Dress your guy. Win, and dress the loser.", kind:"chat"}, {k:"punishments", name:"Punishments", path:"/punishments", text:"100 ideas for last place. Let the chat vote.", kind:"chat"}, {k:"wrapped", name:"Your team, wrapped", path:"/wrapped", text:"The season in ten cards. Some of them hurt.", kind:"chat"}, {k:"capsule", name:"Time capsule", path:"/capsule", text:"Say it now. Dig it up in a year.", kind:"chat"}, {k:"calledit", name:"Called it", path:"/calledit", text:"Say it now. Sealed with a date.", kind:"chat"}, {k:"iq", name:"Ball IQ", path:"/iq", text:"Do you know ball? Prove it.", kind:"chat"}, {k:"tiers", name:"Tier list", path:"/tiers", text:"Rank them all. Start a fight.", kind:"chat"}, {k:"wheel", name:"The wheel", path:"/wheel", text:"The loser spins. No mercy.", kind:"chat"}, {k:"rookie", name:"Rookie card", path:"/rookie", text:"Your name on a jersey. Your own card.", kind:"chat"}, {k:"trade", name:"Trade machine", path:"/trade", text:"Swap the stars. Who says no?", kind:"chat"}, {k:"island", name:"The island", path:"/island", text:"Life after you got exiled.", kind:"chat"}, {k:"group", name:"Your group", path:"/group", text:"The table, the faces, the talk.", kind:"chat"},
     {k:"rundown", name:"The rundown", path:"/rundown", text:"Last night in 60 seconds.", kind:"read"}, {k:"recap", name:"The recap", path:"/recap", text:"Your group's week as a late night show.", kind:"read"}, {k:"paper", name:"The Daily Exile", path:"/paper", text:"A loud front page every morning.", kind:"read"},
   ];
   AR.sticker = k => { try { const n = STK.game(k); if (n) return n; } catch (_) {} return STK.game("mystery"); };

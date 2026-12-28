@@ -1,7 +1,7 @@
 /* What stands where on /group, and why. A group is a home and not a feed: whoever opens it on a Tuesday at noon wants something else than on a Sunday at kickoff. This file knows the
    moment, says in two short sentences where I stand, what has changed since I was here, and which parts of the page are open. Everything else is one line that opens on a tap.
      ORDER.moment(f)          the name of the moment, one of the keys of TABLE
-     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true}
+     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js)}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
      f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
@@ -26,7 +26,7 @@
     idle:["tonight", "pot", "table"],               /* nothing on: what the group does together today */
     early:["do", "tonight", "road"]                 /* the board closed before anybody in here had a pick: something to play until the next one, and what is coming */
   };
-  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "early", "fresh"], AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
+  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "early", "fresh"], ASK = {alone:0, early:0, idle:1, ready:1}, AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
   const list = (L, max) => { const l = L.length > (max || 3) ? L.slice(0, (max || 3) - 1).concat(L.length - (max || 3) + 1 + " more") : L; return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
 
   function moment(f){
@@ -39,6 +39,7 @@
     o = o || {}; const has = x => !o.have || o.have.includes(x), mine = o.mine || {}, soon = f.tonight && f.now < f.tonight.end && f.tonight.at - f.now < (NIGHT.includes(k) ? 3 : 1) * H, now = (TABLE[k] || TABLE.ready).slice();
     const m = f.me; if (m && !f.on && !f.hush && !f.champion && k !== "alone" && (m.zone === "out" || ["cut", "ghost", "exile"].includes(m.how))) now.splice(0, now.length, ...["isle"].concat(now.filter(x => x !== "isle")).slice(0, 3));      /* whoever went home lives on the island, and that is where their page starts: last words, the ghosts, the way back. Once games are on the line comes first */
     if (soon && k !== "hush" && !now.includes("tonight")){ if (NIGHT.includes(k)) now.unshift("tonight"); else now.splice(1, 0, "tonight"); } if (o.fight && k !== "hush" && !now.includes("rivals")) now.splice(Math.min(2, now.length), 0, "rivals");
+    if (o.herald && k in ASK && !now.includes("herald")) now.splice(ASK[k], 0, "herald");      /* whoever runs the group has not let Exile into their real chat yet: asked where nothing is in a hurry, right after the group was made and between two boards */
     const up = now.filter(x => has(x) && mine[x] !== 0); return {k, now:up, rest:CHAPTERS.map(([c, L]) => [c, L.filter(x => has(x) && !up.includes(x))]), open:x => up.includes(x) || !!o.all || mine[x] === 1};
   }
 

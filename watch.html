@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch it as a cartoon: every play, drawn | Exile</title>
+<meta name="description" content="Every play of a real NFL or NBA game, acted out by drawn players in the right uniforms, in the right stadium, with the crowd and the score. Three minutes. Free.">
+<link rel="canonical" href="https://www.joinexile.com/watch">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Missed the game? Watch the cartoon.">
+<meta property="og:description" content="The whole game in three minutes, every play acted out. Real players, real yards. Nobody tells you how it ends.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/watch.jpg?v=1">
+<meta property="og:image:alt" content="A quarterback goes down under a big hit in a full stadium, next to the words Missed the game? Watch the cartoon.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");if(/[?&]id=\d/.test(location.search))d.classList.add("wt-on");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/watch.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/watch#app","name":"Watch it as a cartoon by Exile","url":"https://www.joinexile.com/watch","description":"Every play of a real NFL or NBA game, acted out by drawn players in the right uniforms, in the right stadium, with the crowd and the score. Three minutes. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/watch.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/watch#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Watch it as a cartoon","item":"https://www.joinexile.com/watch"}]}]}</script>
+</head>
+<body class="ar wt-page">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main wt">
+  <section id="wt-door" class="wt-door" aria-labelledby="wt-h">
+    <a id="wt-big" class="wt-big" href="/watch">
+      <canvas id="wt-demo" class="wt-demo" aria-hidden="true"></canvas>
+      <span class="wt-big__t"><h1 id="wt-h">Missed the game?<b>Watch the cartoon.</b></h1><span id="wt-vs" class="wt-vs"><i class="skel"></i></span><span id="wt-goes" class="btn is-go btn--loud wt-goes">Watch it in 3 minutes</span></span>
+    </a>
+    <div class="wt-hd"><h2>Pick a game</h2><p>No scores here. You find out at the end, like everybody else.</p></div>
+    <div id="wt-list" class="wt-list"><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>
+  </section>
+  <section id="wt-play" class="wt-play" aria-label="The game as a cartoon" tabindex="-1">
+    <canvas id="wt-cv" class="wt-cv" aria-hidden="true"></canvas>
+    <div id="wt-wipe" class="wt-wipe" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+    <button id="wt-tap" class="wt-tap" type="button" aria-label="Pause"></button>
+    <div class="wt-top">
+      <a id="wt-x" class="wt-ib" href="/watch" aria-label="Back to all games"></a>
+      <div id="wt-bug" class="wt-bug"></div>
+      <button id="wt-snd" class="wt-ib" type="button" aria-label="Sound on"></button>
+    </div>
+    <div id="wt-pills" class="wt-pills"></div>
+    <div id="wt-mid" class="wt-mid"><div class="wt-load"><i></i><b>Warming up</b></div></div>
+    <div class="wt-low">
+      <p id="wt-say" class="wt-say"></p>
+      <div id="wt-road" class="wt-road" aria-hidden="true"></div>
+      <div id="wt-ctl" class="wt-ctl" hidden></div>
+    </div>
+    <p id="wt-sr" class="sr" role="status"></p>
+    <noscript><div class="wt-no"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  </section>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">You were at work. We were not.</h2>
+    <p class="about__p">Every play of the real game, acted out by drawn players: the right uniform, the right number, the right spot on the field. Like watching it, just with rounder heads.</p>
+    <ol class="about__s"><li><span><b>Tap a game</b>It starts at 0 to 0. No spoilers, not even a hint.</span></li><li><span><b>Three minutes, or all of it</b>The short one shows what decided it. Every play shows every play.</span></li><li><span><b>Only my guys</b>Just the plays your picks were in, with your line running along.</span></li><li><span><b>Send this play</b>One play becomes a real video for the chat.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Is that how it really looked?</summary><p>Who, how many yards, where on the field, the clock and the score are real. The moves and the faces are ours.</p></details>
+      <details><summary>Does it work while the game is on?</summary><p>Yes. It runs about a minute behind the real one, and between two plays we show you the last big one again.</p></details>
+      <details><summary>Which games are there?</summary><p>NFL and NBA. The ones on right now come first, then the ones from last night.</p></details>
+      <details><summary>Will it eat up my phone plan?</summary><p>No. A whole game is smaller than one photo, because your phone draws it.</p></details>
+      <details><summary>Will it spoil the show of my group?</summary><p>No. Every game starts at 0 to 0, and nothing here says who won until you watched it to the end.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/reel">Only the touchdowns</a></li><li><a href="/scores">Live scores</a></li><li><a href="/rundown">Last night in 60 seconds</a></li></ul>
+  </div></section>
+  <footer class="foot2">Free to play. No money, no prizes. Not part of the NFL or the NBA.<br><a href="/games">All games</a><a href="/players">All players</a><a href="/scores">Live scores</a></footer>
+</main>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/reel-brain.js"></script>
+<script defer src="/reel-art.js"></script>
+<script defer src="/watch-art.js"></script>
+<script defer src="/film.js"></script>
+<script defer src="/watch-brain.js"></script>
+<script defer src="/watch.js"></script>
+</body>
+</html>

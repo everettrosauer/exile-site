@@ -8,6 +8,8 @@
      FIG.size(player, lg)            {ht, wt, guess} in inches and pounds
      FIG.play(node, player, opts)    he does his move once, inside the svg that is there
      FIG.image(svg, width)           a picture that stands alone, ready for drawImage
+     FIG.draw(ctx, player, pose, {lg, x, y, k})   the same man on a canvas: pose a name or angles, x y where he stands, k dots for a unit. In two steps for a film: FIG.list(player, pose, {lg}) once, FIG.paint(ctx, list, {x, y, k}) as often as you like
+     FIG.learn([{id, lg, name}])     a promise of the men with shirt, number, position, height and weight
      FIG.wall([{p, lg, name}], {w, h})  the wall with feet and inches, as text
      FIG.lineup([players], {title})  a canvas for the chat: up to five of them next to each other, true to scale. {id, league, name} is enough, it looks up the rest
      FIG.shelf(stars)                a promise of the wooden shelf with the men somebody follows (needs arena.js). Nobody: the empty one
@@ -139,14 +141,14 @@
     const kit = tee ? {pants:"#3B4FB8", stripe:"#3B4FB8", sock:"#3B4FB8", sockband:"#3B4FB8"} : nba ? {shorts:c.c1, sock:[W, "#17171B", W, c.c1][bit(3, 4)], sockband:c.c2 === W ? c.c3 : c.c2} : (x => ({pants:x[0], stripe:x[1], sock:x[2], sockband:x[3]}))(PANTS[c.k] || ["#F4F6FF", c.c1, c.c1, W]);
     let shoe = SHOES[bit(7, SHOES.length)]; shoe = [shoe[0] || c.c1, shoe[1] || (c.c2 === shoe[0] ? c.c1 : c.c2)];
     const gl = !nba && /^(WR|RB|TE|CB|S|DB|DE|DT|LB|OT|G|C|OL|FB)$/.test(p.pos || "") ? [W, "#17171B", c.c2 === W ? c.c1 : c.c2, W][bit(11, 4)] : "", has = tee ? {head:0} : {sleeve:nba && (known.s || bit(5, 4) === 0), wrist:bit(9, 3) === 0, head:nba && (known.b || (known.b === undefined && bit(13, 4) === 0)), towel:!nba && /^(QB|WR|RB|CB|C)$/.test(p.pos || "") && bit(15, 3) === 0, visor:!nba && /^(RB|WR|CB|S|LB)$/.test(p.pos || "") && bit(17, 3) === 0, high:bit(19, 3) === 0, knee:nba && bit(21, 5) === 0, tights:nba && bit(23, 5) === 0};
-    const hipT = P.tl * .35, upv = [sin(P.tl), -cos(P.tl)], sa = P.tl + P.ts, ax = [cos(sa), sin(sa)], hx = [cos(hipT), sin(hipT)], tw = P.tw || 0;
+    const hipT = P.hl === undefined ? P.tl * .35 : P.hl, upv = [sin(P.tl), -cos(P.tl)], sa = P.tl + P.ts, ax = [cos(sa), sin(sa)], hx = [cos(hipT), sin(hipT)], tw = P.tw || 0;
 
     /* where everything is: from the hip up and down, then he is put on the ground */
     const hip = [0, 0], C = go(hip, upv, B.T), sw = B.sh * (B.nfl ? .74 : .86), SL = go(C, ax, -sw * (1 - Math.max(0, -tw) * .22)), SR = go(C, ax, sw * (1 - Math.max(0, tw) * .22));
     const arm = (S, a) => { const E = go(S, dir(a[0]), B.ua * a[2]), H = go(E, dir(a[1]), B.fa * a[3]); return {S, E, H, a}; }, AL = arm(SL, P.aL), AR = arm(SR, P.aR);
     const gap = B.hi * .5, leg = (s, a) => { const J = go(hip, hx, s * gap), k = go(J, dir(a[0]), B.th * a[2]), n = go(k, dir(a[1]), B.sn * a[3]); return {J, K:k, N:n, a}; }, LL = leg(-1, P.lL), LR = leg(1, P.lR);
     const sole = (l, d) => Math.max(...[[-12, 13], [27, 13], [27, 7]].map(q => { const f = B.shoe * B.foot / 13, a = l.a[4] * d; return l.N[1] + (q[0] * d * f) * sin(a) + q[1] * f * cos(a); })), low = Math.max(sole(LL, P.dL), sole(LR, P.dR));
-    const sit = name === "sad", base = -low - (P.y || 0), off = [-(sit ? 0 : (LL.N[0] + LR.N[0]) / 2 * ((P.y || 0) > 8 ? .3 : .62)), base], mv = q => { q[0] += off[0]; q[1] += off[1]; }; [hip, C, SL, SR, AL.E, AL.H, AR.E, AR.H, LL.J, LL.K, LL.N, LR.J, LR.K, LR.N].forEach(mv);
+    const sit = name === "sad", base = -low - (P.y || 0), off = P.at0 ? P.at0.slice() : [-(sit ? 0 : (LL.N[0] + LR.N[0]) / 2 * ((P.y || 0) > 8 ? .3 : .62)), base], mv = q => { q[0] += off[0]; q[1] += off[1]; }; [hip, C, SL, SR, AL.E, AL.H, AR.E, AR.H, LL.J, LL.K, LL.N, LR.J, LR.K, LR.N].forEach(mv);
 
     const O = [], sil = [], out = (d, f, sd, more) => ({d:[].concat(d), f, sd:sd || "", more:more || ""});
     /* a shape is written down once and used three times: for the light line around him, for the dark one, and for itself. The names come from who he is, so two of the same man on a page mean the same thing */
@@ -170,15 +172,15 @@
       put([out([hipPath].concat(t.map(x => x.th.d_ + x.kn.d_)), col, sd, path(str, kit.stripe) + line("M" + P2([(LL.J[0] + LR.J[0]) / 2, (LL.J[1] + LR.J[1]) / 2 + B.wt * .5]) + "L" + P2([(LL.J[0] + LR.J[0]) / 2 - tw * 3, hip[1] - 2]), dark(dark(col)), 1.8, 'stroke-linecap="round"') + t.map(x => !big ? "" : path(x.th.poly([[.84, -.5], [.8, .1], [.86, .55], [1.02, .5], [1.08, 0], [1.02, -.5]]), light(col, lum(col) < .3 ? .16 : .4))).join(""))]);
     };
     const shorts = () => {      /* basketball: loose, down to the knee, the trim goes around */
-      const t = [LL, LR].map((l, i) => { const s = i ? 1 : -1, end = lerp(l.J, l.K, .8), th = bone(l.J, end, B.wt * 1.16, B.wt * 1.42, 0), o_ = th.n[0] * s > 0 ? 1 : -1; return {l, th, o_, s, d:"M" + P2(th.at(0, 1)) + "L" + P2(th.at(1, 1)) + "Q" + P2(go(th.at(1, 0), th.d, B.wt * .22)) + " " + P2(th.at(1, -1)) + "L" + P2(th.at(0, -1)) + "Z"}; });
+      const t = [LL, LR].map((l, i) => { const s = i ? 1 : -1, end = lerp(l.J, l.K, .8).map((c, j) => c + (j ? 0 : (P.sway || 0) * 1.5)), th = bone(l.J, end, B.wt * 1.16, B.wt * 1.42, 0), o_ = th.n[0] * s > 0 ? 1 : -1; return {l, th, o_, s, d:"M" + P2(th.at(0, 1)) + "L" + P2(th.at(1, 1)) + "Q" + P2(go(th.at(1, 0), th.d, B.wt * .22)) + " " + P2(th.at(1, -1)) + "L" + P2(th.at(0, -1)) + "Z"}; });
       const mid = [(LL.J[0] + LR.J[0]) / 2, (LL.J[1] + LR.J[1]) / 2], hipPath = loop([[...tp(-1.02, .86)], [...tp(0, .84)], [...tp(1.02, .86)], [LR.J[0] + B.wt * .56, LR.J[1] + 2], [mid[0], mid[1] + B.wt * .72], [LL.J[0] - B.wt * .56, LL.J[1] + 2]]), side = c.cut !== "classic" && c.cut !== "ring" && c.cut !== "hoops";
       put([out([hipPath].concat(t.map(x => x.d)), c.c1, t.map(x => x.th.shade(.1, .99, .3)).join(""), (side ? path(t.map(x => x.th.band(0, 1, 0, x.o_ * .46, x.o_)).join(""), c.c2) + line(t.map(x => "M" + P2(x.th.at(0, x.o_ * .42)) + "L" + P2(x.th.at(1, x.o_ * .42))).join(""), c.c3, 1.6) : "") + path(t.map(x => x.th.band(.88, 1, .16)).join(""), c.c2 === c.c1 ? c.c3 : c.c2) + line("M" + P2([mid[0], mid[1] + B.wt * .72]) + "L" + P2([mid[0] - tw * 3, hip[1]]), dark(dark(c.c1)), 1.8, 'stroke-linecap="round"'))]);
     };
 
     /* the shirt. u goes from his one side (-1) to the other (1), v from the neck (0) to the hip (1). He turns: the middle of his chest moves over */
     const WID = nba ? [[0, B.sh * .8], [.16, B.sh * .84], [.34, B.ch], [.62, B.wa * 1.04], [.84, B.wa], [1, B.hi]] : [[0, B.sh * .84], [.12, B.sh], [.34, B.ch * 1.02], [.64, B.wa * (1.02 + .1 * B.belly)], [.86, B.wa * (1 + .04 * B.belly)], [1, B.hi]];
-    const wide = v => { v = clamp(v, 0, 1); let i = 0; while (i < WID.length - 2 && v > WID[i + 1][0]) i++; const k = (v - WID[i][0]) / (WID[i + 1][0] - WID[i][0]); return mix_(WID[i][1], WID[i + 1][1], k * k * (3 - 2 * k)); };
-    function tp(u, v){ const th = mix_(sa, hipT, clamp(v, 0, 1)), q = lerp(C, hip, v), bow = Math.sin(clamp(v, 0, 1) * PI) * P.tl * .1, z = (u + tw * .3 * (1 - u * u)) * wide(v); return [q[0] + bow + cos(th) * z, q[1] + sin(th) * z]; }
+    const wide = v => { v = clamp(v, 0, 1); let i = 0; while (i < WID.length - 2 && v > WID[i + 1][0]) i++; const k = (v - WID[i][0]) / (WID[i + 1][0] - WID[i][0]); return mix_(WID[i][1], WID[i + 1][1], k * k * (3 - 2 * k)) * (1 + (P.jig || 0) * Math.sin(v * PI)); };      /* jig: his belly, a moment after he landed */
+    function tp(u, v){ const th = mix_(sa, hipT, clamp(v, 0, 1)), q = lerp(C, hip, v), bow = Math.sin(clamp(v, 0, 1) * PI) * P.tl * .1, z = (u + tw * .3 * (1 - u * u)) * wide(v); return [q[0] + bow + cos(th) * z + (P.sway || 0) * v * v, q[1] + sin(th) * z]; }
     const uv = (l, shut) => { const r = []; l.forEach((q, i) => { r.push(tp(q[0], q[1])); const n = l[(i + 1) % l.length]; if (i === l.length - 1 && !shut) return; const s = Math.max(1, Math.round(Math.hypot((n[0] - q[0]) * .6, n[1] - q[1]) / .2)); for (let j = 1; j < s; j++) r.push(tp(mix_(q[0], n[0], j / s), mix_(q[1], n[1], j / s))); }); return "M" + r.map(P2).join("L") + (shut ? "Z" : ""); }, duo = l => uv(l, 1) + uv(l.map(q => [-q[0], q[1]]), 1), duoL = l => uv(l) + uv(l.map(q => [-q[0], q[1]]));
     const number = () => {
       const n = String(p.num === undefined || p.num === null ? "" : p.num); if (!n) return ""; const ring = nba && c.cut === "ring", v0 = nba ? (big && c.chest ? .33 : .24) : .24, v1 = nba ? .8 : .8, h = (v1 - v0) * B.T, w = wide(.5) * (n.length > 1 ? 1.34 : .8), d = window.ART.word(n, 0, 0, h, w, (x, y) => { const v = v0 + y / B.T, q = tp(x / wide(v), v); return [R(q[0]), R(q[1])]; }, 9);
@@ -227,7 +229,7 @@
     const near_ = P.near || (P.lR[0] > 40 && P.dL === P.dR && P.dR > 0 ? "R" : P.lL[0] < -40 && P.dL === P.dR && P.dL < 0 ? "L" : m > 0 ? "R" : "L");
     if (P.zL === "b") drawArm(AL, true); if (P.zR === "b") drawArm(AR, false);
     if (near_ === "R"){ drawLeg(LL, P.dL); drawLeg(LR, P.dR); } else { drawLeg(LR, P.dR); drawLeg(LL, P.dL); }
-    (nba && !tee ? shorts : pants)(); shirt(); if (has.towel){ const q = tp(m * -.45, 1.0), s = B.H / 225; put([out([set("M-6 -3L6 -3L7.5 24L2 26L-7 23Z", q[0], q[1], -hipT * .4, s)], W, set("M2 -3L6 -3L7.5 24L2 26Z", q[0], q[1], -hipT * .4, s))]); }
+    (nba && !tee ? shorts : pants)(); shirt(); if (has.towel){ const q = tp(m * -.45, 1.0), s = B.H / 225, hipT = -(P.tow || 0) * 2.5 + (P.hl === undefined ? P.tl * .35 : P.hl); put([out([set("M-6 -3L6 -3L7.5 24L2 26L-7 23Z", q[0], q[1], -hipT * .4, s)], W, set("M2 -3L6 -3L7.5 24L2 26Z", q[0], q[1], -hipT * .4, s))]); }
     const arms = () => { if (P.zL !== "b") drawArm(AL, true); if (P.zR !== "b") drawArm(AR, false); }; if (!P.over) arms(); drawHead(); if (P.over) arms();
     if (P.ball === "legs"){ const q = [(LL.N[0] + LR.N[0]) / 2 - m * 4, -17.5], b = ball(q[0], q[1], 0, 1, 1.08); putBall(b); }
     if (P.ball === "air") putBall(ball(P.fx, P.fy, P.ba || 0, nba, 1.08));
@@ -262,15 +264,15 @@
     return '<path d="' + SH + '" fill="' + h + '" stroke="' + NAVY + '" stroke-width="2.2"/>' + (c.s1 === "tiger" ? '<path d="M-30 -10C-24 -14 -20 -8 -14 -12C-18 -4 -26 -4 -31 -4ZM-22 -23C-14 -24 -12 -16 -4 -18C-10 -11 -20 -14 -25 -18ZM-30 4C-24 2 -20 7 -13 4C-18 11 -25 11 -28 10ZM2 -31C6 -26 4 -20 10 -16C2 -17 -4 -24 -4 -31ZM15 -28C17 -23 15 -19 20 -14C13 -16 9 -23 9 -30Z" fill="#17171B"/>' : "") + (s1 ? '<path d="M12.5 -11C10 -20 4 -27 -5 -31" fill="none" stroke="' + (c.s2 || s1) + '" stroke-width="10"/><path d="M12.5 -11C10 -20 4 -27 -5 -31" fill="none" stroke="' + s1 + '" stroke-width="5.4"/>' : "")
       + '<path d="M-32 -2C-32 8 -27 17 -20 23C-17 27 -14 29 -8 29L2 28C-4 27 -8 22 -9 14C-16 13 -27 8 -32 -2Z" fill="' + NAVY + '" opacity=".24"/><path d="M-26 -9C-24 -19 -15 -26 -5 -27.500C-13 -22 -19 -15 -21 -6C-22 -3 -27 -4 -26 -9Z" fill="#fff" opacity="' + (lum(h) > .8 ? .9 : .5) + '"/><circle cx="-19" cy="8" r="2.8" fill="' + NAVY + '" opacity=".55"/>'
       + '<path d="' + OP + '" fill="#0A1138"/><path d="M-6 -4C6 -9 21 -9 28 -4C29 6 27 13 23 18C18 21 8 21 2 17C-4 12 -7 4 -6 -4Z" fill="' + mix(skin, "#0A1138", .3) + '"/>'
-      + (visor ? '<path d="M-8 -6C4 -11 21 -11 30 -6C30 1 29 6 28 9C18 12 4 12 -7 9Z" fill="#0A1138"/><path d="M-3 -5C5 -8 14 -9 20 -8L12 9L2 9Z" fill="#6E8BFF" opacity=".8"/><path d="M24 -7L27 -6L22 9L18 9.500Z" fill="#6E8BFF" opacity=".5"/>' : eye(6, 5.2) + eye(20.5, 4.5) + (mood === "wow" ? "" : '<path d="M-2 -7.500L12 -3.500M29 -7.500L17.5 -3.5" stroke="#0A1138" stroke-width="4.4" stroke-linecap="round"/>'))
+      + (visor ? '<path d="M-8 -6C4 -11 21 -11 30 -6C30 1 29 6 28 9C18 12 4 12 -7 9Z" fill="#0A1138"/><path d="M-3 -5C5 -8 14 -9 20 -8L12 9L2 9Z" fill="#6E8BFF" opacity=".8"/><path d="M24 -7L27 -6L22 9L18 9.500Z" fill="#6E8BFF" opacity=".5"/>' : (mood === "sleep" ? '<path d="M0 2Q6 8 12 2M16 2Q21 7.5 26 2" fill="none" stroke="' + W + '" stroke-width="3.4" stroke-linecap="round"/>' : eye(6, 5.2) + eye(20.5, 4.5)) + (mood === "wow" || mood === "sleep" ? "" : '<path d="M-2 -7.500L12 -3.500M29 -7.500L17.5 -3.5" stroke="#0A1138" stroke-width="4.4" stroke-linecap="round"/>'))
       + '<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="' + NAVY + '" stroke-width="7"><path id="' + id + '" d="M-11 9C4 14 24 14 34 8M-8.5 18.5C4 24 24 24 32.5 17M12 12.5L13 29M34 8C35.5 15 33 23 27 28C20 32 8 32 1 28.5L-8.5 18.5L-11 9"/></g><use href="#' + id + '" stroke="' + m + '" stroke-width="3.4"/></g>';
   }
   /* the round guy himself */
   function face(mood, skin, eye_, band){
-    const lid = {focus:"M-6 -13L7 -10.500M27 -14L17 -11", grr:"M-7 -14L8 -8M28 -14L16 -8", roar:"M-7 -14L8 -9M28 -14L16 -9", smug:"M-6 -12L7 -12M15 -13L26 -15", grin:"M-6 -14Q1 -18 7 -14M15 -15Q21 -18 27 -14", wow:"M-6 -16Q1 -20 7 -16M15 -16Q21 -20 27 -16", sad:"M-7 -9L6 -14M27 -9L16 -14"}[mood] || "", mouth = {focus:"M4 12Q13 17 21 10", smug:"M3 13Q12 18 21 10", sad:"M4 17Q11 10 19 16"}[mood];
+    const lid = {focus:"M-6 -13L7 -10.500M27 -14L17 -11", grr:"M-7 -14L8 -8M28 -14L16 -8", roar:"M-7 -14L8 -9M28 -14L16 -9", smug:"M-6 -12L7 -12M15 -13L26 -15", grin:"M-6 -14Q1 -18 7 -14M15 -15Q21 -18 27 -14", wow:"M-6 -16Q1 -20 7 -16M15 -16Q21 -20 27 -16", sad:"M-7 -9L6 -14M27 -9L16 -14"}[mood] || "", mouth = {focus:"M4 12Q13 17 21 10", smug:"M3 13Q12 18 21 10", sad:"M4 17Q11 10 19 16", sleep:"M8 13Q12 17 17 12"}[mood];
     const open = {roar:"M0 9C6 12 17 12 23 8C24 18 19 24 12 24C5 24 0 18 0 9Z", grr:"M2 11C8 9 16 9 22 10.500C23 16 20 19.5 12 19.500C4 19.5 1 16 2 11Z", grin:"M-1 9C6 13 17 13 24 8C22 18 17 21 11 21C5 21 0 17 -1 9Z", wow:"M7 11C9 8.5 15 8.5 17 11C19 15 16 20 12 20C8 20 5 15 7 11Z"}[mood], eye = (x, r) => '<ellipse cx="' + x + '" cy="-1" rx="' + r + '" ry="7.6" fill="#fff"/><circle cx="' + (x + (mood === "sad" ? 0 : 1.8)) + '" cy="' + (mood === "sad" ? 2.5 : .4 + eye_ * 3) + '" r="3.5" fill="' + NAVY + '"/><circle cx="' + (x + .4) + '" cy="' + (-1.6 + eye_ * 2.6) + '" r="1.2" fill="#fff"/>';
     return '<circle r="30" fill="' + skin + '"/><path d="M14 -26.500C26 -19 32 -5 28 10C22 27 2 34 -14 26.500C6 27 22 12 21 -6C20.5 -14 18 -21 14 -26.500Z" fill="' + dark(skin) + '" opacity=".75"/><path d="M-24 -7C-22 -17 -14 -24 -4 -25.500C-12 -20 -17 -14 -19 -5C-20 -2 -25 -2 -24 -7Z" fill="#fff" opacity=".55"/>' + (band ? '<path d="M-29.5 -7C-16 -16 14 -18 29 -9L26 -17C12 -26 -12 -25 -26 -15Z" fill="' + band + '" stroke="' + NAVY + '" stroke-width="2.2" stroke-linejoin="round"/>' : "")
-      + eye(2, 5.8) + eye(20, 5) + (lid && !band ? '<path d="' + lid + '" fill="none" stroke="' + NAVY + '" stroke-width="3.6" stroke-linecap="round"/>' : lid && band ? '<path d="' + lid + '" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-linecap="round"/>' : "") + (mouth ? '<path d="' + mouth + '" fill="none" stroke="' + NAVY + '" stroke-width="3.4" stroke-linecap="round"/>' : "") + (open ? '<path d="' + open + '" fill="' + NAVY + '"/>' + (mood === "wow" ? "" : mood === "grr" ? '<path d="M4 12.500C9 11 15 11 20.5 12L20 15.500L4.5 15.500Z" fill="#fff"/>' : '<path d="M3 11.500C8 13.5 16 13.5 21 10.800L20.5 14.500C15 16 9 16 3.8 14.500Z" fill="#fff"/><path d="M7 21C9 17.5 15 17.5 17 20.500C14 23 10 23 7 21Z" fill="#FF7A6B"/>') : "") + '<circle r="30" fill="none" stroke="' + NAVY + '" stroke-width="2.2"/>';
+      + (mood === "sleep" ? '<path d="M-5 -1Q2 6 9 -1M15 -1Q20.5 5.5 26 -1" fill="none" stroke="' + NAVY + '" stroke-width="3.6" stroke-linecap="round"/>' : eye(2, 5.8) + eye(20, 5)) + (lid && !band ? '<path d="' + lid + '" fill="none" stroke="' + NAVY + '" stroke-width="3.6" stroke-linecap="round"/>' : lid && band ? '<path d="' + lid + '" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-linecap="round"/>' : "") + (mouth ? '<path d="' + mouth + '" fill="none" stroke="' + NAVY + '" stroke-width="3.4" stroke-linecap="round"/>' : "") + (open ? '<path d="' + open + '" fill="' + NAVY + '"/>' + (mood === "wow" ? "" : mood === "grr" ? '<path d="M4 12.500C9 11 15 11 20.5 12L20 15.500L4.5 15.500Z" fill="#fff"/>' : '<path d="M3 11.500C8 13.5 16 13.5 21 10.800L20.5 14.500C15 16 9 16 3.8 14.500Z" fill="#fff"/><path d="M7 21C9 17.5 15 17.5 17 20.500C14 23 10 23 7 21Z" fill="#FF7A6B"/>') : "") + '<circle r="30" fill="none" stroke="' + NAVY + '" stroke-width="2.2"/>';
   }
 
   /* the same line in fewer letters: every step counts from the last one */
@@ -324,6 +326,30 @@
     return new Promise(ok => { let t0 = 0, had = -1; const step = now => { if (!t0) t0 = now; const t = (now - t0) / 1000; if (t >= end || !svg.isConnected){ g.innerHTML = rest; busy.delete(svg); ok(true); return; } if (t - had > .026){ had = t; g.innerHTML = frame(p, o, t); } requestAnimationFrame(step); }; requestAnimationFrame(step); });
   }
 
+  /* ---------- the same man on a canvas, thirty times a second ---------- */
+  /* list(): what html() writes for one picture is read back as a short list of shapes and colors. So the svg and the canvas are one man, and how he looks stands in one place only.
+     A dance that repeats keeps its lists: after the first round only paint() is left to do. What never moves in itself (helmet, face) is made once */
+  const KEPT = new Map(), keep_ = (k, make) => { let v = KEPT.get(k); if (!v){ if (KEPT.size > 500) KEPT.clear(); KEPT.set(k, v = make()); } return v; }, TAG = /<(\/?)([a-z]+)([^>]*?)(\/?)>/g, ATT = /([\w-]+)="([^"]*)"/g;
+  function list(p, P, o){
+    const t = html(p, Object.assign({}, o, {frame:1, at:P})), ids = new Map(), out = [], st = [{f:NAVY, s:"", w:1, c:"butt", j:"miter", o:1, m:null}]; let inDefs = false, G = null; TAG.lastIndex = 0;
+    for (let q; (q = TAG.exec(t));){
+      const [, end, tag, raw, self] = q; if (end){ if (tag === "defs") inDefs = false; else if (tag === "g"){ if (inDefs){ if (G) ids.set(G.id, G.d.join("")); G = null; } else st.pop(); } continue; }
+      const a = {}; raw.replace(ATT, (z, k, v) => { a[k] = v; return ""; });
+      if (tag === "defs"){ inDefs = true; continue; } if (inDefs){ if (tag === "g") G = {id:a.id, d:[]}; else { const d = tag === "use" ? ids.get(a.href.slice(1)) || "" : a.d; if (a.id) ids.set(a.id, d); if (G) G.d.push(d); } continue; }
+      const z = Object.assign({}, st[st.length - 1]); if (a.fill) z.f = a.fill === "none" ? "" : a.fill; if (a.stroke) z.s = a.stroke; if (a["stroke-width"]) z.w = +a["stroke-width"]; if (a["stroke-linecap"]) z.c = a["stroke-linecap"]; if (a["stroke-linejoin"]) z.j = a["stroke-linejoin"]; if (a.opacity) z.o = z.o * a.opacity; z.b = !!a["paint-order"]; if (a.transform) z.m = a.transform.match(/-?[\d.]+/g).map(Number);
+      if (tag === "g"){ if (!self) st.push(z); continue; } let d = a.d || ""; if (tag === "use") d = ids.get(a.href.slice(1)) || ""; else if (a.id) ids.set(a.id, d);
+      const n = k => +a[k] || 0; z.p = tag === "circle" || tag === "ellipse" ? keep_(raw, () => { const c = new Path2D(); c.ellipse(n("cx"), n("cy"), n("r") || n("rx"), n("r") || n("ry"), 0, 0, PI * 2); return c; }) : z.m ? keep_(d, () => new Path2D(d)) : new Path2D(d); out.push(z);
+    }
+    out.q = K4; return out;
+  }
+  /* o: {x, y} where his feet are on the canvas, k dots for one unit, a: how much of him can be seen */
+  function paint(ctx, L, o){
+    const k = (o.k || 1) / L.q; ctx.save(); ctx.translate(o.x || 0, o.y || 0); if (o.r) ctx.rotate(o.r); ctx.scale(k * (o.sx || 1), k * (o.sy || 1)); ctx.miterLimit = 4; let m = null; const a = o.a === undefined ? 1 : o.a;
+    for (const z of L){ if (z.m !== m){ if (m) ctx.restore(); m = z.m; if (m){ ctx.save(); ctx.translate(m[0], m[1]); ctx.rotate(m[2] * PI / 180); ctx.scale(m[3], m[4]); } } ctx.globalAlpha = a * z.o; const line = () => { if (z.s){ ctx.strokeStyle = z.s; ctx.lineWidth = z.w; ctx.lineCap = z.c; ctx.lineJoin = z.j; ctx.stroke(z.p); } }; if (z.b) line(); if (z.f){ ctx.fillStyle = z.f; ctx.fill(z.p); } if (!z.b) line(); }
+    if (m) ctx.restore(); ctx.restore();
+  }
+  const draw = (ctx, p, pose, o) => { o = o || {}; const own = pose && typeof pose === "object", P = own ? pose : POSES[pose || poseOf(p, o.lg || p.lg || "nfl")]; paint(ctx, list(p, !own && (KNOWN[p.id] || {}).l ? flip(P) : P, o), o); };
+
   /* ---------- pictures ---------- */
   const image = async (t, w) => { if (typeof t !== "string") t = new XMLSerializer().serializeToString(t); const v = t.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/), im = new Image(); w = w || 600; im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(t.replace("<svg ", '<svg width="' + w + '" height="' + Math.round(w * v[2] / v[1]) + '" ')); await im.decode(); return im; };
 
@@ -356,8 +382,8 @@
 
   /* An id and a league are enough. Shirt, number and position come from the list of players, height and weight from the pool of the best ones, and for the others from their own page */
   async function learn(list){
-    const A = window.AR, men = list.map(m => ({id:String(m.id), lg:m.lg || (m.league === "nba" ? "nba" : "nfl"), name:m.name || "", last:m.last || String(m.name || "").replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "").split(" ").slice(1).join(" ") || m.name || "", t:m.t || "", num:m.num, pos:m.pos, ht:m.ht, wt:m.wt, pose:m.pose})); if (!A || !men.some(m => !m.ht || !m.t || !m.pos)) return men;
-    await Promise.all(["nfl", "nba"].filter(g => men.some(m => m.lg === g)).map(async g => { const by = a => A.api(a, {league:g}, 36e5).then(d => new Map(d.rows.map(r => [String(Array.isArray(r) ? r[0] : r.id), r]))).catch(() => new Map()), [P, S] = await Promise.all([by("players"), by("pool")]); men.forEach(m => { if (m.lg !== g) return; const r = P.get(m.id), s = S.get(m.id); if (r) m.t = r[2] || "", m.num = r[3], m.pos = r[4]; if (s) m.ht = s.ht, m.wt = s.wt; }); }));
+    const A = window.AR, cut = n => String(n || "").replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "").split(" ").slice(1).join(" ") || n || "", men = list.map(m => ({id:String(m.id), lg:m.lg || (m.league === "nba" ? "nba" : "nfl"), name:m.name || "", last:m.last || cut(m.name), t:m.t || "", num:m.num, pos:m.pos, ht:m.ht, wt:m.wt, pose:m.pose})); if (!A || !men.some(m => !m.ht || !m.t || !m.pos)) return men;
+    await Promise.all(["nfl", "nba"].filter(g => men.some(m => m.lg === g)).map(async g => { const by = a => A.api(a, {league:g}, 36e5).then(d => new Map(d.rows.map(r => [String(Array.isArray(r) ? r[0] : r.id), r]))).catch(() => new Map()), [P, S] = await Promise.all([men.some(m => m.lg === g && (!m.t || !m.pos || m.num === undefined)) ? by("players") : new Map(), by("pool")]); men.forEach(m => { if (m.lg !== g) return; const r = P.get(m.id), s = S.get(m.id); if (r) m.t = r[2] || "", m.num = r[3], m.pos = r[4]; if (r && !m.name) m.name = r[1], m.last = cut(r[1]); if (s) m.ht = s.ht, m.wt = s.wt; }); }));
     await Promise.all(men.filter(m => !m.ht).map(m => A.api("player", {league:m.lg, id:m.id}, 36e5).then(d => { m.ht = d.p.ht; m.wt = d.p.wt; if (!m.pos) m.pos = d.p.pos; }).catch(() => {}))); return men;
   }
 
@@ -387,5 +413,5 @@
     return n;
   }
   const text = (p, o) => { const t = html(p, o); return o && o.size && o.size < 200 ? small(t) : t; };
-  window.FIG = {html:text, svg:(p, o) => node(text(p, o)), frame, play, image, wall, lineup, shelf, feet, long:last_, pose:(p, lg) => poseOf(p, lg), size, body, POSES, KNOWN, blend, flip, inches};
+  window.FIG = {html:text, svg:(p, o) => node(text(p, o)), frame, play, draw, list, paint, learn, image, wall, lineup, shelf, feet, long:last_, pose:(p, lg) => poseOf(p, lg), size, body, POSES, KNOWN, blend, flip, inches};
 })();

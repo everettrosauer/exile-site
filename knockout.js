@@ -134,7 +134,7 @@
   let first_ = true;      /* the first picture of all: what is above the fold now, the rest a moment later */
   function paint(){
     $("k-wait").hidden = true; $("k-oops").hidden = true; $("k-page").hidden = false; const tap = !!S.board && tapping();
-    group(tap); head(tap); card(); life(tap); house(tap); hand(tap); reminder(tap); acts(tap); list(tap); doors(tap); start(tap); board(tap); past(tap); bar(tap); const rest = t => { demo(t); later(t); }; if (first_) (window.requestIdleCallback || setTimeout)(() => S && rest(!!S.board && tapping()), window.requestIdleCallback ? {timeout:900} : 200); else rest(tap); first_ = false;
+    group(tap); head(tap); card(); life(tap); house(tap); hand(tap); reminder(tap); acts(tap); seat_(tap); list(tap); doors(tap); start(tap); board(tap); past(tap); bar(tap); const rest = t => { demo(t); later(t); }; if (first_) (window.requestIdleCallback || setTimeout)(() => S && rest(!!S.board && tapping()), window.requestIdleCallback ? {timeout:900} : 200); else rest(tap); first_ = false;
     document.body.classList.toggle("has-tray", !$("k-bar").hidden); document.body.classList.toggle("is-in", !tap && !!my()); $("k-duo").classList.toggle("duo", tap); $("k-cols").classList.toggle("is-tap", tap); $("k-cols").classList.toggle("is-lone", (early(tap) || (!tap && !!my() && !!till() && !begun())) && lonely()); $("k-cols").classList.toggle("is-solo", !tap && !!my() && !!S.board && lonely()); const lone = !tap && $("k-list").hidden && $("k-past").hidden; $("k-cols").classList.toggle("is-one", lone && !!S.board); $("k-cols").classList.toggle("is-bare", lone && !S.board); $("k-cols").classList.toggle("is-on", !tap && live() && !!my()); $("k-cols").classList.toggle("is-big", !!S.group && S.group.players > 12);
     const main = $("main").classList; main.toggle("is-inv", !!S.invite && !S.group); document.body.classList.toggle("is-guest", tap && !!S.invite && !S.group); main.toggle("is-quick", !!S.group && (tap ? !edit : live() && has())); main.toggle("is-sweat", !tap && live() && has());
     if (location.hash === "#friends" && !tap){ history.replaceState(null, "", location.pathname + location.search); setTimeout(() => { const n = $("k-start"); if (!S.me && guest()){ if (!AR.open()) real_(); } else if (!n.hidden) n.scrollIntoView({block:"center"}); }, 350); }      /* "Bring a friend" on the front page */
@@ -215,7 +215,7 @@
       if (g && g.counted && !g.result && g.players > 1) return H({art:nap()}, "Nobody picked.", "Nobody went home. " + (nx ? soon : rested())); const r = g && g.counted ? g.rows.concat(g.exile).find(x => x.me) : null, next = nx ? soon : "";
       if (!r){ const m = my(), n = m ? m.picks.reduce((x, p) => x + hitOf(line(p.l), p.s), 0) : null, vs = m && lonely() && window.HOUSE ? HOUSE.duel(b, m.picks, m.guess) : null;
         if (vs && vs.won) return H({k:vs.won, cls:"is-quick is-pen" + (vs.won === "me" ? " is-good" : ""), art:STK.guy({me:"smug", penny:"sad", even:"panic"}[vs.won], id), foot:null}, {me:"You beat Penny.", penny:"Penny got this one.", even:"Dead even."}[vs.won], (vs.by === "guess" ? "Same hits. The closer guess took it. " : "") + next);
-        return H({cls:n === null ? "is-tape" : "", art:n === null ? nap() : n >= 2 ? STK.guy("smug", id) : STK.guy("sad", id), foot:() => h("div", "kwait", down(), n === null ? hop() : null, n === null ? telly() : shut() ? null : btnIco("slip", "Pick 3 for coins", "btn is-go kwait__b", () => { location.href = "/slips" + (sport === "nba" ? "?league=nba" : ""); }))}, n !== null ? "You hit " + n + " of " + S.me.picks.length + "." : nx ? (/championships$/i.test(b.name) ? "The title games are over." : b.name + " is over.") : ended(), next || rested()); }
+        return H({cls:n === null ? "is-tape" : "", art:n === null ? nap() : n >= 2 ? STK.guy("smug", id) : STK.guy("sad", id), foot:() => h("div", "kwait", n === NEED ? dances() : null, down(), n === null ? hop() : null, n === null ? telly() : shut() ? null : btnIco("slip", "Pick 3 for coins", "btn is-go kwait__b", () => { location.href = "/slips" + (sport === "nba" ? "?league=nba" : ""); }))}, n !== null ? "You hit " + n + " of " + S.me.picks.length + "." : nx ? (/championships$/i.test(b.name) ? "The title games are over." : b.name + " is over.") : ended(), next || rested()); }
       const T = {stay:["You're still in.", STK.shield, "is-good"], win:["You won it all.", STK.trophy, "is-gold"], cut:["You got exiled.", () => h("span", "kstamp", STK.guy("sad", id), STK.stamp("Exiled")), "is-bad"], ghost:["No picks. You got exiled.", () => h("span", "kstamp", STK.guy("sleep", id), STK.stamp("Exiled")), "is-bad"], lost:[r.hits > 1 ? "So close." : "Not your " + (sport === "nba" ? "night." : "week."), () => STK.guy("sad", id), ""], back:[(g.past || []).some(x => x.cut.concat(x.ghosts).includes(r.name)) ? "You're back in." : "You're in.", () => STK.badge("back", true), "is-good"], exile:["Still in exile.", isle, ""]}[r.how] || ["It's over.", isle, ""], was_ = W_() ? W_().ride(S) : "";
       const said = (r.hits === NEED ? "3 for 3. " : r.picked ? r.hits + " for " + r.picks.length + ". " : "") + tied(r, g, b), seenKey = b.id + g.id;
       H({art:T[1](), cls:T[2], k:r.how, foot:() => brag(r, g, b, id)}, T[0], said + (g.result && g.result.champion ? back_() + " " : "") + next, was_ ? el("span", "kride", was_) : null);
@@ -249,6 +249,12 @@
     return !down.length ? "" : down.every(x => x.diff === r.diff) ? "Tied, but you picked first. " : "Saved by the tiebreaker. ";
   }
 
+  /* 3 for 3: the men who did it dance for the chat (/dance). A pick that is no man can not dance */
+  function dances(){
+    const P = ((S.me || {}).picks || []).map(p => line(p.l)).filter(l => l && l.pid), nba = sport === "nba"; if (!P.length) return null; const a = el("a", "btn btn--small", P.length > 1 ? "Make them dance" : "Make him dance");
+    a.href = "/dance?p=" + encodeURIComponent(P[0].pid) + "&league=" + sport + "&d=stomp&s=" + (nba ? "court" : "endzone") + "&t=" + encodeURIComponent("3 for 3. Do not talk to me.") + (P[1] ? "&w=" + P.slice(1).map(l => l.pid + (nba ? "-b" : "-f")).join(".") : ""); return a;
+  }
+
   /* Your own picture for the chat. The big card below is about whoever got exiled, this one is about you. */
   function brag(r, g, b, id){
     const [label, title, text, art, tone] = {
@@ -259,7 +265,7 @@
       ghost:["Share your excuse", "I got exiled", "I forgot to pick. I remembered to get exiled.", () => STK.island([id], 1), "red"],
       lost:["File a complaint", r.hits > 1 ? "So close" : "Not my " + (sport === "nba" ? "night" : "week"), "I want a word with the fourth quarter.", () => STK.guy("sad", id), "blue"],
       exile:["Send a postcard", "Hello from exile", "Exile is nice. Nobody here knows ball either.", () => STK.island([id], 1), "blue"]}[r.how] || []; if (!label) return null;
-    return h("div", "kbrag", AR.shareBtn(label, "btn btn--small", {url:linkOf(g), text, done:() => ping("card"), poster:{over:g.name + ", " + b.name, title, sub:text, sticker:art(), tone}}), W_() ? btnIco("pen", "Edit", "btn btn--small btn--ghost kbrag__o", () => speak(r.how)) : null);
+    return h("div", "kbrag", AR.shareBtn(label, "btn btn--small", {url:linkOf(g), text, done:() => ping("card"), poster:{over:g.name + ", " + b.name, title, sub:text, sticker:art(), tone}}), r.hits === NEED ? dances() : null, W_() ? btnIco("pen", "Edit", "btn btn--small btn--ghost kbrag__o", () => speak(r.how)) : null);
   }
 
   /* One huge number while the games are on: how close to exile (or, in exile and in the last round, how close to the prize). */
@@ -274,7 +280,7 @@
     b.append(h("span", "kst__t", el("b", null, EX.ord(i + 1) + " of " + n), el("small", null, !L[i].picked ? "No picks" : idle(L[i]) ? "Your first one s" + kick(L[i]).slice(1) : beat.length ? "You beat " + names(beat, 3) : "Nobody behind you yet")), h("span", "kst__r", ...kids)); return spoken(b, EX.ord(i + 1) + " of " + n + ". " + (beat.length ? "You beat " + names(beat, 6) + "." : "Nobody is behind you yet.") + " See the table");
   }
   /* he joined late: the server counts him as last, but none of his games has started. So he is not under the line in words, he is waiting */
-  const idle = r => !!(live() && r.picked && !r.ghost && r.picks.length && r.picks.every(p => p.hidden || (!p.hit && p.hit !== 0 && line(p.l) && !started(line(p.l))))), kick = r => { const t = r.picks.filter(p => !p.hidden).map(p => line(p.l).starts).sort((x, y) => Date.parse(x) - Date.parse(y))[0]; return t ? "Starts " + (AR.day(Date.parse(t)) === AR.day() ? "at " + nb(AR.time(t)) : nb(AR.short(t))) : "Not started"; };
+  const idle = r => !!(live() && r.picked && !r.ghost && r.picks.length && r.picks.every(p => p.hidden || (!p.hit && p.hit !== 0 && line(p.l) && !started(line(p.l))))), kick = r => { const t = r.picks.filter(p => !p.hidden).map(p => line(p.l).starts).sort((x, y) => Date.parse(x) - Date.parse(y))[0]; return t ? "Starts " + nb(AR.near(t, true)) : "Not started"; };
   /* nothing of mine is on right now: which one is next */
   const upNext = () => { const L = my().picks.map(p => line(p.l)).filter(l => !l.result), l = L.some(started) ? null : L.sort((x, y) => Date.parse(x.starts) - Date.parse(y.starts))[0]; return l ? "Next up: " + lastOf(l) + ", " + AR.when(l.starts) + "." : ""; };
   function danger(chips){
@@ -403,7 +409,7 @@
     const tug = h("div", "kpv__o", el("i"), h("span", null, o + "%", o > 24 ? el("small", null, " to win") : null), h("span", null, 100 - o + "%")); tug.style.setProperty("--v", o + "%"); tug.setAttribute("role", "img"); tug.setAttribute("aria-label", "Your chance to beat Penny: " + o + "%");
     return [h("div", "kpv__h", h("div", "kpv__p", AR.guy(self(), d.won === "me" || u > z ? "smug" : d.won === "penny" || z > u ? "panic" : "happy"), el("b", null, "You"), el("small", null, S.me ? first(S.me.name) : "On this " + here())), h("div", "kpv__s" + (any ? "" : " is-vs"), any ? [el("b", "n", half(u)), el("i", null, "to"), el("b", "n", half(z))] : el("b", null, "VS"), h("small", null, lead ? ico("cup") : null, lead.replace("Penny l", "She l") || "First duel")), face),
       play && !d.won && o > 0 && o < 100 ? tug : null, el("p", "kpv__q", HOUSE.say(key, b.id + key + (any ? u + "" + z : ""), {w:wild ? lastOf(wild) : ""})), h("div", "kpv__g", h("div", null, ...mine_), h("div", "is-hers", ...hers)),
-      t && m.guess !== null && m.guess !== undefined ? h("p", "kpv__t", h("span", null, "You said ", el("b", "n", String(m.guess))), h("span", null, h("small", null, T === null || T === undefined || (!play && !T) ? "Tiebreaker" : t.result !== null && t.result !== undefined ? "Final " : "So far ", T === null || T === undefined || (!play && !T) ? el("i", null, ", " + AR.short(t.starts)) : null), T ? el("b", "n", String(T)) : null), h("span", null, "She said ", el("b", "n", String(pen.guess)))) : null].filter(Boolean);
+      t && m.guess !== null && m.guess !== undefined ? h("p", "kpv__t", h("span", null, "You said ", el("b", "n", String(m.guess))), h("span", null, h("small", null, T === null || T === undefined || (!play && !T) ? "Tiebreaker" : t.result !== null && t.result !== undefined ? "Final " : "So far ", T === null || T === undefined || (!play && !T) ? el("i", null, ", " + AR.near(t.starts, true)) : null), T ? el("b", "n", String(T)) : null), h("span", null, "She said ", el("b", "n", String(pen.guess)))) : null].filter(Boolean);
   }
   const meet = () => AR.sheet("Penny", h("div", "kart kpv__m", STK.penny("happy")), h("p", "tags", h("span", "tag2 tag2--ice", ico("home"), "House player"), h("span", "tag2", "Is a coin")), h("p", "sub", el("b", null, "Not a real person. "), "We made her up so nobody has to play alone. She picks 3 from the same board as you, and one of them is always a crazy one."), el("p", "sub", "She locks hers before you see them, and she never sees yours. Same hits? The closer guess on the last game wins. Bring a friend, and she makes room."), btn("Got it", "btn btn--wide is-go", () => AR.shut()));
   /* three taps, no account: they stay here, and she plays along */
@@ -414,7 +420,7 @@
   /* the next step for somebody without an account. All three still open: they go in as theirs. One has started: an account, a group and the next board */
   function real_(){
     const g = guest(); if (!g) return; if (S.board.status === "open" && g.picks.every(p => free(line(p.l)))){ mine = g.picks.slice(); guess = g.guess; return who(true); }
-    AR.login({fresh:true, title:"Play your friends", text:"Your name, your number, then one link for the chat. Penny keeps score on this " + here() + ".", name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast(tapping() ? "You're in. Tap 3 that are still open." : "You're in. Now name your group."); }});
+    AR.login({fresh:true, seat:{line:"Only a name. Then one link for the chat.", go:"That's me", lg:sport}, title:"Play your friends", text:"Your name, your number, then one link for the chat. Penny keeps score on this " + here() + ".", name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast(tapping() ? "You're in. Tap 3 that are still open." : "You're in. Now name your group."); }});
   }
 
   /* ---------- your three ---------- */
@@ -432,7 +438,7 @@
         k.append(a, h("span", "kh__in", AR.big("kh__name", lastOf(l)), h("span", "kh__say", AR.mark(l, p.s), l.kind === "spread" ? AR.word(l, p.s) : String(l.line)), el("small", "kh__w", l.kind === "spread" ? l.what : AR.stat(l.what)), state, play && started(l) && v !== .5 ? m : null, play && v === null && c !== null ? h("span", "kh__c", tip ? el("b", null, tip) : null, pct(c) + (tip ? "" : " to hit")) : null));
         if (v !== null) k.append(h("span", "kh__ok", v === .5 ? "½" : ico(v ? "check" : "x"))); spoken(k, AR.say(l, p.s) + ". " + (v === 1 ? "Hit" : v === 0 ? "Missed" : v === .5 ? "Counts as half" : on ? (num !== null ? num + " so far. " : "") + (c !== null ? pct(c) + " to hit" : "") : AR.whenZ(l.starts)) + (real(p) ? ". Real ticket" : "")); n.append(k);
       });
-      const t = b.tie, r = t.result !== null && t.result !== undefined ? t.result : t.now, tie = S.me.guess === null || S.me.guess === undefined ? null : h("p", "ktb", ART.mark(t.teams[0], sport), h("span", null, el("small", null, "Tiebreaker"), h("b", null, "You said ", el("strong", "n", String(S.me.guess))), el("span", "sr", " total points in " + t.game)), h("span", "ktb__n", el("b", "n", r === null || r === undefined ? "?" : String(r)), el("small", null, t.result !== null && t.result !== undefined ? "Final" : r ? "so far" : AR.short(t.starts))), ART.mark(t.teams[1], sport, true));
+      const t = b.tie, r = t.result !== null && t.result !== undefined ? t.result : t.now, tie = S.me.guess === null || S.me.guess === undefined ? null : h("p", "ktb", ART.mark(t.teams[0], sport), h("span", null, el("small", null, "Tiebreaker"), h("b", null, "You said ", el("strong", "n", String(S.me.guess))), el("span", "sr", " total points in " + t.game)), h("span", "ktb__n", el("b", "n", r === null || r === undefined ? "?" : String(r)), el("small", null, t.result !== null && t.result !== undefined ? "Final" : r ? "so far" : AR.near(t.starts))), ART.mark(t.teams[1], sport, true));
       return [h("div", "hd", el("h2", null, "Your 3"), over || !play ? null : el("span", "sub kmini", "Tap one for more")), n, tie];
     });
   }
@@ -444,6 +450,14 @@
   function reminder(tap){
     const w = early(tap) && !lonely() ? S.group.waiting : [], t = names(w.map(first), 3); if (!w.length) return part("k-remind", bells(tap) && !lonely() ? ["remind"] : null, () => [REMIND.button()]);
     part("k-remind", ["poke", w], () => [btnIco("send", "Poke " + (t.length < 21 ? t : w.length > 1 ? w.length + " sleepers" : "the sleeper"), "btn btn--wide btn--loud is-go", () => invite("nudge"))]);
+  }
+  /* Somebody who sits here with only a name (seat.js): once the first three are in, a card asks for the number. Loud when there is something to lose. And when the browser threw the login away, the same spot says so */
+  function seat_(tap){
+    const g = S.group, gone = !S.me && !!AR.store.get("seat"), on = !!S.me && !tap && has() && AR.guest(); let n = $("k-seat"); if (!gone && !on){ if (n) n.hidden = true; return; } if (!n){ n = el("section"); n.id = "k-seat"; n.hidden = true; $("k-start").after(n); }
+    if (gone) return void AR.seat().then(s => { n.style.order = 1; s.lost(n); }).catch(() => {});
+    const b = S.board, two = !!g && g.players > 1, over = b.status === "final", r = two && (g.rows || []).concat(g.exile || []).find(x => x.me), left = Date.parse(b.first_at) - AR.now(), no = g && g.tree ? g.tree.findIndex(t => t[0] === S.me.id) + 1 : 1;
+    const why_ = !two ? "" : live() ? g.rows.length > 1 && g.rows[0].me && g.rows[0].hits > 0 ? "lead" : "" : over ? r && ["stay", "back", "win"].includes(r.how) && box_over() === b.id + g.id ? "alive" : "" : (g.past || []).length && g.state !== "out" ? "alive" : left > 0 && AR.day(Date.parse(b.first_at)) === AR.day(AR.now() + 864e5) ? "soon" : "";
+    AR.seat().then(s => { if (!S || !S.me) return; s.card(n, {why:why_, group:two ? g.name : "", url:g ? linkOf(g) : "", name:S.me.name, no, lg:sport, done:() => load(true)}); n.style.order = n.querySelector(".is-loud") ? 3 : 5; }).catch(() => {});
   }
   document.addEventListener("ar-remind", () => { if (S && S.board){ reminder(tapping()); acts(tapping()); } });
 
@@ -557,7 +571,7 @@
   const dress = fresh => { if (!grid) return; grid.classList.toggle("is-full", mine.length >= NEED); grid.querySelectorAll(".kc").forEach(c => { const s = sideOf(c.dataset.l); c.classList.toggle("is-on", !!s); c.classList.toggle("is-new", !!s && c.dataset.l === fresh); c.querySelectorAll(".kb").forEach(k => k.setAttribute("aria-pressed", String(s === k.dataset.s))); }); };
   function tapped(l, s, from){
     const i = mine.findIndex(p => p.l === l.id), was = mine.length;
-    if (i >= 0){ if (mine[i].s === s) mine.splice(i, 1); else mine[i] = {l:l.id, s}; } else if (mine.length >= NEED){ AR.toast("That's 3 already. Tap one to drop it."); const k = document.querySelector("#k-bar .kslots"); if (k){ k.classList.remove("is-no"); void k.offsetWidth; k.classList.add("is-no"); } AR.buzz(30); return; } else mine.push({l:l.id, s});
+    if (i >= 0){ if (mine[i].s === s) mine.splice(i, 1); else mine[i] = {l:l.id, s}; } else if (mine.length >= NEED){ AR.toast("That's 3 already. Tap one to drop it."); const k = document.querySelector("#k-bar .kslots"); if (k){ k.classList.remove("is-no"); void k.offsetWidth; k.classList.add("is-no"); } AR.buzz(30); return; } else mine.push({l:l.id, s}); if (mine.length > 1) seats_();
     keep(); AR.buzz(12); const add = mine.length > was; dress(add ? l.id : ""); bar(true, add ? l : null); if (add && from) AR.fly(from.querySelector(".pic"), document.querySelectorAll("#k-bar .kslot")[mine.length - 1]);
   }
   /* three for people who do not want to think about it */
@@ -599,17 +613,29 @@
   }
   /* the last game has started, so there is nothing to guess any more */
   const done0 = async () => { if (!S.me || !S.me.name) return; try { busy = true; await done("")(() => {}); } catch (x) { if (!fail(x)) AR.toast(why(x, true), true); } finally { busy = false; } };
-  /* A name and a number. After the text code the picks go in by themselves. */
+  /* Somebody new: is a name enough (seat.js)? Asked with the second tap, so the answer is there before anybody needs it. SEATS: null not asked yet, false a number as before */
+  let SEATS = null, seatQ = null; const seats_ = () => seatQ || (seatQ = S.me || (window.EXILE || {}).guest !== true || document.documentElement.classList.contains("signed-in") ? Promise.resolve(SEATS = false) : AR.seat().then(s => s.ok().then(y => SEATS = y ? s : false)).catch(() => SEATS = false));
+  /* it did not go in, and they have a login by now: back to where it can be put right */
+  const sunk = async x => { if (fail(x)) return; if (x.full){ x = held(x); AR.shut(); AR.toast(x.message, true); return; } await load(true); if (S.me && tapping()) lock(); else AR.shut(); AR.toast(why(x, true), true); };
+  /* A name, a tick, in. The three go up with it, the group from the link too */
   function who(again){
+    if (SEATS === null) return void seats_().then(() => who(again)); if (!SEATS) return number_(again);
+    const v = S.invite, men = v ? v.names.map((n, i) => ({name:n, id:(v.looks || [])[i]})) : [], no = v ? v.players + 1 : 1, penny = !v && window.HOUSE ? btn(again ? "Back to Penny" : "Just play Penny", "linkbtn kpenny", () => again ? AR.shut() : solo()) : null;
+    SEATS.sit({line:v ? "You are number " + no + " in " + v.name + ". Only a name, no phone number." : "Only a name. No phone number.", go:"Lock it in", wait:"Locking it in.", no, lg:sport, men, more:[penny], back:words => number_(again, words),
+      old:() => AR.login({title:"Welcome back", text:"Your number, one text code, and your 3 go in.", done:async () => { try { await done("")(() => {}); } catch (x) { sunk(x); } }}),
+      done:async (n, say, nu) => { box.set("name", n); try { await done(n, nu)(say); } catch (x) { if (x.status === 401) throw x; if (!x.status || (x.status === 400 && /name/i.test(x.message))) throw new Error(why(x, true)); await sunk(x); } }});
+  }
+  /* A name and a number. After the text code the picks go in by themselves. words: why it is a number after all */
+  function number_(again, words){
     const form = el("form"), name = AR.field("Your name, as friends will see it", {type:"text", maxlength:"40", autocomplete:"name", placeholder:"First name works", id:"k-name"}), ph = AR.phoneBits(true, link(code)), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), st = near(AR.status(), go, ph.fine); go.type = "submit"; go.id = "k-go"; form.noValidate = true; name.i.value = box.get("name") || "";
     name.i.enterKeyHint = "next"; name.i.addEventListener("keydown", e => { const t = form.querySelector("#k-phone"); if (e.key !== "Enter" || !t || t.value.trim()) return; e.preventDefault(); t.focus(); });      /* "next" on the keyboard goes on to the number, it does not complain that there is none */
     const art = h("div", "kart ktray", ...mine.slice(0, 3).map(p => AR.pic(line(p.l)))), wait = !S.invite && window.HOUSE ? btn(again ? "Not now. Back to Penny" : "Not now. Just play Penny", "btn btn--ghost btn--wide klater kpenny", () => again ? AR.shut() : solo()) : btn("Later. Keep my 3 on this phone", "linkbtn klater", () => { AR.shut(); AR.toast("Your 3 wait on this phone. Save them before " + nb(whenZ(mine.map(p => line(p.l).starts).concat(S.board.shut_at).sort((x, y) => Date.parse(x) - Date.parse(y))[0])) + "."); });
-    form.append(el("p", "sub", again ? "Your name, your number, then one link for the chat." : "Save your spot" + (S.invite && S.invite.name ? " in " + S.invite.name : "") + ". We text you a code and nothing else."), name.f, ...ph.kids, st, go, wait, ph.fine);
-    form.addEventListener("submit", e => { e.preventDefault(); if (go.disabled) return; const n = name.i.value.trim(); if (n.length < 2){ st.say("Add your name so friends know who you are.", true); name.i.focus(); return; } box.set("name", n); const f = done(n); f.failed = async x => { if (fail(x)) return; if (x.full){ x = held(x); AR.shut(); AR.toast(x.message, true); return; } await load(true); if (S.me && tapping()) lock(); else AR.shut(); AR.toast(why(x, true), true); }; ph.send(st, go, f); });
+    form.append(el("p", "sub", words ? words : again ? "Your name, your number, then one link for the chat." : "Save your spot" + (S.invite && S.invite.name ? " in " + S.invite.name : "") + ". We text you a code and nothing else."), name.f, ...ph.kids, st, go, wait, ph.fine);
+    form.addEventListener("submit", e => { e.preventDefault(); if (go.disabled) return; const n = name.i.value.trim(); if (n.length < 2){ st.say("Add your name so friends know who you are.", true); name.i.focus(); return; } box.set("name", n); const f = done(n); f.failed = sunk; ph.send(st, go, f); });
     if (wait.classList.contains("kpenny")) wait.prepend(STK.penny("happy", true)); AR.sheet(again ? "Play your friends" : "Almost in", art, form); const ready = name.i.value.trim().length < 2 ? name.i : form.querySelector("#k-phone"); if (ready) ready.focus({preventScroll:true});      /* ready to type */
   }
-  const done = n => async say => {
-    const fresh = !S.me, body = {name:n || undefined}, back = await ask("load", where()); if (fresh && back.me && back.me.picks.length) AR.toast("You already have picks on this board. Kept those."); else Object.assign(body, {picks:mine, guess});      /* same person, another phone */
+  const done = (n, nu) => async say => {      /* nu: a login that is a second old has no picks yet, so nobody has to ask */
+    const fresh = !S.me, body = {name:n || undefined}, back = nu ? {} : await ask("load", where()); if (fresh && back.me && back.me.picks.length) AR.toast("You already have picks on this board. Kept those."); else Object.assign(body, {picks:mine, guess});      /* same person, another phone */
     say("Locking it in."); const art = [vault()], S0 = S, in0 = !!(S && S.group && !code), more = S && (S.group || S.invite) ? crewFiles().catch(() => false) : null; await send(body); box.set(own("picks"), null); box.set(own("guest"), null); AR.shut(); scrollTo(0, 0); if (!body.picks) return; let turned = null;
     if (more && S.group && await Promise.race([more, new Promise(ok => setTimeout(() => ok(false), 1500))])){ const o = crewO(), H = o.house, n = o.g.players; CREST.know(o.g.id, Object.assign({n}, H ? {[sport]:H.n} : {})); if (!in0 && CREW.level(n) > CREW.level(n - 1)){ const L = AR.store.get("crew_lv") || {}; L[o.g.id] = CREW.level(n); AR.store.set("crew_lv", L); turned = () => CREW.turned(Object.assign(o, {who:"you"})); }
       const h0 = S0 && S0.group ? CREW.house(S0, {now:AR.now()}) : null; if (H && H.now && H.now.full && !(h0 && h0.now && h0.now.key === H.now.key && h0.now.in.includes(o.me))){      /* who only swaps, or played on another night of this week, was in already: somebody else was the last one */ await CREW.full(Object.assign(o, {last:"you"})); if (turned) turned(); return void AR.arcade("me").catch(() => {}); } }
@@ -622,7 +648,7 @@
   }
   /* A pick closed while they were deciding: get the board again so the page shows it, and keep the message up. */
   function trouble(x, st){
-    if (fail(x)) return; if (x.status === 401){ S.me = null; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(false); who(); AR.toast("You were logged out. Log in and your picks are saved.", true); return; }
+    if (fail(x)) return; if (x.status === 401){ S.me = null; if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(false); SEATS = seatQ = null; who(); AR.toast(AR.store.get("seat") ? "Your browser forgot you. Say your name and your picks are saved." : "You were logged out. Log in and your picks are saved.", true); return; }
     if (x.full) x = held(x); st.say(why(x, true), true); if (x.status === 400) load(true);
   }
   /* A full house (app.js): the three wait on this phone and go up by themselves (AR.later in arena.js) */
@@ -630,6 +656,7 @@
 
   /* ---------- a real bet earns a badge, never a better score. The screenshot is made smaller here, read once on the server and not kept ---------- */
   function slip(){
+    if (AR.guest()) return void AR.seat().then(s => s.keep({line:"To show a real ticket, your seat needs a number first.", done:slip})).catch(() => AR.toast("That did not load. Give it another tap.", true));      /* reading a picture costs money, so the server says no to somebody with only a name */
     const st = AR.status(), tick = el("input"), i = el("input"), pick = h("label", "btn btn--wide filebtn is-go", "Choose a screenshot", i); tick.type = "checkbox"; tick.id = "k-21"; i.type = "file"; i.accept = "image/png,image/jpeg,image/webp"; i.id = "k-slip"; i.addEventListener("click", e => { if (tick.checked) return; e.preventDefault(); st.say("Tick the box to confirm you are 21 or older.", true); tick.focus(); });
     i.addEventListener("change", async () => {
       const f = i.files && i.files[0]; if (!f) return; busy = i.disabled = true; pick.classList.add("is-off"); st.say("Reading it. This takes about 10 seconds.");
@@ -702,7 +729,7 @@
       catch (x) { if (!fail(x)) AR.toast(why(x), true); go.disabled = false; } }); return f;
   }
   /* The board has closed for this week, but the link still gets them in. */
-  function joinOnly(){ AR.login({fresh:true, title:"Join " + S.invite.name, text:S.invite.late === false ? "You play from the next board on." : "You start in exile and play your way in. " + clean_(), name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast("You're in " + (S.group ? S.group.name : "") + "."); }}); }
+  function joinOnly(){ const v = S.invite; AR.login({fresh:true, seat:{line:"You are number " + (v.players + 1) + " in " + v.name + ". " + (v.late === false ? "You play from the next board on." : "You start in exile and play your way in."), go:"Take my seat", no:v.players + 1, lg:sport, men:v.names.map((n, i) => ({name:n, id:(v.looks || [])[i]}))}, title:"Join " + S.invite.name, text:S.invite.late === false ? "You play from the next board on." : "You start in exile and play your way in. " + clean_(), name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast("You're in " + (S.group ? S.group.name : "") + "."); }}); }
   function menu(){
     const g = S.group, m = el("div", "kmenu"), item = (k, t, fn, cls, side) => { const b = btn("", cls, fn); b.append(ico(k), el("span", null, t)); if (side) b.append(el("small", null, side)); m.append(b); return b; };
     const act = async (action, body, note) => { try { take(await ask(action, Object.assign({group:g.id}, body)), false); AR.shut(); if (note) AR.toast(note); } catch (x) { if (!fail(x)) AR.toast(why(x), true); } };
