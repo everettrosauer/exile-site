@@ -1,4 +1,8 @@
 {
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "node build/build.mjs",
+  "outputDirectory": "out",
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
@@ -416,6 +420,12 @@
     },
     {
       "source": "/:file([^/]+\\.js)",
+      "missing": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
       "headers": [
         {
           "key": "Cache-Control",
@@ -425,10 +435,40 @@
     },
     {
       "source": "/:file([^/]+\\.css)",
+      "missing": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
       "headers": [
         {
           "key": "Cache-Control",
           "value": "public, max-age=60, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/:file([^/]+\\.(?:js|css))",
+      "has": [
+        {
+          "type": "query",
+          "key": "v"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/app.webmanifest",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
         }
       ]
     },
