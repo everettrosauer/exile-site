@@ -94,3 +94,5 @@ body.ar:has(>.st){background:linear-gradient(180deg,#14229A 0,#0D1660 44svh,#080
 }
 @media (min-width:1000px) and (max-height:760px){[data-view="pick"] .st-pair:nth-child(n+3){display:none}}
 html.calm .st *,html.calm .st *::before,html.calm .st *::after{animation:none!important;transition:none!important} @media (prefers-reduced-motion:reduce){.st *,.st *::before,.st *::after{animation:none!important;transition:none!important}}
+/* a tall laptop: a bigger stage and two more pairs, or the lower third stands empty */
+@media (min-width:1000px) and (min-height:840px){[data-view="pick"] .st-box{--st-h:clamp(230px,56svh,600px)} [data-view="pick"] .st-pair:nth-child(5),[data-view="pick"] .st-pair:nth-child(6){display:flex}}

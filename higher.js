@@ -51,7 +51,7 @@
   const val = (r, k) => { const v = k === "num" ? (r.num === "" || r.num === null ? null : Number(r.num)) : ["ht", "wt", "age", "exp"].includes(k) ? r[k] : r.s ? r.s[k] : null; return v === undefined || v === null || !isFinite(v) ? null : Number(v); };
 
   /* ---------- what is kept on this device: today's tries, and the best run ever ---------- */
-  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, dare = (d => d && d.score <= 100 ? d : null)(AR.dare()), theirs = dare && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = dare ? [dare.name, dare.score, EX.q.get("try"), EX.q.get("day")].join(" ") : "";
+  const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, quick = EX.q.get("m") === "fast", came = (d => d && d.score <= 100 ? d : null)(AR.dare()), dare = quick ? null : came, theirs = came && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = came ? [came.name, came.score, EX.q.get("try"), EX.q.get("day")].join(" ") + (quick ? " fast" : "") : "";
   const same = () => !!theirs && theirs.day === S.day && theirs.league === S.league, order = m => "higher " + S.league + " " + S.day + " try " + (m.as || m.t);      /* as: this try runs in a friend's order */
   const book = () => { const s = AR.store.get(GAME); return s && s.day === S.day ? s : {day:S.day}; };
   const mine = () => Object.assign({t:1, run:0, live:true, best:0, plays:0}, book()[S.league]);
@@ -99,11 +99,11 @@
   function draw(){
     const q = S.q, a = panel(q.a, q.c, q.va), b = panel(q.b, q.c, q.vb, true), up = btn("", "big2 big2--up", () => answer(true)), dn = btn("", "big2 big2--dn", () => answer(false)), ask = h("h2", "ask2", lit(q.c)), vs = h("span", "vs2", el("b", null, "VS"));
     up.append(ico("up"), "Higher"); dn.append(ico("down"), "Lower"); vs.setAttribute("aria-hidden", "true"); S.P = {a, b, up, dn, ask, vs, two:h("div", "play", a, b, vs, h("div", "go2", up, dn))}; label();
-    stage.replaceChildren(drawBar(), h("div", "ask2box", ask), S.P.two); S.phase = "ask"; warm(S.run);
+    stage.replaceChildren(S.F ? drawClock() : drawBar(), h("div", "ask2box", ask), S.P.two); S.phase = "ask"; warm(S.run);
   }
   const label = () => { const q = S.q, w = " than " + q.a.name + "'s " + q.c.show(q.va); S.P.up.setAttribute("aria-label", "Higher. " + q.b.name + " has more" + w); S.P.dn.setAttribute("aria-label", "Lower. " + q.b.name + " has less" + w); };
   async function answer(up){
-    if (S.phase === "roll"){ rush(); return; } if (S.phase !== "ask" && S.phase !== "slide") return; if (S.phase === "slide") rush();
+    if (S.F) return dash(up); if (S.phase === "roll"){ rush(); return; } if (S.phase !== "ask" && S.phase !== "slide") return; if (S.phase === "slide") rush();
     const q = S.q, P = S.P, turn = S.turn, ok = up === q.up, here = () => turn === S.turn; S.phase = "roll"; AR.buzz(10); if (ok) S.run++;
     keep(ok ? {run:S.run} : {live:false, said:up ? "higher" : "lower", plays:mine().plays + 1, best:Math.max(mine().best, S.run)}); if (ok) top(S.run);
     [P.up, P.dn].forEach(b => b.classList.toggle("is-on", (b === P.up) === up)); P.b.classList.remove("is-hid"); P.b.classList.add("is-roll");
@@ -115,16 +115,54 @@
     if (dare && S.run === dare.score + 1){ shout("You passed " + dare.name, "is-gold"); AR.confetti(110); } else if (dare && S.run === dare.score) shout("Tied with " + dare.name, "is-gold"); else if (dare && dare.score > 4 && S.run === dare.score - 3) shout("3 to go"); else if (WORDS[S.run]) shout(WORDS[S.run]); else if (S.best && S.run === S.best + 1) shout("New best", "is-gold");
     await wait(calm() ? 420 : 340); if (!here()) return; advance();
   }
-  function advance(){
-    const P = S.P, was = S.q, q = S.q = S.next(S.run), old = P.a, step = P.b.getBoundingClientRect().left - old.getBoundingClientRect().left, c = panel(q.b, q.c, q.vb, true), turned = was.c !== q.c;
+  function advance(at){
+    const P = S.P, was = S.q, q = S.q = S.next(at === undefined ? S.run : at), old = P.a, step = P.b.getBoundingClientRect().left - old.getBoundingClientRect().left, c = panel(q.b, q.c, q.vb, true), turned = was.c !== q.c;
     const ghost = old; ghost.style.width = old.offsetWidth + "px"; ghost.style.height = old.offsetHeight + "px"; ghost.classList.add("is-gone"); P.a = P.b; P.b = c; P.a.classList.remove("is-yes"); P.a.after(c); P.vs.className = "vs2"; P.vs.replaceChildren(el("b", null, "VS")); [P.up, P.dn].forEach(b => b.classList.remove("is-on"));
     label(); S.phase = "slide"; if (P.ask.textContent !== plain(q.c)){ P.ask.replaceChildren(lit(q.c)); if (!calm()) P.ask.animate([{transform:"translateY(18px) scale(.94)", opacity:0}, {transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,1.3,.4,1)"}); }
     say(plain(q.c) + " " + q.a.name + " has " + q.c.show(q.va) + ". " + q.b.name + "?"); const done = () => { ghost.remove(); if (S.phase === "slide" && S.P === P && S.q === q) S.phase = "ask"; };
     if (calm()){ set(P.a, q.c, q.va); done(); return; }
-    const ease = "cubic-bezier(.25,1.02,.35,1)", run = (n, k, ms) => { const a = n.animate(k, {duration:ms, easing:ease}); S.anims.push(a); return a.finished.catch(() => {}); };
+    const ease = "cubic-bezier(.25,1.02,.35,1)", run = (n, k, ms) => { const a = n.animate(k, {duration:S.F ? ms * .62 : ms, easing:ease}); S.anims.push(a); return a.finished.catch(() => {}); };
     if (turned){ set(P.a, q.c, q.va); P.a.num.animate([{transform:"translateY(60%)", opacity:0}, {transform:"none", opacity:1}], {duration:240, easing:ease}); } else set(P.a, q.c, q.va);
     Promise.all([run(ghost, [{transform:"none", opacity:1}, {transform:`translateX(${-step}px) rotate(-6deg)`, opacity:0}], 260), run(P.a, [{transform:`translateX(${step}px)`}, {transform:"none"}], 300), run(c, [{transform:`translateX(${step * 1.1}px) rotate(7deg)`, opacity:.2}, {transform:"none", opacity:1}], 340)]).then(done);
   }
+
+  /* ---------- the speed run: 30 seconds on the clock, as many as you can. A miss costs three seconds and the next one flies in. The clock starts with the first tap, and it stands still while nobody looks.
+     Just for fun: its own dice words, its own book (exile_higher_fast: {nfl:{best, day, t}}), nothing goes to the ranks, and the long run waits where it was ---------- */
+  const FAST = 30, LOSE = 3, CHEER = {5:"Quick", 10:"Too quick", 15:"Slow down", 20:"Is this legal?", 25:"Call the league"}, MIND = [[25, "Not human"], [20, "Ridiculous"], [15, "Lightning"], [10, "Quick hands"], [5, "Warmed up"], [1, "Half asleep"], [0, "Exiled at zero"]];
+  const fbook = () => { const m = (AR.store.get(GAME + "_fast") || {})[S.league] || {}; return m.day === S.day ? m : {best:m.best || 0, day:S.day, t:0}; }, fkeep = o => { const s = AR.store.get(GAME + "_fast") || {}; s[S.league] = Object.assign(fbook(), o); AR.store.set(GAME + "_fast", s); };
+  const foe = quick ? came : null, SECS = v => String(Math.max(0, Math.ceil(v / 1000)));
+  function drawClock(){
+    const F = S.F; if (!bar){ const n = el("b", "n rb__n", "0"), s = el("b", "n rb__s", String(FAST)), hint = el("small", "rb__hint", "A miss costs " + LOSE + " seconds"); bar = {box:h("div", "rb rb--clock", h("span", "rb__f", ico("bolt")), n, h("div", "rb__t", el("i", "rb__fill"), hint), s), n, s, hint}; bar.box.setAttribute("role", "img"); }
+    bar.n.textContent = String(F.n); bar.hint.textContent = F.on || F.n ? foe ? (F.n > foe.score ? "You passed " + foe.name : foe.name + " got " + foe.score) : F.best ? F.n > F.best ? "New best" : "Best " + F.best : "" : "Your first tap starts the clock"; tell(); return bar.box;
+  }
+  const tell = () => { const F = S.F; if (!F || !bar || !bar.s) return; bar.box.style.setProperty("--v", Math.max(0, F.left / FAST / 10) + "%"); const t = SECS(F.left); if (bar.s.textContent !== t){ bar.s.textContent = t; if (F.on && F.left < 5500){ bar.box.classList.add("is-low"); if (AR.snd) AR.snd("tick", {pitch:1.2, vol:1.4}); AR.buzz(8); if (!calm()) bar.s.animate([{transform:"scale(1.5)"}, {transform:"none"}], {duration:260, easing:"ease-out"}); } } bar.box.setAttribute("aria-label", F.n + " right. " + t + " seconds left"); };
+  const begin = (F, turn) => { F.on = true; F.last = performance.now(); const step = t => { if (turn !== S.turn || S.F !== F) return; F.left -= Math.min(250, Math.max(0, t - F.last)); F.last = t; tell(); if (F.left <= 0) return time(); requestAnimationFrame(step); }; requestAnimationFrame(step); };
+  function fast(){
+    if (AR.day() !== S.day){ start(); return; } const m = fbook(), mineT = m.t + 1, as = foe && same() && AR.store.get(GAME + "_dare") !== token ? theirs.t : 0; if (foe) AR.store.set(GAME + "_dare", token); fkeep({t:as ? m.t : mineT});
+    S.quick = true; S.turn++; S.prize = null; S.anims = []; S.hurry = []; bar = null; S.run = 0; S.F = {n:0, miss:0, at:0, left:FAST * 1000, on:false, best:m.best, t:as || mineT}; S.next = deal(S.pool, S.league, "higher fast " + S.league + " " + S.day + " try " + S.F.t, S.day); S.q = S.next(0); lamp(); draw(); window.scrollTo({top:0, behavior:"auto"}); sight(); say("Speed run. " + FAST + " seconds. " + plain(S.q.c)); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
+  }
+  async function dash(up){
+    if (S.phase === "roll"){ rush(); return; } if (S.phase !== "ask" && S.phase !== "slide") return; if (S.phase === "slide") rush();
+    const F = S.F, q = S.q, P = S.P, turn = S.turn, ok = up === q.up; S.phase = "roll"; if (!F.on) begin(F, turn); if (ok) S.run = ++F.n; else { F.miss++; F.left -= LOSE * 1000; }
+    [P.up, P.dn].forEach(b => b.classList.toggle("is-on", (b === P.up) === up)); set(P.b, q.c, q.vb, false, true); P.b.classList.add(ok ? "is-yes" : "is-no"); P.vs.classList.add(ok ? "is-yes" : "is-no"); P.vs.replaceChildren(ico(ok ? "check" : "x")); drawClock();
+    if (ok){ AR.buzz(14); if (AR.snd) AR.snd("coin", {pitch:.8 + Math.min(F.n, 24) * .035}); if (!calm()) bar.n.animate([{transform:"scale(1.7)"}, {transform:"none"}], {duration:220, easing:"cubic-bezier(.3,1.5,.5,1)"}); warm(F.n); if (CHEER[F.n]) shout(CHEER[F.n]); else if ((F.best && F.n === F.best + 1) || (foe && F.n === foe.score + 1)) shout(foe && F.n === foe.score + 1 ? "You passed " + foe.name : "New best", "is-gold"); }
+    else { AR.buzz([50, 30, 50]); if (AR.snd) AR.snd("stamp"); const cut = el("b", "rb__cut n", "−" + LOSE); cut.setAttribute("aria-hidden", "true"); bar.box.append(cut); setTimeout(() => cut.remove(), 800); if (!calm()) P.two.animate([{transform:"translateX(0)"}, {transform:"translateX(-9px)"}, {transform:"translateX(8px)"}, {transform:"translateX(-4px)"}, {transform:"none"}], {duration:240}); }
+    say((ok ? "Right. " : "Wrong. ") + q.c.show(q.vb)); await wait(ok ? 200 : 460); if (turn !== S.turn || S.F !== F) return; advance(++F.at);
+  }
+  function time(){
+    const F = S.F, q = S.q, n = F.n, league = S.league, was = F.best, won = n > was; S.F = null; S.turn++; S.phase = "over"; rush(); warm(0); if (won) fkeep({best:n}); AR.buzz([30, 60, 90]); if (AR.snd) AR.snd("horn");
+    const beat = foe && n > foe.score, short = was - n, title = MIND.find(x => n >= x[0])[1], name = foe && foe.name.length < 9 ? foe.name : "them", tries = n + F.miss;
+    const again = btn("Go again", "btn btn--wide btn--loud" + (beat ? "" : " is-go"), () => fast()), share = AR.shareBtn(foe ? "Tell " + name : "Dare a friend", "btn btn--wide btn--loud" + (beat ? " is-go" : ""), {url:AR.dareUrl(n, {league, m:"fast", try:F.t, day:S.day}), text:beat ? "You got " + foe.score + " in 30 seconds. I got " + n + ". Sit down." : "I got " + n + " right in 30 seconds. Same questions for you. Go.", poster:{over:"Higher, speed run, " + league.toUpperCase() + ", " + AR.date(S.day + "T12:00:00Z"), sticker:pair(q), stickerH:330, big:String(n), title:"In 30 seconds", foot:"joinexile.com/higher", tone:n >= 10 ? "gold" : "blue"}});
+    const line = foe ? h("p", "out__d" + (beat ? " is-hit" : ""), flagArt(), h("span", null, beat ? "You beat " + foe.name + ", " + n + " to " + foe.score + "." : n === foe.score ? "Tied with " + foe.name + " at " + n + ". Again?" : foe.name + " still has you, " + foe.score + " to " + n + ".")) : won && n ? h("p", "out__d is-gold", STK.crown(), h("span", null, was ? "New best. The old one was " + was + "." : "First time on the clock. Now beat it.")) : was && short <= 2 ? h("p", "out__d", h("i", "out__g", STK.guy("hope", "clock")), h("span", null, short ? "So close. " + short + " short of your best." : "Same as your best. Again.")) : null;
+    stage.replaceChildren(h("div", "hi-end hi-end--fast", h("section", "out pan out--fast" + (calm() ? "" : " is-in"), h("div", "face__a", h("span", "face__g", STK.guy(n >= 15 ? "smug" : n >= 7 ? "happy" : n >= 3 ? "hope" : "sad", "clock")), h("b", "n face__n", String(n)), h("i", "face__f", STK.flame(n >= 20 ? 30 : n >= 12 ? 14 : n >= 6 ? 7 : 3))), AR.loud(el("h2", "out__h"), title), line, h("div", "out__a", again, share),
+      h("ul", "facts", h("li", null, el("b", null, String(n)), "right"), h("li", null, el("b", null, String(F.miss)), F.miss === 1 ? "miss" : "misses"), h("li", won && n ? "is-top" : "", el("b", null, String(Math.max(was, n))), "best"), h("li", null, el("b", null, tries ? (FAST / tries).toFixed(1) : "0"), "secs a tap")), btn("Back to the long run", "btn btn--wide btn--ghost hi-long", () => slow()))));
+    say("Time. " + n + " right in " + FAST + " seconds. " + title + "."); if (won && n > 2) AR.confetti(n >= 10 ? 150 : 70); window.scrollTo({top:0, behavior:"auto"}); setTimeout(() => { if (S.phase === "over" && again.isConnected && document.activeElement === document.body) again.focus({preventScroll:true}); }, 700);      /* a thumb that is still tapping must not start the next one */
+    again.style.pointerEvents = share.style.pointerEvents = "none"; setTimeout(() => { again.style.pointerEvents = share.style.pointerEvents = ""; }, 420);
+  }
+  const slow = () => { S.quick = false; S.F = null; lamp(); start(); };
+  /* the door to it stands next to the league: a bolt. Tapped again it leads back */
+  const bolt = btn("", "hi-bolt", () => { AR.buzz(8); if (S.quick) slow(); else if (S.pool && S.phase !== "") fast(); }); bolt.append(ico("bolt"), h("small", "", FAST + "s")); const lamp = () => { bolt.setAttribute("aria-pressed", String(!!S.quick)); bolt.setAttribute("aria-label", "Speed run, " + FAST + " seconds"); bolt.title = "Speed run, " + FAST + " seconds"; };
+  const fastTile = () => { const b = btn("", "hi-tofast", () => fast()), m = fbook(); b.append(h("span", "hi-tofast__i", ico("bolt")), h("span", null, el("b", null, "Speed run"), el("small", null, m.best ? FAST + " seconds. Your best is " + m.best + "." : FAST + " seconds. How many can you get?")), ico("next")); return b; };
 
   /* ---------- the end of a run ---------- */
   const solo = n => {      /* a shirt from art.js points at parts that live in this page. On a picture that stands alone the parts have to come along */
@@ -134,20 +172,25 @@
     const defs = document.createElementNS(s.namespaceURI, "defs"); const box = h("div", null, a, b); box.hidden = true; document.body.append(box); defs.innerHTML = solo(box); box.remove(); const vs = document.createElementNS(s.namespaceURI, "g"); vs.innerHTML = '<circle cx="350" cy="168" r="52" fill="#0A1440"/><circle cx="350" cy="168" r="44" fill="#fff"/><text x="346" y="184" text-anchor="middle" font-family="Saira" font-style="italic" font-weight="900" font-size="46" fill="#1A2BB0">VS</text>'; const near = S.league === "nba" ? 36 : 0; s.append(defs, put(a, 6 + near, -6), put(b, 364 - near, 6), vs); return s;
   }
   async function over(fresh){
-    const q = S.q, run = S.run, league = S.league, was = S.best, best = Math.max(mine().best, run), ever = top(run), won = fresh && run > was && run > 0; S.phase = "over"; S.turn++; stage.classList.remove("is-smash"); warm(0);
+    const q = S.q, run = S.run, league = S.league, was = S.best, best = Math.max(mine().best, run), ever = top(run), won = fresh && run > was && run > 0, short = was - run; S.phase = "over"; S.turn++; stage.classList.remove("is-smash"); warm(0);
     if (fresh && run >= mine().best) keep({bt:mine().as || mine().t}); const beat = dare && run > dare.score, brag = beat ? run : best, tries = brag === best && mine().bt || mine().as || mine().t;      /* bt: the try of today's best run */
     const again = btn("Play again", "btn btn--wide btn--loud" + (beat ? "" : " is-go"), () => play()), t = beat ? "You got " + dare.score + ". I got " + run + ". Your move." : "I got " + brag + ". Same questions. Beat it.", share = AR.shareBtn(beat ? "Tell " + (dare.name.length < 9 ? dare.name : "them") : brag > run ? "Dare with " + brag : "Dare a friend", "btn btn--wide btn--loud" + (beat ? " is-go" : ""), {url:AR.dareUrl(brag, {league, try:tries, day:S.day}), text:t, poster:{over:"Higher, " + league.toUpperCase() + ", " + AR.date(S.day + "T12:00:00Z"), sticker:pair(q), stickerH:330, big:String(brag), title:"Beat it", foot:"joinexile.com/higher", tone:brag >= 10 ? "gold" : "blue"}});
     const man = (r, v, hid) => AR.dye(h("div", "kl" + (hid ? " is-hid" : ""), ART.jersey(r.t, r.num, league, last(r)), h("span", null, el("small", null, r.name), h("b", "n", q.c.show(v)))), r.t, league), clock = el("b", "n"); AR.count(clock, AR.nextDay(), () => location.reload());
     const title = AR.loud(el("h2", "out__h"), run ? "Exiled at " + run : "Exiled at zero"), prize = el("div", "hi-prize");
     const facts = h("ul", "facts", h("li", null, el("b", null, String(run)), "this run"), h("li", best === run && run ? "is-top" : "", el("b", null, String(best)), "today"), h("li", ever === run && run ? "is-top" : "", el("b", null, String(ever)), "all time"), h("li", null, el("b", null, String(Math.min(1000, best * 10))), "points"));
     stage.replaceChildren(h("div", "hi-end", h("section", "out pan" + (fresh && !calm() ? " is-in" : ""), h("div", "out__art", STK.island(["you" + run], run)), title,
-      dare ? h("p", "out__d" + (run > dare.score ? " is-hit" : ""), flagArt(), h("span", null, run > dare.score ? "You beat " + dare.name + ", " + run + " to " + dare.score + "." : run === dare.score ? "Tied with " + dare.name + " at " + run + ". One more would do it." : dare.name + " still has you, " + dare.score + " to " + run + ".")) : won ? h("p", "out__d is-gold", STK.crown(), h("span", null, was ? "New best. The old one was " + was + "." : "Your first run is in the books.")) : null,
-      h("div", "kill", el("p", null, plain(q.c)), h("div", "kill__in", man(q.a, q.va), man(q.b, q.vb, true)), el("p", "kill__s", "You said " + (mine().said || (q.up ? "lower" : "higher")) + ".")), h("div", "out__a", again, share), facts, h("p", "out__c", "New order every try. New day in ", clock)), h("div", "hi-side", prize, AR.next(GAME))));
+      dare ? h("p", "out__d" + (run > dare.score ? " is-hit" : ""), flagArt(), h("span", null, run > dare.score ? "You beat " + dare.name + ", " + run + " to " + dare.score + "." : run === dare.score ? "Tied with " + dare.name + " at " + run + ". One more would do it." : dare.name + " still has you, " + dare.score + " to " + run + ".")) : won ? h("p", "out__d is-gold", STK.crown(), h("span", null, was ? "New best. The old one was " + was + "." : "Your first run is in the books.")) : fresh && was > 2 && short <= 3 ? h("p", "out__d", h("i", "out__g", STK.guy("panic", "you" + run)), h("span", null, short ? "So close. " + short + " short of your best." : "Same as your best. One more.")) : null, h("div", "out__a", again, share),
+      h("div", "kill", el("p", null, plain(q.c)), h("div", "kill__in", man(q.a, q.va), man(q.b, q.vb, true)), el("p", "kill__s", "You said " + (mine().said || (q.up ? "lower" : "higher")) + ".")), fastTile(), facts, h("p", "out__c", "New order every try. New day in ", clock)), h("div", "hi-side", prize, AR.next(GAME))));
     if (fresh){ window.scrollTo({top:0, behavior:"auto"}); again.focus({preventScroll:true}); }
     if (S.prize && !fresh){ prize.append(AR.prize(S.prize)); return; }
     if (!fresh && !run && !mine().plays) return;
     try { const r = await AR.arcade("score", {game:GAME, league, day:S.day, points:Math.min(1000, run * 10), detail:{run}}); S.prize = {xp:r.xp, gained:r.gained, level:r.level, flame:r.flame, badges:r.badges || []}; keep({prize:S.prize}); if (S.phase === "over" && S.league === league && prize.isConnected) prize.append(AR.prize(S.prize), r.rank && r.of > 1 ? h("p", "hi-rank", "You are ", el("b", "n", "#" + r.rank), " of " + AR.num(r.of) + " today. ", Object.assign(el("a", null, "See the ranks"), {href:"/ranks?game=" + GAME + "&league=" + league})) : ""); }
     catch (x) { if (S.phase === "over" && prize.isConnected) prize.append(h("div", "pan hi-oops", el("p", null, "This run is only here so far. Save it and it counts."), btn("Save it", "btn btn--small", () => over(false)))); }
+  }
+  /* the same for a speed run. No clock yet: it starts with the first answer */
+  function faceFast(){
+    const go = btn("Start the clock", "btn btn--wide btn--loud is-go", () => { AR.buzz(12); fast(); }); S.phase = "dare"; lamp(); warm(1);
+    stage.replaceChildren(h("section", "face pan", h("div", "face__a", h("span", "face__g", STK.guy("smug", foe.name)), h("b", "n face__n", String(foe.score)), h("i", "face__f", STK.flame(foe.score >= 12 ? 14 : 7))), h("h2", "face__h", AR.big("", "Beat " + foe.name)), el("p", null, foe.name + " got " + foe.score + " in 30 seconds. " + (same() ? "You get the same questions. " : "") + "A miss costs " + LOSE + " seconds."), go)); say(foe.name + " got " + foe.score + " in 30 seconds. Beat it."); if (matchMedia("(hover:hover)").matches) go.focus({preventScroll:true});
   }
   /* a friend's link opens on the friend: who, how many, one button */
   function faceOff(){
@@ -155,6 +198,7 @@
     stage.replaceChildren(h("section", "face pan", h("div", "face__a", h("span", "face__g", STK.guy("smug", dare.name)), h("b", "n face__n", String(dare.score)), el("i", "face__f")), h("h2", "face__h", AR.big("", "Beat " + dare.name)), el("p", null, dare.name + " got " + dare.score + " in a row. " + (same() ? "You get the same questions. " : "") + "One miss and you are out."), go)); stage.querySelector(".face__f").append(STK.flame(dare.score >= 14 ? 14 : dare.score >= 7 ? 7 : 3)); say(dare.name + " got " + dare.score + ". Beat it."); if (matchMedia("(hover:hover)").matches) go.focus({preventScroll:true});
   }
   function play(resume){
+    S.F = null; S.quick = false; lamp();
     if (!resume && AR.day() !== S.day){ start(); return; }      /* left open over night: a new day has a new pool */
     const m = mine(); S.turn++; S.prize = null; if (!resume) keep({t:m.live && !m.as ? m.t : m.t + 1, as:0, run:0, live:true, said:null, prize:null}); const n = mine();
     S.best = Math.max(top(), n.best); S.run = n.run; S.next = deal(S.pool, S.league, order(n), S.day); S.q = S.next(S.run); bar = null; S.anims = []; S.hurry = []; draw(); if (!resume) window.scrollTo({top:0, behavior:"auto"}); sight(); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
@@ -162,11 +206,12 @@
 
   /* ---------- start ---------- */
   async function start(){
-    const league = S.league; S.turn++; S.phase = ""; S.prize = null; S.day = AR.day(); warm(0);
+    const league = S.league; S.turn++; S.phase = ""; S.prize = null; S.F = null; S.day = AR.day(); warm(0);
     try {
       S.lead = null; AR.api("leaders", {league}, 6e5).then(d => { if (league !== S.league) return; S.lead = {}; Object.keys(LEAD).forEach(k => { const c = LEAD[k] && (d.cats || []).find(x => x.k === LEAD[k]); if (c) S.lead[k] = c.rows.map(r => r.id); }); }).catch(() => {});      /* only for the small "2nd in the NFL". The order never depends on it: these numbers move during the day */
       const [pool, me] = await Promise.all([AR.api("pool", {league}, 6e5), Promise.race([AR.arcade("me").catch(() => null), new Promise(ok => setTimeout(ok, 3000))])]); if (league !== S.league) return; S.day = AR.day();
       S.pool = (pool.rows || []).filter(r => r.s).sort((a, b) => b.fame - a.fame || (a.id < b.id ? -1 : 1)); if (S.pool.length < 40) throw new Error("No players today. Come back in a bit.");
+      if (S.quick){ if (foe && AR.store.get(GAME + "_dare") !== token) faceFast(); else fast(); return; }
       const up = me && me.today && me.today[GAME] && me.today[GAME][league], rec = me && me.records && me.records.games && me.records.games[GAME] && me.records.games[GAME][league]; if (rec && rec.best) top(Math.round(rec.best / 10)); if (up && up.run > mine().best) keep({best:up.run});      /* the best run from another phone */
       const m = mine(); if (dare && AR.store.get(GAME + "_dare") !== token && !(m.live && m.run)){ if (!m.live) keep({t:m.t + 1, as:0, run:0, live:true, said:null, prize:null}); S.best = Math.max(top(), m.best); faceOff(); return; }
       if (m.live){ play(true); if (m.run) shout("Back at " + m.run); return; }
@@ -176,8 +221,8 @@
   const pickLeague = k => { S.league = k; start(); };
   document.addEventListener("keydown", e => {
     if (AR.open() || e.metaKey || e.ctrlKey || e.altKey || e.repeat || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; const k = e.key;
-    if (S.phase === "over"){ if ((k === "Enter" || k === " ") && !(e.target.closest && e.target.closest("button,a"))){ e.preventDefault(); play(); } return; }
+    if (S.phase === "over"){ if ((k === "Enter" || k === " ") && !(e.target.closest && e.target.closest("button,a"))){ e.preventDefault(); S.quick ? fast() : play(); } return; }
     if (k === "ArrowUp" || k === "ArrowLeft"){ e.preventDefault(); answer(true); } else if (k === "ArrowDown" || k === "ArrowRight"){ e.preventDefault(); answer(false); }
   });
-  $("hi-league").replaceChildren(AR.leagues(S.league, pickLeague)); start();
+  S.quick = quick; lamp(); $("hi-league").replaceChildren(bolt, AR.leagues(S.league, pickLeague)); start();
 })();

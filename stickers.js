@@ -377,6 +377,11 @@
       return [glow("i", 100, 98, 104, .8) + L("M13 58L3 53M10 82H-1M188 122L198 127M190 98H201", ICE, 6, 'class="s-rush"'), pic().rope("M148 148C178 146 192 162 176 176 162 188 142 174 122 184 104 193 86 182 66 190", "#6B3E2A", 8)
         .add(G(t, R(-84, -60, 168, 118, 17)), g("cob"), G(t, R(-70, -51, 140, 34, 8, g("ice"), LINE(4)) + P("M-36 -46V-22L-60 -34ZM-10 -46V-22L-34 -34Z", "#F2402C", LINE(3)) + L("M8 -40H56M8 -28H40", COB, 6) + R(-68, -12, 136, 50, 24, NAVY) + eye(-36) + eye(36) + P("M-15 41H15Q12 54 0 54T-15 41Z", NAVY) + C(-73, 47, 4.500, NAVY) + C(73, 47, 4.500, NAVY)), S_COB, 7)];
     },
+    reel(){      /* a film reel, and the play does not stay in it */
+      const hole = [0, 1, 2, 3, 4].map(i => { const a = i * 1.257 - 1.1; return C((88 + 43 * Math.cos(a)).toFixed(1), (104 + 43 * Math.sin(a)).toFixed(1), 14.500, NAVY); }).join(""), f = at(146, 44, -34, .98);
+      return [glow("i", 100, 98, 104, .8) + L("M96 12L104 -2M62 16L58 2", ICE, 6, 'class="s-rush"'), pic().add(P("M84 146H186Q196 146 196 156V184Q196 194 186 194H84Z"), g("ice"), [100, 122, 144, 166].map(x => R(x, 151, 12, 9, 2.500, NAVY) + R(x, 180, 12, 9, 2.500, NAVY)).join("") + R(98, 165, 90, 10, 3, "#F2402C"), S_ICE, 5).add(C(88, 104, 72), g("cob"), hole + C(88, 104, 21, g("ice"), LINE(4.500)) + P("M81 93V115L101 104Z", "#F2402C", LINE(2.500)) + L("M34 84A58 58 0 0 1 66 52", W, 6, O(.8)), S_COB, 7)
+        .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5)];
+    },
     drill(){      /* the last two minutes in person: he has the ball and no time to talk */
       const f = at(152, 122, -30, .84), sh = (x, y, a) => at(x, y, a, 1.02), S = "M-14 -13H6C8 -5 14 -2 22 0 31 2 32 9 31 14H-15C-18 5 -17 -5 -14 -13Z", sole = P("M-16 6H30Q32 10 31 14H-15Q-17 10 -16 6Z", W) + L("M-5 -7L4 -9M0 -1L10 -4", W, 3.6);
       return [glow("y", 100, 92, 104, .9) + L("M4 62H25M-4 88H17M3 114H21", ICE, 6, 'class="s-rush"'), pic().rope("M76 144Q62 168 40 158", COB, 14).add(G(sh(30, 164, 74), P(S)), g("hot"), G(sh(30, 164, 74), sole)).rope("M118 148Q134 160 126 174", COB, 14).add(G(sh(131, 181, -4), P(S)), g("hot"), G(sh(131, 181, -4), sole)).rope("M46 104Q22 112 30 136", COB, 13).add(C(31, 138, 10), W)
@@ -438,6 +443,10 @@
       const t = at(86, 137, -4, 1.26) + " translate(-50 -48)", m = at(160, 84, 24), a = at(143, 128, 24, 1.08);
       return [glow("y", 96, 96, 104, .8) + P("M66 -2H118L192 190Q98 212 2 190Z", "#E6EDFF", O(.34)) + E(97, 190, 95, 12, W, O(.5)), pic().add(G(t, P(J)), NAVY, G(t, U("j-hot") + N("6", 49, 85, 60, W))).put("", tok(84, 64, 39, "cob", "happy", -5)).put("translate(84 64) rotate(-5) scale(.94)", HATS.hawk("vio"))
         .add(G(m, R(-9, 8, 18, 78, 9)), g("cob"), G(m, L("M-2 64V76", W, 4, O(.8))), S_COB, 4).add(G(m, C(0, -6, 25)), g("silver"), G(m, L("M-21 -14Q0 -4 21 -14M-23 2Q0 12 23 2M-11 -27Q-3 -6 -9 15M11 -27Q3 -6 9 15", "#56659A", 3.5) + L("M-16 -17Q-12 -24 -5 -26", W, 5)), S_SIL, 4).add(G(a, P(HAND)), W, G(a, L("M-1 -8V-3M6 -7L5 -2", MIST, 2.6)))];
+    },
+    versus(){      /* two gloves, one question */
+      const l = at(-1, 78, -10, .73), r = "translate(201 78) rotate(10) scale(-.73 .73)", cuff = "M10 38H42V92H10Q2 92 2 84V46Q2 38 10 38Z", fist = "M38 32C44 11 73 2 101 6 130 10 146 29 145 56 144 85 125 105 95 106H48Q35 106 35 92V46C35 41 36 36 38 32Z", thumb = "M52 40C59 23 86 18 101 29 112 38 108 52 94 55L66 60C53 62 47 52 52 40Z", hand = (t, m, dark) => [G(t, P(fist)), g(m), G(t, P(thumb, g(m), LINE(5)) + L("M61 35Q70 27 84 28M118 21Q131 26 135 39", W, 6, O(.85))), dark, 6];
+      return [glow("y", 100, 78, 104, .85), pic().add(P(star(100, 66, 66, .58, 11)), g("gold"), P(star(100, 66, 43, .56, 11, -74), W)).add(G(l, P(cuff)), W, G(l, L("M14 53H34M14 66H34M14 79H34", "#B9C6F2", 5)), S_ICE, 5).add(G(r, P(cuff)), W, G(r, L("M14 53H34M14 66H34M14 79H34", "#B9C6F2", 5)), S_ICE, 5).add(...hand(l, "red", "#7E0F06")).add(...hand(r, "cob", S_COB))];
     },
     calledit(){      /* a paper and hot wax. From now on nobody can change it */
       const t = at(88, 88, -8), r = at(128, 136, 7), w = "M0 -46C14 -50 24 -40 34 -34 48 -26 44 -12 47 2 50 18 40 26 32 35 22 47 10 43 -2 47 -16 50 -26 40 -35 32 -47 22 -43 8 -47 -4 -49 -20 -38 -26 -31 -36 -22 -48 -12 -43 0 -46Z";

@@ -110,7 +110,7 @@
 /* on a phone the way to send it stays at the thumb */
 .fv__sendbar{display:none}
 @media (max-width:999px){.is-done+.fv__sendbar:not([hidden]){position:sticky;bottom:var(--tabs);z-index:30;display:block;margin:10px calc(-1 * var(--pad)) 0;padding:10px clamp(8px,2.4vw,20px) 12px;background:linear-gradient(transparent,rgba(7,13,53,.86) 46%)}
-  .fv__sendbar .fv__barin{grid-template-columns:auto minmax(0,1fr);gap:13px;padding:9px 10px 10px 13px} .fv__sendbar .fv__picw{width:56px;border-radius:11px;box-shadow:0 0 0 2px #fff,0 8px 14px -5px rgba(2,6,32,.9);transform:rotate(-5deg)} .ar .fv__sendbar .btn{min-height:54px;padding:0 8px;font-size:1.2rem} .fv__send>.btn{display:none} .fv__send .fv__sendin{margin-bottom:0}
+  .fv__sendbar .fv__barin{grid-template-columns:auto minmax(0,1fr) auto;gap:12px;padding:9px 10px 10px 13px} .fv__again{display:grid;justify-items:center;align-content:center;gap:4px;min-width:48px;min-height:54px;padding:0 4px;border:0;border-radius:13px;background:rgba(178,196,255,.16);color:#fff;font:600 .74rem/1 var(--ui);cursor:pointer} .fv__again .ico{width:20px;height:20px} .fv__again:active{transform:scale(.94)} .fv__sendbar .fv__picw{width:56px;border-radius:11px;box-shadow:0 0 0 2px #fff,0 8px 14px -5px rgba(2,6,32,.9);transform:rotate(-5deg)} .ar .fv__sendbar .btn{min-height:54px;padding:0 8px;font-size:1.2rem} .fv__send>.btn{display:none} .fv__send .fv__sendin{margin-bottom:0}
   .fv--done .fv__hero .sub{display:none} .fv--done .hero__s svg{width:74px} .fv--done .fv__hero{margin-bottom:12px}}
 
 /* pop outs of this page */
@@ -145,7 +145,7 @@
   .fv{padding-top:12px} .fv__hero{margin-bottom:10px} .fv__hero .hero__s svg{width:clamp(72px,22vw,96px)} .fv__hero .sub{margin-top:6px;font-size:.92rem;line-height:1.38} .fv__top{margin-bottom:11px}
   .fv__floor--big,.fv__stage.skel{height:clamp(206px,62vw,262px)} .fv__spot--0,.fv__spot--1{--w:min(86px,22vw);--y:55%} .fv__spot--2,.fv__spot--3{--w:min(76px,19.5vw);--y:25%} .fv__spot--4{--w:min(72px,18.5vw);--y:15%}
 }
-.big-text .fv__cols{font-size:.62rem}
+.big-text .fv__cols{font-size:.62rem} .big-text .fv__gt .tags>:last-child{font-size:.6rem} .big-text .fv__dn b{font-size:2rem} .big-text .fv__dn small{font-size:.62rem}
 /* nobody picked yet: the first shelf hops once, and on a short phone the bag waits until there is something in it */
 .is-build:not(:has(.fv__spot.is-on)) .fv__cols+.fv__row .fv__j{animation:fvhop .55s 1.3s var(--spring) 2} .is-build .fv__cols+.fv__row .fv__c:nth-child(2) .fv__j{animation-delay:1.4s} .is-build .fv__cols+.fv__row .fv__c:nth-child(3) .fv__j{animation-delay:1.5s} .is-build .fv__cols+.fv__row .fv__c:nth-child(4) .fv__j{animation-delay:1.6s} .is-build .fv__cols+.fv__row .fv__c:nth-child(5) .fv__j{animation-delay:1.7s}
 @media (max-width:599px) and (max-height:760px){

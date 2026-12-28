@@ -91,10 +91,10 @@
 
   /* ---------- the physics. Everything in pegs: p is how many went by, v pegs a second, k the gap the pointer sits in ---------- */
   const DRY = .07, PEG = .084, AIR = .22, SOFT = .5, HARD = 3.1, DT = 1 / 480, FLAP = 32;
-  const W = {p:.5, v:0, k:0, P:12, c:.11, f:0, fv:0, on:false, live:false, hand:null};
+  const W = {p:.5, v:0, k:0, P:12, c:.11, f:0, fv:0, on:false, live:false, hand:null, brk:0, t0:0};
   const still = (s, dt) => {      /* one small step. True when it has come to rest */
     let side = 0, d = 0; if (s.p > s.k + 1 - s.c){ side = 1; d = (s.p - s.k - 1 + s.c) / (2 * s.c); } else if (s.p < s.k + s.c){ side = -1; d = (s.k + s.c - s.p) / (2 * s.c); }
-    const dry = DRY * s.P, F = -side * d * (PEG * s.P / s.c) * (s.v * side > 0 ? 1 : .4) - AIR * s.v; if (d > 0.001){ s.f = side * d * FLAP; s.fv = 0; } else { s.fv += (-2600 * s.f - 24 * s.fv) * dt; s.f += s.fv * dt; }
+    const dry = DRY * s.P, F = -side * d * (PEG * s.P / s.c) * (s.v * side > 0 ? 1 : .4) - (AIR + (s.brk || 0)) * s.v; if (d > 0.001){ s.f = side * d * FLAP; s.fv = 0; } else { s.fv += (-2600 * s.f - 24 * s.fv) * dt; s.f += s.fv * dt; }
     if (s.v === 0){ if (Math.abs(F) <= dry) return true; s.v = (F - Math.sign(F) * dry) * dt; } else { const g = Math.sign(s.v), v = s.v + (F - g * dry) * dt; s.v = v * g <= 0 ? 0 : v; }
     s.p += s.v * dt; if (s.p >= s.k + 1 + s.c){ s.k++; if (s.tick) s.tick(); } else if (s.p <= s.k - s.c){ s.k--; if (s.tick) s.tick(); } return false;
   };
@@ -117,9 +117,13 @@
   function go(turns){                                                                                /* turns a second, minus is backwards */
     if (busy || !ready()) return; busy = true; W.hand = null; W.soft = false; dim.classList.remove("is-on"); root.classList.remove("is-win"); root.classList.add("is-live"); const g = Math.sign(turns) || 1, v = g * Math.min(HARD, Math.max(SOFT, Math.abs(turns))) * (.94 + Math.random() * .12) * W.P; label(); say("The wheel is spinning."); shooed = false; snd("fly"); AR.buzz(20);
     if (AR.CALM.matches){ const e = ahead(W, v), full = Math.round((e.p - W.p) / W.P) * W.P; W.on = false; W.v = 0; W.p = e.p - (e.p - W.p - full); spin.style.transition = "none"; const from = W.p; W.p = e.p; W.k = e.k; W.f = 0; spin.style.transform = "rotate(" + from / W.P * 360 + "deg)"; void spin.offsetWidth; spin.style.transition = "transform .9s cubic-bezier(.2,.7,.2,1)"; spin.style.transform = "rotate(" + W.p / W.P * 360 + "deg)"; setTimeout(() => { spin.style.transition = ""; show(); landed(at(W, items.length)); }, 950); return; }
-    W.v = v; W.live = true; wake();
+    W.v = v; W.live = true; W.brk = 0; const t0 = W.t0 = performance.now(); setTimeout(() => { if (W.t0 === t0) label(); }, 900); wake();
   }
-  function landed(i){ root.classList.remove("is-live"); root.classList.add("is-win"); const n = items.length; dim.style.background = `conic-gradient(from ${i * 360 / n}deg,transparent 0 ${360 / n}deg,rgba(4,8,38,.76) 0)`; dim.classList.add("is-on"); snd("pop"); AR.buzz([20, 50, 20]); mood(mode === "spin" ? "dead" : "happy"); if (mode === "spin") setTimeout(() => sentence(items[i]), 850); else setTimeout(() => chosen(items[i].name), 700); }
+  /* Nobody has to wait for a wheel. The brake throws its own dice first and then pulls as hard as it takes to stop there, so every slice has the same chance and nobody can aim.
+     Not in the first second: that is the second half of a double tap */
+  const canBrake = () => busy && W.live && !W.brk && performance.now() - W.t0 > 850;
+  function brake(){ if (!canBrake()) return; const n = items.length, to = Math.floor(Math.random() * n); let b = 2; for (let i = 0; i < 90; i++){ b = i < 40 ? 1.4 + Math.random() * 3.4 : .45 + Math.random(); const s = {p:W.p, k:W.k, v:W.v, P:W.P, c:W.c, f:0, fv:0, brk:b}; for (let j = 0; j < 480 * 20 && !still(s, DT); j++); if (at(s, n) === to) break; } W.brk = b; snd("whistle"); AR.buzz([30, 20, 60]); say("You hit the brake."); hub.classList.remove("is-no"); void hub.offsetWidth; hub.classList.add("is-no"); label(); }
+  function landed(i){ W.brk = 0; label(); root.classList.remove("is-live"); root.classList.add("is-win"); const n = items.length; dim.style.background = `conic-gradient(from ${i * 360 / n}deg,transparent 0 ${360 / n}deg,rgba(4,8,38,.76) 0)`; dim.classList.add("is-on"); snd("pop"); AR.buzz([20, 50, 20]); mood(mode === "spin" ? "dead" : "happy"); if (mode === "spin") setTimeout(() => sentence(items[i]), 850); else setTimeout(() => chosen(items[i].name), 700); }
 
   /* the finger. The wheel sticks to it, and leaves with the speed of its last tenth of a second, by the clock of the touches themselves (a slow phone hands them over late) */
   let grab = null, shooed = false, told1 = false; const where = e => { const r = root.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return {a:Math.atan2(y, x) / TAU, r:Math.hypot(x, y) / r.width}; };
@@ -137,9 +141,9 @@
   const tapped = g => { if (mode !== "spin" || g.r > .41 || g.r < .14) return; const a = (((g.a + .25 - W.p / W.P) % 1) + 1) % 1; const i = Math.floor(a * items.length), was = items[i]; swap(i); if (!told1 && items[i] !== was){ told1 = true; AR.toast("Swapped. Flick the wheel to spin it."); } };
 
   /* ---------- the punishment machine ---------- */
-  const say = t => { $("wh-say").textContent = t; }, spinBtn = btn("Spin it", "btn btn--wide btn--loud is-go wh__go", () => go(window.EXILE.wheel.power()));
+  const say = t => { $("wh-say").textContent = t; }, spinBtn = btn("Spin it", "btn btn--wide btn--loud is-go wh__go", () => busy ? brake() : go(window.EXILE.wheel.power()));
   const ready = quiet => mode !== "names" || S.names.length > 1 || (AR.toast("Add at least two names first."), false);
-  const label = () => { const n = mode === "spin" && who(); spinBtn.disabled = busy || (mode === "names" && S.names.length < 2); spinBtn.textContent = busy ? (mode === "spin" ? "Too late now" : "Round and round") : mode === "names" ? (S.names.length < 2 ? "Add two names" : "Spin for one") : final ? "Last spin" : n && n.length < 11 ? n + ", spin it" : "Spin it"; spinBtn.classList.toggle("is-go", !spinBtn.disabled); document.querySelectorAll("[data-idle]").forEach(b => { b.disabled = busy || (b.dataset.idle === "2" && S.names.length < 2); }); };
+  const label = () => { const n = mode === "spin" && who(); const stop = canBrake(); spinBtn.disabled = busy ? !stop : mode === "names" && S.names.length < 2; spinBtn.classList.toggle("is-brake", stop); spinBtn.textContent = stop ? "Hit the brake" : busy ? (W.brk ? "Hold on tight" : mode === "spin" ? "Too late now" : "Round and round") : mode === "names" ? (S.names.length < 2 ? "Add two names" : "Spin for one") : final ? "Last spin" : n && n.length < 11 ? n + ", spin it" : "Spin it"; spinBtn.classList.toggle("is-go", !spinBtn.disabled && !stop); document.querySelectorAll("[data-idle]").forEach(b => { b.disabled = busy || (b.dataset.idle === "2" && S.names.length < 2); }); };
   const words = t => { const w = t.split(" "), L = [""]; for (const x of w){ const c = L[L.length - 1]; if (!c) L[L.length - 1] = x; else if ((c + " " + x).length <= 9) L[L.length - 1] = c + " " + x; else if (L.length < 3) L.push(x); else { L[2] += "…"; break; } } return L.map(x => x.length > 13 ? x.slice(0, 12) + "…" : x); };
   const mine = () => S.own.map(t => ({own:true, i:"pen", w:words(t), t:t.charAt(0).toLowerCase() + t.slice(1)}));
   const STAR = POOL.filter(p => /pizza|full song/.test(p.t));      /* the two from the film are on the first wheel */

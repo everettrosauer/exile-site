@@ -106,3 +106,5 @@
 }
 @media (prefers-reduced-motion:reduce){.whl svg.whl__lamp,.whl.is-live .whl__guy,.whl.is-new .whl__spin,.slot__sign::before,.wp.is-out .wp__sheet,.wp.is-out .wp__stamp,.wp.is-out .wp__in,.wp.is-out .wp__acts,.wh__board .is-drop,.wh__left.is-hot,.wh__got{animation:none !important} .is-back>i,.is-auto>i{transition:none}}
 @media (min-width:600px) and (max-width:999px) and (min-height:761px){.wh{--d:max(240px,min(600px,calc(100svh - 496px)))}}      /* a tablet standing up: the buttons stay above the tabs */
+/* while it turns the button is the brake */
+.ar .wh__go.is-brake{background:linear-gradient(180deg,#F55542,#C2230F);color:#fff;box-shadow:inset 0 1.500px 0 rgba(255,255,255,.4),0 5px 0 #6E0F06,0 0 34px rgba(242,64,44,.5);text-shadow:none} .ar .wh__go.is-brake:active{box-shadow:inset 0 1.500px 0 rgba(255,255,255,.3),0 0 0 #6E0F06}
