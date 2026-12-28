@@ -64,9 +64,12 @@
 
   /* ---------- the tag and the one big button ---------- */
   const penny = () => STK.penny("happy", true), cost = p => h("span", "cl-buy", penny(), el("b", null, AR.num(p)), " ", el("span", null, "pennies"));
+  /* the words under him are always about what he has on. Somebody without a look of his own sees the best thing of today on him right away, as a try */
+  const onNow = () => { const l = shown(), s = PARTS.map(([s]) => s).filter(s => l[s] && l[s] !== "none").sort((a, b) => rOf(b, l[b]) - rOf(a, l[a]))[0]; return s ? nameOf(s, l[s]) : ""; };
+  const star = () => { if (T.last || Object.keys(T.on).length || PARTS.some(([s]) => S.look[s])) return; const f = forced(), x = S.shop.find(x => !S.own.has(x.k) && get(x.k) && !(f && get(x.k).s === "h")); if (!x) return; const s = get(x.k).s; T.on[s] = x.k; T.last = {s, k:x.k}; T.auto = 1; };
   function tag(){
     const t = T.last, out = []; let r = 0, go = null;
-    if (!t){ const n = Object.keys(T.on).length, f = forced(), x = S.shop.find(x => !S.own.has(x.k) && !(f && get(x.k).s === "h")), i = x && get(x.k); if (n || !i){ out.push(el("b", null, n ? "Looking good" : "Tap anything"), el("small", null, n ? "Only a try. Yours is still there." : "Trying it on is free.")); go = n ? btn("Back to mine", "btn", undo) : btn("Surprise me", "btn", dice); } else { r = x.r; out.push(el("b", null, i.name), h("small", null, el("em", null, RARE[r]), " Trying is free.")); go = btn("Try it on", "btn is-go", () => put(i.s, i.k)); r = 0; } }
+    if (!t){ const n = Object.keys(T.on).length, w = onNow(); out.push(el("b", null, n ? "Looking good" : w || "Tap anything"), el("small", null, n ? "Only a try. Yours is still there." : w ? "He has it on right now." : "Trying it on is free.")); go = n ? btn("Back to mine", "btn", undo) : btn("Surprise me", "btn is-go", dice); }
     else {
       const {s, k} = t, it = get(k), sh = inShop(k); r = rOf(s, k); const name = el("b", null, nameOf(s, k)), sub = (...x) => out.push(name, h("small", null, ...x.filter(Boolean).flatMap((y, i) => i ? [" ", y] : [y])));
       const f = forced(), later = f && s === "h" && k !== f.k;
@@ -74,24 +77,24 @@
       else if (mine(s, k)){ sub(r ? el("em", null, r === 5 ? "Unlocked" : RARE[r]) : null, S.look[s] === k ? "Yours. He wears it." : "Yours."); go = btn("Take it off", "btn", () => put(s, k)); }
       else if (it.earn){ const [how, path, word] = HOW[k]; const gone = k === "og" && (S.user || AR.now() > OG); sub(el("em", null, "Locked"), gone ? "Only for accounts from before February 15, 2027." : how); go = gone ? btn("Take it off", "btn", () => put(s, k)) : Object.assign(el("a", "btn is-go", word), {href:path}); if (k === "og" && !gone) go = btn("Sign up", "btn is-go", () => AR.login({fresh:true, phone:true, title:"Be an OG", text:"One text code. The OG letters are yours for good, and your friends see what you wear.", done:() => location.reload()})); }
       else if (!sh){ sub(el("em", null, RARE[r]), "In the shop " + (d => d === "tomorrow" || d === "soon" ? d : "again on " + d)(backOn(k)) + "."); go = btn("Take it off", "btn", () => put(s, k)); }
-      else { const left = S.pennies === null ? 0 : sh.p - S.pennies; sub(el("em", null, RARE[r]), left > 0 ? AR.num(left) + " to go. Every xp is a penny." : "Keep it?"); go = left > 0 ? Object.assign(el("a", "btn is-go"), {href:"/games"}) : btn("", "btn is-go", () => buy(k)); if (left > 0) go.append("Play for it"); else { go.append(cost(sh.p)); go.setAttribute("aria-label", AR.num(sh.p) + " pennies. Buy it"); } go.dataset.buy = k; }
+      else { const left = S.pennies === null ? 0 : sh.p - S.pennies; sub(el("em", null, RARE[r]), left > 0 ? AR.num(left) + " to go." : "Keep it?"); go = left > 0 ? Object.assign(el("a", "btn is-go"), {href:"/games"}) : btn("", "btn is-go", () => buy(k)); if (left > 0) go.append("Play for it"); else { go.append(cost(sh.p)); go.setAttribute("aria-label", AR.num(sh.p) + " pennies. Buy it"); } go.dataset.buy = k; }
     }
     STAGE.dataset.r = MINI.dataset.r = r; const bar = $("cl-bar"), had = bar.contains(document.activeElement) ? 1 : MINI.contains(document.activeElement) ? 2 : 0; bar.replaceChildren(h("div", "cl-bar__t", ...out), go);
     /* the same again at the bottom, for whoever is far down in the rails */
-    const b = go.cloneNode(true); if (go.tagName === "BUTTON") b.addEventListener("click", () => go.click()); const f = btn("", "cl-mini__g", () => STAGE.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"center"})); f.setAttribute("aria-label", "Back to your guy"); f.append(STK.guy(feel(t ? t.k : ""), uid(), shown())); MINI.replaceChildren(f, h("div", "cl-bar__t", ...out.map(n => n.cloneNode(true))), b); MINI.hidden = seen || !t; if (had) (had > 1 && !MINI.hidden ? b : go).focus({preventScroll:true}); fresh();      /* whoever plays with a keyboard stays on the button */
+    const b = go.cloneNode(true); if (go.tagName === "BUTTON") b.addEventListener("click", () => go.click()); const f = btn("", "cl-mini__g", () => STAGE.scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"center"})); f.setAttribute("aria-label", "Back to your guy"); f.append(STK.guy(feel(t ? t.k : ""), uid(), shown())); MINI.replaceChildren(f, h("div", "cl-bar__t", ...out.map(n => n.cloneNode(true))), b); MINI.hidden = seen || !t || !!T.auto; if (had) (had > 1 && !MINI.hidden ? b : go).focus({preventScroll:true}); fresh();      /* whoever plays with a keyboard stays on the button */
   }
-  if (window.IntersectionObserver) new IntersectionObserver(([e]) => { seen = e.isIntersecting; MINI.hidden = seen || !T.last; }, {rootMargin:"-80px 0px -90px 0px"}).observe($("cl-floor") || G);
+  if (window.IntersectionObserver) new IntersectionObserver(([e]) => { seen = e.isIntersecting; MINI.hidden = seen || !T.last || !!T.auto; }, {rootMargin:"-80px 0px -90px 0px"}).observe($("cl-floor") || G);
 
   /* a tap on a thing: on, or off again when he has it on already */
   function put(s, k){
-    AR.buzz(9); const f = forced(); if (f && s === "h" && k !== f.k){ T.last = {s, k}; act("is-no"); feels("sad"); guy(); say("No use. This is stuck until " + AR.short(f.until) + "."); return tag(), marks(); }
+    if (T.auto) Object.assign(T, {on:{}, last:null, auto:0}); AR.buzz(9); const f = forced(); if (f && s === "h" && k !== f.k){ T.last = {s, k}; act("is-no"); feels("sad"); guy(); say("No use. This is stuck until " + AR.short(f.until) + "."); return tag(), marks(); }
     if (shown()[s] === k && !(f && s === "h")){ if (T.on[s] === k) delete T.on[s]; else { delete S.look[s]; save(); } T.last = null; AR.snd("tap"); act("is-hop"); feels("happy", 1200); guy(); say(""); }
     else { if (mine(s, k)){ S.look[s] = k; delete T.on[s]; save(); } else T.on[s] = k; T.last = {s, k}; AR.snd(rOf(s, k) > 2 ? "pop" : "tick"); wearIt(k, "spin"); say(SAYS[k] || "", 2900); AR.speak(nameOf(s, k) + (mine(s, k) ? ". On." : ". Trying it on.")); }
     tag(); marks();
   }
-  const undo = () => { T.on = {}; T.last = null; act("is-hop"); feels("happy", 1000); guy(); tag(); marks(); };
+  const undo = () => { T.on = {}; T.last = null; T.auto = 0; act("is-hop"); feels("happy", 1000); guy(); tag(); marks(); };
   /* a whole look out of everything there is. Only a try, nothing is saved */
-  function dice(){ const pick = (s, p) => { if (Math.random() > p) return; const l = LIST.filter(i => i.s === s && !i.lose && !i.earn), k = l[Math.floor(Math.random() * l.length)].k; T.on[s] = k; return k; }; T.on = {}; const a = [pick("h", 1), pick("x", .75), pick("n", .55), pick("b", .5), pick("c", .6)].filter(Boolean), k = a[Math.floor(Math.random() * a.length)]; T.last = {s:get(k).s, k}; AR.snd("flip"); AR.buzz(14); wearIt(k, "spin"); say(SAYS[k], 2900); tag(); marks(); }
+  function dice(){ const pick = (s, p) => { if (Math.random() > p) return; const l = LIST.filter(i => i.s === s && !i.lose && !i.earn), k = l[Math.floor(Math.random() * l.length)].k; T.on[s] = k; return k; }; T.on = {}; const a = [pick("h", 1), pick("x", .75), pick("n", .55), pick("b", .5), pick("c", .6)].filter(Boolean), k = a[Math.floor(Math.random() * a.length)]; T.last = {s:get(k).s, k}; T.auto = 0; AR.snd("flip"); AR.buzz(14); wearIt(k, "spin"); say(SAYS[k], 2900); tag(); marks(); }
 
   /* ---------- buying: the pennies fly over, a stamp lands ---------- */
   let busy = false;
@@ -177,9 +180,9 @@
     S.day = AR.day(); S.ends = AR.nextDay(); S.user = await EX.me().catch(() => null); let m = null;
     if (window.EXILE.closet && S.user && AR.arcadeUp()){ try { server(await AR.arcade("closet", {})); } catch (e) { S.down = true; phone(null); S.pennies = null; S.own = new Set(box().had || []); S.forced = box().forced || null; $("cl-red").replaceChildren(h("div", "pan cl-off", el("p", null, "The closet can't be reached. Trying things on still works."), btn("Try again", "btn btn--small", load))); clock(); stuck(); guy(); windows(); rails(); tag(); return; } }
     else { m = await AR.arcade("me").catch(() => null); phone(m || {xp:0, badges:[]}); keep({forced:null}); } if (S.user) AR.face();
-    clock(); all();
+    star(); clock(); all();
   }
-  AR.fill("cl-coin", penny()); $("cl-pen").addEventListener("click", () => { AR.how("Pennies", [[STK.penny("happy", true), "Everybody starts with 100."], [STK.level(3), "Each xp you get in any game is one more penny. Forever."], [STK.gift(), "Six things in the shop, new ones every day at " + AR.time(S.ends) + "."], [STK.lock(), "You can't buy pennies, and they are worth nothing. Except hats."]]); });
+  AR.fill("cl-coin", penny()); $("cl-pen").addEventListener("click", () => { AR.how("Pennies", [[STK.penny("happy", true), "Everybody starts with 100."], [STK.level(3), "Each xp you get in any game is one more penny. Forever."], [STK.gift(), "Six things in the shop, new ones every day at " + AR.time(S.ends) + "."], [STK.coin(), "The gold coins are something else. Those are for Slips, 1,000 for everybody every Monday."], [STK.lock(), "You can't buy pennies, and they are worth nothing. Except hats."]]); });
   document.addEventListener("exile:pocket", () => { if (S.mode === "phone" && !S.down) AR.arcade("me").then(m => { S.pennies = Math.max(0, 100 + xpOf(m) - box().spent); $("cl-n").textContent = AR.num(S.pennies); }, () => {}); });
   phone(null); S.forced = box().forced || null; seg(); tools(); clock(); stuck(); guy(); windows(); rails(); tag(); load();
   /* /closet#viking: somebody was sent here for one thing */

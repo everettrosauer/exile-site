@@ -1,4 +1,4 @@
-/* Higher: two players, one question ("Who has more rushing yards?"). The left one shows the number, the right one hides it. Higher or lower?
+/* Higher: two players, one question ("Rushing yards. Smith: higher or lower than 524?"). The left one shows the number, the right one hides it. Higher or lower?
    Right: the right one slides over and a new one flies in. Wrong: it is over. "Exiled at 14."
    Everybody gets the same order each day and league, a new one every try: deal() throws the pool with the dice "higher nfl 2026-12-27 try 1".
    It starts with big gaps and gets closer. The run is saved on this device with every tap, so a reload goes on where it stopped.
@@ -23,8 +23,10 @@
       {k:"blk", ask:"Who *blocks* more shots?", unit:"blocks a game", min:.4, gap:.29, show:one, w:1.5}, {k:"stl", ask:"Who gets more *steals*?", unit:"steals a game", min:.6, gap:.29, show:one, w:1.5}, {k:"fg", ask:"Who *shoots* better?", unit:"from the field", min:30, show:pc, w:1.5}, {k:"ft", ask:"Who is better *at the line*?", unit:"free throws", min:50, show:pc, w:1.5}, {k:"min", ask:"Who plays more *minutes*?", unit:"minutes a game", min:12, show:one, w:1}].concat(BODY.map(c => Object.assign({}, c, {w:c.w * .7}))),
   };
   const LEAD = {passYds:"PASS YDS", passTD:"PASS TD", int:"", rushYds:"RUSH YDS", rushTD:"RUSH TD", recYds:"REC YDS", rec:"REC", recTD:"REC TD", sacks:"SACK", tkl:"TKL", fgm:"FG", pts:"PTS", reb:"REB", ast:"AST", tpm:"3PM", stl:"STL", blk:"BLK"};
-  const plain = c => c.ask.replace(/\*/g, ""), lit = c => { const b = AR.big("", plain(c)); b.replaceChildren(...c.ask.split("*").map((t, i) => t ? el("span", i % 2 ? "is-key" : "", t) : null).filter(Boolean)); return b; };
-  const last = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
+  const plain = c => c.ask.replace(/\*/g, ""), last = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
+  /* What is asked fits the two buttons: what it is about in a small line, then "Smith: higher or lower than 2?" */
+  const TOPIC = {ht:"How tall", age:"How old", wt:"How heavy", num:"The number on his back", fg:"Shots he makes", ft:"Free throws he makes"}, topic = c => TOPIC[c.k] || c.unit[0].toUpperCase() + c.unit.slice(1), asks = q => last(q.b) + ": higher or lower than " + q.c.show(q.va) + "?";
+  const lit = q => { const b = AR.big("", asks(q)); b.replaceChildren(el("span", "is-key", last(q.b)), ": higher or lower than ", el("span", "is-key", q.c.show(q.va)), "?"); return [el("small", "ask2__k", topic(q.c)), b]; };
 
   /* The endless list of questions of one try: q(i) always gives the same answer for the same words. Every question picks a man for the right side
      who is as far from the left one as the run asks for, never the same number, never somebody who was just there.
@@ -98,7 +100,7 @@
   /* on a very short phone the page moves up a little, so both buttons are in reach */
   const sight = () => { const g = stage.querySelector(".go2"), tabs = document.querySelector(".tab"); if (!g) return; const over = g.getBoundingClientRect().bottom - (innerHeight - (tabs && tabs.offsetHeight || 0) - 16), room = bar.box.getBoundingClientRect().top - 78; if (over > 0 && room > 0) window.scrollBy({top:Math.min(over, room), behavior:"auto"}); };
   function draw(){
-    const q = S.q, a = panel(q.a, q.c, q.va), b = panel(q.b, q.c, q.vb, true), up = btn("", "big2 big2--up", () => answer(true)), dn = btn("", "big2 big2--dn", () => answer(false)), ask = h("h2", "ask2", lit(q.c)), vs = h("span", "vs2", el("b", null, "VS"));
+    const q = S.q, a = panel(q.a, q.c, q.va), b = panel(q.b, q.c, q.vb, true), up = btn("", "big2 big2--up", () => answer(true)), dn = btn("", "big2 big2--dn", () => answer(false)), ask = h("h2", "ask2", ...lit(q)), vs = h("span", "vs2", el("b", null, "VS"));
     up.append(ico("up"), "Higher"); dn.append(ico("down"), "Lower"); vs.setAttribute("aria-hidden", "true"); S.P = {a, b, up, dn, ask, vs, two:h("div", "play", a, b, vs, h("div", "go2", up, dn))}; label();
     stage.replaceChildren(S.F ? drawClock() : drawBar(), h("div", "ask2box", ask), S.P.two); S.phase = "ask"; warm(S.run);
   }
@@ -119,8 +121,8 @@
   function advance(at){
     const P = S.P, was = S.q, q = S.q = S.next(at === undefined ? S.run : at), old = P.a, step = P.b.getBoundingClientRect().left - old.getBoundingClientRect().left, c = panel(q.b, q.c, q.vb, true), turned = was.c !== q.c;
     const ghost = old; ghost.style.width = old.offsetWidth + "px"; ghost.style.height = old.offsetHeight + "px"; ghost.classList.add("is-gone"); P.a = P.b; P.b = c; P.a.classList.remove("is-yes"); P.a.after(c); P.vs.className = "vs2"; P.vs.replaceChildren(el("b", null, "VS")); [P.up, P.dn].forEach(b => b.classList.remove("is-on"));
-    label(); S.phase = "slide"; if (P.ask.textContent !== plain(q.c)){ P.ask.replaceChildren(lit(q.c)); if (!calm()) P.ask.animate([{transform:"translateY(18px) scale(.94)", opacity:0}, {transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,1.3,.4,1)"}); }
-    say(plain(q.c) + " " + q.a.name + " has " + q.c.show(q.va) + ". " + q.b.name + "?"); const done = () => { ghost.remove(); if (S.phase === "slide" && S.P === P && S.q === q) S.phase = "ask"; };
+    label(); S.phase = "slide"; const [k, b] = lit(q); P.ask.replaceChildren(k, b); if (!calm()){ (turned ? P.ask : b).animate([{transform:"translateY(18px) scale(.94)", opacity:0}, {transform:"none", opacity:1}], {duration:260, easing:"cubic-bezier(.2,1.3,.4,1)"}); }
+    say(topic(q.c) + ". " + q.b.name + asks(q).slice(last(q.b).length)); const done = () => { ghost.remove(); if (S.phase === "slide" && S.P === P && S.q === q) S.phase = "ask"; };
     if (calm()){ set(P.a, q.c, q.va); done(); return; }
     const ease = "cubic-bezier(.25,1.02,.35,1)", run = (n, k, ms) => { const a = n.animate(k, {duration:S.F ? ms * .62 : ms, easing:ease}); S.anims.push(a); return a.finished.catch(() => {}); };
     if (turned){ set(P.a, q.c, q.va); P.a.num.animate([{transform:"translateY(60%)", opacity:0}, {transform:"none", opacity:1}], {duration:240, easing:ease}); } else set(P.a, q.c, q.va);
@@ -140,7 +142,7 @@
   const begin = (F, turn) => { F.on = true; F.last = performance.now(); const step = t => { if (turn !== S.turn || S.F !== F) return; F.left -= Math.min(250, Math.max(0, t - F.last)); F.last = t; tell(); if (F.left <= 0) return time(); requestAnimationFrame(step); }; requestAnimationFrame(step); };
   function fast(){
     if (AR.day() !== S.day){ start(); return; } const m = fbook(), mineT = m.t + 1, as = foe && same() && AR.store.get(GAME + "_dare") !== token ? theirs.t : 0; if (foe) AR.store.set(GAME + "_dare", token); fkeep({t:as ? m.t : mineT});
-    S.quick = true; S.turn++; S.prize = null; S.anims = []; S.hurry = []; bar = null; S.run = 0; S.F = {n:0, miss:0, at:0, left:FAST * 1000, on:false, best:m.best, t:as || mineT}; S.next = deal(S.pool, S.league, "higher fast " + S.league + " " + S.day + " try " + S.F.t, S.day); S.q = S.next(0); lamp(); draw(); window.scrollTo({top:0, behavior:"auto"}); sight(); say("Speed run. " + FAST + " seconds. " + plain(S.q.c)); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
+    S.quick = true; S.turn++; S.prize = null; S.anims = []; S.hurry = []; bar = null; S.run = 0; S.F = {n:0, miss:0, at:0, left:FAST * 1000, on:false, best:m.best, t:as || mineT}; S.next = deal(S.pool, S.league, "higher fast " + S.league + " " + S.day + " try " + S.F.t, S.day); S.q = S.next(0); lamp(); draw(); window.scrollTo({top:0, behavior:"auto"}); sight(); say("Speed run. " + FAST + " seconds. " + topic(S.q.c) + ". " + asks(S.q)); if (!calm()){ const two = S.P.two; two.classList.add("is-in"); setTimeout(() => two.classList.remove("is-in"), 480); }
   }
   async function dash(up){
     if (S.phase === "roll"){ rush(); return; } if (S.phase !== "ask" && S.phase !== "slide") return; if (S.phase === "slide") rush();

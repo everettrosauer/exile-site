@@ -168,6 +168,11 @@
       const up = "M0 -38L35 0H16V32H-16V0H-35Z", card = (x, a, f, side, turn) => { const q = at(x, 104, a), ar = `stroke-width="8" stroke-linejoin="round" transform="rotate(${turn})`; return [G(q, R(-44, -58, 88, 118, 17)), g(f), G(q, R(-36, -50, 72, 102, 11, NAVY, O(.16)) + P(up, side, `stroke="${side}" ${ar} translate(0 ${turn ? -5 : 5})"`) + P(up, W, `stroke="#fff" ${ar}"`) + L("M-36 -34V-40Q-36 -50 -26 -50H-14", W, 5, O(.75))), side, 5]; };
       return [glow("b"), pic().add(...card(53, -8, "grn", S_GRN, 0)).add(...card(147, 8, "cob", S_COB, 180)).add("M110 8L74 104H97L82 194 130 86H106L126 8Z", g("ice"), L("M110 18L84 96", W, 5))];
     },
+    imposter(){      /* the one in the middle has glasses and a nose from the joke shop. The other two know who the player is */
+      const cut = [["M52 78Q71 61 92 75M108 75Q129 61 148 78", ICE, 20], ["M52 78Q71 61 92 75M108 75Q129 61 148 78", NAVY, 12.5]].map(x => L(...x)).join(""), nose = "M100 94C91 103 84 112 85 122 87 132 113 132 115 122 116 112 109 103 100 94Z", tash = "M100 131C85 123 65 125 55 143 70 149 91 150 100 140 109 150 130 149 145 143 135 125 115 123 100 131Z";
+      return [glow("r", 100, 100, 98, .9), pic().put("", tok(36, 150, 33, "ice", "happy", -8)).put("", tok(164, 150, 33, "cob", "happy", 8)).put("", tok(100, 96, 68, "red", "smug"))
+        .on(cut + [73, 127].map(x => C(x, 101, 23, ICE, LINE(5.5)) + L(`M${x - 15} 94H${x + 15}`, NAVY, 9) + C(x + 4, 104, 7.5, NAVY)).join("") + L("M94 98Q100 91 106 98", NAVY, 8) + P(nose, "#FFB38A", LINE(5.5)) + P(tash, NAVY, `stroke="${ICE}" stroke-width="5" stroke-linejoin="round"`))];
+    },
     wrongguy(){
       const bod = "M-46 62C-49 24 -30 3 0 3S49 24 46 62V66Q46 73 39 73H-39Q-46 73 -46 66Z", tag = R(-28, 22, 56, 36, 6, NAVY) + R(-24.500, 25.500, 49, 29, 4, W) + R(-24.500, 25.500, 49, 7, 3, COB) + N("HIM", 0, 52, 22, NAVY);
       const man = (x, f, more) => { const t = at(x, 104, 0, 1.08); return [G(t, C(0, -26, 27) + P(bod)), f, G(t, L("M-32 40V32Q-30 18 -20 14", W, 5, O(.45)) + L("M-20 -34A21 21 0 0 1 -6 -46", W, 5, O(.7)) + more)]; }, x = "M110 112L172 174M172 112L110 174";

@@ -4,7 +4,7 @@
 
 /* ---------- the tickets ---------- */
 .wt-door{display:grid;gap:18px}
-.wt-big{position:relative;display:block;overflow:hidden;height:clamp(400px,calc(100svh - 176px),600px);border-radius:28px;background:linear-gradient(180deg,#0A1246,#2A43DC 46%,#16238F);box-shadow:var(--ring),var(--drop);color:#fff;text-decoration:none;isolation:isolate;transition:transform .16s var(--ease)} .wt-big:active{transform:scale(.985)}
+.wt-big{position:relative;display:block;overflow:hidden;height:clamp(380px,calc(100svh - 324px),600px);border-radius:28px;background:linear-gradient(180deg,#0A1246,#2A43DC 46%,#16238F);box-shadow:var(--ring),var(--drop);color:#fff;text-decoration:none;isolation:isolate;transition:transform .16s var(--ease)} .wt-big:active{transform:scale(.985)}
 .wt-demo{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .4s} .wt-demo.is-in{opacity:1}
 .wt-big::after{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(180deg,rgba(7,13,56,0) 34%,rgba(7,13,56,.74) 62%,rgba(7,13,56,.97))}
 .wt-big__t{position:absolute;inset:auto 0 0;z-index:1;display:grid;justify-items:start;gap:12px;padding:20px 18px 22px}
@@ -13,14 +13,16 @@
 .is-on .livedot{margin-right:6px}
 .wt-goes{justify-self:stretch;pointer-events:none}
 .wt-hd h2{margin:6px 0 0} .wt-hd p{margin:4px 0 0;color:#D8E0FF;font-size:1rem;line-height:1.4}
-.wt-list{display:grid;gap:12px} .wt-list>.skel{height:92px;border-radius:22px}
-.wt-tk{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;min-height:92px;border-radius:22px;background:#0D1657;box-shadow:var(--ring),0 6px 0 #070D38,0 18px 30px -16px rgba(2,5,30,.9);color:#fff;text-decoration:none;transition:transform .14s var(--ease),box-shadow .14s} .wt-tk:hover{transform:translateY(-2px)} .wt-tk:active{transform:translateY(4px);box-shadow:var(--ring),0 2px 0 #070D38}
-.wt-tk__h{display:grid;justify-items:center;align-content:center;gap:2px;padding:12px 10px 36px;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 92%,#fff),var(--c1) 60%,color-mix(in srgb,var(--c1) 70%,#000));color:var(--n)} .wt-tk__h:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);margin-right:-9px} .wt-tk__h+.wt-tk__h{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);margin-left:-9px}
-.wt-tk__h svg{width:58px;height:50px} .wt-tk__h b{font:italic 900 1.150rem/1.1 var(--disp);text-align:center;overflow-wrap:anywhere}
-.wt-tk__s{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:99px;background:#EAF0FF;color:#1A2BB0;font:800 .875rem/1.15 var(--ui);white-space:nowrap;box-shadow:0 3px 0 rgba(7,13,56,.5)} .wt-tk__s .ico{width:17px;height:17px} .wt-tk__s.is-on{background:#F2402C;color:#fff}
-.is-soon .wt-tk__h{filter:saturate(.7) brightness(.72)} .is-soon .wt-tk__s{background:#22359F;color:#fff}
-@media (min-width:700px){.wt-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (min-width:1000px){.wt-big{height:clamp(420px,calc(100vh - 230px),600px)} .wt-big__t{padding:30px 34px 32px;gap:16px} .wt-goes{justify-self:start;min-width:320px} .wt-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* a poster for each game, like in a video app: the two clubs, a play sign, how long it takes */
+.wt-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:4px} .wt-list>.skel{height:auto;aspect-ratio:16/10;border-radius:18px} .wt-list>.none,.wt-list>.sub{grid-column:1/-1}
+.wt-tk{display:grid;align-content:start;min-width:0;color:#fff;text-decoration:none;transition:transform .14s var(--ease)} .wt-tk:hover{transform:translateY(-2px)} .wt-tk:active{transform:scale(.97)}
+.wt-tk__p{position:relative;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;aspect-ratio:16/10;border-radius:18px;background:#0D1657;box-shadow:var(--ring),0 5px 0 #070D38,0 18px 30px -16px rgba(2,5,30,.9)}
+.wt-tk__h{display:grid;place-items:center;min-width:0;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 92%,#fff),var(--c1) 60%,color-mix(in srgb,var(--c1) 70%,#000))} .wt-tk__h:first-child{clip-path:polygon(0 0,100% 0,calc(100% - 18px) 100%,0 100%);margin-right:-9px;padding-right:20px} .wt-tk__h+.wt-tk__h{clip-path:polygon(18px 0,100% 0,100% 100%,0 100%);margin-left:-9px;padding-left:20px} .wt-tk__h svg{width:88%;height:auto;max-height:80%;filter:drop-shadow(0 6px 6px rgba(2,6,32,.45))}
+.wt-pl{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(180deg,#fff,#D3DEFF);box-shadow:0 3px 0 #8DA2F5,0 8px 18px rgba(2,6,32,.7);color:#1A2BB0;transform:translate(-50%,-50%);pointer-events:none} .wt-pl svg{width:22px;height:22px;margin-left:2px} .wt-pl--big{top:31%;z-index:1;width:74px;height:74px;box-shadow:0 5px 0 #8DA2F5,0 0 44px rgba(170,190,255,.6),0 14px 30px rgba(2,6,32,.7)} .wt-pl--big svg{width:38px;height:38px;margin-left:4px} .wt-big:not([href])>.wt-pl{display:none} @media (max-width:699px) and (max-height:700px){.wt-pl--big{left:auto;right:16px;top:16px;width:54px;height:54px;transform:none} .wt-pl--big svg{width:28px;height:28px;margin-left:3px}}
+.wt-tk__s{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:rgba(5,10,46,.92);color:#fff;font:700 .8125rem/1 var(--ui);white-space:nowrap} .wt-tk__s.is-on{background:#C9240F;color:#fff}
+.wt-tk__n{margin-top:12px;font:italic 900 1.18rem/1.05 var(--disp);text-wrap:balance;overflow-wrap:anywhere} .wt-tk__d{margin-top:4px;color:#C9D5FF;font:600 .8125rem/1.2 var(--ui)} .is-soon .wt-tk__h{filter:saturate(.7) brightness(.62)}
+@media (min-width:700px){.wt-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 18px}}
+@media (min-width:1000px){.wt-big{height:clamp(420px,calc(100vh - 230px),600px)} .wt-big__t{padding:30px 34px 32px;gap:16px} .wt-goes{justify-self:start;min-width:320px} .wt-list{grid-template-columns:repeat(4,minmax(0,1fr))} .wt-pl{width:58px;height:58px} .wt-pl svg{width:30px;height:30px} .wt-pl--big{top:44%;width:104px;height:104px} .wt-pl--big svg{width:54px;height:54px} .wt-tk__n{font-size:1.4rem}}
 
 /* ---------- the stage ---------- */
 .wt-play{position:fixed;inset:0;z-index:80;overflow:hidden;background:#0A1246;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;outline:none}

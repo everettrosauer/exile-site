@@ -269,10 +269,13 @@
     $("b-code").hidden = !L.joinable; $("b-special").hidden = L.status === "done"; $("b-special").href = "/special?league=" + L.id;
     $("l-leave-wrap").hidden = boss || !L.joinable;
     paintChat();
-    show("l-in");
+    show("l-in"); seats();
     if (!chatSeen && location.hash === "#chat" && !$("chat").hidden){ chatSeen = true; setTimeout(() => $("chat").scrollIntoView({block: "start"}), 60); }
     plan();
   }
+
+  /* The Knockout wants all of them: whoever runs the league takes everybody over with one tap, everybody else finds a seat with their name on it (chairs.js). Asked once a visit, after the league itself is there */
+  let seated = ""; const seats = () => { if (seated === V.league.id) return; seated = V.league.id; const go = () => window.CHAIRS && CHAIRS.ready.then(() => CHAIRS.league($("l-chairs"), V)); if (window.CHAIRS) return go(); const s = document.createElement("script"); s.src = "/chairs.js"; s.onload = go; document.head.append(s); };
 
   /* The chat. "Everyone" is the league chat. A name is a private thread with that league mate: only the two of them can read it
      (the server checks). The thread is built once and left alone when the page refreshes, so what is being typed stays. */

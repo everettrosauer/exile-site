@@ -70,7 +70,7 @@
 
   /* ---------- the feed: cards in groups by start time, drawn a few at a time so a phone stays smooth ---------- */
   const today = iso => { const d = new Date(iso), n = new Date(AR.now()); return d.toDateString() === n.toDateString() ? (d.getHours() >= 17 ? "Tonight" : "Today") + " " + AR.time(iso) : AR.when(iso); };
-  const card = (l, i) => { const c = AR.card(l, {key:l.k, side:picked(l), i:i || 0, pick, wide:l.wide, sideOf:() => picked(l)}); if (l.kind !== "prop"){ const v = AR.view(l), at = l.kind === "spread" ? v.t.indexOf(v.mine) : -1; c.querySelector(".kc__vs").textContent = (at < 0 ? "" : at ? "vs " + v.t[0] + " · " : "@ " + v.t[1] + " · ") + v.at; } return c; };      /* the whole name of a game does not fit on a phone's card */
+  const card = (l, i) => { const c = AR.card(l, {key:l.k, side:picked(l), i:i || 0, pick, wide:l.wide, sideOf:() => picked(l)}); const v = AR.view(l), at = l.kind === "total" || !v.mine ? -1 : v.t.indexOf(v.mine), foe = at < 0 ? "" : (at ? "vs " : "at ") + ART.team(v.t[at ? 0 : 1], v.g).nick; c.querySelector(".kc__vs").textContent = S.sort ? (foe ? foe + " · " : "") + v.at : foe || (l.kind === "total" ? "The whole game" : v.vs); return c; };      /* when it starts is the title over the cards. Only a sorted list has games of all times, there every card says it */
   function feed(){
     [$("slf"), $("find"), $("dice")].forEach(n => n.classList.toggle("is-none", !S.all.length));
     const list = S.all.filter(l => fits(l) && (!S.sort || (open_(l) && form(l)))), team = l => l.kind === "prop" ? 0 : 1, live = list.filter(open_).sort((a, b) => a.at - b.at || team(a) - team(b) || a.no - b.no), shut = list.filter(l => !open_(l)).sort((a, b) => a.at - b.at || a.no - b.no), groups = [], plainView = !S.stat && !S.game && !S.q && !S.sort;
@@ -85,7 +85,7 @@
   }
   function more(n){
     while (n > 0 && S.at < S.blocks.length){
-      const b = S.blocks[S.at++]; if (b.hd){ const g = b.hd, c = b.first && g.iso && g.at - AR.now() < 864e5 ? h("span", "slleft", "Starts in ", AR.count(el("b", "n"), g.iso, () => { const t = c.closest(".slhd"); c.remove(); if (t) t.firstChild.textContent = "Closed"; tick(true); })) : null; S.grid = el("div", "kgrid"); $("feed").append(h("div", "hd slhd", g.title ? h("h2", "slhd__s", SIGN[SORT[S.sort][0]](), g.title) : el("h2", null, g.shut ? "Closed" : today(g.iso)), h("span", "slhd__n", c, el("span", null, AR.plural(g.list.length, "line")), g.title ? btn("Clear", "linkbtn", () => { S.sort = ""; again(); }) : null)), S.grid); }
+      const b = S.blocks[S.at++]; if (b.hd){ const g = b.hd, c = b.first && g.iso && g.at - AR.now() < 36e5 ? h("span", "slleft", "Starts in ", AR.count(el("b", "n"), g.iso, () => { const t = c.closest(".slhd"); c.remove(); if (t) t.firstChild.textContent = "Closed"; tick(true); })) : null; S.grid = el("div", "kgrid"); $("feed").append(h("div", "hd slhd", g.title ? h("h2", "slhd__s", SIGN[SORT[S.sort][0]](), g.title) : el("h2", null, g.shut ? "Closed" : today(g.iso)), h("span", "slhd__n", c, el("span", null, AR.plural(g.list.length, "line")), g.title ? btn("Clear", "linkbtn", () => { S.sort = ""; again(); }) : null)), S.grid); }
       else if (b.x){ const x = b.x === "penny" ? penny() : b.x === "run" ? run() : both(); if (x) S.grid.append(x); }
       else { const c = card(b.l, S.shown++ % 12); c.classList.add("is-rise"); S.grid.append(c); n--; }
     }

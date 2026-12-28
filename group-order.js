@@ -5,7 +5,7 @@
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
      f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
-       minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names],
+       minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names], pen: what Penny did for me or could do (WEEK.penny in week-brain.js) or null,
        men:[ids], pk:[ids who picked], under:[ids below the line], three:[ids with 3 of 3], tonight:{at, end}|null, when(iso) the words for a time}
    No page in here: node runs it (tests/group/order.mjs). */
 (function(root){
@@ -48,6 +48,11 @@
   function me(f){
     const m = f.me, k = moment(f), W = f.when || String, x = f.next, soon = f.b && T(f.b.first) - f.now, away = !x ? "The season is over." : T(x.opens) <= f.now ? x.name + " goes up any minute." : (w => /day$/.test(x.name) && w.startsWith(x.name.slice(0, 3)) ? x.name + "'s board opens at " + w.replace(/^\S+ /, "") : x.name + " opens " + w)(W(x.opens)) + ".",      /* a night is called like its day: never "Wednesday opens Wed 7 am" */
       out = (tone, word, line, mood) => ({k, tone, word, line, mood}), back = f.back > 1 ? "The best " + f.back + " down here get back in." : "The best one down here gets back in.", zz = f.asleep || [];
+    /* I slept and Penny picked for me: that is the news, wherever I stand. The words are the ones of week-brain.js, the same on every page */
+    const pen = f.pen && f.pen.used && f.pen.k !== "used" ? f.pen : null, word = t => t.replace(/\.$/, ""); if (pen && k !== "alone"){
+      if (pen.hush) return out("dark", word(pen.t), pen.p, "sleep"); if (pen.k === "done") return out(pen.bad ? "red" : "ok", word(pen.t), pen.p, pen.bad ? "sad" : "happy");
+      if (pen.k === "last") return m && m.zone === "out" ? out("sea", word(pen.t), pen.bad ? pen.p.split(". ")[0] + ". " + back : pen.p, "hope") : out(pen.bad ? "blue" : "ok", word(pen.t), pen.p, "happy");
+      return out(m && m.zone === "low" && f.on ? "red" : "blue", word(pen.t), pen.p + (m && m.chance !== null && m.chance !== undefined && f.on && !(f.b && f.b.final) ? " " + pc(m.chance) + " to go home." : ""), "sleep"); }
     if (k === "alone") return out("blue", "Just you", "That makes you the champion and the loser. Bring somebody.", "hope");
     if (k === "hush") return out("dark", "It's decided", f.champion ? "One of you won it all. Look before somebody tells you." : f.goes ? (f.goes === 1 ? "One goes home." : f.goes + " go home.") + " Look before somebody tells you." : "Look before somebody tells you.", "hope");
     if (f.over && !f.counted) return out("blue", "Counting", "The games are over. The final table is on its way.", "hope");
@@ -65,7 +70,7 @@
     }
     if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
     if (!m.picked && f.can){
-      if (soon < 3 * H) return out("red", "Last call", "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
+      if (soon < 3 * H) return out("red", "Last call", f.pen ? "Your 3 are missing." : "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
       return f.fresh ? out("blue", "You're in", "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? f.house && f.house.line || "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
     }
     const home = f.b.final ? "Only one gets out alive." : f.cut === 1 ? "One of you goes home." : f.cut + " of you go home.";

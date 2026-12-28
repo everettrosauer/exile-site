@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imposter with NFL and NBA players: the party game | Exile</title>
+<meta name="description" content="Everybody gets the same player, one of you gets nothing. Say one word, find the liar. 3 to 12 people, one phone or one link, free, no signup, no app.">
+<link rel="canonical" href="https://www.joinexile.com/imposter">
+<meta name="theme-color" content="#050824">
+<meta property="og:title" content="One of you is lying.">
+<meta property="og:description" content="Everybody knows the player, except one. Say one word, then vote. The party game with NFL and NBA players, free.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.joinexile.com/imposter">
+<meta property="og:image" content="https://www.joinexile.com/og/imposter.jpg?v=1">
+<meta property="og:image:alt" content="Five friends around a table under one lamp. Four wear the same jersey, one wears a red one with a question mark, next to the words One of you is lying.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/imposter.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/imposter#app","name":"The imposter by Exile","url":"https://www.joinexile.com/imposter","description":"Everybody gets the same player, one of you gets nothing. Say one word, find the liar. 3 to 12 people, one phone or one link, free, no signup, no app.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/imposter.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/imposter#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The imposter","item":"https://www.joinexile.com/imposter"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#im">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="im" class="ar-main im" data-view="start" aria-busy="true">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <section class="im-box" id="im-box" aria-label="The game">
+    <div class="im-room" id="im-room" aria-hidden="true"></div>
+    <header class="im-hero"><h1>The <em>imposter</em></h1><p class="sub">Everybody knows the player. One of you is lying.</p></header>
+    <div class="im-gap"></div>
+    <div class="im-ctl"><div class="skel im-sk"></div></div>
+  </section>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">How to play Imposter with NFL and NBA players</h2>
+    <p class="about__p">Everybody at the table gets the same secret player. One of you gets a card that says imposter, and has to fake it.</p>
+    <ol class="about__s"><li><span><b>Look at your card</b>Hold the button and read it. Let go and it is gone. Then the phone goes to the next one.</span></li><li><span><b>Say one word</b>One after the other, one word about the player. Too clear and the imposter knows him. Too vague and you look like the imposter.</span></li><li><span><b>Point at somebody</b>Everybody points on three. Whoever gets the most fingers turns around.</span></li><li><span><b>The last chance</b>Caught? The imposter may still name the player and steal the round.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>How many people do you need for Imposter?</summary><p>Three to twelve. Four to six is the sweet spot. From seven people on there are two imposters, and they do not know about each other.</p></details>
+      <details><summary>Does everybody need a phone?</summary><p>No. One phone goes around the room. If you are not in one room, make a link: everybody gets a card on their own phone and types one word when it is their turn.</p></details>
+      <details><summary>Which players are in it?</summary><p>More than 240 from the NFL and the NBA in three sizes: superstars, real fans, sickos. Plus legends, teams, and things that happen on a game day.</p></details>
+      <details><summary>What does the imposter know?</summary><p>With the hint on, a position and a conference, or a team from the same division. Switch it off and the imposter knows nothing at all.</p></details>
+      <details><summary>How do you score it?</summary><p>Fool everybody and you get three points. Get caught but name the player: two. Get caught and miss: everybody else gets one, and one more for whoever voted for you.</p></details>
+      <details><summary>I know nothing about football. Can I play?</summary><p>Yes. Under your card there is a second button: What do I say? It gives you three safe words that fit his position.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/vote">The vote</a></li><li><a href="/blind">Blind rank</a></li><li><a href="/party">Party sheet</a></li></ul>
+  </div></section>
+  <footer class="foot2">Free to play. No money, no prizes.<br><a href="/games">All games</a><a href="/knockout">Knockout</a><a href="/scores">Live scores</a></footer>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/room.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/imposter-brain.js"></script>
+<script defer src="/imposter-art.js"></script>
+<script defer src="/imposter.js"></script>
+</body>
+</html>
