@@ -388,6 +388,7 @@
 
   /* ---------- the card at the end ---------- */
   function endCard(){
+    if (S.me && window.CNT) CNT.done("trapdoor");
     const r = S.res, mine = r.win === S.me, q = S.me ? r.out[S.me] : undefined, n = S.men.length, R = r.R[q], lost = q === undefined ? null : S.show.qs[q], over = r.order && r.order.some(w => w.m === S.me) && !mine, leftN = R ? R.left.length : 0, W = S.men.find(m => m.id === r.win), day = S.kind === "day", qn = mine ? 13 : over ? 12 : (q === undefined ? 0 : q + 1), place = !S.me ? 0 : mine ? 1 : over ? r.order.findIndex(w => w.m === S.me) + 1 : leftN + 1;
     const m = mem(); if (S.me && (day || T)) played(); if (S.me) keep(Object.assign({shows:m.shows + 1, wins:m.wins + (mine ? 1 : 0), best:Math.max(m.best || 0, qn)}, day ? {day:S.show.seed, last:{q:Math.min(12, qn), left:over ? r.order.length : leftN, win:mine, place}} : {}));
     const solo = T && S.me && S.men.filter(x => !x.bot).length < 2; const head = !S.me ? W.n + " takes it" : solo ? mine ? "You won. Alone." : "Alone, and wet" : T && mine ? "King of the floor" : mine ? "Last one standing" : over ? "So close" : "Question " + qn + " of 12", sub = !S.me ? T ? "Tomorrow at " + hour() + ". Be there ten minutes early." : "You are in the next one." : solo ? "Nobody showed up. Only you and the house." : T && mine ? "The crown is yours until tomorrow night." : mine ? n + " on the floor. You are the one who stayed." : over ? "Twelve questions, and then one number." : "Then the floor went. " + (leftN ? leftN + (leftN === 1 ? " was" : " were") + " left." : "");

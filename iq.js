@@ -268,7 +268,7 @@
   /* ---------- the end ---------- */
   function finish(){
     const l = S.live, n = number(l.marks), r = {iq:n, mode:l.mode, marks:l.marks.map(m => ({k:m.k, s:m.s, g:m.g, ok:m.ok, L:m.L})), practice:l.practice, day:DAY}, b = book(); clearInterval(S.beat); S.turn++;
-    if (l.practice) keep({live:null, tries:(b.tries || 0) + 1}); else keep({live:null, off:r, hist:(b.hist || []).filter(x => x.d !== DAY).concat({d:DAY, iq:n, m:l.mode}).slice(-30)}); end(r, true);
+    if (l.practice) keep({live:null, tries:(b.tries || 0) + 1}); else keep({live:null, off:r, hist:(b.hist || []).filter(x => x.d !== DAY).concat({d:DAY, iq:n, m:l.mode}).slice(-30)}); if (window.CNT) CNT.done("iq"); end(r, true);
   }
   const SUBS = {stats:"the numbers", shirts:"jerseys", teams:"teams", history:"history", draft:"draft picks", bodies:"who is taller and older", takes:"hot takes", scores:"final scores"};
   function verdict(marks){

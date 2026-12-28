@@ -7,12 +7,13 @@
    /api/sports?a=scores&league=nfl     the words of the function "sports", passed on as they are
    /api/sports?a=boards                the open boards ("lines" of the function "knockout")
    /api/sports?a=board&league=nba      the knockout page of somebody who is not logged in ("load" of the same)
+   /api/sports?a=big&league=nfl        The Big One, what everybody sees (function "big"; not there: 404 comes through, the page is a poster then)
 
    Nothing personal goes through here. No login, no name, and only the words on the list below are passed on.
    Not there, or broken? arena.js asks Supabase itself, the way it always did. */
 const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/", NEXT_DOOR = "?forceFunctionRegion=us-east-1";
 const WORDS = {
-  a: /^(players|player|teams|team|scores|game|film|pool|lines|props|hot|leaders|rewind|boards|board)$/,
+  a: /^(players|player|teams|team|scores|game|film|pool|lines|props|hot|leaders|rewind|boards|board|big)$/,
   league: /^(nfl|nba)$/, id: /^\d{1,12}$/, week: /^\d{1,2}$/, day: /^\d{4}-\d\d-\d\d$/, t: /^[A-Za-z]{2,5}$/
 };
 const SLOW = /^(players|teams|leaders|pool)$/;      /* good enough from this morning when the source is down. Scores are not */
@@ -42,7 +43,7 @@ export default {
       const signal = AbortSignal.timeout(9000);
       const r = board
         ? await fetch(HOME + "knockout" + NEXT_DOOR, {method:"POST", signal, headers:{"Content-Type":"application/json"}, body:JSON.stringify(a === "boards" ? {action:"lines"} : ask.get("league") === "nba" ? {action:"load", sport:"nba"} : {action:"load"})})
-        : await fetch(HOME + "sports" + NEXT_DOOR + "&" + ask, {signal});
+        : await fetch(HOME + (a === "big" ? "big" : "sports") + NEXT_DOOR + "&" + ask, {signal});
       const body = await r.text();
       if (r.status !== 200) return new Response(body, {status:r.status === 402 || r.status === 429 ? 503 : r.status, headers:{"Content-Type":TYPE, "Cache-Control":"no-store", ...(full(r.status) ? DOWN : {})}});      /* Vercel hands out the last good copy after an error (stale-if-error). Its docs name 500s and a dead network, not 402: so a full house goes out as 503 */
 

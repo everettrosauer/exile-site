@@ -75,7 +75,7 @@
     const who = h("div", "rv-who"), go = big("Challenge another chat", "One link. They bring their group", () => pick()), list = h("div", ""), on = RV.all().some(x => x.f.b && x.r.gid), here = show("start", rg.n, on ? ctl(list, go, who, steps(), fine()) : ctl(go, who, list, steps(), fine())); let i = 0; rg.n.classList.toggle("is-short", on);      /* fights of your own? Then those, not the sample */
     if (!calm() && !on) (async () => { while (here()){ await nap(2600); if (document.hidden || scrollY > innerHeight * .8) continue; i = (i + 1) % demo.length; if (here()) rg.set(sampleOf(i).v); } })();
     const pick = async () => { if (!W.known){ go.disabled = true; await load(P.sp, P.gid).catch(() => {}); go.disabled = false; } if (W.err && !W.groups.length) return AR.toast(oops(W.err), true); if (!W.inn) return pop(null); if (!W.groups.length) return pop(true); make(P.sp, W.groups.some(g => g.id === P.gid) ? P.gid : W.groups[0].id); };
-    const draw = () => { if (!here()) return; const G = W.groups; if (G.length && !G.some(g => g.id === P.gid)) P.gid = G[0].id; AR.fill(list, fights(P.gid)); if (!G.length) return AR.fill(who); AR.fill(who, h("div", "rv-pick", ...G.map(g => { const b = btn("", "rv-chip", () => { P.gid = g.id; store.set("ko_group", g.id); draw(); snd("tick"); }); b.append(CREST.svg(g.id), el("span", null, g.name)); b.setAttribute("aria-pressed", String(g.id === P.gid)); return b; })), AR.leagues(P.sp, k => { P.sp = k; })); };
+    const draw = () => { if (!here()) return; const G = W.groups; if (G.length && !G.some(g => g.id === P.gid)) P.gid = G[0].id; AR.fill(list, fights(P.gid)); if (!G.length) return AR.fill(who); AR.fill(who, h("div", "rv-pick", ...G.map(g => { const b = btn("", "rv-chip", () => { P.gid = g.id; store.set("ko_group", g.id); draw(); snd("tick"); }); b.append(CREST.svg(g.id, {n:g.players}), el("span", null, g.name)); b.setAttribute("aria-pressed", String(g.id === P.gid)); return b; })), AR.leagues(P.sp, k => { P.sp = k; })); };
     draw(); load(P.sp, P.gid).then(draw, draw); if (EX.q.get("go") && !start.gone){ start.gone = true; pick(); }
   }
   const fine = () => h("p", "rv-fine", ico("lock"), "They see your group's name and four numbers. Never who you are.");
@@ -127,7 +127,7 @@
   /* the button of one group that can say yes, and what happens then */
   function yes_(f, g){
     const b = btn("", "rv-yes", () => { b.disabled = true; const me = meIn(g.id); let got = ""; if (AR.open()) AR.shut(); RV.put(f.id, {gid:g.id}); RV.edit(f.id, x => { got = RV.accept(x, me, now()); }); const s = mine(f.sp, g.id); if (s) RV.tell(s); store.set("ko_group", g.id); RV.wait(null); if (got === "late"){ RV.put(f.id, {gid:null}); draw(); return faster(f); } draw(); on_(f.id); if (!s) load(f.sp, g.id).then(() => { if (at === f.id) draw(true); }, () => {}); });
-    b.append(CREST.svg(g.id), h("span", "", el("b", null, g.name), el("small", null, plural(g.players, "friend"))), h("i", "rv-yes__go", "It's on")); return b;
+    b.append(CREST.svg(g.id, {n:g.players}), h("span", "", el("b", null, g.name), el("small", null, plural(g.players, "friend"))), h("i", "rv-yes__go", "It's on")); return b;
   }
   /* the other side opens the link */
   function called(f, s){

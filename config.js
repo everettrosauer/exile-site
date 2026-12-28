@@ -23,6 +23,13 @@
                  December 27, 2026 (the function "arcade", build 1hyyr5k or
                  later). false: the button opens a mail to contactEmail that
                  is written already, and a person does it.
+   big           true once The Big One has its tables and its function "big"
+                 in the database (one game for everybody on Exile, first board
+                 January 13, 2027, 6 pm New York). While it is missing or
+                 false, /big is a poster with a clock and asks no server.
+   count         true once the counting tables are in the database (migration
+                 numbers_v1) AND privacy.html says so. While it is missing or
+                 false, nothing is counted.
    near          Where joinexile.com keeps the answers that are the same for
                  everybody (scores, players, lines, the open boards): the
                  small function api/sports.js, whose answers Vercel holds
