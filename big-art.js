@@ -38,7 +38,7 @@
   }
   /* the sheet: L people in four poses, k dots per unit, and the same sheet at a half, a quarter and an eighth, so that the small ones in the back do not flicker */
   async function figures(L, k){
-    const px = ceil(54 * k), [a, b, c, d] = await Promise.all([heads(L, ["happy", "smug", "hope", "happy", "hope"], px), heads(L, ["happy"], px), heads(L, ["panic"], px), heads(L, ["sad", "dead", "sad"], px)]), cols = max(4, floor(2000 / (CW * k) / 4) * 4), all = L.length * POSES, w = round(CW * k), h = round(CH * k), c0 = canvas(cols * w, ceil(all / cols) * h), x = c0.getContext("2d");
+    const px = ceil(54 * k), H = []; for (const m of [["happy", "smug", "hope", "happy", "hope"], ["happy"], ["panic"], ["sad", "dead", "sad"]]){ const p = heads(L, m, px); H.push(p); if (L.length > 8){ await p; await new Promise(z => setTimeout(z, 0)); } } const [a, b, c, d] = await Promise.all(H), cols = max(4, floor(2000 / (CW * k) / 4) * 4), all = L.length * POSES, w = round(CW * k), h = round(CH * k), c0 = canvas(cols * w, ceil(all / cols) * h), x = c0.getContext("2d");
     L.forEach((p, i) => [a, b, c, d].forEach((f, j) => { const n = i * POSES + j; x.setTransform(w / CW, 0, 0, h / CH, n % cols * w, floor(n / cols) * h); x.beginPath(); x.save(); x.rect(0, 0, CW, CH); x.clip(); body(x, p, j, f(i)); x.restore(); }));
     const m = [{c:c0, w, h}]; for (let i = 1; i < 4; i++){ const o = m[i - 1], e = canvas(o.c.width / 2, o.c.height / 2), y = e.getContext("2d"); y.imageSmoothingQuality = "high"; y.drawImage(o.c, 0, 0, o.c.width / 2, o.c.height / 2); m.push({c:e, w:o.w / 2, h:o.h / 2}); } return {m, cols, k, n:L.length};
   }

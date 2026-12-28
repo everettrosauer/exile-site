@@ -166,7 +166,7 @@
   /* no login, or nobody to dress: Penny sits there, once a day */
   function sample(){
     const at = $("cl-penny"), p = box().penny, on = p && p.day === S.day && get(p.k) ? p.k : ""; if (S.can.length) return at.replaceChildren(); const face = STK.guy(on ? "sad" : "panic", "penny", Object.assign({}, COP, on ? {h:on} : {h:"party"}));
-    if (on) return at.replaceChildren(h("div", "cl-red cl-red--p", h("div", null, el("strong", null, "Penny hates it."), el("p", null, "She wears the " + low(get(on)) + " until tomorrow. Win a knockout round and you do this to a friend."), Object.assign(el("a", "btn is-go", "Get a group"), {href:"/knockout", style:"pointer-events:auto"})), h("span", "cl-red__g", face)));
+    if (on) return at.replaceChildren(h("div", "cl-red cl-red--p", h("div", null, el("strong", null, "Penny hates it."), el("p", null, "She wears the " + low(get(on)) + " until tomorrow. Win a knockout round and you do this to a friend."), Object.assign(el("a", "btn is-go", "Get a group"), {href:"/knockout?start=1", style:"pointer-events:auto"})), h("span", "cl-red__g", face)));
     const b = btn("", "cl-red", () => chair({penny:true, who:{id:"penny", name:"Penny", look:COP}, put:async k => { keep({penny:{k, day:S.day}}); }, done:() => sample()})); b.append(h("span", "cl-red__t", el("strong", null, "Winner dresses the loser"), el("p", null, "Win a round in your group and you pick what the loser wears. Practice on Penny."), el("span", "btn is-go", "Dress Penny")), h("span", "cl-red__g", face, h("span", "cl-red__x", STK.thing("dunce")))); at.replaceChildren(b);
   }
 

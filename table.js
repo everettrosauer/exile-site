@@ -45,7 +45,7 @@
   const told = (w, x, y, b) => { const c = y.chat, g = w.why === "guess" ? " on the guess" : ""; return w.both ? "Nobody picked. You both lose" : !w.win ? "Tie. Nobody gets to talk" : w.why === "forgot" ? w.win > 0 ? b + " forgot to pick. You win" : "You forgot to pick. " + b + " wins" : w.win > 0 ? "You beat " + (c ? "the chat" : b) + g : (c ? "The chat" : b) + " got you" + g; };
   /* Counted, and they have not seen the show on /knockout: who plays is no secret, how it went is */
   const veil = w => Object.assign({}, w, {veil:true, state:"veil", win:0, both:false, why:"", sides:w.sides.map(s => Object.assign({}, s, {hits:0, n:0, left:[], live:null, nights:s.nights.slice(0, -1)}))});
-  const show_ = nba => link("/knockout" + (nba ? "?league=nba" : ""), "btn btn--small is-go", "See the show");
+  const show_ = nba => link("/knockout" + (nba ? "?league=nba" : "?league=nfl"), "btn btn--small is-go", "See the show");
   function card(t, w, d, o, N){
     if (o.hush && w.state !== "pre") w = veil(w); const [x, y] = w.sides, a = "You", b = N(y.p), over = w.state === "over", pre = w.state === "pre", gid = d.group.id, was = WAS.get(gid + w.key) || {}, need = d.need || 3; x.lines = y.lines = d.board ? d.board.lines : null; if (!w.veil) WAS.set(gid + w.key, {a:x.hits, b:y.hits});
     const mood = (s, v) => s.chat ? null : over ? v > 0 ? "smug" : v < 0 || w.both ? "dead" : "hope" : s.live && !s.live.picked && !s.n ? "sleep" : pre ? "happy" : v > 0 ? "smug" : v < 0 ? "panic" : "hope";

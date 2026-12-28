@@ -45,7 +45,8 @@
   /* ---------- where I stand ---------- */
   const HOW = {stay:["blue", "You survived", "smug"], win:["gold", "You won it all", "smug"], cut:["red", "You got exiled", "dead"], ghost:["red", "You forgot to pick", "sleep"], lost:["red", "So close", "sad"], back:["gold", "You are back", "smug"], exile:["sea", "Still in exile", "sad"]};
   function me(f){
-    const m = f.me, k = moment(f), W = f.when || String, x = f.next, soon = f.b && T(f.b.first) - f.now, away = !x ? "The season is over." : T(x.opens) <= f.now ? x.name + " goes up any minute." : x.name + " opens " + W(x.opens) + ".", out = (tone, word, line, mood) => ({k, tone, word, line, mood}), back = f.back > 1 ? "The best " + f.back + " down here get back in." : "The best one down here gets back in.", zz = f.asleep || [];
+    const m = f.me, k = moment(f), W = f.when || String, x = f.next, soon = f.b && T(f.b.first) - f.now, away = !x ? "The season is over." : T(x.opens) <= f.now ? x.name + " goes up any minute." : (w => /day$/.test(x.name) && w.startsWith(x.name.slice(0, 3)) ? x.name + "'s board opens at " + w.replace(/^\S+ /, "") : x.name + " opens " + w)(W(x.opens)) + ".",      /* a night is called like its day: never "Wednesday opens Wed 7 am" */
+      out = (tone, word, line, mood) => ({k, tone, word, line, mood}), back = f.back > 1 ? "The best " + f.back + " down here get back in." : "The best one down here gets back in.", zz = f.asleep || [];
     if (k === "alone") return out("blue", "Just you", "That makes you the champion and the loser. Bring somebody.", "hope");
     if (k === "hush") return out("dark", "It's decided", f.champion ? "One of you won it all. Look before somebody tells you." : f.goes ? (f.goes === 1 ? "One goes home." : f.goes + " go home.") + " Look before somebody tells you." : "Look before somebody tells you.", "hope");
     if (f.over && !f.counted) return out("blue", "Counting", "The games are over. The final table is on its way.", "hope");
