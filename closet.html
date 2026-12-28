@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The closet: dress your little guy, or the loser | Exile</title>
+<meta name="description" content="84 hats, faces, skins and other bad ideas for your little guy. Six new things in the shop every day, all free. And the winner picks what the loser wears.">
+<link rel="canonical" href="https://www.joinexile.com/closet">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Winner dresses the loser.">
+<meta property="og:description" content="Dress your little guy. Win the round, and you pick what the loser wears in the chat.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/closet.jpg?v=1">
+<meta property="og:image:alt" content="A sad little guy with a paper bag on his head sits in front of a mirror, a smug one with a crown, shades and a foam finger stands next to him, over the words Winner dresses the loser.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/closet.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/closet#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The closet","item":"https://www.joinexile.com/closet"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main cl">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <div id="cl-red"></div>
+  <div class="cl-duo">
+    <section class="cl-stage" id="cl-stage" data-r="0" aria-label="Your guy">
+      <div class="cl-sky" aria-hidden="true"><i class="cl-rays"></i><i class="cl-drape"></i><i class="cl-drape cl-drape--r"></i><i class="cl-bulbs"></i></div>
+      <header class="cl-head"><h1>The closet</h1><button class="cl-pen" id="cl-pen" type="button"><span class="cl-pen__c" id="cl-coin"></span><b id="cl-n">100</b></button></header>
+      <div class="cl-floor">
+        <p class="cl-say" id="cl-say" aria-hidden="true" hidden></p>
+        <button class="cl-guy" id="cl-guy" type="button" aria-label="Your little guy"><span class="skel cl-guy__skel"></span></button>
+        <span class="cl-ped" aria-hidden="true"><i></i></span><i class="cl-aim" id="cl-aim" aria-hidden="true"></i>
+        <div class="cl-tools" id="cl-tools"></div>
+      </div>
+      <div id="cl-forced"></div>
+      <div class="cl-bar" id="cl-bar"><div class="cl-bar__t"><b>Tap anything</b><small>Trying it on is free.</small></div></div>
+    </section>
+    <div class="cl-side">
+      <section class="cl-shop" aria-labelledby="cl-h1">
+        <div class="cl-hd"><h2 id="cl-h1">Today's shop</h2><span class="cl-clock" id="cl-clock"></span></div>
+        <div class="cl-win" id="cl-win"><span class="skel cl-win__a"></span><span class="skel cl-win__b"></span><span class="skel cl-win__c"></span></div>
+      </section>
+      <div id="cl-penny"></div>
+      <section class="cl-all" aria-labelledby="cl-h2">
+        <div class="cl-hd"><h2 id="cl-h2">Everything</h2><div class="seg cl-seg" id="cl-seg" role="group" aria-label="What to show"></div></div>
+        <div id="cl-rails"><div class="cl-skel"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
+      </section>
+    </div>
+  </div>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">Your little guy, dressed the way you like</h2>
+    <p class="about__p">Everybody on Exile has a little guy. This is where he gets his hats, his shades and his bad ideas. There are 84 things to find, and nobody pays a cent for any of them.</p>
+    <ol class="about__s"><li><span><b>Try everything on</b>Tap a hat and he wears it. That is free, also when it is not yours yet.</span></li><li><span><b>Spend your pennies</b>Everybody starts with 100. After that, each xp you get in any game is one more penny.</span></li><li><span><b>Come back tomorrow</b>The shop has six things a day, the same ones for everybody. They change with the daily games.</span></li><li><span><b>Win the round</b>In a knockout group the winner picks what the loser wears, until the next board closes.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Does it cost real money?</summary><p>No. You can't buy pennies, sell them or send them to anybody. They come from playing, and they are worth nothing outside of this closet.</p></details>
+      <details><summary>What if I miss something in the shop?</summary><p>It comes back. Everything goes around, so nothing is ever gone for good. Tap a thing and it says when it is in the shop next.</p></details>
+      <details><summary>How do I get the ones with a lock?</summary><p>By doing something. Win a whole knockout and the champion belt is yours. Miss all three picks and you get the egg shell. Those are never for sale.</p></details>
+      <details><summary>Why is there a paper bag on my head?</summary><p>You lost a round, and the winner had an idea. It comes off by itself when the next board closes.</p></details>
+      <details><summary>Who sees what my guy wears?</summary><p>With an account: the people in your groups, and everybody who looks at the ranks if your name is up there. Without one it stays on your phone.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/knockout">Win a round first</a></li><li><a href="/games">Play for pennies</a></li><li><a href="/me">Your trophy room</a></li></ul>
+  </div></section>
+  <footer class="foot2">Free to play. Pennies are free and worth nothing. 18 and over.<br><a href="/me">Me</a><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+</main>
+<div class="cl-mini" id="cl-mini" hidden></div>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/closet-items.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/closet.js"></script>
+</body>
+</html>

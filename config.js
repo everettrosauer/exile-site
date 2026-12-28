@@ -16,6 +16,9 @@
                  badges and the group chat kept on the server). While it is
                  false, coins, streaks and badges live on the player's own
                  device (pocket.js) and ranks and chat say they open soon.
+   closet        true once the function "arcade" knows the closet (the actions closet, buy, wear, dress and looks): pennies and what somebody
+                 wears are then kept on the server and friends see it. While it is false, or without a login, /closet works on the
+                 player's own device and nobody else sees it. The page looks the same.
    bye           "Delete my account" on the Me page deletes right away, on since
                  December 27, 2026 (the function "arcade", build 1hyyr5k or
                  later). false: the button opens a mail to contactEmail that
@@ -50,6 +53,7 @@ window.EXILE = {
   linkedin: "https://www.linkedin.com/in/everett-rosauer-70479b1b5/",
   phoneAuth: true,
   arcade: true,
+  closet: false,
   bye: true,
   near: "/api/sports",
   rooms: true,

@@ -4,10 +4,11 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
+                                   The third word may also be a look from the closet: {h:"viking", x:"shades", n:"chain", b:"fire", c:"gold"}, see closet-items.js
      STK.big("cheer")              the same guy as a whole person in the Exile jersey, for big empty screens and share pictures. 240 by 280
                                    moods: cheer point (to the right) shrug cry run dizzy sleep. A second word, a user id, gives him the color and hat of that person
      STK.island([ids], total)      exile itself, with the exiled on it and a sign that counts them. 360 by 228
@@ -425,6 +426,11 @@
       const t = "rotate(-6 100 100)", tear = "M32 22L52 17 74 22 98 16 122 21 146 16 168 22 171 52 167 84 172 116 167 148 171 182 146 178 122 184 98 179 74 184 52 179 31 183 35 150 30 116 34 84 29 52Z";
       return [glow("o", 100, 100, 104, .5), pic().add(G(t, P(tear)), g("sand"), G(t, L("M44 69H156M46 171H154", "#8A5530", 4) + T("WANTED", 99, 61, 37, "#5E2F12")), S_SAND, 5).put("", tok(99, 127, 35, "cob", "smug", -6)).put("translate(99 127) rotate(-6) scale(.875)", HATS.west("cob")).add(C(97, 17, 8), g("red"), C(94, 14, 2.600, W), "#7E0F06", 4)];
     },
+    closet(){      /* the doors were open. He found the good hat */
+      const z = at(99, 121, -3, 1.14), hang = x => L(`M${x} 34V40L${x - 10} 48H${x + 10}L${x} 40`, "#C9D5FF", 3.400);
+      return [glow("y", 100, 100, 104, .6), pic().add(R(32, 12, 136, 172, 12), g("ink"), R(42, 22, 116, 152, 6, "#0A1450") + L("M44 33H156", "#EAF0FF", 5) + hang(62) + hang(138), "#060C33", 6).add("M34 14L8 28V180Q8 186 14 185L34 182Z", g("cob"), L("M15 40V96M15 112V168", W, 4, O(.45)) + C(27, 102, 4, "#FFD25E"), S_COB, 4).add("M166 14L192 28V180Q192 186 186 185L166 182Z", g("cob"), L("M185 40V96M185 112V168", W, 4, O(.45)) + C(173, 102, 4, "#FFD25E"), S_COB, 4)
+        .put("", tok(99, 121, 45, "vio", "smug", -3)).add(G(z, P("M-40 -20H40L38 -12H34V-6C34 5 27 12 18 12S3 5 2 -9H-2C-3 5 -9 12 -18 12S-34 5 -34 -6V-12H-38Z")), "#141D5C", G(z, P("M-30 -14H-19L-28 0Q-30 -3 -30 -8ZM7 -14H18L9 0Q7 -3 7 -8Z", "#8FA3FF", O(.85)) + L("M-11 -12L-16 -2M26 -12L21 -2", W, 3.600, O(.9)))).put(at(99, 121, -3, 1.22), HATS.west("gold")).on(P(spark(56, 66, 9) + spark(152, 74, 7) + spark(148, 148, 6), W, 'class="s-pulse"'))];
+    },
     wrapped(){      /* the season as a story card, with a ribbon around it. He already looked */
       const t = "rotate(-7 100 104)", loop = "M100 152C84 118 46 118 50 146 54 172 82 168 100 152ZM100 152C116 118 154 118 150 146 146 172 118 168 100 152Z", tail = "M94 154L72 190 88 187 95 200 106 160ZM106 154L128 190 112 187 105 200 94 160Z";
       return [glow("y", 100, 100, 104, .7), pic().add(G(t, R(36, 10, 128, 174, 20)), g("vio"), G(t, L("M53 28H79", W, 7) + L("M91 28H109M121 28H147", W, 7, O(.45))), "#3A1E9E", 6).put("", tok(94, 86, 40, "cob", "happy", -7)).put("translate(94 86) rotate(-7) scale(1)", HATS.band("ice"))
@@ -668,7 +674,19 @@
     const pick = a => { h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return a[(h >>> 5) % a.length]; }, c = pick(["cob", "sky", "vio", "teal", "ice", "cob"]);
     return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "hawk", "spin", "west", "party", "leaf"]), x:pick(["", "", "black", "dots", "specs"]), m:pick(["smug", "sad", "sleep", "sad", "hope", "panic"])}; };
   const buddy = (x, y, r, m, c, hat, f, more) => { const t = at(x, y, 0, r / 40); return pic().put("", tok(x, y, r, c, m, 0, more)).put(t, HATS[hat](f)); };
+  /* the closet: the third word of STK.guy may be a look {h, x, n, b, c}: hat, face, neck or hand, behind, skin. A missing part is the one of the id, "none" takes it off. What is new hangs in
+     closet-items.js, which comes along the first time a face wears something from it: until then the face stands there without the thing, then it pops on */
+  M.den = ["#93A9FF 0,#3B56DC 46,#1D2DA6 100"]; A["d-nav"] = () => disc(g("den"), "#111B74", W);
+  let tailor = null, asked = null; const bare = new Set(), own = (o, k) => typeof k === "string" && Object.prototype.hasOwnProperty.call(o, k);
+  const closet = () => asked || (asked = new Promise(ok => { const s = document.createElement("script"); s.src = "/closet-items.js"; s.onload = ok; s.onerror = () => { asked = null; s.remove(); ok(); }; document.head.append(s); }));
+  function dress(mood, who, l, s = svg("guy", [])){
+    const m = MOODS[mood] ? mood : "happy", p = who ? look(who) : {c:MOODS[m], f:"ice", hat:"none", x:""}, h = own(HATS, l.h) ? l.h : p.hat, x = l.x === "none" ? "" : own(A, "x-" + l.x) ? l.x : p.x, c = own(A, "d-" + l.c) ? l.c : p.c, col = m === "dead" ? "red" : c, f = p.f === c ? "hot" : p.f;
+    const odd = l.n || l.b || (l.h && l.h !== h) || (l.x && l.x !== "none" && l.x !== x) || (l.c && l.c !== c), k = ["y", m, col, h, f, x].join("-"); let t;
+    if (odd && tailor) t = tailor(m, p, l); else { t = keep(k, () => glow(col === "red" ? "r" : "b", 100, 100, 100, .6) + done(k, buddy(100, 117, 65, m, col, h, f, x))); if (odd){ bare.add([s, mood, who, l]); closet(); } }
+    s.innerHTML = t; stir(s, t); return s;
+  }
   function guy1(mood, who, hat){
+    if (hat && typeof hat === "object") return dress(mood, who, hat);
     const m = MOODS[mood] ? mood : "happy", p = who ? look(who) : {c:MOODS[m], f:"ice", hat:"none", x:""}, c = m === "dead" ? "red" : p.c, h = HATS[hat] ? hat : p.hat, k = ["y", m, c, h, p.f, p.x].join("-");
     return svg("guy", [keep(k, () => glow(c === "red" ? "r" : "b", 100, 100, 100, .6) + done(k, who || hat ? buddy(100, 117, 65, m, c, h, p.f, p.x) : pic().put("", tok(100, 95, 74, c, m))))]);
   }
@@ -831,7 +849,7 @@
   /* for share pictures: the same sticker as an image that stands alone, with its parts, its style and its letters inside, ready for drawImage. The glow stays home, its edge would show */
   const letters = {}, letter = (name, file, weight, style) => letters[file] = letters[file] || fetch("/fonts/" + file + ".woff2").then(q => q.blob()).then(b => new Promise(ok => { const f = new FileReader(); f.onload = () => ok(`@font-face{font-family:"${name}";src:url(${f.result});font-weight:${weight};font-style:${style}}`); f.readAsDataURL(b); })).catch(() => "");
   async function image(el, px = 400){
-    drawIn(el);
+    drawIn(el); if ([...bare].some(b => el === b[0] || el.contains(b[0]))) await closet();
     const need = new Set(), find = n => { for (const a of n.attributes) for (const m of a.value.matchAll(/(?:^|url\(["']?)#([A-Za-z][\w-]*)/g)){ const t = document.getElementById(m[1]); if (t && !need.has(t) && !el.contains(t)){ need.add(t); find(t); } } for (const c of n.children) find(c); };
     find(el); const c = el.cloneNode(true), [, , w, h] = el.getAttribute("viewBox").split(" ").map(Number), type = await Promise.all([letter("Saira", "saira-latin-900-italic", 900, "italic"), letter("Saira Condensed", "saira-condensed-latin-800-normal", 800, "normal")]);
     c.setAttribute("viewBox", `-10 -10 ${w + 20} ${h + 20}`); c.setAttribute("width", px); c.setAttribute("height", Math.round(px * (h + 20) / (w + 20)));
@@ -839,6 +857,9 @@
     const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); await img.decode(); await new Promise(ok => setTimeout(ok, 60)); return img;   /* some browsers need a moment for the letters */
   }
 
+  /* closet-items.js draws with the same pens: STK.tailor(pens => (mood, person, look) => "the svg inside") */
+  const pens = {NAVY, ICE, W, COB, SKY, MIST, S_ICE, S_COB, S_SKY, S_GRN, S_GOLD, S_SIL, S_BRZ, S_LEA, S_COP, M, A, put, g, glow, P, L, C, E, R, G, T, N, O, LINE, at, U, star, spark, pic, crown, round, cup, HATS, FL, FOOT, STRIPE, HAND, SHOE, FLIP, PUFF, svg, keep, done, stir, look, own};
+  const tailor_ = fn => { tailor = fn(pens); const l = [...bare]; bare.clear(); l.forEach(([s, m, who, k]) => { dress(m, who, k, s); s.classList.add("s-new"); }); };
   window.STK = {game, level, badge, flame, coins, stamp, coin:coin1, trophy:one("trophy"), shield:one("shield"), crown:one("crown"), gift:one("gift"), lock:one("lock"), megaphone:one("megaphone"),
-    games:Object.keys(GAME), badges:Object.keys(BADGE), levels:LEVEL.map(l => l[0]), empties:Object.keys(EMPTY), empty, guy:guy1, island, podium, react, image, reacts:Object.keys(REACT), moods:Object.keys(MOODS), hats:Object.keys(HATS), big, bigs:Object.keys(BIG), ball:ball1, place, penny, pennies:Object.keys(PEN), books, pack, medal:prize};
+    games:Object.keys(GAME), badges:Object.keys(BADGE), levels:LEVEL.map(l => l[0]), empties:Object.keys(EMPTY), empty, guy:guy1, island, podium, react, image, reacts:Object.keys(REACT), moods:Object.keys(MOODS), hats:Object.keys(HATS), big, bigs:Object.keys(BIG), ball:ball1, place, penny, pennies:Object.keys(PEN), books, pack, medal:prize, tailor:tailor_, closet};
 })();
