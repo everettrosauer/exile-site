@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars dance
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -389,6 +389,12 @@
       return [glow("i", 100, 98, 104, .8) + L("M96 12L104 -2M62 16L58 2", ICE, 6, 'class="s-rush"'), pic().add(P("M84 146H186Q196 146 196 156V184Q196 194 186 194H84Z"), g("ice"), [100, 122, 144, 166].map(x => R(x, 151, 12, 9, 2.500, NAVY) + R(x, 180, 12, 9, 2.500, NAVY)).join("") + R(98, 165, 90, 10, 3, "#F2402C"), S_ICE, 5).add(C(88, 104, 72), g("cob"), hole + C(88, 104, 21, g("ice"), LINE(4.500)) + P("M81 93V115L101 104Z", "#F2402C", LINE(2.500)) + L("M34 84A58 58 0 0 1 66 52", W, 6, O(.8)), S_COB, 7)
         .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5)];
     },
+    watch(){      /* an old television, a player in it, and the ball does not stay inside */
+      const f = at(158, 54, -34, 1.020);
+      return [glow("i", 100, 100, 104, .8) + L("M182 14L194 0M192 40L206 36M160 6L163 -8", ICE, 6, 'class="s-rush"'), pic().wire("M74 46L46 8M96 46L114 6", ICE, 6).add(C(45, 8, 7.500) + C(115, 6, 7.500), g("red")).add("M38 164H60L50 196H34ZM136 164H114L124 196H140Z", g("ice"))
+        .add(R(6, 42, 164, 132, 28), g("cob"), R(20, 56, 136, 104, 20, "#0E1A66", LINE(4)) + P("M22 130H154V142Q154 158 138 158H38Q22 158 22 142Z", g("grn")) + L("M52 131L44 157M124 131L132 157M88 131V157", W, 3.500, O(.8)) + C(88, 104, 41, g("hot"), LINE(5)) + P("M80 64H96V82H80Z", W) + P("M57 106Q57 85 88 85T119 106Q119 134 88 134T57 106Z", "#5C78FF", LINE(4)) + C(75, 103, 10.500, W) + C(101, 103, 10.500, W) + C(79, 104, 4.800, NAVY) + C(105, 104, 4.800, NAVY) + L("M53 121H123M60 134H116M88 121V134", NAVY, 9) + L("M53 121H123M60 134H116M88 121V134", W, 4.500) + L("M20 74V72Q20 56 36 56H60", W, 5, O(.6)), S_COB, 7)
+        .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5)];
+    },
     drill(){      /* the last two minutes in person: he has the ball and no time to talk */
       const f = at(152, 122, -30, .84), sh = (x, y, a) => at(x, y, a, 1.02), S = "M-14 -13H6C8 -5 14 -2 22 0 31 2 32 9 31 14H-15C-18 5 -17 -5 -14 -13Z", sole = P("M-16 6H30Q32 10 31 14H-15Q-17 10 -16 6Z", W) + L("M-5 -7L4 -9M0 -1L10 -4", W, 3.6);
       return [glow("y", 100, 92, 104, .9) + L("M4 62H25M-4 88H17M3 114H21", ICE, 6, 'class="s-rush"'), pic().rope("M76 144Q62 168 40 158", COB, 14).add(G(sh(30, 164, 74), P(S)), g("hot"), G(sh(30, 164, 74), sole)).rope("M118 148Q134 160 126 174", COB, 14).add(G(sh(131, 181, -4), P(S)), g("hot"), G(sh(131, 181, -4), sole)).rope("M46 104Q22 112 30 136", COB, 13).add(C(31, 138, 10), W)
@@ -480,6 +486,12 @@
       const y = x => +(124 + 36 * Math.sqrt(1 - ((x - 100) / 94) ** 2)).toFixed(1), bars = [[13, 28], [47, 68], [89, 111], [132, 153], [172, 187]].map(([a, b]) => `M${a} ${y(a)}L${b} ${y(b)}V${y(b) + 20}L${a} ${y(a) + 20}Z`).join("");
       return [glow("i", 100, 100, 104, .7) + L("M72 4V20M100 -2V12M128 4V20", ICE, 7, 'class="s-rush"'), pic().add(E(100, 124, 94, 36), g("red"), E(100, 124, 60, 21, "#060C33", LINE(4))).put("", tok(100, 84, 46, "cob", "panic", 7)).on(P(rim, g("red")) + L("M40 124A60 21 0 0 0 160 124", NAVY, 4) + L("M22 135A84 29 0 0 0 66 151", W, 5, O(.8))).add(P(wall), g("gold"), P(bars, NAVY) + L("M10 131V142", W, 4, O(.8)))
         .add(G(hand(43, 52, -30), P(HAND)) + G(hand(157, 48, 30, 1), P(HAND)), W, G(hand(43, 52, -30), palm) + G(hand(157, 48, 30, 1), palm))];
+    },
+    dance(){      /* one arm up, one on the hip, and he means it */
+      const note = (x, y, a, s) => G(at(x, y, a, s), P("M-9 14A9 7 0 1 1 -5 8V-20L17 -26V6A9 7 0 1 1 13 0V-14L-1 -10V14Z")), n1 = note(166, 104, 12, 1.05), n2 = note(26, 88, -14, .86);
+      return [glow("r", 100, 96, 104, .8) + L("M100 186L18 30M100 186L64 8M100 186L140 6M100 186L184 34", ICE, 9, O(.28)), pic().add(n1, g("gold"), "", S_GOLD, 3).add(n2, W, "", S_ICE, 3)
+        .rope("M80 124L62 150 74 178", "#5C78FF", 17).rope("M112 124L136 148 126 180", "#5C78FF", 17).add("M52 190Q50 174 68 173L84 178Q92 184 90 191Z", W, "", S_ICE, 3).add("M106 192Q104 178 120 176L138 178Q152 184 150 193Z", W, "", S_ICE, 3)
+        .rope("M66 96C38 100 30 124 58 132", "#5C78FF", 17).rope("M126 84C146 74 152 54 152 32", "#5C78FF", 17).add(G(at(151, 26, 4, 1.05), P(HAND)), W, G(at(151, 26, 4, 1.05), L("M-5 7Q0 3 5 8", MIST, 3))).put("", tok(96, 92, 46, "cob", "grin", -9))];
     },
     fans(){      /* three in the cheap seats. One of them brought cheese */
       const hole = (x, y, a, b) => E(x, y, a, b, "#E08A0C", O(.75));

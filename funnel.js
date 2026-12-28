@@ -67,7 +67,7 @@
   /* inside another app one friendly line, and it is only an offer: the number works in here too */
   /* how many founding crews there are left: only the server's own number, and only as long as it is fresh (knockout.js keeps it) */
   const founding = () => { const x = store.get("crews_left"); return x && x.n > 0 && Date.now() - x.at < 6e5 ? " Founding crews: " + x.n + " left." : ""; };
-  const away = o => { if (!HOST) return h("p", "fun__x", "Free. One text with a code, so they know it's you."); const a = btn("Open it in " + REAL, "fun__o", () => out(game(o.k).path + "?league=" + (o.lg || AR.league()) + "&crew=" + encodeURIComponent(V.crew || crewOf(o.k)))); return h("p", "fun__x", "You are inside " + HOST + ", and it forgets you. ", a, " and it stays."); };
+  const away = o => { if (!HOST){ const p = h("p", "fun__x", "Free. One text with a code, so they know it's you."); if ((window.EXILE || {}).guest === true) AR.seat().then(s => s.ok()).then(y => { if (y) p.textContent = "Free. Only a name, no phone number."; }).catch(() => {}); return p; }      /* seat.js: a name is enough */ const a = btn("Open it in " + REAL, "fun__o", () => out(game(o.k).path + "?league=" + (o.lg || AR.league()) + "&crew=" + encodeURIComponent(V.crew || crewOf(o.k)))); return h("p", "fun__x", "You are inside " + HOST + ", and it forgets you. ", a, " and it stays."); };
 
   /* ---------- tomorrow: one thing that is real on this phone ---------- */
   const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, "");
@@ -96,7 +96,7 @@
   function start(name, o){
     after = (o && o.after) || null; name = String(name || "").trim().slice(0, 24); if (name.length < 2){ AR.toast("Give it a name first.", true); return; } V.crew = name; keep(); store.set(PEND, {name, at:Date.now()}); AR.buzz(14);
     if (document.documentElement.classList.contains("signed-in")) return finish();
-    AR.login({fresh:true, title:"Start " + name, text:"One text with a code, so your friends know it's you." + (V.list.length ? " Your " + (V.list.length > 1 ? "scores come" : "score comes") + " along." : ""), name:async n => { why = null; try { await make(n); } catch (x) { why = x; } }, done:() => why ? stuck(why) : up()}); const D = document.getElementById("ar-sheet"); D.addEventListener("close", () => { if (!made) store.set(PEND, null); }, {once:true});      /* somebody who closes the login does not get a group later on */
+    AR.login({fresh:true, seat:{line:"Only a name. Then " + name + " is up.", go:"Start the group", lg:(o && o.lg) || "nfl"}, title:"Start " + name, text:"One text with a code, so your friends know it's you." + (V.list.length ? " Your " + (V.list.length > 1 ? "scores come" : "score comes") + " along." : ""), name:async n => { why = null; try { await make(n); } catch (x) { why = x; } }, done:() => why ? stuck(why) : up()}).then(() => { const D = document.getElementById("ar-sheet"); if (D) D.addEventListener("close", () => { if (!made) store.set(PEND, null); }, {once:true}); });      /* somebody who closes the login does not get a group later on */
   }
   const finish = async () => { try { await make(); up(); } catch (x) { stuck(x); } };
   /* it is up: the link goes out first, then the three picks */

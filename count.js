@@ -39,6 +39,7 @@
     heard(fn, a, out){ if (!a) return; if (fn === "pings" && a.action === "on") return write(b => say(b, "pings", "", true)); if (fn !== "knockout" || a.action !== "save") return; const g = out && out.group && out.group.id, how = a.create !== undefined ? "start" : a.code && g && g !== AR.store.get("ko_group") ? "join" : "";
       write(b => { if (a.picks !== undefined){ say(b, "picks"); did(b); } if (how && !b.t.some(x => /^group /.test(x))) say(b, "group", how); if (how) say(b, "group1", b.s, true); }); },
     picks(){ write(b => { say(b, "picks"); did(b); }); },
+    seat(how){ write(b => say(b, "seat", how)); },      /* seat.js: "guest", somebody sat down with only a name. "saved", and put a number on it later */
   };
   Object.keys(CNT).forEach(k => { const fn = CNT[k]; CNT[k] = (...a) => { try { fn(...a); } catch (_) {} }; });      /* whatever goes wrong in here, the page goes on */
 

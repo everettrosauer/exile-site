@@ -18,6 +18,17 @@
   let fresh = null;        /* "up" or "in" right after this page signed someone in, so they can be sent on */
   const signedIn = on => { if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(on); };
 
+  /* ---------- somebody who sits here with only a name (seat.js) ----------
+     They see the forms like everybody who is logged out. A number or an email goes on the login they have, so nothing moves. Whoever logs in to an account they already have brings the seat along:
+     a fresh pass of the guest first, then the login, then the function "seat" moves the picks and the groups. moving: nobody is sent on to the next page before that is over */
+  let guest = null, had = false, moving = null, kept = false, off = false;      /* off: on the way to the next page. Nothing that still comes in turns them around */
+  const seat = () => window.SEAT ? Promise.resolve(window.SEAT) : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/seat.js"; s.onload = () => ok(window.SEAT); s.onerror = no; document.head.append(s); });
+  const exists = e => !!e && (/^(phone|email)_exists$/.test(e.code || "") || /already.*registered/i.test(String(e.message || "")));
+  const during = p => { moving = p; const free = () => { if (moving === p) moving = null; }; p.then(free, free); return p; };
+  const bring = go => guest ? during((async () => { const S = await seat().catch(() => null); if (S) await S.mark(sb); const r = await go(); if (S && !r.error && r.data && r.data.session) await S.adopt(sb).catch(() => {}); return r; })()) : go();
+  const onSeat = go => during((async () => { const r = await go(); if (!r.error){ kept = true; await sb.auth.refreshSession().catch(() => {}); } return r; })());
+  const forgetSeat = () => { try { ["exile_seat", "exile_seat_day", "exile_seat_from"].forEach(k => localStorage.removeItem(k)); } catch (_) {} };
+
   /* ---------- sign up or log in ---------- */
   const auth = $("auth"), auEmail = $("au-email"), auPass = $("au-pass"), auAdult = $("au-adult"), auStatus = $("au-status"), auSubmit = $("au-submit");
   let mode = "up";
@@ -34,13 +45,17 @@
     $("au-next").hidden = m !== "up" || /[?&]next=%2Fjoin/i.test(location.search);
     $("au-forgot").hidden = m === "up";
     const invited = /[?&]next=%2Fjoin/i.test(location.search);       /* came from an invite link */
-    if (PHONE_ON && m === "up") byEmail = false;                      /* new accounts are made with a phone number only */
+    if (PHONE_ON && m === "up" && !guest) byEmail = false;            /* new accounts are made with a phone number only. A seat takes an email too, for people from abroad */
     const byPhone = PHONE_ON && !byEmail;
     $("au-lead").textContent = byPhone
       ? (invited ? (m === "up" ? "Free. Your phone number and a text code, then you are in." : "Log in and you are back at your invite.")
         : m === "up" ? "Free. Your phone number and a text code. No password to remember." : "Welcome back. We text you a code and you are in.")
       : invited ? (m === "up" ? "Free. An email and a password, then you are in." : "Log in and you are back at your invite.")
       : m === "up" ? "Free. An email and a password is all it takes to start." : "Welcome back. Log in to open your matchup.";
+    if (guest){
+      $("mode-up").textContent = "Keep my seat"; $("au-next").hidden = true; $("au-adult-row").hidden = true; $("au-title").textContent = m === "up" ? "Keep my seat" : "Log in"; if (m === "up") auSubmit.textContent = "Keep my seat";
+      $("au-lead").textContent = m === "up" ? "Right now your seat lives on this phone only. Put your " + (byPhone ? "number" : "email") + " on it, and your picks and your groups are yours on every phone." : "Been here before? Log in, and the seat from this phone comes along.";
+    }
     say(auStatus, "");
     if (PHONE_ON) paintPhone();
   }
@@ -64,10 +79,16 @@
     const email = auEmail.value.trim().toLowerCase(), password = auPass.value;
     if (email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ say(auStatus, "Enter a full email address, like you@email.com.", true); auEmail.focus(); return; }
     if (password.length < 8){ say(auStatus, "Use a password with at least 8 characters.", true); auPass.focus(); return; }
-    if (mode === "up" && !auAdult.checked){ say(auStatus, "Tick the box to confirm you are 18 or older and agree to the terms.", true); auAdult.focus(); return; }
-    auSubmit.disabled = true; say(auStatus, mode === "up" ? "Creating your account." : "Logging in.");
+    if (mode === "up" && !guest && !auAdult.checked){ say(auStatus, "Tick the box to confirm you are 18 or older and agree to the terms.", true); auAdult.focus(); return; }
+    auSubmit.disabled = true; say(auStatus, guest && mode === "up" ? "Keeping your seat." : mode === "up" ? "Creating your account." : "Logging in.");
     try {
-      const res = mode === "up" ? await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + "/account"}}) : await sb.auth.signInWithPassword({email, password});
+      if (guest && mode === "up"){
+        const r = await onSeat(() => sb.auth.updateUser({email, password}, {emailRedirectTo: location.origin + "/account"}));
+        if (r.error){ kept = false; say(auStatus, exists(r.error) ? "That email already has an account. Choose Log in, and your seat comes along." : authError(r.error.message), true); return; }
+        const {data} = await sb.auth.getSession(); if (!data.session || data.session.user.is_anonymous){ kept = false; say(auStatus, "Almost there. Open the link in the email we just sent, then your seat is safe."); return; }
+        auPass.value = ""; enter(data.session); return;
+      }
+      const res = mode === "up" ? await sb.auth.signUp({email, password, options:{emailRedirectTo: location.origin + "/account"}}) : await bring(() => sb.auth.signInWithPassword({email, password}));
       if (res.error){ say(auStatus, authError(res.error.message), true); return; }
       if (!res.data.session){ setMode("in"); say(auStatus, "Almost there. Check your email for a confirmation link, then come back and log in."); return; }
       fresh = mode;
@@ -188,26 +209,27 @@
     $("ph").hidden = !byPhone || outCode;
     $("ph-code").hidden = !byPhone || !outCode;
     $("au-seg").hidden = byPhone && outCode;
-    $("ph-adult-row").hidden = mode !== "up";
-    $("ph-alt").hidden = mode === "up";
+    $("ph-adult-row").hidden = mode !== "up" || !!guest;
+    $("ph-alt").hidden = mode === "up" && !guest; $("ph-email").textContent = guest && mode === "up" ? "Number from abroad? Use email" : "Log in with email instead"; $("au-phone").textContent = guest && mode === "up" ? "Use my phone number instead" : "Log in with a text code instead";
     $("au-back-phone").hidden = !(PHONE_ON && byEmail);
-    if (byPhone && outCode){ $("au-title").textContent = "Check your texts"; $("au-lead").textContent = "Enter the 6 digit code. On an iPhone it shows up above the keyboard."; }
+    if (byPhone && outCode){ $("au-title").textContent = "Check your texts"; $("au-lead").textContent = had ? "That number has an account already. Type the code, and your seat moves in there." : "Enter the 6 digit code. On an iPhone it shows up above the keyboard."; }
     $("au-step1").textContent = PHONE_ON ? "Your phone number and a text code. Nothing to pay and nothing to install." : "An email and a password. Nothing to pay and nothing to install.";
   }
-  $("ph-email").addEventListener("click", () => { byEmail = true; setMode("in"); auEmail.focus(); });
-  $("au-phone").addEventListener("click", () => { byEmail = false; setMode("in"); $("ph-num").focus(); });
+  const side = () => guest && mode === "up" ? "up" : "in";
+  $("ph-email").addEventListener("click", () => { byEmail = true; setMode(side()); auEmail.focus(); });
+  $("au-phone").addEventListener("click", () => { byEmail = false; setMode(side()); $("ph-num").focus(); });
   phoneFlow({
     form: $("ph"), codeForm: $("ph-code"), num: $("ph-num"), otp: $("ph-otp"), sendBtn: $("ph-send"), verifyBtn: $("ph-verify"),
     again: $("ph-again"), back: $("ph-back"), sent: $("ph-sent"), status: $("ph-status"), codeStatus: $("ph-code-status"),
     stage: code => { outCode = code; setMode(mode); },
     check: () => {
-      if (mode === "up" && !$("ph-adult").checked){ say($("ph-status"), "Tick the box to confirm you are 18 or older and agree to the terms.", true); $("ph-adult").focus(); return false; }
+      if (mode === "up" && !guest && !$("ph-adult").checked){ say($("ph-status"), "Tick the box to confirm you are 18 or older and agree to the terms.", true); $("ph-adult").focus(); return false; }
       return true;
     },
     /* Log in never makes a new account, so a typo in the number cannot create an empty one. */
-    send: phone => sb.auth.signInWithOtp({phone, options: {shouldCreateUser: mode === "up"}}),
+    send: async phone => { had = false; if (guest && mode === "up"){ const r = await sb.auth.updateUser({phone}); if (!exists(r.error)) return r; had = true; } return sb.auth.signInWithOtp({phone, options: {shouldCreateUser: mode === "up" && !guest}}); },
     /* "fresh" is set before the call: the signed in event can fire before the call returns. */
-    verify: async (phone, token) => { fresh = "in"; const res = await sb.auth.verifyOtp({phone, token, type: "sms"}); if (res.error || !res.data || !res.data.session) fresh = null; return res; },
+    verify: async (phone, token) => { fresh = "in"; const res = await (guest && mode === "up" && !had ? onSeat(() => sb.auth.verifyOtp({phone, token, type: "phone_change"})) : bring(() => sb.auth.verifyOtp({phone, token, type: "sms"}))); if (res.error || !res.data || !res.data.session) fresh = null; return res; },
     done: async res => {
       if (!res.data || !res.data.session){ say($("ph-code-status"), "That did not work. Send a new code and try again.", true); return; }
       outCode = false; setMode(mode);
@@ -350,7 +372,7 @@
 
   /* Whoever logs in here next must not get this one's pings: the phone gives its address back first */
   const quiet = async () => { try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration("/"), s = g && g.pushManager && await g.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (_) {} };
-  $("signout").addEventListener("click", async () => { await Promise.race([quiet(), new Promise(r => setTimeout(r, 2000))]); await sb.auth.signOut(); });
+  $("signout").addEventListener("click", async () => { await Promise.race([quiet(), new Promise(r => setTimeout(r, 2000))]); forgetSeat(); await sb.auth.signOut(); });
 
   /* ---------- where to go after logging in ---------- */
   const okPath = p => typeof p === "string" && /^\/[a-z]/.test(p) && !p.startsWith("//") && p.length < 200;
@@ -369,12 +391,15 @@
 
   /* ---------- which view ---------- */
   async function enter(session){
+    if (off) return;
     if (recovering()){                                   /* a reset link was opened: the only thing to do here is choose a new password */
       if (session){ me = session.user; signedIn(true); show("reset"); rsPass.focus(); return; }
       doneRecovering(); me = null; profile = null; signedIn(false); setMode("in"); show("out");
       say(auStatus, "That reset link did not work or has expired. Ask for a new one below.", true); return;
     }
     if (!session){ me = null; profile = null; signedIn(false); show("out"); return; }
+    if (session.user.is_anonymous){ if (moving) return; const first = !guest; guest = session; me = null; profile = null; signedIn(true); if (first) setMode(/[?&]in=1/.test(location.search) ? "in" : "up"); show("out"); return; }
+    if (moving) await moving.catch(() => {}); if (off) return; if (guest){ off = true; guest = null; me = session.user; signedIn(true); try { localStorage.removeItem("exile_seat"); if (kept) localStorage.setItem("exile_seat_hi", JSON.stringify({t:"Seat saved. It opens on any phone now.", at:Date.now()})); } catch (_) {} fresh = fresh || "in"; location.replace(takeNext() || "/me"); return; }
     if (me && me.id === session.user.id && !vIn.hidden) return;
     me = session.user; signedIn(true);
     const res = await sb.from("profiles").select("id,handle,display_name,avatar_path").eq("id", me.id).maybeSingle();

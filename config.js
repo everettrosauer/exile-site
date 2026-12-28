@@ -39,10 +39,22 @@
                  by itself (room.js, the migration "rooms" in exile-server).
                  Off switch: false. Then the friend games send the long link
                  that carries the whole game, and every friend sends it back.
+   guest         A seat without a phone number (seat.js): a name is enough to
+                 pick, to join and to start a group, the number comes later.
+                 Nothing happens before "Anonymous sign-ins" is switched on in
+                 the database settings (Authentication, Sign In / Providers):
+                 the site asks for that by itself. The function "seat" has to
+                 be up first, it moves a seat to an account. Off switch: false.
+                 Then it is a number and a text code, as before.
    push          Pings on the phone, on since December 27, 2026: the public half
                  of the key the function "pings" signs with. The other half
                  never left the server. Off switch: "". Then the calendar
                  reminder takes the place of every ping button.
+   herald        true once Exile may post in a group's own chat (GroupMe, Discord,
+                 Slack): the function "herald" and its table are in the
+                 database (migration herald_v1). Then /group has a card for it.
+                 While it is missing or false nothing of it stands on a page,
+                 no file of it is loaded and no server is asked.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -64,7 +76,9 @@ window.EXILE = {
   bye: true,
   near: "/api/sports",
   rooms: true,
+  guest: true,
   push: "BOyKcOU5bUcRYII8gu_MKmncQAwxG_r9h3n1-U3kAIiYr6QzYXEjwluHungDspUT7xuN-k_9YUcfIimdEv0BkiQ",
+  herald: false,
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",

@@ -98,7 +98,7 @@
     const was = deck[at]; deck = open; at = was ? Math.max(0, deck.findIndex(x => x.b === was.b && x.l.id === was.l.id)) : 0;
   }
   const count = g => boards.reduce((n, b) => n + [].concat(b.lines || [], b.more || []).filter(l => !AR.shut_(l) && (g === "all" || (l.league || b.league) === g)).length, 0);
-  const span = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : ""), soon = iso => { const m = Math.ceil((Date.parse(iso) - AR.now()) / 6e4); return m < 1 ? "Starts now" : m < 600 ? "Starts in " + span(m) : AR.short(iso); };
+  const span = m => m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : ""), soon = iso => { const m = Math.ceil((Date.parse(iso) - AR.now()) / 6e4); return m < 1 ? "Starts now" : m < 600 ? "Starts in " + span(m) : AR.near(iso); };
   const ticks = (cls, iso, f) => { const n = el("span", cls, f(iso)); n.dataset.at = iso; n.tick = () => { const t = f(iso); if (n.textContent !== t) n.textContent = t; }; return n; };      /* words with a clock in them go on while the page is open */
 
   function card(x, z){
