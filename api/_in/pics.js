@@ -1,4 +1,4 @@
-/* The pictures behind our links, 1200 by 630: a play, a player, a game, a club, a fight, a dare. card.js knows the facts, this file only draws: play(o), player(o), game(o), team(o), fight(o), dare(o) give the bytes of a JPEG.
+/* The pictures behind our links, 1200 by 630: a play, a player, his night, a game, a club, a fight, a dare. card.js knows the facts, this file only draws: play(o), player(o), night(o), game(o), team(o), fight(o), dare(o) give the bytes of a JPEG.
    There is no canvas on the server. So here is a small one: outlines become pixels (cover), a line gets fat (fat), shirts and helmets are put together from the maps in kit.js in the colors of the club, the same drawing as on the site (art.js). */
 import zlib from "node:zlib";
 import {TEAMS, EDGE, BLOCK, FONT, MAPS} from "./kit.js";
@@ -202,6 +202,19 @@ export function player(o){
 }
 /* close and late: the hall goes red from the edges */
 const alarm = px => { for (let y = 0, o = 0; y < H; y++) for (let x = 0; x < W; x++, o += 3){ const u = Math.abs(x - 600) / 600, v = Math.abs(y - 315) / 315, d = u * u * u * u + v * v * v * v, k = .3 + .7 * Math.min(1, d), l = (px[o] * .5 + px[o + 1] * .35 + px[o + 2] * .15) / 255, q = k * .82; px[o] += (62 + 210 * l + 70 * d - px[o]) * q; px[o + 1] += (4 + 66 * l - px[o + 1]) * q; px[o + 2] += (14 + 44 * l - px[o + 2]) * q; } };
+/* ---------- 2b. his night: the number, and every shot he took from where he took it. Gold is a three. In football there are no spots, so it is the picture of a play ---------- */
+const thread = pts => [pts.concat(Array.from({length:pts.length / 2}, (_, i) => pts.slice(pts.length - 2 * i - 2, pts.length - 2 * i)).flat())];      /* a line that is not closed: there and back again */
+export function night(o){
+  if (!o.shots) return play(o); const c = club(o.t, o.lg), L = wall(c), hi = mix(L, WHITE, .25), px = blank(); rays(px, 300, 320, mix(L, WHITE, .06), shady(L), {n:15, r:980}); vignette(px, .5, 480, 300); glow(px, 300, 300, 420, 420, hi, .55);
+  wear(px, c, o.num, last(o.name) || c.nick, 296, 350, 560, -6, {glow:hi, gr:60, ga:.8}); const T = say(o.big), U = say(o.unit), X = 874, s1 = fit(T, 262, 512), s2 = fit(U, 92, Math.min(520, Math.max(330, wide(T) * s1)));
+  const x = 598, y = 322, w = 556, h = 262, R = slab(x, y, w, h, 30), kx = 9.6, spot = (a, b) => { const f = .84 + clamp(b, -5, 30) * .011; return [X + 2 + clamp(a, -25, 25) * kx * f, y + 58 + clamp(b, -5, 27) * 6.3 * f]; }, way = l => l.flatMap(q => spot(...q)), line = (pts, k, ink, a) => fill(px, fat(thread(pts), k), ink, a), arc = (r, a, b, y0, n = 26) => Array.from({length:n + 1}, (_, i) => { const t = a + (b - a) * i / n; return [Math.cos(t) * r, y0 + Math.sin(t) * r]; });
+  soft(px, cover(R), 0, 16, 26, [1, 3, 22], .75); fill(px, fat(R, 5), [234, 240, 255]); fill(px, cover(R), down([30, 47, 178], [58, 84, 240], y, h)); fill(px, cover([way([[-8, -5], [8, -5], [8, 13.75], [-8, 13.75]])]), [14, 24, 104], .5);
+  const A = Math.asin(8.95 / 23.75), ice = [214, 224, 255]; for (const l of [[[-22, -5], [-22, 8.95], ...arc(23.75, Math.PI - A, A, 0), [22, 8.95], [22, -5]], [[-8, -5], [-8, 13.75], [8, 13.75], [8, -5]], arc(6, 0, Math.PI, 13.75, 14)]) line(way(l), 1.7, ice, .75);
+  const [hx, hy] = spot(0, 0), top = hy - 13; for (const [a, b, v] of o.shots) if (v < 0){ const [u, z] = spot(a, b); line([u - 6, z - 6, u + 6, z + 6], 2, [168, 182, 240], .8); line([u - 6, z + 6, u + 6, z - 6], 2, [168, 182, 240], .8); }
+  const made = o.shots.filter(q => q[2] > 0), gold = [255, 210, 94]; for (const [a, b, v] of made){ const [u, z] = spot(a, b), far = Math.hypot(a, b), my = Math.max(y - 44, (z + top) / 2 - 30 - far * 6), P_ = Array.from({length:19}, (_, i) => { const t = i / 18, e = 1 - t; return [e * e * u + 2 * e * t * (u + hx) / 2 + t * t * hx, e * e * z + 2 * e * t * my + t * t * top]; }).flat(); line(P_, v === 3 ? 3.2 : 2.4, v === 3 ? gold : WHITE, v === 3 ? .95 : .8); }
+  for (const [a, b, v] of made){ const [u, z] = spot(a, b); fill(px, cover(disc(u, z, 9)), NAVY); fill(px, cover(disc(u, z, 6.5)), v === 3 ? gold : WHITE); } fill(px, fat([slab(hx - 34, hy - 42, 68, 34, 4)[0]], 2), NAVY, .55); line([hx - 34, hy - 42, hx + 34, hy - 42, hx + 34, hy - 8, hx - 34, hy - 8, hx - 34, hy - 42], 2.4, WHITE); line(Array.from({length:17}, (_, i) => [hx + 15 * Math.cos(i * Math.PI / 8), hy - 6 + 5 * Math.sin(i * Math.PI / 8)]).flat(), 2.6, [255, 122, 40]);
+  loud(px, [{t:T, s:s1, x:X, y:30 + s1 * CAP, ink:"gold"}, {t:U, s:s2, x:X, y:30 + s1 * CAP + 20 + s2 * CAP}], {x:X, y:130, r:-3, line:.085, deep:.05}); if (o.tag) ribbon(px, say(o.tag), X, y + h - 24, 42, {at:"m"}); brand(px); return done(px);
+}
 /* ---------- 3. a game: helmet against helmet, the score and the clock, or when it starts ---------- */
 export function game(o){
   const a = club(o.away.t, o.lg), b = club(o.home.t, o.lg), [A, B] = clash(a, b), nba = o.lg === "nba", px = blank(), y = 246, w = 556, d = nba ? 236 : 268; halves(px, A, B, {at:[330, y, 870, y]}); if (o.hot) alarm(px); crack(px, o.hot ? [255, 90, 50] : WHITE);

@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -435,6 +435,11 @@
       const z = at(99, 121, -3, 1.14), hang = x => L(`M${x} 34V40L${x - 10} 48H${x + 10}L${x} 40`, "#C9D5FF", 3.400);
       return [glow("y", 100, 100, 104, .6), pic().add(R(32, 12, 136, 172, 12), g("ink"), R(42, 22, 116, 152, 6, "#0A1450") + L("M44 33H156", "#EAF0FF", 5) + hang(62) + hang(138), "#060C33", 6).add("M34 14L8 28V180Q8 186 14 185L34 182Z", g("cob"), L("M15 40V96M15 112V168", W, 4, O(.45)) + C(27, 102, 4, "#FFD25E"), S_COB, 4).add("M166 14L192 28V180Q192 186 186 185L166 182Z", g("cob"), L("M185 40V96M185 112V168", W, 4, O(.45)) + C(173, 102, 4, "#FFD25E"), S_COB, 4)
         .put("", tok(99, 121, 45, "vio", "smug", -3)).add(G(z, P("M-40 -20H40L38 -12H34V-6C34 5 27 12 18 12S3 5 2 -9H-2C-3 5 -9 12 -18 12S-34 5 -34 -6V-12H-38Z")), "#141D5C", G(z, P("M-30 -14H-19L-28 0Q-30 -3 -30 -8ZM7 -14H18L9 0Q7 -3 7 -8Z", "#8FA3FF", O(.85)) + L("M-11 -12L-16 -2M26 -12L21 -2", W, 3.600, O(.9)))).put(at(99, 121, -3, 1.22), HATS.west("gold")).on(P(spark(56, 66, 9) + spark(152, 74, 7) + spark(148, 148, 6), W, 'class="s-pulse"'))];
+    },
+    punishments(){      /* he lost, he signed, and now he wears it */
+      const t = at(100, 145, -5), k = at(100, 45, -5);
+      return [glow("o", 100, 100, 104, .62), pic().wire("M56 78L42 120M144 72L158 112", "#C9D5FF", 6).put("", tok(100, 86, 50, "cob", "sad", -5)).add(G(k, P("M-9 -40Q0 -48 9 -40L30 18H-30Z")), g("hot"), G(k, P("M-17 -18H17L23 -2H-23Z", W) + L("M-8 -34L-13 -22", W, 4, O(.7))), "#8E2A05", 5).add(G(k, R(-42, 14, 84, 13, 6)), g("hot"), G(k, L("M-34 19H-6", W, 3.4, O(.7))), "#8E2A05", 4)
+        .add(G(t, R(-82, -36, 164, 74, 12)), g("ice"), G(t, R(-71, -26, 142, 54, 6, "none", 'stroke="#F2402C" stroke-width="5"') + T("LAST", -2, 21, 54, "#F2402C")), S_ICE, 6).on(P(spark(28, 60, 8) + spark(176, 64, 7), W, 'class="s-pulse"'))];
     },
     wrapped(){      /* the season as a story card, with a ribbon around it. He already looked */
       const t = "rotate(-7 100 104)", loop = "M100 152C84 118 46 118 50 146 54 172 82 168 100 152ZM100 152C116 118 154 118 150 146 146 172 118 168 100 152Z", tail = "M94 154L72 190 88 187 95 200 106 160ZM106 154L128 190 112 187 105 200 94 160Z";

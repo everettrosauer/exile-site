@@ -59,6 +59,7 @@
   const one = (n, w) => n === 1 ? {"pass TDs":"pass TD", picks:"pick", "rush TDs":"rush TD", catches:"catch", touchdowns:"touchdown", games:"game", tackles:"tackle", sacks:"sack", "rush yards":"rush yard"}[w] || w : w;
   const joke = (c, ok) => { const list = ok ? YES : NO, k = ROWS[c.k][c.tell[0] || 0][0], say = r => { const v = val(r.s, k); return show(k, v) + " " + one(v, CLUE[k]); }, t = list[c.say % list.length]; const put = {him:c.him.name, H:last(c.him), wrong:c.not.name, W:last(c.not), clue:say(c.him), wclue:say(c.not), stat:CLUE[k], ball:S.league === "nba" ? "basketball" : "football"}; return t.replace(/\{(\w+)\}/g, (_, x) => put[x]); };
   const GRADE = [["You are the wrong guy", "Zero for five. The suspects thank you."], ["Mall cop", "One right. The mall is safe, for now."], ["Night guard", "Two right. You heard something."], ["Rookie cop", "Three right. Two got away."], ["Detective", "One fooled you."], ["Chief", "Nobody fools you."]];
+  AR.wrongguy = {deal, ROWS, show, val, last}; if (!$("wg-stage")) return;      /* /studio lines them up the same way */
 
   /* ---------- what is kept on this device ---------- */
   const S = {league:AR.league(), day:AR.day(), cards:[], at:0, picks:[], open:false, turn:0}, stage = $("wg-stage"), files = $("wg-files");

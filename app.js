@@ -16,20 +16,41 @@
      this has no region, and the calls then go out as they always did. */
   const region = cfg && cfg.region ? "?forceFunctionRegion=" + encodeURIComponent(cfg.region) : "";
 
+  /* ---------- a full house ----------
+     402 (the plan of the month is used up), 429 from the gate in front of the functions, 5xx, or no answer at all while the phone is online: nobody did anything wrong, there are just too many of us. What a page asks by
+     itself (ASKS) then waits, twice as long every time, from 15 seconds up to 10 minutes, with some chance in it, so that ten thousand phones do not come back in the same second. What somebody does by hand (save,
+     send) and a "Try again" pressed by a person go out at once. The first good answer ends it. A function's own 429 ("one message a second") brings its own words and is no full house.
+     house.left(fn): how many ms a question to this function still waits. An error that comes from here has full:true, status 503, and says something friendly. was: what the gate said, then it is certain that nothing was done */
+  const ASKS = /^(load|lines|me|slips|streak|ranks|chat|home)$/, HALL = {}, HALL_K = "exile_hall", nowMs = () => Date.now(); try { const h = JSON.parse(sessionStorage.getItem(HALL_K) || "{}"); Object.keys(h).forEach(f => { if (nowMs() - h[f].at < 36e5) HALL[f] = {n:h[f].n, at:h[f].at, was:h[f].was, until:Math.min(h[f].until, h[f].at + 2e4)}; }); } catch (_) {}      /* a new page may ask again after 20 seconds, however long the last one had to wait */
+  const hall = () => { try { sessionStorage.setItem(HALL_K, JSON.stringify(HALL)); } catch (_) {} };
+  const house = EX.house = {
+    left:fn => { const list = fn ? [HALL[fn]] : Object.values(HALL); return Math.max(0, ...list.map(h => h ? h.until - nowMs() : 0)); },
+    good:fn => { if (HALL[fn]){ delete HALL[fn]; hall(); } }, sick:() => Object.values(HALL).some(h => h.n > 1),
+    bad:(fn, was) => { const h = HALL[fn] || {n:0, at:0}; if (nowMs() - h.at < 3e3) return; const n = Math.max(h.n + 1, was === 402 ? 3 : 1); HALL[fn] = {n, at:nowMs(), until:n < 2 ? 0 : nowMs() + Math.min(6e5, 15e3 * 2 ** (n - 2)) * (.6 + .4 * Math.random()), was:was || 0}; hall(); },      /* once is no house yet: that one is simply asked again. Three questions that fail in the same moment are one failure */
+    eager:() => { Object.values(HALL).forEach(h => { if (nowMs() - h.at > 5e3) h.until = 0; }); },
+    error:(was, hand, fn) => {      /* 1: it is still waiting. Then the reason is the one of the last failure. An error of our own is not dressed up as a crowd */
+      const w = was === 1 ? (fn && HALL[fn] || Object.values(HALL).find(h => h.was) || {}).was || 1 : was || 0, crowd = [1, 402, 429, 503, 504, 546].includes(w);
+      return Object.assign(new Error((crowd ? "Everybody is here at once. " : w ? "Something broke on our side. " : hand ? "No answer from the server. " : "We can not get through right now. ") + (hand ? "Nothing is lost. Give it another tap in a minute." : fn === "sports" ? "We keep trying." : "Your picks are safe on this phone, we keep trying.")), {status:503, full:true, crowd, was:w, hand:!!hand});
+    }
+  };
+  document.addEventListener("click", e => { if (e.isTrusted && e.target.closest && e.target.closest("button") && /^Try again$/.test(e.target.closest("button").textContent.trim())) house.eager(); }, true);
+
   /* One call to an Exile function. `open` lets it go without a login (an invite link, for one). */
   EX.call = async (fn, body, open) => {
     if (!cfg) throw new Error("A file this page needs did not load. Reload the page.");
+    const asks = !!body && ASKS.test(body.action); if (asks && house.left(fn)) throw house.error((HALL[fn] || {}).was);
     const token = await EX.token();
     if (!token && !open){ const e = new Error("Log in first."); e.status = 401; throw e; }
     const headers = {"Content-Type":"application/json", "apikey":cfg.key};
     if (token) headers.Authorization = "Bearer " + token;
-    let res;
-    try { res = await fetch(cfg.url + "/functions/v1/" + fn + region, {method:"POST", headers, body: JSON.stringify(body)}); }
-    catch (_) { throw new Error("Could not reach the server. Check your connection and try again."); }
+    let res; const cut = asks && window.AbortController ? new AbortController() : null, late = cut && setTimeout(() => cut.abort(), 11e3);      /* a question that hangs is given up after 11 seconds, one second before the page does */
+    try { res = await fetch(cfg.url + "/functions/v1/" + fn + region, {method:"POST", headers, body: JSON.stringify(body), signal:cut ? cut.signal : undefined}); }
+    catch (_) { if (navigator.onLine === false) throw new Error("Could not reach the server. Check your connection and try again."); house.bad(fn); if (asks) throw house.error(); throw new Error("Could not reach the server. Check your connection and try again."); } finally { clearTimeout(late); }
     let out = null;
     try { out = await res.json(); } catch (_) {}
+    const words = out && out.error; if (res.status === 402 || ((res.status === 429 || res.status >= 500) && !words) || (asks && res.status >= 500)){ house.bad(fn, res.status); HALL[fn].was = res.status; throw house.error(res.status, !asks); }      /* a function that says itself what went wrong ("Press it once more") is heard, unless a page only asked something */
     if (!res.ok){ const e = new Error((out && out.error) || "That did not work. Try again."); e.status = res.status; throw e; }
-    return out || {};
+    house.good(fn); return out || {};
   };
 
   /* words and numbers */

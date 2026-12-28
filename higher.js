@@ -49,6 +49,7 @@
     };
   }
   const val = (r, k) => { const v = k === "num" ? (r.num === "" || r.num === null ? null : Number(r.num)) : ["ht", "wt", "age", "exp"].includes(k) ? r[k] : r.s ? r.s[k] : null; return v === undefined || v === null || !isFinite(v) ? null : Number(v); };
+  AR.higher = {deal, last, plain}; if (!stage) return;      /* /studio deals the same way */
 
   /* ---------- what is kept on this device: today's tries, and the best run ever ---------- */
   const S = {league:AR.league(), day:AR.day(), run:0, turn:0, phase:"", q:null}, quick = EX.q.get("m") === "fast", came = (d => d && d.score <= 100 ? d : null)(AR.dare()), dare = quick ? null : came, theirs = came && /^\d{1,3}$/.test(EX.q.get("try") || "") ? {t:Number(EX.q.get("try")), day:EX.q.get("day"), league:EX.q.get("league")} : null, token = came ? [came.name, came.score, EX.q.get("try"), EX.q.get("day")].join(" ") + (quick ? " fast" : "") : "";

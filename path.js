@@ -55,8 +55,8 @@
       const a = new Set(out.map(x => x.t)), b = new Set(m.road); if (d.p && d.p.id === m.id && a.size === b.size && [...a].every(t => b.has(t)) && out[out.length - 1].t === m.t && out.length < 16){ m.road = out.map(x => x.t); m.years = out.map(x => [x.from, x.to]); } } catch (_) {}
     return m;
   };
-  AR.path = {choose, roadOf, cost, spare};
-  if (window.PATH_TEST) return;
+  AR.path = {choose, roadOf, cost, spare, story};
+  if (window.PATH_TEST || !$("pa-stage")) return;      /* without its page (/studio, a test) this file only knows the rules */
 
   /* ---------- the page ---------- */
   const stage = $("pa-stage"), ask = $("pa-ask"), play = $("pa-play"), end = $("pa-end"), main = $("main");
