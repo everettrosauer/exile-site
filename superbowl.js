@@ -84,7 +84,7 @@
     const v = verdict(), t = S.t, big = el("h3"); big.append(el("span", null, "The " + nick(t)), el("span", null, " by " + BY[S.m][0] + ".")); const tell = v ? (v.hit ? "I called it. " + words() : "I said: " + words() + " It was not.") : words() + " Super Bowl, " + B.day.replace(/, \d+$/, "") + ". You heard it here.";
     const n = h("div", "bb-said" + (gone && !v ? " is-out" : "") + (fresh ? " is-new" : ""), h("span", "bb-said__m", mark(t, true)), v && !v.hit || gone && !v ? h("span", "bb-said__x", STK.stamp(v ? "Wrong" : "Exiled")) : v ? h("span", "bb-said__x", STK.stamp("Called it")) : null, h("div", "bb-said__h", el("small", null, "My call, " + date(S.at)), big, el("p", null, v ? v.text : gone ? "They are out. That was quick." : "You heard it here.")));
     const go = AR.shareBtn(v && v.hit ? "Tell everybody" : "Send it to the chat", "btn btn--loud is-go", {text:tell + " Who you got?", get url(){ return location.origin + "/superbowl"; }, pic:() => picture(t, v)}); go.dataset.first = "1"; const seal = link("btn btn--ghost", "/calledit", ico("lock"), "Seal it with a date"), again = btn(gone ? "Call another club" : "Change my mind", gone ? "btn btn--loud is-go" : "bb-back", () => { step = "pick"; picked = ""; call(true); });
-    n.append(h("div", "bb-said__b", ...(phase() !== "wait" ? [go] : gone ? [again] : [go, seal, again]))); return dye(n, t);
+    n.append(h("div", "bb-said__b", ...(phase() !== "wait" ? [go] : gone ? [again] : [go, AR.dare({k:"superbowl", say:words() + " Who you got?"}), seal, again]).filter(Boolean))); return dye(n, t);
   }
   /* the picture for the chat: the club's own colors, the helmet as big as it gets */
   async function picture(t, v){

@@ -3,7 +3,7 @@
    The words. This part needs no page, node can run it (tests/dare/brain.mjs), the games come from AR.GAMES:
      DARE.read(text)        what a message is, or null for plain talk. {t:"dare", k, lg, r:"4 of 5", v:4, say}   {t:"answer", k, lg, r, v, r2, v2, foe, how:"win"|"loss"|"tie"}   {t:"brag", k, say, to} a sentence with a link to a page of ours
                             {t:"poke", who:["Marcus"]}   {t:"last", say}   {t:"ask", q, a, b}
-     DARE.write(o)          the sentence for {k, lg, n, top}, the answer with foe:{name, n}, {k, say}, {poke:[names]}, {last:"..."}, {ask:[a, b], q}. At most 300 letters
+     DARE.write(o)          the sentence for {k, lg, n, top}, the answer with foe:{name, n}, {k, say, to:"?p=..."}, {poke:[names]}, {last:"..."}, {ask:[a, b], q}. At most 300 letters
      DARE.clean(text)       our own links without what stands behind the #. Live links carry their key there, and our server never sees it
      DARE.short(text)       the sentence without the link, for one line
    On a page:
@@ -33,7 +33,7 @@
     return beat && /^\d{1,4}$/.test(beat) ? {t:"dare", k:g.k, lg:L, r:beat, v:Number(beat), say:t.length > 60 ? "" : t} : {t:"brag", k:g.k, lg:L, say:t, to:g.path + (l[2] && l[2].length < 160 ? l[2] : "")};
   }
   function write(o){
-    const g = o.k && game(o.k), at = g ? " at " + g.name + (o.lg ? ", " + o.lg.toUpperCase() : "") + ". " : "", url = g ? " " + HOME + g.path : "", cut = (t, n) => [...one(t)].slice(0, n).join("").trim(), dot = t => /[.!?]$/.test(t) ? t : t + ".";
+    const g = o.k && game(o.k), at = g ? " at " + g.name + (o.lg ? ", " + o.lg.toUpperCase() : "") + ". " : "", url = g ? " " + HOME + g.path + (o.to || "") : "", cut = (t, n) => [...one(t)].slice(0, n).join("").trim(), dot = t => /[.!?]$/.test(t) ? t : t + ".";
     if (o.poke) return cut(names(o.poke), 200) + ", make your picks."; if (o.last !== undefined) return "Last words: " + dot(cut(o.last, 200));
     if (o.ask) return (o.q ? dot(cut(o.q, 70)) + " " : "") + cap(cut(o.ask[0], 24)) + " or " + cap(cut(o.ask[1], 24)) + "?"; if (o.say !== undefined) return dot(cut(o.say, 150)) + url;
     const v = num(o.n); if (o.foe){ const w = num(o.foe.n), u = UNIT.exec(o.n), z = UNIT.exec(o.foe.n); return (u && z && u[0] === z[0] ? String(o.n).slice(0, u.index) : o.n) + (v > w ? " beats " : v < w ? " loses to " : " ties ") + o.foe.n + at + (v > w ? "Sit down, " : v < w ? "Respect, " : "Rematch, ") + cut(o.foe.name, 20) + "." + url; }

@@ -321,7 +321,7 @@
   /* ---------- putting it on the page ---------- */
   function buttons(){
     const p = cur(); if (!has(p)) return null; const {legs, J} = tell(p), me = mine(p), add = canAdd(), chk = me && legs.find(m => key(m.n) === key(me.n)), wrong = chk && chk.out;
-    if (J.dead || J.cashed || (J.done && J.on.length > 1)) return [send(p, J.dead ? "Send the proof" : "Show the chat"), btn("Run it back", "btn", () => again(p))]; if (add && (!me || wrong)) return [btn(wrong ? "Pick another line" : "Add your leg", "btn is-go btn--loud", toBoard), send(p, "Send", "btn py-min")]; const qr = on_(p) && p.list.length < P.MAX && !legs.every(begun) ? codeBtn(p) : null, word = hope(p) ? "Send the link" : "Send it to the chat";      /* live and sent: nobody has to do anything, the button steps back */
+    if (J.dead || J.cashed || (J.done && J.on.length > 1)) return [send(p, J.dead ? "Send the proof" : "Show the chat"), btn("Run it back", "btn", () => again(p)), J.cashed || J.dead ? AR.dare({k:"parlay", say:J.cashed ? "Our parlay hit. " + J.hits.length + " for " + J.on.length + "." : "Our parlay is dead. One of us sold."}) : null].filter(Boolean); if (add && (!me || wrong)) return [btn(wrong ? "Pick another line" : "Add your leg", "btn is-go btn--loud", toBoard), send(p, "Send", "btn py-min")]; const qr = on_(p) && p.list.length < P.MAX && !legs.every(begun) ? codeBtn(p) : null, word = hope(p) ? "Send the link" : "Send it to the chat";      /* live and sent: nobody has to do anything, the button steps back */
     if (me && add) return [send(p, p.sent ? "Send it again" : word, qr && p.sent ? "btn" : ""), btn("Change", "btn py-min", toBoard), qr].filter(Boolean); return [send(p, word), qr].filter(Boolean);
   }
   function tells(){
