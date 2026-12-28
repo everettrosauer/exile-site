@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -436,6 +436,11 @@
       return [glow("y", 100, 100, 104, .6), pic().add(R(32, 12, 136, 172, 12), g("ink"), R(42, 22, 116, 152, 6, "#0A1450") + L("M44 33H156", "#EAF0FF", 5) + hang(62) + hang(138), "#060C33", 6).add("M34 14L8 28V180Q8 186 14 185L34 182Z", g("cob"), L("M15 40V96M15 112V168", W, 4, O(.45)) + C(27, 102, 4, "#FFD25E"), S_COB, 4).add("M166 14L192 28V180Q192 186 186 185L166 182Z", g("cob"), L("M185 40V96M185 112V168", W, 4, O(.45)) + C(173, 102, 4, "#FFD25E"), S_COB, 4)
         .put("", tok(99, 121, 45, "vio", "smug", -3)).add(G(z, P("M-40 -20H40L38 -12H34V-6C34 5 27 12 18 12S3 5 2 -9H-2C-3 5 -9 12 -18 12S-34 5 -34 -6V-12H-38Z")), "#141D5C", G(z, P("M-30 -14H-19L-28 0Q-30 -3 -30 -8ZM7 -14H18L9 0Q7 -3 7 -8Z", "#8FA3FF", O(.85)) + L("M-11 -12L-16 -2M26 -12L21 -2", W, 3.600, O(.9)))).put(at(99, 121, -3, 1.22), HATS.west("gold")).on(P(spark(56, 66, 9) + spark(152, 74, 7) + spark(148, 148, 6), W, 'class="s-pulse"'))];
     },
+    map(){      /* the country at night on a folded map, and the team is in the air already */
+      const t = at(98, 122, -4), f = at(150, 42, 34, 1.950), lamp = [[-52, -14], [-48, 2], [-28, -18], [-22, 4], [-6, 12], [4, -12], [20, -4], [30, 6], [44, -10], [48, 22], [38, -4]].map(([x, y], i) => C(x, y, i % 3 ? 2.600 : 3.800, "#FFE08A")).join("");
+      return [glow("i", 100, 100, 104, .75), pic().add(G(t, P("M-88 -46L-30 -60 30 -46 88 -60V44L30 58 -30 44 -88 58Z")), g("ice"), G(t, P("M-79 -37L-30 -49 30 -35 79 -47V36L30 48 -30 34 -79 46Z", "#0A1452") + P("M-66 -31L-61 -35 -52 -34 3 -32 10 -25 20 -29 27 -15 35 -20 42 -14 52 -24 60 -36 67 -32 62 -18 55 -4 51 8 45 17 51 37 45 38 37 22 21 21 13 26 5 38 -5 28 -14 27 -20 22 -43 19 -55 9 -65 -10Z", "#4A6CF7", LINE(3)) + lamp + L("M-30 -49V34M30 -35V48", W, 3, O(.35)) + L("M-50 0Q-14 -52 26 -62", W, 5, 'stroke-dasharray=".1 10"')) + G(t, C(-50, 0, 7, "#F2402C", LINE(3))), S_ICE, 7)
+        .add(G(f, P("M0 -26C4 -26 5 -20 5 -15V-7L25 6V12L5 6V16L11 21V25L0 22 -11 25V21L-5 16V6L-25 12V6L-5 -7V-15C-5 -20 -4 -26 0 -26Z")), g("hot"), G(f, L("M-1.500 -20V-6", W, 2.400, O(.85)) + L("M8 -1L20 7", W, 1.800, O(.7))), "#8E2A05", 5).on(P(spark(34, 40, 8) + spark(184, 132, 7), W, 'class="s-pulse"'))];
+    },
     punishments(){      /* he lost, he signed, and now he wears it */
       const t = at(100, 145, -5), k = at(100, 45, -5);
       return [glow("o", 100, 100, 104, .62), pic().wire("M56 78L42 120M144 72L158 112", "#C9D5FF", 6).put("", tok(100, 86, 50, "cob", "sad", -5)).add(G(k, P("M-9 -40Q0 -48 9 -40L30 18H-30Z")), g("hot"), G(k, P("M-17 -18H17L23 -2H-23Z", W) + L("M-8 -34L-13 -22", W, 4, O(.7))), "#8E2A05", 5).add(G(k, R(-42, 14, 84, 13, 6)), g("hot"), G(k, L("M-34 19H-6", W, 3.4, O(.7))), "#8E2A05", 4)
@@ -460,11 +465,22 @@
       return [glow("y", 96, 96, 104, .8) + P("M66 -2H118L192 190Q98 212 2 190Z", "#E6EDFF", O(.34)) + E(97, 190, 95, 12, W, O(.5)), pic().add(G(t, P(J)), NAVY, G(t, U("j-hot") + N("6", 49, 85, 60, W))).put("", tok(84, 64, 39, "cob", "happy", -5)).put("translate(84 64) rotate(-5) scale(.94)", HATS.hawk("vio"))
         .add(G(m, R(-9, 8, 18, 78, 9)), g("cob"), G(m, L("M-2 64V76", W, 4, O(.8))), S_COB, 4).add(G(m, C(0, -6, 25)), g("silver"), G(m, L("M-21 -14Q0 -4 21 -14M-23 2Q0 12 23 2M-11 -27Q-3 -6 -9 15M11 -27Q3 -6 9 15", "#56659A", 3.5) + L("M-16 -17Q-12 -24 -5 -26", W, 5)), S_SIL, 4).add(G(a, P(HAND)), W, G(a, L("M-1 -8V-3M6 -7L5 -2", MIST, 2.6)))];
     },
+    big(){      /* a floor full of people, and the light has found one */
+      const S = (x, y, r, c, m, t) => tok(x, y, r, c, m, t);
+      return [glow("y", 100, 92, 104, .9), pic().put("", S(45, 50, 21, "sky", "hope", -8)).put("", S(155, 50, 21, "teal", "panic", 8)).put("", S(22, 92, 22, "cob", "panic", -10)).put("", S(178, 92, 22, "ice", "hope", 10)).put("", S(36, 134, 25, "teal", "sad", -6)).put("", S(164, 134, 25, "cob", "sad", 6)).add("M84 0H116L150 150H50Z", "#FFDE7A", P("M100 0H116L150 150H112Z", W, O(.45)), "#D98A12", 4).put("", S(100, 96, 53, "vio", "happy", -5)).add(R(6, 152, 188, 30, 9), g("cob"), L("M24 167H176", W, 6, 'opacity=".75" stroke-dasharray="1 15"') + L("M14 157H186", W, 4, O(.85)), S_COB, 6)];
+    },
     trapdoor(){      /* the floor opens under him, and he was so sure */
       const rim = "M6 124A94 36 0 0 0 194 124H160A60 21 0 0 1 40 124Z", wall = "M6 124V144A94 36 0 0 0 194 144V124A94 36 0 0 1 6 124Z", hand = (x, y, a, m) => at(x, y, a) + (m ? " scale(-1.2 1.2)" : " scale(1.2)"), palm = L("M-5 6Q0 2 5 7", MIST, 3);
       const y = x => +(124 + 36 * Math.sqrt(1 - ((x - 100) / 94) ** 2)).toFixed(1), bars = [[13, 28], [47, 68], [89, 111], [132, 153], [172, 187]].map(([a, b]) => `M${a} ${y(a)}L${b} ${y(b)}V${y(b) + 20}L${a} ${y(a) + 20}Z`).join("");
       return [glow("i", 100, 100, 104, .7) + L("M72 4V20M100 -2V12M128 4V20", ICE, 7, 'class="s-rush"'), pic().add(E(100, 124, 94, 36), g("red"), E(100, 124, 60, 21, "#060C33", LINE(4))).put("", tok(100, 84, 46, "cob", "panic", 7)).on(P(rim, g("red")) + L("M40 124A60 21 0 0 0 160 124", NAVY, 4) + L("M22 135A84 29 0 0 0 66 151", W, 5, O(.8))).add(P(wall), g("gold"), P(bars, NAVY) + L("M10 131V142", W, 4, O(.8)))
         .add(G(hand(43, 52, -30), P(HAND)) + G(hand(157, 48, 30, 1), P(HAND)), W, G(hand(43, 52, -30), palm) + G(hand(157, 48, 30, 1), palm))];
+    },
+    fans(){      /* three in the cheap seats. One of them brought cheese */
+      const hole = (x, y, a, b) => E(x, y, a, b, "#E08A0C", O(.75));
+      return [glow("y", 100, 96, 104, .8), pic().put("", tok(44, 124, 35, "red", "happy", -10)).add(C(38, 70, 10), W).add("M9 116C6 90 22 76 40 76 60 75 76 88 78 108Q42 96 9 116Z", g("red"), P("M9 116C8 108 9 101 12 95Q42 80 74 92 77 100 78 108 42 96 9 116Z", W) + L("M22 104V92M40 98V86M58 97V86", NAVY, 3, O(.3)), "#7E0F06", 4)
+        .put("", tok(157, 124, 35, "teal", "hope", 10)).add("M118 98Q138 104 158 98T199 106Q190 116 176 113 156 106 136 112 122 112 118 98Z", g("bronze"), "", S_BRZ, 4).add("M134 101C132 78 138 66 148 66 154 66 156 71 160 71 165 71 168 67 173 68 183 71 185 86 184 105Q160 96 134 101Z", g("bronze"), P("M134 101Q133 95 134 90 160 84 184 94L184 105Q160 96 134 101Z", "#F2402C"))
+        .put("", tok(100, 134, 47, "cob", "happy", 0)).add("M40 104L132 40Q142 34 147 45L166 96Q168 105 158 105L46 112Q32 112 40 104Z", g("gold"), P("M36 109L165 97Q168 105 158 105L46 112Q38 112 36 109Z", "#E08A0C", O(.55)) + hole(82, 90, 9, 7) + hole(122, 66, 8, 7) + hole(136, 90, 10, 7) + hole(105, 98, 6, 4) + L("M62 91L128 46", W, 5, O(.85)), S_GOLD, 5)
+        .add(G(at(48, 160, -28, 1.05), P(HAND)), W, G(at(48, 160, -28, 1.05), L("M-5 7Q0 3 5 8", MIST, 3))).add(G(at(152, 160, 28, 1.05), P(HAND)), W, G(at(152, 160, 28, 1.05), L("M-5 7Q0 3 5 8", MIST, 3)))];
     },
     versus(){      /* two gloves, one question */
       const l = at(-1, 78, -10, .73), r = "translate(201 78) rotate(10) scale(-.73 .73)", cuff = "M10 38H42V92H10Q2 92 2 84V46Q2 38 10 38Z", fist = "M38 32C44 11 73 2 101 6 130 10 146 29 145 56 144 85 125 105 95 106H48Q35 106 35 92V46C35 41 36 36 38 32Z", thumb = "M52 40C59 23 86 18 101 29 112 38 108 52 94 55L66 60C53 62 47 52 52 40Z", hand = (t, m, dark) => [G(t, P(fist)), g(m), G(t, P(thumb, g(m), LINE(5)) + L("M61 35Q70 27 84 28M118 21Q131 26 135 39", W, 6, O(.85))), dark, 6];

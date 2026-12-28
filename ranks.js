@@ -28,7 +28,7 @@
   function bar(){
     const g = game(), groups = me && me.groups || [], kids = [h("div", "rk-span", seg("When", SPANS, at.span, k => { at.span = k; load(); }))];
     if (g.two) kids.push(h("div", "rk-league", AR.leagues(at.league, k => { at.league = k; load(); })));
-    if (groups.length) kids.push(h("div", "rail rk-group", seg("Who", groups.map(x => [x.id, x.name, CREST.svg(x.id)]).concat([["", "Everybody"]]), at.group, k => { at.group = k; load(); })));
+    if (groups.length) kids.push(h("div", "rail rk-group", seg("Who", groups.map(x => [x.id, x.name, CREST.svg(x.id, {n:x.players})]).concat([["", "Everybody"]]), at.group, k => { at.group = k; load(); })));
     fill("r-bar", kids);
   }
 

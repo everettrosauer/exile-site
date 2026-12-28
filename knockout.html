@@ -29,7 +29,7 @@
    Above the styles on purpose: a script below them waits for them. The same words in the same order as load() in knockout.js, the address and the key are those of config.js. Do they differ? Then it is asked again, nothing breaks */
 (function(d,w){try{if(d.dataset.kept||!/(^|\.)joinexile\.com$/.test(location.hostname)||/signed-in/.test(d.className)||/access_token/.test(location.hash))return;
 var q=new URLSearchParams(location.search),had=function(k){return JSON.parse(localStorage.getItem("exile_"+k)||"null")},lg=function(x){return x==="nba"||x==="nfl"?x:""},l=lg(q.get("league"))||lg(had("league"))||"nfl",c=(q.get("code")||"").toLowerCase().replace(/[^a-z0-9]/g,"").slice(0,12),k,p;
-if(c){k=JSON.stringify(l==="nba"?{action:"load",sport:"nba",code:c}:{action:"load",code:c});p=fetch("https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"},body:k})}
+if(c){k=JSON.stringify(Object.assign(l==="nba"?{action:"load",sport:"nba",code:c}:{action:"load",code:c},/^[a-z2-9]{5}$/.test(q.get("b")||"")?{b:q.get("b")}:{}));p=fetch("https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"},body:k})}
 else if(!had("ko_group")&&!sessionStorage.getItem("exile_far")){k="a=board&league="+l;p=fetch("/api/sports?"+k)}
 if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
 <link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>

@@ -81,7 +81,7 @@
   wrap("fly", (was, a) => { snd("fly"); if (on) setTimeout(() => snd("pop", {vol:.7}), 300); return was(...a); });
   wrap("prize", (was, a) => { const r = a[0] || {}; if (on && r.gained){ for (let i = 0; i < 6; i++) setTimeout(() => snd("tick", {pitch:.9 + i * .09, vol:.8}), 300 + i * 95); setTimeout(() => snd(r.badges && r.badges.length ? "win" : "coin"), 930); } return was(...a); });
   wrap("sheet", (was, a) => { if (!AR.open()) snd("pop", {vol:.55, pitch:.85}); return was(...a); });
-  wrap("arcade", (was, a) => { const p = was(...a); if (a[0] === "score" && p && p.then) p.then(finished, () => {}); return p; });
+  wrap("arcade", (was, a) => { const p = was(...a); if (a[0] === "score" && p && p.then) p.then(() => finished((a[1] || {}).game), () => {}); if (window.CNT && p && p.then && (a[0] === "slip" || a[0] === "streak_pick")) p.then(() => CNT.picks(), () => {}); return p; });
   document.addEventListener("click", e => { if (!on || !e.isTrusted && !window.__test) return; const b = e.target.closest && e.target.closest(".kb,.btn,.act,.tile,.seg button,.seg a,.tab a,.kslot.is-on,.pop__x,.kc__top"); if (!b || b.disabled || b.id === "sh-snd") return; if (b.classList.contains("kb")) snd("tap", {pitch:b.dataset.s === "b" ? .88 : 1.22}); else if (b.matches(".seg button,.seg a,.tab a,.pop__x,.kslot")) snd("tick"); else snd("tap", {pitch:b.classList.contains("is-go") ? 1.06 : 1, vol:b.classList.contains("kc__top") ? .6 : 1}); }, true);
 
   /* the speaker in the top bar. It stands left of what is there already, so nothing moves when it comes */
@@ -96,7 +96,7 @@
   /* What this phone knows: days it was here, games finished, when it was asked. Never on the first day unless three games are done, once, then two weeks of peace. Three times at most */
   const DAY = 864e5, book = () => Object.assign({days:0, last:"", games:0, asked:0, no:0, done:false}, AR.store.get("app") || {}), note = x => { const b = Object.assign(book(), x); AR.store.set("app", b); return b; };
   { const b = book(), d = AR.day(); if (b.last !== d) note({last:d, days:b.days + 1}); if (isApp() && !b.done) note({done:true}); }
-  let over = 0; function finished(){ over = Date.now(); note({games:book().games + 1}); setTimeout(invite, 5200); }
+  let over = 0; function finished(k){ over = Date.now(); note({games:book().games + 1}); if (window.CNT) CNT.done(typeof k === "string" ? k : page); setTimeout(invite, 5200); }
   const can = () => !isApp() && (!!ask || ios || android || mac), CALM_PAGES = ["home", "start", "games", "scores", "ranks", "me", "players", "paper", "lines"], seen = Date.now();
   const due = () => { const b = book(); return can() && !kept && !b.done && (b.days >= 2 || b.games >= 3) && b.asked < 3 && Date.now() - b.no > 14 * DAY && (ask || ios || (android && b.days >= 2)); };
   const free = () => !document.hidden && !AR.open() && !AR.busy && !document.querySelector("dialog[open],.boom,.kconf,.kbar .kslot.is-on,.shcard,.shbar") && !(document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) && (CALM_PAGES.includes(page) || (over && Date.now() - over > 4500));
@@ -185,6 +185,9 @@
   const lib_ = () => window.EX && EX.sb && EX.sb.auth || null; let ear = "";
   addEventListener("pagehide", e => { if (e.persisted) hold(() => { const a = lib_(); if (a && a.broadcastChannel && a.storageKey){ ear = a.storageKey; a.broadcastChannel.close(); a.broadcastChannel = null; } }); });
   addEventListener("pageshow", e => { if (!e.persisted) return; hold(() => { const a = lib_(); if (a && ear && !a.broadcastChannel){ const c = a.broadcastChannel = new BroadcastChannel(ear); c.addEventListener("message", m => { if (m.data) Promise.resolve(a._notifyAllSubscribers(m.data.event, m.data.session, false)).catch(() => {}); }); } ear = ""; }); look(); }); setInterval(() => look(60), 5 * 6e4);      /* back after a quarter of an hour, or open for an hour */
+
+  /* the count of the owner's page (/numbers): people, never who. Off unless config.js says so, then this file is not even asked for */
+  if (window.EXILE && window.EXILE.count === true && !kept && page !== "numbers"){ const s = el("script"); s.src = "/count.js"; s.async = true; s.fetchPriority = "low"; document.body.append(s); }
 
   window.SHELL = {install, can, isApp, finished, sound, invite:() => card(true), voices:V, chain, look:() => { looked = 0; return look(); }};
 })();

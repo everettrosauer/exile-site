@@ -84,7 +84,7 @@
   /* ---------- the tap is a punch ---------- */
   async function take(i){
     const f = F; if (f.state === "run" || f.busy) return; if (f.chat && VX.over(f.chat)) return AR.toast(mine(f) ? "The bell rang. No take backs now." : "The bell rang. You are late, but you can still look."); if (f.side === i && f.state === "done"){ if (f.chat && !mine(f)) return name_(); return; }
-    const first = f.state === "ask"; f.busy = true; f.side = i; change(s => { const o = s.mine[f.key]; delete s.mine[f.key]; s.mine[f.key] = [f.men[i].id, o ? o[1] : null]; }); AR.speak("You took " + f.men[i].name + "."); await punch(i); if (!alive(f)) return; f.busy = false;
+    const first = f.state === "ask"; if (window.CNT) CNT.done("versus"); f.busy = true; f.side = i; change(s => { const o = s.mine[f.key]; delete s.mine[f.key]; s.mine[f.key] = [f.men[i].id, o ? o[1] : null]; }); AR.speak("You took " + f.men[i].name + "."); await punch(i); if (!alive(f)) return; f.busy = false;
     if (f.chat){ if (mine(f) || S.me) cast(i); else if (first){ name_(() => run()); return; } }
     corners(); if (first) run(); else done();
   }

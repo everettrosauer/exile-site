@@ -50,7 +50,7 @@
     try { out = await res.json(); } catch (_) {}
     const words = out && out.error; if (res.status === 402 || ((res.status === 429 || res.status >= 500) && !words) || (asks && res.status >= 500)){ house.bad(fn, res.status); HALL[fn].was = res.status; throw house.error(res.status, !asks); }      /* a function that says itself what went wrong ("Press it once more") is heard, unless a page only asked something */
     if (!res.ok){ const e = new Error((out && out.error) || "That did not work. Try again."); e.status = res.status; throw e; }
-    house.good(fn); return out || {};
+    house.good(fn); if (window.CNT) CNT.heard(fn, body, out); return out || {};
   };
 
   /* words and numbers */

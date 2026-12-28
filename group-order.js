@@ -64,23 +64,26 @@
     if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
     if (!m.picked && f.can){
       if (soon < 3 * H) return out("red", "Last call", "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
-      return f.fresh ? out("blue", "You're in", "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
+      return f.fresh ? out("blue", "You're in", "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? f.house && f.house.line || "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
     }
     const home = f.b.final ? "Only one gets out alive." : f.cut === 1 ? "One of you goes home." : f.cut + " of you go home.";
-    return m.picked ? out("ok", "You're set", zz.length ? list(zz) + (zz.length > 1 ? " are" : " is") + " still asleep." : "Everybody is in. " + home, "smug") : out("blue", "Too late", "This board is closed for new picks.", "sad");
+    return m.picked ? f.house && f.house.set ? out("ok", "Full house", f.house.all + " " + home, "smug") : out("ok", "You're set", f.house && f.house.line ? f.house.line : zz.length ? list(zz) + (zz.length > 1 ? " are" : " is") + " still asleep." : "Everybody is in. " + home, "smug") : out("blue", "Too late", "This board is closed for new picks.", "sad");
   }
 
   /* ---------- what is new since I was here ---------- */
-  const snap = f => ({at:f.now, b:f.b ? f.b.id : "", st:!f.b ? "" : f.over ? f.counted ? "done" : "over" : f.on ? "on" : "up", men:f.men || [], pk:f.pk || [], low:f.on ? f.under || [] : [], three:f.three || [], out:(f.home || [])});
+  const snap = f => ({at:f.now, b:f.b ? f.b.id : "", st:!f.b ? "" : f.over ? f.counted ? "done" : "over" : f.on ? "on" : "up", men:f.men || [], pk:f.pk || [], low:f.on ? f.under || [] : [], three:f.three || [], out:(f.home || []), h:f.house ? {k:f.house.k, n:f.house.n, full:f.house.full, out:f.house.out, broke:f.house.broke} : null});
   /* was: a snap from before. is: the one of now. Nothing about a result as long as f.hush */
   function news(was, is, f){
     if (!was) return []; const N = [], add = (w, k, t, who, go) => N.push({w, k, t, who:who || [], go}), nm = f.name || String, gone = L => L.filter(x => x !== f.my), new_ = (a, b) => gone(a.filter(x => !(b || []).includes(x))), same = was.b === is.b, say = (L, one_, more) => list(L.map(nm)) + (L.length > 1 ? more : one_);
-    const joined = new_(is.men, was.men); if (was.men.length && joined.length) add(85, "join", say(joined, " just joined", " just joined"), joined, "stage");
+    const joined = new_(is.men, was.men), by = joined.map(x => f.by ? f.by(x) : null), one_ = by.length && by[0] && by.every(x => x === by[0]) ? by[0] : null; if (was.men.length && joined.length) add(one_ === f.my && one_ ? 97 : 85, "join", one_ ? (one_ === f.my ? "You" : nm(one_)) + " brought " + list(joined.map(nm)) + " in" : say(joined, " just joined", " just joined"), joined, "stage");      /* one_: who brought them, when the link says so */
     if (f.hush) return N;
+    /* everybody is in, or a fire went out (crew-brain.js). The one who was missing at my last look is the last one who picked */
+    const H = f.house && is.h, h0 = was.h; if (H && H.full && !(h0 && h0.k === H.k && h0.full)){ const l = h0 && h0.k === H.k && h0.out.length === 1 ? h0.out[0] : null; add(89, "full", "Full house." + (l ? (l === f.my ? " You were" : " " + nm(l) + " was") + " the last one" : f.house.row ? " " + f.house.row : ""), l ? [l] : [], "crew"); }
+    if (H && H.broke && !(h0 && h0.broke === H.broke)) add(91, "broke", f.house.broken, f.house.bout.slice(0, 2), "crew");
     if (!same && is.b && is.st === "up") add(f.me && !f.me.picked ? 95 : 60, "board", f.b.name + " is up", [], "pick");
     if (is.st === "done" && (was.st !== "done" || !same)){ const g = (f.home || []); if (g.length) add(92, "exiled", list(g.map(x => x === f.my ? "You" : nm(x))) + " got exiled", g, "past"); }
     if (is.st === "on"){ if (!same || was.st !== "on") add(70, "live", "The games are on", [], "race"); else { const fell = new_(is.low, was.low), up = gone((was.low || []).filter(x => !is.low.includes(x))); if (fell.length) add(88, "fell", say(fell, " dropped below the line", " dropped below the line"), fell, "race"); if (up.length) add(64, "up", say(up, " climbed back over the line", " climbed back over the line"), up, "race"); } const t = new_(is.three, same ? was.three : []); if (t.length) add(80, "three", say(t, " went 3 for 3", " went 3 for 3"), t, "race"); }
-    if (is.st === "up"){ const p = new_(is.pk, same ? was.pk : []); if (p.length) add(p.length > 1 ? 66 : 58, "picked", p.length >= f.players - 1 && f.players > 2 ? "Everybody else picked" : say(p, " picked", " picked"), p, "stage"); }
+    if (is.st === "up"){ const p = new_(is.pk, same ? was.pk : []); if (p.length && !N.some(x => x.k === "full")) add(p.length > 1 ? 66 : 58, "picked", p.length >= f.players - 1 && f.players > 2 ? "Everybody else picked" : say(p, " picked", " picked"), p, "stage"); }
     return N.sort((a, b) => b.w - a.w);
   }
   const ORDER = {TABLE, CHAPTERS, moment, plan, me, snap, news, list, one}; root.ORDER = ORDER; if (typeof module !== "undefined" && module.exports) module.exports = ORDER;
