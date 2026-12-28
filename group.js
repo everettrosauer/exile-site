@@ -659,7 +659,7 @@
   }
   /* The bar never lies on the table, on the stage or on a button, and it waits while the same words are on the screen anyway. Somebody new talks: then it looks up for a moment */
   let peek = 0; function duck(){
-    const d = $("g-dock"); if (d.hidden) return; const tab = document.querySelector(".tab"), lo = innerHeight - (tab ? tab.offsetHeight : 0), hi = lo - 96, box_ = id => $(id).getBoundingClientRect(), on = id => { const r = box_(id); return r.height > 0 && r.top < lo && r.bottom > hi; }, t = box_("g-talk"), seen = t.height > 0 && t.bottom > 110 && t.top < lo - 50, off = seen || (Date.now() > peek && ["g-stage", "g-go", "g-race"].some(on)); d.classList.toggle("is-off", off); d.inert = off;
+    const d = $("g-dock"); if (d.hidden) return; const tab = document.querySelector(".tab"), lo = innerHeight - (tab ? tab.offsetHeight : 0), hi = lo - 96, box_ = id => { const n = $(id); return n ? n.getBoundingClientRect() : {height:0, top:0, bottom:0}; }, on = id => { const r = box_(id); return r.height > 0 && r.top < lo && r.bottom > hi; }, t = box_("g-talk"), seen = t.height > 0 && t.bottom > 110 && t.top < lo - 50, off = seen || (Date.now() > peek && ["g-stage", "g-go", "g-race"].some(on)); d.classList.toggle("is-off", off); d.inert = off;
   }
   let ducks = 0; const quack = () => { if (!ducks) ducks = requestAnimationFrame(() => { ducks = 0; duck(); }); }; addEventListener("scroll", quack, {passive:true}); addEventListener("resize", quack);
   function dock(){

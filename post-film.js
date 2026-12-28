@@ -243,6 +243,7 @@
     wrong:{title:"Wrong guy", line:"Two seasons. One of them is his.", path:"wrongguy", build:wrong, tone:"red", both:true, hooks:["You will pick the wrong guy.", "You only know his name.", "One season is his. Pick fast."], cap:["Two seasons, one is his. Comment A or B for all three.", "Numbers do not lie, but they do trick you. Comment how many you got."]},
     exile:{title:"Exile a friend", line:"A cartoon for the friend who had it coming.", path:"exile", ask:"Make yours:", build:exile, tone:"red", both:false, hooks:["You know who did this.", "Your group chat has this guy.", "Send this to him. No words."], cap:["Tag the friend who did this. He knows.", "Every group chat has one. Tag him."], tags:{nfl:"#nfl #fantasyfootball #football #groupchat", nba:"#nba #basketball #sportsbetting #groupchat"}},
     td:{title:"Play of the day", line:"A real play, drawn by us.", path:"reel", ask:"Watch them all:", build:td, tone:"blue", both:true, hooks:["You missed this one.", "You have to see this again.", "Watch his feet. Trust me."], cap:["{line}. The play is real, the drawing is ours. What was the best one you saw? Tell us.", "{line}. Every bit of it is drawn by us. Best play of the day, yes or no?"], tags:{nfl:"#nfl #touchdown #football #nflhighlights", nba:"#nba #basketball #nbahighlights #sportsanimation"}},
+    big:{title:"The Big One", line:"What it looks like with 100,000 people. An example, not a count.", path:"big", both:false, hooks:["Imagine 100,000 people on one floor.", "Imagine 100,000 people. Half fall.", "Imagine 100,000 people. One is left."]},
     night:{title:"His night", line:"The man of the night, every play he had.", path:"scores", ask:"See every play:", build:night, tone:"blue", both:true, hooks:["You slept through this.", "You left him on your bench.", "Your team needs this guy."], cap:["{line}. Did you have him? Be honest.", "{line}. Every play in it is real, the drawing is ours. Who had a better one?"], tags:{nfl:"#nfl #football #fantasyfootball #nflhighlights", nba:"#nba #basketball #nbahighlights #sportsanimation"}}
   };
 
@@ -272,7 +273,7 @@
   }
 
   /* ==================== the film ==================== */
-  const film = o => { const p = line_.then(() => build(o)); line_ = p.catch(() => {}); return p; };
+  const film = o => { if (o.kind === "big") return chain(["/big-art.js"]).then(() => BIGART.promo(o)); const p = line_.then(() => build(o)); line_ = p.catch(() => {}); return p; };
   async function build(o){
     const Kd = KINDS[o.kind], l = o.league === "nba" ? "nba" : "nfl"; if (!Kd) throw new Error("No such film."); await Promise.all([fonts(), chain(NEED[o.kind])]); const keys = mine = new Set();
     const seed = String(o.seed || o.kind), on = /^day (\d{4}-\d\d-\d\d)/.exec(seed), turn = on ? turns(on[1], o.kind) + nth({daily:true, seed}) : 0, next = (L, salt) => L[(on ? turn : hash(salt + seed)) % L.length], who = Kd.who ? next(Kd.who, "who ") : ["Jake", "Maya", "Marcus", "Priya", "Dre", "Theo"][hash("face " + seed) % 6], put = t => t.replace(/\{who\}'s/g, who + "'s").replace(/\{who\}/g, who), hooks = Kd.hooks.map(put), S = {K:Kd, seed, who, day:o.day || AR.day(), now:new Date(AR.now()).toISOString(), daily:/^day /.test(seed), hook:hooks[(o.hook || 0) % 3], tone:Kd.tone, gone:false};

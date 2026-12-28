@@ -231,7 +231,7 @@
       if (ONE && t > TME){ const u = t - TME, T1 = ONE[0].toUpperCase(), s = fitS(x, T1, MW, wide ? 170 : 178), y = top + s * .86; slam(x, T1, W / 2, y + 6, s, u, {c:ONE[1]}); x.save(); x.globalAlpha = seg(u, .25, .5); const s2 = fitS(x, LINE, MW, wide ? 38 : 44, "u"); say(x, LINE, W / 2, y + 10 + (wide ? 56 : 66), s2, {f:"u", line:9, deep:0}); x.restore(); }
       if (o.foot && t > (o.me ? TME + .4 : TLIGHT)){ x.save(); x.globalAlpha = seg(t, (o.me ? TME + .4 : TLIGHT), (o.me ? TME + .7 : TLIGHT + .3)); say(x, o.foot, W / 2, H - (wide ? 40 : 150), wide ? 34 : 40, {f:"u", line:9, deep:0}); x.restore(); }
     };
-    const sound = (ac, out, at) => noise(ac, out, at, {TB, TOFF, TROLL, TDARK, TLIGHT, TME, ms, boat, n:nGo, how, went});
+    const sound = (ac, out, at) => noise(ac, out, at, {TB, TOFF, TROLL, TDARK, TLIGHT, TME, ms, boat, n:nGo, how, went, hits:o.hits});
     const say_ = o.me ? ({stay:"Still in. ", win:"Won The Big One. ", back:"Back from the island. ", cut:"Exiled. ", ghost:"Forgot to pick. Exiled. ", lost:"So close. ", exile:"Still on the island. "}[how] || "") : "";
     return {ms, draw, sound, W, H, still:o.me ? 7.6 : TB + 1.05, cuts:[["on", 0], ["fall", TB], ["me", TME]], words:say_ + num(n0) + " stood on the floor, " + num(left) + (left === 1 ? " is left." : " are left."), name:"the-big-one", title:"The fall", league:o.league || "nfl", kind:"big", path:"/big", bio:"joinexile.com/big", hooks:["Everybody on one floor. Watch it."], caption:num(n0) + " people on one floor. Half fall every round. Would you still be standing?\n#exile #thebigone #nfl #sports", stats:{n0, left, cap, nStay, nGo, d, size, W, H, people:P, me}, where:t => { const F = meAt(t); if (!F) return null; const [z, cx, cy, aY] = camera(t, F); return [W / 2 + (F[0] - cx) * z, aY + (F[1] - cy) * z, mySize(F) * z]; }, free(){ BG = null; DARK = null; mine = null; }};
   }
@@ -241,15 +241,16 @@
 
   /* ==================== EXAMPLE, for the studio only: what it will look like with 100,000 people. The number is made up, nobody in it is real ==================== */
   function promo(o){
-    const END = 8.35, HOOKS = ["100,000 people. One floor.", "100,000 people. Half of them fall.", "100,000 people. Who is the last one?"], nh = (o && o.hook || 0) % 3, EX = {started:100000, stayed:50000};      /* made up: this is an example, not a count */
-    return film(Object.assign({}, EX, {ms:10000, seed:"promo", alone:true, me:{id:"seat 73", name:"", how:"stay", place:1, of:1}, words_:(x, t, {say, slam, fitS, W, H, seg, ez, num}) => {
-      const M = 560, X = W / 2, Y = H * .118, put = (a, u, y, s) => { a = a.toUpperCase(); slam(x, a, X, y, fitS(x, a, M, s), u, {}); }, low = (a, y, s, k) => { x.save(); x.globalAlpha = clamp(k, 0, 1); say(x, a, X, y, fitS(x, a, M, s, "u"), {f:"u", line:10, deep:0}); x.restore(); };
-      if (t < 2){ say(x, "100,000", X, Y + 170, fitS(x, "100,000", M, 196, "n"), {f:"n"}); low(t < 1.05 ? HOOKS[nh].slice(8) : "Then the lights go out.", Y + 234, 46, 1); }
+    const END = 8.35, HOOKS = ["Imagine 100,000 people on one floor.", "Imagine 100,000 people. Half fall.", "Imagine 100,000 people. One is left."], UNDER = ["people. One floor.", "people. Half fall.", "people. One is left."], nh = (o && o.hook || 0) % 3, EX = {started:100000, stayed:50000};      /* made up: this is an example, not a count */
+    return film(Object.assign({}, EX, {ms:10000, seed:"promo", alone:true, hits:[6.75, END], me:{id:"seat 73", name:"", how:"stay", place:1, of:1}, words_:(x, t, {say, slam, fitS, W, H, seg, ez, num}) => {
+      const M = 560, X = W / 2, Y = H * .14, put = (a, u, y, s) => { a = a.toUpperCase(); slam(x, a, X, y, fitS(x, a, M, s), u, {}); }, low = (a, y, s, k) => { x.save(); x.globalAlpha = clamp(k, 0, 1); say(x, a, X, y, fitS(x, a, M, s, "u"), {f:"u", line:10, deep:0}); x.restore(); };
+      if (t < 3.35) low("Imagine", Y + 4, 50, 1);      /* nobody shall think that they are there already */
+      if (t < 2){ say(x, "100,000", X, Y + 170, fitS(x, "100,000", M, 196, "n"), {f:"n"}); low(t < 1.05 ? UNDER[nh] : "Then the lights go out.", Y + 234, 46, 1); }
       else if (t < 3.35){ const n = num(round(mix(100000, 50000, clamp((t - 2) / 1.27, 0, 1)))); say(x, n, X, Y + 170, fitS(x, "100,000", M, 196, "n"), {f:"n", c:floor(t * 12) % 2 ? RED : WHITE}); low("Half of them fall.", Y + 234, 46, 1); }
       else if (t < 6.75){ put("Half fall", t - 3.35, Y + 150, 150); low("Every round.", Y + 220, 52, seg(t, 3.7, 3.95)); }
       else if (t < END) put("One is left", t - 6.75, Y + 160, 160);
       else { put("January 16", t - END, Y + 150, 150); low("joinexile.com/big", Y + 224, 54, seg(t, END + .25, END + .5)); low("Free. No money. 18+", Y + 292, 40, seg(t, END + .5, END + .75)); }
-    }}, o && o.seed ? {seed:o.seed} : {})).then(f => Object.assign(f, {title:"100,000 people. One is left.", kind:"big", words:"100,000 people. Half fall every round. One is left. January 16.", still:4.7, name:"exile-the-big-one", bio:"joinexile.com/big?v=tt", league:"nfl", path:"big", hook:HOOKS[nh], hooks:HOOKS, caption:"100,000 people. Half fall every round. One is left. January 16.\nTag somebody who falls in round one.\n#nfl #nflplayoffs #sports #game"}));
+    }}, o && o.seed ? {seed:o.seed} : {})).then(f => Object.assign(f, {title:"Imagine 100,000 people. One is left.", kind:"big", words:"Imagine 100,000 people. Half fall every round. One is left. January 16.", still:4.7, name:"exile-the-big-one", bio:"joinexile.com/big?v=tt", league:"nfl", path:"big", hook:HOOKS[nh], hooks:HOOKS, caption:"Imagine 100,000 people. Half fall every round. One is left. January 16.\nTag somebody who falls in round one.\n#nfl #nflplayoffs #sports #game"}));
   }
 
   /* ---------- how it sounds: everything at once, on the sound's own clock. Gives back a function that stops it ---------- */
@@ -264,6 +265,7 @@
     if (T.went){ for (let i = 0; i < min(16, 2 + T.n / 2); i++){ const f = 330 + R() * 420, t = T.TB + .12 + R() * .9; tone(t, f * 1.25, .7 + R() * .6, .1, {w:"sawtooth", a:.06, to:f * .62, bp:1000 + R() * 700}); } air(T.TB + .15, "bandpass", 420, 1.7, .62 * loud, {a:.3, mid:1700, to:380, q:1, hold:.55}); T.boat.forEach(t => { air(t, "bandpass", 2300, .3, .3, {to:480, q:.7}); tone(t, 320, .1, .1, {to:120}); }); }
     air(T.TB + 1.6, "lowpass", 420, T.ms / 1000 - T.TB - 1.6, .16, {a:1, to:300}); tone(T.TLIGHT, 1500, .05, .16, {w:"square", to:500}); tone(T.TLIGHT, 120, .1, .4, {to:60}); tone(T.TLIGHT + .02, 117, T.TME - T.TLIGHT, .035, {w:"sawtooth", a:.1, bp:500});
     if (/^(stay|win|back)$/.test(T.how)){ [523, 659, 784, 1047, 1319].forEach((f, i) => { tone(T.TME + i * .08, f, i > 2 ? .8 : .24, .17, {w:"triangle"}); tone(T.TME + i * .08, f / 2, i > 2 ? .7 : .2, .1); }); air(T.TME + .1, "bandpass", 700, 1.3, .22, {a:.3, mid:900, to:560}); } else if (T.how){ [[330, .22], [294, .22], [220, .8]].forEach(([f, l], i) => tone(T.TME + i * .2, f, l, .2, {w:"triangle", to:i === 2 ? f * .72 : f * .97})); for (let i = 0; i < 5; i++) tone(T.TME + .9 + i * .09, 260 + i * 60, .06, .08, {to:520 + i * 70}); }
+    if (T.hits) T.hits.forEach((t, i) => { const e = (T.hits[i + 1] || T.ms / 1000 + .3) - t; tone(t, 150, .6, .85, {to:38, glide:.4}); air(t, "lowpass", 1600, .3, .5, {to:180}); air(t + .05, "bandpass", 560, e, .36, {a:.2, mid:1050, to:520, hold:.7}); [392, 523, 659].slice(0, 2 + i).forEach(f => tone(t + .02, f, min(1.2, e), .09, {w:"sawtooth", a:.02, bp:900})); });      /* the words that land at the end of the example film: a drum, a chord, and the crowd until it is over */
     return () => { all.forEach(n => { try { n.stop(); } catch (_) {} }); try { bus.disconnect(); } catch (_) {} };
   }
 

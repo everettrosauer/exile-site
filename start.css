@@ -290,3 +290,5 @@ body.in-danger .arena::after{content:"";position:absolute;inset:0;background:rad
 @media (min-width:1000px) and (max-width:1120px){.big3__t b{font-size:1.6rem}}
 /* three picks are in: the ring runs down before it goes on (soon() in start.js) */
 .go-ring{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;margin-left:12px;border-radius:50%;background:conic-gradient(#2339D6 var(--go,100%),rgba(35,57,214,.2) 0);animation:goring 4s linear forwards} .go-ring::before{content:"";position:absolute;inset:4px;border-radius:50%;background:#EEF2FF} .go-ring b{position:relative;font:800 1.1rem/1 var(--num);color:#1A2BB0} .go-no{display:block;justify-self:center;grid-column:1/-1;min-height:44px;margin:0 auto} @property --go{syntax:"<percentage>";inherits:false;initial-value:100%} @keyframes goring{to{--go:0%}} @media (prefers-reduced-motion:reduce){.go-ring{animation:none}}
+/* the crest of the group in front of its name, with the frame it has earned (qr.js) */
+.job__t b>.crest{float:left;width:25px;height:25px;margin:-3px 6px -4px -1px}

@@ -21,9 +21,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">
 const nobody = {};      /* the picture without a group, one a sport, drawn once: three of ours keep a place free */
 
 /* The group behind a code, or null */
-async function group(code, nba){
+async function group(code, nba, b){
   try {
-    const r = await fetch(HOME, {method:"POST", signal:AbortSignal.timeout(5000), headers:{"Content-Type":"application/json"}, body:JSON.stringify(nba ? {action:"load", sport:"nba", code} : {action:"load", code})});
+    const r = await fetch(HOME, {method:"POST", signal:AbortSignal.timeout(5000), headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({action:"load"}, nba ? {sport:"nba"} : {}, {code}, b ? {b} : {}))});
     const v = r.status === 200 ? (await r.json()).invite : null; if (!v || typeof v !== "object") return null; const n = tidy(v.name), count = Math.max(0, Math.min(999, Math.floor(Number(v.players)) || 0));
     return {title:n ? n.title : "", shown:n ? n.shown : "YOUR GROUP CHAT", by:person(v.by), count, looks:(Array.isArray(v.looks) ? v.looks : []).slice(0, Math.min(6, count)).map(x => String(x).slice(0, 40)), late:!!v.late, full:!!v.full, nba};
   } catch (_) { return null; }
@@ -41,7 +41,7 @@ export default {
   async fetch(request) {
     const url = new URL(request.url), q = url.searchParams, head = request.method === "HEAD", H = {"X-Robots-Tag":"noindex"};
     if (request.method !== "GET" && !head) return new Response("Use GET.", {status:405, headers:{"Cache-Control":"no-store"}});
-    const pic = /^([a-z0-9]{1,12})(-nba|-nfl)?(-\d{1,6})?(\.jpg)?$/i.exec(q.get("pic") || ""), path = /^\/in\/([^/]+)$/.exec(url.pathname), code = String((q.has("pic") ? pic && pic[1] : path ? path[1] : q.get("code")) || "").toLowerCase(), good = /^[a-z0-9]{4,12}$/.test(code), nba = q.has("pic") ? !!pic && pic[2] === "-nba" : q.get("league") === "nba";
+    const pic = /^([a-z0-9]{1,12})(-nba|-nfl)?(-\d{1,6})?(\.jpg)?$/i.exec(q.get("pic") || ""), path = /^\/in\/([^/]+)$/.exec(url.pathname), code = String((q.has("pic") ? pic && pic[1] : path ? path[1] : q.get("code")) || "").toLowerCase(), good = /^[a-z0-9]{4,12}$/.test(code), nba = q.has("pic") ? !!pic && pic[2] === "-nba" : q.get("league") === "nba", b = (/^[a-z2-9]{5}$/.exec(String(q.get("b") || "").toLowerCase()) || [""])[0];      /* b: the sign of the friend who sent the link */
 
     if (q.has("pic")){
       const g = good ? await group(code, nba) : null, keep = g ? 600 : 30;
@@ -49,9 +49,9 @@ export default {
       return new Response(jpg, {headers:{...H, "Content-Type":"image/jpeg", "Cache-Control":"public, max-age=" + keep, "Vercel-CDN-Cache-Control":"max-age=" + keep}});
     }
 
-    const on = [good && "code=" + code, nba && "league=nba"].filter(Boolean).join("&"), to = "/knockout" + (on ? "?" + on : "");
+    const on = [good && "code=" + code, nba && "league=nba", good && b && "b=" + b].filter(Boolean).join("&"), to = "/knockout" + (on ? "?" + on : "");
     if (!isApp(request.headers.get("user-agent"))) return new Response(null, {status:307, headers:{...H, Location:to, "Cache-Control":"no-store"}});
-    const g = good ? await group(code, nba) : null, w = g ? {...words(g), pic:SITE + "/api/in?pic=" + code + (nba ? "-nba-" : "-nfl-") + number(LOOK, g.shown, g.count, g.looks, g.late, g.full) + ".jpg"} : GENERAL;
+    const g = good ? await group(code, nba, b) : null, w = g ? {...words(g), pic:SITE + "/api/in?pic=" + code + (nba ? "-nba-" : "-nfl-") + number(LOOK, g.shown, g.count, g.looks, g.late, g.full) + ".jpg"} : GENERAL;
     const page = `<!DOCTYPE html>
 <html lang="en">
 <head>
