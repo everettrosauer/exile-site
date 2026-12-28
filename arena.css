@@ -250,7 +250,7 @@ body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(-
 .levelbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
 .ar .form__fine{margin-top:16px} .ar .form__status a{color:inherit;font-weight:700} .code__f .linkbtn{margin-right:14px;white-space:nowrap} .code__f .linkbtn[disabled]{color:var(--mute);text-decoration:none}
 .copyit{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px} .copyit.is-on{position:static;display:block;width:100%;height:auto;margin:14px 0 18px;padding:14px 16px;border:0;border-radius:16px;background:rgba(6,12,52,.6);box-shadow:var(--ring);opacity:1;color:#fff;font:600 1rem/1.45 var(--ui);resize:none;-webkit-user-select:text;user-select:text}
- .ar .field{color:#D3DCFF} .ar .field input{min-height:54px;font-size:1.06rem;border-radius:16px} .ar .check{color:#D3DCFF} .ar .check input{width:24px;height:24px;accent-color:#6C86FF}
+ .ar .field{color:#D3DCFF} .ar .field input{min-height:54px;font-size:1.06rem;border-radius:16px} #ar-sheet .sub+.field,#ar-sheet .sub+form>.field:first-child,#ar-sheet .btn+.field{margin-top:16px} .ar .check{color:#D3DCFF} .ar .check input{width:24px;height:24px;accent-color:#6C86FF}
 .ar .foot2{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);font-size:.8rem;color:var(--mute)} .foot2 a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px;color:var(--mute)} .foot2 a:hover{color:#fff}
 @media (prefers-reduced-motion:reduce){.hero__s,.ar .btn.is-go::after,.livedot::after,.kc__foil::after{animation:none} .kc,.pic{transition:none}}
 /* the same for somebody who turned the glitter down on /me */

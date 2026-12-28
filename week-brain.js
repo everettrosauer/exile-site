@@ -1,7 +1,8 @@
 /* One board of the knockout, seen by one player: where it stands, what has to happen, what the last one did to them, and what they have to say about it.
    The front page and /knockout both ask here, so they never tell two stories. Every number is the server's (d: its answer to "load"), nothing is asked for in here.
      WEEK.ours(d)          does this player, or this group, play this league at all? A board nobody touched is not their news
-     WEEK.at(d)            {k, me, all, room, sure, out, solo}     k: "pick" (nothing in yet, three can still be had) "ready" (in, first game to come) "live" "forgot" (closed without them) "over" or ""
+     WEEK.at(d)            {k, me, all, room, sure, out, solo}     k: "pick" (nothing in yet, three can still be had) "ready" (in, first game to come) "live" "forgot" (closed without them)
+                           "early" (closed, and nobody in the group has a pick: made between two boards, or all of them slept. Then nobody goes home) "over" or ""
                            sure: "safe" or "gone" as soon as nothing can change it any more, by the hits and what is still open. A chance of 0% is not enough
      WEEK.need(d)          {l, s, t:"19 more yards by Lamb", n: the same after "You need", p:"Then it's 12%. If not, 78%."} or null
      WEEK.story(d)         {t, p} the first words on a new board: who is out, who comes back, who sent you home
@@ -33,8 +34,8 @@
     const b = d && d.board, g = d && d.group, A = all(g), me = A.find(r => r.me) || null, out = !!g && g.state === "out", solo = A.length < 2, w = {k:"", me, all:A, out, solo, room:0, sure:""}; if (!b || !d.me) return w;
     const has = (d.me.picks || []).length > 0, n = now(), free = (b.lines || []).filter(l => !l.result && !l.off && T(l.starts) > n).length, L = out ? g.exile || [] : g ? g.rows : [];
     w.room = !g ? 0 : out ? b.final ? 0 : Math.max(1, g.back || 1) : b.final ? 1 : g.safe || 0;
-    if (b.status === "final" || (g && g.counted)){ const nx = d.next && T(d.next.opens); w.k = !solo && !g.result ? "" : solo && !has ? "" : nx ? n < nx + 36e5 ? "over" : "" : n - T(b.last_at) < 84 * 36e5 ? "over" : ""; return w; }      /* it is the news until the next board is up */
-    w.k = has ? n < T(b.first_at) ? "ready" : "live" : free > 2 && n < T(b.shut_at || b.last_at) ? "pick" : solo ? "" : "forgot"; if (w.k === "live" && !solo) w.sure = sure(d, me, L, w.room); return w;
+    if (b.status === "final" || (g && g.counted)){ const nx = d.next && T(d.next.opens), no = !!g && !has && !A.some(r => r.picked); w.k = no ? !nx || n < nx + 36e5 ? "early" : "" : !solo && !g.result ? "" : solo && !has ? "" : nx ? n < nx + 36e5 ? "over" : "" : n - T(b.last_at) < 84 * 36e5 ? "over" : ""; return w; }      /* it is the news until the next board is up */
+    w.k = has ? n < T(b.first_at) ? "ready" : "live" : free > 2 && n < T(b.shut_at || b.last_at) ? "pick" : !g ? "" : !A.some(r => r.picked) ? "early" : solo ? "" : "forgot"; if (w.k === "live" && !solo) w.sure = sure(d, me, L, w.room); return w;
   }
 
   /* the one line to shout at the TV about, in words */

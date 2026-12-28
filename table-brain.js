@@ -8,7 +8,7 @@
        next   {name, opens, foe, h2h} who comes after a counted week
        table  the season so far, best first: {id, p, w, l, t, hits, form:["w","l","t"], games, crowns, exiled, alive, rank}. NFL: Week 16 to the Super Bowl. NBA: a calendar month
        hall   [{k, who:[p], t}] short lines, only when there is something to say. season.done: the last matchup is counted, the first line says who won it all
-     o: {people: more people with names (the other sport's rows, when this one has no board), hush: true, it is counted but they have not seen the show on /knockout yet}
+     o: {people: more people with names (the other sport's rows, when this one has no board), hush: true, it is counted but they have not seen the show on /knockout yet: that round is not in the table}
      TBL.nick(L, p)          first name, and one letter more when two of them share it
    The rules in words: more hits wins, half a hit counts half. Same hits: the closer guess, then a tie. Nobody picked: both lose. One of them did not: the other one wins.
    With an odd number one of them plays the chat, the average of everybody else, another one every week. NFL: one board is one matchup. NBA: a week, all its nights together.
@@ -91,8 +91,8 @@
     const cur = P.find(p => !p.over) || (d.board ? P.slice().reverse().find(p => p.over) : null) || null, S = cur ? cur.season : N ? N.season : P.length ? P[P.length - 1].season : null, name = cur ? cur.sname : N ? N.sname : P.length ? P[P.length - 1].sname : "";
     /* the table of this season: every counted matchup, everybody who was in one or is in the group now */
     const T_ = new Map(), row = id => { let r = T_.get(id); if (!r){ r = {id, p:who(id), w:0, l:0, t:0, hits:0, form:[], games:[], crowns:0, exiled:0, alive:0}; T_.set(id, r); } return r; };
-    mem.forEach(r => row(r.id)); P.filter(p => p.over && p.season === S).forEach(p => p.pairs.forEach(pr => { const [a, b] = sides(p, pr, mem), w = result(a, b), put = (x, y, v) => { if (x.id === CHAT) return; const r = row(x.id), f = v === 2 ? "l" : v === 0 ? "t" : v > 0 ? "w" : "l"; r[f]++; r.form.push(f); r.games.push({key:p.key, name:p.name, foe:y.id, foeP:who(y.id), r:f, my:x.hits, his:y.hits, both:v === 2, why:why(x, y, v)}); }; put(a, b, w); put(b, a, w === 2 ? 2 : -w); }));
-    P.filter(p => p.season === S).forEach(p => p.R.forEach(r => r.rows.forEach(q => { if (T_.has(q[0])) T_.get(q[0]).hits += q[2]; })));
+    mem.forEach(r => row(r.id)); P.filter(p => p.over && p.season === S && !(hush && p.R.some(r => r.b === hush))).forEach(p => p.pairs.forEach(pr => { const [a, b] = sides(p, pr, mem), w = result(a, b), put = (x, y, v) => { if (x.id === CHAT) return; const r = row(x.id), f = v === 2 ? "l" : v === 0 ? "t" : v > 0 ? "w" : "l"; r[f]++; r.form.push(f); r.games.push({key:p.key, name:p.name, foe:y.id, foeP:who(y.id), r:f, my:x.hits, his:y.hits, both:v === 2, why:why(x, y, v)}); }; put(a, b, w); put(b, a, w === 2 ? 2 : -w); }));
+    P.filter(p => p.season === S).forEach(p => p.R.forEach(r => r.b !== hush && r.rows.forEach(q => { if (T_.has(q[0])) T_.get(q[0]).hits += q[2]; })));
     M.R.forEach(r => { if (r.b === hush) return; if (r.champion && T_.has(r.champion)) T_.get(r.champion).crowns++; r.rows.forEach(q => { const t = T_.get(q[0]); if (!t) return; if (q[4] === "cut" || q[4] === "ghost") t.exiled++; if (q[4] === "stay" || q[4] === "win") t.alive++; else if (q[4] !== "exile" || q[1]) t.alive = 0; if (q[4] === "back") t.alive = 1; }); });
     const table = [...T_.values()].filter(r => !r.p.gone).map(r => Object.assign(r, {hits:r1(r.hits), n:r.games.length})).sort((x, y) => (y.w - y.l) - (x.w - x.l) || y.w - x.w || y.hits - x.hits || (x.p.name < y.p.name ? -1 : 1)); table.forEach((r, i) => { r.rank = i && table[i - 1].w - table[i - 1].l === r.w - r.l && table[i - 1].w === r.w && table[i - 1].hits === r.hits ? table[i - 1].rank : i + 1; });
     const mine = T_.get(me.id), h2h = foe => { const L = mine ? mine.games.filter(x => x.foe === foe) : []; return {w:L.filter(x => x.r === "w").length, l:L.filter(x => x.r === "l").length, t:L.filter(x => x.r === "t").length}; };
@@ -101,7 +101,7 @@
       week = {key:cur.key, name:cur.name, nba:M.lg === "nba", state:cur.over ? "over" : now < T((cur.R[0] || first || {}).first_at || 0) ? "pre" : "live", sides:mine_ ? mine_.sides : null, win:mine_ ? mine_.win : 0, both:!!mine_ && mine_.both, why:mine_ ? mine_.why : "", pairs:PR, out:!mine_, first_at:(cur.R[0] || first || {}).first_at, board:cur.live, nights:cur.R.length + (cur.live ? 1 : 0), left:M.lg === "nba" && !cur.over ? Math.max(0, 4 - cur.R.length - (cur.live ? 1 : 0)) : 0};      /* left: the knockout nights still to come this week, Monday, Wednesday, Friday and Sunday */
       if (mine_) week.h2h = h2h(mine_.sides[1].id); if (cur.over && mine_){ const w = h2h(mine_.sides[1].id); week.h2h = w; } }
     let next = null; if (N){ const pr = N.pairs.find(x => x.includes(me.id)); if (pr){ const f = pr[0] === me.id ? pr[1] : pr[0]; next = {name:N.name, opens:N.opens, foe:who(f), h2h:h2h(f)}; } }
-    const done = !!cur && cur.over && cur.season === S && (!N || N.season !== S);      /* the last matchup of the season is counted: the Super Bowl, or the last week of the month */
+    const done = !!cur && cur.over && cur.season === S && (!N || N.season !== S) && !(hush && cur.R.some(r => r.b === hush));      /* the last matchup of the season is counted: the Super Bowl, or the last week of the month */
     return {lg:M.lg, season:{id:S, name, done}, week, next, table, hall:hall(table, P, S, hush, done ? M.lg === "nba" ? name + " is over. " : "That's the season. " : ""), me:me.id, people:mem.concat([...more.values()].filter(p => !mem.some(r => r.id === p.id)))};
   }
 

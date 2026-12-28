@@ -4,7 +4,7 @@
      ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
-     f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, on, over, hush, counted, can: it can still be picked, fresh: my first
+     f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
        minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names],
        men:[ids], pk:[ids who picked], under:[ids below the line], three:[ids with 3 of 3], tonight:{at, end}|null, when(iso) the words for a time}
    No page in here: node runs it (tests/group/order.mjs). */
@@ -23,13 +23,14 @@
     isle:["isle", "week", "pot"],                   /* in exile, before the games */
     hush:[],                                        /* it is counted and I have not seen it: nothing here gives it away */
     after:["past", "isle", "table"],                /* the night of the count */
-    idle:["tonight", "pot", "table"]                /* nothing on: what the group does together today */
+    idle:["tonight", "pot", "table"],               /* nothing on: what the group does together today */
+    early:["do", "tonight", "road"]                 /* the board closed before anybody in here had a pick: something to play until the next one, and what is coming */
   };
-  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "fresh"], AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
+  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "early", "fresh"], AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
   const list = (L, max) => { const l = L.length > (max || 3) ? L.slice(0, (max || 3) - 1).concat(L.length - (max || 3) + 1 + " more") : L; return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
 
   function moment(f){
-    const me = f.me; if (f.players < 2) return "alone"; if (f.hush) return "hush"; if (!f.b) return me && me.zone === "out" ? "isle" : "idle";
+    const me = f.me; if (f.players < 2) return "alone"; if (f.hush) return "hush"; if (!f.b) return f.early ? "early" : me && me.zone === "out" ? "isle" : "idle";
     if (f.over) return f.counted && f.now - T(f.b.last) > AWAY ? "idle" : "after"; if (f.on) return !me || !["low", "out"].includes(me.zone) ? "live" : me.zone === "low" ? "low" : "sea";
     if (me && me.zone === "out") return "isle"; if (me && !me.picked && f.can) return f.fresh ? "fresh" : "todo"; return "ready";
   }
@@ -49,6 +50,7 @@
     if (k === "hush") return out("dark", "It's decided", f.champion ? "One of you won it all. Look before somebody tells you." : f.goes ? (f.goes === 1 ? "One goes home." : f.goes + " go home.") + " Look before somebody tells you." : "Look before somebody tells you.", "hope");
     if (f.over && !f.counted) return out("blue", "Counting", "The games are over. The final table is on its way.", "hope");
     if (f.over && m && m.how){ const h = HOW[m.how] || HOW.stay, late = k === "idle"; return out(late && h[0] === "red" ? "sea" : h[0], late && m.how === "stay" ? "Still in" : late && ["cut", "ghost"].includes(m.how) ? "On the island" : h[1], ["cut", "ghost", "exile"].includes(m.how) ? (x && x.new_run ? "Then everybody is back in. " : "Next one is your way back. ") + away : m.how === "stay" ? (f.left ? f.left + " left. " : "") + away : away, late && h[2] === "dead" ? "hope" : h[2]); }
+    if (k === "early") return f.old ? out("blue", "Nobody picked", "So nobody goes home. " + away, "happy") : out("blue", "You're early", f.early + " is locked. " + away, "happy");
     if (!f.b) return out(m && m.zone === "out" ? "sea" : "blue", m && m.zone === "out" ? "On the island" : x ? "Day off" : "That's it", x ? away : "The season is over. See you next season.", x ? "happy" : "smug");
     if (f.over) return out("blue", "It's over", f.goes ? away : "Nobody picked, so nobody went home. " + away, "happy");
     if (!m) return out("blue", "Look around", away, "happy");

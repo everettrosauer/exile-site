@@ -23,7 +23,7 @@
     try {
       if (!(await EX.token().catch(() => null))) return pitch(false);
       const list = only || LEAGUES, got = await Promise.allSettled(list.map(get)); if (turn !== asked) return;
-      const good = got.filter(x => x.status === "fulfilled"); if (!good.length) throw got[0].reason; got.forEach((x, i) => { if (x.status === "fulfilled") A[list[i]] = x.value; }); at = Date.now();
+      const good = got.filter(x => x.status === "fulfilled"); if (!good.length) throw got[0].reason; got.forEach((x, i) => { if (x.status === "fulfilled") A[list[i]] = asleep(x.value); }); at = Date.now();
       const all = LEAGUES.map(k => A[k]).filter(Boolean); if (!all.some(s => s.me)) return pitch(false); if (window.EXILE.setSignedIn) window.EXILE.setSignedIn(true);
       const mine = all.find(s => s.group); if (!mine){ if (gid){ gid = null; box.set("group", null); if (all.some(s => s.groups.length)) return load(quiet); } return pitch(true); }
       if (!gid || gid !== mine.group.id){ gid = mine.group.id; const odd = LEAGUES.filter(k => A[k] && A[k].group && A[k].group.id !== gid); if (odd.length) return load(quiet, odd); }
@@ -33,6 +33,8 @@
     } catch (e) { if (turn === asked){ if (!V || !quiet){ show("g-oops"); $("g-oops").querySelector("h2").textContent = e.crowd ? "Full house." : "That did not load."; $("g-oops-d").textContent = dry(e.message); if ($("g-oops").firstChild.tagName !== "svg") $("g-oops").prepend(STK.empty("oops")); } } }
     pace();
   }
+  /* The board is closed for new picks and nobody in here has any: the group was made between two boards, or all of them slept. Nobody goes home then, so for this page it is a day off: no red line and no sleepers, only the next board */
+  const asleep = s => { const b = s && s.board, g = s && s.group, L = g ? (g.rows || []).concat(g.exile || []) : []; return !b || !L.length || L.some(r => r.picked) || (b.status !== "final" && b.lines.filter(l => !AR.shut_(l)).length >= 3) ? s : Object.assign({}, s, {board:null, early:b, crew:L}); };
   const address = () => PATH + "?g=" + gid + (new URLSearchParams(location.search).get("league") ? "&league=" + sport : "") + location.hash;
   /* Every 20 seconds while a game that somebody picked on is being played, never otherwise. One look when the next game starts, and one when the page comes back into view. */
   const started = l => AR.now() >= Date.parse(l.starts), going = l => started(l) && !l.result && !(l.now && l.now.state === "post");
@@ -64,7 +66,7 @@
   const parts = {};
   function part(id, sig, make){ const n = $(id); if (sig === null){ parts[id] = null; n.hidden = true; n.replaceChildren(); return n; } const s = JSON.stringify(sig); n.hidden = false; if (parts[id] === s) return n; parts[id] = s; n.replaceChildren(...make().flat().filter(Boolean)); return n; }
   function paint(){
-    const s = A[sport], old = V; V = look(s, sport); show("g-page"); mates = V.P.length ? V.P : (() => { const o = A[sport === "nfl" ? "nba" : "nfl"]; return o && o.group && o.group.id === gid ? look(o, "").P : []; })();
+    const s = A[sport], old = V; V = look(s, sport); show("g-page"); mates = V.P.length ? V.P : s.crew ? s.crew.map((r, i) => ({r, i, id:r.id, zone:"safe"})) : (() => { const o = A[sport === "nfl" ? "nba" : "nfl"]; return o && o.group && o.group.id === gid ? look(o, "").P : []; })();
     const top = document.querySelector("[data-guy]"); if (s.me && top && top.dataset.face !== s.me.id){ top.dataset.face = s.me.id; top.replaceChildren(AR.guy({id:s.me.id, avatar:s.me.avatar, me:!s.me.avatar})); }
     const chat = chatOn(); $("g-page").classList.toggle("has-chat", chat); visit(); Z.f = facts(V); slots(); head(); $("g-stage").classList.toggle("is-calm", !V.on); stagePart(); mine_(); go(); fit(); bar(); news_(); title(); if (old){ if (chat) talk(); arrange(); } else setTimeout(() => { if (V && chatOn()) talk(); setTimeout(() => { if (V) arrange(); }); }); if (old && old.b && V.b && old.b.id === V.b.id && old.sp === V.sp) news(old, V); otherNews();      /* who I am and the button at once, the first time with a breath before the rest, so that a finger gets through on a slow phone. Everything under it is drawn when it comes near (arrange) */
     if (window.RV) RV.door("group", s, A); else if (!parts.rv){ parts.rv = 1; const x = el("script"); x.src = "/rivals-brain.js"; x.onload = () => { if (V && window.RV) RV.door("group", A[sport], A); }; document.head.append(x); }      /* chat against chat: the card above the line (rivals-brain.js) */
@@ -81,7 +83,7 @@
   /* what is known of this moment, for group-order.js. v: how everybody stands (look) */
   function facts(v){
     const b = v.b, g = v.g, me = v.P.find(p => p.r.me), res = v.hush || v.over ? g.result : null, r = me && me.r, L = v.P.length ? v.P : mates, by = n => { const p = L.find(p => p.r.name === n); return p ? p.id : n; }, n = !v.hush && window.TN && TN.night ? TN.night(AR.now()) : null, first_ = (AR.store.get("group_was") || {})[g.id];
-    return {now:AR.now(), sp:v.sp, players:g.players, b:b ? {id:b.id, name:b.name, first:b.first_at, last:b.last_at, final:v.final} : null, next:v.s.next || null, on:v.on, over:v.over || v.hush, hush:v.hush, counted:!!g.counted, can:!!b && b.status === "open" && b.lines.filter(l => !AR.shut_(l)).length >= 3, fresh:!!first_ && first_.first > 0 && Date.now() - first_.first < 45 * MIN,
+    return {now:AR.now(), sp:v.sp, players:g.players, b:b ? {id:b.id, name:b.name, first:b.first_at, last:b.last_at, final:v.final} : null, next:v.s.next || null, early:v.s.early ? v.s.early.name : null, old:!!(g.past || []).length, on:v.on, over:v.over || v.hush, hush:v.hush, counted:!!g.counted, can:!!b && b.status === "open" && b.lines.filter(l => !AR.shut_(l)).length >= 3, fresh:!!first_ && first_.first > 0 && Date.now() - first_.first < 45 * MIN,
       me:me ? {zone:me.zone, picked:r.picked, hits:r.hits, chance:has(r.chance) ? r.chance : null, how:v.over ? r.how : null, left:r.picks.filter(q => !has(q.hit)).length, lead:me.id === v.lead} : null, low:v.low.length, out:v.out.length, picked:v.P.filter(p => p.r.picked).length, cut:g.cut, back:g.back, left:res ? res.left : 0, goes:res ? res.cut.length + res.ghosts.length : 0, champion:res ? res.champion : null, home:v.over && res ? res.cut.concat(res.ghosts).map(by) : [],
       asleep:v.P.filter(p => !p.r.picked && !p.r.me).map(p => first(p.r.name)), men:L.map(p => p.id), pk:v.P.filter(p => p.r.picked).map(p => p.id), under:v.low.map(p => p.id), three:v.race ? v.P.filter(p => p.r.hits >= 3).map(p => p.id) : [], my:me ? me.id : (v.s.me || {}).id, name:id => { const p = L.find(p => p.id === id); return p ? first(p.r.name) : first(id); }, when:iso => nb(AR.short(iso)), tonight:n && chatOn() && g.players > 1 ? {at:n.at, end:n.end} : null};
   }
@@ -210,7 +212,7 @@
   function line1(){
     const v = V, g = v.g, wait = v.P.filter(p => !p.r.picked).map(p => p.r), n = v.P.length, res = g.result;
     if (g.players < 2) return "It's just you in here. That makes you the champion and the loser.";
-    if (!v.b){ const x = v.s.next; return x ? "Next board: " + x.name + ". It " + (due(x) ? "goes up any minute." : "opens " + nb(AR.whenZ(x.opens)) + ".") : window.ROAD ? "The season is over. " + new_() : "The season is over. A new run starts next season."; }
+    if (!v.b){ const x = v.s.next; return (v.s.early && (g.past || []).length ? "Nobody picked, so nobody goes home. " : "") + (x ? "Next board: " + x.name + ". It " + (due(x) ? "goes up any minute." : "opens " + nb(AR.whenZ(x.opens)) + ".") : window.ROAD ? "The season is over. " + new_() : "The season is over. A new run starts next season."); }
     if (v.hush){ const k = res.cut.concat(res.ghosts).length; return "It's decided. " + n + " players, " + (res.champion ? "one winner." : k === 1 ? "one goes home." : k + " go home.") + " See it before somebody tells you."; }
     if (v.over && g.counted && !res) return "Nobody picked. Nobody went home.";
     if (v.over && res) return res.champion ? res.champion + " won it all. " + new_() : (res.cut.concat(res.ghosts).length ? names(res.cut.concat(res.ghosts), 4) + " got exiled. " : "Nobody got exiled. ") + (res.back.length ? names(res.back, 3) + (res.back.length > 1 ? " are" : " is") + " back in." : res.left + " left.");

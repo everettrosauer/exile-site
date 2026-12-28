@@ -133,9 +133,9 @@
   /* no board at all, a Tuesday without games: one of today's games is the thing to do, and the next board gets a clock */
   const up_ = b => b.knockout !== false && b.status !== "final";      /* a board that is up: when nothing on it is open any more, its games are on */
   /* the picks are locked, but a game is on: play along, that needs no board */
-  const along = on => !!on && on.lines.some(l => l.now && l.now.state === "in"), instead = k => { const g = G(k); return link(g.path, "btn is-go btn--loud btn--wide", k === "call" ? "Play along live" : "Play " + g.name); };
+  const along = on => !!on && on.lines.some(l => l.now && l.now.state === "in"), instead = k => { const g = G(k); return link(k === "rewind" ? "/rewind?go=1" + (MINE ? "&league=" + MINE : "") : g.path, "btn is-go btn--loud btn--wide", k === "call" ? "Play along live" : k === "rewind" ? "Play one right now" : "Play " + g.name); };
   function quiet(on){
-    const k = along(on) ? "call" : "higher", p = el("p", null, AR.rest() || "New ones come up every week.");      /* somebody new gets the easiest one: two men, one tap */
+    const k = along(on) ? "call" : "rewind", p = el("p", null, AR.rest() || "New ones come up every week.");      /* somebody new gets the same game on a night that is over: 60 seconds, and they know what Exile is */
     $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", pic(k)), h("div", null, el("h2", null, on ? "The picks are locked." : "Play this while you wait."), p), instead(k), on ? link(at(on.league), "btn btn--ghost btn--wide", "Watch the board") : null)); $("seats").style.display = "none";
     soonest().then(nx => { if (nx) p.replaceChildren((nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens), "."); const j = $("jumbo"), big = el("b", "jumbo__n"); if (nx && j){ AR.count(big, nx.opens); j.replaceChildren(el("span", "jumbo__t", (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in"), big); } else if (j && AR.off("nfl")){ big.textContent = AR.off("nfl").replace(/^.* on (\w{3})\w* |\.$/g, "$1 ").trim(); j.replaceChildren(el("span", "jumbo__t", "Football is back on"), big); } });
   }
@@ -343,7 +343,7 @@
      else the one they look at more. The row lives in #now, under the buttons of the group, and stays the same one when the cards around it are drawn again */
   let week_ = null; const weekIn = () => { const b = $("now"), c = b.querySelector(".now__b"); if (week_ && week_.parentNode !== b) c ? c.after(week_) : b.append(week_); };
   async function foe(l){
-    const hush = d => !!d.group.counted && AR.store.get("ko_over") !== WEEK.key(d); l = l.filter(d => d && d.group && d.group.rounds); if (!l.length){ if (week_) week_.hidden = true; return; }
+    const hush = d => !!d.group.counted && AR.store.get("ko_over") !== WEEK.key(d); l = l.filter(d => d && d.group && d.group.rounds && WEEK.at(d).k !== "early"); if (!l.length){ if (week_) week_.hidden = true; return; }
     if (!(window.TBL && TBL.row)){ const get = (t, a) => new Promise((ok, no) => document.head.append(Object.assign(document.createElement(t), a, {onload:ok, onerror:no}))); await Promise.all([get("link", {rel:"stylesheet", href:"/table.css"}), get("script", {src:"/table-brain.js"}).then(() => get("script", {src:"/table.js"}))]); }
     const plays = d => { const t = TBL.read(d, AR.now(), {hush:hush(d)}); return !!(t && t.week && t.week.state === "live"); }, d = l.find(plays) || l[0]; if (!week_){ week_ = h("div", "kweek"); week_.id = "hweek"; week_.hidden = true; } weekIn(); TBL.row(week_, d, {hush:hush(d)});
   }
@@ -364,7 +364,7 @@
   const faces = (list, mood, max) => h("span", "guys", ...list.slice(0, max || 6).map(p => AR.guy(ID(p), mood)));
   /* what one knockout wants from this player right now: {rank: how badly, lead: it is a big card, nodes, row: the same in one quiet line, for when something else is louder} or null. Where they stand, and what that means, comes from week-brain.js */
   function stand(d, g){
-    const w = WEEK.at(d), f = w.solo ? alone : {pick:(d, g) => notyet(d, g, d.group), ready, live, forgot, over}[w.k]; return w.k && f ? f(d, g, w) : null;
+    const w = WEEK.at(d), f = w.k === "early" ? nobody_ : w.solo ? alone : {pick:(d, g) => notyet(d, g, d.group), ready, live, forgot, over}[w.k]; return w.k && f ? f(d, g, w) : null;
   }
   const nb_ = t => t.replace(/ /g, "\u00a0"), row_ = (href, cls, art, t, small) => link(href, "job " + cls, h("span", "job__s", art), h("span", "job__t", el("b", null, t), small ? h("small", null, small) : null), ico("next"));
   /* one big card: what is going on in one line, a sentence, one thing to do */
@@ -403,6 +403,13 @@
   function forgot(d, g, w){
     const G0 = d.group, said = WEEK.spoke(d), was = w.out, t = was ? "You sat this one out." : "You forgot to pick.", nx = d.next, p = was ? "The best score in exile gets back in. You need picks for that." : "No picks means exile. It's official after the last game.";
     return {rank:1.6, lead:true, row:row_(at(g), "job--end", mug_(w.me, "sleep"), t, p), nodes:[card_(was ? "" : "boss--red", was ? isle(w) : STK.guy("sleep", w.me ? w.me.id : "you"), t, [p, till(nx)], was ? link("/island?g=" + encodeURIComponent(G0.id) + "&league=" + g, "btn is-go btn--loud", "Go to the island") : said ? null : tell_("Send your excuse", "is-go", "ghost", d, g, w), link(at(g), !was && said ? "btn is-go btn--loud" : "btn btn--ghost btn--loud", "Watch the others"))]};
+  }
+  /* the picks are locked and nobody in the group has any: made between two boards, or they all slept. Nobody goes home then, so what counts is who is in when the next one opens */
+  function nobody_(d, g, w){
+    const G0 = d.group, nx = d.next, old = !!(G0.past || []).length, n = w.all.length, t = old ? "Nobody picked." : "You're early.", opens = nx ? nx.name + " opens " + AR.whenZ(nx.opens) + "." : "", p = old ? "So nobody goes home." : d.board.name + " is locked. " + (n < 2 ? "Bring somebody for the next one." : "Bring a few more for the next one.");
+    const text = () => EX.share({text:(opens ? opens + " " : "") + "Everybody picks 3, the worst one goes home. Get in before it does.", url:AR.invite(G0.code, g === "nba")}), acts = [AR.btnIco("send", "Send the link", "btn is-go btn--loud", text), Object.assign(instead("rewind"), {className:"btn btn--ghost btn--loud"})], row = row_(at(g), "job--end", mug_(w.me, "hope"), t, opens);
+    if (n < 2) return {rank:2.3, lead:true, row, nodes:[card_("", STK.guy("smug", w.me ? w.me.id : "you"), t, [p, till(nx)], ...acts)]}; const H = h("h1", "boss__q"); AR.loud(H, t);
+    return {rank:2.3, lead:true, row, nodes:[h("div", "boss boss--night", el("small", "boss__of", G0.name + (nx ? " · " + nx.name : "")), h("div", "crowd is-" + Math.min(8, n), ...w.all.slice(0, 8).map(r => AR.guy(ID(r), "happy"))), H, h("p", "boss__p", p), till(nx), h("div", "boss__b", ...acts))]};
   }
   function notyet(d, g, G0){
     const b = d.board, all = G0 ? WEEK.at(d).all : [], inn = all.filter(r => r.picked && !r.me), out = G0 && G0.state === "out", t = el("b", "n"), men = b.lines.filter(l => prop(l) && open(l)).sort((x, y) => rank(x.who) - rank(y.who)).slice(0, 3), caps = men.length > 2 ? [] : [...new Set(b.lines.filter(l => open(l) && !men.includes(l)).map(l => (l.teams || [])[0]).filter(Boolean))].slice(0, 3 - men.length), early = Date.parse(b.first_at) > AR.now(), end = early ? b.first_at : b.shut_at || b.lines.map(l => l.starts).sort().slice(-3)[0], left = Date.parse(end) - AR.now(), hot = !!G0 && left < 5400e3, tale = G0 && !hot && inn.length < 3 ? WEEK.story(d) : null;
