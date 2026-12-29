@@ -2,6 +2,7 @@
      TNM.wall(T, {me, name, today, night})     the wall: one chalk mark for every time somebody was last, a small crown for every win. today: a night has just ended, its mark is drawn while somebody looks
      TNM.often(T, k)                    how often somebody was last here.  TNM.word(n)  "Third time"
      TNM.later(words, link)             tomorrow at noon in the phone's calendar
+     TNM.cal({at, what, text, link})    any other moment, with an alarm
      TNM.tv(o)                          the right side of the big screen (o: what tonight.js hands over). Gives {draw(SC), stop()}
    The marks come from T.h (tonight-brain.js): how the last twenty nights at this table ended, worked out by every phone from the same results. */
 (function(){
@@ -39,11 +40,14 @@
 
   /* ---------- tomorrow ---------- */
   const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, "");
-  function later(words, link){
-    const d = new Date(AR.now()); if (d.getHours() >= 5) d.setDate(d.getDate() + 1);      /* half past midnight: tomorrow is after they slept */ d.setHours(12, 0, 0, 0); const t = +d, what = "Pick 3. Last one " + words;
-    if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(what) + "&dates=" + stamp(t) + "/" + stamp(t + 9e5) + "&details=" + encodeURIComponent("Same table, same link: " + link), "_blank", "noopener"); return; }
-    const clean = s => s.replace(/([,;\\])/g, "\\$1"), f = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exile//Tonight//EN", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:tonight-" + stamp(t) + "@joinexile.com", "DTSTAMP:" + stamp(AR.now()), "DTSTART:" + stamp(t), "DURATION:PT15M", "SUMMARY:" + clean(what), "DESCRIPTION:Same table\\, same link: " + link, "URL:" + link, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + clean(what), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], {type:"text/calendar;charset=utf-8"});
+  /* one entry with an alarm. at: when, what: the line one reads, text: the words in front of the link */
+  function cal({at, what, text, link}){
+    if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(what) + "&dates=" + stamp(at) + "/" + stamp(at + 9e5) + "&details=" + encodeURIComponent(text + ": " + link), "_blank", "noopener"); return; }
+    const clean = s => s.replace(/([,;\\])/g, "\\$1"), f = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exile//Tonight//EN", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:tonight-" + stamp(at) + "@joinexile.com", "DTSTAMP:" + stamp(AR.now()), "DTSTART:" + stamp(at), "DURATION:PT15M", "SUMMARY:" + clean(what), "DESCRIPTION:" + clean(text) + ": " + link, "URL:" + link, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + clean(what), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], {type:"text/calendar;charset=utf-8"});
     const a = el("a"); a.href = URL.createObjectURL(f); a.download = "exile-tonight.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); AR.toast("Open the file, then tap Add.");
+  }
+  function later(words, link){
+    const d = new Date(AR.now()); if (d.getHours() >= 5) d.setDate(d.getDate() + 1);      /* half past midnight: tomorrow is after they slept */ d.setHours(12, 0, 0, 0); cal({at:+d, what:"Pick 3. Last one " + words, text:"Same table, same link", link});
   }
   /* ---------- the big screen: everything on it is for people on a couch. The left side is the crane of the page itself, only bigger, the right side comes from here ---------- */
   const TVCSS = `html.tng-tv{overflow:hidden;font-size:calc(100vw/88)}html.tng-tv body{overflow:hidden;padding:0}html.tng-tv .top,html.tng-tv .tab,html.tng-tv .about,html.tng-tv #t-in,html.tng-tv #t-pick,html.tng-tv #t-more,html.tng-tv #t-sign,html.tng-tv .foot,html.tng-tv main>noscript,html.tng-tv main.tng::before{display:none!important}
@@ -74,9 +78,9 @@ html.tng-tv .tng-n{font-size:clamp(1rem,calc(var(--z)*.34),2rem)}html.tng-tv .tn
       const u = o.link(), men = SC ? SC.men : [], cards = o.cards(), S = JSON.stringify([view, u, o.live(), o.slow(), o.sign(), view === "over" && o.next(), men.map(m => [m.k, m.n, m.hits]), cards.map(r => { const l = o.find(r); return l ? [l.result, l.now && [l.now.v, l.now.text], Date.parse(l.starts) <= AR.now()] : 0; })]); if (S === sig) return; sig = S; box.className = "tnv is-" + view; const open = o.open();
       if (view === "live"){ const L = cards.filter(o.find), key = r => { const l = o.find(r); return l.result ? 2 : l.now || Date.parse(l.starts) <= AR.now() ? 0 : 1; }, rows = L.slice().sort((a, b) => key(a) - key(b) || Date.parse(o.find(a).starts) - Date.parse(o.find(b).starts)); box.replaceChildren(h("div", "tnv__h", el("span", null, "The cards"), el("small", null, [[0, "live"], [1, "to come"], [2, "done"]].map(([k, w]) => [rows.filter(r => key(r) === k).length, w]).filter(x => x[0]).map(x => x.join(" ")).join(", "))), h("div", "tnv__l", ...rows.map(r => { const k = o.find(r).result || "", fresh = was.has(r) && was.get(r) !== k; was.set(r, k); return line(r, SC, fresh); })), open && o.live() ? h("div", "tnv__j", code(u), h("span", null, el("b", null, "Still time"), "Scan, pick 3, you are in.")) : el("span")); return; }
       if (view === "over"){ const room = Math.min(6, Math.floor((innerHeight / parseFloat(getComputedStyle(document.documentElement).fontSize) - 11.5 - men.length * 4.9) / 3.5)); box.replaceChildren(h("div", "tnv__h", el("span", null, "How it ended")), h("div", "tnv__e", ...men.map((m, i) => h("div", i === men.length - 1 ? "is-last" : "", el("i", null, String(i + 1)), guy(m), el("span", null, m.n), el("b", null, String(m.hits).replace(".5", "½").replace(/^0½/, "½")))), o.next() ? AR.btn(o.next(), "btn btn--loud is-go btn--wide", () => o.again()) : room > 1 ? o.wall(room) : null)); return; }
-      box.replaceChildren(h("div", "tnv__q", el("h2", null, "Scan. Pick 3."), o.live() ? code(u) : el("p", null, view === "none" ? "" : o.slow() ? "The wifi is slow. I keep trying." : "One second, the code is on its way."), el("p", null, view === "none" ? "New cards come every morning." : "First name, three taps, you are on the crane. Nobody signs up."))); box.style.gridTemplateRows = "minmax(0,1fr)";
+      box.replaceChildren(h("div", "tnv__q", el("h2", null, o.seats && o.seats() ? "Scan. Sit down." : "Scan. Pick 3."), o.live() ? code(u) : el("p", null, view === "none" ? "" : o.slow() ? "The wifi is slow. I keep trying." : "One second, the code is on its way."), el("p", null, view === "none" ? "New cards come every morning." : o.seats && o.seats() ? "First name and you have a seat. The cards come in the morning." : "First name, three taps, you are on the crane. Nobody signs up."))); box.style.gridTemplateRows = "minmax(0,1fr)";
     }
     return {draw:(SC, v) => { box.style.gridTemplateRows = ""; draw(SC, v); }, stop:() => { stop = true; document.removeEventListener("visibilitychange", awake); try { if (lamp) lamp.release(); } catch (_) {} box.remove(); x.remove(); }};
   }
-  window.TNM = {wall, often, word, later, chalk, tv};
+  window.TNM = {wall, often, word, later, cal, chalk, tv};
 })();

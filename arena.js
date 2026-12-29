@@ -193,7 +193,7 @@
   /* n: how many of them, so that it says "1 catch" and not "1 catches" */
   AR.stat = (s, n) => { const w = SHORT[s] || s; return n === 1 && w && !/\+/.test(w) ? w.replace(/ches$/, "ch").replace(/s$/, "") : w; };
   AR.view = l => {
-    const g = l.league || "nfl", t = l.teams && l.teams[0] ? l.teams : String(l.game || " at ").split(" at ").map(x => ART.abbr(x, g)), c = l.card, at = AR.near(l.starts), v = {g, t, at, num:String(l.line), tag:t.join(" @ "), vs:""};
+    const g = l.league || "nfl", t = l.teams && l.teams[0] ? l.teams : String(l.game || " at ").split(" at ").map(x => ART.abbr(x, g)), c = l.card, at = l.past || AR.near(l.starts), v = {g, t, at, num:String(l.line), tag:t.join(" @ "), vs:""};
     if (l.kind === "prop"){ const k = l.who.indexOf(" "), mine = (c && c.t) || "", home = mine === t[1]; return Object.assign(v, {first:k < 0 ? "" : l.who.slice(0, k), last:k < 0 ? l.who : l.who.slice(k + 1), mine, no:c ? c.n : "", tag:mine ? mine + (c.pos ? " · " + c.pos : "") : v.tag, vs:mine ? (home ? "vs " + t[0] : "@ " + t[1]) : "", stat:AR.stat(l.what)}); }
     if (l.kind === "total") return Object.assign(v, {first:"Both teams", last:t.join(" @ "), mine:"", stat:"total points", tag:"Total", vs:""});
     const by = /\d+/.exec(l.what || ""), mine = ART.abbr(l.who, g); return Object.assign(v, {first:"The", last:l.who, mine, num:by ? by[0] + "+" : "Win", stat:by ? "point win" : "", pre:by ? "win by" : "", tag:mine, vs:t.includes(mine) ? (mine === t[1] ? "vs " + t[0] : "@ " + t[1]) : l.game});      /* read top down: The Saints win by 3+? Yes or no */
@@ -219,10 +219,11 @@
   /* a team or a whole game has no last five. The same spot says what counts, for somebody who has never seen a spread */
   const rule_ = l => { const n = l.kind === "total" ? Math.floor(l.line) + 1 : l.kind === "spread" ? Number((/\d+/.exec(l.what || "") || [0])[0]) : -1; return n < 0 || n !== n ? null : h("span", "kc__form kc__rule", l.kind === "total" ? n + " or more is over" : n > 1 ? "By " + (n - 1) + "? That's a no." : "Any win counts."); };
   /* One player card. o.side: "a", "b" or null. o.pick(line, side, card): what a tap on a side does. o.locked: the picked side can not change. o.i: its place, for the entrance. o.wide */
+  const whenL = l => l.past || AR.whenZ(l.starts);      /* l.past: a night that is played again (tonight-old.js) says when it was */
   AR.card = (l, o) => {
     const v = AR.view(l), s = o.side || null, shut = AR.shut_(l), c = h("article", "kc" + (l.kind === "total" ? " is-two" : "") + (s ? " is-on" : "") + (shut ? " is-shut" : "") + (o.wide ? " is-wide" : "")); c.dataset.l = o.key || l.id; c.style.setProperty("--i", o.i || 0);
     const last = l.card && l.card.last || [], ups = last.filter(x => x.v > l.line).length, top = btn("", "kc__top", () => AR.peek(l, o));
-    const says = (l.kind === "prop" ? l.who + ", " + l.line + " " + l.what : l.label + (l.kind === "total" ? ", " + l.line : "")) + ". " + l.game + ", " + AR.whenZ(l.starts) + ". See more";
+    const says = (l.kind === "prop" ? l.who + ", " + l.line + " " + l.what : l.label + (l.kind === "total" ? ", " + l.line : "")) + ". " + l.game + ", " + whenL(l) + ". See more";
     const nm = AR.big("kc__name", v.last), a = art(l); a.append(el("span", "kc__tag", v.tag));
     top.append(a, h("span", "kc__in", el("span", "kc__first", v.first), nm, h("span", "kc__vs", v.vs, v.vs ? " · " : "", v.at), h("span", "kc__line", v.pre ? el("span", null, v.pre) : null, el("b", null, v.num), v.stat && !v.pre ? el("span", null, v.stat) : null), last.length ? h("span", "kc__form", el("span", null, "Last " + last.length), AR.spark(last, l.line), el("span", null, ups + " over")) : rule_(l))); AR.spoken(top, says);
     const go = el("div", "kc__go");
@@ -237,7 +238,7 @@
   AR.peek = (l, o) => {
     o = o || {}; const v = AR.view(l), last = l.card && l.card.last || [], ups = last.filter(x => x.v > l.line).length, s = o.side ? o.side : o.sideOf ? o.sideOf() : null, shut = AR.shut_(l), n = l.now, kids = [art(l, "peek kart", l.kind === "prop" && l.card ? v.last.replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "") : "")];
     const t = ART.team(v.mine, v.g), g = l.game.split(" at ");
-    kids.push(el("p", "sub", l.kind === "prop" ? (v.mine ? t.nick + (l.card.pos ? " " + l.card.pos : "") + (l.card.n ? ", number " + l.card.n : "") + ". " : "") + l.game + ", " + AR.whenZ(l.starts) + "." : l.kind === "total" ? "Every point both teams score, added up. " + AR.whenZ(l.starts) + "." : l.game + ", " + AR.whenZ(l.starts) + ". " + l.who + " have to " + l.what + "."));
+    kids.push(el("p", "sub", l.kind === "prop" ? (v.mine ? t.nick + (l.card.pos ? " " + l.card.pos : "") + (l.card.n ? ", number " + l.card.n : "") + ". " : "") + l.game + ", " + whenL(l) + "." : l.kind === "total" ? "Every point both teams score, added up. " + whenL(l) + "." : l.game + ", " + whenL(l) + ". " + l.who + " have to " + l.what + "."));
     if (o.pick && !shut && l.kind !== "spread") kids.push(h("p", "sub", "Over: ", el("b", null, Math.floor(+l.line + 1) + " or more"), ". Under: ", el("b", null, Math.ceil(+l.line - 1) + " or less"), "."));      /* the two words in plain numbers, for somebody who has never heard them */
     if (n || l.result) kids.push(h("p", "tag2" + (l.result && l.result !== "void" ? " tag2--hit" : ""), !l.result ? el("i", "livedot") : null, l.result === "void" ? (l.why || "No result") + ". " + (o.void || VOID[location.pathname.slice(1)] || VOID.any) : n && n.v !== null && n.v !== undefined ? n.v + " " + AR.stat(l.what || "", n.v) + (l.result ? ". Final." : " so far. " + EX.clock(n.clock)) : (n && n.text) || "Finished"));
     if (last.length) kids.push(h("h3", null, "Last " + last.length + " games"), AR.bars(last, l.line), h("p", "sub", "Over " + l.line + " in ", el("b", null, ups + " of " + last.length), l.card.avg !== null && l.card.avg !== undefined ? ". Averages " + l.card.avg + " this season." : "."));
