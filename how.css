@@ -128,3 +128,14 @@ html body.hw-page,html.signed-in body.hw-page{padding:0;overflow:hidden;overscro
 }
 @media (max-width:899px) and (min-width:700px){.hw-keys{display:none}}
 @media (max-height:600px){.c--6 .sc{transform:scale(.86) translateY(-5%)}} @media (max-width:359px){.hw-who{font-size:.96rem} .hw-who .gy{display:none}}
+/* a wide window: the six cards as a list on the left, the door for whoever has seen enough on the right (gone on the last card, that one has the door itself) */
+.hw-side{display:none}
+@media (min-width:1180px) and (min-height:600px){
+  .hw-side{--off:calc(50% + .51vh*53 + 116px);position:absolute;top:50%;translate:0 -50%;display:grid} .hw-side--l{left:32px;right:var(--off);max-width:350px;margin-left:auto} .hw-side--r{left:var(--off);right:32px;gap:12px;justify-items:center;max-width:310px;text-align:center;transition:opacity .2s}
+  .hw-side__h{margin:0 0 14px;font:italic 900 clamp(3.1rem,4.5vw,4.3rem)/.86 var(--disp);text-transform:uppercase} .hw-side ol{display:grid;gap:4px;margin:0 -12px;padding:0;list-style:none}
+  .hw-it{display:flex;align-items:center;gap:14px;width:100%;min-height:64px;padding:8px 12px;border:0;border-radius:20px;background:none;color:#fff;text-align:left;cursor:pointer;transition:background .15s} .hw-it:hover{background:rgba(255,255,255,.09)} .hw-it[aria-current]{background:rgba(255,255,255,.16);box-shadow:var(--rim)}
+  .hw-it i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(9,17,66,.72);font:800 1.45rem/1 var(--num)} .hw-it[aria-current] i{background:linear-gradient(180deg,#fff,#D3DEFF);color:#1A2BB0;box-shadow:0 3px 0 #8DA2F5} .hw-it b{display:block;font:italic 900 1.34rem/1 var(--disp);text-transform:uppercase} .hw-it small{display:block;margin-top:4px;font:600 .9rem/1.2 var(--ui);color:#C9D4FF}
+  .hw-3{display:flex;justify-content:center;width:100%} .hw-3 .gy{width:36%;margin:0 -2%} .hw-3 .gy:nth-child(2){z-index:1;width:42%;margin-top:-6%} .hw-3 svg{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 12px rgba(3,7,40,.5))} .hw-side__b{margin:0;font:italic 900 2.2rem/.95 var(--disp);text-transform:uppercase;text-wrap:balance} .ar .hw-side--r .btn{width:100%;min-height:72px;margin:0;font-size:1.6rem} .hw-side--r small{font:600 .92rem/1.3 var(--ui);color:#C9D4FF}
+  [data-hw="6"] .hw-side--r{opacity:0;visibility:hidden}
+}
+.big-text :is(.hw-it small,.hw-keys){display:none} .big-text .hw-side__h{font-size:2.3rem}

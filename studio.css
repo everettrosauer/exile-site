@@ -40,4 +40,4 @@
 .big-text .st-top{flex-wrap:wrap} .big-text .st-two{grid-template-columns:1fr} .big-text .st-kind{grid-column:span 6} .big-text .ar .st-top h1{white-space:normal} .big-text .st-row{flex-wrap:wrap} .big-text .st-row .btn{flex:1 1 100%} .big-text .st-bio b{white-space:normal;overflow-wrap:anywhere} .big-text .st{--svw:min(52vw,calc((100dvh - 330px)*.5625),260px)}
 @media (prefers-reduced-motion:reduce){.ar .st-v,.st-dots i{transition:none} .st-v.is-load::before,.ar .st-big.is-new,.is-got>.st-got,.is-on>.st-box{animation:none}}
 /* the place of "Make more" is kept while it loads, so that the tips below do not jump */
-@media (min-width:900px){.st-mix:has(.st-one:empty){min-height:480px}}
+@media (min-width:900px){.st-one:empty{min-height:480px}}

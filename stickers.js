@@ -173,6 +173,10 @@
       return [glow("r", 100, 100, 98, .9), pic().put("", tok(36, 150, 33, "ice", "happy", -8)).put("", tok(164, 150, 33, "cob", "happy", 8)).put("", tok(100, 96, 68, "red", "smug"))
         .on(cut + [73, 127].map(x => C(x, 101, 23, ICE, LINE(5.5)) + L(`M${x - 15} 94H${x + 15}`, NAVY, 9) + C(x + 4, 104, 7.5, NAVY)).join("") + L("M94 98Q100 91 106 98", NAVY, 8) + P(nose, "#FFB38A", LINE(5.5)) + P(tash, NAVY, `stroke="${ICE}" stroke-width="5" stroke-linejoin="round"`))];
     },
+    couch(){      /* one lies back, one is off in a cloud of popcorn. The couch is made of a football */
+      const pop = (x, y, a, s = 1) => P("M-8 -2C-13 -10 -4 -16 1 -11 6 -17 14 -11 11 -4 16 1 11 10 4 7 0 14 -11 11 -9 4 -15 3 -14 -4 -8 -2Z", "#FFF3BF", `transform="translate(${x} ${y}) rotate(${a}) scale(${s})" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"`), lea = "#C26A35", low = "#7A3916";
+      return [glow("b"), pic().add("M44 78H156Q176 78 176 98V160H24V98Q24 78 44 78Z", lea, L("M46 87H120", W, 5, O(.45)), low, 4).put("", tok(76, 100, 47, "cob", "smug", -8)).add(R(28, 134, 144, 34, 11), lea, L("M40 142H112", W, 4, O(.45)) + L("M82 153H118M88 146V160M96 146V160M104 146V160M112 146V160", W, 4), low, 9).add(R(4, 106, 36, 70, 16), lea, L("M14 118Q16 112 24 112", W, 5, O(.6)), low, 5).add(R(160, 106, 36, 70, 16), lea, L("M170 118Q172 112 180 112", W, 5, O(.6)), low, 5).put("", tok(150, 42, 34, "red", "panic", 24)).on(pop(104, 30, 0) + pop(196, 86, 40, .9) + pop(112, 62, 70, .8))];
+    },
     wrongguy(){
       const bod = "M-46 62C-49 24 -30 3 0 3S49 24 46 62V66Q46 73 39 73H-39Q-46 73 -46 66Z", tag = R(-28, 22, 56, 36, 6, NAVY) + R(-24.500, 25.500, 49, 29, 4, W) + R(-24.500, 25.500, 49, 7, 3, COB) + N("HIM", 0, 52, 22, NAVY);
       const man = (x, f, more) => { const t = at(x, 104, 0, 1.08); return [G(t, C(0, -26, 27) + P(bod)), f, G(t, L("M-32 40V32Q-30 18 -20 14", W, 5, O(.45)) + L("M-20 -34A21 21 0 0 1 -6 -46", W, 5, O(.7)) + more)]; }, x = "M110 112L172 174M172 112L110 174";

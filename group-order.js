@@ -4,9 +4,9 @@
      ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js)}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
-     f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
+     f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), ended: that board is over by now, old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
        minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names], pen: what Penny did for me or could do (WEEK.penny in week-brain.js) or null,
-       men:[ids], pk:[ids who picked], under:[ids below the line], three:[ids with 3 of 3], tonight:{at, end}|null, when(iso) the words for a time}
+       men:[ids], pk:[ids who picked], under:[ids below the line], three:[ids with 3 of 3], jury: whoever is out has a vote in this round, vote: mine (WEEK.vote in week-brain.js), tonight:{at, end}|null, when(iso) the words for a time}
    No page in here: node runs it (tests/group/order.mjs). */
 (function(root){
   "use strict";
@@ -57,17 +57,19 @@
     if (k === "hush") return out("dark", "It's decided", f.champion ? "One of you won it all. Look before somebody tells you." : f.goes ? (f.goes === 1 ? "One goes home." : f.goes + " go home.") + " Look before somebody tells you." : "Look before somebody tells you.", "hope");
     if (f.over && !f.counted) return out("blue", "Counting", "The games are over. The final table is on its way.", "hope");
     if (f.over && m && m.how){ const h = HOW[m.how] || HOW.stay, late = k === "idle"; return out(late && h[0] === "red" ? "sea" : h[0], late && m.how === "stay" ? "Still in" : late && ["cut", "ghost"].includes(m.how) ? "On the island" : h[1], ["cut", "ghost", "exile"].includes(m.how) ? (x && x.new_run ? "Then everybody is back in. " : "Next one is your way back. ") + away : m.how === "stay" ? (f.left ? f.left + " left. " : "") + away : away, late && h[2] === "dead" ? "hope" : h[2]); }
-    if (k === "early") return f.old ? out("blue", "Nobody picked", "So nobody goes home. " + away, "happy") : out("blue", "You're early", f.early + " is locked. " + away, "happy");
+    if (k === "early") return f.old ? out("blue", "Nobody picked", "So nobody goes home. " + away, "happy") : out("blue", "You're early", f.early + (f.ended ? " is over. " : " is locked. ") + away, "happy");
     if (!f.b) return out(m && m.zone === "out" ? "sea" : "blue", m && m.zone === "out" ? "On the island" : x ? "Day off" : "That's it", x ? away : "The season is over. See you next season.", x ? "happy" : "smug");
     if (f.over) return out("blue", "It's over", f.goes ? away : "Nobody picked, so nobody went home. " + away, "happy");
     if (!m) return out("blue", "Look around", away, "happy");
     if (f.on){
       const left = m.left === undefined ? "" : m.left ? s_(m.left, "pick") + " to go." : "All your picks are done.", ch = m.chance === null || m.chance === undefined ? "" : pc(m.chance);
+      if (m.zone === "out" && f.jury) return out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "On the island", "Only one of them gets out alive. The next run starts with everybody, you too.", "hope");      /* the last round: nobody gets back in */
       if (m.zone === "out") return m.picked ? out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "Lost at sea", (ch ? ch + " to get back in. " : back + " ") + left, "hope") : out("sea", "Still in exile", "You never picked, so you stay a while.", "sleep");
       if (!m.picked) return out("red", "No picks", "No picks is a ticket to the island.", "sleep");
       if (m.zone === "low") return out("red", "In danger", (ch ? f.b.final ? pc(1 - m.chance) + " to win it. " : ch + " to go home. " : "") + (m.left ? (m.left === 1 ? "Your last pick has to hit." : "One more hit can save you.") : "Now somebody else has to miss."), "panic");
       return m.lead ? out("gold", "On top", (f.b.final ? "Only one gets out alive. " : "Everybody roots against you. ") + left, "smug") : out("blue", m.left ? "Safe for now" : "Looking good", (ch && !f.b.final && m.chance >= .05 ? ch + " to go home. " : f.b.final ? "Only one gets out alive. " : "") + left, "happy");
     }
+    if (m.zone === "out" && f.jury) return out("sea", "On the island", f.vote === "in" ? "Your vote is in. Nobody knows until the first game." : "This is the last round. Your vote is what counts.", "hope");      /* nobody gets back in here, but whoever is out has a vote (jury.js) */
     if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
     if (!m.picked && f.can){
       if (soon < 3 * H) return out("red", "Last call", f.pen ? "Your 3 are missing." : "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");

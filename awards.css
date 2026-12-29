@@ -1,7 +1,7 @@
 /* Awards night. The most dressed up page of Exile: the same dark blue night, with gold, red velvet and camera flashes. One title, one picture, one fat button on every screen.
    The stage lies over the whole screen while the show runs. Everything that moves moves with transform and opacity only. The drawings come from awards-art.js, the parts from arena.css.
    Gold: an award. Red velvet: the stage, and last place. Ice: what you tapped. */
-body.ar:has(>.aw){background:radial-gradient(120% 46svh at 50% 0,#4A22B8 0,rgba(74,34,184,0) 72%),linear-gradient(180deg,#1C0F63 0,#130D50 44svh,#0A0B38 130svh,#070A2C)} body.ar:has(>.aw) .arena{display:none}
+body.ar.pg-aw{background:radial-gradient(120% 46svh at 50% 0,#4A22B8 0,rgba(74,34,184,0) 72%),linear-gradient(180deg,#1C0F63 0,#130D50 44svh,#0A0B38 130svh,#070A2C)} body.ar.pg-aw .arena{display:none}
 .aw{padding-top:14px} .aw [hidden]{display:none!important} .aw h1:focus,.aw h1:focus-visible{outline:none}
 .aw button:focus-visible,.aw a:focus-visible,.aw-st button:focus-visible,.aw-st a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .aw-box{display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}

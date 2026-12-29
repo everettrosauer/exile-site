@@ -1,7 +1,7 @@
 /* Who you got? (/versus). A title fight on TV: two walls in the colors of the teams, a crack of light between them, ropes, two huge jerseys leaning into each other, names on ribbons like at the bottom of a broadcast.
    --cut is where the crack stands (50% is even). It is the rope of the tug of war, versus.js moves it. --a --ah --al: the wall on the left, its light and its shadow, --b --bh --bl the one on the right. The same drawing on a canvas is picture() in versus.js. */
 @property --cut{syntax:"<percentage>";inherits:true;initial-value:50%}
-body.ar:has(>.fx){background:linear-gradient(180deg,#070B33 0,#0B1450 100svh,#080E3C 190svh,#060A2C)} body.ar:has(>.fx) .arena{opacity:.3}
+body.ar.pg-fx{background:linear-gradient(180deg,#070B33 0,#0B1450 100svh,#080E3C 190svh,#060A2C)} body.ar.pg-fx .arena{opacity:.3}
 .fx [hidden]{display:none!important} .fx h1:focus{outline:none} .fx button:focus-visible,.fx a:focus-visible,.fx [role=button]:focus-visible{outline:3px solid #fff;outline-offset:3px} .fx h2{font-size:1.36rem}
 .fx .st,.fx-hits .st{display:inline-flex;align-items:center;min-height:19px;margin-left:7px;padding:0 6px;border-radius:6px;background:rgba(6,11,46,.86);box-shadow:inset 0 0 0 1px rgba(214,224,255,.55);color:#fff;font:800 .74rem/1 var(--num);letter-spacing:.04em;white-space:nowrap;font-style:normal} .fx .st--bad,.fx-hits .st--bad{background:#C2230F;box-shadow:inset 0 0 0 1px rgba(255,190,178,.5)}
 

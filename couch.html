@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last one on the couch: a watch party game | Exile</title>
+<meta name="description" content="One real game on TV, 2 to 12 friends. Three calls before every quarter. The worst one gets kicked off the couch. Free, everybody on their own phone.">
+<link rel="canonical" href="https://www.joinexile.com/couch">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Last one on the couch">
+<meta property="og:description" content="Three calls before every quarter. The worst one flies off the couch. One link for the whole room. Free.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/couch.jpg?v=1">
+<meta property="og:image:alt" content="A long leather couch under a TV at night. Somebody flies off it with popcorn, a dog watches.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/couch.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/couch#app","name":"Last one on the couch by Exile","url":"https://www.joinexile.com/couch","description":"One real game on TV, 2 to 12 friends. Three calls before every quarter. The worst one gets kicked off the couch. Free, everybody on their own phone.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/couch.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/couch#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Last one on the couch","item":"https://www.joinexile.com/couch"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main cq" data-view="start">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <header class="cq-h"><h1>Last one on the couch</h1><div id="cq-top" class="cq-h__r"></div></header>
+  <p class="sr" id="cq-say" role="status"></p>
+  <div class="cq-g">
+    <div id="cq-room" class="cq-room"></div>
+    <div id="cq-box" class="cq-box"><i class="skel cq-sk"></i><i class="skel cq-sk"></i></div>
+  </div>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">Your couch has too many experts</h2>
+    <p class="about__p">One real game on TV, up to 12 friends, everybody on their own phone. After every quarter the worst one has to go sit with the dog.</p>
+    <ol class="about__s"><li><span><b>Sit down</b>One link in the chat. A name is enough.</span></li><li><span><b>Three calls a quarter</b>Who wins it, how many points, and one that changes.</span></li><li><span><b>The couch shakes</b>Fewest right flies off, with the popcorn.</span></li><li><span><b>One is left</b>That one gets the couch, the remote and the last word.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>How many fall?</summary><p>It depends on how many of you there are. Two or three always play the fourth quarter, and then there is one. With four or fewer the first quarter is free.</p></details>
+      <details><summary>What if two are tied?</summary><p>You also say how many points the quarter gets. Whoever is further off falls.</p></details>
+      <details><summary>What if I forget to call?</summary><p>The dog does it for you. He is not great at it.</p></details>
+      <details><summary>What do I do on the floor?</summary><p>You call who falls next. The best eye on the floor gets a mention at the end.</p></details>
+      <details><summary>Can we put it on the TV?</summary><p>Open the same link on a laptop in the room. It shows the whole couch, big.</p></details>
+      <details><summary>There is no game on. Now what?</summary><p>Play the practice round. A real game, two minutes, against Penny and the house.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/call">Call it</a></li><li><a href="/bingo">Couch bingo</a></li><li><a href="/party">Party sheet</a></li></ul>
+  </div></section>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/bots.js"></script>
+<script defer src="/room.js"></script>
+<script defer src="/couch-brain.js"></script>
+<script defer src="/couch-art.js"></script>
+<script defer src="/couch.js"></script>
+</body>
+</html>

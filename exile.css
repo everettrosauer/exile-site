@@ -1,5 +1,5 @@
 /* Exile a friend (/exile). One film, as big as the screen lets it be, one white field on top of it, one red button under it. The film brings the colors (exile-clip.js), everything around it stays night. */
-body.ar:has(>.xl){background:radial-gradient(90% 46svh at 50% 44svh,#3049E6 0,rgba(48,73,230,0) 100%),linear-gradient(180deg,#16259C 0,#101B7A 60svh,#0A1250 150svh,#070C34)} body.ar:has(>.xl) .arena{opacity:.55}
+body.ar.pg-xl{background:radial-gradient(90% 46svh at 50% 44svh,#3049E6 0,rgba(48,73,230,0) 100%),linear-gradient(180deg,#16259C 0,#101B7A 60svh,#0A1250 150svh,#070C34)} body.ar.pg-xl .arena{opacity:.55}
 .xl{--fh:clamp(286px,calc(100svh - 356px),620px);--fw:calc(var(--fh)*.5625);padding-top:10px} .xl [hidden]{display:none!important}
 .xl button:focus-visible,.xl a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 

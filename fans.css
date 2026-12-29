@@ -1,6 +1,6 @@
 /* Which fan are you? (/fans). A street of the team at night, its people left and right, one big one in front. Under it the wall: 32 or 30 little ones in the colors of their teams.
    --a the color of the team, --b its light. The people themselves bring their style along (fans.js) */
-body.ar:has(>.fp){background:linear-gradient(180deg,#1A2BB0 0,#111C80 70svh,#0A1250 170svh,#070C34)} body.ar:has(>.fp) .arena{opacity:.45}
+body.ar.pg-fp{background:linear-gradient(180deg,#1A2BB0 0,#111C80 70svh,#0A1250 170svh,#070C34)} body.ar.pg-fp .arena{opacity:.45}
 .fp{padding-top:10px} .fp [hidden]{display:none!important} .fp button:focus-visible,.fp a:focus-visible{outline:3px solid #fff;outline-offset:3px} .fp h1:focus{outline:none}
 .fp-top{max-width:760px;margin:0 auto;text-align:center;scroll-margin-top:92px}
 .ar .fp-h{margin:0;font-size:clamp(2rem,9.6vw,4.2rem);line-height:.92;text-wrap:balance} .ar .fp-h.is-name{font-size:clamp(2rem,9.6vw,4rem)}
