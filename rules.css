@@ -287,3 +287,20 @@ html.how-on .hw:not(.is-seen) .hw-dots i{transform:scale(0)}
 /* v2: the one line that says this week still runs the old way */
 .hw__now{color:var(--ink);font-weight:500}
 .doc__now{margin:0 0 14px}
+
+/* ---------- the look of the rest of Exile: a drawn head, the rules as a short list with stickers, everything to poke folded away (rules.js, "list" and "draw") ---------- */
+html.how-on .ln .hw{min-height:0} html.how-on .hw__next,html.how-on .hw-row .hw__step,html.how-on .lnav__how{display:none}
+html.how-on .hw--hook{padding:18px 0 10px} html.how-on .hw--hook .hw__in{position:relative;gap:18px} .hw-face{position:absolute;right:-2px;bottom:26px;width:clamp(96px,34vw,138px);height:clamp(96px,34vw,138px);pointer-events:none;animation:hw-in .5s cubic-bezier(.3,1.6,.5,1) backwards} .hw-face svg{display:block;width:100%;height:100%;filter:drop-shadow(0 12px 12px rgba(2,6,32,.5))} @keyframes hw-in{from{transform:scale(.4) rotate(-20deg);opacity:0}}
+html.how-on .hw-fan{display:none}
+.hw-rows{display:grid;gap:14px;margin:16px 0 6px} html.how-on .ln .hw-row{display:block;padding:16px 16px 16px;border-radius:26px;background:var(--pan,linear-gradient(180deg,#22359F,#0D1657));box-shadow:var(--ring),var(--drop);scroll-margin-top:86px}
+.hw-row .hw__in{display:block;max-width:none;padding:0} .hw-row .hw__say{display:grid;grid-template-columns:76px minmax(0,1fr);column-gap:14px;align-content:start} .hw-row .hw__say>*{grid-column:2} .hw-pic{grid-column:1!important;grid-row:1/9;width:76px;height:76px;align-self:start} .hw-pic svg{display:block;width:100%;height:100%;filter:drop-shadow(0 8px 8px rgba(2,6,32,.45))}
+.ln .hw-row .hw__hook{font-size:clamp(1.55rem,6.6vw,1.9rem);line-height:1} .ln .hw-row .hw__sub,.ln .hw-row.hw--ink .hw__sub{max-width:none;margin-top:8px;font-size:1rem;line-height:1.42;color:#DCE4FF;opacity:1} .hw-row:not(.is-open) .needs-js.hw__sub{display:none!important} .hw-row .actions{margin-top:12px} .hw-row .actions .btn{min-height:46px}
+.hw-try{justify-self:start;min-height:44px;margin-top:12px} .hw-try::after{content:"";width:8px;height:8px;margin:-4px 2px 0 9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);transition:transform .2s} .is-open .hw-try::after{transform:translateY(4px) rotate(225deg)}
+.hw-row:not(.is-open) .hw__in>:not(.hw__say){display:none} .hw-row.is-open .hw__in>:not(.hw__say){margin-top:18px;animation:hw-open .28s cubic-bezier(.2,.9,.3,1)} @keyframes hw-open{from{transform:translateY(-10px);opacity:0}}
+.hw-row.hw--ink .hw__in{min-height:0;padding:0;border-radius:0;background:none;box-shadow:none;color:inherit} .hw-row.hw--ink .hw__hook{color:#fff} .hw-row.hw--ink .hw-card{padding:20px 18px;border-radius:24px;background:var(--ink);color:var(--ground)}
+html.how-on .ln .hw--end{margin-top:26px;padding-bottom:14px}
+@media (min-width:900px){html.how-on .hw--hook{padding:44px 0 26px} .hw-face{position:static;justify-self:center;width:300px;height:300px} html.how-on .hw--hook .hw__in{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+  .hw-rows{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px} html.how-on .ln .hw-row{padding:22px} .hw-row:not(.is-open) .hw__in{height:100%} .hw-row:not(.is-open) .hw__say{height:100%;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr} .hw-row:not(.is-open) .hw__say>*{grid-column:1!important;grid-row:auto} .hw-row:not(.is-open) .hw-pic{width:96px;height:96px;margin-bottom:12px} .hw-row:not(.is-open) .hw-try{align-self:end}
+  .hw-row.is-open{grid-column:1/-1;order:-1} .hw-row.is-open .hw__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center} .hw-row.is-open .hw__in>:not(.hw__say){margin-top:0} .hw-row.is-open .hw__say{grid-template-columns:110px minmax(0,1fr);column-gap:20px} .hw-row.is-open .hw-pic{width:110px;height:110px} .ln .hw-row.is-open .hw__hook{font-size:2.6rem}}
+@media (prefers-reduced-motion:reduce){.hw-face,.hw-row.is-open .hw__in>:not(.hw__say){animation:none}}
+@media (max-width:374px){.hw-face{width:82px;height:82px;right:-8px;bottom:58px}}

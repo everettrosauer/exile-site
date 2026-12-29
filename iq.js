@@ -217,8 +217,8 @@
   const seed = (x => /^[a-z0-9]{4,9}$/.test(x) ? x : "")(EX.q.get("r") || "");      /* a friend's round 2: the same eight for me */
   const headOf = (r, mood) => r.k ? AR.botFace(r.k, mood) : STK.guy(mood || "smug", r.me ? who : r.name, r.me ? AR.look() : "cap");
   /* where the rival stands after i questions: he starts at 100 like everybody and ends at his number, not in a straight line */
-  const pace = (f, i, all) => Math.round(100 + (f.n - 100) * Math.min(1, (i + (i > 0 && i < all ? AR.rng("iq pace " + f.name + f.n + i)() - .5 : 0)) / all));
-  function duel(i){ if (!S.foe) return; const n = pace(S.foe, i, full(S.live)), mine = S.live.marks.length ? number(S.live.marks) : 100, f = S.foeAt; if (!f) return; f.him.textContent = String(n); f.me.textContent = String(mine); f.box.classList.toggle("is-up", mine > n); f.box.classList.toggle("is-down", mine < n); f.head.style.setProperty("--s", (sizeOf(n) / 56).toFixed(2)); }
+  /* the number to beat stands there from the first question to the last, the same one as on the door */
+  function duel(i){ if (!S.foe) return; const n = S.foe.n, mine = S.live.marks.length ? number(S.live.marks) : 100, f = S.foeAt; if (!f) return; f.him.textContent = String(n); f.me.textContent = String(mine); f.box.classList.toggle("is-up", mine > n); f.box.classList.toggle("is-down", mine < n); f.head.style.setProperty("--s", (sizeOf(n) / 56).toFixed(2)); }
 
   const stage = (g, cls) => h("div", "iq-stage" + (cls ? " " + cls : ""), el("i", "beam"), el("i", "beam beam--2"), el("i", "pool"), h("div", "iq-guy", g.node)), test = on => { document.body.classList.toggle("is-test", on); };
   const words = l => l.practice ? "iq practice " + l.seed : "iq " + l.mode + " " + DAY;

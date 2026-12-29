@@ -29,6 +29,9 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/league.css">
 <link rel="stylesheet" href="/league-night.css">
+<style>/* the invite: who asks, the name as big as it gets, the faces with one empty chair, one white button */
+.ar .jn__card h1{margin:2px 0 14px;font-size:clamp(2.5rem,12vw,3.8rem);line-height:.9;overflow-wrap:anywhere} .jn__card .cap{font-size:1rem;color:#DCE4FF} .jn__f{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px} .jn__f>*{width:50px;height:50px} .jn__f svg{display:block;width:100%;height:100%} .jn__f i{display:grid;place-items:center;box-sizing:border-box;border:2.500px dashed #fff;border-radius:50%;background:rgba(255,255,255,.1);font:italic 900 1.500rem/1 var(--disp)} .jn__f:empty{display:none}
+.ln .jn__facts{color:#fff;font-weight:600} .ln .jn__facts li{padding-left:0} .ln .jn__facts li::before{display:none} .jn .actions{display:grid;gap:4px} .jn__ls{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin:0} .jn__ls a{display:inline-flex;align-items:center;min-height:44px;color:#DCE4FF;font-weight:600;text-decoration:underline;text-underline-offset:3px}</style>
 </head>
 <body class="ar ln">
 <a class="skip" href="#main">Skip to the page</a>
@@ -66,6 +69,7 @@
   <div class="card jn__card" id="j-in" hidden>
     <p class="cap" id="j-by"></p>
     <h1 id="j-name"></h1>
+    <div class="jn__f" id="j-faces" aria-hidden="true"></div>
     <ul class="jn__facts" id="j-facts"></ul>
     <label class="field" id="j-you-f" hidden>Your name, as friends will see it<input id="j-you" type="text" maxlength="40" autocomplete="nickname" placeholder="Your first name works"></label>
     <p class="form__status" id="j-status" role="status"></p>
@@ -73,9 +77,9 @@
     <div id="j-how">
       <h2>How it works</h2>
       <ol class="steps3">
-        <li><b>Make 1 to 3 picks a week</b><span>Football and basketball. Any bet or parlay you already placed. Any size. A slot you skip scores 50.</span></li>
-        <li><b>Screenshot it</b><span>Exile reads the pick and locks it before the game starts. It never reads your stake.</span></li>
-        <li><b>Beat one friend a week</b><span>Every pick scores 0 to 100. A close miss still scores. Exile tracks it live.</span></li>
+        <li><b>Bring 1 to 3 picks a week</b><span>Any bet or parlay you placed. NFL and NBA. Any size.</span></li>
+        <li><b>Screenshot it</b><span>Exile reads the pick and locks it. It never reads your stake.</span></li>
+        <li><b>Beat one friend a week</b><span>Every pick scores 0 to 100. A close miss still scores.</span></li>
       </ol>
     </div>
     <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. We grade the pick, not the price tag: a $1 slip scores the same as a $100 slip. Sportsbook slips are for people 21 and over.</p>

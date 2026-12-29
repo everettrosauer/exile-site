@@ -81,3 +81,6 @@
 .is-sorry .wt-call{display:none} @media (prefers-reduced-motion:reduce){.wt-call{animation:none}} html.calm .wt-call{animation:none}
 .is-over .wt-say,.is-over .wt-side,.is-over .wt-road,.is-over .wt-pills{visibility:hidden} .is-over .wt-mid{padding-bottom:124px} @media (min-width:900px),(min-aspect-ratio:115/100){.is-over .wt-mid{padding-bottom:90px}}
 .is-over .wt-low::before{display:none} @media (max-height:600px) and (max-width:699px){.is-over .wt-end__m{display:none} .is-over .wt-end{gap:8px;padding:14px 16px} .is-over .wt-mid{padding:66px 18px 104px}}
+
+/* no film of this game yet: the last one that is drawn, as one big ticket (watch.js, "instead") */
+.wt-inst{display:grid;width:100%;margin:8px 0 4px;color:#fff;text-decoration:none;text-align:left;transition:transform .14s var(--ease)} .wt-inst:active{transform:scale(.98)} .wt-inst .wt-tk__p{aspect-ratio:16/8} .wt-inst .wt-tk__h .art,.wt-inst .wt-tk__h svg{max-width:104px} .wt-inst .wt-tk__n{margin-top:11px;font-size:1.3rem}

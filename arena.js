@@ -491,7 +491,7 @@
     {k:"sweat", name:"The sweat", path:"/sweat", text:"Everything you have riding, live.", kind:"live"},
     {k:"watch", name:"Watch the cartoon", path:"/watch", text:"Missed the game? Every play, acted out.", kind:"live"},
     {k:"couch", name:"Last one on the couch", path:"/couch", text:"Every quarter the worst one gets kicked off.", kind:"live"},
-    {k:"reel", name:"The reel", path:"/reel", get text(){ return AR.league() === "nba" ? "The last baskets as cartoons. Swipe." : "Every touchdown as a cartoon. Swipe."; }, kind:"live"},
+    {k:"reel", name:"The reel", path:"/reel", get text(){ return AR.league() === "nba" ? "The last baskets as cartoons." : "Every touchdown as a cartoon."; }, kind:"live"},
     {k:"call", name:"Call it", path:"/call", get text(){ return AR.league() === "nba" ? "Who wins the next 3 minutes?" : "Touchdown or punt? Bring the chat."; }, kind:"live"}, {k:"bingo", name:"Couch bingo", path:"/bingo", text:"Five in a row wins the couch.", kind:"live"}, {k:"squares", name:"Squares", path:"/squares", text:"100 boxes. Whose box is the score?", kind:"live"}, {k:"superbowl", name:"The big game", path:"/superbowl", text:"The countdown, the winner, the whole party.", kind:"live"},
     {k:"map", name:"The map", path:"/map", text:"Every game of the day, seen from space.", kind:"live"},
     {k:"tv", name:"TV mode", path:"/tv", text:"The big screen runs itself.", kind:"live"},

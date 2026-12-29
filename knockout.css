@@ -101,9 +101,10 @@
   #k-group:has(>.kg){margin:-76px 170px 0 212px}      /* your group stands in the same row as the switch */
   /* the tags sit beside the NFL and NBA switch and the sticker is smaller: the first row of cards with its buttons is on a 13 inch screen without a scroll */
   #k-group:empty+#k-cols.is-tap .khero{margin:-76px 0 0;pointer-events:none} #k-group:empty+#k-cols.is-tap .khero .hero__in{pointer-events:auto} #k-group:empty+#k-cols.is-tap .khero .hero__tags{min-height:54px;align-items:center;margin:0 150px 8px 208px} #k-group:empty+#k-cols.is-tap .khero .hero__s svg{width:132px;margin-right:10px} #k-group:empty+#k-cols.is-tap .khero h1{font-size:5rem} #k-group:empty+#k-cols.is-tap .khero .sub{margin-top:8px;font-size:1.12rem} #k-group:empty+#k-cols.is-tap #k-board .hd{margin-top:14px}
-  .kzone,.kexile{left:-14px;right:-14px;border-radius:22px} .kzone__l{left:14px;right:14px} .kexile>b{left:14px} .kexile__a{right:14px}
+  .kzone,.kexile{left:0;right:0;border-radius:22px} .kzone__l{left:14px;right:14px} .kexile>b{left:14px} .kexile__a{right:10px} .krow.is-low,.krow.is-out{left:9px;right:9px}      /* the red and the dark room end on the edge of the page, what is in them stands in a little */
   .ar .duo .kbar__no,.ar #k-duo .kbar__no{display:block;align-self:center} .kback{display:none}
 }
+@media (min-width:1000px){#k-nap .naph{width:max-content;max-width:100%;padding-right:22px}}      /* one sentence is no banner */
 @media (min-width:1000px) and (max-height:900px){.is-lone .kstart>svg{display:none}}
 @media (min-width:700px) and (max-width:999px){.kboard{grid-template-columns:1fr 1fr} .kboard>:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:1240px){.kboard{grid-template-columns:1fr 1fr} .kdanger{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;gap:36px} .gauge{width:330px} .gauge__n{font-size:6rem} .ktap{grid-template-columns:repeat(5,minmax(0,1fr))} .ktap .kb{font-size:.98rem;gap:5px} .ktap .kc__go{gap:6px;padding:11px 8px 15px} .ktap .kc__vs{font-size:.68rem}}
@@ -368,3 +369,5 @@
 
 /* the two buttons beside the title of the board */
 .kwb{display:inline-flex;align-items:center;gap:8px}
+/* a mouse gets an answer from everything that can be clicked */
+@media (hover:hover) and (pointer:fine){:is(.kpen,.kon,.knext,.rr,.skr,.kdoor,.krew):hover{filter:brightness(1.12)}}

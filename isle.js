@@ -212,7 +212,7 @@
   }
 
   /* ---------- the pot ---------- */
-  let PV = null, heard_ = "", asked = 0, asking = false, ME = null, RUN = null, J = null, shown = "", bursting = false, popping = false; const pkey = w => S_.group.id + "|" + w, pmem = w => ((mem().pot || {})[pkey(w)]) || {}, pnote = (w, x) => note(m => { m.pot = m.pot || {}; m.pot[pkey(w)] = Object.assign({}, m.pot[pkey(w)], x); const K_ = Object.keys(m.pot); K_.slice(0, Math.max(0, K_.length - 8)).forEach(k => delete m.pot[k]); });
+  let moved = 0; addEventListener("scroll", () => { moved = Date.now(); }, {passive:true}); let PV = null, heard_ = "", asked = 0, asking = false, ME = null, RUN = null, J = null, shown = "", bursting = false, popping = false; const pkey = w => S_.group.id + "|" + w, pmem = w => ((mem().pot || {})[pkey(w)]) || {}, pnote = (w, x) => note(m => { m.pot = m.pot || {}; m.pot[pkey(w)] = Object.assign({}, m.pot[pkey(w)], x); const K_ = Object.keys(m.pot); K_.slice(0, Math.max(0, K_.length - 8)).forEach(k => delete m.pot[k]); });
   const mini = part => { const n = h("span", "pmini", el("i"), draw(220, 270, D.jar()[2])); n.style.setProperty("--pf", Math.max(.05, part)); return n; };
   async function count(force){
     if (!S_ || asking || !AR.arcadeUp() || (!force && Date.now() - asked < 5 * MIN)) return; asking = true; asked = Date.now(); const g = S_.group;
@@ -227,7 +227,7 @@
   /* full: everybody gets a pack, once a person and once a week. Whoever sees it first says so in the chat, and that sentence is how somebody who comes on Tuesday still gets theirs */
   async function burst(w, late){
     if (bursting || pmem(w).got) return; bursting = true; try {
-      for (let i = 0; i < 40 && busy(); i++) await zz(1200); if (busy() || pmem(w).got) return; popping = !late; gift(); pnote(w, {got:1}); const P_ = PV && !late ? PV : null, c = chat(); if (J && !late){ J.burst(); snd("rip"); AR.buzz([20, 30, 60]); } if (!calm()) await zz(late ? 200 : 900); for (let i = 0; i < 60 && (AR.open() || playing); i++) await zz(700);      /* somebody opened something in this second */
+      for (let i = 0; i < 40 && busy(); i++) await zz(1200); if (busy() || pmem(w).got) return; popping = !late; gift(); pnote(w, {got:1}); const P_ = PV && !late ? PV : null, c = chat(); if (J && !late){ J.burst(); snd("rip"); AR.buzz([20, 30, 60]); } if (!calm()) await zz(late ? 200 : 900); for (let i = 0; i < 60 && (AR.open() || playing || Date.now() - moved < 1300); i++) await zz(500);      /* somebody opened something in this second */
       snd("win"); AR.confetti(170, ["#FFD25E", "#FFB02E", "#FFF3C4", "#8A5530", "#FFFFFF"]); const b = P_ && P_.best[0]; await AR.boom({title:late ? "Last week's jar was full." : "The jar is full.", text:(late ? "Your pack is waiting." : "Everybody gets a pack of cards." + (b ? " " + (b.me ? "You" : first(b.name)) + " brought the most." : "")), art:[h("span", "pboom", STK.pack("nfl", 40), STK.pack("nba"))], confetti:0, ms:2600});
       if (!late && c && c.ready && ![...c.M.values()].some(m => { const x = DARE.read(m.text); return x && x.t === "isle" && x.how === "pot" && x.w === w; })) c.say(I.full(w));
     } finally { bursting = popping = false; shown = ""; pot_(); }

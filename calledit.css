@@ -119,3 +119,8 @@ body.ar.pg-ci{background:linear-gradient(180deg,#0D1556 0,#111A70 46svh,#0A1148 
 @media (min-width:1200px) and (min-height:760px){
   [data-view="make"] .ci-box{max-width:1240px;gap:20px 40px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)} [data-view="make"][data-step="0"] .ci-wheel{height:196px;padding:22px calc(50% - 67px) 0} [data-view="make"][data-step="0"] .ci-item{width:134px;height:160px} [data-view="make"][data-step="0"] .ci-item::before{height:108px} [data-view="make"][data-step="0"] .ci-item__a{height:110px} [data-view="make"][data-step="0"] .ci-item__a svg{width:122px;max-height:112px} [data-view="make"][data-step="0"] .ci-item b{font-size:1.24rem} [data-view="make"][data-step="0"] .ci-arrow{top:56px;width:54px;height:54px} [data-view="make"][data-step="0"] .ci-go{min-height:84px} [data-view="make"][data-step="0"] .ci-go span{font-size:2.1rem} .ci-ideas h2{font-size:1.7rem}
 }
+
+/* "What happens?" and "How sure?" on a phone: the choices are the buttons. The gray one below them ("Tap one") did nothing, left a hole above it and hung under the tab bar, so it is gone until it can do something */
+@media (max-width:999px){[data-view="make"]:is([data-step="1"],[data-step="2"]) .ci-cta{display:none} [data-view="make"]:is([data-step="1"],[data-step="2"]) .ci-pane{min-height:0}}
+/* only four choices (own words, "When"): they are bigger, so the page does not end in the middle of the phone */
+@media (max-width:999px) and (min-height:760px){[data-view="make"][data-step="1"] :is(.ci-chip:first-child:nth-last-child(4),.ci-chip:first-child:nth-last-child(4)~.ci-chip){min-height:104px;font-size:1.12rem}}

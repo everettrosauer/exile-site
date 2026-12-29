@@ -159,3 +159,5 @@ button.du-plate{min-height:46px;border:0;cursor:pointer;touch-action:manipulatio
 }
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){button.du-pad{transition:translate .16s var(--spring),filter .16s} button.du-pad:not(:disabled):hover{translate:0 -5px;filter:brightness(1.12)} .du-steps li{transition:transform .2s var(--spring)} .du-steps li:hover{transform:translateY(-4px)}}
 .du-keys{display:none} @media (hover:hover) and (pointer:fine) and (min-width:1000px){.du-keys{display:block;margin:11px 0 -20px;color:#DCE4FF;font:600 .92rem/1.2 var(--ui);text-align:center}}
+
+.ar .du-soon{margin:-3px 0 -12px;color:#EAF0FF;font-weight:600;text-align:center}

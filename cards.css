@@ -279,3 +279,6 @@ html.calm :is(.tb__cone,.seat__o .ico,.seat:not(.is-on) .seat__f .guy,.seat.is-n
 @media (prefers-reduced-motion:reduce){.bt__s,.bt__k,.sw__c.is-new,.sw__ok,.got__ray{animation:none!important}} html.calm :is(.bt__s,.bt__k,.sw__c.is-new,.sw__ok,.got__ray){animation:none!important}
 /* a pack that is still open is one big button, and what it says to a screen reader is its first child: two on top and three under them, like everywhere else */
 .pull>.sr+.slot{grid-column:2/span 2} .pull>.sr+.slot+.slot{grid-column:4/span 2} .pull>.sr+.slot+.slot~.slot{grid-column:span 2}
+
+/* before the page knows what lies in the shop: the gray pack is as big as the real one, and the locker stands where it will stand once the friends' table and the other packs are there. Nothing jumps (measured at 1280x800) */
+@media (min-width:1000px){.shop:not([data-s]) .shop__p{min-height:460px} .shop:not([data-s]) .shop__skel{width:300px;height:424px;border-radius:14px} .shop:not([data-s])~.locker,.shop[data-s="ready"]~.more[hidden]~.locker{margin-top:476px} .shop[data-s="ready"]~.tabl[hidden]~.more:not([hidden]){margin-top:330px}}

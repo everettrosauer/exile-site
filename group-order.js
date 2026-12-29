@@ -1,7 +1,7 @@
 /* What stands where on /group, and why. A group is a home and not a feed: whoever opens it on a Tuesday at noon wants something else than on a Sunday at kickoff. This file knows the
    moment, says in two short sentences where I stand, what has changed since I was here, and which parts of the page are open. Everything else is one line that opens on a tap.
      ORDER.moment(f)          the name of the moment, one of the keys of TABLE
-     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js), scr: today's Scramble is there (group.js)}
+     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js), scr: today's Scramble is there, wide: a window like on a laptop (group.js)}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.boss(f, o)         for whoever runs the group: the one thing to do right now and the sentence for the real group chat, or null. Nobody else ever sees it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
@@ -39,6 +39,7 @@
   function plan(k, f, o){
     o = o || {}; const has = x => !o.have || o.have.includes(x), mine = o.mine || {}, soon = f.tonight && f.now < f.tonight.end && f.tonight.at - f.now < (NIGHT.includes(k) ? 3 : 1) * H, now = (TABLE[k] || TABLE.ready).slice();
     const m = f.me; if (m && !f.on && !f.hush && !f.champion && k !== "alone" && (m.zone === "out" || ["cut", "ghost", "exile"].includes(m.how))) now.splice(0, now.length, ...["isle"].concat(now.filter(x => x !== "isle")).slice(0, 3));      /* whoever went home lives on the island, and that is where their page starts: last words, the ghosts, the way back. Once games are on the line comes first */
+    if (o.wide && f.b && !f.hush && !now.includes("race") && ["idle", "after", "isle"].includes(k)) now.splice(k === "after" ? 0 : 1, 0, "race");      /* a big window has the room: the line stays open between two boards too, as it ended */
     if (soon && k !== "hush" && !now.includes("tonight")){ if (NIGHT.includes(k)) now.unshift("tonight"); else now.splice(1, 0, "tonight"); } if (o.fight && k !== "hush" && !now.includes("rivals")) now.splice(Math.min(2, now.length), 0, "rivals");
     if (o.herald && k in ASK && !now.includes("herald")) now.splice(ASK[k], 0, "herald");      /* whoever runs the group has not let Exile into their real chat yet: asked where nothing is in a hurry, right after the group was made and between two boards */
     if (o.scr && PLAY.includes(k) && !now.includes("scr")) now.splice(now[0] === "isle" || (soon && now[0] === "tonight") ? 1 : 0, 0, "scr");      /* nothing to pick: the tiny games of today are what the whole group can do together right now. A show that starts soon and the island go first */

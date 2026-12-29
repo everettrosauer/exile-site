@@ -19,6 +19,7 @@
 .stg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,80,.5) 0,rgba(10,20,80,.12) 38%,transparent 60%)}
 .flash{position:absolute;top:calc(300px + var(--y) * 1.6px);width:3px;height:3px;border-radius:50%;background:#fff;box-shadow:0 0 10px 4px rgba(220,230,255,.9);opacity:0}
 .pitch.mv .flash{animation:st-flash 6s var(--d) infinite}
+#stg .a-flash{opacity:0}      /* a camera that stands still behind a line looks like a typo at its end */
 @keyframes st-flash{0%,93%,100%{opacity:0;transform:scale(.4)}95%{opacity:1;transform:scale(1.8)}97%{opacity:.2;transform:scale(.7)}}
 .pitch h1{font-size:clamp(3.2rem,18.6vw,5rem);line-height:.84;text-wrap:initial}
 .pitch .sub{margin-top:8px;font-size:.95rem;font-weight:500;line-height:1.38;color:#E4EAFF;text-shadow:0 1px 10px rgba(6,12,60,.7)}
@@ -285,7 +286,7 @@ body.in-danger .arena::after{content:"";position:absolute;inset:0;background:rad
   .how20{position:absolute;right:-5px;top:calc(var(--hl)*1.26 - 22px);z-index:5;gap:6px;margin:0;padding:0;background:none;box-shadow:none;font-size:.7rem;line-height:1.3;text-shadow:0 1px 6px rgba(6,12,60,.9)} .how20__o{width:40px;height:40px} .how20__t>*{display:block}
   .pitch .pitch__card{order:3} .pitch .seats{order:4} .pitch .pitch__more{order:9} .pitch .pitch__h{order:6;display:block;margin:34px 0 0;font-size:clamp(1.9rem,9vw,2.6rem);line-height:.92} .pitch .fight{order:7;margin-top:14px} .pitch .pitch__go{order:8}
   .pitch.is-shut .fight{order:3} .pitch.is-shut .pitch__card{order:4;min-height:0;margin-top:12px} .pitch.is-shut .pitch__go,.is-shut .pitch__h{display:none}}
-@media (max-width:999px) and (max-height:759px){.pitch{--hl:min(16vw,4.4rem);--ph:clamp(180px,calc(100svh - 451px - (1rem - 16px)*7),440px)} .pitch__w,.pitch__f{display:none}}
+@media (max-width:999px) and (max-height:759px){.pitch{--hl:min(16vw,4.4rem);--ph:clamp(180px,calc(100svh - 451px - (1rem - 16px)*7),440px)} .pitch__w{display:none}}
 @media (max-width:999px) and (max-height:639px){.pitch{--hl:min(14.2vw,3.4rem);--pp:28px;--pg:10px;--pb:56px;--ph:clamp(150px,calc(100svh - 398px - (1rem - 16px)*7),420px)}}
 @media (max-width:999px) and (max-height:759px){.pitch__card .dk__hand{gap:9px;padding-top:12px}} @media (max-width:359px){.pitch .sub{font-size:.92rem;letter-spacing:-.01em} .ar .pitch__card .dk__lock{font-size:1.1rem} .pitch__card .go-ring{width:30px;height:30px;margin-left:8px} .pitch__card .dk__p b{font-size:.94rem} .pitch__card .dkm__s{top:31%;padding:5px 9px;font-size:.92rem}}
 @media (max-width:374px){.how20{right:-8px;gap:5px} .how20__o{width:35px;height:35px}}

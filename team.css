@@ -64,7 +64,7 @@
 /* a laptop answers the mouse */
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){a.sc:hover{filter:brightness(1.18)}}
 /* eight leaders fit the grid, nobody is cut in half at the edge */
-@media (min-width:1180px){#main .lds>.ld{flex:0 0 calc((100% - 84px)/8);max-width:none}}
+@media (min-width:1180px){#main .lds>.ld{flex:0 0 calc((100% - 84px)/8);max-width:none} #main .lds.is-few>.ld{flex:1 1 0}}      /* the NBA has six leaders: they share the row */
 
 /* who lines up: the field from above in the site's blue, with the club's end zone and the line the ball is on, like on TV. On a phone the attack runs up, on a laptop to the right */
 .fd .hd{align-items:center} .fd__s button{min-width:84px}
@@ -108,3 +108,4 @@
   .tw__beam{display:block;position:absolute;z-index:-1;left:50%;top:-30%;width:240%;height:130%;margin-left:-120%;background:conic-gradient(from 150deg at 50% 0,transparent 0 4deg,rgba(255,255,255,.2) 10deg,transparent 18deg 26deg,rgba(255,255,255,.18) 32deg,transparent 40deg 46deg,rgba(255,255,255,.2) 52deg,transparent 58deg);-webkit-mask-image:linear-gradient(#000 30%,transparent 88%);mask-image:linear-gradient(#000 30%,transparent 88%)}
   .tw__w{grid-template-columns:1fr 1fr;gap:26px;align-content:start} .tw__c{gap:10px;align-content:start} .ar .tw__c h2{font-size:1.9rem;line-height:1} .tw__d{gap:10px} .tw__w--nba .tw__d{gap:8px} .tw__dn{display:none} .tw__m{min-height:clamp(112px,calc((100dvh - 252px)/4 - 10px),148px);padding:8px 4px 11px;border-radius:20px} .tw__w--nba .tw__m{min-height:clamp(124px,calc((100dvh - 252px)/3 - 10px),180px);align-content:center;gap:7px} .tw__m b{font-size:1.08rem} .tw__w--nba .tw__m b{font-size:.94rem} .tw__m small{font-size:1.06rem}}
 @media (prefers-reduced-motion:reduce){.tw__a,.tw__m{animation:none}} html.calm :is(.tw__a,.tw__m){animation:none}
+@media (hover:hover) and (pointer:fine){.gd__v:hover,.gd__man:hover,.ak__b:not(:disabled):hover,.pchip:not([aria-pressed="true"]):hover{filter:brightness(1.14)}}
