@@ -3,10 +3,10 @@
    A table  {id, by, w:[words, r], m:{who:{n, x, l, r, g}}, n:{"2026-12-30":{t, c:["nba-2026-12-30.m18", ...], p:{who:[["nba-2026-12-30.m18a", ...], t, r]}}}, h:{"2026-12-29":[last, first]}}
               by  who opened it. w: what the last one has to do, r says how often it was changed (the larger one counts, everywhere)
               m   who sits there: n name, x the head (the same one as in the other link games), l what it wears, g 1 gone
-              n   the nights, the newest three: c the cards that lie there, p what everybody took and the minute they locked it in
+              n   the nights, the newest three: c the cards that lie there, p what everybody took and the minute they locked it in. None yet: people have seats already, the first one who picks brings the cards
               h   how old nights ended. Every phone works that out from the same results, so all of them write the same
      TNB.deal(boards, now, lg) -> {d, c, L:[{r, l}]} or null       ten cards of the next evening that still has some: stars first, never the same man twice, four from one game at most, in the order they start
-     TNB.table(id, by, d, c, now)  sit(T, who, {n, x, l})  leave(T, who)  lock(T, who, d, picks, now)  sign(T, words)  night(T, d, c, now)
+     TNB.table(id, by, d, c, now)  without d: seats for tomorrow, the cards come later (night)   sit(T, who, {n, x, l})  leave(T, who)  lock(T, who, d, picks, now)  sign(T, words)  night(T, d, c, now)
      TNB.score(T, d, find, now, me) -> {men:[{k, n, x, l, picks:[{r, s, l, res, hid, v}], hits, left, t, house, safe, gone}], in, over, last, first, live}      best one first. find(r) gives the line for a card
      TNB.join(a, b)  pack(T)  link(T)  open(text)       pack: the text of a live link. link: short, for an address, only the newest night. open reads both. The same end in whatever order things come in. Nothing in a link is believed
    The rules. A hit is one, a game without a result is a half. Fewest hits is out. Same number: whoever locked in later is out, so there is always exactly one. One person alone plays Penny, the coin of the house. */
@@ -31,7 +31,7 @@
   }
 
   /* ---------- the table ---------- */
-  const table = (id, by, d, c, now) => ({id, by, w:["", 0], m:{}, n:{[d]:{t:minute(now), c:c.slice(0, CARDS), p:{}}}, h:{}});
+  const table = (id, by, d, c, now) => ({id, by, w:["", 0], m:{}, n:d ? {[d]:{t:minute(now), c:c.slice(0, CARDS), p:{}}} : {}, h:{}});
   const seated = T => sorted(T.m).filter(k => !T.m[k].g), full = T => seated(T).length >= MEN;
   const sit = (T, k, o) => { const was = T.m[k]; if (!was && full(T)) return false; const m = {n:clean(o.n) || "Friend", x:String(o.x || "").slice(0, 8), l:look(o.l)}, same = was && !was.g && JSON.stringify([was.n, was.x, was.l]) === JSON.stringify([m.n, m.x, m.l]); if (!same) T.m[k] = Object.assign(m, {r:was ? was.r + 1 : 0, g:0}); return true; };
   const leave = (T, k) => { if (T.m[k]) T.m[k] = Object.assign({}, T.m[k], {g:1, r:T.m[k].r + 1}); };
@@ -53,20 +53,20 @@
   const pack = T => text(tidy(T));
   /* the long link, for the day when there is no server: the newest night only, cards by their number, in letters an address may hold. About 500 letters for five people */
   function link(T){
-    const d = newest(T), N = T.n[d], b = [...new Set(N.c.map(r => r.split(".")[0]))], num = r => { const i = N.c.indexOf(r.slice(0, -1)); return i < 0 ? r : i + r.slice(-1); };
+    const d = newest(T), N = T.n[d] || {t:0, c:[], p:{}}, b = [...new Set(N.c.map(r => r.split(".")[0]))], num = r => { const i = N.c.indexOf(r.slice(0, -1)); return i < 0 ? r : i + r.slice(-1); };
     const o = [2, T.id, T.by, T.w[0], T.w[1], d, N.t, b, N.c.map(r => { const i = r.indexOf("."); return b.indexOf(r.slice(0, i)) + r.slice(i); }), sorted(T.m).filter(k => !T.m[k].g).map(k => { const m = T.m[k], p = N.p[k]; return [k, m.n, m.x, m.l || 0, m.r].concat(p ? [p[0].map(num).join(" "), p[1] - N.t, p[2]] : []); }), T.h];
     let z = ""; new TextEncoder().encode(text(o)).forEach(c => { z += String.fromCharCode(c); }); return btoa(z).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
   function wide(s){
     const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (!Array.isArray(o) || o[0] !== 2) return null; const [, id, by, w, wr, d, t, b, cs, M, h] = o, c = cs.map(r => { const i = r.indexOf("."); return b[+r.slice(0, i)] + r.slice(i); }), m = {}, p = {};
-    M.forEach(x => { m[x[0]] = {n:x[1], x:x[2], l:x[3] || null, r:x[4], g:0}; if (x[5]) p[x[0]] = [String(x[5]).split(" ").map(r => /^\d+[ab]$/.test(r) ? c[parseInt(r, 10)] + r.slice(-1) : r), t + int(x[6], 1e7), x[7]]; }); return {v:1, id, by, w:[w, wr], m, n:{[d]:{t, c, p}}, h};
+    M.forEach(x => { m[x[0]] = {n:x[1], x:x[2], l:x[3] || null, r:x[4], g:0}; if (x[5]) p[x[0]] = [String(x[5]).split(" ").map(r => /^\d+[ab]$/.test(r) ? c[parseInt(r, 10)] + r.slice(-1) : r), t + int(x[6], 1e7), x[7]]; }); return {v:1, id, by, w:[w, wr], m, n:d ? {[d]:{t, c, p}} : {}, h};
   }
   function open(s){
     let o; try { o = /^\s*\{/.test(s) ? JSON.parse(s) : wide(s); } catch (_) { return null; } o = obj(o); if (o.v !== 1 || !/^[a-z0-9]{6}$/.test(o.id || "") || !isWho(o.by)) return null;
     const T = {id:o.id, by:o.by, w:["", 0], m:{}, n:{}, h:{}}, w = Array.isArray(o.w) ? o.w : []; T.w = [clean(w[0], 34), int(w[1], 9999)];
     sorted(obj(o.m)).filter(isWho).slice(0, MEN * 2).forEach(k => { const m = obj(o.m[k]); T.m[k] = {n:clean(m.n) || "Friend", x:/^[a-z0-9]{1,8}$/.test(m.x || "") ? m.x : k, l:look(m.l), r:int(m.r, 9999), g:m.g ? 1 : 0}; });
     sorted(obj(o.n)).filter(isDay).slice(-NIGHTS).forEach(d => { const N = obj(o.n[d]), c = Array.isArray(N.c) ? [...new Set(N.c.filter(isCard))].slice(0, CARDS) : [], p = {}; sorted(obj(N.p)).filter(k => T.m[k]).forEach(k => { const x = Array.isArray(N.p[k]) ? N.p[k] : [], L = Array.isArray(x[0]) ? x[0].filter(isPick).slice(0, 3) : []; if (L.length === 3 && new Set(L.map(r => r.slice(0, -1))).size === 3) p[k] = [L, int(x[1], 1e9), int(x[2], 9999)]; }); if (c.length) T.n[d] = {t:int(N.t, 1e9), c, p}; });
-    sorted(obj(o.h)).filter(isDay).slice(-OLD).forEach(d => { const x = o.h[d]; if (Array.isArray(x) && x.length === 2 && x.every(isWho)) T.h[d] = x.slice(); }); return Object.keys(T.n).length ? T : null;
+    sorted(obj(o.h)).filter(isDay).slice(-OLD).forEach(d => { const x = o.h[d]; if (Array.isArray(x) && x.length === 2 && x.every(isWho)) T.h[d] = x.slice(); }); return Object.keys(T.n).length || !Object.keys(obj(o.n)).length && Object.keys(T.m).length ? T : null;
   }
 
   /* ---------- who is ahead ---------- */
