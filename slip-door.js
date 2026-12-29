@@ -19,9 +19,10 @@
     const v = AR.view(l), who = String(l.who || "").replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, ""), k = who.indexOf(" ");
     const go = s => { AR.store.set("slips_tray", {p:[[b.id + "." + l.id, s]], stake:tray().stake || 100}); AR.buzz(12); AR.snd("tap"); location.href = "/slips"; };
     const side = (s, t) => { const x = AR.btn("", "gsl__b", () => go(s)); x.append(AR.mark(l, s), t); x.setAttribute("aria-label", AR.say(l, s) + ". Start a slip"); return x; };
-    return h("div", "gsl", ART.jersey(v.mine, v.no, v.g), h("span", "gsl__t", h("span", "gsl__k", "Slips ", el("em", null, "2 right pays 3x")), el("b", null, k > 0 ? who.slice(k + 1) : who), el("small", null, l.line + " " + AR.stat(l.what, l.line))), h("span", "gsl__bs", side("a", "Over"), side("b", "Under")));
+    return h("div", "gsl", ART.jersey(v.mine, v.no, v.g), h("span", "gsl__t", h("span", "gsl__k", "Slips ", el("em", null, "2 right pays " + (UP ? (AR.UPS || [])[2] || 4 : 3) + "x")), el("b", null, k > 0 ? who.slice(k + 1) : who), el("small", null, l.line + " " + AR.stat(l.what, l.line))), h("span", "gsl__bs", side("a", "Over"), side("b", "Under")));
   }
-  function cards({boards, open, lg, two}){
+  let UP = false;      /* a boost is charged (boost.js): the same two pay more */
+  function cards({boards, open, lg, two, up}){ UP = !!up;
     if (open) return [row("/slips#mine", open === 1 ? "Your slip is in" : open + " slips are in", "See how they look")];
     const mine = (tray().p || []).filter(Array.isArray); if (mine.length) return [row("/slips", AR.plural(mine.length, "pick") + " on your slip", mine.length < 2 ? "One more and it counts" : "Not locked yet")];
     const L = lines(boards, lg), first = L[0], out = first ? [first] : []; if (two) [1, 0].forEach(far => L.forEach(x => { if (out.length < (two === true ? 2 : two) && out.every(y => y.l.who !== x.l.who && (!far || y.l.game !== x.l.game))) out.push(x); })); return out.map(card);
