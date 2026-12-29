@@ -3,7 +3,7 @@
    TEN.draw(node, {boards:[...] or nothing, day:"capsule"}): while a game of a board is on, the couch is number three, else the game of the day is, if there is one. */
 (function(){
   "use strict";
-  const h = AR.h, el = EX.el, SAY = {trade:"Tap the team that hangs up", kick:"Get hot, the ball burns", trapdoor:"Wrong answer, long way down", imposter:"Six friends. One is lying", reel:"Every score as a cartoon", versus:"Two players. One tap", slips:"Free coins. Up to 40x", dance:"Any player does the worm", vote:"Somebody has to go", flame:"Keep the fire awake", couch:"Every quarter one flies off"}, BEST = ["trade", "kick", "trapdoor", "imposter", "reel", "versus", "slips", "dance", "vote", "flame"];
+  const h = AR.h, el = EX.el, SAY = {scramble:"Five seconds. My record is two", trade:"Tap the team that hangs up", kick:"Get hot, the ball burns", trapdoor:"Wrong answer, long way down", imposter:"Six friends. One is lying", reel:"Every score as a cartoon", walkout:"Your chat gets an intro", versus:"Two players. One tap", slips:"Free coins. Up to 40x", dance:"Any player does the worm", vote:"Somebody has to go", flame:"Keep the fire awake", couch:"Every quarter one flies off"}, BEST = ["scramble", "trade", "kick", "trapdoor", "walkout", "imposter", "versus", "slips", "reel", "vote", "flame"];
   function draw(at, o){
     if (!at) return; o = o || {}; const now = AR.now(), on = (o.boards || []).some(b => Date.parse(b.first_at) <= now && now < Date.parse(b.last_at) + 3 * 36e5), extra = on ? "couch" : o.day, L = BEST.filter(k => k !== extra); if (extra && AR.GAMES.some(g => g.k === extra)) L.splice(2, 0, extra);
     const key = L.slice(0, 10).join(); if (at.dataset.ten === key) return; at.dataset.ten = key;

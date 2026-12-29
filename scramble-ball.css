@@ -1,0 +1,4 @@
+/* Scramble, looks of the ball games only. Class names start with scb- */
+.scb-flash{opacity:0;animation:scb-flash 2.2s infinite} @keyframes scb-flash{0%,86%,100%{opacity:0}91%{opacity:.95}}
+.sc-screen.is-won .scb-crowd{animation:scb-jump .24s ease-in-out infinite alternate} .sc-screen.is-won .scb-crowd.is-2{animation-delay:-.12s} @keyframes scb-jump{to{transform:translateY(-9px)}}
+@media (prefers-reduced-motion:reduce){.scb-flash,.sc-screen.is-won .scb-crowd{animation:none}}

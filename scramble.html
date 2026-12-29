@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiny sports games, five seconds each | Exile</title>
+<meta name="description" content="Catch it, dodge it, dunk it. Tiny football and basketball games, five seconds each, three lives, and it only gets faster. Free, right in your browser.">
+<link rel="canonical" href="https://www.joinexile.com/scramble">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="How many tiny games do you survive?">
+<meta property="og:description" content="Five seconds each, three lives, always faster. Send your run to a friend, they get the same games.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/scramble.jpg?v=1">
+<meta property="og:image:alt" content="A receiver, a dunker and a coin with a face race out of a tiny television, with the words Five seconds. Go.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/about.css">
+<link rel="stylesheet" href="/scramble.css">
+<link rel="stylesheet" href="/scramble-ball.css">
+<link rel="stylesheet" href="/scramble-hoop.css">
+<link rel="stylesheet" href="/scramble-isle.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/scramble#app","name":"Scramble by Exile","url":"https://www.joinexile.com/scramble","description":"Catch it, dodge it, dunk it. Tiny football and basketball games, five seconds each, three lives, and it only gets faster. Free, right in your browser.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/scramble.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/scramble#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Scramble","item":"https://www.joinexile.com/scramble"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="sc" data-s="door">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <svg class="sc-ghost" viewBox="0 0 300 760" aria-hidden="true"><path d="M30 44Q30 8 66 8H234Q270 8 270 44V404L294 472V506L270 516V752H30V516L6 506V472L30 404Z" fill="#111E82" stroke="#5470F2" stroke-width="3"/><path d="M30 44Q30 8 66 8H78V752H30V516L6 506V472L30 404Z" fill="#2338B8" opacity=".55"/><rect x="46" y="26" width="208" height="72" rx="16" fill="#F5A81C" opacity=".5"/><g fill="#fff" opacity=".5"><circle cx="62" cy="36" r="3"/><circle cx="106" cy="36" r="3"/><circle cx="150" cy="36" r="3"/><circle cx="194" cy="36" r="3"/><circle cx="238" cy="36" r="3"/><circle cx="62" cy="88" r="3"/><circle cx="106" cy="88" r="3"/><circle cx="150" cy="88" r="3"/><circle cx="194" cy="88" r="3"/><circle cx="238" cy="88" r="3"/></g><rect x="44" y="122" width="212" height="250" rx="26" fill="#060B34"/><rect x="54" y="132" width="192" height="230" rx="19" fill="#17803F"/><path d="M54 190H246M54 247H246M54 304H246" stroke="#fff" stroke-width="3" opacity=".3"/><g transform="rotate(-32 150 247)"><ellipse cx="150" cy="247" rx="66" ry="40" fill="#8A4524" stroke="#0A1440" stroke-width="6"/><path d="M122 247H178M132 238V256M144 238V256M156 238V256M168 238V256" stroke="#EAF0FF" stroke-width="5" stroke-linecap="round"/></g><path d="M30 404H270L294 472H6Z" fill="#2E46D8"/><path d="M6 472H294V506L270 516H30L6 506Z" fill="#1A2AA6"/><path d="M74 446V420" stroke="#8EA4FF" stroke-width="7" stroke-linecap="round"/><circle cx="74" cy="414" r="13" fill="#C43A34"/><ellipse cx="204" cy="444" rx="14" ry="8" fill="#C98F2C"/><ellipse cx="238" cy="434" rx="14" ry="8" fill="#2A9E70"/><g fill="#0A1250"><rect x="88" y="556" width="52" height="66" rx="8"/><rect x="160" y="556" width="52" height="66" rx="8"/></g><g fill="#F5A81C" opacity=".7"><rect x="110" y="568" width="8" height="26" rx="4"/><rect x="182" y="568" width="8" height="26" rx="4"/></g></svg>
+  <svg class="sc-ghost is-r" viewBox="0 0 300 760" aria-hidden="true"><path d="M30 44Q30 8 66 8H234Q270 8 270 44V404L294 472V506L270 516V752H30V516L6 506V472L30 404Z" fill="#111E82" stroke="#5470F2" stroke-width="3"/><path d="M30 44Q30 8 66 8H78V752H30V516L6 506V472L30 404Z" fill="#2338B8" opacity=".55"/><rect x="46" y="26" width="208" height="72" rx="16" fill="#F5A81C" opacity=".5"/><g fill="#fff" opacity=".5"><circle cx="62" cy="36" r="3"/><circle cx="106" cy="36" r="3"/><circle cx="150" cy="36" r="3"/><circle cx="194" cy="36" r="3"/><circle cx="238" cy="36" r="3"/><circle cx="62" cy="88" r="3"/><circle cx="106" cy="88" r="3"/><circle cx="150" cy="88" r="3"/><circle cx="194" cy="88" r="3"/><circle cx="238" cy="88" r="3"/></g><rect x="44" y="122" width="212" height="250" rx="26" fill="#060B34"/><rect x="54" y="132" width="192" height="230" rx="19" fill="#5A35B8"/><circle cx="150" cy="247" r="58" fill="#D9702A" stroke="#0A1440" stroke-width="6"/><path d="M92 247H208M150 189V305M108 207Q140 247 108 287M192 207Q160 247 192 287" fill="none" stroke="#0A1440" stroke-width="5"/><path d="M30 404H270L294 472H6Z" fill="#2E46D8"/><path d="M6 472H294V506L270 516H30L6 506Z" fill="#1A2AA6"/><path d="M74 446V420" stroke="#8EA4FF" stroke-width="7" stroke-linecap="round"/><circle cx="74" cy="414" r="13" fill="#C43A34"/><ellipse cx="204" cy="444" rx="14" ry="8" fill="#C98F2C"/><ellipse cx="238" cy="434" rx="14" ry="8" fill="#2A9E70"/><g fill="#0A1250"><rect x="88" y="556" width="52" height="66" rx="8"/><rect x="160" y="556" width="52" height="66" rx="8"/></g><g fill="#F5A81C" opacity=".7"><rect x="110" y="568" width="8" height="26" rx="4"/><rect x="182" y="568" width="8" height="26" rx="4"/></g></svg>
+  <div class="sc-cab">
+    <div class="sc-mar"><h1 class="sc-h">Scramble</h1></div>
+    <div class="sc-tube">
+      <div class="sc-screen" id="sc-screen" data-bg="grass">
+        <div class="sc-bg" id="sc-bg" aria-hidden="true"></div>
+        <div class="sc-box" id="sc-box" role="application" aria-label="The game. Tap, drag or swipe. With keys: arrows and space."></div>
+        <div class="sc-fuse" id="sc-fuse" aria-hidden="true"><i></i><b></b></div>
+        <div class="sc-hud" id="sc-hud"></div>
+        <div class="sc-say" id="sc-say" role="status" aria-live="assertive"></div>
+        <div class="sc-gap" id="sc-gap" hidden></div>
+        <button class="sc-hold" id="sc-hold" type="button" hidden>Tap to go on</button>
+      </div>
+      <div class="sc-end" id="sc-end" hidden></div>
+      <i class="sc-glass" aria-hidden="true"></i>
+    </div>
+    <div class="sc-deck">
+      <div class="sc-door" id="sc-door">
+        <p class="sc-foe" id="sc-foe"><span>Tiny games, five seconds each.</span></p>
+        <svg class="sc-stick" viewBox="0 0 64 74" aria-hidden="true"><ellipse cx="32" cy="60" rx="28" ry="11" fill="#060B34"/><ellipse cx="32" cy="57" rx="24" ry="9" fill="#2A3FD0" stroke="#0A1440" stroke-width="3"/><g class="sc-stick__a"><path d="M32 57V26" stroke="#0A1440" stroke-width="13" stroke-linecap="round"/><path d="M32 57V26" stroke="#CBD6F2" stroke-width="7" stroke-linecap="round"/><circle cx="32" cy="20" r="18" fill="#0A1440"/><circle cx="32" cy="20" r="15" fill="#FF4A3D"/><path d="M22 17Q24 9 33 8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/></g></svg>
+        <button class="btn is-go btn--loud" id="sc-go" type="button">Go</button>
+        <svg class="sc-knobs" viewBox="0 0 64 74" aria-hidden="true"><g stroke="#0A1440" stroke-width="3"><ellipse cx="20" cy="50" rx="16" ry="12" fill="#A85F04"/><ellipse cx="20" cy="45" rx="16" ry="12" fill="#FFC94D"/><ellipse cx="46" cy="32" rx="16" ry="12" fill="#0A7A4F"/><ellipse cx="46" cy="27" rx="16" ry="12" fill="#3DDF9A"/></g><path d="M10 42Q13 37 20 36.500M36 24Q39 19 46 18.500" fill="none" stroke="#fff" stroke-width="3.400" stroke-linecap="round" opacity=".85"/></svg>
+        <div class="sc-with"><button class="btn rc-door" id="sc-race" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.6-3.800 3.200-5.700 6.500-5.700s5.900 1.900 6.500 5.700M16 4.700a3.600 3.600 0 0 1 0 6.600M18.300 14.700c1.900.9 2.900 2.700 3.200 5.300"/></svg><span>Race a friend</span></button><button class="btn" id="sc-pass" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3.500" width="10" height="17" rx="2.600"/><path d="M7 17.300h2M16 9.500h5.500M18.800 6.500l2.900 3-2.900 3"/></svg><span>Pass the phone</span></button></div>
+      </div>
+      <div class="sc-over" id="sc-over" hidden></div>
+    </div>
+    <div class="sc-foot" aria-hidden="true"><i></i><i></i></div>
+  </div>
+  <div class="sc-more" id="sc-more" hidden></div>
+</main>
+
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">Five seconds is plenty of time to mess up</h2>
+    <p class="about__p">One word, one tiny game, one thumb. Catch the ball, dodge the lineman, outswim the shark. Then the next one, a little faster.</p>
+    <ol class="about__s"><li><span><b>Read the word</b>It tells you what to do. Catch, jump, dunk, wait.</span></li><li><span><b>Do it before the fuse is out</b>Tap, drag, swipe or hold. The little thumb shows you which.</span></li><li><span><b>Keep three lives</b>Every miss takes a stone from your post. No stones left and you are in the water.</span></li><li><span><b>Dare a friend</b>They get the same games in the same order. No excuses.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>How many tiny games are there?</summary><p>34, from football, basketball and Exile. The order is new every time you press Go.</p></details>
+      <details><summary>How fast does it get?</summary><p>A step faster every four games. After 20 games it is a little rude.</p></details>
+      <details><summary>What waits at game 10?</summary><p>A boss. Beat it and you get one life back. There is another one at game 20.</p></details>
+      <details><summary>Can I play it with friends?</summary><p>Two ways. Race a friend: everybody on their own phone, the same games, the last one standing wins. Pass the phone: one phone for the whole room, up to eight people.</p></details>
+      <details><summary>One game always gets me. Can I practice it?</summary><p>Yes. The end of a run shows the games that got you. Tap Practice and play only that one.</p></details>
+      <details><summary>Can I play it on a laptop?</summary><p>Yes, with the mouse or with the arrow keys and the space bar.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/kick">The kick</a></li><li><a href="/threes">Three point contest</a></li><li><a href="/trapdoor">Trapdoor</a></li></ul>
+  </div></section>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/bots.js"></script>
+<script defer src="/scramble.js"></script>
+<script defer src="/scramble-ball.js"></script>
+<script defer src="/scramble-hoop.js"></script>
+<script defer src="/scramble-isle.js"></script>
+</body>
+</html>
