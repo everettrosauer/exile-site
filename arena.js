@@ -410,7 +410,7 @@
     return "That did not work. Try again, or write to hello@joinexile.com.";
   };
   /* The number, and for a new player the 18 and over box. Used inside a form: kids to show, send() to text the code and go on. */
-  AR.phoneBits = (fresh, back, keep) => {
+  AR.phoneBits = (fresh, back, keep) => { if (!EX.sb && EX.cfg) lib().catch(() => {});      /* somebody is about to type a number: the login comes while they do */
     const num = field("Mobile number", {type:"tel", inputmode:"tel", autocomplete:"tel-national", placeholder:"555 555 0123", maxlength:"20", id:"k-phone"}), kids = [num.f], tick = el("input"); tick.type = "checkbox"; tick.id = "k-adult"; num.i.value = AR.store.get("phone") || "";
     if (fresh){ const t = el("span"), a = (x, u) => { const n = el("a", null, x); n.href = u; n.target = "_blank"; return n; }; t.append("I am 18 or older, and I agree to the ", a("terms", "/terms"), " and the ", a("privacy page", "/privacy"), "."); kids.push(h("label", "check", tick, t)); }
     const mail = el("a", null, fresh || keep ? "Use email instead" : "Log in with email instead"); mail.href = "/account?" + (fresh || keep ? "new=1" : "in=1") + "&next=" + encodeURIComponent(back || location.pathname + location.search);
@@ -429,7 +429,7 @@
   /* The login is the biggest file of all, and somebody who has never been here does not need it to see a page. index.html, knockout.html and how.html leave it out for them:
      it comes once everything else is there, or when somebody wants to log in. Whatever talks to EX.sb after a tap waits for AR.lib() first */
   let libP = null; const lib = AR.lib = () => libP || (libP = new Promise((ok, no) => { if (EX.sb) return ok(); const s = el("script"); s.src = "/vendor/supabase-2.119.2.js"; s.onload = () => { const c = window.EXILE.supabase; EX.sb = EX.sb || window.supabase.createClient(c.url, c.key); ok(); }; s.onerror = () => { libP = null; s.remove(); no(new Error("No internet right now. Try again in a moment.")); }; document.head.append(s); }));
-  if (!EX.sb && EX.cfg) addEventListener("load", () => setTimeout(() => AR.nolib || lib().catch(() => {}), 1200));      /* AR.nolib: the front page asks for it by itself, at a stranger's first pick */
+  if (!EX.sb && EX.cfg) addEventListener("load", () => setTimeout(() => AR.nolib || lib().catch(() => {}), 1200));      /* AR.nolib: the front page asks for it by itself, at a stranger's first pick. The knockout page waits for the sheet with the number (phoneBits) */
   /* A seat without a phone number (seat.js): it comes the first time somebody is about to need a login, or when this phone sits here with only a name */
   let seatP = null; AR.seat = () => window.SEAT ? Promise.resolve(window.SEAT) : seatP || (seatP = new Promise((ok, no) => { const s = el("script"); s.src = "/seat.js"; s.onload = () => ok(window.SEAT); s.onerror = () => { seatP = null; s.remove(); no(new Error("no seat")); }; document.head.append(s); }));
   AR.guest = () => { try { return !!JSON.parse(localStorage.getItem("sb-" + new URL(EX.cfg.url).hostname.split(".")[0] + "-auth-token")).user.is_anonymous; } catch (_) { return false; } };
