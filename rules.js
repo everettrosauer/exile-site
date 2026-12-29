@@ -250,6 +250,27 @@
     paint();
   }
 
+  /* ---------- the rules as a short list: a sticker, the rule, one line. The thing to poke is folded away under each one until somebody asks for it. Words and order are those of the page,
+     so without this script it reads like before ---------- */
+  var ROWS = {league:["group", "See a sample table"], picks:["slips", "How a pick gets in"], points:["pickem", "Try a pick"], parlay:["parlay", "Flip a leg"], edge:["iq", "Show me"], live:["sweat", "Watch one"], special:["party", "Tap the board"], fairplay:["lock", "Who checks it"], money:["trophy", "Move the money"]};
+  function list(){
+    var ids = Object.keys(ROWS).filter($), box = document.createElement("div"); box.className = "hw-rows"; $(ids[0]).before(box);
+    var fold = function(s, open){ s.classList.toggle("is-open", open); var b = s.querySelector(".hw-try"); b.setAttribute("aria-expanded", String(open)); b.firstChild.textContent = open ? "Close" : ROWS[s.id][1]; };
+    ids.forEach(function(id){
+      var s = $(id), say = s.querySelector(".hw__say"), demo = say.nextElementSibling, pic = document.createElement("span"), b = document.createElement("button"); pic.className = "hw-pic"; pic.setAttribute("aria-hidden", "true"); pic.setAttribute("data-k", ROWS[id][0]); say.prepend(pic); demo.id = demo.id || "hw-x-" + id;
+      b.type = "button"; b.className = "btn btn--ghost btn--small hw-try"; b.setAttribute("aria-controls", demo.id); b.append(document.createTextNode("")); s.classList.add("hw-row"); say.append(b); box.append(s); fold(s, false);
+      b.addEventListener("click", function(){ var open = !s.classList.contains("is-open"); ids.forEach(function(k){ if (k !== id && $(k).classList.contains("is-open")) fold($(k), false); }); fold(s, open); if (open){ s.classList.add("is-seen"); s.scrollIntoView({block:"start", behavior:calm ? "auto" : "smooth"}); if (id === "picks") playDemo(); } });
+    });
+    var from = function(){ var s = $(location.hash.slice(1)); if (s && s.classList.contains("hw-row")){ if (!s.classList.contains("is-open") && s.id !== ids[0]) s.querySelector(".hw-try").click(); else s.scrollIntoView({block:"start"}); } }; window.addEventListener("hashchange", from); setTimeout(from, 60);
+  }
+  var playDemo = function(){};
+  /* the drawings come after the words */
+  function draw(){
+    var face = document.createElement("span"); face.className = "hw-face"; face.setAttribute("aria-hidden", "true"); document.querySelector("#hook .hw__in").append(face);
+    var put = function(){ if (!window.STK) return; try { face.append(STK.guy("smug", "ref", "cap")); } catch (_) {} document.querySelectorAll(".hw-pic").forEach(function(n){ var k = n.getAttribute("data-k"); try { n.append(k === "lock" ? STK.lock() : k === "trophy" ? STK.trophy() : STK.game(k)); } catch (_) { n.remove(); } }); root.classList.add("hw-drawn"); };
+    var next = function(l){ if (!l.length) return put(); var s = document.createElement("script"); s.src = l[0]; s.onload = function(){ next(l.slice(1)); }; s.onerror = put; document.head.append(s); }; next(["/art.js", "/stickers.js"]);
+  }
+
   /* ---------- the bar at the top, and what plays when a section comes into view ---------- */
   function scrolling(playSteps){
     var bar = $("hw-bar"), waiting = false;
@@ -284,7 +305,7 @@
     fill();
     var playSteps = steps(); pick(); legs(); fair(); tracker(); special(); join(); fullRules();
     root.classList.add("how-on");                 /* only now do the sliders show and the plain lists step aside */
-    scrolling(playSteps);
+    playDemo = playSteps; list(); draw(); scrolling(function(){});
   } catch (e) {
     root.classList.remove("how-on");              /* something is off: the page stays as plain text, which is complete */
     if (window.console && console.warn) console.warn("How it works: staying plain.", e);

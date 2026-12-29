@@ -81,7 +81,7 @@
     const kick = at => { osc(at, "sine", 160, .7, .16, {to:46, g:.09}); osc(at, "triangle", 620, .36, .07, {to:210, g:.05}); air(at, "lowpass", 3200, .26, .014); }, clap = at => { for (const k of [0, .011, .022]) air(at + k, "bandpass", 1650, k > .02 ? .42 : .24, k > .02 ? .11 : .012, {q:1.1}); }, hat = (at, k) => air(at, "highpass", 6200, k, .032), tier = () => Math.max(0, Math.round((v - 1) / .14));
     /* the short sounds for the games: at when, p the pitch, v how loud. They need the same switch as the music and are made of the same two parts, a tone and some air */
     const FX = {
-      thud:(at, p, v) => { osc(at, "sine", 150 * p, .95 * v, .17, {to:44 * p, g:.1}); air(at, "lowpass", 620 * p, .5 * v, .06); },
+      thud:(at, p, v) => { osc(at, "sine", 150 * p, .95 * v, .17, {to:44 * p, g:.1}); air(at, "lowpass", 620 * p, .5 * v, .06); osc(at, "triangle", 540 * p, .7 * v, .08, {to:190 * p}); air(at, "bandpass", 1300 * p, .9 * v, .045, {to:600 * p}); },
       whoosh:(at, p, v) => air(at, "bandpass", 420 * p, .85 * v, .2, {a:.09, to:3000 * p, q:1.3}),
       splash:(at, p, v) => { air(at, "lowpass", 5200 * p, .7 * v, .42, {a:.008, to:480 * p, q:.7}); osc(at, "sine", 210 * p, .5 * v, .12, {to:70 * p}); for (const [w, f] of [[.17, 760], [.27, 1020], [.36, 620]]) osc(at + w, "sine", f * p, .16 * v, .06, {to:f * 1.9 * p, a:.006}); },
       bonk:(at, p, v) => { osc(at, "triangle", 560 * p, .8 * v, .11, {to:300 * p, g:.04}); osc(at, "square", 1130 * p, .12 * v, .03, {to:620 * p}); osc(at + .012, "sine", 250 * p, .5 * v, .15, {to:190 * p}); },
@@ -90,7 +90,7 @@
       rip:(at, p, v) => { for (let i = 0; i < 13; i++) air(at + i * .017 * (1 - i * .012), "bandpass", (1300 + i * 260) * p, (.4 + i * .03) * v, .013, {q:.8}); air(at + .19, "highpass", 3000 * p, .3 * v, .07); },
       squeak:(at, p, v) => { osc(at, "sine", 920 * p, .3 * v, .07, {to:1760 * p, a:.012}); osc(at + .1, "sine", 1500 * p, .28 * v, .1, {to:1010 * p, a:.012, shake:34, deep:.05}); },
       glass:(at, p, v) => { air(at, "highpass", 4300 * p, .75 * v, .07); [2210, 2790, 3560, 4410, 5230, 3010].forEach((f, i) => osc(at + .012 + i * .034, "sine", f * p, .17 * v, .13 + (i % 3) * .06, {a:.002})); air(at + .1, "highpass", 5600, .22 * v, .17); },
-      boing:(at, p, v) => { osc(at, "triangle", 150 * p, .85 * v, .46, {to:380 * p, g:.16, shake:13, deep:.17}); osc(at, "square", 300 * p, .08 * v, .3, {to:760 * p, g:.16, shake:13, deep:.17, low:1800}); }};
+      boing:(at, p, v) => { osc(at, "triangle", 150 * p, .85 * v, .46, {to:380 * p, g:.16, shake:13, deep:.17}); osc(at, "square", 300 * p, .22 * v, .34, {to:760 * p, g:.16, shake:13, deep:.17, low:2200}); }};
     function fx(k, o){ if (!FX[k] || !C || C.state !== "running" || !fxo || document.hidden || !loud()) return false; o = o || {}; bus = fxo; try { FX[k](C.currentTime + .004, o.pitch || 1, Math.min(1.2, o.vol === undefined ? 1 : o.vol)); } catch (_) {} bus = null; return true; }
     /* the bass: the low note for a big speaker, and the same note an octave up with an edge, because a phone plays nothing under 300 */
     const bass = (at, k, vol, d, top) => { osc(at, "sawtooth", Hz(k), vol, d, {low:top * .4, lowTo:240, q:3}); osc(at, "square", Hz(k + 12), vol * .42, d, {low:top, lowTo:620, q:4}); osc(at, "sawtooth", Hz(k + 24) * 1.004, vol * .16, d * .8, {low:top * 1.4, lowTo:900, q:2}); };
