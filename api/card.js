@@ -95,6 +95,9 @@ function dare(q){
   return {title:t.replace("Question", "I made it to question") + ". Beat it.", text:g.name + ". " + g.text, alt:g.name + ". " + t + ". Beat it.", id:"dare-" + (q.lg || "any") + "-" + q.k + "-" + n + (q.fast ? "f" : ""), pic:{k:q.k, name:g.name, big:String(s[0]), unit:s[1], lg:q.lg}, keep:WEEK};
 }
 
+/* the chat's board of today's Scramble (/scramble?b=1#r=...): who is on it stands behind the # and never comes here, so everybody gets the same words and one finished picture (exile-server/tools/site/og/board.mjs) */
+const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=1", keep:3600});
+
 /* ---------- which one is asked for. Everything that is not exactly an id, a league or a number is nothing ---------- */
 const ID = /^\d{1,12}$/, LG = /^(nfl|nba)$/, WHAT = {reel:play, player, game, team, versus:fight};
 function wanted(q){
@@ -102,6 +105,7 @@ function wanted(q){
   if (page === "reel"){ const m = /^(\d{1,12})\.(\d{1,4}[bs]?|star)$/.exec(q.get("p") || ""); return m ? on({f:play, game:m[1], n:m[2], go:{p:m[0], league:lg || "nfl"}}) : null; }
   if (page === "player" && ID.test(id)) return ID.test(q.get("vs") || "") ? on({f:fight, a:id, b:q.get("vs"), go:{id, league:lg || "nfl", vs:q.get("vs")}}) : on({f:player, id, go:{id, league:lg || "nfl"}}); if (page === "game" && ID.test(id)) return ID.test(q.get("man") || "") ? on({f:night, id, man:q.get("man"), go:{id, league:lg || "nfl", man:q.get("man")}}) : on({f:game, id, go:{id, league:lg || "nfl"}});
   if (page === "team" && /^[A-Za-z]{2,5}$/.test(q.get("t") || "")){ const t = q.get("t").toUpperCase(); return on({f:team, t, go:{t, league:lg || "nfl"}}); } if (page === "versus" && ID.test(q.get("a") || "") && ID.test(q.get("b") || "")) return on({f:fight, a:q.get("a"), b:q.get("b"), go:{a:q.get("a"), b:q.get("b"), league:lg || "nfl"}});
+  if (page === "scramble" && q.has("b")) return {page, f:board, go:{b:"1"}};
   if (Object.hasOwn(DARES, page) && /^\d{1,4}$/.test(q.get("beat") || "")){ const fast = page === "higher" && q.get("m") === "fast"; return {page, f:dare, k:page, lg, fast, beat:Number(q.get("beat")), go:{...(lg ? {league:lg} : {}), ...(fast ? {m:"fast"} : {}), beat:Number(q.get("beat"))}}; } return null;
 }
 /* the same out of the name of a picture */
@@ -126,7 +130,7 @@ export default {
       if (!jpg && !(c && head)) return new Response(null, {status:302, headers:{...H, Location:usual[2], "Cache-Control":"public, max-age=30", "Vercel-CDN-Cache-Control":"max-age=30"}});
       return new Response(jpg, {headers:{...H, "Content-Type":"image/jpeg", "Cache-Control":"public, max-age=" + c.keep, "Vercel-CDN-Cache-Control":"max-age=" + c.keep}});
     }
-    const [title, text, pic, alt] = c ? [c.title, c.text, SITE + "/api/card?pic=" + c.id + "-" + number(LOOK, c.pic) + ".jpg", c.alt] : usual, keep = !c ? 15 : Math.min(c.keep, 3600);
+    const [title, text, pic, alt] = c ? [c.title, c.text, c.img || SITE + "/api/card?pic=" + c.id + "-" + number(LOOK, c.pic) + ".jpg", c.alt] : usual, keep = !c ? 15 : Math.min(c.keep, 3600);
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>

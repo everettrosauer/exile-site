@@ -52,3 +52,7 @@ html.calm .nt *{animation:none!important} @media (prefers-reduced-motion:reduce)
 .nt-who{display:grid;gap:11px;justify-items:stretch} .nt-who__f{justify-self:center} .nt-who__f .guy{display:block;width:112px;height:112px}
 /* two have won and two wear a hat: four faces fit into the card */
 .nt-end{grid-template-columns:minmax(0,1fr)} .nt-end__f{max-width:100%} .nt-end__f span{min-width:0} .nt-end__f:is(.is-4,.is-5){gap:10px} .nt-end__f.is-4 .guy{width:74px;height:74px} .nt-end__f.is-5 .guy{width:60px;height:60px} .nt-end__f.is-4 .is-low .guy{width:54px;height:54px} .nt-end__f.is-5 .is-low .guy{width:44px;height:44px}
+/* the sheet for the television, and the question before the midnight questions go away: one drawing on top */
+.nt-tvp{display:block;width:116px;margin:0 auto} .nt-tvp svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px rgba(2,6,32,.45))} .nt-tvs{text-align:center;text-wrap:balance} .nt-tvg{display:grid;gap:15px;margin-top:6px}
+/* the room before the scripts are there, it stands in party.html: a couch, a lamp, your seat */
+.nt[aria-busy="true"] .nt-side{min-height:210px;align-content:start} .nt-1st{position:absolute;inset:0;width:100%;height:100%} .nt-1st__u{animation:nt1st 1.6s ease-in-out infinite;will-change:transform} @keyframes nt1st{50%{transform:translateY(-7px)}} @media (prefers-reduced-motion:reduce){.nt-1st__u{animation:none}}

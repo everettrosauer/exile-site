@@ -3,6 +3,8 @@
 @media (max-width:899px){:root[data-theme="night"]{--tabs:calc(74px + env(safe-area-inset-bottom,0px))}}      /* arena.css sets this for phones too, but its night rule is stronger and puts it back to 0 */
 .gtop{display:grid;gap:12px} .gtop>*{min-width:0} .gtop__t{display:flex;align-items:center;justify-content:space-between;gap:12px} .gtop__t .tags{margin:0} .gtop__t .tag2 b{font:800 1.04rem/1 var(--num);font-variant-numeric:tabular-nums}
 .ar .gtop h1{font-size:clamp(2.7rem,13.4vw,4.4rem)}
+/* New Year's Eve (nye-shelf.js has the rest of it): the empty box, as high as the shelf will be. games.html opens it, and only until Friday, January 1, 6 am */
+.nys{position:relative;min-height:24.85rem;border-radius:28px;overflow:hidden;background:radial-gradient(70% 60% at 50% 118%,rgba(255,190,90,.5),transparent 70%),linear-gradient(180deg,#050A33,#13208A 62%,#2F46DE);box-shadow:inset 0 0 0 2px rgba(255,210,94,.75),0 6px 0 #040826,0 26px 36px -20px rgba(2,6,32,.95);color:#fff} .nys[hidden]{display:none} @media (min-width:1000px){.nys{grid-column:1/-1}} @media (min-width:1200px){.nys{min-height:20.8rem}}
 .nx__skel{height:229px;border-radius:28px} .punch__skel{height:347px;border-radius:26px} .ko__skel{height:187px;border-radius:26px} @media (min-width:389px){.punch__skel{height:328px}} @media (min-width:600px){.nx__skel{height:203px}} .gw__skel{height:104px;border-radius:26px} .gs__skel{height:104px;border-radius:22px} #g-around:empty{min-height:91px}
 .hd__n{flex:none;padding-bottom:3px;font-size:.82rem;font-weight:600;color:#D3DCFF}
 
