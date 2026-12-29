@@ -5,7 +5,7 @@
                    what changed since the last time moves, quick: nothing moves. out: he sits on the island already
      C.sign("does the dishes")      the board over the island. {sign: fn} in show(): what a tap on it does
      await C.fall(k)      the tide, for the one who is out
-     CRANE.demo(node, cards, people, {sign: fn})      five friends and tonight's cards, again and again while somebody looks. The rule of the game without a word
+     CRANE.demo(node, cards, people, {sign: fn, end: fn})      end(root, man): what comes after the tide, a promise. Five friends and tonight's cards, again and again while somebody looks. The rule of the game without a word
    Places are worked out here, the moving is done by the browser (transform and opacity only). Asked for less motion? Then everything simply stands where it belongs. */
 (function(){
   "use strict"; if (window.CRANE) return;
@@ -67,7 +67,7 @@
     const C = show(box, o), men = (who || CAST).slice(0, 5); let on = true, seen = true, rounds = 0; const io = window.IntersectionObserver ? new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }) : null; if (io) io.observe(box);
     const state = (step, r, out) => { const done = new Set(ORDER.slice(0, Math.max(0, step)).map(x => x.join())); return {men:men.map(([name, id], i) => { const plan = PLAN[(i + r) % 5], who_ = (i + r) % 5, tiles = [0, 1, 2].map(j => { const l = cards.length ? cards[(i * 3 + j * 2 + r) % cards.length] : null; return {id:r + "." + j, l, s:(i + j) % 2 ? "b" : "a", st:done.has(who_ + "," + j) ? (plan[j] ? "hit" : "miss") : step < 0 ? "hid" : "wait"}; }), hits = tiles.filter(t => t.st === "hit").length, end = step >= ORDER.length; return {k:name, name, p:{id, name, look:LOOK[name], crown:end && hits === 3}, tiles, mood:end ? (hits === 1 ? "panic" : "happy") : hits > 1 ? "smug" : "hope", tag:end && hits === 1 ? "last" : ""}; }), out}; };
     const rest = () => { C.set(state(ORDER.length, 0, "Jake"), true); }; if (calm()){ rest(); return {stop:() => C.stop(), sign:C.sign}; }
-    (async () => { while (on && box.isConnected && rounds < 3){ const r = rounds++; C.set(state(-1, r), rounds === 1); await nap(rounds === 1 ? 900 : 1500); if (!on) return; C.set(state(0, r)); await nap(900); for (let s = 1; s <= ORDER.length; s++){ while ((!seen || document.hidden) && on) await nap(400); if (!on || !box.isConnected) return; C.set(state(s, r)); await nap(s > 11 ? 520 : 300); } await nap(700); if (!on) return; const low = state(ORDER.length, r).men.find(m => m.tag === "last"); if (low) await C.fall(low.k); await nap(2600); } })();
+    (async () => { while (on && box.isConnected && rounds < 3){ const r = rounds++; C.set(state(-1, r), rounds === 1); await nap(rounds === 1 ? 900 : 1500); if (!on) return; C.set(state(0, r)); await nap(900); for (let s = 1; s <= ORDER.length; s++){ while ((!seen || document.hidden) && on) await nap(400); if (!on || !box.isConnected) return; C.set(state(s, r)); await nap(s > 11 ? 520 : 300); } await nap(700); if (!on) return; const low = state(ORDER.length, r).men.find(m => m.tag === "last"); if (low) await C.fall(low.k); await nap(900); if (!on) return; if (low && o && o.end) await o.end(C.root, low); else await nap(1700); } })();
     return {stop:() => { on = false; if (io) io.disconnect(); C.stop(); }, rest, sign:C.sign};
   }
   const LOOK = {Maya:{h:"phones"}, Jake:{h:"cap"}, Priya:{h:"leaf"}, Theo:{h:"spin"}, Dre:{h:"back"}};

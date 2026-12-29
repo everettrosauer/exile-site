@@ -100,7 +100,7 @@ function dare(q){
 const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=1", keep:3600});
 
 /* a table for one night (/tonight?last=1#r=...): the number is one of the signs in tonight-brain.js, never a word from the address. Who sits there stands behind the #. One finished picture for every sign (exile-server/tools/site/og/tonight.mjs) */
-const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"Three round friends stand on towers of player blocks at night, a fourth one sits on a tiny island under a wooden sign: last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=1", keep:WEEK});
+const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"A cartoon of a round friend who was last tonight. Last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=2", keep:WEEK});
 
 /* ---------- which one is asked for. Everything that is not exactly an id, a league or a number is nothing ---------- */
 const ID = /^\d{1,12}$/, LG = /^(nfl|nba)$/, WHAT = {reel:play, player, game, team, versus:fight};
