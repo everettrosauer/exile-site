@@ -42,6 +42,7 @@
   const ages = async (D, t) => { if (D.seen[t]) return; D.seen[t] = 1; try { const r = await AR.api("team", {league:D.lg, t}, 6e5); (r.roster || []).forEach(q => { const m = D.men.get(String(q.id)); if (m && !m.age && q.age){ m.age = q.age; m.v = worth(D.lg, m); } }); } catch (_) { D.seen[t] = 0; } };
   const WORD = {"PASS YDS":"passing yards", "RUSH YDS":"rushing yards", "REC YDS":"receiving yards", TKL:"tackles", SACK:"sacks", FG:"field goals", INT:"interceptions"}, TINY = {"PASS YDS":"pass yds", "RUSH YDS":"rush yds", "REC YDS":"rec yds", TKL:"tackles", SACK:"sacks", FG:"field goals", GP:"games", PTS:"points", REB:"rebounds", AST:"assists", BLK:"blocks", STL:"steals"};
   const stat = m => Number(m.v1) ? AR.num(m.v1) + " " + (TINY[m.k1] || String(m.k1).toLowerCase()) : "No numbers yet";
+  const yds = t => / yds$/.test(t) ? [t.slice(0, -4), el("i", "sm__y", " yds")] : [t];      /* three pieces on a small phone have no room for "yds" (trade.css) */
   const has = (m, k) => m.s && m.s[k] !== undefined ? Number(m.s[k]) || 0 : KEY[m.k1] === k || (k === "pts" && m.k1 === "PTS") || (k === "reb" && m.k1 === "REB") || (k === "ast" && m.k1 === "AST") ? Number(m.v1) || 0 : 0;
 
   /* ---------- a trade: {lg, a, b, A, B}. A is what team a gives: player ids, F and S for picks ---------- */
@@ -101,7 +102,7 @@
     const top = o.pick ? btn("", "st__t", () => o.pick(s)) : h("div", "st__t"); top.append(ART.mark(t, x.lg, s === "b"), h("span", null, AR.big("", T.nick + " get"), el("small", null, o.pick ? "Change" : T.city))); if (o.pick){ top.append(ico("chev"), sr(" the team")); } n.append(top);
     const box = h("div", "st__m"); if (!got.length){ const e = o.pick ? btn("", "st__no", () => o.empty(other(s))) : h("div", "st__no"); e.append(empty(x.lg, !!o.pick)); if (o.pick) e.setAttribute("aria-label", "The " + T.nick + " get nobody yet. Pick " + a1(from, x.lg)); else e.append(el("span", null, "Nothing at all")); box.append(e); }
     got.forEach((i, k) => { const m = D.men.get(i), c = h(o.drop ? "button" : "div", "sm"), a = change(h("span", "sm__a"), shirt(D, i, PICK[i] ? from : t, true), o.fresh === i && !PICK[i] ? shirt(D, i, from, true) : null), nm = PICK[i] ? PICK[i][0] : m ? m.last : "Gone";
-      if (o.enter && !AR.CALM.matches) c.style.setProperty("--i", k); c.append(a, h("span", "sm__p", AR.big("", nm), el("small", null, o.quiz ? (m ? stat(m) : "A draft pick") : "Worth " + val(D, i)))); if (o.drop){ c.type = "button"; c.append(h("span", "sm__x", ico("x")), sr(" Send back")); c.addEventListener("click", () => o.drop(other(s), i)); } box.append(c); });
+      if (o.enter && !AR.CALM.matches) c.style.setProperty("--i", k); c.append(a, h("span", "sm__p", AR.big("", nm), h("small", null, ...(o.quiz ? m ? yds(stat(m)) : ["A draft pick"] : ["Worth " + val(D, i)])))); if (o.drop){ c.type = "button"; c.append(h("span", "sm__x", ico("x")), sr(" Send back")); c.addEventListener("click", () => o.drop(other(s), i)); } box.append(c); });
     n.append(box); return n;
   }
 

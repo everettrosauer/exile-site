@@ -1,7 +1,7 @@
 /* What stands where on /group, and why. A group is a home and not a feed: whoever opens it on a Tuesday at noon wants something else than on a Sunday at kickoff. This file knows the
    moment, says in two short sentences where I stand, what has changed since I was here, and which parts of the page are open. Everything else is one line that opens on a tap.
      ORDER.moment(f)          the name of the moment, one of the keys of TABLE
-     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js)}
+     ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js), scr: today's Scramble is there (group.js)}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
      f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), ended: that board is over by now, old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
@@ -26,7 +26,7 @@
     idle:["tonight", "pot", "table"],               /* nothing on: what the group does together today */
     early:["do", "tonight", "road"]                 /* the board closed before anybody in here had a pick: something to play until the next one, and what is coming */
   };
-  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "early", "fresh"], ASK = {alone:0, early:0, idle:1, ready:1}, AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
+  const CHAPTERS = [["table", ["race", "week", "table"]], ["road", ["road", "past", "won"]], ["fun", ["tonight", "stakes", "isle", "pot", "rivals", "do"]]], NIGHT = ["todo", "ready", "isle", "after", "idle", "early", "fresh"], ASK = {alone:0, early:0, idle:1, ready:1}, PLAY = ["idle", "early"], AWAY = 10 * H, one = n => String(n).split(" ")[0], s_ = (n, w) => n + " " + w + (n === 1 ? "" : "s"), pc = c => Math.round(c * 100) + "%";
   const list = (L, max) => { const l = L.length > (max || 3) ? L.slice(0, (max || 3) - 1).concat(L.length - (max || 3) + 1 + " more") : L; return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " and " + l[l.length - 1]; };
 
   function moment(f){
@@ -40,6 +40,7 @@
     const m = f.me; if (m && !f.on && !f.hush && !f.champion && k !== "alone" && (m.zone === "out" || ["cut", "ghost", "exile"].includes(m.how))) now.splice(0, now.length, ...["isle"].concat(now.filter(x => x !== "isle")).slice(0, 3));      /* whoever went home lives on the island, and that is where their page starts: last words, the ghosts, the way back. Once games are on the line comes first */
     if (soon && k !== "hush" && !now.includes("tonight")){ if (NIGHT.includes(k)) now.unshift("tonight"); else now.splice(1, 0, "tonight"); } if (o.fight && k !== "hush" && !now.includes("rivals")) now.splice(Math.min(2, now.length), 0, "rivals");
     if (o.herald && k in ASK && !now.includes("herald")) now.splice(ASK[k], 0, "herald");      /* whoever runs the group has not let Exile into their real chat yet: asked where nothing is in a hurry, right after the group was made and between two boards */
+    if (o.scr && PLAY.includes(k) && !now.includes("scr")) now.splice(now[0] === "isle" || (soon && now[0] === "tonight") ? 1 : 0, 0, "scr");      /* nothing to pick: the tiny games of today are what the whole group can do together right now. A show that starts soon and the island go first */
     const up = now.filter(x => has(x) && mine[x] !== 0); return {k, now:up, rest:CHAPTERS.map(([c, L]) => [c, L.filter(x => has(x) && !up.includes(x))]), open:x => up.includes(x) || !!o.all || mine[x] === 1};
   }
 
@@ -65,15 +66,15 @@
       const left = m.left === undefined ? "" : m.left ? s_(m.left, "pick") + " to go." : "All your picks are done.", ch = m.chance === null || m.chance === undefined ? "" : pc(m.chance);
       if (m.zone === "out" && f.jury) return out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "On the island", "Only one of them gets out alive. The next run starts with everybody, you too.", "hope");      /* the last round: nobody gets back in */
       if (m.zone === "out") return m.picked ? out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "Lost at sea", (ch ? ch + " to get back in. " : back + " ") + left, "hope") : out("sea", "Still in exile", "You never picked, so you stay a while.", "sleep");
-      if (!m.picked) return out("red", "No picks", "No picks is a ticket to the island.", "sleep");
+      if (!m.picked) return out("red", "No picks", f.b.final ? "No picks, no crown. The next run starts with everybody." : "No picks is a ticket to the island.", "sleep"); if (m.zone === "low" && f.b.final && m.chance > .995) return out("red", "Not this time", "You can't win this one any more. The next run starts with everybody.", "sad");
       if (m.zone === "low") return out("red", "In danger", (ch ? f.b.final ? pc(1 - m.chance) + " to win it. " : ch + " to go home. " : "") + (m.left ? (m.left === 1 ? "Your last pick has to hit." : "One more hit can save you.") : "Now somebody else has to miss."), "panic");
       return m.lead ? out("gold", "On top", (f.b.final ? "Only one gets out alive. " : "Everybody roots against you. ") + left, "smug") : out("blue", m.left ? "Safe for now" : "Looking good", (ch && !f.b.final && m.chance >= .05 ? ch + " to go home. " : f.b.final ? "Only one gets out alive. " : "") + left, "happy");
     }
     if (m.zone === "out" && f.jury) return out("sea", "On the island", f.vote === "in" ? "Your vote is in. Nobody knows until the first game." : "This is the last round. Your vote is what counts.", "hope");      /* nobody gets back in here, but whoever is out has a vote (jury.js) */
     if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
     if (!m.picked && f.can){
-      if (soon < 3 * H) return out("red", "Last call", f.pen ? "Your 3 are missing." : "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
-      return f.fresh ? out("blue", "You're in", "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? f.house && f.house.line || "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
+      if (soon < 3 * H) return out("red", "Last call", f.pen ? "Your 3 are missing." : f.b.final ? "No picks, no crown." : "No picks is a ticket to the island.", "panic"); const w = zz.filter(n => n !== "You");
+      return f.fresh ? out("blue", "You're in", f.b.final ? "Tap 3 picks. One of you wins it all." : "Tap 3 picks. The worst scores get exiled.", "happy") : out("blue", !f.picked ? "The board is up" : "No picks yet", !f.picked ? "Nobody has picked. Go first." : !w.length ? f.house && f.house.line || "Everybody is waiting for you." : f.picked + " of " + f.players + " are in. You and " + list(w) + " are not.", "sleep");
     }
     const home = f.b.final ? "Only one gets out alive." : f.cut === 1 ? "One of you goes home." : f.cut + " of you go home.";
     return m.picked ? f.house && f.house.set ? out("ok", "Full house", f.house.all + " " + home, "smug") : out("ok", "You're set", f.house && f.house.line ? f.house.line : zz.length ? list(zz) + (zz.length > 1 ? " are" : " is") + " still asleep." : "Everybody is in. " + home, "smug") : out("blue", "Too late", "This board is closed for new picks.", "sad");

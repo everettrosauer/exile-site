@@ -95,7 +95,7 @@
   }
   /* still in: the others vote, and asking nicely is allowed */
   function asks(R, M){
-    const go = btnIco("send", "Beg for votes", "btn btn--loud btn--wide is-go ju__go", () => begging(R, M)); go.dataset.jk = "go"; const t = R.nba && AR.day(Date.parse(R.until)) === AR.day() ? new Date(R.until).getHours() > 16 ? "The island votes tonight." : "The island votes today." : "The island is voting.";
+    const go = btnIco("send", "Beg for votes", "btn btn--loud btn--wide ju__go", () => begging(R, M)); go.dataset.jk = "go"; const t = R.nba && AR.day(Date.parse(R.until)) === AR.day() ? new Date(R.until).getHours() > 16 ? "The island votes tonight." : "The island votes today." : "The island is voting.";
     const line = () => "I'm in the last round and I need votes. Join " + R.g.name + ": you start on the island, and the island has a vote.", bring = M.o.url ? AR.shareBtn("", "ju__i", {url:M.o.url, text:line}) : null; if (bring) bring.append(h("span", null, el("b", null, "Bring somebody who votes for you"), el("small", null, "New friends start on the island. With a vote.")), ico("next"));
     return [place({at:.84, ground:.46, bare:true, roof:20}), h("div", "ju__a", head(M.o, t, R.n ? R.n + " of " + R.of + " have. The favorite wins every tie." : "Nobody has yet. The favorite wins every tie."), pot(R.n ? "is-full" : "is-sleepy")), h("div", "ju__c", papers(R), h("p", null, h("span", null, R.n === R.of ? "Everybody has voted. " : "", "The votes are read " + at_(R) + "."))), go, bring];
   }
