@@ -7,6 +7,7 @@
        by: the host, a place in names. w: who won and who came last. votes: one ballot for each name, one place for each award that is voted on. t: seconds, for "the later one counts"
        seal: the show. pos 0 nobody has started it, 1 the curtain, then two steps for each award (the envelope, the winner), AW.end(f) the wall. res: what was in the envelopes when it started,
        so a late ballot never changes a winner in the middle of the show, and every phone opens the same envelopes. g goes up when the host opens the ballots again
+       club: {code, sign, by, t} or nothing: the Knockout group somebody started for this league after the show (by: a place in names). The first one counts. It is a tenth part of the link and only there when it is needed
      AW.join(a, b)              what two phones know becomes one, whatever order it comes in: the later ballot of a name, the later pick of the host, the show that is further on
      AW.count(f)                [{k, list:[{i, n}], win:[i, ..], n}] in the order of the show. The most votes win, and a tie is a tie: everybody who has the most gets it.
                                 Under three ballots the host breaks it, or two people could never decide anything
@@ -61,16 +62,17 @@
   const ballot = b => b.v.map(c36).join("") + b.t.toString(36), sealed = s => !s ? "" : s.res ? [s.g, s.pos, s.t, s.n].map(x => x.toString(36)).join(".") + "." + s.res.map(l => l.map(x => c36(x.i) + c36(x.n)).join("")).join("-") : s.g ? s.g.toString(36) : "";
   function pack(f){
     const w = [0, 1].filter(k => f.w[k]).map(k => k + c36(f.w[k][0]) + f.w[k][1].toString(36)).join("."), v = Object.keys(f.votes).map(Number).sort((a, b) => a - b).map(i => c36(i) + ballot(f.votes[i])).join(",");
-    const body = to64([f.id, (f.yr - 2000).toString(36), c36(f.by), f.league, f.names.join(","), f.cats.map(c36).join(""), w, v, sealed(f.seal)].join(";")); return "1" + body + check(body);
+    const body = to64([f.id, (f.yr - 2000).toString(36), c36(f.by), f.league, f.names.join(","), f.cats.map(c36).join(""), w, v, sealed(f.seal)].concat(f.club ? [f.club.code, f.club.sign, c36(f.club.by), f.club.t.toString(36)].join(":") : []).join(";")); return "1" + body + check(body);
   }
   function open(s){
     s = String(s || "").replace(/^#/, "").replace(/[^A-Za-z0-9_-].*$/s, ""); if (s.length < 24 || s.length > 6000 || s[0] !== "1") return null; const body = s.slice(1, -2); if (check(body) !== s.slice(-2)) return null;
-    const t = from64(body), p = t === null ? [] : t.split(";"); if (p.length !== 9 || !/^[a-z0-9]{4}$/.test(p[0])) return null; const yr = n36(p[1], 99), raw = p[4].split(","), who = names(raw), n = who.length; if (yr === null || n < MIN || raw.length !== n || who.some((x, i) => x !== raw[i]) || (p[3] && league(p[3]) !== p[3])) return null;
+    const t = from64(body), p = t === null ? [] : t.split(";"); if (p.length < 9 || p.length > 10 || !/^[a-z0-9]{4}$/.test(p[0])) return null; const yr = n36(p[1], 99), raw = p[4].split(","), who = names(raw), n = who.length; if (yr === null || n < MIN || raw.length !== n || who.some((x, i) => x !== raw[i]) || (p[3] && league(p[3]) !== p[3])) return null;
     const man = c => { const i = n36(c, n - 1); return c && c.length === 1 ? i : null; }, by = man(p[2]), cats = [...p[5]].map(c => parseInt(c, 36)); if (by === null || cats.length < 3 || cats.length > 12 || cats.some(k => !of(k)) || new Set(cats).size !== cats.length || cats.slice(-2).join() !== "1,0") return null;
     const V = cats.length - 2, w = {}, votes = {}; p[6].split(".").forEach(x => { const m = /^([01])([0-9a-z])([0-9a-z]{1,7})$/.exec(x), i = m && man(m[2]), at = m && n36(m[3], 4e9); if (m && i !== null && at) w[m[1]] = [i, at]; });
     p[7].split(",").forEach(x => { const i = man(x[0]), v = [...x.slice(1, 1 + V)], at = n36(x.slice(1 + V), 4e9); if (i === null || votes[i] || v.length !== V || !at) return; const o = v.map(c => c === "-" ? null : man(c)); if (v.some((c, j) => c !== "-" && o[j] === null)) return; votes[i] = {t:at, v:o}; });
     const f = {id:p[0], yr:2000 + yr, by, league:p[3], names:who, cats, w, votes, seal:{g:0, pos:0}}, z = p[8].split("."); if (z.length === 1) f.seal.g = n36(z[0] || "0", 999) || 0; else {
       const [g, pos, at, num] = [n36(z[0], 999), n36(z[1], end(f)), n36(z[2], 4e9), n36(z[3], MAX)], res = String(z[4]).split("-").map(l => (l.match(/../g) || []).map(x => ({i:man(x[0]), n:n36(x[1], MAX)}))); if (g === null || !pos || !at || num === null || res.length !== cats.length || res.some(l => l.some(x => x.i === null || x.n === null))) return null; f.seal = {g, pos, t:at, n:num, res}; }
+    const m = p[9] === undefined ? null : /^([a-z0-9]{6,12}):([a-z0-9]{0,8}):([0-9a-z]):([0-9a-z]{1,7})$/.exec(p[9]), cb = m && man(m[3]), ct = m && n36(m[4], 4e9); if (p[9] !== undefined && (!m || cb === null || !ct)) return null; if (m) f.club = {code:m[1], sign:m[2], by:cb, t:ct};
     return f;
   }
 
@@ -80,7 +82,8 @@
     const votes = {}, w = {}; [...new Set(Object.keys(a.votes).concat(Object.keys(b.votes)))].sort((x, y) => x - y).forEach(i => { votes[i] = later(a.votes[i], b.votes[i], ballot); });
     [0, 1].forEach(k => { const x = a.w[k], y = b.w[k], z = !x ? y : !y ? x : x[1] !== y[1] ? (x[1] > y[1] ? x : y) : x[0] >= y[0] ? x : y; if (z) w[k] = z; });
     const p = a.seal, q = b.seal; let seal; if (p.g !== q.g) seal = p.g > q.g ? p : q; else if (!p.res || !q.res) seal = p.res ? p : q; else { const s = p.t !== q.t ? (p.t < q.t ? p : q) : sealed(Object.assign({}, p, {pos:1})) <= sealed(Object.assign({}, q, {pos:1})) ? p : q; seal = Object.assign({}, s, {pos:Math.max(p.pos, q.pos)}); }      /* two phones started it: the first one did */
-    return Object.assign({}, a, {votes, w, seal});
+    const c = a.club, d = b.club, club = !c ? d : !d ? c : c.t !== d.t ? (c.t < d.t ? c : d) : c.code <= d.code ? c : d;
+    return Object.assign({}, a, {votes, w, seal}, club ? {club} : null);
   }
 
   /* ---------- the count ---------- */

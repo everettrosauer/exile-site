@@ -48,6 +48,8 @@
 
   /* ---------- two phones become one ---------- */
   const later = (a, b, at) => !a ? b : !b ? a : at(a) !== at(b) ? (at(a) > at(b) ? a : b) : text(a) >= text(b) ? a : b;
+  /* c: the Knockout group somebody started for the whole couch when the night was over (club.js), [code, the sign of whoever did it, their code here, when]. The first one counts. Only there when there is one */
+  const first = (a, b) => !a ? b : !b ? a : a[3] !== b[3] ? (a[3] < b[3] ? a : b) : text(a) <= text(b) ? a : b, club = v => Array.isArray(v) && /^[a-z0-9]{6,12}$/.test(v[0]) && /^[a-z0-9]{0,8}$/.test(v[1]) && /^[a-z0-9]{0,8}$/.test(v[2]) ? [v[0], v[1], v[2], Math.max(0, Math.min(4e12, Math.round(num(v[3]))))] : null;
   const PARTS = [["at", ["a", "at", "j", "r"]], ["nt", ["n"]], ["zt", ["z"]], ["lt", ["l"]]];
   function one(a, b){
     if (!a || !b) return a || b; const out = {}; PARTS.forEach(([t, keys]) => { const cut = x => { const o = {}; keys.forEach(k => { if (x[k]) o[k] = x[k]; }); return o; }, ta = num(a[t]), tb = num(b[t]), x = cut(a), y = cut(b); Object.assign(out, ta !== tb ? (ta > tb ? x : y) : text(x) >= text(y) ? x : y); if (t !== "at" && (ta || tb)) out[t] = Math.max(ta, tb); });
@@ -56,7 +58,7 @@
   function merge(A, B){
     if (!A || !B || A.id !== B.id) return A || B; const m = {}, keys = new Set([...Object.keys(A.m), ...Object.keys(B.m)]); keys.forEach(p => { m[p] = one(A.m[p], B.m[p]); }); let r;
     if (A.r.s === B.r.s){ const x = {}; new Set([...Object.keys(A.r.x), ...Object.keys(B.r.x)]).forEach(i => { x[i] = later(A.r.x[i], B.r.x[i], v => v[1]); }); const mid = Math.max(num(A.r.mid), num(B.r.mid)); r = Object.assign({}, A.r, mid ? {mid} : {}, {g:!A.r.g ? B.r.g : !B.r.g ? A.r.g : text(A.r.g) >= text(B.r.g) ? A.r.g : B.r.g, x}); } else r = A.r.n !== B.r.n ? (A.r.n > B.r.n ? A.r : B.r) : A.r.s > B.r.s ? A.r : B.r;
-    return {id:A.id, b:later(A.b, B.b, v => v[1]), r, m};
+    const c = first(A.c, B.c); return Object.assign({id:A.id, b:later(A.b, B.b, v => v[1]), r, m}, c ? {c} : null);
   }
   /* ---------- the couch itself: what somebody is called, who gets up, what they wear. t: now ---------- */
   /* clothes as a short text, the five places of the closet. Anything else that somebody writes in there falls out */
@@ -69,14 +71,14 @@
   /* who taps what happened: whoever started it, and when they got up the one who sits there the longest */
   const boss = N => N.m[N.b[0]] && !N.m[N.b[0]].z ? N.b[0] : people(N)[0] || "";
   /* always the same text for the same night: calls that belong to a round that is over stay home */
-  const pack = N => { const m = {}; Object.keys(N.m).forEach(p => { const x = N.m[p]; m[p] = x.r === N.r.s ? x : Object.assign({}, x, {a:{}}); }); return text({v:2, id:N.id, b:N.b, r:N.r, m}); };
+  const pack = N => { const m = {}; Object.keys(N.m).forEach(p => { const x = N.m[p]; m[p] = x.r === N.r.s ? x : Object.assign({}, x, {a:{}}); }); return text({v:2, id:N.id, b:N.b, r:N.r, m, c:N.c || undefined}); };
   /* null when it is not one of ours. Never throws, whatever somebody pastes */
   function unpack(t){
     try {
       const o = typeof t === "string" ? JSON.parse(t) : t, r = obj(o && o.r); if (!o || !/^[a-z0-9]{4,12}$/.test(o.id) || !/^[a-z0-9]{4,12}$/.test(r.s) || !["nye", "nfl", "nba"].includes(r.k) || !Array.isArray(r.q) || !r.q.length || r.q.length > 20 || r.q.some(k => !OF[k])) return null; const pc = /^[a-z0-9]{3,8}$/, T = v => Math.max(0, Math.min(4e12, Math.round(num(v)))), n = r.q.length, fit = (i, v, more) => { const b = OF[r.q[i]]; return !b ? false : b.t === "w" ? typeof v === "string" && (pc.test(v) || !!more && v === NOBODY) : Number.isInteger(v) && v >= 0 && v < b.o.length + (more ? 1 : 0); };
       const m = {}; Object.keys(obj(o.m)).filter(p => pc.test(p)).slice(0, 40).forEach(p => { const x = obj(o.m[p]), a = {}; if (x.r === r.s) Object.keys(obj(x.a)).forEach(i => { if (Number(i) < n && fit(i, x.a[i])) a[Number(i)] = x.a[i]; }); const nm = clean(x.n), l = dress(undress(x.l)); if (nm) m[p] = Object.assign({n:nm, j:T(x.j), at:T(x.at), r:String(x.r || "").slice(0, 12), a}, x.z ? {z:x.z === 2 ? 2 : 1} : {}, T(x.nt) ? {nt:T(x.nt)} : {}, T(x.zt) ? {zt:T(x.zt)} : {}, l ? {l} : {}, T(x.lt) ? {lt:T(x.lt)} : {}); });
       const x = {}; Object.keys(obj(r.x)).forEach(i => { const v = r.x[i]; if (i === "e"){ if (Array.isArray(v)) x.e = [v[0] ? 1 : 0, T(v[1])]; } else if (Number(i) < n && Array.isArray(v) && (v[0] === null || fit(i, v[0], true))) x[Number(i)] = [v[0], T(v[1])].concat(v[2] ? [1] : []); }); const g = obj(r.g), G = g.a && g.h ? {id:String(g.id || "").slice(0, 16), a:String(g.a).slice(0, 4), h:String(g.h).slice(0, 4), st:String(g.st || "").slice(0, 30), tot:num(g.tot) || 0} : null;
-      return {id:o.id, b:[String((o.b || [])[0] || "").slice(0, 8), T((o.b || [])[1])], r:Object.assign({n:Math.max(1, Math.min(999, Math.round(num(r.n)))), s:r.s, k:r.k, g:G, q:r.q.slice(), x}, T(r.mid) ? {mid:T(r.mid)} : {}), m};
+      const c = club(o.c); return Object.assign({id:o.id, b:[String((o.b || [])[0] || "").slice(0, 8), T((o.b || [])[1])], r:Object.assign({n:Math.max(1, Math.min(999, Math.round(num(r.n)))), s:r.s, k:r.k, g:G, q:r.q.slice(), x}, T(r.mid) ? {mid:T(r.mid)} : {}), m}, c ? {c} : null);
     } catch (_) { return null; }
   }
 

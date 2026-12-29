@@ -54,7 +54,7 @@
   const PER = n => n < 5 ? n : n < 7 ? 3 : n < 9 ? 4 : n < 11 ? 5 : n < 13 ? 4 : n < 16 ? 5 : 6, PERW = n => n < 9 ? n : n < 17 ? Math.ceil(n / 2) : Math.min(10, Math.ceil(n / 3));
   function room(L, o){
     css(); draw(); o = o || {}; const n = h("div", "chr" + (o.cls ? " " + o.cls : "") + (o.fresh ? " is-fresh" : "")), S = L.map(seat); let was = 0;
-    const lay = () => { const w = n.clientWidth || (innerWidth > 900 ? 700 : 360), per = (w > 560 ? PERW : PER)(S.length); if (per === was) return; was = per; const R = Math.max(1, Math.ceil(S.length / per)), rows = []; let k = 0; for (let r = 0; r < R; r++){ const c = Math.floor(S.length / R) + (r < S.length % R ? 1 : 0); rows.push(h("span", "chr__r", ...S.slice(k, k + c))); k += c; } n.style.setProperty("--per", per); n.replaceChildren(...rows); };
+    const lay = () => { const w = n.clientWidth || (innerWidth > 900 ? 700 : 360), per = (w > 560 ? PERW : o.per || PER)(S.length); if (per === was) return; was = per; const R = Math.max(1, Math.ceil(S.length / per)), rows = []; let k = 0; for (let r = 0; r < R; r++){ const c = Math.floor(S.length / R) + (r < S.length % R ? 1 : 0); rows.push(h("span", "chr__r", ...S.slice(k, k + c))); k += c; } n.style.setProperty("--per", per); n.replaceChildren(...rows); };
     lay(); if (window.ResizeObserver) new ResizeObserver(lay).observe(n); n.seats = S; n.setAttribute("role", "group"); n.setAttribute("aria-label", o.label || "The seats"); return n;
   }
 
@@ -126,8 +126,8 @@
   /* somebody opens the link: the chairs come first, and one of them has their name on it */
   function who(node, o){
     css(); const inn = o.men || [], T = AR.loud(el("h1", "chw__h"), "Which one is you?"), by = o.by || "A friend"; let busy = false;
-    const R = room(o.c.map(n => { const m = inn.find(x => same(n, x.name)); return m ? {n, p:m} : {n, say:"I am " + n, tap:(s, x) => { if (busy) return; busy = true; sit(s, {id:(o.me && o.me.id) || "you", me:true}, "smug"); card.classList.add("is-done"); s.classList.add("is-me"); T.textContent = "Hey " + n + "."; AR.speak("Hey " + n + ". Your seat is yours."); setTimeout(() => o.done(n), calm() ? 250 : 1150); }}; }), {fresh:true, label:"The seats. Tap the one with your name"});
-    const free = o.c.filter(n => !inn.some(m => same(n, m.name))).length, card = h("section", "chw", h("div", "chw__t", T, h("p", "sub", el("b", null, by), " saved you a seat in ", el("b", null, o.group), ".")), R, h("p", "chw__s", inn.length > 1 ? inn.length + " are in. " + (free === 1 ? "One seat is empty." : free + " seats are empty.") : "Tap your seat. Then pick 3 and you're in."), btn("I'm somebody else", "linkbtn chw__o", () => { if (!busy) o.done(""); })); node.replaceChildren(card);
+    const R = room(o.c.map(n => { const m = inn.find(x => same(n, x.name)); return m ? {n, p:m} : {n, say:"I am " + n, tap:(s, x) => { if (busy) return; busy = true; sit(s, {id:(o.me && o.me.id) || "you", me:true}, "smug"); setTimeout(() => AR.confetti(70), calm() ? 0 : 420); card.classList.add("is-done"); s.classList.add("is-me"); T.textContent = "Hey " + n + "."; AR.speak("Hey " + n + ". Your seat is yours."); setTimeout(() => o.done(n), calm() ? 250 : 1150); }}; }), {fresh:true, per:n => n === 4 && innerHeight > 600 ? 2 : PER(n) /* four small seats in a row left half of a phone empty */, label:"The seats. Tap the one with your name"});
+    const card = h("section", "chw", h("div", "chw__t", T, h("p", "sub", el("b", null, by), " saved you a seat in ", el("b", null, o.group), ".")), R, h("p", "chw__s", "Tap your name. Pick 3. Don't come last."), btn("I'm somebody else", "linkbtn chw__o", () => { if (!busy) o.done(""); })); node.replaceChildren(card);
   }
 
   /* three picks are lying on the chair already */
