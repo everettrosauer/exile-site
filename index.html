@@ -74,13 +74,14 @@
       <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
       <p class="sub">Free game for your group chat. <span class="pitch__w">Worst picks go home every week.</span></p>
       <a class="btn is-go btn--loud pitch__go" href="/knockout?start=1">Start a group</a>
-      <div class="seats" id="seats"></div>
     </div>
     <div class="pitch__show">
       <!-- what Exile is, in seven seconds: eight friends, a red line, two of them fall (fight.js, start.js asks for it. The box has a first picture in plain css) -->
+      <h2 class="pitch__h">Bad picks? You <em>go home</em>.</h2>
       <div class="fight" id="fight"></div>
-      <div class="pitch__card" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
-      <p class="pitch__more"><button class="linkbtn" type="button" id="how" hidden>How it works</button><span>Free. No money. 18 and over.</span></p>
+      <div class="pitch__card is-one" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
+      <div class="seats" id="seats"></div>
+      <p class="pitch__more"><span>Free. No money. 18 and over.</span></p>
     </div>
   </section>
 
@@ -123,15 +124,6 @@
       </span>
       <span class="pfs__say"><b id="perf-say">Spin a team and ten years. Take one legend. Do it five times.</b> <span>Your chat gets the same spins. Worst record gets exiled.</span></span>
     </a>
-  </section>
-
-  <section class="week is-new" id="week" aria-labelledby="week-h">
-    <div class="hd"><h2 id="week-h" tabindex="-1">How a week goes</h2></div>
-    <ol class="films" id="steps" tabindex="0" aria-labelledby="week-h">
-      <li class="s3 pan"><div class="s3__pic" id="s-pick" aria-hidden="true"></div><h3><b>1</b>Pick 3</h3><p>Three players, over or under. Real lines, free picks.</p></li>
-      <li class="s3 pan"><div class="s3__pic" id="s-line" aria-hidden="true"></div><h3><b>2</b>Watch the line</h3><p>Hits move you up. Misses pull you down.</p></li>
-      <li class="s3 pan s3--out"><div class="s3__pic" id="s-out" aria-hidden="true"></div><h3><b>3</b><span>Jake got <em>exiled</em></span></h3><p>Sorry, Jake. Best score in exile gets back in.</p></li>
-    </ol>
   </section>
 
   <section class="crew" id="crew" aria-labelledby="crew-h">

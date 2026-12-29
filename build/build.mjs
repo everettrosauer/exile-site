@@ -53,6 +53,7 @@ const stamp = (t, f) => t.replace(NAME, (m, q, n) => P.has(n) ? q + "/" + n + "?
 const S = new Map(code.map(f => [f, stamp(T.get(f), f)]));
 for (const m of lost) note(m + ", which is not there. The name stays as it is.");
 for (const [f, t] of T) for (const m of t.matchAll(/"\/" \+ \w+ \+ "\.(?:js|css)"/g)) note(f + " puts a name together (" + m[0] + "). That file goes without a print, so it is asked for again every time.");
+for (const [f, t] of T) if (/\.js$/.test(f)) for (const m of t.matchAll(/\/(?:\\\.)?(?:css|js)\$\/\.test\(|\.endsWith\("\.?(?:css|js)"\)/g)) note(f + " asks how a file's name ends (" + m[0] + "). Behind the name stands a print now (/x.css?v=1a2b3c4d), so this says no.");      /* race.js, December 28, 2026: its style sheet came as a script */
 
 /* ---------- out ---------- */
 fs.rmSync(OUT, {recursive:true, force:true}); fs.mkdirSync(OUT, {recursive:true});
