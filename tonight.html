@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pick 3 with friends tonight, no sign up | Exile</title>
+<meta name="description" content="A free pick game for one night with friends. One link, everybody picks 3 real NFL and NBA player lines, nobody signs up, and the last one does the dishes.">
+<link rel="canonical" href="https://www.joinexile.com/tonight">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Pick 3. Last one does the dishes.">
+<meta property="og:description" content="One link for tonight. Everybody picks 3, nobody signs up.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/tonight.jpg?v=1">
+<meta property="og:image:alt" content="Three round friends stand on towers of player blocks over the sea at night, the first one with a crown. A fourth sits on a tiny island. A wooden sign says: last one does the dishes.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/tonight.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/tonight#app","name":"Tonight by Exile","url":"https://www.joinexile.com/tonight","description":"A free pick game for one night with friends. One link, everybody picks 3 real NFL and NBA player lines, nobody signs up, and the last one does the dishes.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/tonight.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/tonight#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Tonight","item":"https://www.joinexile.com/tonight"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main tng">
+  <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <section class="tng-top" id="t-top">
+    <script>/* a link or a table that is there already gets no row for a new sign. For everybody else its place is kept from the first paint on (tonight.js, "going") */(function(d){var g=/[#&][rg]=/.test(location.hash);try{var m=JSON.parse(localStorage.getItem("exile_tonight")||"{}");g=g||!!(m.last&&m.t&&m.t[m.last])||/"p":\[/.test(localStorage.getItem("exile_tonight_in")||"")}catch(e){}if(!g)d.classList.add("tng-new")})(document.documentElement);</script>
+    <div class="tng-h"><div class="tags" id="t-tags"><span class="tag2">Tonight</span></div><h1 id="t-h">Pick 3. Last one <b>does the dishes.</b></h1><p class="sub" id="t-sub">One link for the chat. Nobody signs up.</p><div class="tng-sign" id="t-sign"></div></div>
+    <div class="tng-box" id="t-scene"></div>
+  </section>
+  <p class="sr" id="t-say" role="status" aria-live="polite"></p>
+  <div class="duo" id="t-pick">
+    <section aria-label="Tonight's cards"><div class="hd"><h2 id="t-when">Tonight</h2><div id="t-lg"></div></div><div class="kgrid" id="t-grid"><span class="skel tng-sk"></span><span class="skel tng-sk"></span><span class="skel tng-sk"></span><span class="skel tng-sk"></span></div></section>
+    <section class="kbar" id="t-tray" aria-label="Your 3"></section>
+  </div>
+  <div class="tng-in" id="t-in" hidden><section id="t-list" aria-label="The table"></section><section id="t-side" aria-label="The link"></section></div>
+  <div id="t-more"></div>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">A knockout for one night</h2>
+    <p class="about__p">Somebody opens the table and writes on the sign what the last one has to do. The link goes to the chat, everybody picks three on their own phone, and the crane does the rest.</p>
+    <ol class="about__s"><li><span><b>Pick 3</b>Over or under on real lines from tonight's games.</span></li><li><span><b>Every hit is a block</b>It slides under your feet and you go up.</span></li><li><span><b>The last one goes</b>When the games are done the tide takes whoever stands lowest.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Does anybody have to sign up?</summary><p>No. Everybody opens the link, picks three and types a first name.</p></details>
+      <details><summary>What happens with the same number of hits?</summary><p>Whoever locked in later is out. So do not wait too long.</p></details>
+      <details><summary>Who can see my picks?</summary><p>Everybody at the table, but only once that game has started.</p></details>
+      <details><summary>How many can play?</summary><p>Up to twelve on one link. Alone you play Penny, the coin of the house.</p></details>
+      <details><summary>Is there money in it?</summary><p>No. No entry, no prizes. Only the dishes.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/knockout">The whole season</a></li><li><a href="/party">The party game</a></li><li><a href="/punishments">Punishments for last place</a></li></ul>
+  </div></section>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/pocket.js"></script>
+<script defer src="/bots.js"></script>
+<script defer src="/room.js"></script>
+<script defer src="/tonight-brain.js"></script>
+<script defer src="/tonight-scene.js"></script>
+<script defer src="/tonight.js"></script>
+</body>
+</html>

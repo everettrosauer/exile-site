@@ -39,7 +39,7 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame","ko_guest","ko_guest_nba","ko_penny"].some(function(k){return localStorage.getItem("exile_"+k)}))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame","ko_guest","ko_guest_nba","ko_penny"].some(function(k){return localStorage.getItem("exile_"+k)})||/"t":\{"/.test(localStorage.getItem("exile_tonight")||""))d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
@@ -72,7 +72,7 @@
       <a class="how20" href="/how"><span class="how20__o" aria-hidden="true"><i></i><span id="how20"></span></span><span class="how20__t"><b>New here?</b> <span>20 seconds.</span></span></a>
       <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
       <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
-      <p class="sub">Free game for your group chat. <span class="pitch__w">Worst picks go home every week.</span></p>
+      <p class="sub">Free game for your group chat. <span class="pitch__w">Last one does the dishes.</span></p>
       <a class="btn is-go btn--loud pitch__go" href="/knockout?start=1">Start a group</a>
     </div>
     <div class="pitch__show">

@@ -11,6 +11,7 @@
    Nothing there, a wrong id, a slow server: the words and the picture the page always had (_in/pages.js), never an error. A person who ends up here is sent on to the page, three ways like in in.js,
    with what stands behind the #: that is the room of a live fight. There is no og:url: it would name the page, the page sends the app here again, and Facebook calls that a circle and shows nothing. */
 import RB from "../reel-brain.js";
+import TNB from "../tonight-brain.js";
 import {isChat, CHAT} from "./_in/apps.js";
 import {PAGES} from "./_in/pages.js";
 import * as P from "./_in/pics.js";
@@ -98,6 +99,9 @@ function dare(q){
 /* the chat's board of today's Scramble (/scramble?b=1#r=...): who is on it stands behind the # and never comes here, so everybody gets the same words and one finished picture (exile-server/tools/site/og/board.mjs) */
 const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=1", keep:3600});
 
+/* a table for one night (/tonight?last=1#r=...): the number is one of the signs in tonight-brain.js, never a word from the address. Who sits there stands behind the #. One finished picture for every sign (exile-server/tools/site/og/tonight.mjs) */
+const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"Three round friends stand on towers of player blocks at night, a fourth one sits on a tiny island under a wooden sign: last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=1", keep:WEEK});
+
 /* ---------- which one is asked for. Everything that is not exactly an id, a league or a number is nothing ---------- */
 const ID = /^\d{1,12}$/, LG = /^(nfl|nba)$/, WHAT = {reel:play, player, game, team, versus:fight};
 function wanted(q){
@@ -106,6 +110,7 @@ function wanted(q){
   if (page === "player" && ID.test(id)) return ID.test(q.get("vs") || "") ? on({f:fight, a:id, b:q.get("vs"), go:{id, league:lg || "nfl", vs:q.get("vs")}}) : on({f:player, id, go:{id, league:lg || "nfl"}}); if (page === "game" && ID.test(id)) return ID.test(q.get("man") || "") ? on({f:night, id, man:q.get("man"), go:{id, league:lg || "nfl", man:q.get("man")}}) : on({f:game, id, go:{id, league:lg || "nfl"}});
   if (page === "team" && /^[A-Za-z]{2,5}$/.test(q.get("t") || "")){ const t = q.get("t").toUpperCase(); return on({f:team, t, go:{t, league:lg || "nfl"}}); } if (page === "versus" && ID.test(q.get("a") || "") && ID.test(q.get("b") || "")) return on({f:fight, a:q.get("a"), b:q.get("b"), go:{a:q.get("a"), b:q.get("b"), league:lg || "nfl"}});
   if (page === "scramble" && q.has("b")) return {page, f:board, go:{b:"1"}};
+  if (page === "tonight" && /^\d{1,2}$/.test(q.get("last") || "") && TNB.SIGNS[q.get("last") - 1]) return {page, f:tonight, last:Number(q.get("last")), go:{last:Number(q.get("last"))}};
   if (Object.hasOwn(DARES, page) && /^\d{1,4}$/.test(q.get("beat") || "")){ const fast = page === "higher" && q.get("m") === "fast"; return {page, f:dare, k:page, lg, fast, beat:Number(q.get("beat")), go:{...(lg ? {league:lg} : {}), ...(fast ? {m:"fast"} : {}), beat:Number(q.get("beat"))}}; } return null;
 }
 /* the same out of the name of a picture */

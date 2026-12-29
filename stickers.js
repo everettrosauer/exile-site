@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars dance walkout scramble
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars dance walkout scramble tonight
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -502,6 +502,13 @@
         .rope("M88 114C80 102 74 92 68 78", "#2F49EE", 22).rope("M100 114C114 106 128 98 141 86", "#8F6BFF", 22).on(L("M59 89L84 77", W, 6) + L("M128 80L146 98", W, 6))
         .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5).put("", hoop(147, 36, 32, 14)).add(G(hl, P(HAND)), g("gold"), G(hl, palm("#A85F04"))).add(G(hr, P(HAND)), "#A98BFF", G(hr, palm(S_SKY)))
         .on(N("5", 92, 154, 80, "#F2402C", `stroke="${W}" stroke-width="14" stroke-linejoin="round" paint-order="stroke"`))).on(P(spark(99, 30, 13) + spark(14, 82, 8) + spark(188, 104, 9), W, 'class="s-pulse"'))];
+    },
+    tonight(){      /* two hits under his feet, the friend has none and his last card still hangs on the crane */
+      const up = (x, y) => P(`M${x} ${y - 13}L${x + 15} ${y + 10}H${x - 15}Z`, W, 'stroke="#fff" stroke-width="5" stroke-linejoin="round"'), ok = (x, y) => C(x, y, 11.5, "#45E7A2", LINE(3.5)) + L(`M${x - 5} ${y}L${x - 1} ${y + 4} ${x + 6} ${y - 4}`, "#04251A", 4), sea = (y, a) => "M-4 200V" + y + [0, 1, 2, 3].map(i => `q13 ${-a} 26 0t26 0`).join("") + "V200Z", sh = L("M0 0H9", W, 5, O(.75));
+      return [glow("b", 100, 96, 106, .95) + P(spark(26, 40, 9) + spark(184, 96, 8), W, 'class="s-pulse"'), pic().add(R(-2, 2, 204, 15, 4), "#8EA4FF", L("M4 14L14 5 24 14 34 5 44 14 54 5 64 14 74 5 84 14 94 5 104 14 114 5 124 14 134 5 144 14 154 5 164 14 174 5 184 14 194 5", "#1D2E9E", 3)).rope("M148 16V34", ICE, 7)
+        .add(R(121, 32, 54, 52, 13), g("cob"), T("?", 148, 73, 42, W, 'text-anchor="middle"') + G("translate(129 40)", sh), "#1423A0", 6)
+        .add(R(40, 122, 60, 56, 14), g("hot"), up(70, 150) + G("translate(49 131)", sh), "#A93A06", 6).add(R(40, 70, 60, 56, 14), g("vio"), up(70, 98) + G("translate(49 79)", sh), "#3B1FA8", 6).on(ok(99, 124) + ok(99, 72))
+        .put("", buddy(70, 44, 29, "grin", "cob", "crown", "gold")).put("", tok(148, 153, 30, "sky", "panic", 0)).add(sea(176, 7), "#4C74FF", L("M8 188q9 -6 18 0M70 190q9 -6 18 0M132 189q9 -6 18 0", W, 4, O(.6)))];
     },
     walkout(){      /* out of the tunnel, arms up, fire left and right */
       const fl = (x, s) => G(at(x, 190, 0, s), P("M0 0C-24 0 -32 -20 -21 -40 -14 -52 -13 -62 -16 -74 -2 -67 5 -55 6 -45 11 -51 12 -58 10 -67 27 -52 33 -30 25 -13 20 -3 10 0 0 0Z")), fi = (x, s) => G(at(x, 190, 0, s), P("M0 -3C-11 -3 -15 -13 -9 -23 -5 -30 -3 -35 -3 -42 8 -34 14 -22 11 -12 9 -5 5 -3 0 -3Z", "#FFF3BF"));

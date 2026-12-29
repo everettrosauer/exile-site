@@ -21,6 +21,7 @@
   let mine = [], edit = false, busy = false; /* what is tapped right now, and whether picks are being changed */
   let guess = null, asked = 0, moved = false, woe_ = "";      /* moved: the number for a tie was changed by hand. woe_: what went wrong with the last "Lock it in", it stands right over that button */
   const box = {get:k => AR.store.get("ko_" + k), set:(k, v) => AR.store.set("ko_" + k, v)}, own = k => k + (sport === "nba" ? "_nba" : "");      /* each sport keeps its own picks */
+  if (!EX.sb && !/has-acct/.test(document.documentElement.className)) AR.nolib = true;      /* most people who are new here never see the sheet with the number: they play tonight by link, or Penny. So the login (47 KB over the air) waits for that sheet */
   const ask = (action, body, open) => call("knockout", Object.assign({action}, sport === "nba" ? {sport} : {}, body), open);
   const nb = t => String(t).replace(/(\d) ([ap]m)/g, "$1\u00a0$2").replace(/([ap]m) ([A-Z]{2,4})/g, "$1\u00a0$2");      /* "7 am PT" stays on one line */
   /* What a screen reader says stands inside the button and not over it, so somebody who talks to their phone can say the words they see. */
@@ -153,7 +154,7 @@
     document.body.classList.toggle("has-tray", !$("k-bar").hidden); document.body.classList.toggle("is-in", !tap && !!my()); $("k-duo").classList.toggle("duo", tap); $("k-cols").classList.toggle("is-tap", tap); $("k-cols").classList.toggle("is-lone", (early(tap) || (!tap && !!my() && !!till() && !begun())) && lonely()); $("k-cols").classList.toggle("is-solo", !tap && !!my() && !!S.board && lonely()); const lone = !tap && $("k-list").hidden && $("k-past").hidden; $("k-cols").classList.toggle("is-one", lone && !!S.board); $("k-cols").classList.toggle("is-bare", lone && !S.board); $("k-cols").classList.toggle("is-on", !tap && live() && !!my()); $("k-cols").classList.toggle("is-big", !!S.group && S.group.players > 12); $("k-cols").classList.toggle("is-ask", !tap && !my() && (S.group ? S.group.players < 2 && S.group.owner : new__ && !S.me && !S.invite));      /* is-ask: nothing can be picked, and "Start a group" was tapped or a new group has nobody in it. Then the card that makes it or sends its link comes first, not "Week 16 is over" */
     const main = $("main").classList; main.toggle("has-fi", !!$("k-head").querySelector(".is-fight")); main.toggle("is-inv", !!S.invite && !S.group); document.body.classList.toggle("is-guest", tap && !!S.invite && !S.group); main.toggle("is-quick", !!S.group && (tap ? !edit : live() && has())); main.toggle("is-sweat", !tap && live() && has()); main.toggle("is-deck", tap && !!dk);
     if (location.hash === "#friends" && !tap){ history.replaceState(null, "", location.pathname + location.search); setTimeout(() => { const n = $("k-start"); if (!S.me && guest()){ if (!AR.open()) real_(); } else if (!n.hidden) n.scrollIntoView({block:"center"}); }, 350); }      /* "Bring a friend" on the front page */
-    if (location.hash === "#lock"){ history.replaceState(null, "", location.pathname + location.search); const all3 = () => S && S.board && tapping() && !my() && mine.length >= NEED; if (all3()) setTimeout(() => { if (all3() && !busy && !AR.open()) lock(); }, 420); }      /* "Lock them in" on the front page: saying it once is enough */
+    if (/^#(lock|season)$/.test(location.hash)){ season_ = location.hash === "#season"; history.replaceState(null, "", location.pathname + location.search); const all3 = () => S && S.board && tapping() && !my() && mine.length >= NEED; if (all3()) setTimeout(() => { if (all3() && !busy && !AR.open()) lock(); }, 420); }      /* "Lock them in" on the front page: saying it once is enough */
     road(tap); bigd(tap); jury_();
     const none = early_(); if (window.STAKES && STAKES.row) STAKES.row($("k-stakes"), none ? null : S);      /* what whoever goes home has to do, a tap leads to /group#g-stakes (stakes.js) */
     if (none) $("k-week").hidden = true; else if (window.TBL && TBL.row){ const g = S.group; TBL.row($("k-week"), S, {hush:!!(g && g.counted && g.result && S.board && box_over() !== S.board.id + g.id)}); }      /* my opponent this week, a tap leads to /group#week (table.js) */
@@ -465,7 +466,7 @@
   /* the next step for somebody without an account. All three still open: they go in as theirs. One has started: an account, a group and the next board */
   function real_(){
     const g = guest(); if (!g) return; if (S.board.status === "open" && g.picks.every(p => free(line(p.l)))){ mine = g.picks.slice(); guess = g.guess; return who(true); }
-    AR.login({fresh:true, seat:{line:"Only a name. Then one link for the chat.", go:"That's me", lg:sport}, title:"Play your friends", text:"Your name, your number, then one link for the chat. Penny keeps score on this " + here() + ".", name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast(tapping() ? "You're in. Tap 3 that are still open." : "You're in. Now name your group."); }});
+    const in_ = () => AR.login({fresh:true, seat:{line:"Only a name. Then one link for the chat.", go:"That's me", lg:sport}, title:"Play your friends", text:"Your name, your number, then one link for the chat. Penny keeps score on this " + here() + ".", name:async n => { await send({name:n}); }, done:() => { scrollTo(0, 0); AR.toast(tapping() ? "You're in. Tap 3 that are still open." : "You're in. Now name your group."); }}); seats_().then(() => SEATS ? in_() : doors_(true, in_));
   }
 
   /* ---------- your three ---------- */
@@ -689,12 +690,22 @@
   /* it did not go in, and they have a login by now: back to where it can be put right */
   const sunk = async x => { if (fail(x)) return; if (x.full){ x = held(x); AR.shut(); AR.toast(x.message, true); return; } await load(true); AR.shut(); if (S.me && tapping()) woe(why(x, true)); else AR.toast(why(x, true), true); };
   /* A name, a tick, in. The three go up with it, the group from the link too */
+  let season_ = false;      /* "Or a group for the whole season" on the front page: they chose already, no doors */
   function who(again){
-    if (SEATS === null) return void seats_().then(() => who(again)); if (!SEATS) return number_(again);
+    if (SEATS === null) return void seats_().then(() => who(again)); if (!SEATS) return S.invite || season_ ? number_(again) : doors_(again);
     const v = S.invite, men = v ? v.names.map((n, i) => ({name:n, id:(v.looks || [])[i]})) : [], no = v ? v.players + 1 : 1, penny = !v && window.HOUSE ? btn(again ? "Back to Penny" : "Just play Penny", "linkbtn kpenny", () => again ? AR.shut() : solo()) : null;
     SEATS.sit({title:sat_() ? "Last one, " + sat_() + "." : undefined, line:v ? "You are number " + no + " in " + v.name + ". " + (sat_() ? "No phone number, no app." : "Only a name, no phone number.") : "Only a name. No phone number.", go:"Lock it in", wait:"Locking it in.", no, lg:sport, men, more:[penny], back:words => number_(again, words),
       old:() => AR.login({title:"Welcome back", text:"Your number, one text code, and your 3 go in.", done:async () => { try { await done("")(() => {}); } catch (x) { sunk(x); } }}),
       done:async (n, say, nu) => { box.set("name", n); told = n; try { await done(n, nu)(say); } catch (x) { if (x.status === 401) throw x; if (!x.status || (x.status === 400 && /name/i.test(x.message))) throw new Error(why(x, true)); await sunk(x); } }});
+  }
+  /* Three picks, no invite: against whom? The chat comes first: one link, nobody signs up, and the three go along (tonight.js, "tonight_in"). Then Penny, right here. The whole season is last, that one needs a number */
+  function doors_(again, season){
+    const on = mine.length === NEED && mine.every(p => free(line(p.l))), id = r => S.board.id + "." + r, chat = () => { AR.store.set("tonight_in", on ? {p:mine.map(p => id(p.l) + p.s), c:S.board.lines.map(l => id(l.id)), at:Date.now()} : null); location.href = "/tonight"; };
+    const men = (mine.length ? mine : (guest() || {}).picks || []).slice(0, 3).map(p => line(p.l)).filter(Boolean), door = (cls, art, t, s, fn) => { const b = btn("", "kdr" + cls, fn); b.append(h("span", "kdr__a", art), h("span", "kdr__t", el("b", null, t), el("small", null, s)), ico("next")); return b; };
+    /* a table that is open already (tonight-door.js reads the same words): back to it, not a second one while the friends wait at the first */
+    const m = AR.store.get("tonight"), t = m && m.last && m.t && m.t[m.last], d = t ? (String(t.t).match(/20\d\d-\d\d-\d\d(?=":\{"t")/g) || []).sort().pop() : "", sits = !!d && d >= AR.day() && !((t.saw || []).includes(d));
+    AR.sheet(again ? "Play your friends" : "Who do you play?", men.length ? h("div", "kart ktray", ...men.map(l => AR.pic(l))) : null, h("div", "kdrs", sits ? door(" is-go", AR.sticker("tonight"), "My table", "It is open. Go and see who is in.", () => { location.href = "/tonight"; }) : door(" is-go", AR.sticker("tonight"), "My friends", "One link in the chat. Nobody signs up. Last one does the dishes.", chat),
+      !again && window.HOUSE ? door(" kpenny", STK.penny("happy", true), "Penny, the coin", "Right now, only you and her.", () => solo()) : null, door(" kdr--no", AR.sticker("group"), "All season", "Your group, every week. A name and a text code.", season || (() => number_(again)))), again ? btn("Back to Penny", "linkbtn klater", () => AR.shut()) : null);
   }
   /* A name and a number. After the text code the picks go in by themselves. words: why it is a number after all */
   function number_(again, words){
