@@ -105,17 +105,24 @@
     stage.replaceChildren(h("div", "pa__h", steps, pts), road(m)); asks(); price();
   };
 
+  /* The road goes on by itself: the button fills up, and when it is full the next team rolls in, and after the last one the four choices. Whoever types holds it, so does a pop out, or a look somewhere else on the page. Same price as a tap. Without motion it waits to be asked */
+  let fuse = null; const snuff = () => { if (fuse) fuse.cancel(); fuse = null; }, burn = (b, ms, fn) => {
+    snuff(); if (AR.CALM.matches || !b.animate) return; const f = el("i", "pa__fuse"); f.setAttribute("aria-hidden", "true"); b.classList.add("has-fuse"); b.prepend(f); const a = fuse = f.animate([{transform:"scaleX(0)"}, {transform:"none"}], {duration:ms, fill:"forwards"});
+    a.onfinish = () => { if (fuse !== a) return; const r = stage.getBoundingClientRect(); if (document.hidden || AR.open() || busy || r.bottom < 90 || r.top > innerHeight - 90){ a.currentTime = 0; a.play(); return; } fuse = null; fn(); };
+  };
+
   /* ---------- the questions ---------- */
   let hits = [], act = 0;
   const asks = () => {
+    snuff();
     main.classList.remove("is-typing"); const m = man(); if (m.over) return told(m); const lastTry = m.shown >= m.road.length;
     if (m.used4){ ask.replaceChildren(h("div", "pa__oneh", h("p", "pa__one", "One of these four. One shot."), quit()), h("div", "pa__four", ...m.four.map(x => { const b = btn("", "pick4", () => guess(x, true)); b.append(el("small", null, x.f), AR.big("", bare(x.l))); return b; }))); return; }
     const i = el("input"), box = h("div", "pa__find", ico("search"), i), list = el("ul", "pa__list"); Object.entries({id:"pa-in", type:"text", autocomplete:"off", autocorrect:"off", autocapitalize:"words", spellcheck:"false", enterkeyhint:"go", placeholder:lastTry ? "Last try. Type it" : "Know him? Type it", role:"combobox", "aria-expanded":"false", "aria-controls":"pa-list", "aria-autocomplete":"list", "aria-label":"Type his name"}).forEach(([k, v]) => i.setAttribute(k, v)); list.id = "pa-list"; list.setAttribute("role", "listbox"); list.setAttribute("aria-label", "Players"); list.hidden = true;
-    i.addEventListener("input", () => { act = 0; look(i, list); }); /* on a phone the keyboard takes the lower half, so the box goes to the top and the names fit under it */
+    i.addEventListener("input", () => { act = 0; look(i, list); if (fuse && i.value) fuse.pause(); }); i.addEventListener("focus", () => { if (fuse) fuse.pause(); }); i.addEventListener("blur", () => { if (fuse && !i.value) fuse.play(); }); /* on a phone the keyboard takes the lower half, so the box goes to the top and the names fit under it */
     i.addEventListener("focus", () => { if (innerWidth < 1000 && matchMedia("(pointer:coarse)").matches){ main.classList.add("is-typing"); setTimeout(() => box.scrollIntoView({block:"start", behavior:AR.CALM.matches ? "auto" : "smooth"}), 60); } }); i.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== i) main.classList.remove("is-typing"); }, 350));
     i.addEventListener("keydown", e => { if (e.key === "Escape"){ i.value = ""; look(i, list); return; } if (!hits.length) return; if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); act = (act + (e.key === "ArrowDown" ? 1 : hits.length - 1)) % hits.length; point(i, list); } else if (e.key === "Enter"){ e.preventDefault(); guess(hits[act]); } });
     const next = AR.btnIco("next", "Next team", "btn", more), four = AR.btnIco("users", "4 choices", "btn btn--ghost", fours); next.append(el("span", "pa__m", "−" + cost(m.road.length))); four.append(el("span", "pa__m", "−" + FOUR)); next.id = "pa-next"; four.id = "pa-four"; const two = h("div", "pa__two" + (lastTry ? " is-last" : ""), lastTry ? null : next, four, lastTry ? AR.btnIco("door", "Give up", "btn btn--ghost pa__quit2", giveUp) : null); next.setAttribute("aria-label", "Next team −" + cost(m.road.length) + " points"); four.setAttribute("aria-label", "4 choices −" + FOUR + " points");
-    ask.replaceChildren(...[box, list, two, lastTry && !m.wrong.length ? null : h("div", "pa__low", m.wrong.length ? h("p", "pa__no", "Not ", ...m.wrong.map(w => el("s", null, w))) : el("p", "pa__tip", "A wrong name rolls in the next team."), lastTry ? null : quit())].filter(Boolean));
+    ask.replaceChildren(...[box, list, two, lastTry && !m.wrong.length ? null : h("div", "pa__low", m.wrong.length ? h("p", "pa__no", "Not ", ...m.wrong.map(w => el("s", null, w))) : el("p", "pa__tip", lastTry || AR.CALM.matches ? "A wrong name rolls in the next team." : "The teams keep coming. Typing stops them."), lastTry ? null : quit())].filter(Boolean)); if (lastTry) burn(four, S.free ? 5200 : 8000, fours); else burn(next, S.free ? Math.max(3600, 6200 - OT.n * 500) : m.shown === 1 && !S.at ? 7000 : 5500, more);
   };
   const giveUp = () => { if (!busy) over(man(), false, true); }, quit = () => btn("Give up", "linkbtn pa__quit", giveUp);
   const look = (i, list) => {
@@ -156,9 +163,9 @@
   };
   /* who it was */
   const told = m => {
-    if (S.free) return toldOver(m);
+    snuff(); if (S.free) return toldOver(m);
     const last = S.men.every(x => x.over), right = m.over === "right", go = btn(last ? "See your score" : "Next player", "btn btn--loud btn--wide is-go", () => { if (busy) return; if (last){ busy = true; finish(); } else { S.at = S.men.findIndex(x => !x.over); keep(); drawn(); show(); } }); go.id = "pa-go";
-    ask.replaceChildren(h("div", "pa__who" + (right ? " is-right" : " is-missed"), h("div", "pa__name", el("small", null, m.f), AR.big("", m.l)), h("span", "pa__got", right ? "+" + m.pts : "Missed")), el("p", "sub pa__about", m.about), go);
+    ask.replaceChildren(h("div", "pa__who" + (right ? " is-right" : " is-missed"), h("div", "pa__name", el("small", null, m.f), AR.big("", m.l)), h("span", "pa__got", right ? "+" + m.pts : "Missed")), el("p", "sub pa__about", m.about), go); if (right) AR.snd("win"); burn(go, 5200, () => go.click());
     if (!AR.CALM.matches) ask.firstChild.animate([{opacity:0, transform:"translateY(18px) scale(.95)"}, {opacity:1, transform:"none"}], {duration:380, easing:"cubic-bezier(.3,1.5,.5,1)"});
   };
 
@@ -209,9 +216,9 @@
   };
 
   /* ---------- the top, and getting going ---------- */
-  const how = () => AR.how("How it works", [[ART.jersey("", "?", G), "These are his teams, first one first. Who is it?"], [h("span", "pa__m pa__m--big", "−7"), "Each new team costs points. So does a wrong name, and the four choices."], ["check", "Know him early? Up to 34 points a player, 100 a day."]], "Three players a day. Easy, medium, hard. The same for everybody.");
+  const how = () => AR.how("How it works", [[ART.jersey("", "?", G), "These are his teams, first one first. Who is it?"], [h("span", "pa__m pa__m--big", "−7"), "The teams keep coming, and each one costs points. So does a wrong name, and the four choices."], ["check", "Know him early? Up to 34 points a player, 100 a day."]], "Three players a day. Easy, medium, hard. The same for everybody.");
   /* what it costs, for a laptop: next to the road there is room for it */
-  const price = () => { let n = $("pa-key"); if (!n){ n = h("ul", "pa__legend"); n.id = "pa-key"; $("pa-bar").after(n); } const c = S && !S.done ? cost(man().road.length) : 7; n.replaceChildren(...[[S && !S.done ? String(TOP[S.at]) : "34", "The first jersey", "Know him right away"], ["−" + c, "The next team", "A tap, or a wrong name"], ["−" + FOUR, "4 choices", "One shot, no second try"]].map(([v, a, b]) => h("li", null, el("b", "n", v), h("span", null, el("strong", null, a), el("small", null, b))))); };
+  const price = () => { let n = $("pa-key"); if (!n){ n = h("ul", "pa__legend"); n.id = "pa-key"; $("pa-bar").after(n); } const c = S && !S.done ? cost(man().road.length) : 7; n.replaceChildren(...[[S && !S.done ? String(TOP[S.at]) : "34", "The first jersey", "Know him right away"], ["−" + c, "The next team", AR.CALM.matches ? "A tap, or a wrong name" : "They keep coming"], ["−" + FOUR, "4 choices", "One shot, no second try"]].map(([v, a, b]) => h("li", null, el("b", "n", v), h("span", null, el("strong", null, a), el("small", null, b))))); };
   const bar = () => { const q = AR.btnIco("info", "How", "btn btn--ghost btn--small", how); q.setAttribute("aria-label", "How it works"); AR.fill("pa-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };
   const top = () => { const dare = dared(), n = AR.hero({game:"path", title:"Career path", sub:"His teams in order. Who is it?", tags:[AR.tag([ico("cal"), "Today, " + AR.date(AR.day() + "T17:00:00Z")])]}); if (dare) n.querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, dare.name + " got ", el("b", null, String(dare.score)), ". Beat it."))); AR.fill("pa-top", n); };
   const start = async () => {

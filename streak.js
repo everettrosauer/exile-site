@@ -131,13 +131,13 @@
   const told = () => { const x = deck[at], n = $("s-at"); if (n) n.textContent = (at + 1) + " of " + deck.length; if (x) $("s-live").textContent = x.l.label + ", " + (x.l.kind === "spread" ? "" : x.l.line) + ". " + x.l.game + "."; };
 
   async function take(x, s, c){
-    if (busy) return; if (AR.shut_(x.l)){ EX.toast("He already started. Here is the next one."); build(); play(); return; } busy = true; AR.buzz(14);
-    if (c){ c.classList.add("is-on"); c.querySelectorAll(".kb").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s))); }
+    if (busy) return; if (AR.shut_(x.l)){ EX.toast("He already started. Here is the next one."); build(); play(); return; } busy = true; AR.buzz([14, 30, 22]); AR.snd("stamp"); const t0 = performance.now(); let z = null;
+    if (c){ z = h("span", "sk-stamp sk-stamp--take is-" + s, AR.word(x.l, s), AR.mark(x.l, s)); z.setAttribute("aria-hidden", "true"); c.append(z); c.classList.add("is-on"); c.querySelectorAll(".kb").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.s === s))); }
     try {
-      const name = S.get("ko_name"), r = await AR.arcade("streak_pick", Object.assign({b:x.b, l:x.l.id, s}, name ? {name} : {})); await wait(calm() ? 0 : 260); d = Object.assign({}, d, r); swap = false; result = null; fresh = Date.now(); busy = false; S.set("streak_seen", r.last && r.last[0] ? r.last[0].id : "0"); draw(true);
+      const name = S.get("ko_name"), r = await AR.arcade("streak_pick", Object.assign({b:x.b, l:x.l.id, s}, name ? {name} : {})); await wait(calm() ? 0 : Math.max(0, 520 - (performance.now() - t0))); if (c && !calm() && c.animate && c.isConnected){ AR.snd("fly"); await c.animate([{transform:"none"}, {transform:"translate(" + (s === "a" ? -115 : 115) + "%,-34px) rotate(" + (s === "a" ? -17 : 17) + "deg)"}], {duration:230, easing:"cubic-bezier(.5,0,.9,.5)", fill:"forwards"}).finished.catch(() => {}); } d = Object.assign({}, d, r); swap = false; result = null; fresh = Date.now(); busy = false; S.set("streak_seen", r.last && r.last[0] ? r.last[0].id : "0"); draw(true);
       const bar = document.querySelector(".sk-livecard h2"); if (bar){ bar.tabIndex = -1; bar.focus({preventScroll:true}); const b = $("s-play").getBoundingClientRect(); if (b.top < 0 || b.top > innerHeight * .7) $("s-play").scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"}); }
       const got = r.badges || []; if (got.length){ await wait(calm() ? 0 : 1900); await AR.boom({title:got[0].name, text:got[0].text, art:got.slice(0, 3).map(b => STK.badge(b.k, true)), ms:2400}); }
-    } catch (e) { busy = false; if (c){ c.classList.remove("is-on"); c.querySelectorAll(".kb").forEach(b => b.removeAttribute("aria-pressed")); } EX.toast(e.message, true); load(true); }
+    } catch (e) { busy = false; if (z) z.remove(); if (c){ c.classList.remove("is-on"); c.querySelectorAll(".kb").forEach(b => b.removeAttribute("aria-pressed")); } EX.toast(e.message, true); load(true); }
   }
 
   /* ---------- the middle of the page: a result, the live pick, or the deck ---------- */
@@ -175,7 +175,8 @@
     /* who is on it with you, who is against you. lead: the side that would win right now */
     const runs = runsNow(), v0 = has ? Number(n.v) : null, lead = !begun ? "" : l.kind === "spread" ? (ch === null ? "" : ch >= .5 ? p.s : other(p.s)) : v0 > line ? "a" : post ? "b" : ch === null ? "" : (ch >= .5) === over_ ? "a" : "b", camp = sd => { const L = AR.bot.all.filter(b => sideBy(b.k, p) === sd), me = sd === p.s; return h("div", "sk-camp" + (lead === sd ? " is-up" : lead ? " is-down" : ""), el("b", null, AR.word(l, sd)), h("span", "sk-camp__f", me ? h("i", "is-me", STK.guy(lead && lead !== sd ? "panic" : "happy", "you", "cap"), el("em", null, String(run))) : null, ...L.map(b => { const i = h("i", "", AR.botFace(b.k, lead && lead !== sd ? "sad" : "happy"), el("em", null, String(runs[b.k] || 0))); if (flip && b.k === "penny" && !calm()) i.className = "is-flip"; return i; })), el("small", null, L.length ? (me ? "You, house bot" : "House bot") + (L.length > 1 ? "s " : " ") + AR.names(L.map(b => b.name), 5) : me ? "Only you. Brave" : "Nobody")); };
     inn.append(h("div", "sk-camps", camp("a"), camp("b")));
-    const act = h("div", "sk-lv__go"); if (!begun) act.append(AR.btnIco("swap", "Swap it", "btn", () => { swap = true; build(); play(); }));
+    const act = h("div", "sk-lv__go" + (begun ? "" : " has-flip")); if (!begun){ const f = btn("", "btn is-go sk-flip", () => { const q = $("s-duel"), b = q.querySelector(".kb"); AR.snd("flip"); q.scrollIntoView({block:"center", behavior:calm() ? "auto" : "smooth"}); if (b) b.focus({preventScroll:true}); }); f.append(h("span", "sk-flip__p", AR.botFace("penny")), "Kill time: flip Penny"); act.append(f); }      /* hours until he plays: the game for the wait is one tap away */
+    if (!begun) act.append(AR.btnIco("swap", "Swap it", "btn", () => { swap = true; build(); play(); }));
     act.append(AR.shareBtn("Tell the chat", begun ? "btn is-go btn--wide" : "btn btn--ghost", {text:(run > 0 ? "My run of " + run + " is riding on " : "I start my streak with ") + AR.say(l, p.s) + ".", url:location.origin + "/streak"})); const put = AR.dare({k:"streak", say:(run > 0 ? "My run of " + run + " is riding on " : "I start my streak with ") + AR.say(l, p.s) + "."}); if (put) inn.append(put); inn.append(act); return c;
   }
 

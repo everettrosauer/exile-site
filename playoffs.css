@@ -1,5 +1,5 @@
 /* Playoff machine. Ice is what you tapped, green is in, red is only the exile zone. */
-.po{-webkit-tap-highlight-color:transparent}
+.po{-webkit-tap-highlight-color:transparent} @media (max-width:999px){.po{overflow-x:clip}}      /* a helmet that flies out to the right made a phone's page wider, and the tabs jumped away for a moment */
 .po button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .po svg{display:block}
 .po-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;margin:0 0 16px}

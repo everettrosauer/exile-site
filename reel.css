@@ -108,3 +108,12 @@
 }
 @media (prefers-reduced-motion:reduce){.rl-ad__s,.rl-hint,.rl-card.is-mine::after,.rl-new,.rl-wait i{animation:none} .rl-hint{opacity:1}}
 html.calm :is(.rl-ad__s,.rl-hint,.rl-card.is-mine::after,.rl-new,.rl-wait i){animation:none}
+/* a note comes from the top here: at the bottom it would lie on his name and on the buttons */
+body.rl-page.ar .toast{bottom:auto;top:calc(78px + env(safe-area-inset-top,0px));transform:translate(-50%,-20px)} body.rl-page.ar .toast.is-on{transform:translate(-50%,0)}
+/* the end: your three on a podium */
+.rl-end{gap:12px;padding-top:calc(var(--safe) + 104px)} .ar .rl-end h2{font-size:clamp(2.3rem,11vw,3.7rem)} .rl-top3{display:grid;grid-template-columns:repeat(3,1fr);align-items:end;gap:8px;width:min(100%,350px)}
+.ar .rl-t3{display:grid;justify-items:center;align-content:end;gap:3px;min-width:0;padding:0;border:0;background:none;color:#fff;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent} .rl-t3.is-1{order:2} .rl-t3.is-2{order:1} .rl-t3.is-3{order:3} .rl-t3 i{width:62%;filter:drop-shadow(0 8px 10px rgba(2,5,30,.5))} .rl-t3.is-1 i{width:88%} .rl-t3 i svg{display:block;width:100%;height:auto}
+.rl-t3>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:italic 900 1rem/1.15 var(--disp);text-transform:uppercase;padding:0 3px} .rl-t3 span{display:grid;justify-items:center;align-content:center;gap:2px;width:100%;border-radius:12px 12px 4px 4px;background:linear-gradient(180deg,#DDE6FF,#9FB3FF);color:#0A1440;box-shadow:inset 0 3px 0 rgba(255,255,255,.75)} .rl-t3.is-1 span{height:84px;background:linear-gradient(180deg,#FFE9A3,#F5A81C)} .rl-t3.is-2 span{height:62px} .rl-t3.is-3 span{height:48px}
+.rl-t3 em{font:italic 900 1.7rem/.9 var(--disp)} .rl-t3 small{display:flex;align-items:center;gap:3px;font:800 .92rem/1 var(--num)} .rl-t3f{width:16px;height:16px} .rl-t3.is-3 span:has(small) em{font-size:1.3rem} .rl-t3:active i{transform:scale(1.08)}
+.is-on .rl-t3{animation:rlt3 .5s .1s var(--spring) both} .is-on .rl-t3.is-2{animation-delay:.35s} .is-on .rl-t3.is-1{animation-delay:.62s} @keyframes rlt3{from{transform:translateY(70px);opacity:0}}
+@media (max-height:640px){.rl-end p{display:none} .rl-t3.is-1 span{height:62px} .rl-t3.is-2 span{height:50px} .rl-t3.is-3 span{height:44px}} @media (prefers-reduced-motion:reduce){.is-on .rl-t3{animation:none}} html.calm .is-on .rl-t3{animation:none}

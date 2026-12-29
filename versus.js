@@ -83,7 +83,7 @@
 
   /* ---------- the tap is a punch ---------- */
   async function take(i){
-    const f = F; if (f.state === "run" || f.busy) return; if (f.chat && VX.over(f.chat)) return AR.toast(mine(f) ? "The bell rang. No take backs now." : "The bell rang. You are late, but you can still look."); if (f.side === i && f.state === "done"){ if (f.chat && !mine(f)) return name_(); return; }
+    const f = F; if (f.state === "run"){ if (R.call) R.call(i); else f.want = true; return; } if (f.busy) return; if (f.chat && VX.over(f.chat)) return AR.toast(mine(f) ? "The bell rang. No take backs now." : "The bell rang. You are late, but you can still look."); if (f.side === i && f.state === "done"){ if (f.chat && !mine(f)) return name_(); return; }
     const first = f.state === "ask"; if (window.CNT) CNT.done("versus"); f.busy = true; f.side = i; change(s => { const o = s.mine[f.key]; delete s.mine[f.key]; s.mine[f.key] = [f.men[i].id, o ? o[1] : null]; }); AR.speak("You took " + f.men[i].name + "."); await punch(i); if (!alive(f)) return; f.busy = false;
     if (f.chat){ if (mine(f) || S.me) cast(i); else if (first){ name_(() => run()); return; } }
     corners(); if (first) run(); else done();
@@ -102,11 +102,15 @@
   async function run(){
     const f = F, my = ++turn, on = () => alive(f) && my === turn; look("run"); words(h("span", "fx-tag", "Weighing in"), "The numbers", "One moment"); R.pips.replaceChildren();
     try { await f.got; if (!f.res) throw new Error(LOST); } catch (e) { if (on()) sorry(f, e); return; } if (!on()) return; const r = f.res; if (!r.rounds.length) return over_(my);
-    R.pips.replaceChildren(...r.rounds.map(() => el("li"))); if (calm()) return over_(my); let a = 0, b = 0, quick = false; cut(50); ring.classList.add("is-rounds");
+    R.pips.replaceChildren(...r.rounds.map(() => el("li"))); if (calm()) return over_(my); let a = 0, b = 0, quick = false; cut(50); ring.classList.add("is-rounds"); f.call = [0, 0]; f.want = false; R.call = null;
     for (let i = 0; i < r.rounds.length && !quick; i++){
-      const x = r.rounds[i]; words(["Round " + (i + 1) + " of " + r.rounds.length], x.word, x.note); R.strap.prepend(R.bell); R.bell.classList.remove("is-ding"); void R.bell.getBoundingClientRect(); R.bell.classList.add("is-ding"); snd("coin", {pitch:1.5, vol:.5}); ring.classList.remove("is-won-a", "is-won-b", "is-even"); ring.classList.add("is-count");
+      const x = r.rounds[i]; words(["Round " + (i + 1) + " of " + r.rounds.length], x.word, x.note); R.strap.prepend(R.bell); R.bell.classList.remove("is-ding"); void R.bell.getBoundingClientRect(); R.bell.classList.add("is-ding"); snd("coin", {pitch:1.5, vol:.5}); ring.classList.remove("is-won-a", "is-won-b", "is-even");
+      /* before the numbers a short look at you: who takes this one? A tap on a shirt is a call, no tap and it goes on by itself */
+      let g = -1; if (!quick && (i < 2 || f.want || f.call[1])){ R.note.textContent = "Who takes it? Tap a shirt."; ring.classList.add("is-ask"); R.num.forEach(n => { n.children[0].textContent = ""; n.children[1].textContent = "?"; n.children[1].my = null; n.classList.remove("is-in", "is-call"); void n.offsetWidth; n.classList.add("is-in"); }); g = await new Promise(ok => { const t = setTimeout(() => ok(-1), f.call[1] ? 2200 : i ? 850 : 1300); R.call = j => { clearTimeout(t); ok(j); }; skip = () => { clearTimeout(t); ok("skip"); }; }); R.call = null; ring.classList.remove("is-ask"); if (!on()) return; if (g === "skip"){ quick = true; g = -1; } if (g >= 0){ R.num[g].classList.add("is-call"); snd("pop"); AR.buzz(12); } R.note.textContent = x.note || ""; }
+      ring.classList.add("is-count");
       [x.a, x.b].forEach((v, j) => { const [s, n] = R.num[j].children; s.textContent = v.rank && !x.per ? EX.ord(v.rank) + " in the " + PL.LG[f.lg] : ""; s.classList.toggle("is-top", v.rank === 1); tickUp(n, v.say); R.num[j].classList.remove("is-in"); void R.num[j].offsetWidth; R.num[j].classList.add("is-in"); });
-      if (await wait(i > 1 ? 420 : 640) === "skip") quick = true; if (!on()) return; ring.classList.remove("is-count"); if (x.win === 1) a++; if (x.win === 2) b++; ring.classList.add(x.win === 1 ? "is-won-a" : x.win === 2 ? "is-won-b" : "is-even"); R.pips.children[i].className = x.win === 1 ? "is-a" : x.win === 2 ? "is-b" : "is-0"; [...R.score.querySelectorAll("b")].forEach((n, j) => { const v = String(j ? b : a); if (n.textContent !== v){ n.textContent = v; n.classList.remove("is-up"); void n.offsetWidth; n.classList.add("is-up"); } });
+      if (quick || await wait(i > 1 ? 420 : 640) === "skip") quick = true; if (!on()) return; ring.classList.remove("is-count"); if (x.win === 1) a++; if (x.win === 2) b++; ring.classList.add(x.win === 1 ? "is-won-a" : x.win === 2 ? "is-won-b" : "is-even"); R.pips.children[i].className = x.win === 1 ? "is-a" : x.win === 2 ? "is-b" : "is-0"; [...R.score.querySelectorAll("b")].forEach((n, j) => { const v = String(j ? b : a); if (n.textContent !== v){ n.textContent = v; n.classList.remove("is-up"); void n.offsetWidth; n.classList.add("is-up"); } });
+      if (g >= 0 && x.win){ const yes = x.win === g + 1; f.call[1]++; if (yes) f.call[0]++; const p = pow(yes ? "YES" : "NOPE"), t = h("span", "fx-hitme is-say fx-hitme--" + "ab"[g], p); p.style.setProperty("--gl", yes ? "#12915C" : "#D8301C"); R.men.append(t); setTimeout(() => t.remove(), 640); snd(yes ? "coin" : "lose", {vol:.55}); if (yes) AR.confetti(16, [f.tone[g].c, "#FFFFFF", "#FFD25E"]); }
       cut(50 + (a - b) * 5.5 + x.tug * 14); snd(x.win ? "stamp" : "tick", {pitch:1 + i * .04, vol:.55}); AR.buzz(10); if (quick || await wait(i < 2 ? 760 : 520) === "skip") quick = true; if (!on()) return;
     }
     over_(my, true);
@@ -128,7 +132,7 @@
     ring.classList.remove("is-count", "is-won-a", "is-won-b", "is-even", "is-rounds"); done(slow); if (slow && !calm()){ ["", "", ""].forEach((_, i) => setTimeout(() => { if (alive(f)) snd("coin", {pitch:1.5, vol:.7}); }, i * 190)); if (w !== null && w === f.side) AR.confetti(70, [f.tone[w].c, f.tone[w].hi, "#FFFFFF", "#FFD25E"]); }
   }
   function done(slow){
-    const f = F, r = f.res, c = f.chat, w = paperOf(r), end = c && VX.over(c); look("done"); if (f.side !== null) ring.dataset.side = "ab"[f.side]; const [t, b, n] = head(f); words(t, b, n); AR.speak(t + ": " + b + ". " + n);
+    const f = F, r = f.res, c = f.chat, w = paperOf(r), end = c && VX.over(c); look("done"); if (f.side !== null) ring.dataset.side = "ab"[f.side]; const [t, b, n_] = head(f), [c0, c1] = f.call || [0, 0], n = !c1 ? n_ : "You called " + c0 + " of " + c1 + "." + (c1 < 3 ? "" : c0 / c1 >= .8 ? " Get this one a headset." : c0 / c1 <= .34 ? " Next time say the opposite." : c0 * 2 === c1 ? " A coin does that too." : ""); words(t, b, n); AR.speak(t + ": " + b + ". " + n);
     [...R.score.querySelectorAll("b")].forEach((x, j) => { x.textContent = String(c && c.votes.length > 1 ? VX.count(c)["ab"[j]].length : r ? j ? r.B : r.A : 0); }); crown(f);
     lean(); R.line.textContent = ""; corners(); card(slow); foot(); more();
   }

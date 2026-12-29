@@ -154,7 +154,7 @@
   function open(i){ if (!ready(i)) return; S.hints.push(misses()); save(); bulbs(); clues(true); AR.buzz([10, 30, 16]); $("my-say").textContent = clue(i).join(""); if (S.find && KEYS()) S.find.inp.focus({preventScroll:true}); }
   const card = (i, fresh) => { const t = clue(i); return h("p", "clue" + (fresh ? " is-new" : ""), bulb(true), h("span", null, t[0], el("b", null, t[1]), t[2])); };
   function clues(fresh){
-    const at = $("my-clues"); if (!at) return; const n = S.hints.length, kids = S.hints.map((_, i) => card(i, fresh && i === n - 1)); if (n < 2 && ready(n)){ const b = btn("", "clue clue--go", () => open(n)); b.append(bulb(true), h("span", null, el("b", null, n ? "One more hint?" : "Want a hint?"), " It is free. It shows in your picture."), h("span", "clue__o", "Open")); kids.push(b); }
+    const at = $("my-clues"); if (!at) return; const n = S.hints.length, kids = S.hints.map((_, i) => card(i, fresh && i === n - 1)); if (n < 2 && ready(n) && !S.sure){ const b = btn("", "clue clue--go", () => open(n)); b.append(bulb(true), h("span", null, el("b", null, n ? "One more hint?" : "Want a hint?"), " It is free. It shows in your picture."), h("span", "clue__o", "Open")); kids.push(b); }
     fill(at, ...kids);
   }
 
@@ -193,24 +193,38 @@
     const f = finder({id:"my-in", league:S.league, rows:S.rows, label:"Name a player", hint:"Name a player", used:id => S.ids.includes(id), choose:guess, dice, focus(){ if (innerWidth < 900) setTimeout(place, 60); }, place(){ if (document.body.classList.contains("is-naming")) place(); } }), g = h("span", "ask__g"), p = h("span", "ask__p"); g.id = "my-guy"; g.setAttribute("aria-hidden", "true"); p.id = "my-pips"; p.setAttribute("role", "img");
     const t = el("b", "ask__b"), c = h("div", "clues"), rows = el("ol", "mrows"); t.id = "my-talk"; c.id = "my-clues"; rows.id = "my-rows"; f.inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== f.inp) document.body.classList.remove("is-naming"); }, 120));      /* while a name is typed the bars go away: the keyboard leaves 380 pixels, and the names need them */
     rows.append(...S.list.map((x, i) => line(x, i + 1)).reverse());
-    const side = $("my-side"); side.removeAttribute("aria-busy"); side.classList.remove("is-over", "is-end"); side.replaceChildren(h("div", "ask", g, h("div", "ask__t", t, p)), f, S.ids.length ? "" : starts(), c, legend(), rows, teach(), slots()); side.classList.toggle("is-empty", !S.ids.length); S.find = f; guy(); clues(false);
+    const side = $("my-side"); side.removeAttribute("aria-busy"); side.classList.remove("is-over", "is-end"); side.replaceChildren(h("div", "ask", g, h("div", "ask__t", t, p)), f, S.ids.length ? fits() : starts(), c, legend(), rows, teach(), slots()); side.classList.toggle("is-empty", !S.ids.length); $("my-stage").classList.toggle("is-small", !!S.ids.length); S.find = f; guy(); clues(false);
   }
 
   /* the first name costs one tap: what this player opened with last time, and two stars. Any star, so it says nothing about him */
   function starts(){
     const mine = Object.entries(box().g).filter(([k, v]) => k.startsWith(S.league + " ") && v.g.length).sort((a, b) => b[1].at - a[1].at)[0], first = mine && S.rows.find(r => r.id === mine[1].g[0]), three = first ? [first] : []; AR.shuffle(S.rows.slice(0, 24)).forEach(r => { if (three.length < 3 && three.every(x => x.t !== r.t)) three.push(r); });
-    return h("div", "starts", ...three.map(r => { const b = btn("", "starts__b", () => guess(r)); const w = Math.max(...tail(r).split(/[ -]/).map(x => x.length)); b.append(ART.jersey(r.t, r.num, S.league), el("span", w > 11 ? "is-xl" : w > 8 ? "is-l" : null, tail(r))); b.setAttribute("aria-label", "Start with " + r.name); return b; }));
+    return h("div", "starts", ...three.map(r => name(r, "Start with ")));
+  }
+  const name = (r, say) => { const b = btn("", "starts__b", () => guess(r)), w = Math.max(...tail(r).split(/[ -]/).map(x => x.length)); if (w > 11) b.classList.add("is-bare"); b.append(ART.jersey(r.t, r.num, S.league), el("span", w > 11 ? "is-xl" : w > 8 ? "is-l" : null, tail(r))); b.setAttribute("aria-label", (typeof say === "string" ? say : "") + r.name); return b; };
+
+  /* After a guess three names again, so nobody has to type to go on: one who fits everything that is known by now, and two who break it somewhere. As soon as three or fewer of the big names are left he is one of the three, and
+     from then on nobody new comes in: a wrong one leaves two. Thrown from the day and the guesses, whoever guesses the same gets the same, also after a reload */
+  function cast(n){
+    const ids = S.ids.slice(0, n), L = S.list.slice(0, n), him = S.man, dice = AR.rng("fits " + key() + " " + ids.join()), off = r => S.cols.filter(k => L.some(g => judge(g, r, k) !== judge(g, him, k))).length, free = S.rows.slice(0, STARS[S.league] * 2).concat(him).filter((r, i, l) => !ids.includes(r.id) && l.findIndex(x => x.id === r.id) === i);
+    const good = free.filter(r => !off(r)), near = good.length < 4, big = good.slice(0, 12), one = big.some(r => r.id === him.id) ? big : big.concat(him), three = near ? good.slice() : [one[Math.floor(dice() * one.length)]];
+    const bad = AR.shuffle(AR.shuffle(free.filter(off).slice(0, 150), dice).map(r => [off(r), r]).sort((a, b) => a[0] - b[0]).slice(0, 14).map(x => x[1]), dice); bad.concat(bad).forEach((r, i) => { if (three.length < 3 && three.every(x => x.id !== r.id && (i >= bad.length || x.t !== r.t))) three.push(r); });
+    return {near, three:AR.shuffle(three, dice)};
+  }
+  function fits(){
+    let c = null; for (let n = 1; n <= S.ids.length && !(c && c.near); n++) c = cast(n); const L = c.three.filter(r => !S.ids.includes(r.id)), say = !c.near ? "One of these fits what you know." : L.length > 2 ? "One of these is him." : L.length > 1 ? "Two left. One is him." : "It has to be him."; if (c.near && L.length < 2 && !S.sure){ S.sure = true; const b = document.querySelector("#my-clues .clue--go"); if (b) b.remove(); }      /* only he is left: nobody needs a hint any more */
+    const n = h("div", "starts starts--fit" + (c.near ? " is-near" : ""), el("p", "starts__h", say), ...L.map(name)); n.setAttribute("role", "group"); n.setAttribute("aria-label", say); n.style.setProperty("--k", L.length); return n;
   }
 
   /* ---------- a guess ---------- */
   async function guess(r){
     const me = S; if (!S || S.done || S.ids.includes(r.id)) return; S.ids.push(r.id); S.list.push(r); const won = r.id === S.man.id, over = won || S.ids.length >= TRIES, n = S.ids.length; if (over){ S.done = true; S.won = won; } save(); const paid = over ? settle() : null;
-    const row = line(r, n, true), side = $("my-side"), f = S.find; side.classList.remove("is-empty"); side.querySelectorAll(".starts").forEach(n => n.remove()); $("my-rows").prepend(row); [...side.querySelectorAll(".slots i")].slice(room()).forEach(x => x.remove()); if (over) f.inp.disabled = true;
+    const row = line(r, n, true), side = $("my-side"), f = S.find; side.classList.remove("is-empty"); side.querySelectorAll(".starts").forEach(n => { if (over) return n.remove(); n.classList.add("is-off"); n.querySelectorAll("button").forEach(b => { b.disabled = true; }); }); $("my-stage").classList.add("is-small"); $("my-rows").prepend(row); [...side.querySelectorAll(".slots i")].slice(room()).forEach(x => x.remove()); if (over) f.inp.disabled = true;
     if (innerWidth < 900){ if (!KEYS()) f.inp.blur(); setTimeout(() => side.classList.remove("is-typing"), 700); const y = $("my-stage").getBoundingClientRect().top, low = row.getBoundingClientRect().bottom + 14 - (innerHeight - 76); if (y < 60 || low > 0) scrollTo({top:Math.max(0, scrollY + Math.max(y - 84, low)), behavior:CALM.matches ? "auto" : "smooth"}); }
     S.cols.forEach((k, i) => setTimeout(() => { const j = judge(r, me.man, k); AR.buzz(j === "g" ? 14 : 6); if (AR.snd) AR.snd("flip", {pitch:{g:1.35, y:1.12, x:.9}[j]}); }, i * STEP + 300)); await wait(S.cols.length * STEP + 420); if (S !== me) return;
     $("my-say").textContent = r.name.replace(/\.$/, "") + ". " + S.cols.map(k => row.querySelector(".gt--" + k).getAttribute("aria-label")).join(". ") + ". " + (over ? "" : AR.plural(TRIES - n, "try", "tries") + " left.");
     if (over){ row.classList.add("is-end"); await wait(won ? 180 : 420); if (S !== me) return; await finale(paid); return; }
-    const got = dress(true); if (!got.got) shake(got.man); guy(); bulbs(); clues(true); if (KEYS()) f.inp.focus({preventScroll:true});
+    const got = dress(true); if (!got.got) shake(got.man); guy(); bulbs(); clues(true); const old = side.querySelector(".starts"), now = fits(); now.classList.add("is-new"); if (old) old.replaceWith(now); else f.after(now); if (now.classList.contains("is-near") && !me.near){ me.near = true; AR.snd("whistle", {vol:.6}); AR.buzz([20, 50, 20]); } if (innerWidth < 900){ const low = row.getBoundingClientRect().bottom + 12 - (innerHeight - 76); if (low > 4) scrollBy({top:low, behavior:CALM.matches ? "auto" : "smooth"}); } if (KEYS()) f.inp.focus({preventScroll:true});
   }
   const shake = man => { if (!CALM.matches && man.animate) man.animate([{transform:"rotateY(0)"}, {transform:"rotateY(-30deg) rotateZ(-2deg)"}, {transform:"rotateY(26deg) rotateZ(2deg)"}, {transform:"rotateY(-16deg)"}, {transform:"rotateY(9deg)"}, {transform:"rotateY(0)"}], {duration:620, easing:"ease-out"}); no(document.querySelector(".find")); };
   /* today's result goes in the books right away, before any show, so closing the page loses nothing */

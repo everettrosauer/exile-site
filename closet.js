@@ -69,7 +69,8 @@
   const star = () => { if (T.last || Object.keys(T.on).length || PARTS.some(([s]) => S.look[s])) return; const f = forced(), x = S.shop.find(x => !S.own.has(x.k) && get(x.k) && !(f && get(x.k).s === "h")); if (!x) return; const s = get(x.k).s; T.on[s] = x.k; T.last = {s, k:x.k}; T.auto = 1; };
   function tag(){
     const t = T.last, out = []; let r = 0, go = null;
-    if (!t){ const n = Object.keys(T.on).length, w = onNow(); out.push(el("b", null, n ? "Looking good" : w || "Tap anything"), el("small", null, n ? "Only a try. Yours is still there." : w ? "He has it on right now." : "Trying it on is free.")); go = n ? btn("Back to mine", "btn", undo) : btn("Surprise me", "btn is-go", dice); }
+    if (t && T.roll){ const n = T.roll; r = rOf(t.s, t.k); out.push(el("b", null, "Penny says " + n + " of 10"), h("small", null, RATE[n][Math.floor(AR.rng("say" + JSON.stringify(T.on))() * RATE[n].length)], PARTS.some(([s]) => S.look[s]) ? btn("Back to mine", "cl-back", undo) : null)); go = btn("Another one", "btn is-go", dice); }
+    else if (!t){ const n = Object.keys(T.on).length, w = onNow(); out.push(el("b", null, n ? "Looking good" : w || "Tap anything"), el("small", null, n ? "Only a try. Yours is still there." : w ? "He has it on right now." : "Trying it on is free.")); go = n ? btn("Back to mine", "btn", undo) : btn("Surprise me", "btn is-go", dice); }
     else {
       const {s, k} = t, it = get(k), sh = inShop(k); r = rOf(s, k); const name = el("b", null, nameOf(s, k)), sub = (...x) => out.push(name, h("small", null, ...x.filter(Boolean).flatMap((y, i) => i ? [" ", y] : [y])));
       const f = forced(), later = f && s === "h" && k !== f.k;
@@ -87,14 +88,15 @@
 
   /* a tap on a thing: on, or off again when he has it on already */
   function put(s, k){
-    if (T.auto) Object.assign(T, {on:{}, last:null, auto:0}); AR.buzz(9); const f = forced(); if (f && s === "h" && k !== f.k){ T.last = {s, k}; act("is-no"); feels("sad"); guy(); say("No use. This is stuck until " + AR.short(f.until) + "."); return tag(), marks(); }
+    T.roll = 0; if (T.auto) Object.assign(T, {on:{}, last:null, auto:0}); AR.buzz(9); const f = forced(); if (f && s === "h" && k !== f.k){ T.last = {s, k}; act("is-no"); feels("sad"); guy(); say("No use. This is stuck until " + AR.short(f.until) + "."); return tag(), marks(); }
     if (shown()[s] === k && !(f && s === "h")){ if (T.on[s] === k) delete T.on[s]; else { delete S.look[s]; save(); } T.last = null; AR.snd("tap"); act("is-hop"); feels("happy", 1200); guy(); say(""); }
     else { if (mine(s, k)){ S.look[s] = k; delete T.on[s]; save(); } else T.on[s] = k; T.last = {s, k}; AR.snd(rOf(s, k) > 2 ? "pop" : "tick"); wearIt(k, "spin"); say(SAYS[k] || "", 2900); AR.speak(nameOf(s, k) + (mine(s, k) ? ". On." : ". Trying it on.")); }
     tag(); marks();
   }
-  const undo = () => { T.on = {}; T.last = null; T.auto = 0; act("is-hop"); feels("happy", 1000); guy(); tag(); marks(); };
-  /* a whole look out of everything there is. Only a try, nothing is saved */
-  function dice(){ const pick = (s, p) => { if (Math.random() > p) return; const l = LIST.filter(i => i.s === s && !i.lose && !i.earn), k = l[Math.floor(Math.random() * l.length)].k; T.on[s] = k; return k; }; T.on = {}; const a = [pick("h", 1), pick("x", .75), pick("n", .55), pick("b", .5), pick("c", .6)].filter(Boolean), k = a[Math.floor(Math.random() * a.length)]; T.last = {s:get(k).s, k}; T.auto = 0; AR.snd("flip"); AR.buzz(14); wearIt(k, "spin"); say(SAYS[k], 2900); tag(); marks(); }
+  const undo = () => { T.on = {}; T.roll = 0; T.last = null; T.auto = 0; act("is-hop"); feels("happy", 1000); guy(); tag(); marks(); };
+  /* Penny gives every shuffled look a number, the same one for the same clothes. A ten is rare, and that is why somebody shuffles once more */
+  const RATE = {1:["Put him back. Slowly.", "The mirror said no."], 2:["Brave. That is the only word.", "The mirror asked for a day off."], 3:["Dressed by his enemies.", "The dog hid."], 4:["Dressed in the dark. On a bus.", "He owes the closet an apology."], 5:["Half party, half laundry day.", "Top and bottom are not talking."], 6:["You can see that he tried.", "Fine. For a Tuesday."], 7:["Strong. One question, though.", "He gets into every party. Once."], 8:["The hat does most of the work.", "Grandma took a picture."], 9:["One button away from a museum.", "The mirror clapped."], 10:["Perfect. Nobody move.", "Frame him. Now."]}, rate = () => { const x = AR.rng("look" + PARTS.map(([s]) => T.on[s] || "").join("."))() * 100, up = [6, 14, 25, 38, 52, 66, 79, 90, 97, 100]; return up.findIndex(u => x < u) + 1 || 10; };
+  function dice(){ const pick = (s, p) => { if (Math.random() > p) return; const l = LIST.filter(i => i.s === s && !i.lose && !i.earn), k = l[Math.floor(Math.random() * l.length)].k; T.on[s] = k; return k; }; T.on = {}; const a = [pick("h", 1), pick("x", .75), pick("n", .55), pick("b", .5), pick("c", .6)].filter(Boolean), k = a[Math.floor(Math.random() * a.length)]; T.last = {s:get(k).s, k}; T.auto = 0; T.roll = rate(); AR.snd("flip"); AR.buzz(14); wearIt(k, "spin"); say(SAYS[k], 2900); tag(); marks(); if (T.roll > 9){ AR.snd("win"); AR.confetti(110); } }
 
   /* ---------- buying: the pennies fly over, a stamp lands ---------- */
   let busy = false;
@@ -134,7 +136,7 @@
   /* the picture for "Show off" is drawn ahead of time, a moment after the last change */
   let picT = 0; const fresh = now => { clearTimeout(picT); picT = 0; if (!S.share) return; if (now) return S.share.redraw(); picT = setTimeout(() => { picT = 0; S.share.redraw(); }, 800); };
   const tools = () => { const t = (i, w, fn) => { const b = btn("", "cl-tool", fn); b.append(h("i", null, ico(i)), el("span", null, w)); return b; }, face = () => { const l = shown(); return STK.guy("smug", uid(), l); };
-    const sh = AR.shareBtn("", "cl-tool", {text:"New look. Rate my guy, one to ten.", url:location.origin + "/closet", pic:() => AR.poster({title:"Rate my guy", sub:"Dress yours, it's free", sticker:face(), stickerH:560, tone:"blue"})}); sh.replaceChildren(h("i", null, ico("send")), el("span", null, "Show off")); sh.addEventListener("pointerdown", () => { if (picT) fresh(1); }); S.share = sh; $("cl-tools").replaceChildren(t("dice", "Shuffle", dice), sh); };
+    const sh = AR.shareBtn("", "cl-tool", {text:() => T.roll ? "Penny gave my guy " + T.roll + " of 10. What do you say?" : "New look. Rate my guy, one to ten.", url:location.origin + "/closet", pic:() => AR.poster({title:T.roll ? T.roll + " of 10" : "Rate my guy", sub:T.roll ? "Says Penny. And you?" : "Dress yours, it's free", sticker:face(), stickerH:560, tone:"blue"})}); sh.replaceChildren(h("i", null, ico("send")), el("span", null, "Show off")); sh.addEventListener("pointerdown", () => { if (picT) fresh(1); }); S.share = sh; $("cl-tools").replaceChildren(t("dice", "Shuffle", dice), sh); };
 
   /* ---------- the loser's chair ---------- */
   const line = f => (f.by && f.by.name ? AR.first(f.by.name) : "A friend") + " did this to you.";

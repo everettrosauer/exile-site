@@ -228,7 +228,7 @@
   };
 
   /* ---------- the clock: seconds from the start. A live show waits three seconds after the bell, so the last ones who ran are seen by every phone ---------- */
-  TD.T = live => { const C = {intro:live ? 5 : 3.4, read:1.5, run:SECS, lock:live ? 3 : 1.1, drop:4.7, tell:1.7}; C.one = C.read + C.run + C.lock + C.drop + C.tell; C.num = {read:1.4, run:12, lock:live ? 3 : 1.1, tell:6}; C.at = i => C.intro + i * C.one; C.bell = i => C.at(i) + C.read + C.run; return C; };
+  TD.T = live => { const C = {intro:live ? 5 : 2.2, read:1.5, run:SECS, lock:live ? 3 : 1.1, drop:4.7, tell:1.7}; C.one = C.read + C.run + C.lock + C.drop + C.tell; C.num = {read:1.4, run:12, lock:live ? 3 : 1.1, tell:6}; C.at = i => C.intro + i * C.one; C.bell = i => C.at(i) + C.read + C.run; return C; };
   /* where the show is at second t: {ph:"intro"|"read"|"run"|"lock"|"drop"|"tell"|"num"|"end", i, s (seconds into it), of} */
   TD.at = (C, t, rounds) => { if (t < C.intro) return {ph:"intro", i:-1, s:Math.max(0, t), of:C.intro}; let x = t - C.intro, i = Math.floor(x / C.one); if (i >= rounds) return {ph:"over", i:rounds, s:x - rounds * C.one}; x -= i * C.one; for (const p of ["read", "run", "lock", "drop", "tell"]){ if (x < C[p] || p === "tell") return {ph:p, i, s:x, of:C[p]}; x -= C[p]; } };
 

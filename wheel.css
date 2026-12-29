@@ -108,3 +108,14 @@
 @media (min-width:600px) and (max-width:999px) and (min-height:761px){.wh{--d:max(240px,min(600px,calc(100svh - 496px)))}}      /* a tablet standing up: the buttons stay above the tabs */
 /* while it turns the button is the brake */
 .ar .wh__go.is-brake{background:linear-gradient(180deg,#F55542,#C2230F);color:#fff;box-shadow:inset 0 1.500px 0 rgba(255,255,255,.4),0 5px 0 #6E0F06,0 0 34px rgba(242,64,44,.5);text-shadow:none} .ar .wh__go.is-brake:active{box-shadow:inset 0 1.500px 0 rgba(255,255,255,.3),0 0 0 #6E0F06}
+/* the sign: while the wheel turns nobody types, so the two rows over it become one big line with what the pointer is on */
+.wh__ask{position:relative} .wh__seg,.wh__ask>*{transition:opacity .2s}
+.wh__now{position:absolute;z-index:3;left:0;right:0;bottom:0;height:calc(100% + 64px);display:grid;align-content:center;justify-items:center;gap:5px;padding:8px 14px;border-radius:20px;background:linear-gradient(180deg,#101C74,#070D35);box-shadow:inset 0 0 0 2px rgba(200,212,255,.42),0 14px 26px -12px rgba(2,5,30,.9);text-align:center;opacity:0;visibility:hidden;pointer-events:none}
+.wh__now.is-on{opacity:1;visibility:visible} .is-turning .wh__seg,.is-turning .wh__ask>:not(.wh__now){opacity:0;visibility:hidden}
+.wh__now small{font:600 .84rem/1 var(--ui);color:var(--blue-2)} .wh__now em{font:600 .88rem/1.15 var(--ui);color:#432A00} .wh__nowb{display:block;width:100%;container-type:inline-size} .wh__nowt{--fs:3rem;--fit:96cqw;display:block;font-family:var(--disp);font-style:italic;font-weight:900;line-height:.94;text-transform:uppercase;white-space:nowrap}
+.wh__now::before{content:"";position:absolute;left:50%;bottom:-9px;width:22px;height:22px;margin-left:-11px;border-radius:5px;background:#070D35;transform:rotate(45deg);box-shadow:2px 2px 0 rgba(200,212,255,.42)}
+.wh__now--0 .wh__nowt{color:#FF8A78} .wh__now--2 .wh__nowt{color:#A9BAFF} .wh__now--3 .wh__nowt{color:#DCE5FF}
+.wh__now.is-end{background:linear-gradient(180deg,#FFE9A8,#FFD25E 46%,#F5A81C);box-shadow:inset 0 0 0 2px #FFF3C9,0 0 44px rgba(255,201,79,.6),0 14px 26px -12px rgba(2,5,30,.9);animation:whsign .42s var(--spring)} .wh__now.is-end::before{background:#F5A81C;box-shadow:none} .wh__now.is-end small{color:#5A3A00} .wh__now.is-end .wh__nowt{color:#2A1A00} @keyframes whsign{0%{transform:scale(.8)}}
+.whl{transform-origin:50% 0;transition:transform .7s cubic-bezier(.3,.7,.2,1)} .whl.is-near{transform:scale(1.27)}
+@media (min-width:1000px){.whl.is-near{transform:scale(1.1)} .wh__now{height:calc(100% + 72px)} .wh__nowt{--fs:3.6rem}}
+@media (prefers-reduced-motion:reduce){.whl.is-near{transform:none} .whl{transition:none} .wh__now.is-end{animation:none}}

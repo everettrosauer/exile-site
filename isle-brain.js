@@ -98,7 +98,7 @@
 
   /* ---------- the sentences in the chat ---------- */
   const LINK = /joinexile\.com\/group\?isle=([0-9A-Za-z]{10})\.([a-z0-9-]{4,24})/, codes = (M, board) => (M || []).filter(m => m && m.kind === "say" && typeof m.id === "number").sort((a, b) => a.id - b.id).map(m => LINK.exec(m.text)).filter(x => x && (!board || x[2] === board)).map(x => board ? x[1] : [x[2], x[1]]).filter((c, i, l) => board ? l.indexOf(c) === i : true);
-  const tell = (ghost, victim, code, board) => one(ghost) + " is haunting " + one(victim) + " tonight. joinexile.com/group?isle=" + code + "." + board, full = w => "The pot is full. Everybody gets a pack of cards. joinexile.com/group?pot=" + w;
+  const tell = (ghost, victim, code, board) => one(ghost) + " is haunting " + one(victim) + " tonight. joinexile.com/group?isle=" + code + "." + board, full = w => "The jar is full. Everybody gets a pack of cards. joinexile.com/group?pot=" + w;
 
   /* ---------- the pot. Everything anybody of the group plays from Monday to Monday. How much goes in follows from how many they are and what they did in a usual week before: a little more than that, never out of reach.
      before: their xp from before this week, it stands still all week, so every phone comes to the same number. The server counts xp since the Saturday before DAWN: that is the .3 of a week ---------- */

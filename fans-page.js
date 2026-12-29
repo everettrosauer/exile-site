@@ -110,6 +110,7 @@
   const show = () => { picture(); words(); };
   function choose(lg, t, quiet){
     me = {lg, t}; show(); GRID.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.t === lg + "." + t))); try { history.replaceState(history.state, "", "/fans?t=" + t + "&league=" + lg + location.hash); } catch (_) {}
+    if (Q.isConnected && done().length < 10) $("fp-top").after(Q);      /* I know what I am. Then the next thing is not a wall of teams, it is the ten of today */
     if (quiet) return; $("fp-top").scrollIntoView({behavior:calm() ? "auto" : "smooth", block:"start"}); snd("fly"); AR.buzz(14); const H = $("fp-h"); H.tabIndex = -1; H.focus({preventScroll:true}); if (big && !calm() && big.animate) big.animate([{transform:"translateY(-120%) rotate(-10deg)"}, {transform:"translateY(4%) scale(1.06,.93)", offset:.7}, {transform:"none"}], {duration:460, easing:"cubic-bezier(.3,.1,.4,1)"}); setTimeout(() => { if (big && big._cw && me && me.t === t) big._cw.hit("goal"); }, calm() ? 0 : 430);
   }
 
@@ -133,7 +134,8 @@
   }
 
   $("fp-lg").replaceWith(Object.assign(AR.leagues(LG, k => { LG = k; wall(); if (!me && !friend) picture(); }), {id:"fp-lg"}));
-  show(); wall(); game(); $("fp").setAttribute("aria-busy", "false");
+  show(); wall(); game(); if (done().length < 10 && (store.get("fans_quiz") || Object.keys(chosen()).length)) $("fp-top").after(Q);      /* somebody who was here before knows the wall. The new thing today is the ten */
+  $("fp").setAttribute("aria-busy", "false");
   if (friend && me) me = null;
   addEventListener("hashchange", () => { const f = read(); if (!f) return; friend = f; me = null; show(); scrollTo(0, 0); });
 })();

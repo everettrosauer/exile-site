@@ -109,7 +109,21 @@
 
   /* ---------- the buttons on the stage ---------- */
   const tag = el("p", "dn-tag"), dice = btn("", "dn-ib", () => { const L = DB.DANCES.filter(d => d.k !== o.d), P = DB.SPOTS.filter(s => s !== o.s), W = words.filter(t => t !== o.t); o.d = L[Math.random() * L.length | 0].k; o.s = P[Math.random() * P.length | 0]; o.t = W[Math.random() * W.length | 0] || ""; AR.snd("coin"); AR.buzz(16); change("dance"); }); dice.append(ico("dice")); dice.setAttribute("aria-label", "Surprise me");
-  $("dn-over").append(h("div", "dn-ibs", spk, dice)); const step = n => { const L = DB.DANCES, i = L.findIndex(d => d.k === o.d); dance(L[(i + n + L.length) % L.length].k); }; cv.addEventListener("click", () => { if (!film) step(1); });      /* a tap on him: the next dance */
+  $("dn-over").append(h("div", "dn-ibs", spk, dice)); const step = n => { const L = DB.DANCES, i = L.findIndex(d => d.k === o.d); dance(L[(i + n + L.length) % L.length].k); }; 
+  /* ---------- on the beat. A tap on him is the next dance; whoever taps in time cuts the show like a pro, and the row gets hot ---------- */
+  const pulse = el("i", "dn-pulse"), shout = h("p", "dn-shout"), HEAT = {4:"Heating up", 8:"On fire", 12:"Real DJ stuff", 16:"Who are you?", 24:"Get an agent"}; let row = 0, miss = 0, taps = 0, cryZ = 0, idleZ = 0, top = store.get("dance_beat") || 0; pulse.setAttribute("aria-hidden", "true"); shout.setAttribute("role", "status"); $("dn-over").append(el("i", "dn-glow"), pulse, shout);
+  const cry = (t, sub, cls, ms, n) => { clearTimeout(cryZ); shout.className = "dn-shout"; shout.replaceChildren(el("b", null, t), n ? el("i", null, n) : "", sub ? el("small", null, sub) : ""); void shout.offsetWidth; shout.className = "dn-shout is-on" + (cls ? " " + cls : ""); cryZ = setTimeout(() => { shout.className = "dn-shout"; }, ms || 900); };
+  /* the ring at his feet closes on every beat (a beat is half a second), so it works without the music too */
+  const ring = () => { if (CALM.matches) return; pulse.classList.remove("is-on"); pulse.style.top = Math.round((1010 - V.top) * box.clientWidth / 720) + "px"; void pulse.offsetWidth; pulse.style.animationDelay = Math.round(-((performance.now() - t0 + 5000) % 500)) + "ms"; pulse.classList.add("is-on"); };
+  const over_ = () => { clearTimeout(idleZ); if (row > 2){ const rec = row > top; if (rec){ top = row; store.set("dance_beat", top); AR.snd("win", {vol:.6}); AR.confetti(50); } cry(rec ? "New best" : "Row over", rec ? "in a row. Beat that." : "in a row. Your best is " + top + ".", rec ? "is-hot" : "", 2000, row); } row = 0; box.classList.remove("is-hot"); };
+  const onHim = () => {
+    if (film) return; if (CALM.matches) return step(1);      /* he stands still, so there is no beat to hit */
+    const b = beatNow() - .08, n = Math.round(b), off = b - n, first = !taps++; step(1); ring(); if (first || n < 1 || n > 8){ row = 0; if (top < 4) cry("Now on the beat", "Tap when the ring closes.", "", 1600); return; }      /* the first tap, or a long break: from here on it counts */
+    clearTimeout(idleZ); if (Math.abs(off) > .27){ if (row > 2) return over_(); row = 0; box.classList.remove("is-hot"); if (miss++ < 2) cry(off > 0 ? "A bit late" : "A bit early", "", "is-off", 700); return; }      /* whoever only looks through the dances hears that twice and then never again */
+    row++; miss = 0; const hot = row >= 4; box.classList.toggle("is-hot", hot); AR.snd(row in HEAT ? "crowd" : "pop", {pitch:row in HEAT ? 1 : .9 + Math.min(12, row) * .05}); AR.buzz(row in HEAT ? [16, 30, 30] : 14); cry(HEAT[row] || (Math.abs(off) < .12 ? "Perfect" : "On the beat"), row > 1 ? "in a row" : "", hot ? "is-hot" : "", 0, row > 1 ? row : 0); idleZ = setTimeout(over_, 2600);
+  };
+  if (!top) setTimeout(() => { if (!taps && !film && !document.hidden && !CALM.matches){ ring(); cry("Tap him", "On the beat.", "", 2400); } }, 3200);      /* nobody finds a beat game that nobody mentions: once, on the first visit */
+  cv.addEventListener("click", onHim);
 
   /* ---------- the first second ---------- */
   const PAGE = window.DANCE = {get o(){ return o; }, get url(){ return full(); }, get made(){ return made; }, change, one, beat:beatNow, record, file:null, set clock(b){ t0 = performance.now() - b * 500; }};
