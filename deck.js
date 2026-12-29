@@ -4,6 +4,7 @@
                        the front page (own) says more, too: word, what the loud button says, and hand(box), called when the three stand in the hand
      node.sync(id)     the three changed: the pile follows. id: this line was given back, it lies on top again
      node.hey()        the loud button was tapped too early: the card waves
+     node.tip(x, ms)   something about the last man lies over the small row for a while (a fish or a shark on /slips). The next card takes it away
      DECK.fame(line)   how much of a star line it is. Stars come first
    For somebody on a phone who has never locked a three, and for whoever likes it better. It draws at most three cards, the drawn man himself (figure.js) comes a moment later. */
 (function(){
@@ -45,8 +46,10 @@
       const later = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout:900}) : f => setTimeout(f, 250); later(() => want.forEach(id => { const c = pile.querySelector('.dkc[data-l="' + id + '"]'); if (c) man(c, by.get(id)); }));
     }
     const lock_ = () => { const b = btn(o.word || "Lock it in", "btn btn--wide btn--loud is-go dk__lock", () => o.lock()); b.id = "k-lock"; return b; };
+    let tipT = 0; const untip = () => { clearTimeout(tipT); const t = foot.querySelector(".dk__tip"); if (t) t.remove(); foot.classList.remove("has-tip"); };
+    n.tip = (x, ms) => { untip(); if (!x || hand) return; foot.append(h("div", "dk__tip", x)); foot.classList.add("has-tip"); if (ms) tipT = setTimeout(() => { if (foot.contains(document.activeElement) && foot.querySelector(".dk__tip").contains(document.activeElement)) return; untip(); }, ms); };
     /* a page with its own slip: no hand, the page says what lies there when nobody is left to pick */
-    const rest = why => { hand = true; n.classList.add("is-hand", "is-end"); pile.querySelectorAll(".dkc:not(.is-gone),.dk__hand").forEach(x => x.remove()); pile.append(h("div", "dk__hand", o.end(why))); at.textContent = ""; };
+    const rest = why => { untip(); hand = true; n.classList.add("is-hand", "is-end"); pile.querySelectorAll(".dkc:not(.is-gone),.dk__hand").forEach(x => x.remove()); pile.append(h("div", "dk__hand", o.end(why))); at.textContent = ""; };
     /* ---------- that's your three ---------- */
     function fan(){
       if (o.end) return rest("full"); const sig = JSON.stringify(o.mine()); if (hand && sig === held && pile.querySelector(".dk__hand")) return sit(); held = sig;      /* the page is painted again, the three are the same: they do not fall a second time, and a finger or the keyboard stays where it is */
@@ -55,13 +58,13 @@
     }
     /* ---------- a choice: the stamp slams down, the card leaves to its side, the shirt flies onto the slip ---------- */
     function choose(s, stamp){
-      const l = line(), c = top(); if (!l || !c || full() || quiet) return; quiet = true; const flat = calm(); c.classList.add("to-" + s); if (stamp) c.classList.add("is-stamp");
-      const off = () => { quiet = true; Q.shift(); seen = Math.min(total, seen + 1); o.pick(l, s, c); quiet = false; if (o.taken){ const T = taken(); Q = Q.filter(id => !T.has(id)); } if (!flat) c.querySelector(".pic").style.visibility = "hidden"; const x = parseFloat(c.style.getPropertyValue("--dx")) || 0, r = parseFloat(c.style.getPropertyValue("--dr")) || 0, k = s === "a" ? -1 : 1; c.classList.add("is-gone"); c.setAttribute("inert", ""); if (flat || !c.animate) c.remove(); else c.animate([{transform:`translateX(${x}px) rotate(${r}deg)`, opacity:1}, {transform:`translate(${k * (innerWidth * .5 + c.offsetWidth * .6)}px,${stamp ? 26 : 10}px) rotate(${k * 24}deg)`, opacity:1}], {duration:stamp ? 300 : 240, easing:"cubic-bezier(.4,0,.9,.7)", fill:"forwards"}).finished.then(() => c.remove(), () => c.remove()); AR.snd("fly"); if (full()) setTimeout(() => { if (full()) fan(); }, flat ? 0 : 210); else deal(); };
+      const l = line(), c = top(); if (!l || !c || full() || quiet) return; untip(); quiet = true; const flat = calm(); c.classList.add("to-" + s); if (stamp) c.classList.add("is-stamp");
+      const off = () => { quiet = true; Q.shift(); seen = Math.min(total, seen + 1); try { o.pick(l, s, c); } finally { quiet = false; } if (o.taken){ const T = taken(); Q = Q.filter(id => !T.has(id)); } if (!flat) c.querySelector(".pic").style.visibility = "hidden"; const x = parseFloat(c.style.getPropertyValue("--dx")) || 0, r = parseFloat(c.style.getPropertyValue("--dr")) || 0, k = s === "a" ? -1 : 1; c.classList.add("is-gone"); c.setAttribute("inert", ""); if (flat || !c.animate) c.remove(); else c.animate([{transform:`translateX(${x}px) rotate(${r}deg)`, opacity:1}, {transform:`translate(${k * (innerWidth * .5 + c.offsetWidth * .6)}px,${stamp ? 26 : 10}px) rotate(${k * 24}deg)`, opacity:1}], {duration:stamp ? 300 : 240, easing:"cubic-bezier(.4,0,.9,.7)", fill:"forwards"}).finished.then(() => c.remove(), () => c.remove()); AR.snd("fly"); if (full()) setTimeout(() => { if (full()) fan(); }, flat ? 0 : 210); else deal(); };
       if (stamp && !flat){ AR.snd("stamp"); AR.buzz(16); setTimeout(off, 190); } else off();
     }
     /* not him: he goes under the pile and comes around again */
     function pass(){
-      const c = top(), l = line(); if (!l || !c || quiet) return; if (Q.length < 2){ c.classList.remove("is-hey"); void c.offsetWidth; c.classList.add("is-hey"); return; } AR.snd("flip"); AR.buzz(8); Q.push(Q.shift()); seen = seen % total + 1; c.classList.add("is-gone"); if (calm() || !c.animate) c.remove(); else c.animate([{transform:"none", opacity:1}, {transform:"translateY(34px) scale(.86)", opacity:0}], {duration:200, easing:"ease-in", fill:"forwards"}).finished.then(() => c.remove(), () => c.remove()); deal();
+      const c = top(), l = line(); if (!l || !c || quiet) return; untip(); if (Q.length < 2){ c.classList.remove("is-hey"); void c.offsetWidth; c.classList.add("is-hey"); return; } AR.snd("flip"); AR.buzz(8); Q.push(Q.shift()); seen = seen % total + 1; c.classList.add("is-gone"); if (calm() || !c.animate) c.remove(); else c.animate([{transform:"none", opacity:1}, {transform:"translateY(34px) scale(.86)", opacity:0}], {duration:200, easing:"ease-in", fill:"forwards"}).finished.then(() => c.remove(), () => c.remove()); deal();
     }
     /* ---------- the thumb. Sideways moves the card, up and down still scrolls the page ---------- */
     function grab(c){
