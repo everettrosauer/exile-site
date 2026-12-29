@@ -95,11 +95,13 @@
     return cv;
   }
 
+  /* before the start: "Watch them walk out" (walkout-door.js, late). Its room is kept free, so nothing jumps */
+  const walk_ = () => { const n = el("div", "tt__walk"); n.style.cssText = "min-height:74px;margin-top:12px"; const put = () => { const k = window.WDOOR && WDOOR.team(g, t); if (k) n.append(k); else n.remove(); }; setTimeout(() => { if (window.WDOOR) return put(); const s = el("script"); s.src = "/walkout-door.js"; s.onload = s.onerror = put; document.head.append(s); }, 1400); return n; };
   /* ---------- everything on Exile about this game, in one row ---------- */
   function around(d){
     const p = stage.at, x = p.x, q = x ? "?id=" + encodeURIComponent(x.id) + "&league=" + g : "?league=" + g, wrap = () => "/wrapped?t=" + t + (g === "nba" ? "&league=nba" : ""), slip = () => "/slips?league=" + g + "&game=" + encodeURIComponent(g + "|" + nick(x.home ? x.opp : t) + " at " + nick(x.home ? t : x.opp)), tile = ([k, href, w]) => { const a = h("a", "act", AR.sticker(k), w); a.href = href; return a; };
     const L = p.k === "before" ? [["slips", slip(), "Slip"], ["lines", "/lines?view=games&league=" + g + "&game=" + encodeURIComponent(x.id), "Lines"], ["squares", "/squares" + q, "Squares"], ["bingo", "/bingo" + q, "Bingo"], ["call", "/call" + (g === "nfl" ? "?league=nfl" : "?league=nba"), "Call it"]] : p.k === "live" ? [["call", "/call" + q, "Call it"], ["bingo", "/bingo" + q, "Bingo"], ["squares", "/squares" + q, "Squares"], ["sweat", "/sweat", "Sweat"], ["tv", "/tv", "On the TV"]] : p.k === "after" ? [["call", "/call" + q, "Replay it"], ["rundown", "/rundown?league=" + g, "Rundown"], ["wrapped", wrap(), "Wrapped"], ["roast", "/roast", "Trash talk"], ["trade", "/trade?league=" + g, "Trades"]] : [["wrapped", wrap(), "Wrapped"], ["tiers", "/tiers", "Tiers"], ["perfect", "/perfect?league=" + g, "Perfect"], ["cards", "/cards?league=" + g + "&team=" + t, "Cards"], ["iq", "/iq", "Ball IQ"]];
-    const w = p.k === "before" ? "Play this game" : p.k === "live" ? "While it is on" : p.k === "after" ? "Not done with it?" : p.wait ? "Until the next one" : "Until they are back"; return h("section", "tt__row", hd(w), h("div", "acts", ...L.map(tile)));
+    const w = p.k === "before" ? "Play this game" : p.k === "live" ? "While it is on" : p.k === "after" ? "Not done with it?" : p.wait ? "Until the next one" : "Until they are back"; return h("section", "tt__row", hd(w), h("div", "acts", ...L.map(tile)), p.k === "before" ? walk_() : null);
   }
 
   /* ---------- one question a day about this team, out of its own roster, leaders and results. The answer and the run of right ones stay on this phone (exile_team_asks) ---------- */

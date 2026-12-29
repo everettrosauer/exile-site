@@ -299,11 +299,10 @@
         .put(at(92, 100, -7, .74), cup()).add(G(t, R(-26, -82, 52, 22, 8)), g("gold"), G(t, L("M-16 -76H8", W, 4, O(.75))), S_GOLD, 3)
         .add(G(p, P("M-11 -58Q-11 -66 -3 -66H3Q11 -66 11 -58V28L0 54 -11 28Z")), g("hot"), G(p, P("M-11 -45V-58Q-11 -66 -3 -66H3Q11 -66 11 -58V-45Z", g("red")) + R(-11, -47, 22, 8, 0, "#DCE5FF") + L("M-4.500 -34V24", W, 4, O(.6)) + P("M-11 28H11L0 54Z", g("sand")) + P("M-4.600 43H4.600L0 54Z", NAVY)), "#A93A06", 3)];
     },
-    party(){      /* the sheet is full of check marks, the pencil has seen things, somebody brought the hat and the bucket */
-      const t = at(78, 106, -9), row = (y, on) => R(-42, y - 8, 17, 17, 5, on ? "#1FA971" : "#C9D5FF") + (on ? L(`M-38 ${y}L-34.500 ${y + 4} -28.500 ${y - 4}`, W, 3.6) : "") + L(`M-17 ${y}H${on ? 38 : 24}`, on ? COB : "#9FB0EE", 6.5), b = at(48, 160, -6, .92);
-      return [glow("y", 104, 104, 100, .75) + G("", bit(18, 40, 24, "#45E7A2") + bit(184, 22, -30, "#FF9A3C") + bit(8, 92, -40, ICE) + bit(192, 74, 35, "#FFD25E") + bit(112, 10, 20, "#5FD4FF")), pic().add(G(t, R(-56, -84, 112, 158, 14)), g("ice"), G(t, P("M-56 -56V-70Q-56 -84 -42 -84H42Q56 -84 56 -70V-56Z", g("hot")) + L("M-46 -75H-14", W, 4, O(.8)) + row(-38, 1) + row(-14, 1) + row(10, 1) + row(34, 0)), S_ICE, 6)
-        .add(G(b, P("M-34 -20H34L27 26Q26 31 20 31H-20Q-26 31 -27 26Z")), g("cob"), G(b, L("M-18 -4L-15 20M0 -4V20M18 -4L15 20", "#8EA4FF", 5)), S_COB, 5).add(G(b, P("M-34 -18C-34 -32 -20 -26 -14 -34 -6 -42 2 -28 12 -34 22 -40 34 -30 34 -18Z")), g("hot"), G(b, L("M-22 -24Q-14 -26 -10 -30", W, 3.5, O(.8))), "#A93A06", 2)
-        .put("", buddy(150, 128, 42, "happy", "cob", "party", "hot"))];
+    party(){      /* midnight in a living room: the football comes down its pole, and somebody on the couch wears the hat already */
+      const b = at(140, 48, -10, 1.18), low = "#3A1FA6", arm = x => [R(x, 116, 37, 66, 16), "#9B7BFF", L(`M${x + 10} 129Q${x + 12} 122 ${x + 20} 122`, W, 5, O(.6)), low, 6];
+      return [glow("y", 118, 66, 100, .9) + L("M30 58L15 53M38 38L27 26M58 26L54 11", "#FFD25E", 7) + L("M190 88L198 92M181 14L191 6", "#5FD4FF", 7), pic().add(R(133, 2, 14, 118, 7), g("ice"), "", S_ICE, 0).add(G(b, P(FOOT)), "#C26A35", G(b, P(STRIPE, W) + L("M-13 0H13M-8 -6V6M0 -6V6M8 -6V6", W, 4.500)), "#7A3916", 6)
+        .add("M38 104H162Q184 104 184 126V166H16V126Q16 104 38 104Z", "#7C5CFF", L("M124 114H160", W, 5, O(.45)), low, 4).put("", buddy(80, 104, 47, "happy", "sky", "party", "hot")).add(R(26, 143, 148, 33, 11), "#9B7BFF", L("M42 151H112", W, 4, O(.45)), low, 8).add(...arm(2)).add(...arm(161))];
     },
     perfect(){      /* the machine that deals legends. Its two windows are the eyes, the tray grins, the knob of the lever is the ball, and the man pops out like toast with the crown already on */
       const nba = hoops(), t = at(82, 134, -4), bulbs = [-46, -27.500, -9, 9, 27.500, 46].map((x, i) => C(x, i % 5 ? -42.500 : -38, 5.400, i % 2 ? W : "#FFF3BF", LINE(3))).join("");

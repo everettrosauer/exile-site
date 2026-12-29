@@ -1,9 +1,10 @@
 /* The night, the rules (/party): twelve quick calls for a living room, half about the people in it, half about the game and the clock. No page in here, a test can run it alone (tests/party/brain.mjs).
      N = {id, b:[who started it, when], r: the round, m: the people}
-       r = {n: which round of this link, s: its own name, k:"nye" | "nfl" | "nba", g:{id, a, h, st, tot} the game or null, q:[12 keys of BANK], x:{place: [what happened, when, 1 when the game said so], e:[1, when] the host called it a night}}
-       m = {code: {n: the name, j: when they came in, at: when they last said something, r: the name of the round, a:{place: answer}, z:1 when they left}}
+       r = {n: which round of this link, s: its own name, k:"nye" | "nfl" | "nba", g:{id, a, h, st, tot} the game or null, q:[12 keys of BANK], x:{place: [what happened, when, 1 when the game said so], e:[1, when] the host called it a night}, mid: midnight where the couch stands. A friend in New York sees the ball drop three hours earlier, but the night is over when it is over on the couch}
+       m = {code: {n: the name, j: when they came in, at: when they last said something, r: the name of the round, a:{place: answer}, nt: when the name was changed, z:1 they got up, 2 the host took them off, zt: since when, l: their clothes "h.crown_x.shades", lt: since when}}
      An answer is a number (a place in the list of answers) or the code of a person. NIGHT.merge takes two of these and comes to the same end on every phone, in whatever order things arrive:
-     everybody writes only their own part, the later word counts, and of two that came in the same moment the one that is larger as a text.
+     the calls, the name, the chair and the clothes of a person each have their own time. The later word counts, and of two that came in the same moment the one that is larger as a text.
+     So the host can take somebody off the couch in the second they call something, and neither gets lost. A phone with the first version of this file knows no nt, zt, l and lt: they count as the oldest there are, and "z" and a time that is one larger (at) tell it the rest.
    /tv may use this file too: NIGHT.unpack(text of the room "night") gives N, NIGHT.table(N, feed) who leads. */
 (root => {
   "use strict";
@@ -47,20 +48,35 @@
 
   /* ---------- two phones become one ---------- */
   const later = (a, b, at) => !a ? b : !b ? a : at(a) !== at(b) ? (at(a) > at(b) ? a : b) : text(a) >= text(b) ? a : b;
+  const PARTS = [["at", ["a", "at", "j", "r"]], ["nt", ["n"]], ["zt", ["z"]], ["lt", ["l"]]];
+  function one(a, b){
+    if (!a || !b) return a || b; const out = {}; PARTS.forEach(([t, keys]) => { const cut = x => { const o = {}; keys.forEach(k => { if (x[k]) o[k] = x[k]; }); return o; }, ta = num(a[t]), tb = num(b[t]), x = cut(a), y = cut(b); Object.assign(out, ta !== tb ? (ta > tb ? x : y) : text(x) >= text(y) ? x : y); if (t !== "at" && (ta || tb)) out[t] = Math.max(ta, tb); });
+    return Object.assign({n:"", j:0, at:0, r:"", a:{}}, out);
+  }
   function merge(A, B){
-    if (!A || !B || A.id !== B.id) return A || B; const m = {}, keys = new Set([...Object.keys(A.m), ...Object.keys(B.m)]); keys.forEach(p => { m[p] = later(A.m[p], B.m[p], x => x.at); }); let r;
-    if (A.r.s === B.r.s){ const x = {}; new Set([...Object.keys(A.r.x), ...Object.keys(B.r.x)]).forEach(i => { x[i] = later(A.r.x[i], B.r.x[i], v => v[1]); }); r = Object.assign({}, A.r, {g:!A.r.g ? B.r.g : !B.r.g ? A.r.g : text(A.r.g) >= text(B.r.g) ? A.r.g : B.r.g, x}); } else r = A.r.n !== B.r.n ? (A.r.n > B.r.n ? A.r : B.r) : A.r.s > B.r.s ? A.r : B.r;
+    if (!A || !B || A.id !== B.id) return A || B; const m = {}, keys = new Set([...Object.keys(A.m), ...Object.keys(B.m)]); keys.forEach(p => { m[p] = one(A.m[p], B.m[p]); }); let r;
+    if (A.r.s === B.r.s){ const x = {}; new Set([...Object.keys(A.r.x), ...Object.keys(B.r.x)]).forEach(i => { x[i] = later(A.r.x[i], B.r.x[i], v => v[1]); }); const mid = Math.max(num(A.r.mid), num(B.r.mid)); r = Object.assign({}, A.r, mid ? {mid} : {}, {g:!A.r.g ? B.r.g : !B.r.g ? A.r.g : text(A.r.g) >= text(B.r.g) ? A.r.g : B.r.g, x}); } else r = A.r.n !== B.r.n ? (A.r.n > B.r.n ? A.r : B.r) : A.r.s > B.r.s ? A.r : B.r;
     return {id:A.id, b:later(A.b, B.b, v => v[1]), r, m};
   }
+  /* ---------- the couch itself: what somebody is called, who gets up, what they wear. t: now ---------- */
+  /* clothes as a short text, the five places of the closet. Anything else that somebody writes in there falls out */
+  const undress = t => { const o = {}; String(t || "").split("_").forEach(x => { const m = /^([hxnbc])\.([a-z0-9]{1,14})$/i.exec(x); if (m) o[m[1]] = m[2]; }); return o; }, dress = l => ["h", "x", "n", "b", "c"].filter(k => l && typeof l[k] === "string" && /^[a-z0-9]{1,14}$/i.test(l[k])).map(k => k + "." + l[k]).join("_");
+  const set = (N, p, k, v, t) => { const m = N.m[p]; if (!m) return false; if (v) m[k] = v; else delete m[k]; const w = k + "t"; m[w] = Math.max(t, num(m[w]) + 1); m.at++; return true; };
+  const free = (N, v, p) => { const l = people(N).filter(q => q !== p).map(q => N.m[q].n.toLowerCase()); if (!l.includes(v.toLowerCase())) return v; for (let i = 2; i < 60; i++){ const t = [...v].slice(0, 9).join("").trim() + " " + i; if (!l.includes(t.toLowerCase())) return t; } return v; };      /* two of the same name: the second one gets a number */
+  const rename = (N, p, v, t) => { v = clean(v); return !!v && set(N, p, "n", free(N, v, p), t); }, off = (N, p, how, t) => set(N, p, "z", how === 2 ? 2 : 1, t), back = (N, p, t) => set(N, p, "z", 0, t), wear = (N, p, look, t) => { const l = dress(look), m = N.m[p]; return !!m && l !== (m.l || "") && set(N, p, "l", l, t); };
+  /* what stands on the screen. Two phones can choose the same name in the same second: then the later one gets the number, on every phone the same one */
+  const names = N => { const had = new Set(), out = {}; people(N).concat(Object.keys(N.m).filter(p => N.m[p].z).sort()).forEach(p => { const n = N.m[p].n; let t = n; for (let i = 2; n && had.has(t.toLowerCase()) && i < 60; i++) t = [...n].slice(0, 9).join("").trim() + " " + i; had.add(t.toLowerCase()); out[p] = t; }); return out; };
+  /* who taps what happened: whoever started it, and when they got up the one who sits there the longest */
+  const boss = N => N.m[N.b[0]] && !N.m[N.b[0]].z ? N.b[0] : people(N)[0] || "";
   /* always the same text for the same night: calls that belong to a round that is over stay home */
-  const pack = N => { const m = {}; Object.keys(N.m).forEach(p => { const x = N.m[p]; m[p] = x.r === N.r.s ? x : Object.assign({}, x, {a:{}}); }); return text({v:1, id:N.id, b:N.b, r:N.r, m}); };
+  const pack = N => { const m = {}; Object.keys(N.m).forEach(p => { const x = N.m[p]; m[p] = x.r === N.r.s ? x : Object.assign({}, x, {a:{}}); }); return text({v:2, id:N.id, b:N.b, r:N.r, m}); };
   /* null when it is not one of ours. Never throws, whatever somebody pastes */
   function unpack(t){
     try {
       const o = typeof t === "string" ? JSON.parse(t) : t, r = obj(o && o.r); if (!o || !/^[a-z0-9]{4,12}$/.test(o.id) || !/^[a-z0-9]{4,12}$/.test(r.s) || !["nye", "nfl", "nba"].includes(r.k) || !Array.isArray(r.q) || !r.q.length || r.q.length > 20 || r.q.some(k => !OF[k])) return null; const pc = /^[a-z0-9]{3,8}$/, T = v => Math.max(0, Math.min(4e12, Math.round(num(v)))), n = r.q.length, fit = (i, v, more) => { const b = OF[r.q[i]]; return !b ? false : b.t === "w" ? typeof v === "string" && (pc.test(v) || !!more && v === NOBODY) : Number.isInteger(v) && v >= 0 && v < b.o.length + (more ? 1 : 0); };
-      const m = {}; Object.keys(obj(o.m)).filter(p => pc.test(p)).slice(0, 40).forEach(p => { const x = obj(o.m[p]), a = {}; if (x.r === r.s) Object.keys(obj(x.a)).forEach(i => { if (Number(i) < n && fit(i, x.a[i])) a[Number(i)] = x.a[i]; }); const nm = clean(x.n); if (nm) m[p] = Object.assign({n:nm, j:T(x.j), at:T(x.at), r:String(x.r || "").slice(0, 12), a}, x.z ? {z:1} : {}); });
+      const m = {}; Object.keys(obj(o.m)).filter(p => pc.test(p)).slice(0, 40).forEach(p => { const x = obj(o.m[p]), a = {}; if (x.r === r.s) Object.keys(obj(x.a)).forEach(i => { if (Number(i) < n && fit(i, x.a[i])) a[Number(i)] = x.a[i]; }); const nm = clean(x.n), l = dress(undress(x.l)); if (nm) m[p] = Object.assign({n:nm, j:T(x.j), at:T(x.at), r:String(x.r || "").slice(0, 12), a}, x.z ? {z:x.z === 2 ? 2 : 1} : {}, T(x.nt) ? {nt:T(x.nt)} : {}, T(x.zt) ? {zt:T(x.zt)} : {}, l ? {l} : {}, T(x.lt) ? {lt:T(x.lt)} : {}); });
       const x = {}; Object.keys(obj(r.x)).forEach(i => { const v = r.x[i]; if (i === "e"){ if (Array.isArray(v)) x.e = [v[0] ? 1 : 0, T(v[1])]; } else if (Number(i) < n && Array.isArray(v) && (v[0] === null || fit(i, v[0], true))) x[Number(i)] = [v[0], T(v[1])].concat(v[2] ? [1] : []); }); const g = obj(r.g), G = g.a && g.h ? {id:String(g.id || "").slice(0, 16), a:String(g.a).slice(0, 4), h:String(g.h).slice(0, 4), st:String(g.st || "").slice(0, 30), tot:num(g.tot) || 0} : null;
-      return {id:o.id, b:[String((o.b || [])[0] || "").slice(0, 8), T((o.b || [])[1])], r:{n:Math.max(1, Math.min(999, Math.round(num(r.n)))), s:r.s, k:r.k, g:G, q:r.q.slice(), x}, m};
+      return {id:o.id, b:[String((o.b || [])[0] || "").slice(0, 8), T((o.b || [])[1])], r:Object.assign({n:Math.max(1, Math.min(999, Math.round(num(r.n)))), s:r.s, k:r.k, g:G, q:r.q.slice(), x}, T(r.mid) ? {mid:T(r.mid)} : {}), m};
     } catch (_) { return null; }
   }
 
@@ -78,7 +94,7 @@
 
   /* ---------- the table: [{p, n, pts, hit, run, place, lead, last}]. Same points, same place. The crown needs a point, the silly hat somebody above it ---------- */
   function table(N, d){
-    const R = results(N, d), n = N.r.q.length, order = Object.keys(R).map(Number).sort((a, b) => ((N.r.x[a] || [0, 0])[1] - (N.r.x[b] || [0, 0])[1]) || a - b), l = people(N).map(p => { const a = says(N, p); let pts = 0, hit = 0, run = 0; order.forEach(i => { if (void_(N, i, R[i])) return; if (a[i] === R[i]){ pts += i === n - 1 ? 2 : 1; hit++; run++; } else if (a[i] !== undefined) run = 0; }); return {p, n:N.m[p].n, pts, hit, run, said:Object.keys(a).length}; });
+    const R = results(N, d), S = names(N), n = N.r.q.length, order = Object.keys(R).map(Number).sort((a, b) => ((N.r.x[a] || [0, 0])[1] - (N.r.x[b] || [0, 0])[1]) || a - b), l = people(N).map(p => { const a = says(N, p); let pts = 0, hit = 0, run = 0; order.forEach(i => { if (void_(N, i, R[i])) return; if (a[i] === R[i]){ pts += i === n - 1 ? 2 : 1; hit++; run++; } else if (a[i] !== undefined) run = 0; }); return {p, n:S[p], pts, hit, run, said:Object.keys(a).length}; });
     l.sort((a, b) => b.pts - a.pts || N.m[a.p].j - N.m[b.p].j || (a.p < b.p ? -1 : 1)); const top = l[0] ? l[0].pts : 0, low = l.length ? l[l.length - 1].pts : 0; l.forEach(x => { x.place = l.filter(y => y.pts > x.pts).length + 1; x.lead = top > 0 && x.pts === top; x.last = l.length > 1 && low < top && x.pts === low; });
     return {l, R, done:Object.keys(R).length, all:n, over:Object.keys(R).length >= n, win:l.filter(x => x.lead), last:l.filter(x => x.last)};
   }
@@ -92,5 +108,5 @@
   const line = (N, T) => { const R = dice(N.r.s + "end"), one = (l, n) => l[Math.floor(R() * l.length)].replace(/\*/g, n), w = T.win.map(x => x.n), z = T.last.map(x => x.n), a = one(END.win, w[0] || ""), b = one(END.last, z[0] || ""); return !w.length ? "Twelve calls and nobody was right. Impressive." : z.length === 1 ? b : w.length === 1 ? a : "A tie. Somebody has to arm wrestle."; };
   /* which night it is: from December 29 to six in the morning of January 1 the big one, on the clock of the phone */
   const eve = ms => { const d = new Date(ms), m = d.getMonth(), t = d.getDate(); return m === 11 && t >= 29 || m === 0 && t === 1 && d.getHours() < 6; };
-  root.NIGHT = {BANK, OF, MOST, NOBODY, text, code, clean, dice, pick, round, fresh, ask, people, says, merge, pack, unpack, feed, results, void:void_, table, open, line, eve};
+  root.NIGHT = {BANK, OF, MOST, NOBODY, text, code, clean, dice, pick, round, fresh, ask, people, says, names, boss, free, rename, off, back, wear, dress, undress, one, merge, pack, unpack, feed, results, void:void_, table, open, line, eve};
 })(typeof window === "undefined" ? globalThis : window);

@@ -73,8 +73,10 @@
     crew_(); const chat = chatOn(); $("g-page").classList.toggle("has-chat", chat); visit(); Z.f = facts(V); slots(); head(); $("g-stage").classList.toggle("is-calm", !V.on); stagePart(); mine_(); go(); fit(); bar(); news_(); title(); if (old){ if (chat) talk(); arrange(); } else setTimeout(() => { if (V && chatOn()) talk(); setTimeout(() => { if (V) arrange(); }); }); if (old && old.b && V.b && old.b.id === V.b.id && old.sp === V.sp) news(old, V); otherNews();      /* who I am and the button at once, the first time with a breath before the rest, so that a finger gets through on a slow phone. Everything under it is drawn when it comes near (arrange) */
     if (window.RV) RV.door("group", s, A); else if (!parts.rv){ parts.rv = 1; const x = el("script"); x.src = "/rivals-brain.js"; x.onload = () => { if (V && window.RV) RV.door("group", A[sport], A); }; document.head.append(x); }      /* chat against chat: the card above the line (rivals-brain.js) */
     if (!window.WEEK && !parts.wk){ parts.wk = 1; const x = el("script"); x.src = "/week-brain.js"; x.onload = () => { if (V) paint(); }; document.head.append(x); }      /* somebody who logged in on this page: the html brings Penny's words only for people with a login */
-    island(); jury_();
+    island(); jury_(); walk_();
   }
+  /* the walk out: the group written down on this phone, so that /walkout asks nobody, and "Tonight's lineup" in the hours before the first game (walkout-door.js, long after the first screen) */
+  const walk_ = () => { if (window.WDOOR){ WDOOR.learn(V.s); return WDOOR.group({id:gid, board:V.b, men:mates.map(p => p.r), after:$("g-stage")}); } if (parts.wkd) return; parts.wkd = 1; setTimeout(() => { const x = el("script"); x.src = "/walkout-door.js"; x.onload = () => { if (V) walk_(); }; document.head.append(x); }, 1600); };
   /* the last round: whoever is out has a vote (jury.js, loaded only when there is one). Above the stage while there is something to do or to open, else under it. It keeps its place during a visit */
   function jury_(){
     const g = V.g, W = window.WEEK; let n = $("g-jury"); if (!g.jury || !V.b || !W || !W.jury){ if (n) n.hidden = true; return; } if (!window.JURY || !JURY.show) return void W.jury().then(J => { if (J && J.show && V) jury_(); });

@@ -180,7 +180,7 @@
       all.on(G(t, face)); layer(q.x, "draw"); layer(q.b, "draw"); layer(q.n, "draw"); if (q.hat) all.put(t, HATS[q.hat](f)); layer(q.h, "draw"); layer(q.h, "over");
       return {air:air ? G(t, air) : "", p:all};
     }
-    const key = (m, p, q) => ["cw", m, q.c, q.h ? q.h.k : q.hat + "." + p.f, q.x ? q.x.k : q.spot, q.n ? q.n.k : "", q.b ? q.b.k : ""].join("-"), light = q => q.b && q.b.glow || (q.c === "gold" ? "y" : "b");
+    const key = (m, p, q) => ["cw", m, q.c, q.h ? q.h.k : q.hat + "_" + p.f, q.x ? q.x.k : q.spot, q.n ? q.n.k : "", q.b ? q.b.k : ""].join("-"), light = q => q.b && q.b.glow || (q.c === "gold" ? "y" : "b");
     glow("y"); glow("r"); ["coin", "pen", "b-nba"].forEach(k => U(k));
 
     STK.thing = k => { const i = own(I, k) ? I[k] : null; if (!i) return svg("thing", [""]);
