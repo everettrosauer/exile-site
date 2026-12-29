@@ -45,3 +45,10 @@
 @media (max-width:359px){.nt.is-solo.is-short .nt-set{height:43vw} .nt-q{padding:11px} .nt-q__h{grid-template-columns:40px minmax(0,1fr) auto;gap:9px} .nt-o{min-height:62px}}
 .big-text .nt-q__h{grid-template-columns:minmax(0,1fr) auto} .big-text .nt-q__p{display:none} .big-text .nt-head{flex-wrap:wrap} .big-text .nt-head h1{flex:1 0 100%!important} .big-text .nt-os.is-who{grid-template-columns:repeat(2,minmax(0,1fr))!important} .big-text .nt-r{grid-template-columns:44px minmax(0,1fr) auto} .big-text .nt-r__n{display:none} .big-text .nt-w__h{grid-template-columns:minmax(0,1fr)} .big-text .nt-w__p{display:none} .big-text .nt-os.is-3{grid-template-columns:1fr}
 html.calm .nt *{animation:none!important} @media (prefers-reduced-motion:reduce){.nt *{animation:none!important}}
+
+/* ---------- a name, a chair (round eighteen) ---------- */
+.nt-r.can .nt-r__t b .ico{width:15px;height:15px;margin-left:6px;opacity:.75;vertical-align:-1px} .nt-r__e{position:absolute;inset:0;border:0;border-radius:inherit;background:none;cursor:pointer} .nt-r__e:active{background:rgba(255,255,255,.12)}
+.nt-ups{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .nt-ups .nt-chip i{margin-left:-4px}
+.nt-who{display:grid;gap:11px;justify-items:stretch} .nt-who__f{justify-self:center} .nt-who__f .guy{display:block;width:112px;height:112px}
+/* two have won and two wear a hat: four faces fit into the card */
+.nt-end{grid-template-columns:minmax(0,1fr)} .nt-end__f{max-width:100%} .nt-end__f span{min-width:0} .nt-end__f:is(.is-4,.is-5){gap:10px} .nt-end__f.is-4 .guy{width:74px;height:74px} .nt-end__f.is-5 .guy{width:60px;height:60px} .nt-end__f.is-4 .is-low .guy{width:54px;height:54px} .nt-end__f.is-5 .is-low .guy{width:44px;height:44px}

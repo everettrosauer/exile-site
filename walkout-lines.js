@@ -2,6 +2,7 @@
      WL.LINES   [[line, move, position], ...]     the line decides the move, so the picture tells the same joke. The position is what comes before his name
      WL.TITLES  for one alone                       WL.MOVES   every move there is (walkout.js draws them)
      WL.cast(names, group)   [{pos, line, move}]    the same names in, the same words out, on every phone. No line twice in one film
+     WL.own(text)       {pos, line, move} for a line somebody typed: the words decide the move (pizza: he eats), and a place that goes with it. WL.OWN letters at most
    About picking games, being late, talking in the chat. Never about looks, money, family or drinking. Up to 40 letters, no dash. */
 (function(root){
   "use strict";
@@ -24,8 +25,11 @@
     ["Loses quietly. Wins very loudly.", "roar", "At the noise"], ["First to pick. First to regret it.", "watch", "At Tuesday"], ["Has notes. Nobody asked.", "phone", "At page 12"], ["Down 20, says it is early", "watch", "At optimism"], ["Survived on pure luck", "powder", "At still here"],
     ["Feared by the chat. A little.", "flex", "At mild danger"], ["Makes one great pick a year", "flip", "At once a year"], ["Hits send too early, always", "phone", "At send"], ["Ties shoes in the tunnel", "trip", "At loose laces"], ["Waved at the wrong crowd", "wave", "At friendly"],
     ["Picked both teams, still lost", "flip", "At impossible"], ["Has a plan B. It is plan A.", "nope", "At plans"], ["Always up next, never up", "watch", "At next week"], ["Loud in the chat, quiet on Monday", "roar", "At Saturday"], ["Ate the lucky sandwich", "eat", "At mistakes"]];
-  const TITLES = ["The human parlay", "Mister One Leg Away", "The group chat legend", "The last second pick", "King of almost", "The voice note", "Captain hindsight", "The upset", "The walking bad beat", "The lucky chair", "Professor gut feeling", "The comeback"];
+  const TITLES = ["The human parlay", "One leg away", "The group chat legend", "The last second pick", "The almost", "The voice note", "Captain hindsight", "The upset", "The walking bad beat", "The lucky chair", "Professor gut feeling", "The comeback"];
   const hash = s => { let h = 2166136261; for (const q of String(s)) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0; h = Math.imul(h ^ h >>> 15, 2246822519) >>> 0; return (h ^ h >>> 13) >>> 0; };
   function cast(names, group, turn){ const had = new Set(), moves = []; return names.map((n, i) => { let k = hash(n + "|" + (group || "") + "|" + (turn || 0) + "|" + i) % LINES.length, g = 0; while (g++ < LINES.length && (had.has(k) || g < 40 && moves.slice(-3).includes(LINES[k][1]))) k = (k + 7) % LINES.length; had.add(k); moves.push(LINES[k][1]); return {line:LINES[k][0], move:LINES[k][1], pos:LINES[k][2]}; }); }
-  root.WL = {LINES, TITLES, MOVES:[...new Set(LINES.map(l => l[1]))], cast, hash};
+  /* a line of their own: the first word that says something picks the move */
+  const OWN = 40, HINT = [[/\b(eat|ate|snack|food|pizza|wing|taco|nacho|burger|fries|fry|hungry|sandwich|chips|dinner|lunch|chicken|dip)/i, "eat"], [/\b(late|clock|minute|hour|time|wait|early|soon|traffic)/i, "watch"], [/\b(text|chat|phone|typ|meme|call|screenshot|voice|password|read|reply|left on)/i, "phone"], [/\b(danc|party|music|sing)/i, "griddy"], [/\b(sleep|slept|asleep|nap|tired|bed|yawn|bor)/i, "yawn"], [/\b(loud|scream|yell|shout|noise)/i, "roar"], [/\b(coin|luck|guess|bet|flip|parlay)/i, "flip"], [/\b(fell|fall|trip|shoe|sock|slip)/i, "trip"], [/\b(win|won|champ|king|queen|goat|best|first)/i, "won"], [/\b(strong|gym|muscle|lift|carry|carries)/i, "flex"], [/\b(never|nope|refuse|not)\b/i, "nope"], [/\b(lose|lost|last|worst|zero|bad|owe|where)/i, "shrug"], [/\b(hi|hello|bye|wave|mom|new)\b/i, "wave"]];
+  const own = t => { const k = hash(t), m = (HINT.find(q => q[0].test(t)) || [0, ["chest", "sky", "flex", "won", "wag", "wave"][k % 6]])[1], L = LINES.filter(l => l[1] === m); return {line:String(t), move:m, pos:L[k % L.length][2]}; };
+  root.WL = {OWN, own, LINES, TITLES, MOVES:[...new Set(LINES.map(l => l[1]))], cast, hash};
 })(typeof window === "undefined" ? globalThis : window);
