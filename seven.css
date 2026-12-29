@@ -1,7 +1,7 @@
 /* The daily seven. One place, the sea: the sky goes up behind the title and the top bar, the water ends in the blue of the page, and in it stand the piles with the friends on them.
    Under it one fat button, the seven games of today on a light card, the week, and last night. The place, the night and the marks are drawn by seven-show.js, the parts come from arena.css.
    Gold: the crown, a first place, 100. Red: the raft. Ice: you, and what you tap. */
-body.ar:has(>.sv){position:relative;overflow-x:clip;background:#070C34} body.ar:has(>.sv)>.arena{display:none}
+body.ar.pg-sv{position:relative;overflow-x:clip;background:#070C34} body.ar.pg-sv>.arena{display:none}
 .sv-sky{position:absolute;left:0;top:0;width:100%;height:540px;z-index:0;overflow:hidden;background:linear-gradient(180deg,#040825 0,#101C72 45%,#2F50DA 62%,#13248C 78%,#070C34);pointer-events:none}
 .sv{position:relative;z-index:1;padding-top:12px} .sv [hidden]{display:none!important} .sv h1:focus,.sv h1:focus-visible{outline:none} .sv button:focus-visible,.sv a:focus-visible,.sv input:focus-visible{outline:3px solid #fff;outline-offset:3px} .sv+.tab,.sv~.tab{z-index:30}
 .sv-box{display:flex;flex-direction:column;gap:0} .sv-sk{height:68px;border-radius:17px}

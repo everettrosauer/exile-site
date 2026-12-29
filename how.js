@@ -9,6 +9,7 @@
   const {h, btn, ico} = AR, $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", calm = () => AR.CALM.matches, q = new URLSearchParams(location.search);
   const code = String(q.get("code") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12), from = String(q.get("from") || "").replace(/[^\p{L}\p{M}\p{N} .'’]/gu, "").replace(/\s+/g, " ").trim().slice(0, 14).trim();
   const OUT = /^jake\b/i.test(from) ? "Cole" : "Jake";      /* whoever sent the link is not the one who falls */
+  const WHO = code && from ? from + (/s$/i.test(from) ? "’" : "’s") + " group is waiting." : code ? "You are invited." : "";
   const svg = (box, html, cls) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); if (cls) s.setAttribute("class", cls); s.innerHTML = html; return s; };      /* only ever our own drawings */
 
   /* ---------- parts. p puts a thing on the scene: x, y, w in hundredths of the scene's width, a is its motion, d when it starts, snd what it sounds like then ---------- */
@@ -91,7 +92,7 @@
         return [h("i", "beam"), h("i", "beam beam--2"), bow("Priya", 0, 54, 25, 1, .95), bow("Dre", 75, 52, 25, -1, 1.05), p(h("div", "pod", h("b", null, "1"), h("small", null, "Maya")), 30, 74, 40, "col", .05), p(guy("Maya", "happy", "none"), 23, 23, 54, "rise", .2), p(STK.crown(), 30.500, 4, 39, "crown", .75, "win"), bow("Theo", 5, 82, 26, 1, 1.15), p(guy(OUT, "smug"), 70, 84, 27, "pop", .4), p(says("Rigged.", 2.1, "is-r2"), 60, 72, 40), h("div", "conf", ...Array.from({length:34}, (_, i) => vars(h("i"), {c:["#fff", "#3C57F3", "#FFE28A", "#45E7A2", "#8EA4FF"][i % 5], cx:(i * 37 % 100) + "%", dx:((i * 53 % 40) - 20) + "vmin", r:(i * 97 % 720 - 360) + "deg", d:(1 + i * 71 % 90 / 100).toFixed(2) + "s", t:(1.7 + i * 31 % 13 / 10).toFixed(1) + "s"})))]; }},
     {ms:0, title:["Free.", "No money.", "No download."], cap:null, say:"Free. No money. No download. Make my picks.",
       art:() => { const l = ["Maya", "Theo", "Priya", OUT].map((n, i) => p(guy(n, ["happy", "hope", "happy", "smug"][i]), [1, 17, 57, 73][i], [16, -7, -7, 16][i], 26, "pop", .15 + i * .08)); return [h("i", "beam"), h("i", "beam beam--2"), l[1], l[2], l[0], l[3], p(h("span", "you", h("i"), h("b", null, "You?")), 32, 8, 36, "you", .55, "pop")]; },
-      foot:() => { const who = code && from ? from + (/s$/i.test(from) ? "’" : "’s") + " group is waiting." : code ? "You are invited." : "", go = h("a", "btn is-go btn--loud", "Make my picks"), look = h("a", "hw-look", "Look around first"), u = new URL("https://www.joinexile.com/how"); go.href = "/knockout" + (code ? "?code=" + code : ""); look.href = window.EXILE.home || "/"; if (code) u.searchParams.set("code", code); if (code && from) u.searchParams.set("from", from);
+      foot:() => { const who = WHO, go = h("a", "btn is-go btn--loud", "Make my picks"), look = h("a", "hw-look", "Look around first"), u = new URL("https://www.joinexile.com/how"); go.href = "/knockout" + (code ? "?code=" + code : ""); look.href = window.EXILE.home || "/"; if (code) u.searchParams.set("code", code); if (code && from) u.searchParams.set("from", from);
         return h("div", "hw-cta", who ? h("p", "hw-who", guy("Maya", "happy"), h("span", null, who)) : null, go, AR.shareBtn("Send it to the group", "btn btn--ghost", {url:u.href, text:code ? "20 seconds and you get it. We need one more to exile." : "This is Exile in 20 seconds. Who in here goes home first?"}), h("p", "hw-fine", look, h("span", null, "18 and up."))); }},
   ];
 
@@ -106,8 +107,14 @@
     stage.dataset.i = document.documentElement.dataset.hw = i + 1;
     if (calm() || !dir) face.replaceChildren(n); else { n.classList.add(dir > 0 ? "is-in" : "is-back"); face.append(n); old.forEach(x => { x.classList.add("is-out"); setTimeout(() => x.remove(), 280); }); }
     stage.classList.toggle("is-calm", calm()); const still = calm() || !c.ms; bars.replaceChildren(...cards.map((_, x) => { const f = h("span"), b = h("i", x < i || x === i && still ? "is-done" : x === i ? "is-now" : "", f); if (x === i && !still){ vars(b, {t:c.ms + "ms"}); f.addEventListener("animationend", () => step(1, true)); } return b; }));
-    if (dir) voice.textContent = c.say; $("hw-next").disabled = i === LAST; $("hw-prev").disabled = i === 0; pause(false);
+    if (dir) voice.textContent = c.say; mark(); $("hw-next").disabled = i === LAST; $("hw-prev").disabled = i === 0; pause(false);
   };
+  /* the two sides of a wide window: the six cards as a list, and a door for whoever has seen enough. A phone never makes them */
+  const LAP = matchMedia("(min-width:1180px) and (min-height:600px)"), LIST = [["3 picks each", "You and your friends"], ["Real games decide", "NFL and NBA, live"], ["Worst picks go home", "About 3 in 10, every round"], [OUT + " is not gone", "The best one gets back in"], ["Last one left wins", "NFL: about four weeks"], ["Your turn", "Free, no download"]];
+  const mark = () => document.querySelectorAll(".hw-it").forEach((b, x) => { if (x === S.i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  const sides = () => { if (!LAP.matches || S.side) return; S.side = true; const l = h("nav", "hw-side hw-side--l", h("p", "hw-side__h", "How it works"), h("ol", "", ...LIST.map(([a, b], i) => { const x = btn("", "hw-it", () => { if (i !== S.i) draw(i, i > S.i ? 1 : -1); AR.snd("tick"); }); const n = h("i", "", String(i + 1)); n.setAttribute("aria-hidden", "true"); x.append(n, h("span", null, h("b", null, a), " ", h("small", null, b))); return h("li", null, x); }))), go = h("a", "btn is-go btn--loud", "Make my picks"); l.setAttribute("aria-label", "All six cards"); go.href = "/knockout" + (code ? "?code=" + code : "");
+    const r = h("aside", "hw-side hw-side--r", h("div", "hw-3", guy("Theo", "hope"), guy("Maya", "happy"), guy("Priya", "smug")), h("p", "hw-side__b", WHO || "Seen enough?"), go, h("small", "", "Free. No money. No download.")); r.setAttribute("aria-label", "Start"); $("main").append(l, r); mark(); };
+  LAP.addEventListener("change", sides);
   const nudge = () => { if (!calm() && stage.animate) stage.animate([{transform:"none"}, {transform:"translateX(14px)"}, {transform:"none"}], {duration:240, easing:"ease-out"}); };
   const step = (dir, auto) => { const i = S.i + dir; if (i < 0 || i > LAST) return auto ? null : nudge(); draw(i, dir); if (!auto) AR.snd("tick"); };
   const close = () => { let own = false; try { own = document.referrer && new URL(document.referrer).origin === location.origin && !/\/how\b/.test(document.referrer) && history.length > 1; } catch (_) {} if (own) history.back(); else location.href = window.EXILE.home || "/"; };
@@ -127,5 +134,5 @@
   addEventListener("pageshow", e => { if (e.persisted) draw(S.i, 0); }); AR.CALM.addEventListener("change", () => draw(S.i, 0));
   /* art2.js (hoop, balls) and the loud letters first, then the story starts: the first second is the best one. Nobody waits longer than that */
   if (calm()) document.querySelector(".hw-name span").textContent = "tap to go on";
-  icon(); try { ART.hoop(); } catch (_) {} const go = () => { if (!S.on){ S.on = true; draw(0, 0); } }; Promise.all([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 60))]).then(go); setTimeout(go, 900);
+  icon(); sides(); try { ART.hoop(); } catch (_) {} const go = () => { if (!S.on){ S.on = true; draw(0, 0); } }; Promise.all([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 60))]).then(go); setTimeout(go, 900);
 })();

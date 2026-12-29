@@ -96,3 +96,7 @@
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-current],[aria-selected="true"]):hover{background:rgba(255,255,255,.1);color:#fff} .bl-mine:hover{filter:brightness(1.1)}}
 @media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */
 .bl-hero .is-dare{margin:9px 0 0;padding-block:5px;border-radius:16px;line-height:1.2;white-space:normal}   /* from a card in the group chat: "Maya got 11 of 15. Beat it." */
+/* a wide window: the headline, the lists and the card fill the first screen together */
+@media (min-width:1000px) and (min-height:760px){
+  .bl-hero h1{font-size:clamp(5.4rem,9.3vw,8.8rem);line-height:.82} .bl-hero .sub{font-size:1.34rem} .bl-d__s{min-height:clamp(66px,11.8vh,112px);min-height:clamp(66px,11.8svh,112px)} .ar .bl-d__s .big{font-size:min(1.9rem,calc((100cqw - 104px)/var(--em,4)))} .bl-tops{gap:12px} .bl-tops li{min-height:clamp(62px,10.700vh,102px)} .bl-d__i{width:min(100%,330px)} .bl-ctl{gap:14px} .ar .bl-start .bl-go{min-height:96px}
+}

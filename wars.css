@@ -67,3 +67,10 @@ html.calm .wr *{animation:none!important;transition:none!important} html.calm .i
 /* a short phone: number and label in one line, so the four signs below stay clear of the button */
 @media (min-width:360px) and (max-width:639px) and (max-height:719px){.is-lead .wr-p:has(.wr-p__u:not([hidden])){grid-template-columns:auto auto;align-items:baseline;column-gap:6px} .is-lead .wr-p:has(.wr-p__u:not([hidden])) :is(em,i){grid-column:1/-1}}
 @media (max-width:359px) and (max-height:719px){.wr-p__u{display:none}}
+/* a wide window, the first screen: the words, the button and the three steps are as big as the wall next to them */
+@media (min-width:1000px){
+  [data-view=start] .wr-box{grid-template-columns:minmax(0,1.26fr) minmax(0,1fr);gap:0 44px;max-width:1240px} [data-view=start] .wr-ctl{gap:22px} [data-view=start] .wr-lap{gap:16px} [data-view=start] .wr-lap h2{font-size:clamp(4rem,5.9vw,5.7rem);line-height:.84} [data-view=start] .wr-lap p{font-size:1.2rem}
+  .ar [data-view=start] .wr-ctl .wr-go{min-height:clamp(80px,11vh,100px);border-radius:26px} .ar [data-view=start] .wr-ctl .wr-go span{font-size:2.3rem} .ar [data-view=start] .wr-ctl .wr-go small{font-size:1rem}
+  [data-view=start] .wr-steps{gap:14px} [data-view=start] .wr-steps li{align-content:center;gap:6px;min-height:clamp(168px,25vh,216px);padding:14px 8px 16px;border-radius:26px} [data-view=start] .wr-steps__a{width:clamp(80px,7vw,104px);height:clamp(80px,7vw,104px)} [data-view=start] .wr-steps b{font-size:1.36rem} [data-view=start] .wr-steps small{font-size:.94rem}
+  html.big-text [data-view=start] .wr-steps li{min-height:0;grid-template-columns:80px minmax(0,1fr);padding:14px 18px} html.big-text [data-view=start] .wr-lap h2{font-size:3rem}
+}

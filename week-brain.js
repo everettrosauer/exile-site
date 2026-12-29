@@ -14,6 +14,9 @@
      WEEK.keep(d)          notes the chance while the games are on, and who stayed right above the line, on this phone
      WEEK.ride(d)          "Sunday 3:40 pm it was only 8%. Exiled anyway." or ""
      WEEK.speak(how, o)    the pop out with the picture for the chat: last words, an excuse, a brag. o: {g, b, me, key, nba, url, done: it is out, after: and the pop out is closed}     WEEK.spoke(d) said already?
+     WEEK.vote(d)          the last round, whoever is out has a vote: "todo" mine is missing, "in" it is in, "others" I'm still in and they vote, "pot" the votes are in and nobody opened the pot on this phone. "": nothing to say, or a server that does not know a vote
+     WEEK.fav(d)           id of the island's favorite, who wears a flower in every list. Only when the pot was opened on this phone, else null
+     WEEK.jury()           loads what draws it (jury-brain.js, jury.js, jury.css), once. A promise: window.JURY or null
    The first part needs no page, tools can run it with node (AR is asked for only inside). */
 (function(root){
   "use strict";
@@ -129,5 +132,10 @@
     n.setAttribute("aria-label", "Penny covered you"); return dressed(n);
   }
 
-  root.WEEK = {ours, at, need, story, penny, hint, nap, stub, ticket, on, keep, ride, speak, spoke, key, nick, SAID};
+  /* ---------- the vote of the last round (jury-brain.js) ---------- */
+  const vote = d => { const J = d && d.board && d.group && d.group.jury; if (!J || !all(d.group).some(r => r.me)) return ""; if (J.open) return J.can ? J.mine ? "in" : "todo" : "others"; return d.board.status === "final" || !(J.votes || []).length || (box() && box().get("ko_pot" + NBA(d)) === key(d)) ? "" : "pot"; };
+  const fav = d => { const J = d && d.group && d.group.jury; return J && !J.open && J.fav && vote(d) !== "pot" ? J.fav : null; };
+  let jury_ = null; const jury = () => jury_ || (jury_ = Promise.all(["/jury-brain.js", "/jury.js"].map(src => new Promise((ok, no) => { const x = document.createElement("script"); x.src = src; x.async = false; x.onload = ok; x.onerror = no; document.head.append(x); }))).then(() => root.JURY.css).then(() => root.JURY, () => { jury_ = null; return null; }));
+
+  root.WEEK = {ours, at, need, story, penny, hint, nap, stub, ticket, on, keep, ride, speak, spoke, key, nick, SAID, vote, fav, jury};
 })(typeof window === "undefined" ? globalThis : window);

@@ -1,5 +1,5 @@
 /* Talk trash (/roast). One loud field, a wall of posters under it, one poster big in a pop out. The posters bring their own colors (roast-art.js), so everything around them stays dark blue and quiet. */
-body.ar:has(>.ro){background:linear-gradient(180deg,#1B2DB4 0,#101B7A 60svh,#0A1250 150svh,#070C34)} body.ar:has(>.ro) .arena{opacity:.5}
+body.ar.pg-ro{background:linear-gradient(180deg,#1B2DB4 0,#101B7A 60svh,#0A1250 150svh,#070C34)} body.ar.pg-ro .arena{opacity:.5}
 .ro{padding-top:12px} .ro [hidden]{display:none!important}
 .ro button:focus-visible,.ro a:focus-visible,.ro-stage~* button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .ro .s-glow,.ro-stage .s-glow,.ro-fly .s-glow{display:none}

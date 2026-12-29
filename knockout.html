@@ -66,11 +66,11 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   </div>
 </header>
 
-<main id="main" class="ar-main ko">
+<main id="main" class="ar-main ko has-fi">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:190px;height:54px"></div></div><button class="btn btn--ghost btn--small" type="button" id="k-how">How it works</button></div>
   <div id="k-wait" role="status" aria-label="One sec">
-    <div class="fight kfi0" aria-hidden="true"></div><script>if(/has-acct/.test(document.documentElement.className)||/[?&](code|start)\b/.test(location.search))document.querySelector(".kfi0").remove()</script>
+    <div class="fight kfi0" aria-hidden="true"></div><script>if(/has-acct/.test(document.documentElement.className)||/[?&](code|start)\b/.test(location.search)){document.querySelector(".kfi0").remove();document.getElementById("main").classList.remove("has-fi")}</script>
     <p class="ko__h" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p>
     <span class="skel" style="width:72%;height:20px;margin:16px 0 34px"></span>
     <div class="kgrid ktap" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>

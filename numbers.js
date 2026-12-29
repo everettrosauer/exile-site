@@ -16,7 +16,7 @@
   /* ---------- the door ---------- */
   const ask = async fresh => { const t = await EX.token(); if (!t) return null; const c = new AbortController(), z = setTimeout(() => c.abort(), 15e3); try { const r = await fetch(EX.cfg.url + "/rest/v1/rpc/nu_read", {method:"POST", headers:{apikey:EX.cfg.key, Authorization:"Bearer " + t, "Content-Type":"application/json"}, body:JSON.stringify({p_fresh:!!fresh}), cache:"no-store", signal:c.signal}); if ([400, 401, 403, 404].includes(r.status)) return null; if (!r.ok) throw new Error("no"); return await r.json(); } finally { clearTimeout(z); } };
   const only = id => { ["nu-wait", "nu-no", "nu"].forEach(k => { $(k).hidden = k !== id; }); $("main").setAttribute("aria-busy", String(id === "nu-wait")); };
-  const nobody = () => { const n = $("nu-no"); if (!n.querySelector("svg") && window.STK) n.prepend(STK.empty("search")); only("nu-no"); };
+  const nobody = () => { const n = $("nu-no"); if (!n.querySelector("svg") && window.STK){ n.prepend(STK.empty("search")); n.after(AR.next("numbers")); } only("nu-no"); };      /* a wrong door still leads to three games */
   async function load(fresh){
     let d; try { d = await ask(fresh); } catch (_) { if (D) return; box.replaceChildren(h("section", "nu-no", STK.empty("oops"), el("h1", null, "That did not load."), h("p", "sub", "Check your internet."), btn("Try again", "btn is-go", () => { only("nu-wait"); load(); }))); return only("nu"); }
     if (!d || !d.today){ if (!D) nobody(); return; } D = d; at = Date.now(); if (!d.demo) AR.store.set("count", {off:true});      /* the owner's own phone is no visitor (count.js) */
