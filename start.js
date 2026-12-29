@@ -200,6 +200,7 @@
   /* games the sticker book has no picture for yet get one made of shirts, helmets and coins */
   const J = (t, n, g, c) => { const x = h("span", c, ART.jersey(t, n, g || "nfl")); return x; };
   const MIX = {
+    bottle:() => { const t = document.createElement("template"); t.innerHTML = '<svg viewBox="-6 -2 108 124" aria-hidden="true"><g transform="rotate(-14 48 62)"><g stroke="#0A1440" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M39 6h18v13H39z" fill="#D79A56"/><path d="M36 17h24v9H36z" fill="#7FE3CC"/><path d="M39 26h18v14C68 47 74 55 74 66V108C74 115 69 119 62 119H34C27 119 22 115 22 108V66C22 55 28 47 39 40z" fill="#4FC9B4"/><path d="M34 62 60 56 66 98 40 104z" fill="#FFF3D2"/><path d="M43 76 58 72.500M45 85 60 81.500" stroke="#C79B4E" stroke-width="3.500"/></g><path d="M29 70v30" stroke="#fff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/></g><path d="M-5 97Q7 85 20 97T46 97 72 97 101 95V106Q101 121 86 121H10Q-5 121 -5 106z" fill="#2B62F0" opacity=".9"/></svg>'; return t.content.firstChild; },
     path:() => h("span", "mix mix--path", J("CLE", "23", "nba", "m1"), J("MIA", "6", "nba", "m2"), J("PHI", "?", "nba", "m3")),
     pickem:() => h("span", "mix mix--vs", h("span", "m1", ART.mark("KC", "nfl")), h("span", "m2", ART.mark("BUF", "nfl", true))),
     five:() => h("span", "mix mix--five", J("LAL", "77", "nba", "m1"), J("DEN", "15", "nba", "m2"), J("GS", "30", "nba", "m3"), h("span", "m4", STK.coin())),
@@ -247,7 +248,7 @@
 
   /* ================= what is left today ================= */
   /* three daily games (others every day), the pack, one streak pick. A line that is done says how it went */
-  let M = null, RUN = null, ME = null;      /* ME: the question for M, while it is on its way */
+  let M = null, RUN = null, ME = null, BTL;      /* ME: the question for M, while it is on its way */
   function todo(){
     const n = $("todo-l"), bag = locker(), live = RUN && RUN.live, last1 = RUN && (RUN.last || [])[0], ran = live || (last1 && last1.at && AR.day(Date.parse(last1.at)) === AR.day() ? last1 : null), run = RUN ? RUN.run || 0 : 0;
     const rows = three().map(k => { const g = G(k), d = doneBy(M, k); return {k, name:g.name, text:d ? d.text || AR.num(d.points) + " points" : g.text, to:g.path, ok:!!d}; });
@@ -256,6 +257,9 @@
     const gr = AR.store.get("guess_rec"); if (gr && gr.last){ const ok = gr.last === AR.day(), on = AR.day(Date.parse(gr.last + "T12:00:00Z") + 864e5) === AR.day(), d = gr.run || 1; rows.push({k:"lines", name:G("lines").name, text:ok ? (gr.n === undefined ? "Done" : gr.n + " of 100") + (d > 1 ? ". " + d + " days in a row" : "") : on && d > 1 ? d + " days in a row. Don't stop now" : "Five new numbers. Your best is " + (gr.best || 0), to:"/lines", ok}); }
     /* somebody who sits at a table of /seven: that is what the day is about */
     const s7 = AR.store.get("seven"), at7 = s7 && s7.T && [s7.T[s7.cur]].concat(Object.values(s7.T)).find(x => x && x.me && x.t && x.t.name && x.t.days); if (at7){ const v = ((at7.t.days[AR.day()] || {})[at7.me] || []).filter(x => x !== null), sum = v.reduce((a, x) => a + x, 0), now7 = at7.now || {}, pos = now7.d === AR.day() && now7.t, eve = AR.day(AR.now() - 864e5); rows.unshift({k:"seven", name:at7.t.name, text:v.length > 6 ? pos ? pos + ". All played" : "All seven played. " + AR.plural(sum, "point") : now7.y === eve && at7.seen !== eve ? "Who got exiled last night?" : v.length ? (pos || AR.plural(sum, "point") + " so far") + ". " + (7 - v.length) + " to play" : "Last place gets exiled tonight", to:"/seven", ok:v.length > 6}); }
+    /* today's bottle on /slips: a day without lines has none, and whoever used it has it on the list as done */
+    if (BTL === undefined){ BTL = null; boards().then(list => { const men = list.map(b => AR.alt.bottle(b.lines.concat(b.more), AR.day())).filter(l => l && open(l)); BTL = men.find(l => l.league === "nfl") || men[0] || null; if (BTL || AR.store.get("slips_corked") === AR.day()) todo(); }).catch(() => {}); }
+    const cork = AR.store.get("slips_corked") === AR.day(), seen_ = AR.store.get("slips_bottle") === AR.day(); if (cork || BTL) rows.splice(3, 0, {k:"bottle", name:"Today's bottle", text:cork ? "On your slip" : seen_ ? last(BTL.who) + ", over 0.5. Yes, really" : "One star who only has to get over 0.5", to:"/slips?bottle=1", ok:cork});
     const left = rows.filter(r => !r.ok).length, c = el("b", "n"); rows.sort((a, b) => a.ok - b.ok); $("todo-h").textContent = left ? left === rows.length ? "Today's " + rows.length : left + " left today" : "All done today";
     /* the same count as on /games: how many of the seven are in */
     const in7 = DAILY.filter(k => doneBy(M, k)).length, day7 = M ? link("/games", "td7" + (in7 > 6 ? " is-all" : ""), h("span", "td7__p", ...DAILY.map((_, i) => el("i", i < in7 ? "is-on" : null))), el("span", "td7__t", in7 > 6 ? "Perfect day. See it" : in7 ? in7 + " of 7 for a perfect day" : "Play all 7 for a perfect day"), ico("next")) : "";

@@ -20,7 +20,7 @@
   const last = l => { const w = tidy(l.who || l.label), k = w.indexOf(" "); return l.kind === "total" ? (l.teams || []).join(" @ ") || w : l.kind === "spread" || k < 0 ? w : w.slice(k + 1); };
   const need = p => p.s === "a" ? Math.floor(p.line) + 1 : Math.ceil(p.line) - 1, begun = p => !!p.now || Date.parse(p.starts) <= AR.now();
   const hope = p => p.hit === 0 ? 0 : has(p.hit) ? 1 : p.now && has(p.now.p) ? (p.s === "a" ? p.now.p : 1 - p.now.p) : .5, chance = x => x.picks.reduce((n, p) => n * hope(p), 1);
-  const full = x => { const v = x.picks.filter(p => p.hit === .5).length, L = x.boost ? AR.UPS : AR.PAYS, m = v && L && L[x.picks.length - v]; return Math.round(x.stake * (m || x.mult)); };      /* a void after the cash out drops it one step, also in what might have been */
+  const full = x => { const v = x.picks.filter(p => p.hit === .5).length, L = x.boost ? AR.UPS : AR.PAYS, m = v && L && L[x.picks.length - v]; return m ? AR.alt.win(x.stake, AR.alt.times(m, AR.alt.fs(x.picks, x.picks.map(p => p.hit)))) : has(x.win) ? x.win : Math.round(x.stake * x.mult); };      /* a void after the cash out drops it one step, also in what might have been */
   const tense = x => {
     const left = x.picks.filter(p => !has(p.hit)), on = left.filter(begun).sort((a, b) => hope(a) - hope(b)), p = left.length === 1 ? left[0] : on[0], who = p ? last(p) : ""; if (!left.length) return "All in. Counting."; if (!p) return "Nothing left on the field right now.";
     const v = p.now && p.now.state === "in" && has(p.now.v) && p.kind !== "spread" ? p.now.v : null, n = v === null ? 0 : need(p) - v;
