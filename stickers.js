@@ -174,8 +174,8 @@
         .on(cut + [73, 127].map(x => C(x, 101, 23, ICE, LINE(5.5)) + L(`M${x - 15} 94H${x + 15}`, NAVY, 9) + C(x + 4, 104, 7.5, NAVY)).join("") + L("M94 98Q100 91 106 98", NAVY, 8) + P(nose, "#FFB38A", LINE(5.5)) + P(tash, NAVY, `stroke="${ICE}" stroke-width="5" stroke-linejoin="round"`))];
     },
     couch(){      /* one lies back, one is off in a cloud of popcorn. The couch is made of a football */
-      const pop = (x, y, a, s = 1) => P("M-8 -2C-13 -10 -4 -16 1 -11 6 -17 14 -11 11 -4 16 1 11 10 4 7 0 14 -11 11 -9 4 -15 3 -14 -4 -8 -2Z", "#FFF3BF", `transform="translate(${x} ${y}) rotate(${a}) scale(${s})" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"`), lea = "#C26A35", low = "#7A3916";
-      return [glow("b"), pic().add("M44 78H156Q176 78 176 98V160H24V98Q24 78 44 78Z", lea, L("M46 87H120", W, 5, O(.45)), low, 4).put("", tok(76, 100, 47, "cob", "smug", -8)).add(R(28, 134, 144, 34, 11), lea, L("M40 142H112", W, 4, O(.45)) + L("M82 153H118M88 146V160M96 146V160M104 146V160M112 146V160", W, 4), low, 9).add(R(4, 106, 36, 70, 16), lea, L("M14 118Q16 112 24 112", W, 5, O(.6)), low, 5).add(R(160, 106, 36, 70, 16), lea, L("M170 118Q172 112 180 112", W, 5, O(.6)), low, 5).put("", tok(150, 42, 34, "red", "panic", 24)).on(pop(104, 30, 0) + pop(196, 86, 40, .9) + pop(112, 62, 70, .8))];
+      const pop = (x, y, a, s = 1) => P("M-8 -2C-13 -10 -4 -16 1 -11 6 -17 14 -11 11 -4 16 1 11 10 4 7 0 14 -11 11 -9 4 -15 3 -14 -4 -8 -2Z", "#FFF3BF", `transform="translate(${x} ${y}) rotate(${a}) scale(${s})" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"`), nb = hoops(), lea = nb ? "#FF8A2B" : "#C26A35", low = nb ? "#A93A06" : "#7A3916";
+      return [glow("b"), pic().add("M44 78H156Q176 78 176 98V160H24V98Q24 78 44 78Z", lea, L("M46 87H120", W, 5, O(.45)), low, 4).put("", tok(76, 100, 47, "cob", "smug", -8)).add(R(28, 134, 144, 34, 11), lea, L("M40 142H112", W, 4, O(.45)) + (nb ? L("M100 134V168M62 134Q78 151 62 168M138 134Q122 151 138 168", NAVY, 4.5) : L("M82 153H118M88 146V160M96 146V160M104 146V160M112 146V160", W, 4)), low, 9).add(R(4, 106, 36, 70, 16), lea, L("M14 118Q16 112 24 112", W, 5, O(.6)), low, 5).add(R(160, 106, 36, 70, 16), lea, L("M170 118Q172 112 180 112", W, 5, O(.6)), low, 5).put("", tok(150, 42, 34, "red", "panic", 24)).on(pop(104, 30, 0) + pop(196, 86, 40, .9) + pop(112, 62, 70, .8))];
     },
     wrongguy(){
       const bod = "M-46 62C-49 24 -30 3 0 3S49 24 46 62V66Q46 73 39 73H-39Q-46 73 -46 66Z", tag = R(-28, 22, 56, 36, 6, NAVY) + R(-24.500, 25.500, 49, 29, 4, W) + R(-24.500, 25.500, 49, 7, 3, COB) + N("HIM", 0, 52, 22, NAVY);
@@ -193,7 +193,7 @@
     scores(){
       const lamp = (x, a) => G(at(x, 34, a), R(-33, -21, 66, 42, 10)), bulbs = (x, a) => G(at(x, 34, a), [0, 1, 2, 3, 4, 5].map(i => C(-20 + i % 3 * 20, -9 + (i / 3 | 0) * 18, 7.500, "#FFF3BF") + C(-20 + i % 3 * 20, -9 + (i / 3 | 0) * 18, 7.500, "none", 'stroke="#FFC24A" stroke-width="2.500"')).join(""));
       return [glow("b") + G("", glow("y", 48, 34, 50, .9) + glow("y", 152, 34, 50, .9), 'class="s-pulse"'), pic().add(R(42, 140, 16, 50, 4) + R(142, 140, 16, 50, 4) + R(44, 42, 9, 20, 0) + R(147, 42, 9, 20, 0), g("cob"), R(42, 140, 16, 28, 0, NAVY, O(.45))).add(lamp(48, -9) + lamp(152, 9), g("nav"), bulbs(48, -9) + bulbs(152, 9))
-        .add(R(7, 57, 186, 102, 20), g("cob"), R(18, 68, 164, 80, 12, NAVY) + R(18, 71, 164, 77, 12, "#0E1A66") + P("M18 80Q18 71 30 71H94L60 148H30Q18 148 18 136Z", W, O(.08)) + L("M15 79Q15 65 29 65", W, 4, O(.85)) + N("24", 57, 134.500, 72, "#FFD25E") + N("21", 144, 134.500, 72, W) + P("M107 98L93 109.500 107 121Z", "#45E7A2"), S_COB, 7)];
+        .add(R(7, 57, 186, 102, 20), g("cob"), R(18, 68, 164, 80, 12, NAVY) + R(18, 71, 164, 77, 12, "#0E1A66") + P("M18 80Q18 71 30 71H94L60 148H30Q18 148 18 136Z", W, O(.08)) + L("M15 79Q15 65 29 65", W, 4, O(.85)) + N(hoops() ? "98" : "24", 57, 134.500, 72, "#FFD25E") + N(hoops() ? "95" : "21", 144, 134.500, 72, W) + P("M107 98L93 109.500 107 121Z", "#45E7A2"), S_COB, 7)];
     },
     lines(){
       const t = "M-12 0H12Q16 0 18 4L29 32Q31 38 31 42V104Q31 114 21 114H-21Q-31 114 -31 104V42Q-31 38 -29 32L-18 4Q-16 0 -12 0Z", tag = (a, z, f, side, s, y, c, more = "") => { const q = at(100, 32, a, z); return [G(q, P(t)), g(f), G(q, C(0, 14, 7, NAVY) + N(s, 0, y, 31, c) + L("M-23 46V41L-14 19", W, 5, O(.8)) + more), side, 6]; };
@@ -285,7 +285,7 @@
     playoffs(){
       const l = "M14 22H40V74H14M40 48H70", sl = y => R(1, y - 10, 27, 20, 7) + R(172, y - 10, 27, 20, 7), sh = y => L(`M6 ${y - 4}H15M179 ${y - 4}H188`, W, 3.5, O(.8));
       return [glow("y", 100, 60, 96, .7), pic().rope(l, ICE, 8).put(TURN, pic().rope(l, ICE, 8)).add(sl(22), g("gold"), sh(22)).add(sl(74), g("sky"), sh(74))
-        .put("translate(100 58) scale(.8)", cup()).add(P(star(100, 153, 35, .56, 9)), "#FFE08A").put("translate(48 151) rotate(8) scale(.86)", helm("hot")).put("translate(152 151) rotate(-8) scale(-.86 .86)", helm("teal"))];
+        .put("translate(100 58) scale(.8)", cup()).add(P(star(100, 153, 35, .56, 9)), "#FFE08A").put(...(hoops() ? ["", HB(52, 152, 34)] : ["translate(48 151) rotate(8) scale(.86)", helm("hot")])).put(...(hoops() ? ["", pic().add(C(148, 152, 34), g("teal"), HOOP(148, 152, 34), S_COB, 4)] : ["translate(152 151) rotate(-8) scale(-.86 .86)", helm("teal")]))];
     },
     parlay(){      /* the long ticket, ripped right where somebody sold */
       const up = "M-60 -92H60V15L46 2 31 17 15 1 -2 17 -18 2 -35 17 -60 3Z", lo = "M-60 8L-35 22 -18 7 -2 22 15 6 31 22 46 7 60 20V69L50 59 40 69 30 59 20 69 10 59 0 69 -10 59 -20 69 -30 59 -40 69 -50 59 -60 69Z", a = at(88, 100, -9), b = at(112, 115, 8);
@@ -301,7 +301,7 @@
     },
     party(){      /* midnight in a living room: the football comes down its pole, and somebody on the couch wears the hat already */
       const b = at(140, 48, -10, 1.18), low = "#3A1FA6", arm = x => [R(x, 116, 37, 66, 16), "#9B7BFF", L(`M${x + 10} 129Q${x + 12} 122 ${x + 20} 122`, W, 5, O(.6)), low, 6];
-      return [glow("y", 118, 66, 100, .9) + L("M30 58L15 53M38 38L27 26M58 26L54 11", "#FFD25E", 7) + L("M190 88L198 92M181 14L191 6", "#5FD4FF", 7), pic().add(R(133, 2, 14, 118, 7), g("ice"), "", S_ICE, 0).add(G(b, P(FOOT)), "#C26A35", G(b, P(STRIPE, W) + L("M-13 0H13M-8 -6V6M0 -6V6M8 -6V6", W, 4.500)), "#7A3916", 6)
+      return [glow("y", 118, 66, 100, .9) + L("M30 58L15 53M38 38L27 26M58 26L54 11", "#FFD25E", 7) + L("M190 88L198 92M181 14L191 6", "#5FD4FF", 7), pic().add(R(133, 2, 14, 118, 7), g("ice"), "", S_ICE, 0).put("", hoops() ? HB(140, 46, 34) : pic().add(G(b, P(FOOT)), "#C26A35", G(b, P(STRIPE, W) + L("M-13 0H13M-8 -6V6M0 -6V6M8 -6V6", W, 4.500)), "#7A3916", 6))
         .add("M38 104H162Q184 104 184 126V166H16V126Q16 104 38 104Z", "#7C5CFF", L("M124 114H160", W, 5, O(.45)), low, 4).put("", buddy(80, 104, 47, "happy", "sky", "party", "hot")).add(R(26, 143, 148, 33, 11), "#9B7BFF", L("M42 151H112", W, 4, O(.45)), low, 8).add(...arm(2)).add(...arm(161))];
     },
     perfect(){      /* the machine that deals legends. Its two windows are the eyes, the tray grins, the knob of the lever is the ball, and the man pops out like toast with the crown already on */
@@ -321,10 +321,10 @@
     },
     call(){
       const t = at(94, 121, -8), b = "translate(130 58) rotate(-28) scale(1.18)", fl = "translate(47 41) rotate(-12) scale(1.08)", fing = [0, 1, 2, 3].map(i => R(28, -22 + i * 17, 24, 15, 7.5)).join("");
-      return [glow("g", 100, 100, 100, .75) + L("M100 19L97 5M121 16L125 2", ICE, 6, 'class="s-rush"'), pic().add("M56 192C57 178 48 168 47 150L141 146C146 162 139 176 138 192Z", W).add(G(t, R(-39, -63, 78, 120, 15)), g("nav"), G(t, R(-32, -54, 64, 98, 8, g("grn")) + L("M-32 -28H32M-32 -4H32M-32 20H32", W, 3, O(.65)) + L("M-32 -37V-46Q-32 -54 -24 -54H-8", W, 4, O(.6)) + R(-10, 48, 20, 4, 2, SKY)), S_NAV, 4)
+      return [glow("g", 100, 100, 100, .75) + L("M100 19L97 5M121 16L125 2", ICE, 6, 'class="s-rush"'), pic().add("M56 192C57 178 48 168 47 150L141 146C146 162 139 176 138 192Z", W).add(G(t, R(-39, -63, 78, 120, 15)), g("nav"), G(t, R(-32, -54, 64, 98, 8, g(hoops() ? "sand" : "grn")) + L("M-32 -28H32M-32 -4H32M-32 20H32", W, 3, O(.65)) + L("M-32 -37V-46Q-32 -54 -24 -54H-8", W, 4, O(.6)) + R(-10, 48, 20, 4, 2, SKY)), S_NAV, 4)
         .add(G(t, fing), W, G(t, L("M34 -7H48M34 10H48M34 27H48", MIST, 2.5))).add(G(t, P("M-52 66C-58 42 -56 22 -44 10 -36 4 -26 8 -28 18 -30 26 -36 32 -34 44L-28 66Z")), W, G(t, L("M-42 18Q-36 14 -34 18", MIST, 3)))
         .add(G("rotate(-4 98 190)", R(48, 177, 98, 17, 7)), g("cob"), G("rotate(-4 98 190)", R(48, 181, 98, 4.5, 0, ICE)), S_COB, 2)
-        .add(G(fl, P("M-37 -15C-24 -27 -12 -11 3 -19 15 -25 27 -24 38 -17L35 20C24 14 13 14 2 20 -12 27 -24 14 -40 23Z")), g("gold"), G(fl, P("M-10 -14.5C-2 -14 6 -22 16 -22L12 16C4 17 -2 22 -12 21Z", "#E98F0C", O(.35)) + T("FLAG", -3, 10, 27, NAVY, 'textLength="56" lengthAdjust="spacingAndGlyphs" transform="rotate(-3)"') + L("M-31 -13Q-26 -17 -20 -16", W, 4, O(.9))), S_GOLD, 3).add(G(fl, C(-37, 26, 8)), g("nav"), G(fl, C(-39.5, 23, 2.4, W, O(.9))))
+        .add(G(fl, P("M-37 -15C-24 -27 -12 -11 3 -19 15 -25 27 -24 38 -17L35 20C24 14 13 14 2 20 -12 27 -24 14 -40 23Z")), g("gold"), G(fl, P("M-10 -14.5C-2 -14 6 -22 16 -22L12 16C4 17 -2 22 -12 21Z", "#E98F0C", O(.35)) + T(hoops() ? "FOUL" : "FLAG", -3, 10, 27, NAVY, 'textLength="56" lengthAdjust="spacingAndGlyphs" transform="rotate(-3)"') + L("M-31 -13Q-26 -17 -20 -16", W, 4, O(.9))), S_GOLD, 3).add(G(fl, C(-37, 26, 8)), g("nav"), G(fl, C(-39.5, 23, 2.4, W, O(.9))))
         .put("", hoops() ? pic().add(C(134, 58, 40), g("hot"), HOOP(134, 58, 40), "#A93A06", 4) : pic().add(G(b, P(FOOT)), g("bronze"), G(b, P(STRIPE, W) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 4)).on(num("?", 128, 83, 66, 11))];
     },
     rundown(){
@@ -395,13 +395,13 @@
     reel(){      /* a film reel, and the play does not stay in it */
       const hole = [0, 1, 2, 3, 4].map(i => { const a = i * 1.257 - 1.1; return C((88 + 43 * Math.cos(a)).toFixed(1), (104 + 43 * Math.sin(a)).toFixed(1), 14.500, NAVY); }).join(""), f = at(146, 44, -34, .98);
       return [glow("i", 100, 98, 104, .8) + L("M96 12L104 -2M62 16L58 2", ICE, 6, 'class="s-rush"'), pic().add(P("M84 146H186Q196 146 196 156V184Q196 194 186 194H84Z"), g("ice"), [100, 122, 144, 166].map(x => R(x, 151, 12, 9, 2.500, NAVY) + R(x, 180, 12, 9, 2.500, NAVY)).join("") + R(98, 165, 90, 10, 3, "#F2402C"), S_ICE, 5).add(C(88, 104, 72), g("cob"), hole + C(88, 104, 21, g("ice"), LINE(4.500)) + P("M81 93V115L101 104Z", "#F2402C", LINE(2.500)) + L("M34 84A58 58 0 0 1 66 52", W, 6, O(.8)), S_COB, 7)
-        .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5)];
+        .put("", hoops() ? HB(150, 44, 33) : pic().add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5))];
     },
     watch(){      /* an old television, a player in it, and the ball does not stay inside */
       const f = at(158, 54, -34, 1.020);
       return [glow("i", 100, 100, 104, .8) + L("M182 14L194 0M192 40L206 36M160 6L163 -8", ICE, 6, 'class="s-rush"'), pic().wire("M74 46L46 8M96 46L114 6", ICE, 6).add(C(45, 8, 7.500) + C(115, 6, 7.500), g("red")).add("M38 164H60L50 196H34ZM136 164H114L124 196H140Z", g("ice"))
-        .add(R(6, 42, 164, 132, 28), g("cob"), R(20, 56, 136, 104, 20, "#0E1A66", LINE(4)) + P("M22 130H154V142Q154 158 138 158H38Q22 158 22 142Z", g("grn")) + L("M52 131L44 157M124 131L132 157M88 131V157", W, 3.500, O(.8)) + C(88, 104, 41, g("hot"), LINE(5)) + P("M80 64H96V82H80Z", W) + P("M57 106Q57 85 88 85T119 106Q119 134 88 134T57 106Z", "#5C78FF", LINE(4)) + C(75, 103, 10.500, W) + C(101, 103, 10.500, W) + C(79, 104, 4.800, NAVY) + C(105, 104, 4.800, NAVY) + L("M53 121H123M60 134H116M88 121V134", NAVY, 9) + L("M53 121H123M60 134H116M88 121V134", W, 4.500) + L("M20 74V72Q20 56 36 56H60", W, 5, O(.6)), S_COB, 7)
-        .add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5)];
+        .add(R(6, 42, 164, 132, 28), g("cob"), R(20, 56, 136, 104, 20, "#0E1A66", LINE(4)) + P("M22 130H154V142Q154 158 138 158H38Q22 158 22 142Z", g(hoops() ? "sand" : "grn")) + L("M52 131L44 157M124 131L132 157M88 131V157", W, 3.500, O(.8)) + (hoops() ? C(88, 104, 40, "#5C78FF", LINE(5)) + P("M50 90Q88 68 126 90V78Q88 56 50 78Z", g("hot"), LINE(4)) + L("M74 124Q90 136 106 122", NAVY, 5) : C(88, 104, 41, g("hot"), LINE(5)) + P("M80 64H96V82H80Z", W) + P("M57 106Q57 85 88 85T119 106Q119 134 88 134T57 106Z", "#5C78FF", LINE(4))) + C(75, 103, 10.500, W) + C(101, 103, 10.500, W) + C(79, 104, 4.800, NAVY) + C(105, 104, 4.800, NAVY) + (hoops() ? "" : L("M53 121H123M60 134H116M88 121V134", NAVY, 9) + L("M53 121H123M60 134H116M88 121V134", W, 4.500)) + L("M20 74V72Q20 56 36 56H60", W, 5, O(.6)), S_COB, 7)
+        .put("", hoops() ? HB(160, 52, 32) : pic().add(G(f, P(FOOT)), g("bronze"), G(f, P(STRIPE, W) + L("M-13 -3H13M-8 -8V2M0 -8V2M8 -8V2", W, 3.4) + L("M-24 -13Q-13 -18 0 -18", W, 3.5, O(.75))), S_BRZ, 5))];
     },
     drill(){      /* the last two minutes in person: he has the ball and no time to talk */
       const f = at(152, 122, -30, .84), sh = (x, y, a) => at(x, y, a, 1.02), S = "M-14 -13H6C8 -5 14 -2 22 0 31 2 32 9 31 14H-15C-18 5 -17 -5 -14 -13Z", sole = P("M-16 6H30Q32 10 31 14H-15Q-17 10 -16 6Z", W) + L("M-5 -7L4 -9M0 -1L10 -4", W, 3.6);
@@ -641,9 +641,10 @@
   const floor = (y = 158, w = 96) => E(120, y, w, 14, "#050A2C", O(.45)) + E(120, y - 2, w * .82, 9, "#6C86FF", O(.22));
   const foot = (x, y, z, r) => G(at(x, y, r, z), P(FOOT, g("sky")) + P(STRIPE, W) + L("M-13 -4H13M-8 -9V1M0 -9V1M8 -9V1", W, 3.5) + L("M-30 -8Q-20 -15 -8 -17", W, 4, O(.7)));
   /* A basketball where a football would be, for somebody who picked the NBA. Its pictures are kept under a name of their own */
-  const hoops = () => { try { return !!(window.AR && AR.league && AR.league() === "nba"); } catch (_) { return false; } };
+  const hoops = () => { try { return !!(window.AR && AR.sport && AR.sport() === "nba"); } catch (_) { return false; } };
   const HOOP = (x, y, r) => G(`translate(${x} ${y}) rotate(-14) scale(${(r / 76).toFixed(3)})`, L("M0 -76V76M-76 0H76M-54 -54Q-14 0 -54 54M54 -54Q14 0 54 54", NAVY, 9) + L("M-62 -24A66 66 0 0 1 -18 -63", W, 11, O(.8)));
-  const BOTH = {call:1, squares:1, perfect:1, blind:1};      /* the game stickers with a ball or a shirt in them that both sports play */
+  const HB = (x, y, r) => pic().add(C(x, y, r), g("hot"), HOOP(x, y, r), "#A93A06", 4);
+  const BOTH = {call:1, squares:1, perfect:1, blind:1, reel:1, party:1, watch:1, couch:1, playoffs:1, scores:1};      /* the game stickers with a ball or a shirt in them that both sports play */
   const EMPTY = {
     games:() => floor() + P("M36 18A24 24 0 1 0 58 52 21 21 0 0 1 36 18Z", g("ice")) + P(spark(76, 22, 6) + spark(14, 84, 5) + spark(222, 92, 7), MIST)
       + done(hoops() ? "e1n" : "e1", pic().put("", hoops() ? pic().add(C(168, 130, 28), g("hot"), HOOP(168, 130, 28), "#A93A06", 3) : pic().add(G(at(166, 134, -12, 1.05), P(FOOT)), g("sky"), foot(166, 134, 1.05, -12))).put("", tok(98, 112, 44, "cob", "sleep", 10)).put("", nightcap()))

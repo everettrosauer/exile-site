@@ -141,3 +141,7 @@ html.aw-on,html.aw-on body{overflow:hidden} .aw-st{position:fixed;inset:0;z-inde
 .aw-cta.is-tall .aw-cta__in{display:grid;grid-template-columns:minmax(0,1fr);gap:12px} .ar .aw .aw-go.is-second,.ar .aw .aw-go.is-second:hover{--side:#170C52;min-height:56px;background:linear-gradient(180deg,#6A55E8,#4733BC);color:#fff;box-shadow:inset 0 1.500px 0 rgba(255,255,255,.4),0 var(--up) 0 var(--side)} .ar .aw .aw-go.is-second span{font-size:1.300rem} .ar .aw .aw-go.is-second small{color:#E6E1FF} .ar .aw .aw-go.is-second::after{display:none}
 .aw-guests{margin-top:6px} .aw-guests .aw-carpet.is-small{height:clamp(150px,27svh,220px)} .ar .aw .aw-again{flex:0 0 auto;min-width:112px}
 .big-text .aw-add input{padding-inline:12px;font-size:.92rem}
+/* a wide window: the carpet as tall as the room, the six statues big enough to laugh at */
+@media (min-width:1200px) and (min-height:760px){
+  .aw[data-view="start"] .aw-box{max-width:1240px} .aw[data-view="start"] .aw-carpet{height:clamp(400px,56svh,640px)} .ar .aw[data-view="start"] .aw-hero h1{font-size:clamp(5.6rem,7.4vw,7.6rem);line-height:.84} .aw[data-view="start"] .aw-hero .sub{font-size:1.36rem;margin-top:18px} .aw[data-view="start"] .aw-ctl input{height:76px;font-size:1.36rem} .aw[data-view="start"] .aw-ctl .btn--loud{min-height:88px} .aw[data-view="start"] .aw-ctl .btn--loud>span:first-child{font-size:2rem}
+}

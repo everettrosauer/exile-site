@@ -10,6 +10,9 @@
   const S = {me:null, err:"", boards:null};
   const link = (href, cls, ...kids) => { const a = h("a", cls, ...kids); a.href = href; return a; }, name = (n, t) => { n.setAttribute("aria-label", t); return n; };
 
+  /* somebody who came for the NBA: the games that are football and nothing else go last, and the dice leave them out */
+  const FOOT = ["kick", "drill", "superbowl", "picksix", "bracket"], NBA_ = () => AR.chose() === "nba", foot = g => NBA_() && FOOT.includes(g.k) ? 1 : 0, ours = l => l.slice().sort((a, b) => foot(a) - foot(b));
+
   const buzz = AR.buzz; AR.buzz = ms => { if (!navigator.userActivation || navigator.userActivation.hasBeenActive) buzz(ms); };      /* a page that was not touched yet may not shake the phone, and Chrome complains about it */
 
   const sticker = AR.sticker, first = () => LG.slice().sort((a, b) => (b === AR.league()) - (a === AR.league()));
@@ -35,7 +38,7 @@
   }
   /* one tap: the games fly by for less than a second, also on a slow phone, then the last one opens */
   async function roll(card, pic, title, text, tag){
-    if (turning) return; turning = true; const left = SEVEN.filter(g => !done(g.k)), more = AR.GAMES.filter(g => ["perfect", "scramble", "kick", "threes", "drill", "rewind", "iq", "tiers", "trade", "rookie", "wheel", "streak"].includes(g.k)), pool = AR.shuffle(left.concat(left, more)).filter(g => !card.classList.contains("tile--" + g.k)), to = pool[0];
+    if (turning) return; turning = true; const left = SEVEN.filter(g => !done(g.k)), more = AR.GAMES.filter(g => ["perfect", "scramble", "kick", "threes", "drill", "rewind", "iq", "tiers", "trade", "rookie", "wheel", "streak"].includes(g.k) && !foot(g)), pool = AR.shuffle(left.concat(left, more)).filter(g => !card.classList.contains("tile--" + g.k)), to = pool[0];
     card.querySelectorAll("button").forEach(b => { b.disabled = true; }); card.querySelector(".nx__go").inert = true; tag.textContent = "No take backs"; text.textContent = "";
     const put = g => { card.className = "nx is-roll tile--" + g.k; pic.replaceChildren(sticker(g.k)); title.textContent = g.name; };
     const t0 = performance.now(); if (!AR.CALM.matches) for (const [i, g] of AR.shuffle(AR.GAMES.filter(x => x !== to)).slice(0, 10).entries()){ if (performance.now() - t0 > 800) break; put(g); AR.buzz(5); AR.snd("tick", {pitch:.8 + i * .06, vol:.4}); await new Promise(r => setTimeout(r, 46 + i * i * 1.1)); }
@@ -59,7 +62,7 @@
 
   /* ---------- one line of tonight, over or under (slip-door.js). Whoever has played slips before finds it on top, and a slip that runs is one tap away ---------- */
   function door(){
-    const m = S.me || {}, rec = m.records && m.records.slips || {}; $("g-next").parentNode.classList.toggle("is-slips", !!(m.open || rec.won || rec.lost)); if (window.SLIPDOOR) AR.fill("g-slip", ...SLIPDOOR.cards({boards:S.boards, open:m.open, lg:first()[0], two:3}));
+    const m = S.me || {}, rec = m.records && m.records.slips || {}; $("g-next").parentNode.classList.toggle("is-slips", !!(m.open || rec.won || rec.lost)); if (window.SLIPDOOR) AR.fill("g-slip", ...SLIPDOOR.cards({boards:NBA_() ? (S.boards || []).filter(b => b.league === "nba") : S.boards, open:m.open, lg:first()[0], two:3}));
   }
 
   /* ---------- the hall: small tiles, like the first page of a phone ---------- */
@@ -86,10 +89,10 @@
   const LATE = ["seven", "island", "group", "recap"], EARLY = ["party", "imposter", "vote", "draft", "flame", "duel", "rivals", "awards", "bookie", "wars", "picksix", "sit", "bracket", "parlay", "blind"], at = g => { const i = EARLY.indexOf(g.k), j = LATE.indexOf(g.k); return i >= 0 ? i : j >= 0 ? 100 + j : 50; };
   function hall(){
     const m = S.me || {}, r = (m.records && m.records.streak) || {run:0}, v = AR.store.get("pickem") || {}, open = Object.values(v.s || {}).filter(z => z && !z.r).reduce((a, z) => a + Object.keys(z.p || {}).length, 0), badge = {slips:m.open ? [String(m.open) + " in"] : null, streak:r.run ? [String(r.run)] : null, pickem:open ? [String(open) + " in"] : null};      /* the shape is on top of pickem.js */
-    AR.fill("g-wide", ...WIDE.map(k => wide(AR.GAMES.find(g => g.k === k)))); const crew = kind("friends").filter(g => g.k !== "knockout" && (g.k !== "perfect" || !isNew(g))).concat(AR.GAMES.filter(g => ["group", "island", "recap"].includes(g.k))).filter(g => !WIDE.includes(g.k)).sort((x, y) => at(x) - at(y)).map(g => small(g)); AR.fill("g-friends", ...crew); $("g-friends").style.setProperty("--c", [7, 8, 6, 9].map(c => [c, (c - crew.length % c) % c]).sort((a, b) => a[1] - b[1])[0][0]);      /* the row length that leaves the smallest hole */
+    AR.fill("g-wide", ...WIDE.map(k => wide(AR.GAMES.find(g => g.k === k)))); const crew = kind("friends").filter(g => g.k !== "knockout" && (g.k !== "perfect" || !isNew(g))).concat(AR.GAMES.filter(g => ["group", "island", "recap"].includes(g.k))).filter(g => !WIDE.includes(g.k)).sort((x, y) => foot(x) - foot(y) || at(x) - at(y)).map(g => small(g)); AR.fill("g-friends", ...crew); $("g-friends").style.setProperty("--c", [7, 8, 6, 9].map(c => [c, (c - crew.length % c) % c]).sort((a, b) => a[1] - b[1])[0][0]);      /* the row length that leaves the smallest hole */
     AR.fill("g-daily", ...kind("daily").map(g => small(g, done(g.k) || (g.k === "cards" && !packs()) ? [ico("check")] : null)));
-    AR.fill("g-iq", wide(AR.GAMES.find(g => g.k === "iq"))); ["picks", "play", "live", "chat", "read"].forEach(k => AR.fill("g-" + k, ...kind(k).filter(g => !["group", "island", "recap", "iq"].includes(g.k)).map(g => ["sweat", "watch", "couch", "lines", "tv", "superbowl", "map"].includes(g.k) ? wide(g) : small(g, badge[g.k]))));
-    AR.fill("g-easy", ...["scramble", "kick", "threes", "squares", "rookie", "wheel", "roast", "vote", "bookie", "cards"].map(k => AR.GAMES.find(g => g.k === k)).filter(Boolean).map(wide));      /* for somebody who has never seen a game: luck, thumbs and big mouths */
+    AR.fill("g-iq", wide(AR.GAMES.find(g => g.k === "iq"))); ["picks", "play", "live", "chat", "read"].forEach(k => AR.fill("g-" + k, ...ours(kind(k)).filter(g => !["group", "island", "recap", "iq"].includes(g.k)).map(g => ["sweat", "watch", "couch", "lines", "tv", "superbowl", "map"].includes(g.k) ? wide(g) : small(g, badge[g.k]))));
+    AR.fill("g-easy", ...["scramble", ...(NBA_() ? ["threes", "kick"] : ["kick", "threes"]), "squares", "rookie", "wheel", "roast", "vote", "bookie", "cards"].map(k => AR.GAMES.find(g => g.k === k)).filter(Boolean).map(wide));      /* for somebody who has never seen a game: luck, thumbs and big mouths */
     AR.fill("g-around", ...[["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t)));
   }
 
@@ -110,7 +113,7 @@
   /* ---------- reading ---------- */
   const draw = () => { next(); punch(); door(); hall(); };
   async function load(){ try { S.me = await AR.arcade("me"); S.err = ""; } catch (e) { S.err = e.message; S.full = !!e.crowd; clearTimeout(S.later); S.later = setTimeout(load, Math.max(3e4, EX.house ? EX.house.left("arcade") : 0) + 2e4 * Math.random()); } draw(); }
-  async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); door(); ten(); }
+  async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; const was = AR.sport(), on = l => S.boards.some(b => b.league === l && (b.lines || []).some(x => x.now && x.now.state === "in")); AR.sport({nfl:on("nfl"), nba:on("nba")}); if (AR.sport() !== was) hall(); } catch (_) { S.boards = S.boards || null; } poster(); door(); ten(); }      /* nobody chose a league: the pictures follow the sport that is on right now */
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
   ten(); big(); hall(); finder(); poster(); load(); boards();
   const ny = $("g-nye"); if (ny && !ny.hidden){ const s = el("script"); s.src = "/nye-shelf.js"; s.onload = () => NYS.shelf(ny); s.onerror = () => { ny.hidden = true; }; document.head.append(s); }      /* New Year's Eve has a shelf of its own until Friday 6 am. Afterwards nobody asks for the file */

@@ -139,7 +139,7 @@
     U.all.hidden = false; U.all.setAttribute("aria-label", "The recap: " + s.F.g + ", " + when(s.F)); root.classList.add("rs-on"); others().forEach(n => { n.inert = true; }); if (!(history.state && history.state.rs)) history.pushState({rs:1}, ""); U.all.focus({preventScroll:true}); show(0); if (s.src !== "sample") seal(s.F);
     if (s.src === "own" || s.src === "old") write(b => { const t = R.pack(s.F); b.kept = [t].concat(b.kept.filter(x => typeof x === "string" && (R.open(x) || {}).id !== s.F.id)).slice(0, 6); });
   }
-  const shut = () => { S.turn++; if (S.anim) S.anim.cancel(); S.anim = null; if (!U || U.all.hidden) return; U.all.hidden = true; U.scene.replaceChildren(); U.foot.replaceChildren(); root.classList.remove("rs-on"); others().forEach(n => { n.inert = false; }); const b = S.from && S.from.isConnected ? S.from : document.querySelector(".rc-go .btn"); if (b) b.focus({preventScroll:true}); }, close = () => { const own = history.state && history.state.rs; shut(); if (own) history.back(); };
+  const shut = () => { S.turn++; if (S.anim) S.anim.cancel(); S.anim = null; if (!U || U.all.hidden) return; U.all.hidden = true; U.scene.replaceChildren(); U.foot.replaceChildren(); root.classList.remove("rs-on"); others().forEach(n => { n.inert = false; }); const b = S.from && S.from.isConnected ? S.from : document.querySelector(".rc-go .btn"); if (b) b.focus({preventScroll:true}); rob(); }, close = () => { const own = history.state && history.state.rs; shut(); if (own) history.back(); };
   addEventListener("popstate", () => { if (!(history.state && history.state.rs)) shut(); });
 
   /* ---------- the page: which show is on, and the big button ---------- */
@@ -151,7 +151,12 @@
   function head(s){
     NOW = s; const F = s.F, n = R.cards(F).length, sent = s.src === "link", smp = s.src === "sample"; stage(F); air(smp ? "A sample show" : book().seen[F.id] ? "Rerun" : "New tonight"); $("rc-h").textContent = smp ? "The recap" : "The " + W(F) + " in " + n + " cards"; document.title = (smp ? "" : F.g + ": ") + TITLE; if (sent) seal[F.id] = 1;
     sub(smp ? "Your group's week as a late night sports show. Made up friends, real numbers." : sent ? F.g + ", " + when(F) + ". Somebody wants you to see this." : F.x ? "The short version. The picks are gone, the shame is not." : R.sayF(F));
-    go(roll(s, smp ? "Watch a sample" : "Roll the tape"), smp ? Object.assign(h("a", "btn btn--wide rc-own", "Start your own group"), {href:"/knockout"}) : null); if (!smp && !sent) seal(F);
+    go(roll(s, smp ? "Watch a sample" : "Roll the tape"), smp ? Object.assign(h("a", "btn btn--wide rc-own", "Start your own group"), {href:"/knockout"}) : null); if (!smp && !sent) seal(F); rob();
+  }
+  /* "Robbed or deserved?" under the tape (root.js): only a board of my own group, and only after the show was watched, so it gives nothing away */
+  function rob(){
+    const n = $("rc-rob"), s = NOW; if (!n) return; if (!s || !s.d || s.src !== "own" || !book().seen[s.F.id] || (U && !U.all.hidden)){ n.hidden = true; return; }
+    if (window.ROOT) return ROOT.robbed(n, s.d); if (!rob.x){ rob.x = el("script"); rob.x.src = "/root.js"; rob.x.onload = rob; rob.x.onerror = () => { rob.x = null; }; document.head.append(rob.x); }
   }
   const more = L => AR.fill("rc-more", ...(L.length ? [h("div", "hd", el("h2", null, "More tapes")), h("div", "rc-tapes", ...L.map(s => { const F = s.F, b = btn("", "rc-tape", () => play(s, b)), gone = F.P.filter(p => ["cut", "ghost", "lost"].includes(p.h)); b.append(h("span", "rc-tape__a", STK.ball(F.s)), h("span", "rc-tape__t", el("b", null, F.g), el("small", null, when(F) + (F.r.win >= 0 ? ". " + F.P[F.r.win].n + " won" : gone.length ? ". " + gone.length + " exiled" : ""))), h("span", "guys", ...(gone.length ? gone : F.P).slice(0, 3).map(p => h("span", "guy", guy(p, gone.length ? "dead" : "happy")))), h("span", "rc-tape__p", tiny(PLAY))); return b; }))] : []));
   const none = (title, text, ...k) => { stage(null); $("rc-h").textContent = title; sub(text); go(...k); };

@@ -120,7 +120,7 @@
     const add = t => { const was = L.length; L = names(t, L).filter(n => !inn.some(m => same(n, m))); if (L.length > was){ save(); show(1); buzz(12); snd("tick"); } return L.length > was; }, take = () => { const v = i.value; if (v.trim()){ add(v); i.value = ""; } };
     i.addEventListener("input", () => { if (/[,;\n]/.test(i.value)){ const p = i.value.split(/[,;\n]/), rest = p.pop(); add(p.join(",")); i.value = rest.replace(/^\s+/, ""); } }); i.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); take(); } }); i.addEventListener("paste", e => { const t = e.clipboardData && e.clipboardData.getData("text"); if (t && /[\n,;\t]/.test(t)){ e.preventDefault(); add(i.value + t); i.value = ""; i.blur(); } }); i.addEventListener("blur", take);
     const go = AR.shareBtn("Send the link", "btn btn--wide btn--loud is-go", {get url(){ take(); return o.url + hash({c:L}); }, text:() => { take(); return o.text ? o.text(L) : ask3(L); }, done:() => o.ping && o.ping("share")});
-    show(); AR.sheet("Who is missing?", top, h("div", "chk__f", i, btn("Add", "btn btn--small", () => { take(); i.focus(); })), st, go, can ? btnIco("add", "Pick three for a friend", "btn btn--ghost btn--wide chk__g", () => { take(); pickFor(""); }) : null);
+    show(); const D = AR.sheet("Who is missing?", top, h("div", "chk__f", i, btn("Add", "btn btn--small", () => { take(); i.focus(); })), st, go, can ? btnIco("add", "Pick three for a friend", "btn btn--ghost btn--wide chk__g", () => { take(); pickFor(""); }) : null); if (o.after && D) D.addEventListener("close", () => { take(); o.after(); }, {once:true});      /* after: the page counts the seats again */
   }
 
   /* somebody opens the link: the chairs come first, and one of them has their name on it */

@@ -3,6 +3,7 @@
      ORDER.moment(f)          the name of the moment, one of the keys of TABLE
      ORDER.plan(k, f, o)      {k, now:[parts that are open, in this order], rest:[["table", [parts]], ["road", [...]], ["fun", [...]]]}      o: {have:[parts that are there], mine:{road:1, week:0}, all:true, herald: ask for it (herald.js), scr: today's Scramble is there (group.js)}
      ORDER.me(f)              {tone, word, line, mood}: the big word of the first screen and the one line under it
+     ORDER.boss(f, o)         for whoever runs the group: the one thing to do right now and the sentence for the real group chat, or null. Nobody else ever sees it
      ORDER.snap(f)            what is worth remembering of this moment. ORDER.news(was, is, f) what is new since then, the most important first: [{k, t, who:[ids], go}]
      f, from group.js: {now, sp:"nfl"|"nba", players, b:{id, name, first, last, final}|null, next:{name, opens, new_run}|null, early: the name of a board that closed before anybody here had a pick (then b is null), ended: that board is over by now, old: they have played before, on, over, hush, counted, can: it can still be picked, fresh: my first
        minutes in here, me:{zone:"safe"|"low"|"out"|"back", picked, hits, chance, how, left, lead}|null, low, safe, out, picked, cut, back, left: still in, goes: who went home, asleep:[first names], pen: what Penny did for me or could do (WEEK.penny in week-brain.js) or null,
@@ -68,7 +69,7 @@
       if (m.zone === "out") return m.picked ? out("sea", m.hits ? s_(m.hits, "hit") + " at sea" : "Lost at sea", (ch ? ch + " to get back in. " : back + " ") + left, "hope") : out("sea", "Still in exile", "You never picked, so you stay a while.", "sleep");
       if (!m.picked) return out("red", "No picks", f.b.final ? "No picks, no crown. The next run starts with everybody." : "No picks is a ticket to the island.", "sleep"); if (m.zone === "low" && f.b.final && m.chance > .995) return out("red", "Not this time", "You can't win this one any more. The next run starts with everybody.", "sad");
       if (m.zone === "low") return out("red", "In danger", (ch ? f.b.final ? pc(1 - m.chance) + " to win it. " : ch + " to go home. " : "") + (m.left ? (m.left === 1 ? "Your last pick has to hit." : "One more hit can save you.") : "Now somebody else has to miss."), "panic");
-      return m.lead ? out("gold", "On top", (f.b.final ? "Only one gets out alive. " : "Everybody roots against you. ") + left, "smug") : out("blue", m.left ? "Safe for now" : "Looking good", (ch && !f.b.final && m.chance >= .05 ? ch + " to go home. " : f.b.final ? "Only one gets out alive. " : "") + left, "happy");
+      return m.lead ? out("gold", "On top", (f.b.final ? "Only one gets out alive. " : "Everybody roots against you. ") + left, "smug") : out("blue", ch && !f.b.final && m.chance >= .4 ? "On the edge" : m.left ? "Safe for now" : "Looking good", (ch && !f.b.final && m.chance >= .05 ? ch + " to go home. " : f.b.final ? "Only one gets out alive. " : "") + left, "happy");
     }
     if (m.zone === "out" && f.jury) return out("sea", "On the island", f.vote === "in" ? "Your vote is in. Nobody knows until the first game." : "This is the last round. Your vote is what counts.", "hope");      /* nobody gets back in here, but whoever is out has a vote (jury.js) */
     if (m.zone === "out") return m.picked ? out("sea", "Fighting back", "Your 3 are in. " + back, "hope") : out("sea", "In exile", f.can ? "Pick 3. " + back : back, "hope");
@@ -96,5 +97,32 @@
     if (is.st === "up"){ const p = new_(is.pk, same ? was.pk : []); if (p.length && !N.some(x => x.k === "full")) add(p.length > 1 ? 66 : 58, "picked", p.length >= f.players - 1 && f.players > 2 ? "Everybody else picked" : say(p, " picked", " picked"), p, "stage"); }
     return N.sort((a, b) => b.w - a.w);
   }
-  const ORDER = {TABLE, CHAPTERS, moment, plan, me, snap, news, list, one}; root.ORDER = ORDER; if (typeof module !== "undefined" && module.exports) module.exports = ORDER;
+  /* ---------- the captain: whoever runs the group gets one job per moment, and it is one tap. Everybody in: null, and nothing of it is on the page ----------
+     o: {name of the group, seats:[names on empty chairs], slept:[who forgot the last round], unit:"week"|"night", shut: when the board closes for good, when(iso) the words for a time with its zone, lead: who is on top}
+     {k:"wake"|"seats"|"back"|"who"|"live"|"news"|"soon", t, p: two short lines, b: the button, say: the words for the chat, to:[who is asleep, for the poke in here], seats:[names for the link]}
+     Before the count nobody is named for playing badly: who is missing gets an invitation, who is below the line is only a number. */
+  function boss(f, o){
+    o = o || {}; const S = o.seats || [], n = S.length, Z = (f.asleep || []).slice(), slept = o.slept || [], b = f.b, x = f.next, W = o.when || f.when || String, name = o.name || "The group", unit = o.unit || "week", all = f.players + n, by = L => list(L, 9), end = t => t.replace(/\s+/g, " ").trim(),
+      opens = !x ? "" : T(x.opens) > f.now ? x.name + " opens " + W(x.opens) + "." : x.name + " opens any minute.", chairs = n ? by(S) + (n > 1 ? ": your seats are waiting." : ": your seat is waiting.") : "", is = (k, w) => k + " " + w + (k === 1 ? " is" : "s are"), out = (k, t, p, b, say, more) => Object.assign({k, t, p, b, say:end(say), to:[], seats:S}, more);
+    if (f.hush || (f.players < 2 && !n)) return null;
+    if (b && f.can && !f.over){
+      const m = Z.length + n, till = "3 picks before " + W(f.on ? o.shut || b.last : b.first) + "."; if (m){
+        const p = !n && Z.length < 3 ? by(Z) + (Z.length > 1 ? " are" : " is") + " asleep" : [Z.length ? Z.length + " asleep" : "", n ? n + (n > 1 ? " seats" : " seat") + " empty" : ""].filter(Boolean).join(", "), first = !f.picked;
+        return out("wake", first ? b.name + " is open" : f.picked + " of " + all + " are in", first ? n ? n + (n > 1 ? " seats" : " seat") + " still empty" : "Nobody has picked yet" : p, first ? "Tell the chat" : !n ? "Wake up " + (m > 1 ? m : Z[0]) : !Z.length ? (n > 1 ? "Fill " + n + " seats" : "Call " + S[0]) : "Wake up " + m,
+          name + ": " + (first ? b.name + " is open. " + till + (slept.length ? " " + by(slept) + ": we missed you last " + unit + "." : "") : f.picked + " of " + all + " are in. " + (Z.length ? by(Z) + ": " + till : "")) + " " + chairs + (first || Z.length ? "" : " " + till), {to:first ? [] : Z});      /* the board has just opened: everybody is told, nobody is poked */
+      }
+      if (!f.on) return null;      /* a full house: nothing to do, so nothing is here */
+    }
+    if (f.on && !f.over){ const men = f.players - (f.out || 0); return f.players < 2 ? null : out("live", "Send how it stands", "", "Send how it stands", name + ", right now: " + (o.lead ? o.lead + " is on top. " : "") + (f.low ? f.low + " of " + men + (f.low === 1 ? " is" : " are") + " below the red line. " : "Nobody is below the red line yet. ") + (b.final ? "One of us wins it all." : "Who goes home?"), {seats:[]}); }
+    if (f.over && !f.counted) return null; if (b && !f.over) return null;
+    const back = !x ? "" : x.new_run ? "New run, everybody is back in." : f.back > 0 ? "The best one on the island gets back in." : "";
+    if (moment(f) === "after" && f.goes + (f.champion ? 1 : 0)) return out("news", "Send the news", "", f.champion ? "Send who won" : "Send who's out", name + ", " + b.name + ": " + (f.champion ? f.champion + " won it all. " : list((f.home || []).map(i => (f.name || String)(i)), 9) + " got exiled. " + (f.left ? f.left + " left. " : "")) + opens, {seats:[]});
+    if (!x) return null;
+    if (f.early && f.old) return out("soon", "Wake the chat", opens, "Wake the chat", "Nobody in " + name + " picked in " + f.early + ", so nobody went home. " + opens + " Three taps and you're in. " + chairs);      /* all of them slept: nobody is singled out */
+    if (slept.length) return out("back", slept.length > 1 ? slept.length + " slept last " + unit : slept[0] + " slept last " + unit, opens, "Get " + (slept.length > 1 ? slept.length : slept[0]) + " back", by(slept) + ": we missed you last " + unit + ". " + opens + " " + back + " " + chairs);
+    if (n) return out("seats", is(n, "seat") + " empty", by(S), n > 1 ? "Fill " + n + " seats" : "Call " + S[0], chairs + " " + name + ". Pick 3, the worst scores get exiled. " + opens);
+    if (f.players < 5 && !f.old && !b) return out("who", "Who's missing?", "Five or more is best.", "Who's missing?", "");
+    return out("soon", "Tell the chat", opens, "Tell the chat", name + ": " + opens + " " + (x.new_run ? "New run, everybody is back in. One of us wins it all." : f.left > 1 ? f.left + " of us are still in. Who goes next?" : "Pick 3, the worst scores get exiled."), {seats:[]});
+  }
+  const ORDER = {TABLE, CHAPTERS, moment, plan, me, boss, snap, news, list, one}; root.ORDER = ORDER; if (typeof module !== "undefined" && module.exports) module.exports = ORDER;
 })(typeof window !== "undefined" ? window : globalThis);

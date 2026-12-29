@@ -392,6 +392,7 @@
   if ($("sc-reel")) $("sc-reel").firstElementChild.append(AR.sticker("reel")); setInterval(() => { if (S.d && !document.hidden) reel(S.d, S.lg); }, 1500);
 
   S.favs = SC.favs(); if (S.key && !(S.lg === "nba" ? /^\d{4}-\d\d-\d\d$/ : /^\d{1,2}$/).test(S.key)) S.key = null;
-  $("sc-lg").replaceChildren(AR.leagues(S.lg, k => { S.lg = k; S.key = null; S.d = null; bones(); url(); $("sc-when").replaceChildren(el("i", "wh__a skel"), h("span", "wh__sk", el("i", "skel"), el("i", "skel"), el("i", "skel"), el("i", "skel")), el("i", "wh__a skel")); load(true); aside(); }));
+  const drive = () => { const a = document.querySelector('.about__l a[href^="/call"]'); if (a) a.textContent = S.lg === "nba" ? "Call the next 3 minutes" : "Call the next drive"; }; drive();      /* nobody drives in the NBA */
+  $("sc-lg").replaceChildren(AR.leagues(S.lg, k => { S.lg = k; drive(); S.key = null; S.d = null; bones(); url(); $("sc-when").replaceChildren(el("i", "wh__a skel"), h("span", "wh__sk", el("i", "skel"), el("i", "skel"), el("i", "skel"), el("i", "skel")), el("i", "wh__a skel")); load(true); aside(); }));
   load(true); setTimeout(aside, 500);
 })();
