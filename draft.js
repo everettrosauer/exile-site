@@ -111,6 +111,7 @@
   }
 
   /* ---------- the start: the best sixteen under the lights. Tap one and the draft is on, against three house bots. No form first ---------- */
+  const rivals_ = () => { const n = h("div", "d0__v", h("span", "d0__vf", ...AR.bot.all.slice(0, 6).map(b => h("span", "guy is-bot", AR.botFace(b.k)))), h("p", "", el("b", null, "They pick after you"), "Three of them sit down with you.")); n.setAttribute("aria-hidden", "true"); return n; };      /* wide windows only (draft.css): who waits */
   const cut = h("div", "bdx"), low_ = h("p", "sub"); cut.setAttribute("aria-hidden", "true"); let art = "";
   function quick(g, night, B, m){      /* one tap on the start: he is your first pick and the bots answer right away */
     const me = clean(AR.first(store.get("ko_name") || "")) || "You", bots = AR.shuffle(AR.bot.all.filter(b => b.name.toLowerCase() !== me.toLowerCase())).slice(0, 3), slots = plan(B.men, g, 4); if (!slots) return setup();
@@ -131,7 +132,7 @@
     if (!cut.childNodes.length) cut.append(...Array.from({length:16}, () => el("i"))); if (!!on === cut.classList.contains("is-tap")) art = "";
     if (!cut.classList.contains("is-tap") || on || !art) low_.textContent = LIVE ? "Five minutes. Your own phone. Then live points until the last game is over." : "Five minutes. One phone. Then live points until the last game is over.";
     const go = on ? btn("Keep drafting", "btn btn--wide btn--loud is-go", () => resume(on)) : btn("Start a draft", "btn btn--wide btn--loud is-go", setup);
-    root.replaceChildren(...[h("section", "d0" + (rest.length || on ? " has-more" : ""), h("div", "d0__t", h("h1", "d0__h", el("span", null, "Draft"), " ", el("b", null, "night")), low_), h("div", "d0__art", cut), h("div", "d0__go", note ? h("p", "d0__no", ico("info"), note) : null, go, on ? h("p", "d0__on", el("span", null, wordOf(on) + "."), btn("New draft", "linkbtn", () => { drop(on.id); setup(); })) : null)),
+    root.replaceChildren(...[h("section", "d0" + (rest.length || on ? " has-more" : ""), h("div", "d0__t", h("h1", "d0__h", el("span", null, "Draft"), " ", el("b", null, "night")), low_), h("div", "d0__art", cut), on ? null : rivals_(), h("div", "d0__go", note ? h("p", "d0__no", ico("info"), note) : null, go, on ? h("p", "d0__on", el("span", null, wordOf(on) + "."), btn("New draft", "linkbtn", () => { drop(on.id); setup(); })) : null)),
       rest.length ? h("section", "d0__l", h("div", "hd", el("h2", null, "Your drafts")), h("div", "dl", ...rest.map(d => { const b = btn("", "dl__i", () => after(d)); b.append(h("span", "dl__f", ...d.names.slice(0, 4).map((_, i) => face(d, i))), h("span", "dl__t", el("b", null, AR.names(d.names, 4)), el("small", null, LG[d.g] + ", " + nightName(d.g, d.key, d.label) + (d.from ? ", from a link" : ""))), h("span", "dl__s", wordOf(d)), ico("next")); return b; }))) : null].filter(Boolean));
     paint(S.g || AR.league()); document.title = "Draft night | Exile";
   }

@@ -3,7 +3,7 @@
    Green: hit, or on the right side of the line. Red: missed, or the wall an under must not touch. Ice: what you tapped. */
 .sw{padding-top:12px} .sw [hidden]{display:none!important} .sw h1:focus{outline:none} .sw button:focus-visible,.sw a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .sw svg{display:block} .sw-left,.sw-right{min-width:0} .sw>.about{margin-top:44px} .sw[aria-busy]>.about{margin-top:100vh} body main.sw:has(>.about)::before{content:none}      /* the spacer of about.css is a float, here it would be a row of its own */
-@media (max-width:999px){.sw{display:flex;flex-direction:column} .sw>*{min-width:0} .sw-left,.sw-right{display:contents} .sw-hero{order:1} #sw-note{order:2} #sw-end{order:3} #sw-empty{order:4} #sw-live{order:5} .sw-tix{order:6;min-width:0} #sw-next{order:7} #sw-done{order:8} #sw-after{order:9} .sw.is-wait .sw-tix{order:8} .sw>:is(.about,.foot2){order:10}}
+@media (max-width:999px){.sw{display:flex;flex-direction:column} .sw>*{min-width:0} .sw-left,.sw-right{display:contents} .sw-hero{order:1} #sw-note{order:2} #sw-end{order:3} #sw-empty{order:4} #sw-live{order:5} .sw-tix{order:6;min-width:0} #sw-root{order:5} #sw-next{order:7} #sw-done{order:8} #sw-after{order:9} .sw.is-wait .sw-tix{order:8} .sw>:is(.about,.foot2){order:10}}
 
 /* ---------- the picture ---------- */
 .sw-hero{position:relative;border-radius:28px;background:linear-gradient(180deg,#2438CC,#14227F);box-shadow:inset 0 0 0 1.5px rgba(190,205,255,.34),0 6px 0 #0A1250,0 26px 40px -16px rgba(2,6,32,.95);overflow:clip}

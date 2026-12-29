@@ -42,3 +42,10 @@
 @media (max-height:600px) and (max-width:899px){.ar .pu__top h1{font-size:1.95rem} .pu-who{margin:7px auto 0;min-height:48px} .pum{margin-top:6px} .pum:not(.is-vote) .pud{height:238px} .puc{height:222px;padding-top:0} .puc__p{width:94px} .puc__t{font-size:.86rem} .pum__b{margin-top:6px}}
 .puc__d{position:absolute;left:0;right:0;top:0;padding:7px 8px 6px;background:linear-gradient(180deg,#FFE28C,#F5B13C);color:#3A2200;font:800 .8125rem/1.1 var(--ui);text-align:center} .puc__f.is-day{padding-top:36px} .is-day .puc__p{width:126px}
 @media (max-height:700px) and (max-width:899px){.is-day .puc__p{width:100px}} @media (max-height:600px) and (max-width:899px){.is-day .puc__p{width:72px}}
+/* a wide window: three big cards to look at, the name of the loser right over the buttons */
+@media (min-width:1200px){
+  .pu{max-width:1296px} .ar .pu__top h1{font-size:clamp(4.4rem,5.2vw,5rem)} .pu__top .sub{font-size:1.16rem} .pu-who{width:410px;max-width:none;min-height:58px;margin:-46px 0 10px auto} .pum:not(.is-vote):not(.x){grid-template-columns:minmax(0,1fr) 410px;gap:44px;margin-top:20px;align-items:start} .pum:not(.is-vote) .pum__b{gap:14px}
+  .pum:not(.is-vote) .pud{height:clamp(372px,calc(100svh - 350px),560px)} .pum:not(.is-vote) .puc{--dx:246px;width:284px;height:clamp(340px,calc(100svh - 392px),500px)} .pum:not(.is-vote) .puc__p{width:clamp(178px,27svh,250px)} .pum:not(.is-vote) .puc__n{font-size:2.3rem} .pum:not(.is-vote) .puc__t{font-size:1.12rem;line-height:1.3} .pud__s{width:284px;height:420px;margin-left:-142px}
+  .ar .pum__2 .btn{min-height:58px;font-size:1.02rem} .ar .puf__s select{height:54px} .pum__l .btn{width:100%;min-height:56px} .pul__h p{max-width:none}
+}
+@media (hover:hover) and (pointer:fine) and (min-width:1000px){.puh__l li{transition:transform .18s var(--spring)} .puh__l li:hover{transform:translateY(-3px)} .pud .puc:hover{filter:brightness(1.05)}}

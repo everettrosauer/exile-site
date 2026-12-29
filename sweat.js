@@ -26,7 +26,8 @@
 
   /* ================= where the picks come from ================= */
   const store = k => { const v = K.get(k); return v || null; }, load_ = {}, script = src => load_[src] || (load_[src] = new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }));
-  const ko = sport => async () => { const r = await EX.call("knockout", Object.assign({action:"load"}, sport === "nba" ? {sport} : {}, K.get("ko_group") ? {group:K.get("ko_group")} : {}), true); return S.FROM.knockout(r); };
+  const RAW = {};      /* the whole answer of the knockout, for whom to root against (root.js) */
+  const ko = sport => async () => { const r = await EX.call("knockout", Object.assign({action:"load"}, sport === "nba" ? {sport} : {}, K.get("ko_group") ? {group:K.get("ko_group")} : {}), true); RAW[sport] = r; return S.FROM.knockout(r); };
   const now = () => AR.now(), pals = () => S.boards(store("parlay"), store("duels"), now());
   const SRC = {
     ko_nfl:{on:() => A.tok, get:ko("nfl")}, ko_nba:{on:() => A.tok, get:ko("nba")},
@@ -263,9 +264,14 @@
   function oops(){ const n = $("sw-note"), k = [...new Set(Object.keys(A.off).map(k => WHAT[k]).filter(Boolean))], stale = k.length && Object.keys(A.off).every(k => A.t[k] && !A.bare[k]); n.hidden = !k.length || stale; if (n.hidden) return n.replaceChildren(); if (n.dataset.k === k.join() && n.firstChild) return; n.dataset.k = k.join(); n.replaceChildren(h("div", "pan pan--flat sw-off", el("p", null, "Your " + AR.names(k) + " did not load."), btn("Try again", "btn btn--small", () => { n.dataset.k = ""; load(true); }))); }
 
   /* ---------- draw everything ---------- */
+  /* the picks of my friends that would push me under the line. Loaded late, not there when nothing can be said. Also when nothing of mine is on: that is the dead hour it fills */
+  let asked = 0; function foes(b){
+    if (!Object.values(RAW).some(d => d && d.board && d.board.status !== "final" && d.group && d.group.chance !== null && Date.parse(d.board.first_at) < now())){ if (window.ROOT) ROOT.gone(); return; } if (!window.ROOT){ if (!asked){ asked = 1; setTimeout(() => script("/root.js").then(() => A.b && foes(A.b)).catch(() => {}), 500); } return; }
+    const d = ["nfl", "nba"].filter(k => !A.view || A.view === k).map(k => RAW[k]).find(d => { try { const R = d && ROOT.read(d); return R && R.foes.length; } catch (_) { return false; } }); if (!d) return ROOT.gone(); let n = $("sw-root"); if (!n){ n = Object.assign(document.createElement("div"), {id:"sw-root"}); $("sw-live").after(n); } const W = {slips:"slip", streak:"streak", parlay:"parlay", duel:"duel"}; ROOT.show(d, {into:n, foes:true, mine:(q, l, s) => { const x = b.legs.find(x => x.b === q && x.l === l && x.side === s && x.hit === null), f = x && x.from.find(f => W[f.from]); return f ? W[f.from] : ""; }});
+  }
   let busyDraw = false; function draw(quiet){
     if (busyDraw) return; busyDraw = true; try {
-      const b = A.b = build(); A.moved = false; if (!P.box) scene(); if (!quiet) moments(b, false); live(b); meter(b); sum(b); lists(b); head(b); tix(b); end(b); oops(); const none = !b.legs.length; if (none && (Object.keys(A.t).length || !A.busy)) empty(b); else if (!none) empty(b); if (!none) $("sw").removeAttribute("aria-busy"); on($("sw"), "is-none", none); on($("sw"), "is-wait", !b.live.length && !A.held.size); if (A.moved) AR.snd("tick", {vol:.6});
+      const b = A.b = build(); A.moved = false; if (!P.box) scene(); if (!quiet) moments(b, false); live(b); meter(b); sum(b); lists(b); head(b); tix(b); end(b); oops(); foes(b); const none = !b.legs.length; if (none && (Object.keys(A.t).length || !A.busy)) empty(b); else if (!none) empty(b); if (!none) $("sw").removeAttribute("aria-busy"); on($("sw"), "is-none", none); on($("sw"), "is-wait", !b.live.length && !A.held.size); if (A.moved) AR.snd("tick", {vol:.6});
       document.title = (b.count.live ? b.count.alive + " of " + b.count.of + " alive, " + b.bpm + " bpm" : b.over && b.count.of ? b.count.hit + " of " + b.count.of + ", your " + S.dayName(b.day) : "The sweat: every pick you have riding, live") + " | Exile";
     } finally { busyDraw = false; }
   }
