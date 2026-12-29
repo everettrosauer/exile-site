@@ -113,6 +113,7 @@
   async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); door(); ten(); }
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
   ten(); big(); hall(); finder(); poster(); load(); boards();
+  const ny = $("g-nye"); if (ny && !ny.hidden){ const s = el("script"); s.src = "/nye-shelf.js"; s.onload = () => NYS.shelf(ny); s.onerror = () => { ny.hidden = true; }; document.head.append(s); }      /* New Year's Eve has a shelf of its own until Friday 6 am. Afterwards nobody asks for the file */
   addEventListener("pageshow", e => { if (e.persisted){ turning = false; off = 0; load(); boards(); } });      /* back from a game: the card has to show the new hole */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 20e3){ load(); boards(); } });
 })();

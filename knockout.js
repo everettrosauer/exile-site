@@ -56,6 +56,8 @@
     if (side !== null || !S || S.invite || full_(S) || my() || (S.group && !early_())) return; const here_ = sport, o = here_ === "nba" ? "nfl" : "nba"; side = ""; if (other !== null){ if (other && o === "nba"){ side = o; paint(); } return; }
     try { const d = await call("knockout", {action:"lines"}, true); if (here_ === sport && S && (d.boards || []).some(b => b.league === o && b.knockout !== false && full_({board:b}))){ side = o; paint(); } } catch (_) {}      /* the open boards are the same for everybody: that answer lies ready near the people and costs no question of the plan */
   }
+  /* who is in the group, written down on this phone for /walkout: once a visit, long after the first screen (walkout-door.js) */
+  let wdoor__ = 0; const wdoor_ = () => { if (wdoor__ || !S || !S.group) return; wdoor__ = 1; setTimeout(() => { if (window.WDOOR) return void WDOOR.learn(S); const x = el("script"); x.src = "/walkout-door.js"; x.onload = () => { if (S && window.WDOOR) WDOOR.learn(S); }; document.head.append(x); }, 7000); };
   async function load(quiet){
     const turn = ++asked;
     try {
@@ -64,7 +66,7 @@
       if (idle_(out)){ out = await nba_(out, turn); if (!out) return; }
       else if (!S && !fixed && out.group && !out.invite && pull_(out, sport) < 2){ out = await turn_(out, turn); if (!out) return; }
       if (came_ && !window.CHAIRS){ await Promise.race([chairs_().catch(() => null), new Promise(ok => setTimeout(ok, 2500))]); if (turn !== asked) return; }      /* the seats come first, or the board would be there for a blink */
-      const old = quiet && !AR.open() ? zones() : null; take(out); seen(); if (old) crossed(old); side_(); if (new__ && S.me) named();
+      const old = quiet && !AR.open() ? zones() : null; take(out); seen(); if (old) crossed(old); side_(); if (new__ && S.me) named(); wdoor_();
     } catch (e) { if (turn === asked && (!quiet || !S)){ wait_(false); $("k-page").hidden = !S; $("k-oops").hidden = !!S; $("k-oops-t").textContent = e.crowd ? "Full house" : "That did not load"; $("k-oops-d").textContent = why(e); if ($("k-oops").firstChild.tagName !== "svg") $("k-oops").prepend(STK.empty("oops")); if (S) AR.toast(why(e), true); }
       else if (turn === asked && live()){ dispatchEvent(new Event("exile:quiet")); if (Date.now() - at > 75e3 && !old_){ old_ = true; paint(); } }      /* games are on and nothing has come for a while: say how old the numbers are */
      }
