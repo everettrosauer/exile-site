@@ -33,6 +33,7 @@
   const spk = btn("", "dn-ib", async () => { try { await need("/clip.js"); } catch (_) { return; } tune.on = !tune.on; if (tune.on) tune.start(); else tune.stop(); paintSpk(); AR.buzz(8); });
   const paintSpk = () => { spk.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.500V6.200l10-2.200v11.500"/><circle cx="6.500" cy="17.500" r="2.500"/><circle cx="16.500" cy="15.500" r="2.500"/>' + (tune.on ? "" : '<path d="M4 4l16.500 16.500"/>') + "</svg>"; spk.setAttribute("aria-label", tune.on ? "Music off" : "Music on"); spk.setAttribute("aria-pressed", String(tune.on)); }; paintSpk();
   document.addEventListener("visibilitychange", () => { if (document.hidden) tune.stop(); else if (tune.on) again(); });
+  addEventListener("exile-sound", e => { if (!e.detail && tune.on){ tune.on = false; tune.stop(); paintSpk(); } });      /* the speaker in the top bar is the boss */
 
   /* ---------- whatever changes ends up here ---------- */
   const url = () => { const m = o.men[0] || STARS[0]; return DB.link({p:m.id, lg:m.lg, d:o.d, s:o.s, t:o.t, n:m.id === "me" ? m.name : "", more:o.men.slice(1).filter(w => w.id !== "me")}); }, full = () => location.origin + url(), says = () => whoSays() + (o.men.length > 1 ? " do " : " does ") + DB.of(o.d).name.replace(/^The /, "the ").replace(/^Rock/, "rock").replace(/^Bedtime/, "bedtime") + ".";

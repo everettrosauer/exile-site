@@ -27,7 +27,7 @@
   const leg = (l, side, hit, o) => {
     const team = l.kind === "spread" || l.kind === "win", c = l.card || {};
     return Object.assign({key:[l.b || "", l.l || l.id || "", side, l.line].join("|"), b:l.b || "", l:l.l || l.id || "", league:l.league || "nfl", kind:l.kind, who:l.who || "", t:team ? teamOf(l) : l.kind === "total" ? "" : l.t || c.t || "", num:String(l.num || c.n || ""), pos:l.pos || c.pos || "", pid:l.pid || "", teams:l.teams || [], game:l.game || "", gid:l.gid || "", starts:l.starts, what:l.what || "", line:num(l.line), side,
-      now:l.now || null, hit:hit === undefined ? null : hit, why:l.why || "", last:c.last || [], from:[]}, o);
+      now:l.now || null, hit:hit === undefined ? null : hit, why:l.why || "", last:c.last || [], from:[], pet:l.x || "", base:num(l.base)}, o);      /* pet: fish, shark or bottle, a pick with a number of its own. base: the number of the line */
   };
 
   const WORD = {"passing yards":["yard", "yards"], "rushing yards":["yard", "yards"], "receiving yards":["yard", "yards"], "rushing + receiving yards":["yard", "yards"], "TD passes":["TD pass", "TD passes"], catches:["catch", "catches"], completions:["completion", "completions"], carries:["carry", "carries"], "kicking points":["point", "points"], points:["point", "points"], rebounds:["rebound", "rebounds"], assists:["assist", "assists"], threes:["three", "threes"], "total points":["point", "points"], "points + rebounds + assists":["", ""]};

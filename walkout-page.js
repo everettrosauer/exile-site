@@ -33,7 +33,8 @@
   /* ---------- sound ---------- */
   const spk = btn("", "wk-snd is-new", async () => { try { await need("/clip.js"); } catch (_) { return; } loud = !loud; CLIP.wake(); label(); AR.buzz(8); if (loud) from(0); else quiet(); });
   const label = () => { spk.innerHTML = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>' + (loud ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>') + "</svg><span>" + (loud ? "Sound on" : "Tap for sound") + "</span>"; spk.classList.toggle("is-new", !loud); spk.setAttribute("aria-pressed", String(loud)); }; label();
-  const tap = btn("", "wk-tap", () => loud ? from(0) : spk.click()); tap.setAttribute("aria-label", "Play it from the start with sound"); $("wk-over").append(tap, spk); document.addEventListener("visibilitychange", () => { if (document.hidden) quiet(); else if (loud) from(0); });
+  const tap = btn("", "wk-tap", () => loud ? from(0) : spk.click()); tap.setAttribute("aria-label", "Play it from the start with sound"); $("wk-over").append(tap, spk); addEventListener("exile-sound", e => { if (!e.detail && loud){ loud = false; quiet(); label(); } });      /* the speaker in the top bar is the boss */
+  document.addEventListener("visibilitychange", () => { if (document.hidden) quiet(); else if (loud) from(0); });
   if (window.IntersectionObserver) new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (!seen) quiet(); else if (!was && loud) from(0); }).observe(cv);
 
   /* ---------- who walks out: a tap gives the next line ---------- */
