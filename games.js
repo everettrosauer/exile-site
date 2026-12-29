@@ -51,14 +51,26 @@
   const sun = () => { const b = btn("", "btn btn--wide pc__day", () => TODAY.show()); b.append(STK.trophy(), h("span", null, el("b", null, "See your day"), el("small", null, "And show the chat")), ico("next")); return b; };
   function punch(){
     const n = SEVEN.filter(g => done(g.k)).length, all = n === SEVEN.length, day = AR.day(), was = AR.store.get("punched") || {}, old = was.day === day ? was.keys || [] : [], fresh = SEVEN.filter(g => done(g.k) && !old.includes(g.k)).map(g => g.k), p = packs();
-    const row = h("div", "pc__r", ...SEVEN.map(g => { const on = done(g.k), top = Math.max(0, ...LG.map(l => got(g.k, l) || 0)), a = link(g.path + "?league=" + (first().find(l => got(g.k, l) === null) || first()[0]), "hole" + (on ? " is-done" : "") + (fresh.includes(g.k) ? " is-new" : ""), h("i", null, sticker(g.k), on ? h("em", null, ico("check"), AR.num(top)) : null), el("span", null, SHORT[g.k] || g.name)); a.style.setProperty("--i", fresh.indexOf(g.k)); return name(a, g.name + (on ? ". Played today, " + AR.plural(top, "point") : ". Not played yet")); }), name(link("/cards", "hole hole--pack" + (p ? "" : " is-done"), h("i", null, sticker("cards"), p ? null : h("em", null, ico("check"))), el("span", null, p > 1 ? p + " packs" : p ? "Free pack" : "Ripped")), p ? "Packs. " + (p > 1 ? p + " packs are waiting" : "Your free pack is waiting") : "Packs. Opened today"));
+    const row = h("div", "pc__r", ...SEVEN.map(g => { const on = done(g.k), top = Math.max(0, ...LG.map(l => got(g.k, l) || 0)), a = link(g.path + "?league=" + (first().find(l => got(g.k, l) === null) || first()[0]), "hole" + (on ? " is-done" : "") + (fresh.includes(g.k) ? " is-new" : ""), h("i", null, sticker(g.k), on ? h("em", null, ico("check"), AR.num(top)) : null), el("span", null, SHORT[g.k] || g.name)); a.style.setProperty("--i", fresh.indexOf(g.k)); a.dataset.g = g.k; return name(a, g.name + (on ? ". Played today, " + AR.plural(top, "point") : ". Not played yet")); }), name(link("/cards", "hole hole--pack" + (p ? "" : " is-done"), h("i", null, sticker("cards"), p ? null : h("em", null, ico("check"))), el("span", null, p > 1 ? p + " packs" : p ? "Free pack" : "Ripped")), p ? "Packs. " + (p > 1 ? p + " packs are waiting" : "Your free pack is waiting") : "Packs. Opened today"));
     const say = S.err ? S.full ? "Everybody is here at once. We keep trying." : "Your day did not load." : all ? "Seven for seven. That is a day." : n ? (SEVEN.length - n) + " more for a perfect day." : "Play all seven for a perfect day.";
     const num = h("div", "pc__n", S.me ? String(n) : "?", el("small", null, "/" + SEVEN.length)); num.setAttribute("aria-hidden", "true");
     const c = h("div", "pc" + (all ? " is-all" : ""), h("div", "pc__h", h("div", null, el("h2", null, all ? "Perfect day" : "New today"), el("p", null, say, " ", S.err ? btn("Try again", "linkbtn", load) : null)), num), row, all && window.TODAY ? sun() : null, seat());
     $("g-punch").parentNode.classList.toggle("is-all", all);
-    $("g-punch").classList.add("has"); AR.fill("g-punch", c);
+    $("g-punch").classList.add("has"); AR.fill("g-punch", c, $("g-punch").querySelector(".btr,.punch__bst"));      /* the row of the boost keeps its place, plug() draws it */
     if (S.me && !S.err){ AR.store.set("punched", {day, keys:SEVEN.filter(g => done(g.k)).map(g => g.k)}); if (all && AR.store.get("perfect_day") !== day){ if (window.TODAY) TODAY.show(); else { AR.store.set("perfect_day", day); AR.boom({title:"Perfect day", text:"All seven games. Nothing left to prove until tomorrow.", art:[STK.trophy()], confetti:170, ms:2800}); } } }
   }
+
+  /* ---------- the boost: any three daily games charge one (boost.js). It comes when the answer knows about boosts, its place under the card is there before (games.html). No boost in the answer: nothing is seen anywhere ---------- */
+  let volt = 0; const cells = () => S.me && !S.err && S.me.boost || null;
+  function plug(){
+    if (!S.me && !S.err) return; const b = cells(), box = $("g-punch"), was = box.querySelector(".btr,.punch__bst"); if (!S.err) AR.store.set("boost_row", {s:b ? b.used ? "used" : "on" : "no", u:b ? AR.nextDay() : new Date(AR.now() + 6048e5).toISOString()});
+    if (!b) return was && was.remove(); if (!was) box.append(h("div", "skel punch__bst" + (b.used ? " is-used" : "")));
+    if (!window.BST){ if (volt) return; volt = 1; const s = el("script"); s.src = "/boost.js"; s.onload = plug; s.onerror = () => { volt = 0; s.remove(); }; document.head.append(s); return; }
+    const row = BST.row(b, {where:"card"}), old = box.querySelector(".btr,.punch__bst"), num = box.querySelector(".pc__n"), small_ = box.querySelector(".pc__b"); if (row) old.replaceWith(row); else old.remove(); if (small_) small_.remove(); if (num && !b.used) num.before(h("span", "pc__b", BST.cell(b.have ? b.need : b.done, b.need, {small:true}))); bolts();
+    if (b.have && AR.store.get("boost_seen") !== AR.day() && !$("g-punch").parentNode.classList.contains("is-all")) setTimeout(() => cells() && cells().have && BST.full(cells()), 1200);      /* charged, and the moment was never seen: the tab was closed too soon. The perfect day goes first */
+  }
+  const filled = k => done(k) || !!(S.me && S.me.more && S.me.more[k] && Object.keys(S.me.more[k]).length);
+  function bolts(){ const b = cells(), on = !!(b && window.BST && !b.have && !b.used && b.done < b.need); document.querySelectorAll(".hole__z,.gs__z").forEach(n => n.remove()); if (on) document.querySelectorAll(".pc .hole[data-g],.gs[data-g]").forEach(n => { if (!BST.NINE.includes(n.dataset.g) || filled(n.dataset.g)) return; const big_ = n.classList.contains("gs"); n.firstChild.append(h("u", big_ ? "gs__z" : "hole__z", BST.bolt())); }); }
 
   /* ---------- one line of tonight, over or under (slip-door.js). Whoever has played slips before finds it on top, and a slip that runs is one tap away ---------- */
   function door(){
@@ -99,7 +111,7 @@
     AR.fill("g-iq", wide(AR.GAMES.find(g => g.k === "iq")), P.iq); ["picks", "play", "live", "chat", "read"].forEach(k => AR.fill("g-" + k, ...ours(kind(k)).filter(g => !["group", "island", "recap", "iq"].includes(g.k)).map(g => ["sweat", "watch", "couch", "lines", "tv", "superbowl", "map"].includes(g.k) ? wide(g) : small(g, badge[g.k])), k === "picks" ? P.line : null));
     document.querySelectorAll(".hall .gsg").forEach(n => { const k = [...n.children].filter(x => x.classList.contains("gs")).length; n.style.setProperty("--f", k > 4 && k < 9 ? k : [8, 7, 6, 5].map(c => [c, (c - k % c) % c]).sort((x, y) => x[1] - y[1])[0][0]); });      /* behind a chip the same: as many in a row as leave no hole */
     AR.fill("g-easy", ...["scramble", ...(NBA_() ? ["threes", "kick"] : ["kick", "threes"]), "squares", "rookie", "wheel", "roast", "vote", "bookie", "cards"].map(k => AR.GAMES.find(g => g.k === k)).filter(Boolean).map(wide));      /* for somebody who has never seen a game: luck, thumbs and big mouths */
-    AR.fill("g-around", ...[["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t)));
+    AR.fill("g-around", ...[["scores", "Scores"], ["lines", "Lines"], ["players", "Players"], ["ranks", "Ranks"]].map(([k, t]) => link("/" + k, "ga", sticker(k), t))); bolts();
   }
 
   /* ---------- finding one: a chip shows one kind, a word shows every game that knows it. The address remembers the chip, so the back button comes back to it ---------- */
@@ -117,7 +129,7 @@
   }
 
   /* ---------- reading ---------- */
-  const draw = () => { next(); punch(); door(); hall(); };
+  const draw = () => { next(); punch(); door(); hall(); plug(); };
   async function load(){ try { S.me = await AR.arcade("me"); S.err = ""; } catch (e) { S.err = e.message; S.full = !!e.crowd; clearTimeout(S.later); S.later = setTimeout(load, Math.max(3e4, EX.house ? EX.house.left("arcade") : 0) + 2e4 * Math.random()); } draw(); }
   async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; const was = AR.sport(), on = l => S.boards.some(b => b.league === l && (b.lines || []).some(x => x.now && x.now.state === "in")); AR.sport({nfl:on("nfl"), nba:on("nba")}); if (AR.sport() !== was) hall(); } catch (_) { S.boards = S.boards || null; } poster(); door(); ten(); }      /* nobody chose a league: the pictures follow the sport that is on right now */
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
