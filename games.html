@@ -64,6 +64,7 @@
   <div class="gtop">
     <header class="gtop__t"><h1>Games</h1><div class="tags" id="g-tags"><span class="tag2">New every day</span></div></header>
     <section class="nys" id="g-nye" hidden></section><script>/* New Year's Eve, until Friday 6 am on this clock (nye-shelf.js). The room for it is there before the first picture */(function(d){if(d>=new Date(2026,11,29)&&d<new Date(2027,0,1,6))document.getElementById("g-nye").hidden=false})(new Date)</script>
+    <section class="fts" id="g-fan" hidden></section><script>/* The end of fantasy football, from January 1, 6 am, until January 16, 1 pm on this clock, for football people (fantasy-shelf.js). Same idea as the line above */(function(d,i){var l="",a={};try{l=(/[?&]league=(nfl|nba)/.exec(location.search)||[])[1]||JSON.parse(localStorage.exile_league||'""');a=JSON.parse(localStorage.exile_on_air||"{}")||{}}catch(e){}if(d>=new Date(2027,0,1,6)&&d<new Date(2027,0,16,13)&&l!="nba"&&!(!l&&a.nba&&!a.nfl&&Math.abs(d-a.at)<72e5)){document.getElementById(i).hidden=false}})(new Date,"g-fan")</script>
     <section class="nxs" id="g-next" aria-label="Play now"><div class="skel nx__skel"></div></section>
     <section class="punch" id="g-punch" aria-label="New today"><div class="skel punch__skel"></div></section>
     <section class="gslip" id="g-slip" aria-label="Slips"></section>

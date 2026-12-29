@@ -79,16 +79,18 @@
   /* ---------- the link ---------- */
   const check = s => { let a = 7; for (const c of s) a = (a * 31 + c.charCodeAt(0)) % 1295; return a.toString(36).padStart(2, "0"); }, plain = s => { try { return decodeURIComponent(s); } catch (_) { return s; } };
   const pack = d => { const s = ["1" + (d.g === "nba" ? "b" : "f"), d.key.replace(/\D/g, ""), d.slots.map(x => CODE[x]).join(""), d.names.map((n, i) => (d.bots[i] ? "!" : "") + encodeURIComponent(n === "You" ? "Rookie" : n).replace(/'/g, "%27")).join("~"), d.picks.map(p => Number(p.p).toString(36).padStart(5, "0")).join("")].join("."); return s + "." + check(plain(s)); };
+  /* The group somebody started for this table when the draft was over (club.js): d.club = {code, sign, by: a place in names, t: seconds}. The first one counts. It rides behind the link and behind the live state, only when there is one */
+  const clubs = {ok:c => Array.isArray(c) && c.length === 4 && /^[a-z0-9]{6,12}$/.test(c[0]) && /^[a-z0-9]{0,8}$/.test(c[1]) && Number.isInteger(c[2]) && c[2] >= 0 && c[2] < MAX && Number.isSafeInteger(c[3]) && c[3] > 0 ? {code:c[0], sign:c[1], by:c[2], t:c[3]} : null, first:(a, b) => !a ? b || null : !b ? a : a.t !== b.t ? (a.t < b.t ? a : b) : a.code <= b.code ? a : b, tail:d => d.club ? "!" + [d.club.code, d.club.sign, d.club.by, d.club.t.toString(36)].join("!") : ""};
   function unpack(raw){      /* null: no draft in this address. false: there was one, and it is broken */
-    const s = plain(String(raw || "").replace(/^#/, "")).trim(); if (!s || !/^\d[a-z]\./.test(s)) return s.length > 14 ? false : null; const b = s.lastIndexOf("."), p = s.split(".");
+    let s = plain(String(raw || "").replace(/^#/, "")).trim(); const tl = /^([^]*\.[0-9a-z]{2})!([a-z0-9]{6,12})!([a-z0-9]{0,8})!([0-5])!([0-9a-z]{5,7})$/.exec(s), club = tl ? clubs.ok([tl[2], tl[3], Number(tl[4]), parseInt(tl[5], 36)]) : null; if (tl) s = tl[1]; if (!s || !/^\d[a-z]\./.test(s)) return s.length > 14 ? false : null; const b = s.lastIndexOf("."), p = s.split(".");
     if (p.length !== 6 || check(s.slice(0, b)) !== s.slice(b + 1)) return false; const g = p[0] === "1b" ? "nba" : p[0] === "1f" ? "nfl" : null; if (!g) return false;
     const key = g === "nba" ? (/^20\d{6}$/.test(p[1]) ? p[1].replace(/(....)(..)(..)/, "$1-$2-$3") : null) : /^([1-9]|1\d|2[0-2])$/.test(p[1]) ? p[1] : null, slots = [...p[2]].map(x => DECO[x]), names = p[3].split("~").map(x => clean(x.replace(/^!/, ""))), ids = p[4].match(/.{5}/g) || [];
     if (!key || !slots.length || slots.length > 5 || slots.some(x => !x || (x === "P") !== (g === "nba")) || names.length < 2 || names.length > MAX || names.some(x => !x) || p[4].length % 5 || !/^[0-9a-z]*$/.test(p[4]) || ids.length < 1 || ids.length > names.length * slots.length) return false;
     const picks = ids.map(x => ({p:String(parseInt(x, 36))})); if (new Set(picks.map(x => x.p)).size !== picks.length) return false;
-    return {g, key, slots, names, picks, bots:p[3].split("~").map((x, i) => x[0] === "!" ? (AR.bot.all.find(b => b.name === names[i]) || AR.bot.all[i % 5]).k : null)};
+    return Object.assign(club ? {club} : {}, {g, key, slots, names, picks, bots:p[3].split("~").map((x, i) => x[0] === "!" ? (AR.bot.all.find(b => b.name === names[i]) || AR.bot.all[i % 5]).k : null)});
   }
   async function fromLink(x){      /* a friend's draft: names, teams and usual points come from the lists, the games from that day */
-    const code = pack(x), had = all().find(d => d.code === code); if (had) return had;
+    const code = pack(x), had = all().find(d => d.code === code); if (had){ if (x.club){ had.club = clubs.first(had.club, x.club); keep(had); } return had; }
     const [{pool, now}, s] = await Promise.all([people(x.g), AR.api("scores", {league:x.g, [kOf(x.g)]:x.key}, 60e3)]), P = new Map(pool.map(r => [String(r.id), r])), at = {}, games = {}, men = {}; (s.games || []).forEach(q => { at[q.away.t] = q; at[q.home.t] = q; }); let lost = 0;
     x.picks.forEach(({p}) => { const a = P.get(p), b = now.get(p); if (!a && !b){ lost++; men[p] = {id:p, f:"", l:"Mystery man", t:"", num:"?", pos:"", u:0, gp:0, st:"", gid:"", s:null}; return; } const t = (b && b.t) || a.t, q = at[t]; men[p] = man(x.g, a, Object.assign({id:p}, b), q); if (q) games[q.id] = {a:q.away.t, h:q.home.t, s:q.starts}; });
     if (lost > x.picks.length / 2) throw new Error("This draft link is broken. Ask for a new one.");
@@ -296,17 +298,24 @@
     } catch (e) { d.err = e.message; return false; } finally { pulling = false; }
   }
 
+  /* The table knows everybody's name, so the last thing it shows is a seat for each of them in a Knockout (club.js). House bots stay at home. The group goes into the draft: on every other phone it says who saved the seat */
+  const folks = d => d.names.map((_, i) => i).filter(i => !d.bots[i]), clubO = d => ({k:"draft", lg:d.g, names:() => folks(d).map(i => d.names[i]), me:() => { const i = d.meet !== undefined ? d.meet : d.live && d.seats ? mine(d)[0] : undefined, at = i === undefined ? -1 : folks(d).indexOf(i); return at < 0 ? null : at; },
+    who:then => AR.sheet("Which one is you?", h("div", "af__who", ...folks(d).map(i => { const b = btn("", "af__whob", () => { d.meet = i; keep(d); AR.shut(); setTimeout(then, 60); }); b.append(face(d, i, "happy"), el("b", null, d.names[i])); return b; }))),
+    get:() => d.club ? {code:d.club.code, sign:d.club.sign, by:folks(d).indexOf(d.club.by)} : null, put:c => { d.club = clubs.first(d.club, {code:c.code, sign:c.sign, by:folks(d)[c.by] || 0, t:Math.floor(AR.now() / 1e3)}); keep(d); if (L && L.d === d) L.Y.push(); if (!d.live && d.code) history.replaceState(null, "", location.pathname + "#" + d.code + clubs.tail(d)); },
+    face:n => ({id:"draft " + n, name:n}), title:"Good table. Keep it.", line:"One night is over fast. Knockout goes on for weeks. Pick\u00a03, the worst one gets exiled.", sat:"Same table, but for weeks. Pick\u00a03, the worst one gets exiled.", home:"Same table, a new round every week."});
+
   /* ---------- after the draft: the race, the teams, the board ---------- */
   const GRADES = [[1.11, "A+", ["Somebody did homework. Disgusting.", "Unfair. We checked. Still unfair."]], [1.05, "A", ["Already posing with the trophy.", "This team has its own theme song."]], [1.015, "B+", ["Good. Annoyingly good.", "Quietly dangerous. Like a cat on a shelf."]], [.985, "B", ["The most average team in history. That is a compliment.", "Fine. The word is fine."]], [.95, "C+", ["It could work. So could a paper umbrella.", "One good night away from being a good team."]], [.89, "C", ["The clock would have picked better.", "Bold plan. We will find out what it is."]], [0, "D", ["We showed this team to a goldfish. It swam away.", "Somebody drafted with their eyes closed."]]];
   const gradeOf = (r, avg) => GRADES.find(x => r.usual / (avg || 1) >= x[0]);
   function after(d, justNow){
-    stopPoll(); leave(); if (L && L.d !== d) stop(); S.cur = d; S.g = d.g; scrollTo(0, 0); if (d.code) history.replaceState(null, "", location.pathname + "#" + d.code); if (L) hash(); document.title = "Draft night | Exile"; const n = d.names.length, head = h("header", "af__h"), lanes = h("ol", "race"), notes = h("div", "af__n"), teams = h("div", "tm"), end = h("div", "af__e"), left = h("div", "af__l", head, end, h("section", "pan af__r", lanes, notes), h("section", "af__b", h("div", "hd", el("h2", null, "The board")), h("div", "pan af__bd", grid(d)))), nodes = [], was = {}; let first = true;
+    stopPoll(); leave(); if (L && L.d !== d) stop(); S.cur = d; S.g = d.g; scrollTo(0, 0); if (d.code) history.replaceState(null, "", location.pathname + "#" + d.code + clubs.tail(d)); if (L) hash(); document.title = "Draft night | Exile"; const n = d.names.length, head = h("header", "af__h"), lanes = h("ol", "race"), notes = h("div", "af__n"), teams = h("div", "tm"), end = h("div", "af__e"), left = h("div", "af__l", head, end, h("section", "pan af__r", lanes, notes), h("section", "af__b", h("div", "hd", el("h2", null, "The board")), h("div", "pan af__bd", grid(d)))), nodes = [], was = {}; let first = true;
     d.names.forEach((name, i) => {
       const bar = h("span", "ln__bar"), run = h("span", "ln__run", face(d, i, "happy")), track = h("span", "ln__tr", bar, run, el("i", "ln__fin")), pts = el("b", "ln__p n", "0.0"), sub = el("small", "ln__s"), men = h("span", "ln__m"), rk = el("b", "ln__k n", ""), li = h("li", "ln", rk, h("span", "ln__w", h("b", null, name), sub), pts, track, men); nodes[i] = {li, bar, run, pts, sub, men, rk, v:0}; lanes.append(li);
     });
     const share = sender(d), acts = h("div", "af__a", share.btn, btnIco("plus", d.fast ? "Draft again" : "New draft", "btn btn--ghost btn--wide", () => { if (d.fast) return start(); S.names = d.from ? [] : d.names.slice(); S.bots = d.from ? [] : d.bots.slice(); setup(); }));
+    const co = folks(d).length > 1 ? clubO(d) : null, seats_ = h("div", "af__club"); let card = null; if (co) co.again = () => { if (card) card.again(); }; S.seats = co ? co.again : null;
     const lamp_ = L && L.d === d && d.live ? ROOM.chip(L.Y, {live:"", saving:""}) : null;      /* on this page the light only speaks up when the line is gone */
-    root.replaceChildren(h("section", "af", left, h("div", "af__x", acts, h("section", "af__t", h("div", "hd", el("h2", null, "The teams")), teams), rules(d.g), btn(d.from ? "Take it off this phone" : "Delete this draft", "linkbtn af__del", () => AR.sheet("Delete this draft?", el("p", "sub", "The teams and the points go away on this phone. A link you sent still works."), btn("Delete it", "btn btn--wide btn--danger", () => { drop(d.id); AR.shut(); start(); }), btn("Keep it", "btn btn--wide btn--ghost", () => AR.shut()))))));
+    root.replaceChildren(h("section", "af", left, h("div", "af__x", acts, seats_, h("section", "af__t", h("div", "hd", el("h2", null, "The teams")), teams), rules(d.g), btn(d.from ? "Take it off this phone" : "Delete this draft", "linkbtn af__del", () => AR.sheet("Delete this draft?", el("p", "sub", "The teams and the points go away on this phone. A link you sent still works."), btn("Delete it", "btn btn--wide btn--danger", () => { drop(d.id); AR.shut(); start(); }), btn("Keep it", "btn btn--wide btn--ghost", () => AR.shut()))))));
     function up(){
       const z = tally(d), avgU = z.rows.reduce((a, r) => a + r.usual, 0) / n, maxU = Math.max(...z.rows.map(r => r.usual), 1), scale = Math.max(z.top * 1.04, z.done ? 0 : maxU * 1.04, 1), order = z.rows.slice().sort((a, b) => b.pts - a.pts || b.usual - a.usual), started = z.live || z.done;
       const title = z.done ? (z.win.length === 1 ? vb(z.rows[z.win[0]].name, "wins") : "It is a tie") : started ? (z.lead.length === 1 ? vb(z.rows[z.lead[0]].name, "leads") : "All even") : "Teams are in"; 
@@ -323,6 +332,7 @@
       const offs = z.rows.flatMap(r => r.list.filter(q => q.st === "off").map(q => q.m.l)); if (offs.length && !notes.querySelector(".af__off")) notes.append(h("p", "af__off", ico("info"), h("span", null, AR.names(offs) + (offs.length === 1 ? " has" : " have") + " no game: postponed. That counts as zero.")));
       const told = {}, joke = r => { const g = gradeOf(r, avgU), k = told[g[1]] = (told[g[1]] || 0) + 1; return g[2][(k - 1) % g[2].length]; };
       teams.replaceChildren(...order.map(r => h("article", "pan tm__c", h("header", "tm__h", face(d, r.i), h("div", null, el("h3", null, r.name), el("small", null, (d.bots[r.i] ? "House bot, " : "") + (started ? "usually " + pt(r.usual) : Math.round(r.usual / (avgU * n) * 100) + "% of all the usual points"))), started ? el("b", "n", pt(r.pts)) : h("b", "tm__g", gradeOf(r, avgU)[1])), started ? null : el("p", "tm__j", joke(r)), h("ul", "tm__l", ...r.list.map(q => { const m = q.m, a = el("a", "tm__m is-" + q.st); a.href = "/player?id=" + m.id + "&league=" + d.g; put(a, dye(h("span", "tm__v", jersey(m, d.g)), m, d.g), h("span", "tm__n", el("b", null, (m.f ? m.f[0] + ". " : "") + m.l), el("small", null, q.st === "pre" ? m.pos + ", " + m.t + " " + vs(d, m) + ", " + at(d, m) : q.st === "off" ? "Postponed. Counts as zero" : q.st === "none" ? "No game for " + (m.t || "him") + " here" : q.dnp ? "Did not play" : (q.line || "On the bench so far") + (q.st === "in" ? ", " + q.clock : ""))), q.st === "in" ? h("i", "livedot") : null, el("b", "tm__p n", q.st === "pre" ? pt(m.u) : pt(q.p)), q.st === "pre" ? el("small", "tm__u", "usual") : null); return h("li", null, a); })))), started ? "" : el("p", "tm__f", "The letters are a joke. The percent is real: your part of all the points these players usually make."));
+      if (co){ const want = z.done || (!started && !(Date.parse(z.first) < AR.now())); if (want && !card) seats_.replaceChildren(card = AR.club(co)); seats_.hidden = !want; }      /* before the first game and when it is all over, never while the points come in */
       if (z.done) over(z, order); else end.replaceChildren(); first = false; return z;
     }
     const hits = [];
@@ -359,7 +369,7 @@
     return new Promise((ok, no) => c.toBlob(b => b ? ok(new File([b], "draft-night.png", {type:"image/png"})) : no(new Error("no picture")), "image/png"));
   }
   function sender(d){
-    let file = null; const again = () => { setTimeout(() => picture(d).then(f => { file = f; S.pic = f; }).catch(() => {}), 500); }; again(); const link = () => L && L.d === d ? L.Y.url() : location.origin + "/draft#" + d.code;
+    let file = null; const again = () => { setTimeout(() => picture(d).then(f => { file = f; S.pic = f; }).catch(() => {}), 500); }; again(); const link = () => L && L.d === d ? L.Y.url() : location.origin + "/draft#" + d.code + clubs.tail(d);
     if (LIVE && !(L && L.d === d && L.Y.live)){ enroll(d); sit(d); const make = () => { if (L && L.d === d) L.Y.make().then(ok => { if (ok && L && L.d === d){ d.live = true; keep(d); hash(); } }); }; if (d.from) setTimeout(make, 3000); else make(); }      /* before anybody taps Send: a phone only shares on the tap itself. One that only came to look does not make a link right away */
     const words = () => { const z = tally(d); return z.done ? (z.win.length === 1 ? z.rows[z.win[0]].name + " won draft night with " + pt(z.top) + " points." : "Draft night ended in a tie.") : z.live ? "Draft night is live. " + (z.lead.length === 1 ? z.rows[z.lead[0]].name + " leads with " + pt(z.top) + "." : "It is all even.") : "The teams are in. Follow the points live."; };
     const go = btnIco("send", "Send it to everybody", "btn btn--wide btn--loud is-go", async () => { const text = words(); try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + link()}); return; } } catch (e) { if (e && e.name === "AbortError") return; } if (navigator.share){ EX.share({text, url:link()}); return; } show(); });
@@ -376,14 +386,15 @@
   if (LIVE) document.querySelectorAll("[data-live]").forEach(n => { n.textContent = n.dataset.live; });      /* the words under the game tell the way it works right now */
   let L = null, skew = 0; const tick = () => (AR.now() + skew) / 1000, ghost = p => ({id:p, f:"", l:"Mystery man", t:"", num:"?", pos:"", u:0, gp:0, st:"", gid:"", s:null});
   const stop = () => { if (L){ L.Y.stop(); L = null; } };
-  const wire = d => JSON.stringify([1, d.id, d.g, d.key, d.label || "", d.clock ? 1 : 0, d.cv || 0, d.seats.map(s => [s.n, s.b || "", s.c || "", s.w || 0, s.x ? 1 : 0]), d.o ? [d.o.t, d.o.l, d.slots.map(x => CODE[x]).join("")] : 0, d.u || 0, d.z || 0, d.picks.map(p => Number(p.p).toString(36) + (p.l ? "!" : ""))]);
+  const wire = d => JSON.stringify([1, d.id, d.g, d.key, d.label || "", d.clock ? 1 : 0, d.cv || 0, d.seats.map(s => [s.n, s.b || "", s.c || "", s.w || 0, s.x ? 1 : 0]), d.o ? [d.o.t, d.o.l, d.slots.map(x => CODE[x]).join("")] : 0, d.u || 0, d.z || 0, d.picks.map(p => Number(p.p).toString(36) + (p.l ? "!" : ""))].concat(d.club ? [[d.club.code, d.club.sign, d.club.by, d.club.t]] : []));
   function unwire(text){      /* what came in, looked at closely: anybody can make a link */
     try {
-      const [v, id, g, key, label, clock, cv, seats_, o, u, z, picks] = JSON.parse(text), n = x => Number.isSafeInteger(x) && x >= 0; if (v !== 1 || typeof id !== "string" || !/^\S{3,40}$/.test(id) || !LG[g] || typeof label !== "string" || label.length > 40 || !(g === "nba" ? /^20\d\d-\d\d-\d\d$/ : /^([1-9]|1\d|2[0-2])$/).test(key) || ![cv, u, z].every(n) || seats_.length > 60) return null;
+      const [v, id, g, key, label, clock, cv, seats_, o, u, z, picks, cl] = JSON.parse(text), n = x => Number.isSafeInteger(x) && x >= 0; if (v !== 1 || typeof id !== "string" || !/^\S{3,40}$/.test(id) || !LG[g] || typeof label !== "string" || label.length > 40 || !(g === "nba" ? /^20\d\d-\d\d-\d\d$/ : /^([1-9]|1\d|2[0-2])$/).test(key) || ![cv, u, z].every(n) || seats_.length > 60) return null;
       const list = seats_.map(([a, b, c, w, x]) => { if (!a || clean(a) !== a || (b && !AR.bot(b)) || !/^\w{0,8}$/.test(c) || !n(w)) throw 0; return {n:a, b:b || null, c, w, x:!!x}; }), O = o ? {t:o[0], l:o[1]} : null, slots = o ? [...o[2]].map(x => DECO[x]) : [];
       if (O && (!n(O.t) || O.l.length < 2 || O.l.length > MAX || O.l.some(x => !list.some(s => s.n === x)) || !slots.length || slots.length > 5 || slots.some(x => !x || (x === "P") !== (g === "nba")))) return null;
       const P = picks.map(x => { if (!/^[0-9a-z]{1,8}!?$/.test(x)) throw 0; return {p:String(parseInt(x, 36)), l:x.endsWith("!") ? 1 : 0}; }); if (new Set(P.map(p => p.p)).size !== P.length || P.length > (O ? O.l.length * slots.length : 0)) return null;
-      return {id, g, key, label, clock:!!clock, cv, seats:list, o:O, slots, u, z, picks:P};
+      const club = cl === undefined ? null : clubs.ok(cl); if (cl !== undefined && !club) return null;
+      return Object.assign({id, g, key, label, clock:!!clock, cv, seats:list, o:O, slots, u, z, picks:P}, club ? {club} : null);
     } catch (_) { return null; }
   }
   const settle = d => { d.names = d.o ? d.o.l.slice() : alive(d).map(s => s.n); d.bots = d.names.map(n => (seatOf(d, n) || {}).b || null); d.picks.forEach(p => { if (!d.men[p.p]){ d.men[p.p] = ghost(p.p); d.lost = true; } }); return d; };
@@ -397,7 +408,7 @@
       if (!d.o){ const my = d.seats.find(s => s.c && s.c === d.tok && !s.x); if (my && !x.o.l.includes(my.n)) notes.push({k:"late", n:my.n}); }
       if (!d.o || d.o.t !== x.o.t || d.o.l.join() !== x.o.l.join()) all_(); else if (x.u > d.u){ all_(); if (d.picks.length < total(d)) notes.push({k:"back", n:d.o.l[by(d, d.picks.length)]}); }
       else if (x.u === d.u){ if (begins(x.picks, d.picks)){ if (x.picks.length === d.picks.length) all_(); } else { const k = d.picks.findIndex((p, i) => x.picks[i] && x.picks[i].p !== p.p), p = d.picks[k]; if (p && p.me) notes.push({k:"pick", at:k, mine:p, theirs:x.picks[k]}); all_(); } }
-    } settle(d);
+    } if (x.club) d.club = clubs.first(d.club, x.club); settle(d);
   }
   const enroll = d => { d.tok = d.tok || token(); if (!d.seats){ d.seats = d.names.map((n, i) => ({n, b:d.bots[i], c:"", w:0})); d.o = {t:Math.round(d.at / 1000), l:d.names.slice()}; d.u = d.z = d.cv = 0; } return d; };      /* a draft from one phone, or from an old long link, learns to share */
   async function stock(d){      /* the men of the night, for a phone that came in by the link. A man who is not on my list is looked up */
@@ -409,7 +420,7 @@
 
   /* the phone sits down at the table. Everything that comes in goes through hear() */
   function sit(d, room, got){
-    if (L && L.d !== d) stop(); if (!L){ L = {d, view:"", up:null, seen:d.picks.length, at:tick(), cold:true, notes:[]}; const me = L; L.Y = ROOM.sync({kind:"draft", id:d.id, path:"/draft", room, got, read:() => wire(d), merge:t => blend(d, t, me.notes), news:() => { if (L === me) hear(); }, long:() => location.origin + "/draft" + (d.code ? "#" + d.code : "")}); } setClock(d.g); return L;
+    if (L && L.d !== d) stop(); if (!L){ L = {d, view:"", up:null, seen:d.picks.length, at:tick(), cold:true, notes:[]}; const me = L; L.Y = ROOM.sync({kind:"draft", id:d.id, path:"/draft", room, got, read:() => wire(d), merge:t => blend(d, t, me.notes), news:() => { if (L === me) hear(); }, long:() => location.origin + "/draft" + (d.code ? "#" + d.code + clubs.tail(d) : "")}); } setClock(d.g); return L;
   }
   const hash = () => { if (L && L.Y.live) history.replaceState(null, "", L.Y.url().slice(location.origin.length)); };
   function hear(){
@@ -421,7 +432,7 @@
     }).find(Boolean); if (said) AR.toast(said, true); show();
   }
   function show(){      /* the right screen for where this draft is. A screen that is there already only takes in what is new */
-    if (!L) return; const d = L.d, same = v => L.view === v && box; if (!d.on){ if (S.cur !== d) after(d); return; } if (!d.o || (!mine(d).length && !d.watch)) return same("lobby") ? L.up() : lobby(d); if (same("lots")) return; if (same("table")) return L.up();
+    if (!L) return; const d = L.d, same = v => L.view === v && box; if (!d.on){ if (S.cur !== d) after(d); else if (S.seats) S.seats(); return; } if (!d.o || (!mine(d).length && !d.watch)) return same("lobby") ? L.up() : lobby(d); if (same("lots")) return; if (same("table")) return L.up();
     if (L.view === "lobby" && d.z - tick() > 6.5){ L.view = "lots"; const me = L; lottery(d, () => { if (L === me){ L.view = ""; show(); } }); return; } table(d);
   }
   const push = d => { keep(d); if (L) L.Y.push(); }; let lamp = null; const awake = async () => { try { if ("wakeLock" in navigator && !document.hidden && (!lamp || lamp.released)) lamp = await navigator.wakeLock.request("screen"); } catch (_) {} };      /* a phone that goes to sleep misses its turn */
@@ -547,7 +558,7 @@
   }
   async function door(){
     const r = window.ROOM && ROOM.at(); if (r) return through(r); const x = unpack(location.hash); if (x === false) return start("This draft link is broken. Ask for a new one.");
-    if (x){ if (S.cur && S.cur.code === pack(x)) return; root.replaceChildren(h("section", "ld", STK.megaphone(), el("p", "sub", "Getting the teams."))); try { const d = await fromLink(x); leave(); after(d); } catch (e) { start(e.message); } return; }
+    if (x){ if (S.cur && S.cur.code === pack(x) && !(x.club && !S.cur.club)) return; root.replaceChildren(h("section", "ld", STK.megaphone(), el("p", "sub", "Getting the teams."))); try { const d = await fromLink(x); leave(); after(d); } catch (e) { start(e.message); } return; }
     const on = all().find(d => d.on); if (on && AR.now() - on.touch < 2 * 3600e3 && (on.picks.length || on.live)){ start(); return resume(on); } start();
   }
   addEventListener("hashchange", () => { if (location.hash) door(); });

@@ -123,6 +123,7 @@
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
   ten(); big(); hall(); finder(); poster(); load(); boards(); posters();
   const ny = $("g-nye"); if (ny && !ny.hidden){ const s = el("script"); s.src = "/nye-shelf.js"; s.onload = () => NYS.shelf(ny); s.onerror = () => { ny.hidden = true; }; document.head.append(s); }      /* New Year's Eve has a shelf of its own until Friday 6 am. Afterwards nobody asks for the file */
+  const fan = $("g-fan"); if (fan && !fan.hidden){ const s = el("script"); s.src = "/fantasy-shelf.js"; s.onload = () => FTS.shelf(fan); s.onerror = () => { fan.hidden = true; }; document.head.append(s); }      /* the last weekend of fantasy football and the days after it, until the first playoff kickoff */
   addEventListener("pageshow", e => { if (e.persisted){ turning = false; off = 0; load(); boards(); } });      /* back from a game: the card has to show the new hole */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 20e3){ load(); boards(); } });
 })();

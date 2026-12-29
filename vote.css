@@ -79,6 +79,10 @@ body.ar.pg-vt{background:linear-gradient(180deg,#0B1656 0,#0C1450 40svh,#070C34 
 .vt-late{display:flex;align-items:center;gap:12px;margin:0;color:#D3DCFF;font:600 .95rem/1.35 var(--ui)} .vt-late>span:first-child{display:flex;flex:none;padding-left:8px} .vt .vt-late .guy{width:40px;height:40px;margin-left:-10px}
 [data-view="done"] .vt-cta .btn{min-height:62px} .ar .vt-new{flex:none;padding:0 16px} .vt-picw{overflow:hidden;min-height:200px;margin:0 0 14px;border-radius:20px} .vt-pic{display:block;width:100%;height:auto}
 .vt-count{min-height:60svh}
+/* a seat for everybody (club.js), in the colors of the camp */
+.vt-ppl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px} .vt-pp{display:grid;justify-items:center;gap:6px;min-width:0;min-height:98px;padding:9px 4px 11px;border:0;border-radius:20px;background:linear-gradient(180deg,#5A74F4,#3148D8);box-shadow:0 4px 0 #1A2BB0,inset 0 1.5px 0 rgba(255,255,255,.4);color:#fff;font:inherit;cursor:pointer;touch-action:manipulation} .vt-pp:active{transform:translateY(4px);box-shadow:0 0 0 #1A2BB0} .pop .vt-pp .guy{width:60px;height:60px} .vt-pp b{max-width:100%;overflow:hidden;font:700 .95rem/1.15 var(--ui);text-overflow:ellipsis;white-space:nowrap}
+.vt-side>.club:empty{display:none} .vt-cta{transition:opacity .2s,transform .24s,visibility .2s} .is-seats .vt-cta{visibility:hidden;opacity:0;transform:translateY(22px)}
+@media (min-width:900px){.vt-side>:is(.vt-aws,.vt-king,.vt-notes){order:-1} .pop .vt-ppl{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 @media (max-width:359px){.vt-steps{gap:6px} .vt-steps span b{font-size:.92rem} .ar .vt-go span{font-size:1.5rem} .ar .vt-send{font-size:1.28rem} .vt-aw__t b{font-size:1.04rem} .ar .vt-undo{font-size:0;padding:0 15px;gap:0} .ar .vt-new{padding:0 12px} .vt-order>small{font-size:.72rem}}
 

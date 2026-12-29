@@ -5,6 +5,8 @@
      VB.pick(n, not)           n fresh numbers, not one of the list "not" as long as there are others. A fourth word: the question it will stand beside, so it is about something else
      VB.names(list)            names for a fire: cleaned, no doubles, at most 8
      VB.pack({id, q, names, rows}) -> string, VB.open(string) -> the same thing, or null. A row: {by:"Maya", orders:[[2, 0, 1], [..], [..]]}, the places in names, most likely first
+                               club: {code, sign, by:"Maya", t} or nothing: the Knockout group somebody started for this chat after the count. A sixth part of the link, only there when it is needed
+     VB.group(a, b)            two groups for one fire (each may be nothing): the one that was started first counts
      VB.join(a, b)             the rows of two links of the same fire. One vote for each voter, the first one counts
      VB.count(names, rows, i)  {list:[{i, pts, firsts, place}], out, safe, tie, with}: question i (0, 1, 2) counted. First place gives as many points as there are names, the next one less.
                                The same points: more first places. Still the same: Penny's coin, thrown with the names and the votes, so every phone sees the same side. Then tie is true
@@ -50,19 +52,21 @@
   const from64 = s => { const b = []; for (let i = 0; i < s.length; i += 4){ const c = [0, 1, 2, 3].map(j => AT.get(s[i + j])); if (c[1] === undefined) return null; const v = c[0] << 18 | c[1] << 12 | (c[2] || 0) << 6 | (c[3] || 0); b.push(v >> 16 & 255); if (c[2] !== undefined) b.push(v >> 8 & 255); if (c[3] !== undefined) b.push(v & 255); } try { return dec.decode(new Uint8Array(b)); } catch (_) { return null; } };
   const check = s => (hash("vote " + s) % 1296).toString(36).padStart(2, "0"), newId = () => Math.floor(Math.random() * 1679616).toString(36).padStart(4, "0");
   function pack(f){
-    const n = f.names.length, big = f.rows.slice(0, ROWS).map(r => { const i = f.names.findIndex(x => key(x) === key(r.by)), v = r.orders.reduce((s, o) => s * F[n] + rank(o), 0); return (i < 0 ? "x" + r.by + ":" : i) + v.toString(36); });
-    const body = to64([f.id || "0000", f.q[0].toString(36), f.q[1].toString(36), f.names.join(","), big.join(",")].join(";")); return "1" + body + check(body);
+    const n = f.names.length, big = f.rows.slice(0, ROWS).map(r => { const i = f.names.findIndex(x => key(x) === key(r.by)), v = r.orders.reduce((s, o) => s * F[n] + rank(o), 0); return (i < 0 ? "x" + r.by + ":" : i) + v.toString(36); }), c = f.club, ci = c ? f.names.findIndex(x => key(x) === key(c.by)) : -1;
+    const body = to64([f.id || "0000", f.q[0].toString(36), f.q[1].toString(36), f.names.join(","), big.join(",")].concat(c ? [c.code, c.sign, ci < 0 ? "x" + c.by : ci, c.t.toString(36)].join(":") : []).join(";")); return "1" + body + check(body);
   }
   function open(s){
     s = String(s || "").replace(/^#/, "").replace(/[^A-Za-z0-9_-].*$/s, ""); if (s.length < 12 || s.length > 4000 || s[0] !== "1") return null; const body = s.slice(1, -2); if (check(body) !== s.slice(-2)) return null;
-    const t = from64(body), p = t === null ? [] : t.split(";"); if (p.length !== 5 || !/^[a-z0-9]{4}$/.test(p[0])) return null; const q = [parseInt(p[1], 36), parseInt(p[2], 36)], raw = p[3].split(","), who = names(raw), n = who.length; if (n < MIN || raw.length !== n || who.some((x, i) => x !== raw[i])) return null;
+    const t = from64(body), p = t === null ? [] : t.split(";"); if ((p.length !== 5 && p.length !== 6) || !/^[a-z0-9]{4}$/.test(p[0])) return null; const q = [parseInt(p[1], 36), parseInt(p[2], 36)], raw = p[3].split(","), who = names(raw), n = who.length; if (n < MIN || raw.length !== n || who.some((x, i) => x !== raw[i])) return null;
     if (q[0] === q[1] || q.some(k => !k || !of(k))) return null; const rows = [], had = new Set();
     for (const x of p[4] ? p[4].split(",") : []){
       const m = /^(?:x(.+):|([0-7]))([0-9a-z]{1,10})$/s.exec(x); if (!m) continue; const by = m[2] === undefined ? clean(m[1]) : who[Number(m[2])]; if (!by || had.has(key(by))) continue; let v = parseInt(m[3], 36); if (!Number.isSafeInteger(v)) continue;
       const o = []; for (let i = 0; i < 3; i++){ o.unshift(unrank(v % F[n], n)); v = Math.floor(v / F[n]); } if (v || o.some(y => !y || !fair(y, n))) continue; had.add(key(by)); rows.push({by:who.find(z => key(z) === key(by)) || by, orders:o}); if (rows.length === ROWS) break;
     }
-    return {id:p[0], q, names:who, rows};
+    const m = p.length < 6 ? null : /^([a-z0-9]{6,12}):([a-z0-9]{0,8}):(?:x([^:;,]{1,16})|([0-7])):([0-9a-z]{5,7})$/.exec(p[5]), by = m && (m[4] === undefined ? clean(m[3]) === m[3] && m[3] : who[Number(m[4])]); if (p.length > 5 && !by) return null;
+    return Object.assign({id:p[0], q, names:who, rows}, m ? {club:{code:m[1], sign:m[2], by, t:parseInt(m[5], 36)}} : null);
   }
+  const group = (a, b) => !a ? b || null : !b ? a : a.t !== b.t ? (a.t < b.t ? a : b) : a.code <= b.code ? a : b;
   const join = (a, b) => { const had = new Set(a.map(r => key(r.by))), out = a.slice(); (b || []).forEach(r => { if (!had.has(key(r.by)) && out.length < ROWS){ had.add(key(r.by)); out.push(r); } }); return out; };
 
   /* ---------- the count ---------- */
@@ -99,5 +103,5 @@
     /* four at most, nobody is in more than two of them */
     const got = [], used = new Map(); L.sort((a, b) => b.w - a.w); L.forEach(l => { if (got.length > 3 || (l.w < 40 && got.length > 1)) return; const p = l.who.filter(i => i >= 0); if (p.some(i => (used.get(i) || 0) > 1)) return; p.forEach(i => used.set(i, (used.get(i) || 0) + 1)); got.push(l.t); }); return got;
   }
-  root.VB = {Q, MAX, MIN, ROWS, LONG, of, pick, names, clean, key, fair, pack, open, join, count, notes, newId, hash, seed};
+  root.VB = {Q, MAX, MIN, ROWS, LONG, of, pick, names, clean, key, fair, pack, open, join, group, count, notes, newId, hash, seed};
 })(typeof window === "undefined" ? globalThis : window);

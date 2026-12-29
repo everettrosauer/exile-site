@@ -49,3 +49,6 @@
   .ar .pum__2 .btn{min-height:58px;font-size:1.02rem} .ar .puf__s select{height:54px} .pum__l .btn{width:100%;min-height:56px} .pul__h p{max-width:none}
 }
 @media (hover:hover) and (pointer:fine) and (min-width:1000px){.puh__l li{transition:transform .18s var(--spring)} .puh__l li:hover{transform:translateY(-3px)} .pud .puc:hover{filter:brightness(1.05)}}
+/* a seat for everybody (club.js), under what the chat has decided */
+.pu-club{margin:26px 0 8px} .puw{display:flex;flex-wrap:wrap;gap:9px} .ar .puw__b{display:inline-flex;align-items:center;gap:9px;min-height:54px;padding:4px 16px 4px 7px;border:0;border-radius:16px;background:rgba(20,10,80,.55);box-shadow:inset 0 0 0 1.5px rgba(222,214,255,.4);color:#fff;font:700 1rem/1 var(--ui);cursor:pointer} .puw__b .guy{display:block;width:42px;height:42px} .puw__b svg{display:block;width:100%;height:auto} .puw__b b{font:inherit}
+@media (min-width:1000px){.pu-club{max-width:760px;margin:34px auto 12px}}
