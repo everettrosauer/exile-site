@@ -11,7 +11,7 @@
 .sets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:14px 12px}
 .set{--t1:#3A55F2;--t2:#16238C;position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:172px;padding:13px 14px;border-radius:24px;overflow:hidden;background:radial-gradient(90% 74% at 50% 24%,rgba(255,255,255,.3),transparent 72%),linear-gradient(165deg,var(--t1),var(--t2));box-shadow:inset 0 0 0 1px rgba(200,212,255,.3),inset 0 1.5px 0 rgba(255,255,255,.35),0 5px 0 color-mix(in srgb,var(--t2) 62%,#02061f),0 20px 30px -18px rgba(2,6,32,.95);color:#fff;text-decoration:none;transition:transform .08s,box-shadow .08s}
 .set:active{transform:translateY(5px);box-shadow:inset 0 0 0 1px rgba(200,212,255,.3),0 0 0 #000}
-.set--nfl{--t1:#2F6BF0;--t2:#122B8C} .set--nba{--t1:#F07F2E;--t2:#7C2B0E} .set--stars{--t1:#8E5BFF;--t2:#33189A} .set--wr{--t1:#12A48E;--t2:#0A3E63} .set--rb{--t1:#D1487A;--t2:#5A1250} .set--us{--t1:#3AA0E8;--t2:#143A92}
+.set--day{grid-column:1/-1;min-height:128px;--t1:#FFB52E;--t2:#B4480E} .set--day .set__a{left:auto;right:14px;top:14px;width:min(230px,58%)} .set--day .set__a i{width:84px;margin-left:-42px} .set--day .set__t{max-width:46%} .ar .set--day small{color:#fff} .set--nfl{--t1:#2F6BF0;--t2:#122B8C} .set--nba{--t1:#F07F2E;--t2:#7C2B0E} .set--stars{--t1:#8E5BFF;--t2:#33189A} .set--wr{--t1:#12A48E;--t2:#0A3E63} .set--rb{--t1:#D1487A;--t2:#5A1250} .set--us{--t1:#3AA0E8;--t2:#143A92}
 .set__a{position:absolute;left:0;right:0;top:10px;height:104px} .set__a i{position:absolute;left:50%;top:0;width:88px;margin-left:-44px;transition:transform .32s var(--spring)} .set__a svg{display:block;width:100%;height:auto;filter:drop-shadow(0 9px 8px rgba(2,6,32,.5))}
 .set__a i:nth-child(1){z-index:3;transform:translateY(8px) scale(1.12)} .set__a i:nth-child(2){transform:translate(-56%,2px) rotate(-10deg) scale(.86)} .set__a i:nth-child(3){transform:translate(56%,2px) rotate(10deg) scale(.86)}
 .set--nfl .set__a,.set--nba .set__a{top:22px} .set--us .set__a i{width:74px;margin-left:-37px}
@@ -142,3 +142,7 @@ html.tl-tight .ar-main{padding-top:6px;padding-bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){.has-held .tr__l,.tr.is-hit,.tr__s,.ghostfly__s,.ft{animation:none}}
 @media (max-width:699px){.big-text .set__t b{font-size:min(1.36rem,6.1vw)}}      /* large letters: "Quarterbacks" in one piece */
+/* what the fans say about it */
+.chirp{position:fixed;z-index:60;max-width:min(78vw,340px);padding:7px 14px 8px;border-radius:16px 16px 4px 16px;background:#fff;box-shadow:0 3px 0 #7F95F0,0 12px 24px rgba(2,6,32,.55);color:#14208C;font:700 .94rem/1.2 var(--ui);translate:0 -50%;transform-origin:100% 60%;pointer-events:none;transition:opacity .22s;animation:chirp .28s cubic-bezier(.3,1.6,.5,1) both} .chirp--out{background:#FFE9E4;box-shadow:0 3px 0 #C4210F,0 12px 24px rgba(2,6,32,.55);color:#8C1408} .chirp.is-off{opacity:0} @keyframes chirp{from{transform:scale(.4);opacity:0}} @media (prefers-reduced-motion:reduce){.chirp{animation:none}} html.calm .chirp{animation:none}
+.big-text .set--day .set__a{width:42%} .big-text .set--day .set__a i{width:62px;margin-left:-31px} .big-text .set--day .set__t{max-width:58%} .big-text .set--day small{font-size:.74rem}
+.chirp.is-l{border-radius:16px 16px 16px 4px;transform-origin:0 60%}

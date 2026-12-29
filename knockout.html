@@ -39,6 +39,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/knockout.css">
+<link rel="stylesheet" href="/deck.css">
 <link rel="stylesheet" href="/road.css">
 <link rel="stylesheet" href="/stakes.css">
 <link rel="stylesheet" href="/table.css">
@@ -70,10 +71,12 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:190px;height:54px"></div></div><button class="btn btn--ghost btn--small" type="button" id="k-how">How it works</button></div>
   <div id="k-wait" role="status" aria-label="One sec">
-    <div class="fight kfi0" aria-hidden="true"></div><script>if(/has-acct/.test(document.documentElement.className)||/[?&](code|start)\b/.test(location.search)){document.querySelector(".kfi0").remove();document.getElementById("main").classList.remove("has-fi")}</script>
+    <div class="fight kfi0" aria-hidden="true"></div><script>(function(){var d=document,m=d.getElementById("main"),q=location.search,c=/[?&]code\b/.test(q),s=/[?&]start\b/.test(q),g=function(k){try{return localStorage.getItem("exile_ko_"+k)}catch(e){}},v=g("view"),k=!s&&(v?/deck/.test(v):innerWidth<700&&!g("mine")&&!g("mine_nba")&&!g("guest")&&!g("guest_nba"));if(k||c||s||/has-acct/.test(d.documentElement.className)){d.querySelector(".kfi0").remove();m.classList.remove("has-fi")}if(k){m.classList.add("is-dk0");if(c)m.classList.add("is-in0")}})()</script>
+    <span class="skel kin0"></span>
     <p class="ko__h" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p>
     <span class="skel" style="width:72%;height:20px;margin:16px 0 34px"></span>
     <div class="kgrid ktap" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
+    <div class="dk dk0" aria-hidden="true"><div class="dk__pile"><span class="skel"></span></div><div class="dk__go"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
   </div>
   <div class="none pan" id="k-oops" hidden><h2 id="k-oops-t">That did not load</h2><p id="k-oops-d"></p><div class="actions"><button class="btn is-go" type="button" id="k-again">Try again</button></div></div>
   <p class="sr" role="status" id="k-say"></p>
@@ -150,6 +153,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <script defer src="/stakes.js"></script>
 <script defer src="/table-brain.js"></script>
 <script defer src="/table.js"></script>
+<script defer src="/deck.js"></script>
 <script defer src="/knockout.js"></script>
 </body>
 </html>

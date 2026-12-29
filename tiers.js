@@ -25,6 +25,9 @@
     {k:"us", name:"Your friends", few:"friends", one:"friend", pals:true, n:12},
   ], setOf = k => SETS.find(s => s.k === k) || null;
 
+  /* five of the day: out of the sixteen loudest of one list, the same five for everybody, other ones tomorrow. Half a minute, and a reason to come back */
+  { const b = setOf(["qb", "wr", "stars", "rb"][Math.floor(Date.parse(AR.day() + "T12:00:00Z") / 864e5) % 4]); SETS.unshift({k:"day", base:b.k /* a link says this one, so it still opens tomorrow */, name:"Today's five", few:"five " + b.few, one:b.one, g:b.g, s:b.s, label:b.label, n:5, pick:rows => AR.shuffle(b.pick(rows).slice(0, 16), AR.rng("five of " + AR.day())).slice(0, 5)}); }
+
   /* ---------- pieces ---------- */
   const NICK = {"Shai Gilgeous-Alexander":"SGA", "Giannis Antetokounmpo":"Giannis", "Victor Wembanyama":"Wemby"}, STAT = {"PASS YDS":"passing yards", "RUSH YDS":"rushing yards", "REC YDS":"receiving yards", REC:"catches", PTS:"points a game", REB:"rebounds a game", AST:"assists a game", TKL:"tackles", SACK:"sacks", INT:"interceptions", FG:"field goals"};
   const plain = s => String(s).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, ""), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
@@ -64,9 +67,9 @@
 
   /* ---------- what this device keeps ---------- */
   let mem = null; const all = () => { const s = AR.store.get("tiers") || mem; return s && s.lists ? s : {lists:{}, us:[], mode:""}; }, keep = fn => { const s = all(); fn(s); mem = s; AR.store.set("tiers", s); };      /* mem: some phones keep nothing, then the list lives as long as the page */
-  const mine = k => { const l = all().lists[k]; return l && Array.isArray(l.t) && l.t.length === 5 && Array.isArray(l.q) ? l : null; }, count = t => t.reduce((n, r) => n + r.length, 0);
+  const mine = k => { const l = all().lists[k]; return l && Array.isArray(l.t) && l.t.length === 5 && Array.isArray(l.q) && (k !== "day" || l.day === AR.day()) ? l : null; }, count = t => t.reduce((n, r) => n + r.length, 0);
   const me = () => clean(AR.first(AR.store.get("ko_name") || "")), whose = (n, S) => (n ? n + (/s$/i.test(n) ? "' " : "'s ") : "My ") + (S.pals ? "friends" : S.k === "nfl" || S.k === "nba" ? S.name : S.k === "stars" ? "NBA stars" : S.few);
-  const linkOf = (S, L, more) => { const u = new URL(location.origin + "/tiers"); u.searchParams.set("set", S.k); u.searchParams.set("t", code(S, L.t, L.q)); if (S.pals) u.searchParams.set("n", names(L.q)); if (me()) u.searchParams.set("from", me()); Object.entries(more || {}).forEach(([k, v]) => u.searchParams.set(k, v)); return u.href; };
+  const linkOf = (S, L, more) => { const u = new URL(location.origin + "/tiers"); u.searchParams.set("set", S.base || S.k); u.searchParams.set("t", code(S, L.t, L.q)); if (S.pals) u.searchParams.set("n", names(L.q)); if (me()) u.searchParams.set("from", me()); Object.entries(more || {}).forEach(([k, v]) => u.searchParams.set(k, v)); return u.href; };
 
   /* ---------- where we are: the address says it, so a reload and the back button work ---------- */
   let S = null, B = null, L = null, F = null, mode = "fast", past = [], held = null, turn = 0; const nodes = new Map();
@@ -91,15 +94,15 @@
   }
   /* twelve is the way in: the biggest names of the set (or of the list a friend sent). All of them is one tap away, before the first one and again at the end */
   const FEW = 12, whole = () => { const b = B.list.map(p => p.id); if (!F) return b; const f = F.t.flat(); return b.filter(i => f.includes(i)).concat(f.filter(i => !b.includes(i))); }, few = () => { const w = whole(); return S.pals || w.length < FEW + 3 ? w : w.slice(0, FEW); }, rest = () => S.pals ? [] : whole().filter(i => !L.q.includes(i)), addAll = () => { L.q = L.q.concat(rest()); L.s = []; L.done = 0; save(); };
-  const fresh = q => ({q:q.slice(), t:[[], [], [], [], []], s:[], at:Date.now(), done:0}), save = () => { L.at = Date.now(); keep(s => { s.lists[S.k] = L; }); };
+  const fresh = q => ({q:q.slice(), t:[[], [], [], [], []], s:[], at:Date.now(), done:0, day:AR.day()}), save = () => { L.at = Date.now(); keep(s => { s.lists[S.k] = L; }); };
   const oops = text => paint("oops", h("div", "pan none", STK.empty("oops"), el("h2", null, "That did not load"), el("p", null, text), h("div", "actions", btn("Try again", "btn is-go", route), btn("All lists", "btn btn--ghost", () => go()))));
   const broken = () => paint("oops", h("div", "pan none", STK.empty("oops"), el("h2", null, "This link is broken"), el("p", null, "A piece of it got lost on the way. Ask for it again, or make your own list."), h("div", "actions", btn("Make my own", "btn is-go", () => go({set:S.k})), btn("All lists", "btn btn--ghost", () => go()))));
 
   /* ---------- all sets, and the lists you made ---------- */
   function home(){
     document.title = "Tier list | Exile"; const s = all(), made = SETS.filter(x => { const l = mine(x.k); return l && l.done; }), box = h("div", "sets");
-    SETS.filter(x => !made.includes(x)).sort((a, b) => (b.g === AR.league()) - (a.g === AR.league())).concat(made).forEach((x, i) => {
-      const l = mine(x.k), n = l ? count(l.t) : 0, a = h("a", "set set--" + x.k, h("span", "set__a"), h("span", "set__t", el("b", null, x.name), el("small", null, l && l.done ? "Done. Open it" : n ? n + " of " + l.q.length + ". Keep going" : x.pals ? "Up to 12 names" : (x.team ? "12 or all " : "Top 12 or all ") + x.n)), l && l.done ? h("span", "set__ok", ico("check")) : null); a.href = "/tiers?set=" + x.k; a.style.setProperty("--i", i);
+    SETS.filter(x => !made.includes(x)).sort((a, b) => (b.k === "day") - (a.k === "day") || (b.g === AR.league()) - (a.g === AR.league())).concat(made).forEach((x, i) => {
+      const l = mine(x.k), n = l ? count(l.t) : 0, a = h("a", "set set--" + x.k, h("span", "set__a"), h("span", "set__t", el("b", null, x.name), el("small", null, l && l.done ? x.k === "day" ? "Done. Five new ones tomorrow" : "Done. Open it" : n ? n + " of " + l.q.length + ". Keep going" : x.k === "day" ? cap(x.few) + ". The same for everybody" : x.pals ? "Up to 12 names" : (x.team ? "12 or all " : "Top 12 or all ") + x.n)), l && l.done ? h("span", "set__ok", ico("check")) : null); a.href = "/tiers?set=" + x.k; a.style.setProperty("--i", i);
       a.addEventListener("click", e => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go({set:x.k}); }); const at = a.querySelector(".set__a"), put = list => { at.replaceChildren(...list.map(p => h("i", null, art(p)))); };
       if (x.pals) put((s.us && s.us.length > 2 ? s.us : ["Maya", "Jake", "Priya"]).slice(0, 3).map(pal)); else if (x.team) put(LOUD[x.g].slice(0, 3).map(t => team(t, x.g))); else { put([0, 1, 2].map(() => ({kind:"man", t:"", num:"", g:x.g}))); book(x).then(b => { if (a.isConnected) put(b.list.slice(0, 3)); }).catch(() => {}); }
       box.append(a);
@@ -142,7 +145,7 @@
   const snap = () => { past.push(JSON.stringify([L.t, L.s])); if (past.length > 80) past.shift(); };
   function move(id, tier, at, skip){
     const was = tierOf(id), wasAt = was < 0 ? -1 : L.t[was].indexOf(id); if (tier < 0 && was < 0) return draw(skip); snap(); L.t.forEach(r => { const i = r.indexOf(id); if (i >= 0) r.splice(i, 1); }); L.s = L.s.filter(x => x !== id);
-    if (tier >= 0) L.t[tier].splice(at === undefined ? L.t[tier].length : Math.min(at, L.t[tier].length), 0, id); if (was === tier && L.t[tier].indexOf(id) === wasAt) past.pop(); save(); draw(skip); say(cap(nameOf(id)) + (tier < 0 ? " is back on the bench." : " is in " + TIERS[tier] + ".")); if (tier >= 0 && was !== tier) land(node(id), tier);
+    if (tier >= 0) L.t[tier].splice(at === undefined ? L.t[tier].length : Math.min(at, L.t[tier].length), 0, id); if (was === tier && L.t[tier].indexOf(id) === wasAt) past.pop(); save(); draw(skip); say(cap(nameOf(id)) + (tier < 0 ? " is back on the bench." : " is in " + TIERS[tier] + ".")); if (tier >= 0 && was !== tier){ const n = node(id); land(n, tier); setTimeout(() => { if (n.isConnected && tierOf(id) === tier) chirp(tier, id, n); }, AR.CALM.matches ? 0 : 420); }
   }
   function land(n, tier){      /* whatever lands in the red zone falls, and gets the stamp */
     const r = cell(tier).parentNode; r.classList.remove("is-hit"); void r.offsetWidth; r.classList.add("is-hit"); AR.buzz(tier === OUT ? [20, 30, 40] : 12); if (AR.CALM.matches) return;
@@ -179,9 +182,16 @@
     say(cap(p.full) + (p.stat ? ". " + p.stat.v + " " + p.stat.label : "") + ". " + n + " of " + L.q.length + ".");
   }
   function skip(){ const id = nextUp(); if (!id || busy) return; snap(); L.s.push(id); save(); show(1); }
+  /* somebody always answers. A bubble at the row where it landed, always about the fans or the chat, never about the man himself. Nobody has to wait for it */
+  const CHIRP = {all:[["No argument here. Yet.", "The {t} fans just exhaled.", "The {t} fans owe you lunch.", "Safe. Somebody will still yell."], ["Good: the word for dodging a fight.", "The {t} fans will take it. For now.", "Polite. Suspicious, but polite."], ["Mid hurts more than exiled.", "The {t} fans read that twice.", "The quietest insult there is."], ["The {t} fans are typing.", "Somebody's uncle just muted you.", "Bold. Turn off your notifications."], ["The {t} fans want a word.", "Screenshot taken.", "A {t} fan just dropped a plate.", "That one goes in the group chat.", "The {t} fans left you on read."]],
+    pal:[["{t} will never shut up about this.", "{t} paid for this, right?"], ["{t} says thanks. Through teeth.", "{t} was hoping for elite."], ["{t} will pretend not to care.", "{t} is reading this twice."], ["{t} is typing.", "{t} needs a minute."], ["{t} has left the chat.", "Dinner with {t} is off.", "{t} was warned."]]}, chBag = {}; let chLast = null;
+  function chirp(i, id, n){
+    const p = B.have.get(id), pal = p.kind === "pal", who = pal ? p.full : p.t ? ART.team(p.t, p.g).nick : "", k = (pal ? "p" : "a") + i, pool = (pal ? CHIRP.pal : CHIRP.all)[i].filter(x => who || !x.includes("{t}")), bag = chBag[k] && chBag[k].length ? chBag[k] : (chBag[k] = AR.shuffle(pool)), t = bag.pop().replace("{t}", who), r = (n.closest("[data-t],[data-tier]") || n.parentNode).getBoundingClientRect(), b = h("span", "chirp chirp--" + KEY[i], t); if (!r.width) return;
+    if (chLast) chLast.remove(); chLast = b; b.style.top = Math.max(70, r.top + Math.min(r.height, 60) / 2) + "px"; const q = n.getBoundingClientRect(); if (mode === "board" && lap.matches && q.right + 360 < innerWidth){ b.classList.add("is-l"); b.style.left = q.right + 14 + "px"; } else b.style.right = Math.max(10, innerWidth - r.right + 6) + "px"; document.body.append(b); AR.speak(t); setTimeout(() => { b.classList.add("is-off"); setTimeout(() => b.remove(), 260); }, 1900);
+  }
   async function put(i){
     const id = nextUp(); if (!id || busy) return; busy = true; const c = root.querySelector('.st__c[data-id="' + CSS.escape(id) + '"]'), a = c && c.querySelector(".st__a > svg"), from = a && a.getBoundingClientRect(), n = node(id), calm = AR.CALM.matches || !from || !from.width, key = root.querySelector(".key--" + KEY[i]); if (key){ key.classList.add("is-tap"); setTimeout(() => key.classList.remove("is-tap"), 160); }
-    snap(); L.t[i].push(id); save(); draw(n); say(cap(nameOf(id)) + " is in " + TIERS[i] + "."); AR.snd(i === OUT ? "stamp" : "fly");
+    snap(); L.t[i].push(id); save(); draw(n); say(cap(nameOf(id)) + " is in " + TIERS[i] + "."); AR.snd(i === OUT ? "stamp" : "fly"); setTimeout(() => { if (n.isConnected) chirp(i, id, n); }, calm ? 0 : i === OUT ? 620 : 300);
     if (calm){ busy = false; land(n, i); return show(1); }
     const to = n.getBoundingClientRect(), g = h("div", "ghostfly", a.cloneNode(true)); g.style.cssText = `left:${from.left}px;top:${from.top}px;width:${from.width}px;height:${from.height}px`; document.body.append(g); c.dataset.gone = 1; a.style.opacity = 0; n.style.opacity = 0;
     const dx = to.left + to.width / 2 - from.left - from.width / 2, dy = to.top + to.height / 2 - from.top - from.height / 2, k = to.width / from.width;
@@ -262,7 +272,7 @@
   const nameBox = f => { const n = AR.field("Your name on the picture", {type:"text", maxlength:"12", autocomplete:"given-name", placeholder:"Maya", id:"tl-name"}, ""); n.f.classList.add("nm"); n.i.value = me(); let z = 0; n.i.addEventListener("input", () => { clearTimeout(z); z = setTimeout(() => { AR.store.set("ko_name", clean(n.i.value) || null); f.again(); }, 450); }); return n.f; };
   function done(){
     const v = verdict(S, L.t), out = L.q.length - count(L.t), f = frame(() => words(S, L.t), () => poster(S, L.t, me())), url = () => linkOf(S, L);
-    paint("done", top(S.name), h("div", "dn", h("div", "dn__p", f), h("div", "dn__t", AR.loud(el("h2", "dn__h"), v.a), el("p", "dn__s", v.b), v.more ? el("p", "sub", v.more) : null, AR.btnIco("send", "Start the fight", "btn is-go btn--loud btn--wide", () => sendIt(brag(), url())), el("p", "dn__n", "They get your list covered up, do theirs, and see where you two fight."), nameBox(f),
+    paint("done", top(S.name), h("div", "dn", h("div", "dn__p", f), h("div", "dn__t", AR.loud(el("h2", "dn__h"), v.a), el("p", "dn__s", v.b), v.more ? el("p", "sub", v.more) : null, S.k === "day" ? el("p", "sub", "Everybody ranks these five today. Five new ones tomorrow.") : null, AR.btnIco("send", "Start the fight", "btn is-go btn--loud btn--wide", () => sendIt(brag(), url())), el("p", "dn__n", "They get your list covered up, do theirs, and see where you two fight."), nameBox(f),
       h("div", "acts", act("out", "Save picture", () => saveIt("my-tier-list.png")), act("link", "Copy link", async () => { try { await navigator.clipboard.writeText(url()); AR.toast("Copied. Paste it in the chat."); } catch (_) { AR.toast("Could not copy. Use the big button.", true); } }), act("pen", "Change it", () => go({set:S.k, edit:1})), act("swap", "Start over", again)), rest().length > 2 ? AR.btnIco("plus", "Rank the other " + rest().length + " too", "btn btn--ghost btn--wide dn__more", () => { addAll(); go({set:S.k}, true); }) : null, out ? h("p", "sub dn__o", AR.plural(out, S.one, S.few) + " left out. ", btn("Rank " + (out === 1 ? "it" : "them"), "linkbtn", () => { L.s = []; save(); go({set:S.k, edit:1}); })) : null)),
       others()); say(v.a + " " + v.b);
   }

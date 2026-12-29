@@ -36,3 +36,5 @@ body.ar.pg-xl{background:radial-gradient(90% 46svh at 50% 44svh,#3049E6 0,rgba(4
 @media (max-height:480px) and (min-width:560px) and (max-width:899px){.xl{--fh:calc(100svh - 96px)}}
 html.big-text .xl-two{grid-template-columns:minmax(0,1fr)} html.big-text .xl{--fh:clamp(286px,calc(100svh - 420px),560px)} html.big-text .ar .xl-field input{font-size:1.5rem} html.big-text .xl-r{font-size:13px} html.big-text .ar .xl-top h1{font-size:1.9rem}
 @media (prefers-reduced-motion:reduce){.xl-chip,.xl-f,.xl-r>i{transition:none}}
+/* on the small film the sound button stands under the sign with the crime, not on it */
+.xl-film .xc-see .xc-spk{right:5px;bottom:5px;height:26px;min-width:26px;width:auto;padding:0 9px 0 7px;grid-auto-flow:column;gap:5px} .xl-film .xc-see .xc-spk svg{width:16px;height:16px} .xl-film .xc-see .xc-spk b{font-size:.82rem}

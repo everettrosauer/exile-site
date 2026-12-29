@@ -138,3 +138,7 @@ body.ar.pg-fx{background:linear-gradient(180deg,#070B33 0,#0B1450 100svh,#080E3C
 /* the hint on the first visit: the two buttons hop in turn, no ring over the shirts any more */
 .is-first[data-state=ask] .fx-hit::after{content:none}
 @media (prefers-reduced-motion:no-preference){.fx-ring.is-first[data-state=ask] .fx-rib{animation:fx-hop 5.4s 1.8s infinite} .fx-ring.is-first[data-state=ask] .fx-name--b .fx-rib{animation-delay:4.5s} @keyframes fx-hop{0%,17%,100%{translate:0 0}5%{translate:0 -9px}10%{translate:0 2px}}}
+/* the rounds: a question mark over both shirts, a tap is a call */
+.fx-ring.is-ask .fx-hit,.fx-ring.is-ask .fx-name{pointer-events:auto;cursor:pointer} .fx-ring.is-ask .fx-num{animation:fx-askme .5s ease-in-out infinite alternate} @keyframes fx-askme{from{filter:none}to{filter:brightness(1.35)}} .fx-num.is-call{outline:4px solid #FFD25E;outline-offset:2px;border-radius:14px}
+@media (prefers-reduced-motion:reduce){.fx-ring.is-ask .fx-num{animation:none}}
+.fx-hitme.is-say{top:-9%;width:calc(var(--w)*.56)} .fx-hitme--a.is-say{left:max(1%,calc(var(--ma) - var(--w)*.28))} .fx-hitme--b.is-say{right:max(1%,calc(var(--ma) - var(--w)*.28))}

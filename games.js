@@ -5,7 +5,7 @@
    Reads AR.arcade("me") and the knockout boards. Works without a login: then this device knows what was played. */
 (function(){
   "use strict";
-  const {$, el} = EX, h = AR.h, btn = AR.btn, ico = AR.ico, SEVEN = AR.GAMES.filter(g => g.kind === "daily" && g.k !== "cards"), LG = ["nfl", "nba"], SHORT = {wrapped:"Wrapped", seven:"Daily seven", mystery:"Mystery", five:"15 coins", path:"Career", threes:"Three points", playoffs:"Playoffs", pickem:"Beat the books", trade:"Trades", paper:"Daily Exile", bingo:"Bingo", rookie:"Rookie card"};
+  const {$, el} = EX, h = AR.h, btn = AR.btn, ico = AR.ico, SEVEN = AR.GAMES.filter(g => g.kind === "daily" && g.k !== "cards"), LG = ["nfl", "nba"], SHORT = {wrapped:"Wrapped", seven:"Daily seven", mystery:"Mystery", five:"15 coins", path:"Career", threes:"Three points", playoffs:"Playoffs", pickem:"Beat the books", paper:"Daily Exile", bingo:"Bingo", rookie:"Rookie card"};
   if (AR.store.get("calm")){ document.documentElement.classList.add("calm"); try { Object.defineProperty(AR.CALM, "matches", {value:true, configurable:true}); } catch (_) {} }      /* "Reduced effects" on /me */
   const S = {me:null, err:"", boards:null};
   const link = (href, cls, ...kids) => { const a = h("a", cls, ...kids); a.href = href; return a; }, name = (n, t) => { n.setAttribute("aria-label", t); return n; };
@@ -81,9 +81,12 @@
     const n = $("g-new"), g = AR.GAMES.find(x => x.k === "perfect"); if (!isNew(g)) return n.remove(); const lg = AR.chose() === "nfl" ? "nfl" : "nba", fan = h("span", "gpf__fan", ...LEGENDS[lg].map(([t, y, who]) => h("span", null, ART.jersey(t, y, lg, who)))); fan.setAttribute("aria-hidden", "true");
     const a = link(g.path + "?league=" + lg, "gpf", fan, h("span", "gpf__t", el("em", null, "New"), " ", el("b", null, g.name), " ", el("small", null, g.text)), " ", el("span", "btn is-go btn--loud gpf__go", "Spin")); a.dataset.g = g.k; AR.fill(n, a);
   }
+  const ten = () => TEN.draw($("g-ten"), {boards:S.boards});      /* Penny's top ten (ten.js), the same as on the front page */
+  /* the friends' tiles: what is fun for one alone and in three seconds goes first, what only means something with a group or in February goes last */
+  const LATE = ["party", "seven", "island", "group", "recap"], EARLY = ["imposter", "vote", "draft", "flame", "duel", "rivals", "awards", "bookie", "wars", "picksix", "sit", "bracket", "parlay", "blind"], at = g => { const i = EARLY.indexOf(g.k), j = LATE.indexOf(g.k); return i >= 0 ? i : j >= 0 && !(g.k === "party" && AR.day() >= "2027-02-07") ? 100 + j : 50; };
   function hall(){
     const m = S.me || {}, r = (m.records && m.records.streak) || {run:0}, v = AR.store.get("pickem") || {}, open = Object.values(v.s || {}).filter(z => z && !z.r).reduce((a, z) => a + Object.keys(z.p || {}).length, 0), badge = {slips:m.open ? [String(m.open) + " in"] : null, streak:r.run ? [String(r.run)] : null, pickem:open ? [String(open) + " in"] : null};      /* the shape is on top of pickem.js */
-    AR.fill("g-wide", ...WIDE.map(k => wide(AR.GAMES.find(g => g.k === k)))); const crew = kind("friends").filter(g => g.k !== "knockout" && (g.k !== "perfect" || !isNew(g))).concat(AR.GAMES.filter(g => ["group", "island", "recap"].includes(g.k))).filter(g => !WIDE.includes(g.k)).map(g => small(g)); AR.fill("g-friends", ...crew); $("g-friends").style.setProperty("--c", [7, 8, 6, 9].map(c => [c, (c - crew.length % c) % c]).sort((a, b) => a[1] - b[1])[0][0]);      /* the row length that leaves the smallest hole */
+    AR.fill("g-wide", ...WIDE.map(k => wide(AR.GAMES.find(g => g.k === k)))); const crew = kind("friends").filter(g => g.k !== "knockout" && (g.k !== "perfect" || !isNew(g))).concat(AR.GAMES.filter(g => ["group", "island", "recap"].includes(g.k))).filter(g => !WIDE.includes(g.k)).sort((x, y) => at(x) - at(y)).map(g => small(g)); AR.fill("g-friends", ...crew); $("g-friends").style.setProperty("--c", [7, 8, 6, 9].map(c => [c, (c - crew.length % c) % c]).sort((a, b) => a[1] - b[1])[0][0]);      /* the row length that leaves the smallest hole */
     AR.fill("g-daily", ...kind("daily").map(g => small(g, done(g.k) || (g.k === "cards" && !packs()) ? [ico("check")] : null)));
     AR.fill("g-iq", wide(AR.GAMES.find(g => g.k === "iq"))); ["picks", "play", "live", "chat", "read"].forEach(k => AR.fill("g-" + k, ...kind(k).filter(g => !["group", "island", "recap", "iq"].includes(g.k)).map(g => ["sweat", "watch", "couch", "lines", "tv", "superbowl", "map"].includes(g.k) ? wide(g) : small(g, badge[g.k]))));
     AR.fill("g-easy", ...["kick", "threes", "squares", "rookie", "wheel", "roast", "vote", "bookie", "cards"].map(k => AR.GAMES.find(g => g.k === k)).filter(Boolean).map(wide));      /* for somebody who has never seen a game: luck, thumbs and big mouths */
@@ -107,9 +110,9 @@
   /* ---------- reading ---------- */
   const draw = () => { next(); punch(); door(); hall(); };
   async function load(){ try { S.me = await AR.arcade("me"); S.err = ""; } catch (e) { S.err = e.message; S.full = !!e.crowd; clearTimeout(S.later); S.later = setTimeout(load, Math.max(3e4, EX.house ? EX.house.left("arcade") : 0) + 2e4 * Math.random()); } draw(); }
-  async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); door(); }
+  async function boards(){ try { const d = await EX.call("knockout", {action:"lines"}, true); if (d.now) AR.skew = Math.abs(Date.parse(d.now) - Date.now()) > 90e3 ? Date.parse(d.now) - Date.now() : 0; S.boards = d.boards || []; } catch (_) { S.boards = S.boards || null; } poster(); door(); ten(); }
   const clock = el("b"); $("g-tags").replaceChildren(AR.tag([ico("clock"), "New in ", clock])); AR.count(clock, AR.nextDay(), () => { off = 0; load(); });
-  big(); hall(); finder(); poster(); load(); boards();
+  ten(); big(); hall(); finder(); poster(); load(); boards();
   addEventListener("pageshow", e => { if (e.persisted){ turning = false; off = 0; load(); boards(); } });      /* back from a game: the card has to show the new hole */
   let away = 0; document.addEventListener("visibilitychange", () => { if (document.hidden) away = Date.now(); else if (away && Date.now() - away > 20e3){ load(); boards(); } });
 })();

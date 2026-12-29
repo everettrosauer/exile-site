@@ -28,6 +28,13 @@
   const duo = (a, b, lg) => { const A = team(a, lg), B = team(b, lg), x = deep(A.c1), y = [B.c1, B.c2, B.c3, "#101C5C"].map(deep).find(c => far(c, x) > 80) || deep(B.c1); return [x, y]; };      /* two teams in red: the second one shows its other color */
   const dye = (n, a, b, lg) => { const [x, y] = duo(a, b, lg); n.style.setProperty("--a", x); n.style.setProperty("--b", y); return n; };
 
+  /* The phone in the hand is the remote you play with: one drive to call or a bingo card, for the game the TV is on right now */
+  async function thumbs(){
+    const n = $("tv-play"), L = (await Promise.all(["nfl", "nba"].map(lg => AR.api("scores", {league:lg}, 6e4).then(r => (r.games || []).filter(g => !off(g)).map(g => Object.assign({}, g, {lg}))).catch(() => [])))).flat(), on = L.filter(g => g.state === "in").sort((a, b) => heat(b) - heat(a))[0], next = L.filter(g => g.state === "pre" && !g.tbd && at(g) > AR.now()).sort((a, b) => at(a) - at(b))[0], g = on || next; if (!g) return;
+    const tile = (k, t, s, href) => { const a = h("a", "tvp__g tile--" + k, h("span", "tvp__gs", AR.sticker(k)), h("b", null, t), h("small", null, s)); a.href = href; return a; }, who = g.away.t + " at " + g.home.t;
+    n.replaceChildren(h("h2", null, on ? "The TV shows it. Your thumb plays it." : "While you wait"), h("div", "tvp__gg", on ? tile("call", g.lg === "nba" ? "Next 3 minutes" : "Call the drive", who + " is on", "/call?id=" + g.id + (g.lg === "nba" ? "&league=nba" : "")) : tile("streak", "Pick one line", "How many in a row?", "/streak"), tile("bingo", "Couch bingo", on ? "Half the card marks itself" : who + ", " + AR.short(g.starts), "/bingo?id=" + g.id + "&league=" + g.lg))); n.hidden = false;
+  }
+
   /* ---------- asking. Every job says how often. All of them stop while nobody can see the screen ---------- */
   /* The list and the close up of one game are two answers, seconds apart. Both are laid into the same list, and points never go back within a minute, so the screen has one truth. */
   const sum = g => (g.away.score || 0) + (g.home.score || 0), settle = (old, g, t) => { if (old && old.state !== "pre" && g.state !== "post" && sum(g) < sum(old) && t - (old.seen || 0) < 45e3) return old; g.seen = old && sum(old) === sum(g) ? old.seen || t : t; g.sat = old && old.sat !== undefined && old.spot === g.spot && old.poss === g.poss ? old.sat : sum(g); return g; };      /* sat: the points on the board when the ball got to this spot */
@@ -355,7 +362,7 @@
 
   /* ---------- which page is this: the show, or the note on a phone ---------- */
   function phone(){
-    const u = location.origin + "/tv" + (group ? "?g=" + encodeURIComponent(group) : code ? "?code=" + code : ""); $("tv-art").replaceChildren(tvSet()); own(u); $("tv-here").addEventListener("click", () => inHand(true)); $("tv-url").textContent = "joinexile.com/tv" + (group || code ? " and log in" : ""); if (code) $("tv-url").textContent = "joinexile.com/tv";
+    const u = location.origin + "/tv" + (group ? "?g=" + encodeURIComponent(group) : code ? "?code=" + code : ""); $("tv-art").replaceChildren(tvSet()); own(u); $("tv-here").addEventListener("click", () => inHand(true)); thumbs(); $("tv-url").textContent = "joinexile.com/tv" + (group || code ? " and log in" : ""); if (code) $("tv-url").textContent = "joinexile.com/tv";
     document.querySelectorAll("[data-how]").forEach(n => n.replaceChildren(sign(n.dataset.how)));
     $("tv-send").addEventListener("click", async () => { try { if (navigator.share){ await navigator.share({title:"Exile TV", text:"Open this on the laptop and put it on the TV.", url:u}); return; } } catch (e) { if (e && e.name === "AbortError") return; } try { await navigator.clipboard.writeText(u); AR.toast("Link copied. Paste it on the laptop."); } catch (_) { AR.toast("The address is joinexile.com/tv"); } });
   }

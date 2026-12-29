@@ -73,6 +73,7 @@
 .fv__mid{display:grid;justify-items:center;gap:6px;min-width:92px;text-align:center} .fv__per{font:italic 900 1rem/1 var(--disp);text-transform:uppercase} .fv__clk{font-size:1.5rem;color:var(--gold)}
 .fv__score.is-won .fv__who:first-child .fv__num,.fv__score.is-lost .fv__who--2 .fv__num{text-shadow:0 0 30px rgba(190,205,255,.95)} .fv__score.is-won .fv__who--2 .fv__num,.fv__score.is-lost .fv__who:first-child .fv__num{color:#7F8FD6}
 .fv__floor--game{display:grid;grid-template-rows:auto 1fr auto;height:clamp(390px,113vw,520px);padding:42% 8px 12px}
+.fv__ball{position:absolute;z-index:6;left:-17px;top:-17px;width:34px;height:34px;pointer-events:none} .fv__ball svg{display:block;width:100%;height:100%} .fv__in{position:absolute;z-index:5;width:64px;height:30px;margin:-15px 0 0 -32px;border-radius:50%;border:4px solid #FFD25E;pointer-events:none;animation:fvin .4s ease-out both} @keyframes fvin{from{transform:scale(.3);opacity:1}to{transform:scale(1.7);opacity:0}}
 .fv__team{position:relative;z-index:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px} .fv__team--1{padding:0 3%}
 .fv__p{position:relative;display:grid;justify-items:center;min-width:0;container-type:inline-size;animation:krise .4s var(--ease) backwards;animation-delay:calc(var(--i) * 60ms)} .fv__p .fv__art{width:100%;max-width:112px}
 .fv__pn{display:block;width:100%;margin-top:1px;text-align:center;text-shadow:0 2px 6px rgba(2,6,32,.9)} .fv__pn .big{--fs:1rem;--fit:81cqw;display:block;font-family:var(--num);font-weight:800;line-height:1.15;text-transform:uppercase}
@@ -151,5 +152,12 @@
 @media (max-width:599px) and (max-height:760px){
   .is-build:not(:has(.fv__spot.is-on)) .fv__bar{display:none} .fv__floor--big,.fv__stage.skel{height:clamp(150px,47vw,200px)} .fv__spot--0,.fv__spot--1{--w:min(66px,17.5vw);--y:52%} .fv__spot--2,.fv__spot--3{--w:min(60px,16vw);--y:20%} .fv__spot--4{--w:min(56px,15vw);--y:8%} .fv__want{font-size:.8rem}
 }
+/* the next daily game (today.js) comes from below: the bar that sends stands on top of it, not under it */
+@media (max-width:999px){body.has-tdb .is-done+.fv__sendbar:not([hidden]){position:sticky;bottom:calc(var(--tabs) + 78px);padding-top:0;padding-bottom:9px;background:none} body.has-tdb.ar .fv__sendbar .fun__say{margin:1px 0 -1px;font-size:1.08rem} body.has-tdb .fv__sendbar .fv__barin{padding:7px 9px 9px 12px}}
+/* Deal me five stands next to the league, so the first tap is there right away. A phone has only room for the i of How it works */
+.fv__top #fv-seg{margin-right:auto} .ar .fv__top .btn{gap:7px} .ar .fv__top .btn .ico{width:19px;height:19px} .ar .fv__top .fv__deal{padding:0 14px 0 11px;white-space:nowrap}
+.big-text .fv__top{flex-wrap:wrap} @media (max-width:599px){.fv__top{gap:8px} .ar .fv__top #fv-how{flex:none;width:46px;padding:0} .fv__top #fv-how span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}} @media (min-width:600px){.fv__top #fv-how .ico{display:none}} @media (min-width:1000px){.fv__top .fv__deal.is-go{display:none}} @media (max-width:379px){.ar .fv__top .fv__deal .ico{display:none} .ar .fv__top .fv__deal{padding:0 10px} .ar .fv__top .seg button{padding:0 11px}} @media (max-width:359px){.ar .fv__top .seg svg{display:none}}
+/* the whole floor over the tabs on a phone with its bars: both fives, the rim and the score */
+@media (max-width:599px) and (max-height:760px){.fv__floor--game{height:clamp(312px,calc(100dvh - 292px),441px);padding:clamp(104px,18dvh,150px) 8px 9px} .fv__floor--game .fv__p .fv__art{max-width:62px}}
 @media (prefers-reduced-motion:reduce){.is-build .fv__cols+.fv__row .fv__c .fv__j{animation:none!important}}
 .fv__hero .is-dare{margin:9px 0 0;padding-block:5px;border-radius:16px;line-height:1.2;white-space:normal}   /* from a card in the group chat: "Maya got 78. Beat it." */

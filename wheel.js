@@ -62,23 +62,28 @@
   }
 
   /* ---------- the physics. Everything in pegs: p is how many went by, v pegs a second, k the gap the pointer sits in ---------- */
-  const DRY = .07, PEG = .084, AIR = .22, SOFT = .5, HARD = 3.1, DT = 1 / 480, FLAP = 32;
+  const DRY = .07, PEG = .084, AIR = .5, SOFT = .5, HARD = 3.1, DT = 1 / 480, FLAP = 32;
   const W = {p:.5, v:0, k:0, P:12, c:.11, f:0, fv:0, on:false, live:false, hand:null, brk:0, t0:0};
   const still = (s, dt) => {      /* one small step. True when it has come to rest */
     let side = 0, d = 0; if (s.p > s.k + 1 - s.c){ side = 1; d = (s.p - s.k - 1 + s.c) / (2 * s.c); } else if (s.p < s.k + s.c){ side = -1; d = (s.k + s.c - s.p) / (2 * s.c); }
     const dry = DRY * s.P, F = -side * d * (PEG * s.P / s.c) * (s.v * side > 0 ? 1 : .4) - (AIR + (s.brk || 0)) * s.v; if (d > 0.001){ s.f = side * d * FLAP; s.fv = 0; } else { s.fv += (-2600 * s.f - 24 * s.fv) * dt; s.f += s.fv * dt; }
     if (s.v === 0){ if (Math.abs(F) <= dry) return true; s.v = (F - Math.sign(F) * dry) * dt; } else { const g = Math.sign(s.v), v = s.v + (F - g * dry) * dt; s.v = v * g <= 0 ? 0 : v; }
-    s.p += s.v * dt; if (s.p >= s.k + 1 + s.c){ s.k++; if (s.tick) s.tick(); } else if (s.p <= s.k - s.c){ s.k--; if (s.tick) s.tick(); } return false;
+    s.p += s.v * dt; if (s.p >= s.k + 1 + s.c){ s.k++; s.hi = 0; if (s.tick) s.tick(); } else if (s.p <= s.k - s.c){ s.k--; s.hi = 0; if (s.tick) s.tick(); } s.hi = Math.max(s.hi || 0, d); return false;
   };
   const at = (s, n) => Math.floor((((-(s.k + .5) / s.P) % 1) + 1) % 1 * n);                       /* which slice the pointer is on */
   const show = () => { spin.style.transform = "rotate(" + (W.p / W.P * 360).toFixed(3) + "deg)"; flap.style.transform = "rotate(" + (-W.f).toFixed(2) + "deg)"; const b = Math.max(0, Math.min(1, (Math.abs(W.v) / W.P - .75) / .7)); if (Math.abs(b - (W.b || 0)) > .02 || (!b && W.b)){ W.b = b; blur.style.opacity = b.toFixed(2); } };
-  let heard = 0; W.tick = () => { const t = performance.now(), r = Math.abs(W.v) / W.P; if (t - heard < 30) return; heard = t; snd("tick", {pitch:r < .3 ? .82 : 1 + Math.min(.5, r * .16), vol:r < .3 ? 1.5 : 1}); if (r < 1.1) AR.buzz(r < .25 ? 14 : 7); };
+  let heard = 0; W.tick = () => { const t = performance.now(), r = Math.abs(W.v) / W.P; W.slip = r; if (t - heard < 30) return; heard = t; snd("tick", {pitch:r < .3 ? .82 : 1 + Math.min(.5, r * .16), vol:r < .3 ? 1.5 : 1}); if (r < 1.1) AR.buzz(r < .25 ? 14 : 7); };
+  /* the sign over the wheel says in big letters what the pointer is on, as soon as an eye can follow. The camera goes in for the last turn, and the last peg gets its own words */
+  const sign = h("div", "wh__now"); sign.setAttribute("aria-hidden", "true"); let on = -2;
+  const slice = i => items[i].name !== undefined ? items[i].name : items[i].w.join(" "), tell = () => { const r = Math.abs(W.v) / W.P, i = r < .8 ? at(W, items.length) : -1; root.classList.toggle("is-near", r < .42); if (i !== on) board1(i, i < 0 ? "Round and round" : ""); };
+  const board1 = (i, t, end) => { on = i; const b = AR.big("wh__nowt", t || slice(i)); sign.className = "wh__now is-on" + (end ? " is-end" : "") + (i < 0 ? "" : " wh__now--" + shade(i)); sign.replaceChildren(el("small", null, mode === "spin" ? "For " + (cap(who()) || "the loser") : "The wheel says"), h("span", "wh__nowb", b), end ? el("em", null, end) : ""); };
+  const nearly = i => { const n = items.length, g = W.way || 1, up = at({k:W.k + g, P:W.P}, n), back = at({k:W.k - g, P:W.P}, n); return W.hi > .5 && up !== i ? "One peg away from " + slice(up) : W.slip < .1 && back !== i ? "It was nearly " + slice(back) : "No way out"; };
   let last = 0; const loop = t => {
     if (!W.on) return; let left = Math.min(.14, (t - last) / 1000 || .016), rest = false; last = t;
     if (W.drum){ W.v += (W.drum * W.P - W.v) * .05; W.p += W.v * left; while (W.p >= W.k + 1 + W.c){ W.k++; W.f = FLAP; W.fv = 0; W.tick(); } W.f *= .8; show(); return requestAnimationFrame(loop); }
     if (W.hand !== null){ W.fv += (-2600 * W.f - 24 * W.fv) * .004; show(); return requestAnimationFrame(loop); }
     for (; left > 0; left -= DT) if (still(W, DT)){ rest = true; if (Math.abs(W.f) < .3 && Math.abs(W.fv) < 8 || Math.abs(W.f) >= .3 && W.fv === 0) { W.on = false; break; } }
-    if (W.live && mode === "spin") mood(Math.abs(W.v) / W.P > .3 ? "panic" : "hope"); show(); if (rest && W.live){ W.live = false; landed(at(W, items.length)); } if (rest && !W.live && W.soft){ W.soft = false; if (Math.abs(W.p - W.p0) > .6) AR.toast("Too soft. Give it a real flick."); } if (W.on) requestAnimationFrame(loop);
+    if (W.live && mode === "spin") mood(Math.abs(W.v) / W.P > .3 ? "panic" : "hope"); show(); if (W.live && !rest) tell(); if (rest && W.live){ W.live = false; landed(at(W, items.length)); } if (rest && !W.live && W.soft){ W.soft = false; if (Math.abs(W.p - W.p0) > .6) AR.toast("Too soft. Give it a real flick."); } if (W.on) requestAnimationFrame(loop);
   };
   const wake = () => { if (W.on) return; W.on = true; last = performance.now(); requestAnimationFrame(loop); };
   const by = p => { W.p = p; while (W.p >= W.k + 1 + W.c){ W.k++; W.tick(); } while (W.p <= W.k - W.c){ W.k--; W.tick(); } const s = W.p > W.k + 1 - W.c ? 1 : W.p < W.k + W.c ? -1 : 0; if (s){ W.f = s * FLAP * (s > 0 ? W.p - W.k - 1 + W.c : W.k + W.c - W.p) / (2 * W.c); W.fv = 0; } else W.f *= .55; };      /* turned by hand */
@@ -89,13 +94,14 @@
   function go(turns){                                                                                /* turns a second, minus is backwards */
     if (busy || !ready()) return; busy = true; W.hand = null; W.soft = false; dim.classList.remove("is-on"); root.classList.remove("is-win"); root.classList.add("is-live"); const g = Math.sign(turns) || 1, v = g * Math.min(HARD, Math.max(SOFT, Math.abs(turns))) * (.94 + Math.random() * .12) * W.P; label(); say("The wheel is spinning."); shooed = false; snd("fly"); AR.buzz(20);
     if (AR.CALM.matches){ const e = ahead(W, v), full = Math.round((e.p - W.p) / W.P) * W.P; W.on = false; W.v = 0; W.p = e.p - (e.p - W.p - full); spin.style.transition = "none"; const from = W.p; W.p = e.p; W.k = e.k; W.f = 0; spin.style.transform = "rotate(" + from / W.P * 360 + "deg)"; void spin.offsetWidth; spin.style.transition = "transform .9s cubic-bezier(.2,.7,.2,1)"; spin.style.transform = "rotate(" + W.p / W.P * 360 + "deg)"; setTimeout(() => { spin.style.transition = ""; show(); landed(at(W, items.length)); }, 950); return; }
-    W.v = v; W.live = true; W.brk = 0; const t0 = W.t0 = performance.now(); setTimeout(() => { if (W.t0 === t0) label(); }, 900); wake();
+    W.v = v; W.way = g; W.live = true; W.brk = 0; $("main").classList.add("is-turning"); on = -2; tell(); const t0 = W.t0 = performance.now(); setTimeout(() => { if (W.t0 === t0) label(); }, 900); wake();
   }
   /* Nobody has to wait for a wheel. The brake throws its own dice first and then pulls as hard as it takes to stop there, so every slice has the same chance and nobody can aim.
      Not in the first second: that is the second half of a double tap */
   const canBrake = () => busy && W.live && !W.brk && performance.now() - W.t0 > 850;
   function brake(){ if (!canBrake()) return; const n = items.length, to = Math.floor(Math.random() * n); let b = 2; for (let i = 0; i < 90; i++){ b = i < 40 ? 1.4 + Math.random() * 3.4 : .45 + Math.random(); const s = {p:W.p, k:W.k, v:W.v, P:W.P, c:W.c, f:0, fv:0, brk:b}; for (let j = 0; j < 480 * 20 && !still(s, DT); j++); if (at(s, n) === to) break; } W.brk = b; snd("whistle"); AR.buzz([30, 20, 60]); say("You hit the brake."); hub.classList.remove("is-no"); void hub.offsetWidth; hub.classList.add("is-no"); label(); }
-  function landed(i){ W.brk = 0; label(); root.classList.remove("is-live"); root.classList.add("is-win"); const n = items.length; dim.style.background = `conic-gradient(from ${i * 360 / n}deg,transparent 0 ${360 / n}deg,rgba(4,8,38,.76) 0)`; dim.classList.add("is-on"); snd("pop"); AR.buzz([20, 50, 20]); mood(mode === "spin" ? "dead" : "happy"); if (mode === "spin") setTimeout(() => sentence(items[i]), 850); else setTimeout(() => chosen(items[i].name), 700); }
+  function landed(i){ W.brk = 0; label(); root.classList.remove("is-live"); root.classList.add("is-win"); const n = items.length, near = nearly(i); $("main").classList.add("is-turning"); board1(i, "", near); if (near !== "No way out") snd("crowd", {vol:.7}); dim.style.background = `conic-gradient(from ${i * 360 / n}deg,transparent 0 ${360 / n}deg,rgba(4,8,38,.76) 0)`; dim.classList.add("is-on"); snd("pop"); AR.buzz([20, 50, 20]); mood(mode === "spin" ? "dead" : "happy"); setTimeout(() => { calm1(); if (mode === "spin") sentence(items[i]); else chosen(items[i].name); }, 1450); }
+  const calm1 = () => { sign.classList.remove("is-on"); root.classList.remove("is-near"); $("main").classList.remove("is-turning"); };
 
   /* the finger. The wheel sticks to it, and leaves with the speed of its last tenth of a second, by the clock of the touches themselves (a slow phone hands them over late) */
   let grab = null, shooed = false, told1 = false; const where = e => { const r = root.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; return {a:Math.atan2(y, x) / TAU, r:Math.hypot(x, y) / r.width}; };
@@ -228,9 +234,9 @@
   /* ---------- which machine ---------- */
   const SUB = {spin:matchMedia("(hover:hover) and (min-width:1000px)").matches ? "Last place spins. Flick it, or hit space." : "Last place spins. Flick it hard.", names:"Pick one, or draw the draft order.", excuse:"Lost a pick? It was not your fault."};
   function set(m){
-    if (busy || pulled){ AR.toast("Wait for the wheel."); return; } if (paperBox.open) paperBox.close(); document.body.classList.remove("has-order"); mode = m; final = null; $("main").classList.remove("is-lot"); $("wh-seg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m))); $("wh-sub").textContent = SUB[m]; document.querySelector(".wh").dataset.m = m; W.on = false; W.v = 0; dim.classList.remove("is-on"); root.classList.remove("is-win", "is-live");
+    if (busy || pulled){ AR.toast("Wait for the wheel."); return; } if (paperBox.open) paperBox.close(); document.body.classList.remove("has-order"); mode = m; final = null; calm1(); $("main").classList.remove("is-lot"); $("wh-seg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.m === m))); $("wh-sub").textContent = SUB[m]; document.querySelector(".wh").dataset.m = m; W.on = false; W.v = 0; dim.classList.remove("is-on"); root.classList.remove("is-win", "is-live");
     if (m === "excuse"){ $("wh-ask").hidden = true; $("wh-stage").replaceChildren(machine()); told(); return; }
-    AR.fill("wh-ask", ...(m === "spin" ? askSpin() : askNames())); const again = m === "spin" ? h("div", "wh__two", AR.btnIco("dice", "New wheel", "btn btn--small btn--ghost", () => { if (!busy) deal(); }), AR.btnIco("plus", "Add your own", "btn btn--small btn--ghost", own)) : h("div", "wh__two is-one"); again.querySelectorAll("button").forEach(b => { b.dataset.idle = ""; }); row = again; rowDraw();
+    AR.fill("wh-ask", ...(m === "spin" ? askSpin() : askNames()), sign); const again = m === "spin" ? h("div", "wh__two", AR.btnIco("dice", "New wheel", "btn btn--small btn--ghost", () => { if (!busy) deal(); }), AR.btnIco("plus", "Add your own", "btn btn--small btn--ghost", own)) : h("div", "wh__two is-one"); again.querySelectorAll("button").forEach(b => { b.dataset.idle = ""; }); row = again; rowDraw();
     $("wh-stage").replaceChildren(h("div", "wh__hang", root), h("div", "wh__base", spinBtn, again)); mood("hope"); if (m === "spin") deal(); else named();
   }
   $("wh-seg").addEventListener("click", e => { const b = e.target.closest("button"); if (b && b.dataset.m !== mode){ AR.buzz(8); set(b.dataset.m); } });

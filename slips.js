@@ -2,11 +2,12 @@
    Two views: the board (every line that is up, NFL and NBA) and my slips (paper tickets that fill up live).
    The board comes from the function "knockout". Coins and slips come from AR.arcade: the server for players with a login, this device for everybody else.
    A slip travels in a link, /slips?copy=f26w16-1a-m12b.b261227-3a&from=Maya (board, then line and side), and whoever opens it can tail it
-   (same picks) or fade it (every side turned around). Links from before (?s=<board>.<line>.<a|b>,...) still open. */
+   (same picks) or fade it (every side turned around). Links from before (?s=<board>.<line>.<a|b>,...) still open.
+   The board can be a pile as well: "Swipe" deals its lines one big card at a time (deck.js), left is over, right is under, the slip stays where it is. */
 (function(){
   "use strict";
   const {$, el} = EX, {h, btn, ico} = AR, PAYS = AR.PAYS, MAX = 6, MIN = 2, CHIPS = [10, 50, 100, 250, 500], TOP = 500, LAP = matchMedia("(min-width:1000px)"), KEEP = "slips_tray", BOOK = "slips_open";
-  const S = {all:[], by:new Map(), league:"all", stat:"", game:"", q:"", sort:"", picks:[], stake:100, coins:null, view:"board", mine:null, blocks:[], at:0, shown:0, busy:false, up:false};
+  const S = {all:[], by:new Map(), league:"all", stat:"", game:"", q:"", sort:"", picks:[], stake:100, coins:null, view:"board", mine:null, blocks:[], at:0, shown:0, busy:false, up:false, way:AR.store.get("slips_way") || "all"};
   const STATS = [["points", "Points"], ["rebounds", "Rebounds"], ["assists", "Assists"], ["threes", "Threes"], ["points + rebounds + assists", "Pts + reb + ast"], ["passing yards", "Pass yards"], ["TD passes", "Pass TDs"], ["rushing yards", "Rush yards"], ["receiving yards", "Rec yards"], ["catches", "Catches"], ["rushing + receiving yards", "Rush + rec yards"], ["kicking points", "Kick points"], ["total", "Totals"], ["spread", "To win"]];
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s, statOf = l => l.kind === "prop" ? l.what : l.kind, plain = s => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const tidy = n => String(n || "").replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, ""), lastName = l => { const w = tidy(l.who || l.label), k = w.indexOf(" "); return l.kind === "total" ? (l.teams || []).join(" @ ") || w : l.kind === "spread" || k < 0 ? w : w.slice(k + 1); };
@@ -70,7 +71,7 @@
 
   /* ---------- the feed: cards in groups by start time, drawn a few at a time so a phone stays smooth ---------- */
   const today = iso => { const d = new Date(iso), n = new Date(AR.now()); return d.toDateString() === n.toDateString() ? (d.getHours() >= 17 ? "Tonight" : "Today") + " " + AR.time(iso) : AR.when(iso); };
-  const card = (l, i) => { const c = AR.card(l, {key:l.k, side:picked(l), i:i || 0, pick, wide:l.wide, sideOf:() => picked(l)}); const v = AR.view(l), at = l.kind === "total" || !v.mine ? -1 : v.t.indexOf(v.mine), foe = at < 0 ? "" : (at ? "vs " : "at ") + ART.team(v.t[at ? 0 : 1], v.g).nick; c.querySelector(".kc__vs").textContent = S.sort ? (foe ? foe + " · " : "") + v.at : foe || (l.kind === "total" ? "The whole game" : v.vs); return c; };      /* when it starts is the title over the cards. Only a sorted list has games of all times, there every card says it */
+  const card = (l, i) => { const c = AR.card(l, {key:l.k, side:picked(l), i:i || 0, pick, wide:l.wide, sideOf:() => picked(l)}); const v = AR.view(l), at = l.kind === "total" || !v.mine ? -1 : v.t.indexOf(v.mine), foe = at < 0 ? "" : (at ? "vs " : "at ") + ART.team(v.t[at ? 0 : 1], v.g).nick; c.querySelector(".kc__vs").textContent = S.sort || l.mix ? (foe ? foe + " · " : "") + (S.sort ? v.at : AR.time(l.starts)) : foe || (l.kind === "total" ? "The whole game" : v.vs); return c; };      /* when it starts is the title over the cards. Only a sorted list has games of all times, there every card says it */
   /* when new lines come up: the server makes them from 10 am in New York on */
   const up_ = () => { const t = Date.parse(AR.nextDay()) + 6 * 36e5; return AR.rest() || "New ones come up " + AR.near(new Date(t - AR.now() > 864e5 ? t - 864e5 : t).toISOString(), true) + "."; };
   /* From the last tip off until the next morning every line is closed. Nobody came for a wall of grey cards: first when new ones come up, then something to do until then. The closed ones wait behind a button */
@@ -79,22 +80,44 @@
     const men = [...new Map(S.all.filter(l => l.kind === "prop" && l.card).map(l => [l.card.pid || l.who, AR.view(l)])).values()].slice(0, 7), line = h("span", "dusk__r", ...men.map(v => h("i", "", ART.jersey(v.mine, v.no, v.g)))); line.setAttribute("aria-hidden", "true");      /* tonight's shirts hang on the line, the lights are out */
     const n = none("slips", on ? "The games are on" : hr > 16 || hr < 5 ? "That's it for tonight" : "You're early", "Every line is closed. " + up_(), linkTo(on ? "/call" : "/games", on ? "Play along live" : "Today's games"), btn(on ? "See how it goes" : "See how they went", "btn btn--ghost", () => { S.peek = true; rails(); feed(); })); n.classList.add("is-dusk"); if (men.length > 3) n.prepend(line); return n;
   }
+  /* ---------- one at a time: the lines of the feed as a pile of big cards (deck.js). It is loaded when somebody taps "Swipe", and the phone remembers who likes it ---------- */
+  let dk = null, got = null, keyed = false; const page = $("duo").parentNode, deal = back => { if (dk) dk.sync(back === undefined ? null : back); };
+  const cards_ = () => window.DECK ? Promise.resolve() : got || (got = new Promise((ok, no) => { const c = el("link"), s = el("script"); let n = 0; c.rel = "stylesheet"; c.href = "/deck.css"; s.src = "/deck.js"; c.onload = s.onload = () => { if (++n === 2) ok(); }; c.onerror = s.onerror = () => { got = null; no(new Error("The cards did not load. Tap it once more.")); }; document.head.append(c, s); }));
+  /* Stars first, everybody once before anybody comes twice, and never the same game two times in a row: a slip needs two games */
+  function order(list){
+    if (S.sort) return list; const men = new Map(), turn_ = new Map(), L = list.slice().sort((a, b) => DECK.fame(b) - DECK.fame(a)); L.forEach(l => { const k = l.kind === "prop" ? l.who : l.gk + l.kind, n = men.get(k) || 0; men.set(k, n + 1); turn_.set(l, n); }); L.sort((a, b) => turn_.get(a) - turn_.get(b)); const out = []; while (L.length){ const last = out[out.length - 1], i = last ? L.slice(0, 9).findIndex(l => l.gk !== last.gk) : 0; out.push(L.splice(Math.max(0, i), 1)[0]); } return out;
+  }
+  const gone_ = () => { const men = new Set(S.picks.filter(p => p.l.kind === "prop").map(p => p.l.who + p.l.game)); return new Set(S.all.filter(l => picked(l) || (l.kind === "prop" && men.has(l.who + l.game))).map(l => l.k)); };      /* one pick a player: when he is on the slip, his other lines stay in the box */
+  function pile(live){
+    const first = !AR.store.get("slips_swiped"); AR.store.set("slips_swiped", 1); S.blocks = []; S.at = 0;
+    if (!keyed){ keyed = true; document.addEventListener("keydown", e => { if (!dk || !dk.isConnected || S.view !== "board" || AR.open() || document.activeElement !== document.body || !/^Arrow(Left|Right)$/.test(e.key) || e.altKey || e.ctrlKey || e.metaKey) return; e.preventDefault(); dk.dispatchEvent(new KeyboardEvent("keydown", {key:e.key, cancelable:true})); }); }      /* on a laptop the arrows work without a click first */
+    dk = DECK.make({lines:order(live), sorted:true, key:l => l.k, need:MAX, mine:() => S.picks.map(p => ({l:p.l.k, s:p.s})), taken:gone_, pick, drop:l => off(l), all:() => way("all"), dice:surprise, lock:() => next().go(), own:false, nudge:first, end:enough}); const box = $("feed"); box.replaceChildren(dk); box.removeAttribute("aria-busy");
+  }
+  /* what lies there when nobody is left to pick: six are on the slip, or the pile is empty */
+  function enough(why){
+    const all = !S.stat && !S.game && !S.q && !S.sort && S.league === "all", x = why === "full" ? h("div", "dkx is-full", h("span", "dkx__f", ...S.picks.map((p, i) => { const v = AR.view(p.l), n = h("i", null, p.l.kind === "prop" && v.mine ? ART.jersey(v.mine, v.no, v.g) : ART.mark(v.mine || v.t[0], v.g)); AR.dye(n, v.mine || v.t[0], v.g); n.style.setProperty("--i", i); n.style.setProperty("--n", i - (S.picks.length - 1) / 2); return n; })), el("b", "dkx__x n", PAYS[MAX] + "x"), el("h2", null, "Six deep."), el("p", null, "All six have to hit. No pressure."), LAP.matches ? null : btn("Look it over", "btn btn--ghost", () => entry())) : h("div", "dkx", STK.empty(all ? "slips" : "search"), el("h2", null, "That's everybody"), el("p", null, all ? "No more lines tonight. Lock it in or start over." : "Nobody else fits what you picked up there."), btn(all ? "See them all" : "Show everybody", "btn btn--ghost", () => { if (all){ way("all"); return; } S.q = S.stat = S.game = S.sort = ""; S.league = "all"; filters(); again(); })); return x;
+  }
+  function way(v){
+    const go = () => { S.way = v; AR.store.set("slips_way", v); AR.snd("flip"); buzz(8); feed(); tray(); const f = document.querySelector(v === "deck" ? "#feed .dk__b" : "#feed .kc__top"); scrollTo({top:v === "deck" && !LAP.matches ? 0 : Math.max(0, scrollY + $("board").getBoundingClientRect().top - 84), behavior:"instant"}); if (f) f.focus({preventScroll:true}); };
+    if (v === "deck") cards_().then(go, e => AR.toast(e.message)); else go();
+  }
   function feed(){
     const night = S.all.length > 0 && !S.peek && !S.stat && !S.game && !S.q && !S.sort && !S.all.some(open_); [$("slf"), $("find"), $("dice")].forEach(n => n.classList.toggle("is-none", !S.all.length || night)); $("duo").classList.toggle("is-night", night);
     const list = S.all.filter(l => fits(l) && (!S.sort || (open_(l) && form(l)))), team = l => l.kind === "prop" ? 0 : 1, live = list.filter(open_).sort((a, b) => a.at - b.at || team(a) - team(b) || a.no - b.no), shut = list.filter(l => !open_(l)).sort((a, b) => a.at - b.at || a.no - b.no), groups = [], plainView = !S.stat && !S.game && !S.q && !S.sort;
     if (S.sort && live.length){ const w = S.sort === "hot" ? 1 : -1, f = new Map(live.map(l => [l, form(l)])); groups.push({at:0, title:SORT[S.sort][1], list:live.sort((a, b) => w * (f.get(b).up - f.get(a).up) || w * (f.get(b).by - f.get(a).by) || a.no - b.no)}); }      /* who is hot, or cold, against his own number */
     else live.forEach(l => { const g = groups[groups.length - 1]; if (g && g.at === l.at) g.list.push(l); else groups.push({at:l.at, iso:l.starts, list:[l]}); }); if (shut.length && !night) groups.push({shut:true, list:shut});
-    S.blocks = []; let n = 0; groups.forEach((g, i) => { S.blocks.push({hd:g, first:!i}); g.list.forEach((l, k) => { l.wide = g.list.length % 2 === 1 && k === g.list.length - 1; S.blocks.push({l}); n++; if (plainView && n === 4) S.blocks.push({x:LAP.matches ? "both" : "penny"}); if (plainView && !LAP.matches && n === 10) S.blocks.push({x:"run"}); }); });
+    if (LAP.matches) for (let i = 0; i < groups.length - 1; i++){ const a = groups[i], b = groups[i + 1]; if (a.iso && b.iso && a.list.length < 4 && a.at - AR.now() > 36e5 && new Date(a.iso).toDateString() === new Date(b.iso).toDateString()){ a.list = a.list.concat(b.list); a.mix = true; groups.splice(i + 1, 1); i--; } }      /* a laptop has four in a row: two games of the same evening share it, and every card says when */
+    S.blocks = []; let n = 0; groups.forEach((g, i) => { S.blocks.push({hd:g, first:!i}); g.list.forEach((l, k) => { l.mix = !!g.mix; l.wide = g.list.length % 2 === 1 && k === g.list.length - 1; S.blocks.push({l}); n++; if (plainView && n === 4) S.blocks.push({x:LAP.matches ? "both" : "penny"}); if (plainView && !LAP.matches && n === 10) S.blocks.push({x:"run"}); }); });
     if (plainView && n && n < 4) S.blocks.push({x:LAP.matches ? "both" : "penny"}); if (plainView && !LAP.matches && n && n < 10) S.blocks.push({x:"run"}); S.at = 0; S.grid = null; const box = $("feed"); box.replaceChildren(); box.removeAttribute("aria-busy");
     const dry = S.league !== "all" && plainView && !live.length && S.all.some(open_), off = S.league.toUpperCase(), on = off === "NBA" ? "NFL" : "NBA";      /* the league this phone likes has nothing left to tap: say so, and show the way */
-    [$("stats").parentNode, $("more")].forEach(n => n.classList.toggle("is-none", !S.all.length || dry)); if (dry) box.append(h("div", "slgo pan pan--flat", h("div", null, el("h3", null, shut.length ? off + " lines are closed" : "No " + off + " lines right now"), el("p", null, (shut.length ? "Every game has started. " : AR.off(S.league) ? AR.off(S.league) + " " : "Back on the next game day. ") + "The " + on + " is still open.")), btn("Show " + on, "btn is-go", () => { S.league = on.toLowerCase(); filters(); rails(); feed(); })));
+    [$("stats").parentNode, $("more")].forEach(n => n.classList.toggle("is-none", !S.all.length || dry)); dk = null; const swipe = S.way === "deck" && !!window.DECK && live.length > 0; page.classList.toggle("is-deck", swipe && S.view === "board"); if (swipe){ pile(live); full(); tray(); return; } if (dry) box.append(h("div", "slgo pan pan--flat", h("div", null, el("h3", null, shut.length ? off + " lines are closed" : "No " + off + " lines right now"), el("p", null, (shut.length ? "Every game has started. " : AR.off(S.league) ? AR.off(S.league) + " " : "Back on the next game day. ") + "The " + on + " is still open.")), btn("Show " + on, "btn is-go", () => { S.league = on.toLowerCase(); filters(); rails(); feed(); })));
     else if (night) box.append(dusk());
     else if (!list.length) box.append(!S.all.length ? none("slips", "No lines are up right now", up_() + " Play something else until then.", linkTo("/games", "All games")) : none("search", S.q ? "Nobody called " + S.q + " on the board" : "Nothing here right now", S.q ? "Try a last name or a team." : "Try another stat or another game.", btn("Show everything", "btn is-go", () => { S.q = S.stat = S.game = S.sort = ""; S.league = "all"; filters(); rails(); feed(); })));
     full(); more(12); pull();
   }
   function more(n){
     while (n > 0 && S.at < S.blocks.length){
-      const b = S.blocks[S.at++]; if (b.hd){ const g = b.hd, c = b.first && g.iso && g.at - AR.now() < 36e5 ? h("span", "slleft", "Starts in ", AR.count(el("b", "n"), g.iso, () => { const t = c.closest(".slhd"); c.remove(); if (t) t.firstChild.textContent = "Closed"; tick(true); })) : null; S.grid = el("div", "kgrid"); $("feed").append(h("div", "hd slhd", g.title ? h("h2", "slhd__s", SIGN[SORT[S.sort][0]](), g.title) : el("h2", null, g.shut ? "Closed" : today(g.iso)), h("span", "slhd__n", c, el("span", null, AR.plural(g.list.length, "line")), g.title ? btn("Clear", "linkbtn", () => { S.sort = ""; again(); }) : null)), S.grid); }
+      const b = S.blocks[S.at++]; if (b.hd){ const g = b.hd, c = b.first && g.iso && g.at - AR.now() < 36e5 ? h("span", "slleft", "Starts in ", AR.count(el("b", "n"), g.iso, () => { const t = c.closest(".slhd"); c.remove(); if (t) t.firstChild.textContent = "Closed"; tick(true); })) : null; S.grid = el("div", "kgrid"); $("feed").append(h("div", "hd slhd" + (b.first && !g.shut ? " has-sw" : ""), g.title ? h("h2", "slhd__s", SIGN[SORT[S.sort][0]](), g.title) : el("h2", null, g.shut ? "Closed" : g.mix ? today(g.iso).replace(" ", " from ") : today(g.iso)), h("span", "slhd__n", c, el("span", null, AR.plural(g.list.length, "line")), g.title ? btn("Clear", "linkbtn", () => { S.sort = ""; again(); }) : null, b.first && !g.shut ? AR.btnIco("cards", "Swipe", "btn btn--small btn--ghost slsw_" + (AR.store.get("slips_swiped") ? "" : " is-new"), () => way("deck")) : null)), S.grid); }
       else if (b.x){ const x = b.x === "penny" ? penny() : b.x === "run" ? run() : both(); if (x) S.grid.append(x); }
       else { const c = card(b.l, S.shown++ % 12); c.classList.add("is-rise"); S.grid.append(c); n--; }
     }
@@ -112,7 +135,7 @@
   const save = () => AR.store.set(KEEP, {p:S.picks.map(p => [p.l.k, p.s]), stake:S.stake}), games = () => new Set(S.picks.map(p => p.l.game)).size;
   function pick(l, s, from){
     const at = S.picks.findIndex(p => p.l.k === l.k); if (at < 0 && !open_(l)){ AR.toast(l.label + " is closed. Pick another one."); return; }
-    const src = from ? from.querySelector(".pic .art") : null; let old = null;
+    const src = from ? from.querySelector(from.classList.contains("dkc") ? ".pic" : ".pic .art") : null; let old = null;
     if (at >= 0 && S.picks[at].s === s){ off(l); return; }
     if (at >= 0) S.picks[at].s = s;
     else {
@@ -121,14 +144,14 @@
       else if (S.picks.length >= MAX){ AR.toast("6 is the most. Take one off first."); buzz([20, 40, 20]); shake(); return; }
       else S.picks.push({l, s});
     }
-    buzz(12); const more2 = at < 0 && !old, n0 = S.picks.length; S.fresh = l; save(); tray(); if (old) redraw(old); redraw(l); full(); const seat = document.querySelector("#tray .kslot[data-l=\"" + l.k + "\"]"); if (more2 && src && n0) AR.fly(src.isConnected ? src : [...document.querySelectorAll("#feed .kc.is-on")].filter(c => c.dataset.l === l.k).map(c => c.querySelector(".pic .art"))[0], seat);      /* the card was drawn again a moment ago: his shirt leaves from the new one. The first one comes up with the slip itself */ if (more2 && n0 === MAX) AR.toast("Six deep. This one pays 40x.");
+    buzz(12); const more2 = at < 0 && !old, n0 = S.picks.length; S.fresh = l; save(); tray(); if (old) redraw(old); redraw(l); full(); deal(); const seat = document.querySelector("#tray .kslot[data-l=\"" + l.k + "\"]"); if (more2 && src && n0) AR.fly(src.isConnected ? src : [...document.querySelectorAll("#feed .kc.is-on")].filter(c => c.dataset.l === l.k).map(c => c.querySelector(".pic .art"))[0], seat);      /* the card was drawn again a moment ago: his shirt leaves from the new one. The first one comes up with the slip itself */ if (more2 && n0 === MAX && !dk) AR.toast("Six deep. This one pays 40x.");
   }
-  function off(l){ S.picks = S.picks.filter(p => p.l.k !== l.k); S.fresh = null; buzz(8); save(); tray(); redraw(l); full(); }
+  function off(l){ S.picks = S.picks.filter(p => p.l.k !== l.k); S.fresh = null; buzz(8); save(); tray(); redraw(l); full(); deal(l.k); }
   const shake = () => { const n = document.querySelector("#tray .kslots"); if (n){ n.classList.remove("is-no"); void n.offsetWidth; n.classList.add("is-no"); } };
   /* A whole slip at once: from Penny, from the dice, from a friend. */
   function fill(list, say, from){
     const was = S.picks.slice(), ok = list.filter(p => p.l && open_(p.l)).slice(0, MAX); if (!ok.length){ AR.toast("Those games have started. Pick your own."); return false; }
-    S.picks = ok.map(p => ({l:p.l, s:p.s})); S.fresh = null; save(); view("board"); tray(); was.concat(S.picks).forEach(p => redraw(p.l)); full(); buzz([12, 30, 12]);
+    S.picks = ok.map(p => ({l:p.l, s:p.s})); S.fresh = null; save(); view("board"); tray(); was.concat(S.picks).forEach(p => redraw(p.l)); full(); deal(); buzz([12, 30, 12]);
     if (from) from.querySelectorAll(".mc:not(.is-shut) .pic .art").forEach((a, i) => setTimeout(() => AR.fly(a, document.querySelectorAll("#tray .kslot.is-on")[i]), i * 90));
     if (!S.hush) AR.toast(ok.length < list.length ? ok.length + " of " + list.length + " are still open. " + say : say); return true;
   }
@@ -138,7 +161,7 @@
   function same(){ const k = p => p.map(x => x.b + "." + x.l + "." + x.s).sort().join(); const me = k(S.picks.map(p => ({b:p.l.bd, l:p.l.id, s:p.s}))); return !!(S.mine && S.mine.open || []).some(x => k(x.picks) === me); }
   /* What the big button says and does right now. The tray and the slip up close ask the same thing. */
   function next(){
-    const n = S.picks.length, r = S.mine && S.mine.refill, no = (word, hint) => ({word, hint, ready:false, go:place}); if (S.busy) return no("Printing", ""); if (!n) return {word:"Surprise me", ready:true, go:surprise, hint:"Tap over or under on 2 to 6 players."};
+    const n = S.picks.length, r = S.mine && S.mine.refill, no = (word, hint) => ({word, hint, ready:false, go:place}); if (S.busy) return no("Printing", ""); if (!n) return dk && !LAP.matches ? {word:"Pick 2 to 6", ready:true, go:() => dk.hey(), hint:""} : {word:"Surprise me", ready:true, go:surprise, hint:"Tap over or under on 2 to 6 players."};
     if (n < MIN) return no("Pick 1 more", "Two picks pay 3x. Six pay 40x."); if (games() < 2) return no("Add another game", "These are all from one game. Add a pick from another one.");
     if (S.coins !== null && S.coins < 10) return r && r.can ? {word:"Get " + r.coins + " free coins", ready:true, go:refill, hint:"You are out of coins. Here is a fresh start."} : no("Out of coins", (S.mine && S.mine.open || []).length ? "Coins come back when a slip hits, or on Monday." : "More free coins tomorrow.");
     return same() ? no("Already in", "You have this exact slip in. Change one pick.") : {word:"Lock it in", ready:true, go:place, hint:n < MAX ? "One more pick makes it " + PAYS[n + 1] + "x." : "The biggest slip there is."};
@@ -153,10 +176,10 @@
     [...seats.children].forEach((x, i) => { if (i < n) return; if (i > Math.max(n, 1)) x.classList.add("is-far"); if (i === n) x.classList.add("is-next"); x.firstChild.textContent = i ? PAYS[i + 1] + "x" : "1"; const t = x.querySelector(".kslot__t"); if (t) t.textContent = i === n ? "Tap over or under" : "Pays " + PAYS[i + 1] + "x"; });
     if (!LAP.matches) S.picks.forEach((p, i) => seats.children[i].setAttribute("aria-label", AR.say(p.l, p.s) + ". Open your slip")); box.dataset.n = n; near();
     box.querySelector(".kbar__h .n").replaceWith(purse); const up1 = n && box.classList.contains("is-empty"); box.className = "kbar" + (n ? "" : " is-empty") + (ready && n ? " is-ready" : "") + (up1 ? " is-up" : ""); const lock = $("lock");
-    if (!n){ lock.replaceChildren(ico("dice"), "Surprise me"); lock.classList.remove("is-go"); } else if (ready && go === place) lock.replaceChildren(el("b", null, word), h("small", null, AR.num(st) + " to win ", el("span", "js-win", AR.num(win))));
+    if (!n){ lock.classList.remove("is-go"); if (dk && !LAP.matches) lock.classList.add("is-tease"); else lock.replaceChildren(ico("dice"), "Surprise me"); } else if (ready && go === place) lock.replaceChildren(el("b", null, word), h("small", null, AR.num(st) + " to win ", el("span", "js-win", AR.num(win))));
     if (m && win !== was.win){ const w = lock.querySelector(".js-win"); if (w) AR.roll(w, was.win, win, v => AR.num(Math.round(v))); } if (m > was.m && S.ready) jump(box.querySelector(LAP.matches ? ".lad .is-top b" : ".slx__m"), m); S.was = {m, win}; S.fresh = null;
     if (hadL){ const b = [...box.querySelectorAll(".kslot.is-on")].find(x => x.dataset.l === hadL) || box.querySelector(".kslot.is-on") || lock; b.focus({preventScroll:true}); } else if (had && had.id === "lock") lock.focus({preventScroll:true});
-    if (S.purse) S.purse.setAttribute("aria-label", (S.coins === null ? "Your" : AR.num(S.coins)) + " coins. See my slips"); document.body.classList.toggle("has-tray", !box.hidden && (n > 0 || LAP.matches)); document.querySelectorAll(".js-coins").forEach(x => { if (S.coins !== null && !x.dataset.go) x.textContent = AR.num(S.coins); });
+    if (S.purse) S.purse.setAttribute("aria-label", (S.coins === null ? "Your" : AR.num(S.coins)) + " coins. See my slips"); document.body.classList.toggle("has-tray", !box.hidden && (n > 0 || !!dk || LAP.matches)); document.querySelectorAll(".js-coins").forEach(x => { if (S.coins !== null && !x.dataset.go) x.textContent = AR.num(S.coins); });
   }
   /* One more pick and it pays more: the new number jumps out of the slip, and the phone ticks along. Six picks get the big one */
   function jump(at, m){
@@ -187,13 +210,13 @@
     if (S.busy) return; const late = S.picks.filter(p => p.gone || !open_(p.l)); if (late.length){ sweep(); return; }
     const st = stakeNow(), sent = S.picks.slice(); S.busy = true; tray();
     try {
-      const r = await AR.arcade("slip", {picks:sent.map(p => ({b:p.l.bd, l:p.l.id, s:p.s})), stake:st, name:AR.store.get("ko_name") || undefined}), was = S.coins; S.coins = r.coins; S.picks = []; S.busy = false; S.was = null; save(); tray(); sent.forEach(p => redraw(p.l)); full(); coins(was, r.coins); if (r.slip) note(r.slip.id); const t = $("toast"); if (t) t.classList.remove("is-on");
+      const r = await AR.arcade("slip", {picks:sent.map(p => ({b:p.l.bd, l:p.l.id, s:p.s})), stake:st, name:AR.store.get("ko_name") || undefined}), was = S.coins; S.coins = r.coins; S.picks = []; S.busy = false; S.was = null; save(); tray(); sent.forEach(p => redraw(p.l)); full(); deal(); coins(was, r.coins); if (r.slip) note(r.slip.id); const t = $("toast"); if (t) t.classList.remove("is-on");
       printed(r.slip, r.badges || []); mine().catch(() => {});
     } catch (e){ S.busy = false; tray(); shake(); AR.toast(calm(e), true); if (/gone|started|closed/i.test(e.message)) refresh(); }
   }
   const calm = e => e.status === 404 ? "Slips open soon. Nothing was taken." : e.message;
   /* A pick whose game started, or whose line was pulled, comes off by itself. */
-  function sweep(){ const late = S.picks.filter(p => p.gone || !open_(p.l)); if (!late.length) return; S.picks = S.picks.filter(p => !late.includes(p)); save(); tray(); late.forEach(p => redraw(p.l)); full(); AR.toast(late.length === 1 ? lastName(late[0].l) + " just closed, so we took it off." : late.length + " picks just closed, so we took them off."); }
+  function sweep(){ const late = S.picks.filter(p => p.gone || !open_(p.l)); if (!late.length) return; S.picks = S.picks.filter(p => !late.includes(p)); save(); tray(); late.forEach(p => redraw(p.l)); full(); deal(); AR.toast(late.length === 1 ? lastName(late[0].l) + " just closed, so we took it off." : late.length + " picks just closed, so we took them off."); }
   async function refill(){ try { const r = await AR.arcade("refill"), was = S.coins; S.coins = r.coins; if (S.mine) S.mine.refill = r.refill; AR.boom({title:"200 back", text:"Flat broke happens to everybody. Go again.", art:[STK.coins(20)]}); coins(was, r.coins); tray(); if (S.view === "mine") drawMine(); } catch (e){ AR.toast(calm(e), true); } }
   function coins(a, b){ document.querySelectorAll(".js-coins").forEach(n => { if (a === null || a === b){ n.textContent = AR.num(b); return; } n.dataset.go = 1; AR.roll(n, a, b, v => AR.num(Math.round(v))); setTimeout(() => { delete n.dataset.go; n.textContent = AR.num(S.coins); }, 800); }); }
 
@@ -379,7 +402,7 @@
   }
   const seat = () => { $("find").hidden = !LAP.matches || S.view === "mine"; };
   function view(v, push){
-    if (S.view === v && !push) return; S.view = v; const m = v === "mine"; $("board").hidden = m; $("own").hidden = !m; $("tray").hidden = m; $("side").hidden = true; seat(); $("duo").classList.toggle("is-mine", m); document.body.classList.toggle("has-tray", !m && S.picks.length > 0); $("dice").hidden = m; document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    if (S.view === v && !push) return; S.view = v; const m = v === "mine"; $("board").hidden = m; $("own").hidden = !m; $("tray").hidden = m; $("side").hidden = true; seat(); $("duo").classList.toggle("is-mine", m); document.body.classList.toggle("has-tray", !m && (S.picks.length > 0 || !!dk)); page.classList.toggle("is-deck", !m && !!dk); $("dice").hidden = m; document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
     try { history.replaceState(null, "", location.pathname + location.search + (m ? "#mine" : "")); } catch (_) {} if (m){ if (S.mine) drawMine(); else { $("own").replaceChildren(h("div", "skel slsk slsk--bank"), h("div", "skel slsk slsk--tkt")); if (!S.asking) mine().catch(lost); } if (scrollY > 8) scrollTo({top:0, behavior:"instant"}); } else pull(); ride();
   }
   const lost = e => { if (S.purse && S.coins === null) S.purse.hidden = true; if (S.view === "mine") AR.fill("own", none("oops", e.status === 404 ? "Not open yet" : "That did not load", e.status === 404 ? "Slips open soon. The board is up already." : e.message, btn("Try again", "btn is-go", () => mine().catch(lost)))); };
@@ -448,7 +471,7 @@
   }
   let beat = 0; const shutBy = new Set();
   function tick(now){
-    if (document.hidden) return; let turned = false; S.all.forEach(l => { if (!open_(l) && !shutBy.has(l.k)){ shutBy.add(l.k); if (S.ready){ redraw(l); turned = true; } } }); if (turned){ sweep(); rails(); }
+    if (document.hidden) return; let turned = false; S.all.forEach(l => { if (!open_(l) && !shutBy.has(l.k)){ shutBy.add(l.k); if (S.ready){ redraw(l); turned = true; } } }); if (turned){ sweep(); rails(); if (dk) feed(); }
     if (now === true) return; beat++; const live = S.mine && S.mine.open.some(x => x.picks.some(p => p.hit === null && Date.parse(p.starts) <= AR.now())); if (live || beat % 6 === 0) mine(true).catch(() => {}); if (beat % 4 === 0) refresh().catch(() => {});
   }
 
@@ -456,7 +479,7 @@
     AR.fill("sticker", STK.game("slips")); const nav = document.querySelector(".top nav"), purse = btn("", "purse", () => view("mine")); S.purse = purse; purse.append(coin(), el("b", "n js-coins", "")); nav.insertBefore(purse, nav.querySelector("[data-login]"));
     seat(); LAP.addEventListener("change", seat); arrows($("stats")); $("more").addEventListener("click", sift); const slf = $("slf"), stick = () => slf.classList.toggle("is-stuck", !slf.hidden && scrollY > 40 && slf.getBoundingClientRect().top <= (parseFloat(getComputedStyle(slf).top) || 0) + 1); addEventListener("scroll", stick, {passive:true}); $("views").addEventListener("click", e => { const b = e.target.closest("button"); if (b) view(b.dataset.v); }); $("how").addEventListener("click", how); $("dice").prepend(ico("dice")); $("dice").addEventListener("click", () => surprise()); const q = EX.q.get("league"), mineL = AR.store.get("league"); S.league = [q, AR.store.get("slips_all") === mineL ? "all" : mineL].find(g => g === "nfl" || g === "nba" || g === "all") || "all"; const kept = AR.store.get(KEEP); if (kept && kept.stake) S.stake = Math.max(10, Math.min(TOP, Math.round(kept.stake / 10) * 10));
     S.asking = true; if (location.hash === "#mine") view("mine", true); const own = mine().then(nudge).catch(lost).finally(() => { S.asking = false; });
-    try { await lines(); } catch (e){ $("slf").hidden = true; $("find").hidden = true; $("feed").replaceChildren(none("oops", "The board did not load", e.message, btn("Try again", "btn is-go", () => location.reload()))); $("tray").hidden = true; document.body.classList.remove("has-tray"); return; }
+    const box_ = S.way === "deck" ? cards_().catch(() => {}) : null; if (box_ && S.view === "board") page.classList.add("is-deck"); try { await Promise.all([lines(), box_]); } catch (e){ page.classList.remove("is-deck"); $("slf").hidden = true; $("find").hidden = true; $("feed").replaceChildren(none("oops", "The board did not load", e.message, btn("Try again", "btn is-go", () => location.reload()))); $("tray").hidden = true; document.body.classList.remove("has-tray"); return; }
     if (kept && kept.p) S.picks = kept.p.map(([k, s]) => ({l:S.by.get(k), s})).filter(p => p.l && open_(p.l)).slice(0, MAX); S.all.forEach(l => { if (!open_(l)) shutBy.add(l.k); });
     if (!q && S.league !== "all" && S.all.some(open_) && !S.all.some(l => l.league === S.league && open_(l))) S.league = "all";      /* the league this phone likes has nothing left to tap tonight, the other one has: then both. A link that names a league keeps it */
     const man = EX.q.get("player"), his = man ? S.all.filter(l => l.pid && String(l.pid) === man && (!q || l.league === q)) : [];
