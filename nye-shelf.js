@@ -42,7 +42,7 @@
     return [T("party", late ? "Still up?" : now > MID() - 864e5 ? "Tonight" : now > MID() - 1728e5 ? "Tomorrow" : "Thursday", late ? "Who fell asleep first?" : "One link. Who falls asleep first?"),
       T("capsule", late ? "The lid is on" : "Till midnight", late ? "Nobody changes a word now." : "Seven calls. We open it in a year."),
       T("trapdoor", live ? "Live now" : show ? new Date(show).getDate() === new Date(now).getDate() ? "Live at " + clock(show) : AR.near(new Date(show).toISOString()) : "Every night", "Wrong answer, long way down.", live),
-      T("walkout", late ? "Roll the tape" : "Send it first", "Your crew, a tunnel, a lot of fire."),
+      late ? T("walkout", "Roll the tape", "Your crew, a tunnel, a lot of fire.") : T("tonight", "Also on the TV", "Pick 3. Last one does the dishes."),
       now > OVER ? T("reel", "Fresh", "Every touchdown of the night, drawn.") : T("couch", now >= KICK ? "On now" : AR.near(new Date(KICK).toISOString()), "Ravens at Bengals.", now >= KICK)].filter(x => x.g.k);
   }
   const tile = (x, i) => { const s = h("span", "nyt__s", AR.sticker(x.k, i > 1)), a = h("a", "nyt tile--" + x.k + (i ? "" : " is-one"), el("em", x.on ? "is-on" : "", x.flag), s, h("span", "nyt__t", el("b", null, x.g.name), el("small", null, x.say))); a.href = x.g.path; a.dataset.g = x.k; s.style.setProperty("--d", -i * .7 + "s"); s.setAttribute("aria-hidden", "true"); return a; };
