@@ -1,5 +1,5 @@
-/* The home page. Somebody new gets the pitch, a whole round acted out by eight friends (fight.js), "Start a group", and the game itself: real men
-   from today's board, one after the other. Over or under, three times, right here: every pick goes into the draft /knockout
+/* The home page. Somebody new gets the game itself: real men from today's board on a pile of big cards (deck.js, the same one as on /knockout),
+   and below it a whole round acted out by eight friends (fight.js). Over or under, three times, right here: every pick goes into the draft /knockout
    opens with (AR.store "ko_picks", for the NBA "ko_picks_nba"), and after the third one that page is next, where they are locked in.
    Somebody who is back (logged in, or has played on this device) gets a home for the day: the stories, what is going on right now (worst news
    first), a short list for today that gets checked off, and one thing for the chat, another one every day. Below that both see the same.
@@ -40,6 +40,7 @@
   const open = l => !AR.shut_(l), prop = l => l.kind === "prop" && l.card && l.card.t;
 
   /* ================= somebody new ================= */
+  let piled_ = null; const piled = new Promise(ok => { piled_ = ok; });      /* the pile is there, or there will be none */
   /* ---------- the stadium, and the fight in front of it ---------- */
   function stage(){
     try { $("wait-pic").append(ART.jersey("", "", "nfl"), el("b", null, "?")); } catch (_) {}
@@ -47,7 +48,7 @@
     for (let i = 0; i < 9; i++){ const f = el("i", "flash"); f.style.cssText = `left:${[8, 19, 31, 44, 57, 66, 76, 87, 95][i]}%;--y:${[0, 26, 9, 34, 4, 30, 14, 22, 6][i]};--d:-${(i * 1.7) % 6}s`; bg.append(f); }
     play($("pitch"));
     /* the first thing somebody new sees: how a round goes, acted out (fight.js). It needs the stickers, so both come right after the first picture */
-    const go = () => { if (window.FIGHT) FIGHT.show($("fight"), {size:"hero", lg:MINE || "nfl"}); }; calmly(() => inked(() => { const x = el("script"); x.src = "/fight.js"; x.onload = go; document.head.append(x); }, true), 400);
+    const go = () => { if (window.FIGHT) FIGHT.show($("fight"), {size:"hero", lg:MINE || "nfl"}); }; const fight_ = () => calmly(() => inked(() => { const x = el("script"); x.src = "/fight.js"; x.onload = go; document.head.append(x); }, true), 400); if (WIDE.matches) fight_(); else Promise.race([piled, wait(3000)]).then(fight_);      /* on a phone it stands below the pile: the pile goes first */
   }
   /* ---------- the game itself: three real men, one after the other ---------- */
   const ASK = {"passing yards":n => "Will he throw for more than " + n + " yards?", "rushing yards":n => "Will he run for more than " + n + " yards?", "receiving yards":n => "Will he catch for more than " + n + " yards?", "rushing + receiving yards":n => "More than " + n + " yards, on the ground and in the air?", catches:n => "Will he catch more than " + n + "?", "TD passes":n => "Will he throw " + (n + 1) + " touchdowns or more?", points:n => "Will he score more than " + n + "?", rebounds:n => "Will he grab more than " + n + " rebounds?", assists:n => "Will he hand out more than " + n + " assists?", threes:n => "Will he hit more than " + n + (n === 1 ? " three?" : " threes?"), "points + rebounds + assists":n => "Will all three add up to more than " + n + "?"};
@@ -62,19 +63,41 @@
   const vsPenny = () => { const g = board && !coins() && AR.store.get("ko_guest" + (board.league === "nba" ? "_nba" : "")); return !!g && g.b === board.id && (g.picks || []).length > 2 && g.picks.every(p => { const l = board.lines.find(x => x.id === p.l); return !l || !open(l) || mine.some(x => x.l === l && x.s === p.s); }); };
   async function hero(){
     inked(() => $("how20").append(STK.guy("panic", "Jake")));      /* the way into /how, for somebody who has never made a pick */
-    seats(); $("how").addEventListener("click", () => { $("week").scrollIntoView({behavior:CALM ? "auto" : "smooth", block:"start"}); $("week-h").focus({preventScroll:true}); });
+    seats();
     let list; try { list = await boards(); } catch (_) { return inked(plain, true); }
     const men = list.flatMap(b => b.lines.concat(b.more).filter(l => prop(l) && open(l)).map(l => ({l, b}))).sort((x, y) => rank(x.l.who) - rank(y.l.who)), star = b => Math.min(1e4, ...b.lines.filter(l => prop(l) && open(l)).map(l => rank(l.who))), sunday = b => b.league === "nfl" && b.lines.some(l => open(l) && AR.day(Date.parse(l.starts)) === AR.day()) ? 0 : 1;
     /* the board where something is picked already, else football on a day with football, else the one with the best known man */
     const main = list.filter(b => b.knockout !== false && b.status !== "final" && b.lines.filter(open).length > 2).sort((x, y) => mineFirst(x.league, y.league) || sunday(x) - sunday(y) || star(x) - star(y)); board = main.find(b => draft(b).picks.length) || main[0]; if (!board && !list.find(up_)) board = tonight(list); if (!board) return inked(() => quiet(list.find(up_)), true); clock(board);
     /* a day for coins: then the line under the headline says what these three are for */
-    if (coins()){ const s = document.querySelector(".pitch .sub"); const at1 = board.lines.filter(open).map(l => l.starts).sort()[0], on = /^To\w+/.exec(at1 ? AR.near(at1) : ""); if (s) s.textContent = "Free game for your group chat. " + (on ? on[0] + " all" : "All") + " 3 right pays " + 100 * ((AR.PAYS || {})[3] || 6) + " free coins."; }
+    if (coins()){ const s = document.querySelector(".pitch .sub"); const at1 = board.lines.filter(open).map(l => l.starts).sort()[0], on = /^To\w+/.exec(at1 ? AR.near(at1) : ""); if (s) s.replaceChildren(el("span", "pitch__f", "Free game for your group chat. "), (on ? on[0] + " all" : "All") + " 3 right pays " + 100 * ((AR.PAYS || {})[3] || 6) + " free coins."); }
     /* their league has no board right now: say so, and say when it is back */
     if (MINE && board.league !== MINE && !coins()){ const s = document.querySelector(".pitch .sub"), say = nx => s.textContent = "No " + NAME[MINE] + " knockout right now." + back_(nx) + (nx ? " " + NAME[board.league] + " until then." : " Here is the " + NAME[board.league] + " one."); say(null); next(MINE).then(say); }
     mine = (coins() ? (tray().p || []).filter(his(board)).map(p => ({l:p[0].slice(board.id.length + 1), s:p[1]})) : draft(board).picks).map(p => ({l:board.lines.find(l => l.id === p.l), s:p.s})).filter(p => p.l && open(p.l)).slice(0, 3);
     seats(); deal();
-    requestAnimationFrame(() => setTimeout(ink, 60));
+    requestAnimationFrame(() => setTimeout(ink, 60)); pile().catch(() => {}).then(piled_);
   }
+  /* ---------- the same three men as a pile of big cards: the drawn man on it, left is over, right is under, after three they stand in a hand and Penny has a word (deck.js, the board of /knockout).
+     Three files, asked for once the first man stands there. Until they are here, and when one never comes, the card above is the game: it has the size and the place of the pile, so nothing moves when they change places ---------- */
+  let dk = null, third = false, down = 0; const bring = (t, a) => new Promise((ok, no) => document.head.append(Object.assign(el(t), a, {onload:ok, onerror:no})));
+  const best = () => board.lines.filter(open).sort((x, y) => (prop(y) ? 1 : 0) - (prop(x) ? 1 : 0) || rank(x.who) - rank(y.who));
+  /* never the same man twice, and three for coins have to be from two games */
+  const out_ = () => { const men = new Set(mine.map(p => key(p.l))), g = new Set(mine.map(p => p.l.game)), far = coins() && g.size === 1 && board.lines.some(l => open(l) && !g.has(l.game)); return new Set(board.lines.filter(l => men.has(key(l)) || (far && g.has(l.game))).map(l => l.id)); };
+  const mark = () => $("pitch").classList.toggle("has-one", mine.length > 0), put = (l, s) => { mine.push({l, s}); if (!MINE) AR.league(board.league); if (!EX.sb) AR.lib().catch(() => {}); };
+  async function pile(){
+    if (vsPenny()) return; if (mine.length > 2) await drawn; const B = board, C = $("pitch-card"); C.addEventListener("pointerdown", () => { down = 1; }); ["pointerup", "pointercancel"].forEach(k => addEventListener(k, () => setTimeout(() => { down = 0; }, 80)));
+    try { await new Promise(ok => requestAnimationFrame(() => setTimeout(ok, 0))); await Promise.all([bring("link", {rel:"stylesheet", href:"/deck.css"}), bring("script", {src:"/deck.js"}), bring("script", {src:"/figure.js"}).catch(() => {})]); } catch (_) { return; }
+    while (hold || down) await wait(90); if (board !== B || C.querySelector(".go-ring") || best().length < 3 || vsPenny()) return;      /* a finger is on the card, or all three are in and it goes on by itself: leave it */
+    const first = !AR.store.get("ko_dk_seen"), had = C.contains(document.activeElement), all = best(); AR.store.set("ko_dk_seen", 1);
+    dk = DECK.make({lines:all, sorted:true, need:3, own:true, nudge:first && !mine.length, word:coins() ? "Put it in" : "Start a group with these", mine:() => mine.map(p => ({l:p.l.id, s:p.s})), taken:out_,
+      pick:(l, s) => { if (mine.length > 2) return; if (!open(l)) return AR.toast("That one just started. Take the next one."); put(l, s); keep(); AR.buzz(14); third = mine.length > 2; mark(); dk.sync(null, l.id); }, drop:l => { mine = mine.filter(p => p.l !== l); keep(); AR.buzz(10); mark(); dk.sync(l.id); },
+      dice:() => { while (mine.length < 3){ const T = out_(), L = all.filter(l => open(l) && !T.has(l.id)).slice(0, 9); if (!L.length) break; put(L[Math.floor(Math.random() * L.length)], Math.random() < .6 ? "a" : "b"); } keep(); mark(); AR.snd("stamp"); AR.buzz(16); dk.sync(); },
+      all:() => { if (!coins()) AR.store.set("ko_view", "all"); location.href = coins() ? "/slips?league=" + board.league : at(board.league); }, lock:go,
+      hand:x => { const b = x.querySelector(".dk__lock"), p = x.querySelector(".dk__p small"); if (coins() && p) p.textContent = "Hit all 3 and 100 free coins turn into " + 100 * ((AR.PAYS || {})[3] || 6) + "."; if (third) soon(b); third = false; }});
+    dk.querySelectorAll(".is-new").forEach(c => c.classList.remove("is-new"));      /* no fading in here: the first man stood there a moment ago, a slow phone would show an empty place */
+    C.replaceChildren(dk); C.classList.remove("is-one"); $("pitch").classList.add("is-dk"); if (had) dk.querySelector(".kb,.dk__lock").focus({preventScroll:true});
+  }
+  /* back from /knockout with the arrow: the three there may have changed */
+  addEventListener("pageshow", e => { if (!e.persisted || !dk || coins()) return; mine = draft(board).picks.map(p => ({l:board.lines.find(l => l.id === p.l), s:p.s})).filter(p => p.l && open(p.l)).slice(0, 3); mark(); dk.sync(); });
   const key = l => l.kind === "prop" ? l.who : l.id;
   /* the next one, best known first, until there are three */
   function deal(fresh){
@@ -83,18 +106,18 @@
   }
   function card(side){
     const c = AR.card(line, {side, pick:take, wide:true}), ask = ASK[line.what]; c.classList.add("pc-on"); if (prop(line)) AR.dye(c, line.card.t, board.league); else if (line.teams && line.teams[0]) AR.dye(c, line.teams[0], board.league); if (line.kind === "prop" && ask) c.querySelector(".kc__go").before(el("p", "pc__ask", ask(Math.floor(line.line))));
-    const top = c.querySelector(".kc__top"); if (top) top.removeAttribute("aria-label"); $("pitch-card").replaceChildren(c); return c;
+    const top = c.querySelector(".kc__top"); if (top) top.removeAttribute("aria-label"); $("pitch-card").classList.add("is-one"); $("pitch-card").replaceChildren(c); return c;
   }
   /* a tap: his shirt flies into the next seat and somebody else steps up. Nobody has to look for anything */
   function take(l, s){
-    if (hold) return; hold = true; mine.push({l, s}); AR.buzz(14); keep(); if (!MINE) AR.league(board.league); const had = $("pitch-card").contains(document.activeElement), c = card(s); c.classList.add("is-new"); if (had) c.querySelector(".kb").focus({preventScroll:true});
+    if (hold) return; hold = true; put(l, s); AR.buzz(14); keep(); const had = $("pitch-card").contains(document.activeElement), c = card(s); c.classList.add("is-new"); if (had) c.querySelector(".kb").focus({preventScroll:true});
     seats(l); AR.fly(c.querySelector(".pic .art"), [...$("seats").querySelectorAll(".kslot.is-on")].pop()); setTimeout(() => { hold = false; deal(true); }, CALM ? 420 : 500);
   }
-  const go = () => { location.href = coins() ? "/slips?league=" + board.league : at(board && board.league) + (mine.length > 2 && !vsPenny() ? "#lock" : ""); };      /* #lock: /knockout goes on with the tiebreaker, nobody has to press "Lock it in" twice */
+  const go = () => { location.href = coins() ? "/slips?league=" + board.league : at(board && board.league) + (mine.length > 2 && !vsPenny() ? "&start=1#lock" : ""); };      /* #lock: /knockout goes on with the tiebreaker, nobody has to press "Lock it in" twice. start: and then with the link for the chat */
   /* all three are in: the next page is where they get locked, so go there. Somebody who comes back from it finds the button */
   function full(fresh){
     const c = coins(); line = null; if (vsPenny()) return $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", STK.penny("smug")), h("div", null, el("h2", null, "You against Penny."), el("p", null, "Your 3 are in. So are hers.")), btn("See how it stands", "btn is-go btn--loud btn--wide", go)));
-    $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker(c ? "slips" : "knockout")), h("div", null, el("h2", null, c ? "That's a slip." : "That's your 3."), el("p", null, c ? "Hit all 3 and 100 free coins turn into " + 100 * ((AR.PAYS || {})[3] || 6) + "." : "Lock them in, then dare your chat.")), btn(c ? "Put it in" : "Lock them in", "btn is-go btn--loud btn--wide", go))); if (fresh) soon($("pitch-card").querySelector(".btn"));
+    $("pitch-card").classList.remove("is-one"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker(c ? "slips" : "knockout")), h("div", null, el("h2", null, c ? "That's a slip." : "That's your 3."), el("p", null, c ? "Hit all 3 and 100 free coins turn into " + 100 * ((AR.PAYS || {})[3] || 6) + "." : "Lock them in, then dare your chat.")), btn(c ? "Put it in" : "Start a group with these", "btn is-go btn--loud btn--wide", go))); if (fresh) soon($("pitch-card").querySelector(".btn"));
   }
   /* it goes on by itself, but with time to think: a ring runs down in the button, and "Keep changing" stops it */
   function soon(b){
@@ -108,14 +131,14 @@
     const d = y() - was; if (Math.abs(d) > 1 && !WIDE.matches) scrollTo({top:scrollY + d, behavior:"instant"});      /* the seats are higher than the button they take the place of: over and under stay under the thumb */
   }
   /* no board, or no line to be had: one button instead of the card */
-  function plain(){ const b = link("/knockout", "btn is-go btn--loud btn--wide", "Make your 3 picks"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h2", null, "Over or under. Three times."), el("p", null, "NFL every weekend. NBA four nights a week.")), b)); hide("seats"); $("seats").style.display = "none"; }
+  function plain(){ piled_(); const b = link("/knockout", "btn is-go btn--loud btn--wide", "Make your 3 picks"); $("pitch-card").classList.remove("is-one"); $("pitch-card").replaceChildren(h("div", "plain pan", h("div", "plain__s", AR.sticker("knockout")), h("div", null, el("h2", null, "Over or under. Three times."), el("p", null, "NFL every weekend. NBA four nights a week.")), b)); hide("seats"); $("seats").style.display = "none"; }
   /* no board at all, a Tuesday without games: one of today's games is the thing to do, and the next board gets a clock */
   const up_ = b => b.knockout !== false && b.status !== "final";      /* a board that is up: when nothing on it is open any more, its games are on */
   /* nothing to pick: "Start a group" stands there anyway. Under it one thing to play right now (a game that is on, else a finished week in 60 seconds), and the next board in one small line. Nobody wants to read "locked" first */
   const along = on => !!on && on.lines.some(l => l.now && l.now.state === "in"), instead = k => { const g = G(k); return link(k === "rewind" ? "/rewind?go=1" + (MINE ? "&league=" + MINE : "") : g.path, "btn is-go btn--loud btn--wide", k === "call" ? "Play along live" : k === "rewind" ? "Practice on an old week" : "Play " + g.name); };
   function quiet(on){      /* on: the board whose games are being played */
-    const b = instead(along(on) ? "call" : "rewind"), p = h("p", "pitch__n", ico("clock"), el("span", null, AR.rest() || "New ones come up every week.")); b.classList.remove("is-go");
-    $("pitch-card").classList.add("is-quiet"); $("pitch-card").replaceChildren(b, p); $("seats").style.display = "none"; $("pitch").classList.add("is-shut");
+    piled_(); const b = instead(along(on) ? "call" : "rewind"), p = h("p", "pitch__n", ico("clock"), el("span", null, AR.rest() || "New ones come up every week.")); b.classList.remove("is-go");
+    $("pitch-card").classList.remove("is-one"); $("pitch-card").classList.add("is-quiet"); $("pitch-card").replaceChildren(b, p); $("seats").style.display = "none"; $("pitch").classList.add("is-shut");
     soonest().then(nx => { if (nx) p.lastChild.replaceChildren((nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens in ", AR.count(el("b", "n"), nx.opens, () => { p.lastChild.textContent = (nx.lg === "nba" ? "NBA, " : "") + nx.name + " opens any minute"; })); });
   }
   const soonest = () => Promise.all(BOTH.map(g => next(g).then(n => n && Object.assign({lg:g}, n)))).then(l => l.filter(Boolean).sort((a, b) => Date.parse(a.opens) - Date.parse(b.opens))[0] || null);
@@ -231,7 +254,7 @@
 
   /* ================= one thing for the chat ================= */
   /* another one every day, six days long. Names only from their own group, men only from today's boards. Some days have their own: New Year's Eve has a bookie, the playoffs a bracket */
-  const THAT_DAY = {"2026-12-28":"call", "2026-12-29":"capsule", "2026-12-30":"capsule", "2026-12-31":"capsule", "2027-01-01":"capsule", "2027-01-05":"awards", "2027-01-11":"bracket", "2027-01-12":"picksix", "2027-01-13":"bracket", "2027-01-14":"picksix", "2027-01-15":"bracket", "2027-01-16":"picksix", "2027-02-07":"squares", "2027-02-09":"superbowl", "2027-02-10":"party", "2027-02-11":"calledit", "2027-02-12":"squares", "2027-02-13":"party", "2027-02-14":"squares"};
+  const THAT_DAY = {"2026-12-28":"call", "2026-12-29":"capsule", "2026-12-30":"capsule", "2026-12-31":"party", "2027-01-01":"capsule", "2027-01-05":"awards", "2027-01-11":"bracket", "2027-01-12":"picksix", "2027-01-13":"bracket", "2027-01-14":"picksix", "2027-01-15":"bracket", "2027-01-16":"picksix", "2027-02-07":"squares", "2027-02-09":"superbowl", "2027-02-10":"party", "2027-02-11":"calledit", "2027-02-12":"squares", "2027-02-13":"party", "2027-02-14":"squares"};
   const OCCASION = {
     capsule:{t:"Bury it until next year.", get p(){ return "Seven calls each, one tap at a time. " + (AR.day() < "2027-01-01" ? "The lid goes on at midnight on New Year's Eve." : "In a year we dig it up and see who was right."); }, go:"Put mine in", get say(){ return "Seven calls each, then we bury it for a year. " + (AR.day() < "2027-01-01" ? "The lid goes on at midnight on New Year's Eve." : "Put yours in."); }},
     call:{t:"How does this drive end?", p:"One link, the whole chat calls it before it happens. Tonight, on every couch.", go:"Call it", say:"Call every drive with me tonight. Last place gets exiled."},
@@ -243,7 +266,7 @@
     picksix:{t:"Six guys. Survive the playoffs.", p:"When his club goes out, he drops through the floor. One link for the whole chat.", go:"Pick my six", say:"Pick six guys for the playoffs. Mine are better."},
     superbowl:{t:"The big game is coming.", p:"Seven games for the party, and a list for whoever hosts.", go:"Get ready", say:"Everything for the big game in one place."},
     squares:{t:"100 boxes. One of them is yours.", p:"Pick a box, get two numbers, pray for a safety.", go:"Get a box", say:"Take your boxes before the good ones are gone."},
-    party:{t:"20 questions for the couch.", p:"Coin toss to halftime show. One link for the whole room.", go:"Set it up", say:"20 questions for the big game. Everybody in the room plays."}};
+    party:AR.day() < "2027-01-02" ? {t:"Who falls asleep first?", p:"Twelve calls about your own couch and the game. Everybody taps along, and a football drops at midnight.", go:"Get the room in", say:"Who falls asleep first tonight? Get on the couch, everybody calls it."} : {t:"20 questions for the couch.", p:"Coin toss to halftime show. One link for the whole room.", go:"Set it up", say:"20 questions for the big game. Everybody in the room plays."}};
   async function send(G0){
     const dice = AR.rng("home chat " + AR.day()), all = G0 ? (G0.rows || []).concat(G0.exile || []).filter(p => !p.me && p.name) : [], one = l => l.length ? l[Math.floor(dice() * l.length)] : null, out = one(((G0 && G0.exile) || []).filter(p => !p.me && p.name)), pal = one(all), f = p => AR.first(p.name); let star = null; try { star = one((await boards()).flatMap(b => b.lines.filter(l => prop(l) && l.pid).map(l => ({l, g:b.league}))).sort((a, b) => mineFirst(a.g, b.g) || rank(a.l.who) - rank(b.l.who)).slice(0, 6)); } catch (_) {}
     const set = one([["qb", "quarterbacks"], ["nfl", "NFL teams"], ["stars", "NBA stars", 1], ["nba", "NBA teams", 1], ["wr", "receivers"], ["rb", "running backs"]].filter(x => !MINE || !!x[2] === (MINE === "nba"))), s = [
@@ -255,17 +278,6 @@
       {k:"duel", t:pal ? "You against " + f(pal) + "." : "You against one friend.", p:"Five calls on real lines. The other side goes to your buddy.", go:"Start it", say:(pal ? f(pal) + ". " : "") + "Five calls, you get the other side. You in?"}], own = ny_ && AR.day() < "2027" ? "bookie" : THAT_DAY[AR.day()], c = own && AR.GAMES.some(g => g.k === own) ? Object.assign({k:own}, OCCASION[own]) : s[Math.round(Date.parse(AR.day() + "T12:00:00Z") / 864e5) % s.length], to = G(c.k).path + (c.q || ""), H = el("h2", null, c.t); H.id = "send-h";
     $("send").replaceChildren(h("div", "sd tile--" + c.k, h("span", "sd__s", c.art ? c.art() : pic(c.k)), h("div", "sd__t", el("span", "sd__k", "Today for the chat"), H, el("p", null, c.p)), h("div", "sd__b", link(to, "btn is-go", c.go), AR.btnIco("send", "Send it", "btn btn--ghost", () => EX.share({text:c.say, url:location.origin + to})))));
   }
-
-  /* ================= how a week goes, in three little films ================= */
-  function week(){
-    const seat = (t, n, g, s, i) => h("span", "sp__q", ART.jersey(t, n, g), h("i", null, ico(s))), p = $("s-pick");
-    p.append(h("div", "sp", h("div", "sp__c", h("span", "sp__a", ART.jersey("BUF", "17", "nfl", "Allen")), h("span", "sp__l", el("b", "n", "245.5"), el("small", null, "pass yards")), h("span", "sp__k", h("i", "sp__o", "Over", ico("up")), h("i", null, "Under", ico("down")))), h("div", "sp__r", seat("BUF", "17", "nfl", "up", 0), seat("LAL", "77", "nba", "down", 1), seat("KC", "15", "nfl", "up", 2)), h("span", "sp__h", hand()))); AR.dye(p.querySelector(".sp__c"), "BUF", "nfl"); p.querySelectorAll(".sp__q").forEach((q, i) => { AR.dye(q, ["BUF", "LAL", "KC"][i], ["nfl", "nba", "nfl"][i]); q.style.setProperty("--i", i); });
-    const L = $("s-line"), rows = [["Maya", 3, "yyy"], ["Theo", 2, "yyn"], ["Jake", 1, "ynn"], ["Priya", 2, "nyy"], ["Dre", 1, "nny"]].map(([n, k, m], i) => { const r = h("span", "sl__r" + (n === "Jake" ? " is-jake" : ""), h("span", "sl__j", ART.jersey("", String(k), "nfl", n)), el("b", null, n), h("span", "sl__m", ...[...m].map(x => h("i", x === "y" ? "is-y" : "is-n", ico(x === "y" ? "check" : "x"))))); r.style.setProperty("--a", [0, 1, 2, 3, 4][i]); r.style.setProperty("--b", [0, 1, 4, 2, 3][i]); return r; });
-    L.append(h("div", "sl", ...rows, el("i", "hazard sl__h"), el("span", "sl__x", "Exile")));
-    let t = 0; if (CALM) L.firstChild.classList.add("is-down"); else watch(L, v => { clearInterval(t); if (!v) return; const flip = () => L.firstChild.classList.toggle("is-down"); L.firstChild.classList.remove("is-down"); setTimeout(() => L.firstChild.classList.add("is-down"), 900); t = setInterval(flip, 3600); });
-    $("s-out").append(h("div", "so", STK.island(["jake", "wes", "nico"], 3), h("span", "so__x", STK.stamp("Exiled")))); [p, $("s-out")].forEach(play);
-  }
-  const hand = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 64 72"); s.innerHTML = '<path d="M22 6c4 0 7 3 7 7v17l1-1c3-2 7-1 8 2 3-2 7-1 8 2 4-1 8 1 8 6v10c0 12-7 20-18 20-9 0-14-4-18-11L8 41c-2-4 3-8 7-5V13c0-4 3-7 7-7z" fill="#fff" stroke="#0A1440" stroke-width="4" stroke-linejoin="round"/><path d="M30 31v11M38 32v10M46 35v8" stroke="#0A1440" stroke-width="3" stroke-linecap="round"/>'; return s; };
 
   /* ================= the pack ================= */
   function foil(cls){ return h("span", "foil " + (cls || ""), h("span", "foil__in", el("i", "foil__cr"), el("b", "foil__w", "Exile"), h("span", "foil__j", ART.jersey("", "", "nfl"), el("b", null, "?")), el("span", "foil__t", "5 player cards"), el("i", "foil__sh"), el("i", "foil__cr foil__cr--b"))); }
@@ -556,8 +568,8 @@
   }
 
   /* the login is the biggest file of all, and somebody who has never been here does not need it to see the page. start.html leaves it out for them, it comes
-     once everything else is there (AR.lib in arena.js), or at the first tap on Log in */
-  const lib = AR.lib;
+     with the first pick (put), or at the first tap on Log in. Whoever only looks around never loads it */
+  const lib = AR.lib; if (!been) AR.nolib = true;
   if (!EX.sb){ document.addEventListener("click", e => { const b = !EX.sb && e.target.closest && e.target.closest("[data-login]"); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); lib().then(() => b.click(), () => EX.toast("No internet right now. Try again in a moment.", true)); }, true); }
 
   /* ================= start ================= */
@@ -568,6 +580,6 @@
   if (!been && !ny_){ const n = capd(); if (n) $("potd").before(n); } if (!been && ny_) ny_.then(() => { if (!window.NYE) return; NYE.sky($("stg"), {tall:460}); inked(() => $("potd").before(NYE.card("nye--in"))); });
   if (!been) near($("potd"), () => boards().catch(() => {}).then(() => wait(1000)).then(() => calmly(() => { const s = el("script"); s.src = "/reel-card.js"; s.onerror = () => hide("potd"); document.body.append(s); }, 4000)), 160);      /* the play of the day: after the first man, and after a quiet second */
   if (been) strip(); else boards().catch(() => {}).then(() => calmly(strip, 1500));      /* the first man goes before the scores: a tap on him is answered at once */
-  near($("week"), week, undefined, true); near($("packs"), pack, undefined, true); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew, undefined, true);
+  near($("packs"), pack, undefined, true); near($("news"), () => news().catch(() => hide("news"))); near($("crew"), crew, undefined, true);
   const rest_ = () => { ahead(); setTimeout(dressed, 900); }; if (document.readyState === "complete") rest_(); else addEventListener("load", rest_);
 })();

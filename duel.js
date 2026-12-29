@@ -127,14 +127,31 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   function show(view, ...kids){ if (S.L && !/^(sent|poster|fight|load|stake|err)$/.test(view)) quit(); S.view = view; S.sig = ""; clearTimeout(S.timer); root.className = "is-" + view; AR.fill(root, ...kids); window.scrollTo(0, 0); }
   const none = (t, p, ...go) => h("section", "du-none", h("div", "du-none__a", STK.big("shrug", idOf("Jake", "b"))), AR.loud(el("h1", "du-h2"), t), el("p", "du-line", p), h("div", "du-none__go", ...go));
   const at = code => { try { history.replaceState(null, "", S.L && S.L.Y.live && code !== "" ? S.L.Y.url() : code ? "#d=" + code : code === "" ? location.pathname : location.href); } catch (_) {} };
-  const start = () => { at(""); S.vs = ""; S.picks = []; S.stake = null; S.own = ""; make(); };
+  const start = () => { at(""); S.vs = ""; S.picks = []; S.stake = null; S.own = ""; home(); };
   const SAMPLE = {id:"sample", from:"Maya", to:{name:"Jake", steal:-1, at:0, out:0, tag:"none"}, stake:0, calls:[]};
 
   function home(){
-    at(""); S.rec = S.d = null; const list = book(), go = AR.btnIco("bolt", "Call somebody out", "btn btn--loud btn--wide is-go", start);
+    at(""); S.rec = S.d = null; if (S.vs) S.picks = []; S.vs = ""; const list = book(), go = AR.btnIco("bolt", "Call somebody out", "btn btn--loud btn--wide is-go", make);
     const steps = h("ol", "du-steps", ...[["swap", "You make 5 calls"], ["send", "Your buddy gets the other side"], ["cup", "The loser does the dare"]].map(([k, t], i) => h("li", null, h("span", "du-steps__i", ico(k), el("b", null, String(i + 1))), el("span", null, t))));
-    show("home", h("section", "du-home", h("div", "du-post du-post--home", h("div", "du-post__t", el("h1", "du-h1", "1 on 1"), el("p", "du-line", "Five calls. Your buddy gets the other side.")), faces(SAMPLE, [h("span", "du-plate du-plate--a", "Maya"), h("span", "du-plate du-plate--b", "Jake")]), h("div", "du-post__go", go)), h("div", "du-home__s", steps, list.length ? mine(list) : null)));
-    if (list.length) refresh(list); if (LIVE && list.length) look(list); spar();
+    const plain = () => { const n = root.querySelector(".du-post"); if (S.view !== "home" || !n) return; n.replaceWith(h("div", "du-post du-post--home", h("div", "du-post__t", el("h1", "du-h1", "1 on 1"), el("p", "du-line", "Five calls. Your buddy gets the other side.")), faces(SAMPLE, [h("span", "du-plate du-plate--a", "Maya"), h("span", "du-plate du-plate--b", "Jake")]), h("div", "du-post__go", go))); spar(); };
+    show("home", h("section", "du-home", h("div", "du-post du-post--ring", h("div", "du-rg", side_("a"), h("div", "du-rg__t", el("h1", "du-h1", "1 on 1"), el("p", "du-line", "You call it. Your buddy gets the other side.")), side_("b")), h("div", "du-dk", el("span", "skel du-dk__s"))), h("div", "du-home__s", steps, list.length ? mine(list) : null)));
+    if (list.length) refresh(list); if (LIVE && list.length) look(list); ring(plain);
+  }
+  /* ---------- the start is the first call: one real line at a time on a big card with the man on it (deck.js). What you do not take is your buddy's, and you see him get it. Who that is, the dare and your name come after the five ---------- */
+  let dk = null, got = null; const deck_ = () => window.DECK ? Promise.resolve() : got || (got = new Promise((ok, no) => { const c = el("link"), s = el("script"); let n = 0; c.rel = "stylesheet"; c.href = "/deck.css"; s.src = "/deck.js"; c.onload = s.onload = () => { if (++n === 2) ok(); }; c.onerror = s.onerror = () => { got = null; no(new Error("no deck")); }; document.head.append(c, s); }));
+  const side_ = r => { const n = h("span", "du-rg__s du-rg__s--" + r, h("span", "du-rg__g", head(SAMPLE, r, r === "a" ? "smug" : "hope")), el("small", null, r === "a" ? "You" : "Buddy"), el("i", "du-rg__b")); n.setAttribute("aria-hidden", "true"); return n; };
+  /* your word lands over your head, the other one over his */
+  const told = (l, s) => ["a", "b"].forEach(r => { const n = root.querySelector(".du-rg__s--" + r); if (!n) return; const w = r === "a" ? s : other(s), b = n.querySelector(".du-rg__b"); b.replaceChildren(AR.mark(l, w), short(l, w) + (l.kind === "spread" ? "" : " " + l.line)); n.classList.remove("is-pop"); void n.offsetWidth; n.classList.add("is-on", "is-pop"); n.querySelector(".du-rg__g").replaceChildren(head(SAMPLE, r, r === "a" ? "happy" : ["smug", "hope", "mad", "panic", "sad"][S.picks.length % 5])); });
+  /* stars first, everybody once before anybody comes twice, never one game two times in a row */
+  function line_up(list){ const men = new Map(), turn = new Map(), out = [], L = list.slice().sort((a, b) => DECK.fame(b) - DECK.fame(a)); L.forEach(l => { const k = l.kind === "prop" ? l.who : l.game + l.kind, n = men.get(k) || 0; men.set(k, n + 1); turn.set(l, n); }); L.sort((a, b) => turn.get(a) - turn.get(b)); while (L.length){ const was = out[out.length - 1], i = was ? L.slice(0, 9).findIndex(l => l.game !== was.game) : 0; out.push(L.splice(Math.max(0, i), 1)[0]); } return out; }
+  async function ring(plain){
+    const my = S.turn = (S.turn || 0) + 1, here = () => S.view === "home" && S.turn === my; try { [S.all] = await Promise.all([ask(), deck_()]); } catch (_) { if (here()) plain(); return; } if (!here()) return;
+    S.picks = S.picks.map(p => ({l:S.by.get(p.l.k), s:p.s})).filter(p => p.l && open_(p.l)); if (free().length < NEED) S.league = "all"; if (free().length < NEED){ plain(); return; }
+    const first = !AR.store.get("duel_swiped"), men = () => { const M = new Set(S.picks.filter(p => p.l.kind === "prop").map(p => p.l.who)); return new Set(S.all.filter(l => picked(l) || (l.kind === "prop" && M.has(l.who))).map(l => l.k)); }; AR.store.set("duel_swiped", 1);
+    dk = DECK.make({lines:line_up(free()), sorted:true, key:l => l.k, need:NEED, own:true, word:"Send it", nudge:first, mine:() => S.picks.map(p => ({l:p.l.k, s:p.s})), taken:men, all:make, lock:stake,
+      pick:(l, s) => { S.picks.push({l, s}); AR.buzz(12); told(l, s); dk.sync(undefined, l.id); }, drop:l => { S.picks = S.picks.filter(p => p.l.k !== l.k); AR.buzz(8); dk.sync(l.k); }, dice:() => { deal(); dk.sync(); },
+      hand:box => { const p = box.querySelector(".dk__p b"), t = root.querySelector(".du-rg__t .du-line"); if (p) p.textContent = "Now find somebody who thinks the opposite."; if (t) t.textContent = "All five calls. Your buddy has the other side of each one."; } });
+    root.querySelector(".du-dk").replaceChildren(dk); if (S.picks.length) told(S.picks[S.picks.length - 1].l, S.picks[S.picks.length - 1].s);
   }
   /* ---------- the start is a fight you can have right now: five numbers of this season. Over is the left one, under the right one, and Penny gets the side you leave. No list of players: the poster stays what it was ---------- */
   async function spar(){
@@ -179,7 +196,7 @@ b.append(el("span", "sr", ". " + nameOf(d, "a") + ": " + short(l, x.mine) + ". "
   }
   const FAME = l => (l.kind === "prop" ? 0 : 1);
   function cards(){
-    const list = free().sort((a, b) => a.at - b.at || FAME(a) - FAME(b)), g = root.querySelector(".kgrid"), n = LAP.matches ? 24 : 16; S.show = n + S.more; g.replaceChildren(...list.slice(0, S.show).map((l, i) => card(l, i))); const was = root.querySelector(".du-more"); if (was) was.remove();
+    if (S.view === "home") return; const list = free().sort((a, b) => a.at - b.at || FAME(a) - FAME(b)), g = root.querySelector(".kgrid"), n = LAP.matches ? 24 : 16; S.show = n + S.more; g.replaceChildren(...list.slice(0, S.show).map((l, i) => card(l, i))); const was = root.querySelector(".du-more"); if (was) was.remove();
     if (list.length > S.show) g.after(h("div", "du-more", btn("More lines", "btn btn--ghost", () => { S.more += n; cards(); }))); g.classList.toggle("is-full", S.picks.length >= NEED);
   }
   const card = (l, i) => { const c = AR.card(l, {key:l.k, side:picked(l), i:i || 0, pick, sideOf:() => picked(l)}); if (l.kind !== "prop"){ const v = AR.view(l), t = v.mine ? v.t.indexOf(v.mine) : -1; c.querySelector(".kc__vs").textContent = (t < 0 ? "" : t ? "vs " + v.t[0] + " · " : "@ " + v.t[1] + " · ") + v.at; } return c; };

@@ -57,6 +57,16 @@
 </header>
 
 <main id="main">
+  <!-- the first screen on a laptop: a TV set with exactly what the TV will show, and one button. On a phone the same set stands in the note below (tv.js, seat) -->
+  <div class="open" id="tv-open">
+    <div id="tv-set"></div>
+    <div class="open__in">
+      <h1 class="open__t">Your own sports bar</h1>
+      <p class="open__s">Plug the laptop into the TV, or <b>cast this tab</b>. It runs all day by itself, and everybody plays along on their phone.</p>
+      <button class="btn btn--loud is-go open__go" type="button" id="tv-full">Put it on the TV</button>
+      <button class="open__skip" type="button" id="tv-skip">Start without full screen</button>
+    </div>
+  </div>
   <!-- the big screen: laptops, TVs, tablets on their side -->
   <div class="tvs" id="tv">
     <div class="tvs__top">
@@ -73,29 +83,20 @@
       <div class="tick" id="tv-tick" aria-hidden="true"><div class="tick__in"></div></div>
     </div>
     <div class="flash" id="tv-flash" role="status"></div>
+    <div class="kod" id="tv-kod" hidden></div>
     <div class="wipe" id="tv-wipe" aria-hidden="true"><i></i><i></i><i><b></b></i></div>
     <div class="pause" id="tv-pause" hidden><span></span>Paused</div>
     <div class="keys" id="tv-keys"></div>
-    <div class="open" id="tv-open">
-      <div class="open__in">
-        <p class="open__k">You are the network now</p>
-        <h1 class="open__t">Exile<b>TV</b></h1>
-        <p class="open__s">Live scores, your group and the red line. It runs by itself all day.</p>
-        <button class="btn btn--loud is-go open__go" type="button" id="tv-full">Full screen</button>
-        <button class="open__skip" type="button" id="tv-skip">Start without it</button>
-        <ul class="open__keys"><li><kbd>Space</kbd> pause</li><li><kbd>&larr;</kbd><kbd>&rarr;</kbd> change the scene</li><li><kbd>F</kbd> full screen</li></ul>
-      </div>
-    </div>
     <noscript><p>TV mode needs JavaScript. Turn it on and reload.</p></noscript>
   </div>
 
   <!-- a phone in the hand -->
   <div class="tvp ar-main ar-main--slim" id="tv-phone">
-    <span class="tvp__art" id="tv-art" aria-hidden="true"></span>
-    <h2 class="tvp__t">Put Exile on the TV</h2>
-    <button class="btn btn--wide btn--loud is-go" type="button" id="tv-here">Watch it here</button>
+    <h2 class="tvp__t">Your own sports bar</h2>
+    <span class="tvp__art" id="tv-art"></span>
+    <button class="btn btn--wide btn--loud is-go" type="button" id="tv-here">Put it on the TV</button>
+    <div class="tvp__line" id="tv-own" hidden></div>
     <div class="tvp__play" id="tv-play" hidden></div>
-    <div class="tvp__own" id="tv-own" hidden></div>
     <div class="tvp__url"><span class="tvp__qr" id="tv-qr" aria-hidden="true"></span><span class="tvp__lap"><small>Or type this on a laptop</small><b id="tv-url">joinexile.com/tv</b></span></div>
     <button class="btn btn--wide" type="button" id="tv-send">Send me the link</button>
     <div class="hd"><h2>From the laptop</h2></div>
@@ -109,10 +110,11 @@
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">A sports bar without the bill</h2>
     <p class="about__p">TV mode is a channel that runs itself. Live scores, big plays and your group's red line take turns on the screen, and nobody has to touch it.</p>
-    <ol class="about__s"><li><span><b>Open it big</b>Go to joinexile.com/tv on a laptop or a tablet on its side.</span></li><li><span><b>Get it on the TV</b>With a cable, with Cast, or with Screen Mirroring.</span></li><li><span><b>Hit full screen</b>Then sit down. It runs all Sunday.</span></li></ol>
+    <ol class="about__s"><li><span><b>Open it big</b>Go to joinexile.com/tv on a laptop or a tablet on its side.</span></li><li><span><b>Get it on the TV</b>With a cable, with Cast, or with Screen Mirroring.</span></li><li><span><b>Hit the button</b>Then sit down. Everybody scans the code in the corner and plays along.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Do I need an app on my TV?</summary><p>No. The laptop or tablet does the work, the TV only shows it.</p></details>
       <details><summary>Does it show the games?</summary><p>It shows scores, plays and stats, not the video. Keep the game on another screen.</p></details>
+      <details><summary>What is the code in the corner?</summary><p>Last one on the couch, for the game that is on. Scan it, sit down with your name, and your face shows up on the TV.</p></details>
       <details><summary>Can it show my group?</summary><p>Yes. Open TV mode from your group and the table is part of the show.</p></details>
       <details><summary>Which keys work?</summary><p>Space for pause, the arrows for the next scene, F for full screen.</p></details>
     </div>

@@ -15,11 +15,11 @@
     if (!all.length || S) return late.size;
     if (!window.REELART) await bring("/reel-art.js"); await Promise.all(["italic 900 100px Saira", "800 100px 'Saira Condensed'"].map(f => document.fonts.load(f))).catch(() => {}); cv = el("canvas", "rtv__cv"); cv.setAttribute("aria-hidden", "true"); S = REELART.stage(cv); return 0;
   }
-  function pick(){ let L = all.filter(p => !shown.has(p.key)); if (L.length < Math.min(N, all.length)){ shown.clear(); L = L.concat(all.filter(p => !L.includes(p))); } L = L.sort((a, b) => late.has(b.key) - late.has(a.key)).slice(0, N); L.forEach(p => { shown.add(p.key); p.fresh = late.delete(p.key); }); return L; }
+  function pick(N){ let L = all.filter(p => !shown.has(p.key)); if (L.length < Math.min(N, all.length)){ shown.clear(); L = L.concat(all.filter(p => !L.includes(p))); } L = L.sort((a, b) => late.has(b.key) - late.has(a.key)).slice(0, N); L.forEach(p => { shown.add(p.key); p.fresh = late.delete(p.key); }); return L; }
 
   /* ---------- the scene. box: the stage. hold(): the show stands still (pause, a touchdown breaks in). had(p): who on this couch has the man ---------- */
   function make(o){
-    const my = ++turn, L = pick(), n = h("div", "rtv"), head = h("div", "rtv__h"), bar = h("div", "rtv__bar"), who = h("div", "rtv__who"), code = h("div", "rtv__qr"), x = cv.getContext("2d"), how = {mid:.5, zoom:.94, lift:.015, big:.9}; let still = AR.CALM.matches || weak, i = -1, t = 0, was = 0, from = 0, cue = 0, told = false, done = false, on = false, slow = 0, w = 0, b = 0, f = 0; const born = performance.now();
+    const my = ++turn, L = pick(o.n || N), n = h("div", "rtv"), head = h("div", "rtv__h"), bar = h("div", "rtv__bar"), who = h("div", "rtv__who"), code = h("div", "rtv__qr"), x = cv.getContext("2d"), how = {mid:.5, zoom:.94, lift:.015, big:.9}; let still = AR.CALM.matches || weak, i = -1, t = 0, was = 0, from = 0, cue = 0, told = false, done = false, on = false, slow = 0, w = 0, b = 0, f = 0; const born = performance.now();
     const half = (p, a, j) => { const T = ART.team(a, p.lg), up = p.was[j] !== p.now[j], s = h("span", "rtv__tm" + (up ? " is-up" : ""), ART.mark(a, p.lg, !j), el("small", "", a), h("b", "", up ? [el("i", "is-old", p.was[j]), el("i", "is-new", p.now[j])] : el("i", "", p.now[j]))); s.style.setProperty("--c1", T.c1); s.style.setProperty("--n", T.n); return s; };
     const paint = p => {
       now = p; const nba = p.lg === "nba", c = p.who.indexOf(" "), first = c > 0 ? p.who.slice(0, c) : "", last = c > 0 ? p.who.slice(c + 1) : p.who, mates = o.had ? o.had(p) : [], say = p.k === "star" && p.nums && p.nums.length ? p.nums.slice(0, 3).map(v => v[0] + " " + v[1]).join(", ") : p.say; S.set(p, {gold:mates.length > 0});
