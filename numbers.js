@@ -100,7 +100,7 @@
   }
 
   /* ---------- the games ---------- */
-  const ENDS = /^(blind|five|grid|higher|huddle|mystery|path|perfect|wrongguy|draft|drill|island|kick|threes|trapdoor|iq|rewind|versus)$/;      /* these say when they are over. The others are only opened */
+  const ENDS = /^(blind|five|grid|higher|huddle|mystery|path|perfect|wrongguy|draft|drill|island|kick|threes|trapdoor|iq|rewind|versus|scramble)$/;      /* these say when they are over. The others are only opened */
   function games(){
     const l = Object.entries((D.games || {})[span] || {}).map(([k, [a, b]]) => [k, Math.max(a, b), b]).sort((a, b) => b[1] - a[1]), top = Math.max(1, ...l.map(x => x[1])), w = l.filter(x => ENDS.test(x[0]) && x[1] >= 10).sort((a, b) => a[2] / a[1] - b[2] / b[1])[0], best = l[0];
     return card("games", "What they play, " + (span === "1" ? "today" : "last " + span + " days"), !l.length ? "No game yet." : w && w !== best && w[2] / w[1] < .5 ? gameName(best[0]) + " leads. " + gameName(w[0]) + " loses the most on the way." : gameName(best[0]) + " leads.", l.length ? [key(["var(--nu4)", "played to the end"], ["var(--nu1)", "only opened"]), ...rows("games", l, ([k, a, b]) => h("li", null, el("b", null, gameName(k)), el("strong", null, num(a)), bar(b, a, top), el("p", null, ENDS.test(k) ? (share(b, a) || num(b) + " of " + num(a)) + " finished it." : "It never ends, so this is only who opened it.")))] : [h("p", "nu-note", "The first game somebody opens shows up here.")], l.length ? () => [["Game", "Opened", "Finished"], l.map(([k, a, b]) => [gameName(k), a, ENDS.test(k) ? b : "no end"])] : null);

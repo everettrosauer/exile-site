@@ -12,7 +12,7 @@
   "use strict";
   const A = window.AR, G = A && A.race; if (!G || window.RACE) return;
   const {el} = EX, {h, btn, ico, store} = A, calm = () => A.CALM.matches, perf = () => performance.now(), nap = ms => new Promise(ok => setTimeout(ok, ms)), snd = (k, o) => { try { A.snd(k, o); } catch (_) {} };
-  const WORDS = {threes:{title:"Threes", rule:"25 balls. 60 seconds. Same clock.", say:"1v1 me in threes. Same clock, no excuses."}, kick:{title:"The kick", rule:"60 seconds. 3 points a kick, double on fire.", say:"1v1 me in field goals. Same wind, same clock, no excuses."}}, W0 = WORDS[G.k] || {title:G.name, rule:G.secs + " seconds. Same clock.", say:"Race me. Same clock, no excuses."};
+  const WORDS = {threes:{title:"Threes", rule:"25 balls. 60 seconds. Same clock.", say:"1v1 me in threes. Same clock, no excuses."}, kick:{title:"The kick", rule:"60 seconds. 3 points a kick, double on fire.", say:"1v1 me in field goals. Same wind, same clock, no excuses."}, scramble:{title:"Scramble", rule:"Same tiny games. Three lives. Last one standing wins.", say:"1v1 me in Scramble. Same tiny games, three lives, no excuses."}}, W0 = WORDS[G.k] || {title:G.name, rule:G.secs + " seconds. Same clock.", say:"Race me. Same clock, no excuses."};
   const load = src => new Promise((ok, no) => { const css = /\.css(\?|$)/.test(src), n = el(css ? "link" : "script"); if (css){ n.rel = "stylesheet"; n.href = src; } else n.src = src; n.onload = ok; n.onerror = () => { n.remove(); no(new Error("no " + src)); }; document.head.append(n); });
   let B = null, ready = null; const need = () => ready = ready || Promise.all([load("/race.css"), window.RB ? 0 : load("/race-brain.js"), window.ROOM ? 0 : load("/room.js")]).then(() => { B = RB; }, e => { ready = null; throw e; });
 

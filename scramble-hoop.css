@@ -1,0 +1,5 @@
+/* Scramble, looks of the hoop games only. Class names start with sch- */
+.sch-fire{transform-box:fill-box;transform-origin:50% 0;animation:sch-fire .12s linear infinite alternate} @keyframes sch-fire{from{transform:scale(1,.82)}to{transform:scale(.92,1.16)}}
+.sch-fan{transform-box:view-box;transform-origin:60px 60px;animation:sch-fan .5s linear infinite} @keyframes sch-fan{to{transform:rotate(360deg)}}
+.sch-leg{transform-box:fill-box;transform-origin:50% 0;animation:sch-leg .13s linear infinite alternate} @keyframes sch-leg{from{transform:scaleX(.62)}to{transform:scaleX(1.16)}}
+@media (prefers-reduced-motion:reduce){.sch-fire,.sch-fan,.sch-leg{animation:none}}
