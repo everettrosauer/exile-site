@@ -280,4 +280,4 @@ dialog.prn{position:fixed;inset:0;z-index:80;display:block;width:100%;max-width:
 .hw--4{display:flex;align-items:flex-end;justify-content:center;gap:2px} .how .hw--4 .blt{height:66px;width:auto;margin:0;max-height:none} .how .hw--4 s{position:absolute;left:0;top:6px;font-size:1rem;color:#C9D5FF} .how .hw--4 b{position:absolute;right:-2px;bottom:2px;padding:4px 7px 3px;border-radius:9px;background:linear-gradient(180deg,#FFE9A6,#F5A81C);color:#3B2500;font:800 1.32rem/1 var(--num)} .how .hw--5>svg{display:block;width:66px;max-height:none;margin:-4px auto 0} .how .hw--5 .hw__b{padding:6px 8px;background:linear-gradient(180deg,#FFE9A6,#F5A81C);color:#3B2500;box-shadow:0 3px 0 #A8690A,0 8px 12px rgba(2,6,32,.6);font-size:.86rem}
 @media (max-width:359px){.has-cash .rid__w,.has-cash>.rid>.tkt__l{max-width:calc(100% - 148px)} .rid__k{min-width:132px;padding:0 10px 0 7px;font-size:.86rem} .tkt__u small{font-size:.74rem} .tkt__y .n{font-size:1.8rem}}
 @media (prefers-reduced-motion:reduce){.is-fresh .tkt__u::after{animation:none;opacity:0}}
-@media (max-width:345px){.slhd__n .slleft~span{display:none}}
+@media (max-width:430px){.slhd__n .slleft~span{display:none}}

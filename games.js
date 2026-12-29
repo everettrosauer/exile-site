@@ -74,7 +74,7 @@
 
   /* ---------- one line of tonight, over or under (slip-door.js). Whoever has played slips before finds it on top, and a slip that runs is one tap away ---------- */
   function door(){
-    const m = S.me || {}, rec = m.records && m.records.slips || {}; $("g-next").parentNode.classList.toggle("is-slips", !!(m.open || rec.won || rec.lost)); if (window.SLIPDOOR) AR.fill("g-slip", ...SLIPDOOR.cards({boards:NBA_() ? (S.boards || []).filter(b => b.league === "nba") : S.boards, open:m.open, lg:first()[0], two:3}));
+    const m = S.me || {}, rec = m.records && m.records.slips || {}; $("g-next").parentNode.classList.toggle("is-slips", !!(m.open || rec.won || rec.lost)); if (window.SLIPDOOR) AR.fill("g-slip", ...SLIPDOOR.cards({boards:NBA_() ? (S.boards || []).filter(b => b.league === "nba") : S.boards, open:m.open, lg:first()[0], two:3, up:!!(m.boost && m.boost.have)}));
   }
 
   /* ---------- the hall: small tiles, like the first page of a phone ---------- */

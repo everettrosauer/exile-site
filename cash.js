@@ -127,7 +127,7 @@
     }
     /* off the rail, over the water, into the ring */
     async function leap(n){
-      const d = D, still = calm(), sum = el("b", "n", "0"), stamp = STK.stamp("Cashed out"); stamp.querySelectorAll("*").forEach(q => ["stroke", "fill"].forEach(k => { if (q.getAttribute(k) === "#F2402C") q.setAttribute(k, "#FFD25E"); })); d.classList.add("is-out"); say.style.visibility = "hidden"; foot.replaceChildren(); AR.buzz(20);
+      const d = D, still = calm(), sum = el("b", "n", "0"), stamp = STK.stamp("Cashed out"); stamp.querySelectorAll("*").forEach(q => ["stroke", "fill"].forEach(k => { if (q.getAttribute(k) === "#F2402C") q.setAttribute(k, "#FFD25E"); })); d.classList.add("is-out"); say.style.visibility = "hidden"; foot.style.minHeight = foot.offsetHeight + "px"; foot.replaceChildren(); AR.buzz(20);      /* the foot keeps its height, or the whole sea would jump with him */
       const a = M.getBoundingClientRect(), jump = man("jump", "panic"); if (!still && a.width){
         M.style.visibility = "hidden"; const box = W.n.getBoundingClientRect(), z = W.ring.querySelector(".csh__in2").getBoundingClientRect(); jump.classList.add("is-air"); jump.style.cssText = `left:${a.left - box.left}px;top:${a.top - box.top}px;width:${a.width}px`; W.n.append(jump); snd("fly");
         const dx = z.left + z.width / 2 - a.left - a.width / 2, dy = z.top + z.height / 2 - a.top - a.height * .4, up = Math.min(a.height * 1.1, a.top - 4), at = k => `translate(${dx * k}px,${dy * k - up * 4 * k * (1 - k)}px) rotate(${360 * k}deg)`; if (W.boat.animate) W.boat.animate([{transform:"none"}, {transform:"translateY(14px) rotate(4deg)", offset:.25}, {transform:"none"}], {duration:700});

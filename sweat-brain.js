@@ -120,7 +120,7 @@
     },
     /* Slips. hit comes with every pick, from the server or from pocket.js. One miss ends a slip: its other picks do not ride any more (idle), unless they are on something else too */
     slips(d){
-      const one = x => { const legs = (x.picks || []).filter(p => x.status === "open" || x.status === "lost" || has(p.hit)).map(p => leg(p, p.s, num(p.hit), x.status === "lost" && !has(p.hit) ? {mark:{idle:true}} : null)); return ticket("slips", x.id, "Slip", "/slips#mine", legs, {note:plural((x.picks || []).length, "pick"), stake:x.stake, pays:x.win, status:x.status, of:(x.picks || []).length}); };
+      const one = x => { const gone = x.status === "lost" || has(x.out), legs = (x.picks || []).filter(p => x.status === "open" || gone || has(p.hit)).map(p => leg(p, p.s, num(p.hit), gone && !has(p.hit) ? {mark:{idle:true}} : null)); return ticket("slips", x.id, x.boost ? "Boosted slip" : "Slip", "/slips#mine", legs, Object.assign({note:plural((x.picks || []).length, "pick"), stake:x.stake, pays:x.win, status:x.status, of:(x.picks || []).length}, has(x.out) ? {out:x.out} : null)); };      /* out: somebody got off that boat. Its picks are no longer theirs to sweat */
       return d ? [].concat(d.open || [], d.done || []).map(one).filter(t => t.legs.length) : [];
     },
     /* The streak: the pick that is on, and the ones of today that are over (result: hit, miss, void) */
