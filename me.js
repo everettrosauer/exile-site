@@ -63,7 +63,7 @@
   function nextUp(){
     const m = S.me || {}, f = m.flame || {}, D = seven(), n = D.filter(x => x.on).length, x = (D.find(y => !y.on) || {}).g, now = AR.now();
     const K = (S.boards || []).find(d => d.group && d.board && d.me && !(d.me.picks || []).length && d.board.status !== "final" && d.group.state !== "out" && now < Date.parse(d.board.shut_at || d.board.last_at) && (d.board.lines || []).filter(l => !l.result && !l.off && Date.parse(l.starts) > now).length > 2);
-    if (K) return {art:AR.sticker("knockout"), t:"We forgot our three picks.", d:"Pick for " + K.group.name, to:"/knockout?league=" + K.sport};
+    if (K) return {art:AR.sticker("knockout"), t:"Our three picks are not in yet.", d:"Pick for " + K.group.name, to:"/knockout?league=" + K.sport};
     if (isNew() && x) return {art:AR.sticker(x.k), t:"Hi. I'm you. We have won nothing so far.", d:"Play " + x.name, to:at_(x)};
     if (x && f.days && !f.today) return {art:STK.flame(f.days), t:AR.plural(f.days, "day") + " in a row. Do not get lazy now.", d:"Save it with " + x.name, to:at_(x)};
     if (x && !n) return {art:AR.sticker(x.k), t:"Our fire went out. Got a match?", d:"Light it with " + x.name, to:at_(x)};
@@ -88,7 +88,7 @@
     const add = (art, t, d, to, c) => list.push((a => { a.append(h("span", "nuz__s", art), h("span", "nuz__t", el("b", null, t), el("small", null, d))); return a; })(link(to, "nuz tile--" + c)));
     if (old){ Object.entries(sizes).forEach(([id, n]) => { const g = (S.groups || m.groups || []).find(x => x.id === id), p = (old.g || {})[id]; if (g && p && n > p) add(CREST.svg(id, {n}), "+" + (n - p) + " in " + g.name, "Somebody new to exile.", "/group?g=" + encodeURIComponent(id), "huddle"); });
       const rec = Object.entries(best).filter(([g, v]) => (old.best || {})[g] && v > old.best[g]).slice(0, 1); rec.forEach(([g, v]) => add(AR.sticker(g), "New best: " + AR.num(v), game(g).name + ". It was " + AR.num(old.best[g]) + ".", game(g).path, g)); if (cur.xp > old.xp && !rec.length) add(STK.level((m.level || AR.level(0)).n), "+" + AR.num(cur.xp - old.xp) + " xp", "Since you were here last.", "/ranks", "mystery"); }
-    const nf = (S.boards || []).find(d => d.next && Date.parse(d.next.opens) > AR.now() && Date.parse(d.next.opens) < AR.now() + 3 * 864e5); if (nf) add(AR.sticker("knockout"), (nf.sport === "nba" ? "NBA" : "Football") + " opens", AR.near(nf.next.opens) + ". Three picks, one loser.", "/knockout?league=" + nf.sport, "knockout");
+    const nf = (S.boards || []).find(d => d.next && Date.parse(d.next.opens) > AR.now() && Date.parse(d.next.opens) < AR.now() + 3 * 864e5); if (nf) add(AR.sticker("knockout"), (nf.sport === "nba" ? "NBA" : "Football") + " opens", AR.near(nf.next.opens) + ". Three picks, no mercy.", "/knockout?league=" + nf.sport, "knockout");
     if (cards().packs) add(AR.sticker("cards"), "Your free pack", "Five players. One might be gold.", "/cards", "cards");
     if (window.CLOSET){ const it = CLOSET.shop(day_)[0]; if (it) add(STK.thing(it.k), it.name || "New in the closet", "In the closet today only.", "/closet", "closet"); }
     const nine = Date.parse(AR.nextDay()) - 7 * 36e5; if (nine > AR.now()) add(AR.sticker("trapdoor"), "Trapdoor, live", AR.near(new Date(nine).toISOString()) + ". Everybody falls at once.", "/trapdoor", "trapdoor");
@@ -196,7 +196,9 @@
   }
   /* What was won while nobody was looking: one moment each, then it is seen */
   async function news(){
-    const list = (S.me && S.me["new"]) || []; if (!list.length || S.busy) return; S.busy = true; S.news = list.map(b => b.k); badges();
+    const list = (S.me && S.me["new"]) || []; if (!list.length || S.busy) return; if (S.user && !S.boards) return void setTimeout(news, 500);
+    if (list.some(b => ["exiled", "back", "perfect", "egg", "ghost", "roach", "champ"].includes(b.k)) && (S.boards || []).some(d => d.group && d.group.counted && AR.store.get("ko_over" + (d.sport === "nba" ? "_nba" : "")) !== d.board.id + d.group.id)) return;      /* a trophy of the knockout gives the result away: first the show on /knockout */
+    S.busy = true; S.news = list.map(b => b.k); badges();
     for (const b of list.slice(0, 6)) await AR.boom({title:b.name, text:"New on your trophy wall.", art:[STK.badge(b.k, true)], confetti:140, ms:2600}); try { await AR.arcade("me", {seen:true}); } catch (_) {} S.me["new"] = []; S.busy = false; S.news = [];
   }
 

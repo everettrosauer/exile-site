@@ -116,7 +116,7 @@
       $("g-in").classList.add("is-wait"); show("g-in");
       await Promise.race([history(p), new Promise(r => setTimeout(r, 500))]);
       $("g-in").classList.remove("is-wait");
-    } catch (e) { $("g-oops-d").textContent = e.message; show("g-oops"); }
+    } catch (e) { $("g-oops-d").textContent = e instanceof TypeError ? "Something was missing in the answer. Give it another try in a minute." : e.message; show("g-oops"); }
   }
   load();
 })();

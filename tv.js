@@ -333,7 +333,7 @@
   const dayT = new Intl.DateTimeFormat("en-US", {hour:"numeric", minute:"2-digit"}), text = (id, t) => { const n = $(id); if (n.textContent !== t) n.textContent = t; };
   function fresh(){ if (!begun0) return; try { if (node && node.up && !busy) node.up(false); bug(); reread(); frameTop(); } catch (_) {} }
   function frameTop(){
-    text("tv-clock", dayT.format(new Date(AR.now()))); const n = D.sc.nfl, b = D.sc.nba, l = live(), w = [n && n.label && ("NFL " + n.label), l.length ? (x => x && x < l.length ? l.length - x + " NFL and " + x + " NBA live" : AR.plural(l.length, "game") + " live")(l.filter(g => g.lg === "nba").length) : b && b.label ? "NBA " + b.label : ""].filter(Boolean); text("tv-week", w.join("  ·  "));
+    text("tv-clock", dayT.format(new Date(AR.now()))); const n = D.sc.nfl, b = D.sc.nba, l = live(), w = [n && n.label && ("NFL " + n.label), l.length ? (x => [l.length - x ? l.length - x + " NFL" : "", x ? x + " NBA" : ""].filter(Boolean).join(" and ") + " live")(l.filter(g => g.lg === "nba").length) : b && b.label ? "NBA " + b.label : ""].filter(Boolean); text("tv-week", w.join("  ·  "));
     $("tv-lost").hidden = !D.lost; if (D.lost) text("tv-lost", D.okAt ? "No connection since " + dayT.format(new Date(D.okAt + AR.skew)) : "No connection yet. Trying again");
   }
   /* New Year's Eve: the ball comes down at midnight on every screen in the room (drop.js). On any other day nobody asks for it */

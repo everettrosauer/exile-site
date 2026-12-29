@@ -75,7 +75,7 @@
   }
   const left = ms => { const s = Math.max(0, Math.ceil(ms / 1e3)), z = v => String(v).padStart(2, "0"); return (s >= 3600 ? Math.floor(s / 3600) + ":" + z(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + z(s % 60); };
   function onTv(){
-    if (!stage || !E) return; const g = N().r.g, d = D && D.game, t = now(), eve = nye() && midnight() - t < 864e5 && new Date(t).getMonth() === 11, line = eve ? left(midnight() - t) + " to 2027" : ""; if (!g) return stage.tv({top:"Tonight", line, lg:lg()}); const sw = d && d.away.t === g.h, on = d && d.state !== "pre", A = on ? sw ? d.home : d.away : null, H = on ? sw ? d.away : d.home : null;
+    if (!stage || !E) return; const g = N().r.g, d = D && D.game, t = now(), eve = nye() && midnight() - t < 864e5 && new Date(t).getMonth() === 11, line = eve ? left(midnight() - t) + " to 2027" : ""; if (!g) return stage.tv({top:"Tonight", line:line || "No game. No problem.", lg:lg()}); const sw = d && d.away.t === g.h, on = d && d.state !== "pre", A = on ? sw ? d.home : d.away : null, H = on ? sw ? d.away : d.home : null;
     stage.tv({a:g.a, h:g.h, lg:lg(), as:A ? A.score || 0 : null, hs:H ? H.score || 0 : null, top:on ? d.clock || "On now" : AR.near(g.st), live:!!on && d.state === "in", line:line || (on ? "" : "Call it before it starts.")});
   }
 
