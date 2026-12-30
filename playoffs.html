@@ -35,7 +35,7 @@
 <link rel="stylesheet" href="/about.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/playoffs#app","name":"Playoff machine by Exile","url":"https://www.joinexile.com/playoffs","description":"Pick the NFL games that are left and watch the seeds jump, with the real tie break rules. See what your team needs, then play the bracket to the Super Bowl.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/playoffs.jpg?v=2","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/playoffs#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Playoff machine","item":"https://www.joinexile.com/playoffs"}]}]}</script>
 </head>
-<body class="ar">
+<body class="ar po-picking">
 <a class="skip" href="#main">Skip to the page</a>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
@@ -65,7 +65,7 @@
   <div class="po-nav" id="po-nav"><span class="skel po-sk--seg"></span><span class="skel po-sk--tabs"></span></div>
   <div id="po-guest" hidden></div>
   <div id="po-live" hidden></div>
-  <div class="po-strip" id="po-strip" hidden></div>
+  <div class="po-strip" id="po-strip"></div><script>/* the row of seeds has its place from the start. The NBA has none */(function(){try{var q=/[?&]league=(nfl|nba)/.exec(location.search);if((q?q[1]:JSON.parse(localStorage.getItem("exile_league")||'"nfl"'))==="nba"){document.getElementById("po-strip").hidden=true;document.body.classList.remove("po-picking")}}catch(e){}})()</script>
   <div class="po-grid" id="po-grid" data-view="play" data-conf="AFC" aria-busy="true">
     <section class="po-lad" id="po-l0" aria-label="AFC"><div class="po-lad__h"><h2>AFC</h2></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div></section>
     <section class="po-mid" id="po-mid" aria-label="The games"><div class="skel po-sk po-sk--mid"></div><div class="skel po-sk po-sk--mid"></div><div class="skel po-sk po-sk--mid"></div></section>

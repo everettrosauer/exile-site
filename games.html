@@ -61,12 +61,14 @@
 
 <main id="main" class="ar-main">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
+  <script>/* What opens today, before the first picture. gs-nye: New Year's Eve, until Friday 6 am on this clock (nye-shelf.js). gs-fan: the end of fantasy football, from January 1, 6 am, until January 16, 1 pm, for football people (fantasy-shelf.js). gs-b: the boost under the card (boost.js), as high as the row was the last time. games.js takes the first two off again */(function(d,c){var l="",a={},b;try{l=(/[?&]league=(nfl|nba)/.exec(location.search)||[])[1]||JSON.parse(localStorage.exile_league||'""');a=JSON.parse(localStorage.exile_on_air||"{}")||{};b=JSON.parse(localStorage.exile_boost_row||"null")}catch(e){}if(d>=new Date(2026,11,29)&&d<new Date(2027,0,1,6))c.add("gs-nye");if(d>=new Date(2027,0,1,6)&&d<new Date(2027,0,16,13)&&l!="nba"&&!(!l&&a.nba&&!a.nfl&&Math.abs(d-a.at)<72e5))c.add("gs-fan");if(b&&Date.parse(b.u)>d&&/^(used|no)$/.test(b.s))c.add("gs-b-"+b.s)})(new Date,document.documentElement.classList)</script>
   <div class="gtop">
     <header class="gtop__t"><h1>Games</h1><div class="tags" id="g-tags"><span class="tag2">New every day</span></div></header>
-    <section class="nys" id="g-nye" hidden></section><script>/* New Year's Eve, until Friday 6 am on this clock (nye-shelf.js). The room for it is there before the first picture */(function(d){if(d>=new Date(2026,11,29)&&d<new Date(2027,0,1,6))document.getElementById("g-nye").hidden=false})(new Date)</script>
-    <section class="fts" id="g-fan" hidden></section><script>/* The end of fantasy football, from January 1, 6 am, until January 16, 1 pm on this clock, for football people (fantasy-shelf.js). Same idea as the line above */(function(d,i){var l="",a={};try{l=(/[?&]league=(nfl|nba)/.exec(location.search)||[])[1]||JSON.parse(localStorage.exile_league||'""');a=JSON.parse(localStorage.exile_on_air||"{}")||{}}catch(e){}if(d>=new Date(2027,0,1,6)&&d<new Date(2027,0,16,13)&&l!="nba"&&!(!l&&a.nba&&!a.nfl&&Math.abs(d-a.at)<72e5)){document.getElementById(i).hidden=false}})(new Date,"g-fan")</script>
+    <!-- the order of a phone, wide windows sort with "order" in games.css. A browser may paint at every script, so there is none in here: what opens and how high it is stands on <html> before the first block comes -->
     <section class="nxs" id="g-next" aria-label="Play now"><div class="skel nx__skel"></div></section>
-    <section class="punch" id="g-punch" aria-label="New today"><div class="skel punch__skel"></div><div class="skel punch__bst"></div></section><script>/* The place of the boost under the card (boost.js), as high as the row was the last time: games.js writes "boost_row" */try{(function(b){if(b&&Date.parse(b.u)>Date.now())document.querySelector(".punch__bst").classList.add("is-"+b.s)})(JSON.parse(localStorage.exile_boost_row||"null"))}catch(e){}</script>
+    <section class="nys" id="g-nye" hidden></section>
+    <section class="fts" id="g-fan" hidden></section>
+    <section class="punch" id="g-punch" aria-label="New today"><div class="skel punch__skel"></div><div class="skel punch__bst"></div></section>
     <section class="gslip" id="g-slip" aria-label="Slips"></section>
   </div>
   <p class="sr" id="g-say" role="status"></p>

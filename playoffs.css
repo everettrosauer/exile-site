@@ -2,6 +2,7 @@
 .po{-webkit-tap-highlight-color:transparent} @media (max-width:999px){.po{overflow-x:clip}}      /* a helmet that flies out to the right made a phone's page wider, and the tabs jumped away for a moment */
 .po button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .po svg{display:block}
+.po-strip:empty{height:118px} @media (max-height:700px){.po-strip:empty{height:106px}}
 .po-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 12px;margin:0 0 16px}
 .po-hero__s{width:clamp(92px,27vw,150px);min-height:clamp(92px,27vw,150px);display:grid;place-items:center} .po-hero__s svg{width:100%;height:auto;filter:drop-shadow(0 16px 18px rgba(2,6,32,.55))}
 .po-hero h1{font-size:clamp(2.5rem,13vw,4.6rem)} .po-hero .sub{margin-top:9px}

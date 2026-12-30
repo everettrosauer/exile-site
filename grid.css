@@ -18,7 +18,7 @@
 .gr-dare{display:flex;align-items:center;gap:11px;margin:0 0 10px;padding:9px 16px 9px 10px;border-radius:18px;background:linear-gradient(100deg,rgba(242,64,44,.34),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1.5px rgba(255,141,126,.55);font-weight:500;font-size:1rem} .gr-dare b{font-weight:800} .gr-dare .guy{width:40px}
 
 /* ---------- where things are ---------- */
-.gr-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.gr-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:10px} @media (max-width:999px){.gr-duo{min-height:648px;align-content:start}}
 .gr-now__sk{display:block;height:46px;border-radius:18px} .gr-now:focus{outline:none}
 .gr-now__in{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:4px 15px 4px 10px;border-radius:17px;background:rgba(6,12,52,.62);box-shadow:var(--ring)}
 .gr-balls{display:flex;gap:clamp(2px,.9vw,6px)} .gr-balls i{display:grid;place-items:center;width:clamp(19px,5.9vw,27px);aspect-ratio:1;border-radius:50%} .gr-balls svg{width:100%;height:auto} .gr-balls i.is-hit{background:var(--pos);color:#04251A} .gr-balls i.is-miss{background:#F2402C;color:#fff} .gr-balls i.is-new{animation:gr-pop .4s var(--spring)} .gr-balls .ico{width:64%;stroke-width:4}
