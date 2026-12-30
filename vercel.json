@@ -280,7 +280,7 @@
       "permanent": false
     },
     {
-      "source": "/:page(higher|streak|mystery|wrongguy|grid|path|huddle|five|blind|perfect|threes|kick|island|iq|drill|lines|call|trapdoor|scramble)",
+      "source": "/:page(higher|streak|mystery|wrongguy|grid|path|huddle|five|blind|perfect|threes|kick|island|iq|drill|lines|call|trapdoor|scramble|robbed)",
       "has": [
         {
           "type": "header",
