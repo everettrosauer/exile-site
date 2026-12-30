@@ -31,6 +31,7 @@
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/deck.css">
 <link rel="stylesheet" href="/tonight.css">
 <link rel="stylesheet" href="/about.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/tonight#app","name":"Tonight by Exile","url":"https://www.joinexile.com/tonight","description":"A free pick game for one night with friends. One link, everybody picks 3 real NFL and NBA player lines, nobody signs up, and the last one does the dishes.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/tonight.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/tonight#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Tonight","item":"https://www.joinexile.com/tonight"}]}]}</script>
@@ -59,8 +60,9 @@
 <main id="main" class="ar-main tng">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <section class="tng-top" id="t-top">
-    <script>/* a link or a table that is there already gets no row for a new sign. For everybody else its place is kept from the first paint on (tonight.js, "going") */(function(d){var g=/[#&][rg]=/.test(location.hash);try{var m=JSON.parse(localStorage.getItem("exile_tonight")||"{}");g=g||!!(m.last&&m.t&&m.t[m.last])||/"p":\[/.test(localStorage.getItem("exile_tonight_in")||"")}catch(e){}if(!g)d.classList.add("tng-new")})(document.documentElement);</script>
+    <script>/* a link or a table that is there already gets no row for a new sign. For everybody else its place is kept from the first paint on (tonight.js, "going") */(function(d){var g=/[#&][rg]=/.test(location.hash);try{var m=JSON.parse(localStorage.getItem("exile_tonight")||"{}");g=g||!!(m.last&&m.t&&m.t[m.last])||/"p":\[/.test(localStorage.getItem("exile_tonight_in")||"")}catch(e){}if(!g)d.classList.add("tng-new");/* one card at a time on a phone, its place is kept, too. Whoever likes all ten better gets them at once */try{if(JSON.parse(localStorage.getItem("exile_tonight")||"{}").all)d.classList.add("tng-all");else if(!g||location.hash)d.classList.add("is-picking")}catch(e){}})(document.documentElement);</script>
     <div class="tng-h"><div class="tags" id="t-tags"><span class="tag2">Tonight</span></div><h1 id="t-h">Pick 3. Last one <b>does the dishes.</b></h1><p class="sub" id="t-sub">One link for the chat. No&nbsp;sign&nbsp;up.</p><div id="t-stake" hidden></div><div class="tng-sign" id="t-sign"></div></div>
+    <div id="t-deck"><div class="dk is-own tng-dk0"><div class="dk__pile"><span class="skel"></span></div><div class="dk__go"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div><div class="dk__foot"></div></div></div>
     <div class="tng-box" id="t-scene"></div>
     <div id="t-toss"></div>
   </section>
@@ -105,6 +107,7 @@
 <script defer src="/pocket.js"></script>
 <script defer src="/bots.js"></script>
 <script defer src="/room.js"></script>
+<script defer src="/deck.js"></script>
 <script defer src="/tonight-brain.js"></script>
 <script defer src="/tonight-scene.js"></script>
 <script defer src="/tonight.js"></script>
