@@ -33,42 +33,42 @@
 
   /* ---------- the table ---------- */
   /* t of a night is the minute it was laid out, and always later than every night before it: the newest one is the one people play, whatever its date says */
-  const table = (id, by, d, c, now) => ({id, by, w:["", 0], m:{}, n:d ? {[d]:{t:minute(now), c:c.slice(0, CARDS), p:{}}} : {}, h:{}});
+  const table = (id, by, d, c, now) => ({id, by, w:["", 0], m:{}, n:d ? {[d]:{t:minute(now), c:c.slice(0, CARDS), p:{}}} : {}, h:{}, b:{}});
   const seated = T => sorted(T.m).filter(k => !T.m[k].g), full = T => seated(T).length >= MEN;
   const sit = (T, k, o) => { const was = T.m[k]; if (!was && full(T)) return false; const m = {n:clean(o.n) || "Friend", x:String(o.x || "").slice(0, 8), l:look(o.l)}, same = was && !was.g && JSON.stringify([was.n, was.x, was.l]) === JSON.stringify([m.n, m.x, m.l]); if (!same) T.m[k] = Object.assign(m, {r:was ? was.r + 1 : 0, g:0}); return true; };
   const leave = (T, k) => { if (T.m[k]) T.m[k] = Object.assign({}, T.m[k], {g:1, r:T.m[k].r + 1}); };
   const lock = (T, k, d, picks, now) => { const N = T.n[d]; if (!N || !T.m[k] || N.g) return false; const p = [...new Set(picks)].filter(isPick).slice(0, 3); if (p.length < 3 || new Set(p.map(r => r.slice(0, -1))).size < 3) return false; const was = N.p[k]; N.p[k] = [p, was ? was[1] : minute(now), was ? was[2] + 1 : 0]; return true; };
   const sign = (T, words) => { T.w = [clean(words, 34), T.w[1] + 1]; };
-  const byAge = T => Object.keys(T.n).sort((a, b) => T.n[a].t - T.n[b].t || (a < b ? -1 : 1)), trim = T => { const L = byAge(T), real = L.filter(d => !T.n[d].o).pop(), rest = L.filter(d => d !== real);      /* the newest night with real games always stays, however often they play for fun in between */ rest.slice(0, real ? 1 - NIGHTS : -NIGHTS).forEach(d => delete T.n[d]); sorted(T.h).slice(0, -OLD).forEach(d => delete T.h[d]); return T; };
+  const byAge = T => Object.keys(T.n).sort((a, b) => T.n[a].t - T.n[b].t || (a < b ? -1 : 1)), trim = T => { const L = byAge(T), real = L.filter(d => !T.n[d].o).pop(), rest = L.filter(d => d !== real);      /* the newest night with real games always stays, however often they play for fun in between */ rest.slice(0, real ? 1 - NIGHTS : -NIGHTS).forEach(d => delete T.n[d]); sorted(T.h).slice(0, -OLD).forEach(d => delete T.h[d]); sorted(T.b).forEach(d => { if (!T.h[d]) delete T.b[d]; }); return T; };
   const night = (T, d, c, now, old) => { if (!T.n[d]) T.n[d] = Object.assign({t:Math.max(minute(now), ...Object.values(T.n).map(N => N.t + 1)), c:c.slice(0, CARDS), p:{}}, old ? {o:1, g:0} : {}); return trim(T); }, newest = T => byAge(T).pop() || "", start = (T, d, at) => { const N = T.n[d], L = N && sorted(N.p).filter(k => T.m[k] && !T.m[k].g); if (!N || !N.o || N.g || L.length < 2) return false; N.g = [at, L]; return true; };
   const look = l => { const o = obj(l), out = {}; sorted(o).forEach(k => { if (/^[a-z]$/.test(k) && typeof o[k] === "string" && /^[a-z0-9_]{1,16}$/.test(o[k])) out[k] = o[k]; }); return Object.keys(out).length ? out : null; };
 
   /* ---------- two phones, one table ---------- */
   const text = v => JSON.stringify(v), later = (a, b, r) => !a ? b : !b ? a : r(a) !== r(b) ? (r(a) > r(b) ? a : b) : text(a) >= text(b) ? a : b;
   function join(a, b){
-    const T = {id:a.id, by:a.by < b.by ? a.by : b.by, w:later(a.w, b.w, x => x[1]), m:{}, n:{}, h:{}};
+    const T = {id:a.id, by:a.by < b.by ? a.by : b.by, w:later(a.w, b.w, x => x[1]), m:{}, n:{}, h:{}, b:{}};
     [...new Set([...sorted(a.m), ...sorted(b.m)])].sort().forEach(k => { T.m[k] = later(a.m[k], b.m[k], x => x.r); });
     [...new Set([...sorted(a.n), ...sorted(b.n)])].sort().forEach(d => { const x = a.n[d], y = b.n[d]; if (!x || !y){ T.n[d] = x || y; return; } const first = x.t !== y.t ? (x.t < y.t ? x : y) : text(x.c) <= text(y.c) ? x : y, p = {}; [...new Set([...sorted(x.p), ...sorted(y.p)])].sort().forEach(k => { p[k] = later(x.p[k], y.p[k], z => z[2]); }); T.n[d] = Object.assign({t:first.t, c:first.c, p}, first.o ? {o:1, g:!x.g ? y.g || 0 : !y.g ? x.g : x.g[0] !== y.g[0] ? (x.g[0] < y.g[0] ? x.g : y.g) : text(x.g) <= text(y.g) ? x.g : y.g} : {}); });      /* two opened the next night in the same minute: the cards of the earlier one lie there, and picks stay what they are, they name their card */
-    [...new Set([...sorted(a.h), ...sorted(b.h)])].sort().forEach(d => { T.h[d] = later(a.h[d], b.h[d], () => 0); }); return trim(T);
+    [...new Set([...sorted(a.h), ...sorted(b.h)])].sort().forEach(d => { T.h[d] = later(a.h[d], b.h[d], () => 0); const x = later(a.b[d], b.b[d], x => x[2]); if (x) T.b[d] = x; }); return trim(T);
   }
-  const tidy = T => { const t = {v:1, id:T.id, by:T.by, w:T.w, m:{}, n:{}, h:{}}; sorted(T.m).forEach(k => { const m = T.m[k]; t.m[k] = {n:m.n, x:m.x, l:m.l, r:m.r, g:m.g}; }); sorted(T.n).forEach(d => { const N = T.n[d], p = {}; sorted(N.p).forEach(k => { p[k] = N.p[k]; }); t.n[d] = Object.assign({t:N.t, c:N.c, p}, N.o ? {o:1, g:N.g || 0} : {}); }); sorted(T.h).forEach(d => { t.h[d] = T.h[d]; }); return t; };
+  const tidy = T => { const t = {v:1, id:T.id, by:T.by, w:T.w, m:{}, n:{}, h:{}}; sorted(T.m).forEach(k => { const m = T.m[k]; t.m[k] = {n:m.n, x:m.x, l:m.l, r:m.r, g:m.g}; }); sorted(T.n).forEach(d => { const N = T.n[d], p = {}; sorted(N.p).forEach(k => { p[k] = N.p[k]; }); t.n[d] = Object.assign({t:N.t, c:N.c, p}, N.o ? {o:1, g:N.g || 0} : {}); }); sorted(T.h).forEach(d => { t.h[d] = T.h[d]; }); if (sorted(T.b).length){ t.b = {}; sorted(T.b).forEach(d => { t.b[d] = T.b[d]; }); } return t; };
   const pack = T => text(tidy(T));
   /* the long link, for the day when there is no server: the newest night only, cards by their number, in letters an address may hold. About 500 letters for five people */
   function link(T){
     const d = newest(T), N = T.n[d] || {t:0, c:[], p:{}}, b = [...new Set(N.c.map(r => r.split(".")[0]))], num = r => { const i = N.c.indexOf(r.slice(0, -1)); return i < 0 ? r : i + r.slice(-1); };
-    const o = [2, T.id, T.by, T.w[0], T.w[1], d, N.t, b, N.c.map(r => { const i = r.indexOf("."); return b.indexOf(r.slice(0, i)) + r.slice(i); }), sorted(T.m).filter(k => !T.m[k].g).map(k => { const m = T.m[k], p = N.p[k]; return [k, m.n, m.x, m.l || 0, m.r].concat(p ? [p[0].map(num).join(" "), p[1] - N.t, p[2]] : []); }), T.h].concat(N.o ? [[1, N.g || 0]] : []);
+    const o = [2, T.id, T.by, T.w[0], T.w[1], d, N.t, b, N.c.map(r => { const i = r.indexOf("."); return b.indexOf(r.slice(0, i)) + r.slice(i); }), sorted(T.m).filter(k => !T.m[k].g).map(k => { const m = T.m[k], p = N.p[k]; return [k, m.n, m.x, m.l || 0, m.r].concat(p ? [p[0].map(num).join(" "), p[1] - N.t, p[2]] : []); }), T.h].concat(N.o ? [[1, N.g || 0]] : sorted(T.b).length ? [0] : [], sorted(T.b).length ? [T.b] : []);
     let z = ""; new TextEncoder().encode(text(o)).forEach(c => { z += String.fromCharCode(c); }); return btoa(z).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   }
   function wide(s){
-    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (!Array.isArray(o) || o[0] !== 2) return null; const [, id, by, w, wr, d, t, b, cs, M, h, old] = o, c = cs.map(r => { const i = r.indexOf("."); return b[+r.slice(0, i)] + r.slice(i); }), m = {}, p = {};
-    M.forEach(x => { m[x[0]] = {n:x[1], x:x[2], l:x[3] || null, r:x[4], g:0}; if (x[5]) p[x[0]] = [String(x[5]).split(" ").map(r => /^\d+[ab]$/.test(r) ? c[parseInt(r, 10)] + r.slice(-1) : r), Math.max(0, t + (Number.isInteger(x[6]) && Math.abs(x[6]) < 1e7 ? x[6] : 0)), x[7]]; }); return {v:1, id, by, w:[w, wr], m, n:d ? {[d]:Object.assign({t, c, p}, Array.isArray(old) && old[0] ? {o:1, g:old[1]} : {})} : {}, h};
+    const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)))); if (!Array.isArray(o) || o[0] !== 2) return null; const [, id, by, w, wr, d, t, b, cs, M, h, old, bill] = o, c = cs.map(r => { const i = r.indexOf("."); return b[+r.slice(0, i)] + r.slice(i); }), m = {}, p = {};
+    M.forEach(x => { m[x[0]] = {n:x[1], x:x[2], l:x[3] || null, r:x[4], g:0}; if (x[5]) p[x[0]] = [String(x[5]).split(" ").map(r => /^\d+[ab]$/.test(r) ? c[parseInt(r, 10)] + r.slice(-1) : r), Math.max(0, t + (Number.isInteger(x[6]) && Math.abs(x[6]) < 1e7 ? x[6] : 0)), x[7]]; }); return {v:1, id, by, w:[w, wr], m, n:d ? {[d]:Object.assign({t, c, p}, Array.isArray(old) && old[0] ? {o:1, g:old[1]} : {})} : {}, h, b:bill || {}};
   }
   function open(s){
     let o; try { o = /^\s*\{/.test(s) ? JSON.parse(s) : wide(s); } catch (_) { return null; } o = obj(o); if (o.v !== 1 || !/^[a-z0-9]{6}$/.test(o.id || "") || !isWho(o.by)) return null;
-    const T = {id:o.id, by:o.by, w:["", 0], m:{}, n:{}, h:{}}, w = Array.isArray(o.w) ? o.w : []; T.w = [clean(w[0], 34), int(w[1], 9999)];
+    const T = {id:o.id, by:o.by, w:["", 0], m:{}, n:{}, h:{}, b:{}}, w = Array.isArray(o.w) ? o.w : []; T.w = [clean(w[0], 34), int(w[1], 9999)];
     sorted(obj(o.m)).filter(isWho).slice(0, MEN * 2).forEach(k => { const m = obj(o.m[k]); T.m[k] = {n:clean(m.n) || "Friend", x:/^[a-z0-9]{1,8}$/.test(m.x || "") ? m.x : k, l:look(m.l), r:int(m.r, 9999), g:m.g ? 1 : 0}; });
     sorted(obj(o.n)).filter(isDay).slice(-2 * NIGHTS).forEach(d => { const N = obj(o.n[d]), g = Array.isArray(N.g) && Number.isInteger(N.g[0]) && N.g[0] > 0 && N.g[0] < 9e12 && Array.isArray(N.g[1]) ? [N.g[0], [...new Set(N.g[1].filter(isWho))].sort().slice(0, MEN)] : 0, c = Array.isArray(N.c) ? [...new Set(N.c.filter(isCard))].slice(0, CARDS) : [], p = {}; sorted(obj(N.p)).filter(k => T.m[k]).forEach(k => { const x = Array.isArray(N.p[k]) ? N.p[k] : [], L = Array.isArray(x[0]) ? x[0].filter(isPick).slice(0, 3) : []; if (L.length === 3 && new Set(L.map(r => r.slice(0, -1))).size === 3) p[k] = [L, int(x[1], 1e9), int(x[2], 9999)]; }); if (c.length) T.n[d] = Object.assign({t:int(N.t, 1e9), c, p}, N.o ? {o:1, g:g && g[1].length > 1 ? g : 0} : {}); });
-    sorted(obj(o.h)).filter(isDay).slice(-OLD).forEach(d => { const x = o.h[d]; if (Array.isArray(x) && x.length === 2 && x.every(isWho)) T.h[d] = x.slice(); }); return Object.keys(T.n).length || !Object.keys(obj(o.n)).length && Object.keys(T.m).length ? T : null;
+    sorted(obj(o.h)).filter(isDay).slice(-OLD).forEach(d => { const x = o.h[d]; if (Array.isArray(x) && x.length === 2 && x.every(isWho)) T.h[d] = x.slice(); const y = obj(o.b)[d]; if (T.h[d] && Array.isArray(y) && y.length === 3) T.b[d] = [clean(y[0], 34), isWho(y[1]) ? y[1] : "", int(y[2], 9999)]; }); return Object.keys(T.n).length || !Object.keys(obj(o.n)).length && Object.keys(T.m).length ? T : null;
   }
 
   /* ---------- who is ahead ---------- */
@@ -81,9 +81,12 @@
     men.forEach(m => { const others = men.filter(o => o !== m); m.safe = !over && others.some(o => { const top = o.hits + o.left; return top < m.hits || (top === m.hits && after(o, m)); }); m.gone = !over && men.length > 1 && others.every(o => { const top = m.hits + m.left; return top < o.hits || (top === o.hits && after(m, o)); }); });
     return {men, in:who.length, over, live:men.some(m => m.picks.some(p => p.on)), begun:men.some(m => m.picks.some(p => p.on || p.res !== null)), last:over ? men[men.length - 1] : null, first:over ? men[0] : null};
   }
-  const ended = (T, d, S) => { if (!S || !S.over || T.h[d] || (T.n[d] || {}).o) return false; T.h[d] = [S.last.k === "penny" ? "penny" : S.last.k, S.first.k]; trim(T); return true; };
+  const ended = (T, d, S) => { if (!S || !S.over || T.h[d] || (T.n[d] || {}).o) return false; T.h[d] = [S.last.k === "penny" ? "penny" : S.last.k, S.first.k]; if (S.last.k !== "penny" && !T.b[d] && real(T.w[0])) T.b[d] = [T.w[0], "", 0]; trim(T); return true; };
+  /* the bill of a night: b[d] = [what the sign said that evening, who stamped it (nobody yet: ""), how often it was changed]. Penny never gets one, a night that runs again neither, and nobody can take a photo of "gets exiled". Whoever was last pays with a photo (proof.js), or somebody at the table says it is done */
+  const real = w => !!w && w !== "gets exiled";
+  const paid = (T, d, k) => { const x = T.b[d]; if (!x || x[1] === (k || "")) return false; T.b[d] = [x[0], k || "", x[2] + 1]; return true; }, owes = T => sorted(T.b).filter(d => T.h[d] && !T.b[d][1] && T.m[T.h[d][0]]).map(d => ({d, k:T.h[d][0], sign:T.b[d][0]}));
   const sat = T => { const d = sorted(T.h).pop(); return d ? T.h[d][0] : ""; };      /* who lost the night before: he wears the bag until the next one is over */
 
-  const TNB = {SIGNS, MEN, CARDS, dayOf, clean, deal, free, table, seated, full, sit, leave, lock, sign, night, start, newest, byAge, join, pack, link, open, score, ended, sat, penny};
+  const TNB = {SIGNS, MEN, CARDS, dayOf, clean, deal, free, table, seated, full, sit, leave, lock, sign, night, start, newest, byAge, join, pack, link, open, score, ended, real, paid, owes, sat, penny};
   if (typeof module !== "undefined" && module.exports) module.exports = TNB; else root.TNB = TNB;
 })(typeof globalThis !== "undefined" ? globalThis : this);
