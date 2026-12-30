@@ -110,6 +110,12 @@
   const mud = (T, d) => { const z = obj((T.n[d] || {}).z), out = {}; sorted(z).forEach(k => z[k].forEach((at, i) => { (out[at] = out[at] || []).push({id:k + i, k, i}); })); return out; };
   const sat = (T, but) => { const d = past(T).filter(d => d !== but).pop(); return d ? T.h[d][0] : ""; };      /* who lost the night before (but: not this one): wears the bag until the next one is over */
 
-  const TNB = {SIGNS, MEN, CARDS, dayOf, clean, deal, free, table, seated, full, sit, leave, lock, sign, night, start, newest, byAge, join, pack, link, open, score, ended, real, paid, owes, stake, may, whose, times, much, past, key, eve, sat, penny, toss, ammo, mud, TOMS};
+  /* three strikes: whoever was last three times without a win in between is exiled, and stays it until they win one. Nothing of it is written down, every phone reads it off the wall and comes to the same answer.
+     strikes(T, q): {n:{who: strikes}, out:{who: the night it happened}} after the night q, without q after all of them. isle(T, d): the same while the night d is on. news(T, q): who was sent away by the night q and who came home */
+  const strikes = (T, upto) => { const n = {}, out = {}; for (const q of past(T)){ const [z, a] = T.h[q]; n[a] = 0; delete out[a]; if (z !== "penny" && z !== a && !out[z]){ n[z] = (n[z] || 0) + 1; if (n[z] > 2) out[z] = q; } if (q === upto) break; } return {n, out}; };
+  const isle = (T, d) => { const L = past(T), i = L.indexOf(key(T, d)); return i < 0 ? strikes(T) : i ? strikes(T, L[i - 1]) : {n:{}, out:{}}; };
+  const news = (T, q) => { const L = past(T), i = L.indexOf(q); if (i < 0) return {out:"", back:""}; const a = i ? strikes(T, L[i - 1]).out : {}, b = strikes(T, q).out; return {out:Object.keys(b).find(k => !a[k]) || "", back:Object.keys(a).find(k => !b[k]) || ""}; };
+
+  const TNB = {SIGNS, MEN, CARDS, dayOf, clean, deal, free, table, seated, full, sit, leave, lock, sign, night, start, newest, byAge, join, pack, link, open, score, ended, real, paid, owes, strikes, isle, news, stake, may, whose, times, much, past, key, eve, sat, penny, toss, ammo, mud, TOMS};
   if (typeof module !== "undefined" && module.exports) module.exports = TNB; else root.TNB = TNB;
 })(typeof globalThis !== "undefined" ? globalThis : this);
