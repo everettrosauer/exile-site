@@ -4,6 +4,7 @@ import zlib from "node:zlib";
 import {TEAMS, EDGE, BLOCK, FONT, MAPS} from "./kit.js";
 import {STICK} from "./stk.js";
 import {jpeg} from "./jpeg.js";
+import {guy} from "./draw.js";
 const W = 1200, H = 630, NIGHT = [2, 3, 26], NAVY = [7, 13, 56], clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- colors ---------- */
@@ -252,5 +253,37 @@ export function robbed(o){
   if (o.team) stand(px, sign(c, false), o.lg === "nba" ? 304 : 310, 322, o.lg === "nba" ? 600 : 540, -5, {sr:34, dy:30, sa:.85, glow:hi, gr:70, ga:.7}); else wear(px, c, o.num, last(o.name || "") || c.nick, 300, 322, 520, -6, {glow:hi, gr:60, ga:.8}); tape(250, 500, -7);
   const T = say(o.big), U = say(o.unit), s1 = fit(T, 300, 500), s2 = fit(U, 104, 520), s3 = fit("ROBBED?", 176, 520), y1 = 40 + s1 * CAP, y2 = y1 + 28 + s2 * CAP, y3 = y2 + 44 + s3 * CAP, off = Math.max(0, (606 - y3) / 2);
   loud(px, [{t:T, s:s1, x:X, y:y1 + off, ink:"gold"}, {t:U, s:s2, x:X, y:y2 + off}, {t:"ROBBED?", s:s3, x:X, y:y3 + off, ink:"red"}], {x:X, y:315, r:-4, line:.08, deep:.045}); brand(px); return done(px);
+}
+/* a real parlay on the pier, by night: every leg a post with the shirt and the line on it, whoever put it in stands on top, and somebody saws already.
+   o: {legs:[{lg, k, t, o, no, cap, unit}], who:{c, hat, f, x}} */
+export function slip(o){
+  const px = blank(), n = o.legs.length, gap = 1120 / n, T = Math.min(160, gap - 14), X = i => 40 + (i + .5) * gap, DARK = [52, 27, 8], TOP = 218, SEA = 548;
+  for (let y = 0, q = 0; y < H; y++){ const c = mix([7, 11, 50], [43, 71, 214], clamp(y / SEA, 0, 1) ** 1.5); for (let x = 0; x < W; x++, q += 3){ px[q] = c[0]; px[q + 1] = c[1]; px[q + 2] = c[2]; } }
+  [[52, 196, 3], [196, 30, 2.5], [318, 214, 2.5], [452, 26, 3], [604, 206, 2.5], [742, 24, 2.5], [812, 200, 3], [906, 58, 2.5], [1172, 212, 3], [1160, 40, 2.5], [26, 60, 2.5], [980, 26, 3]].forEach(([x, y, r]) => fill(px, cover(disc(x, y, r)), WHITE, .75));
+  glow(px, 1062, 112, 250, 230, [255, 222, 130], .55); fill(px, cover(disc(1062, 112, 104)), [255, 231, 158], .14); fill(px, cover(disc(1062, 112, 76)), down([255, 240, 190], [255, 214, 110], 36, 152));
+  /* the posts, then the boards they carry, then the deck */
+  const wood = (R, r, a, b, y, h) => { fill(px, fat(R, r), DARK); fill(px, cover(R), down(a, b, y, h)); };
+  o.legs.forEach((l, i) => { const x = X(i), w = Math.min(46, T * .3); wood(slab(x - w / 2, TOP + 20, w, 400, 4), 5, [185, 120, 58], [150, 92, 40], TOP, 400); fill(px, cover(slab(x - w / 2, TOP + 20, w * .34, 400, 3)), [231, 177, 112], .8); for (let y = TOP + 74; y < SEA; y += 30) fill(px, cover(slab(x - w / 2, y, w, 3.5, 1)), [107, 59, 18], .8); });
+  const D = slab(24, TOP, 1152, 38, 13); soft(px, cover(D), 0, 16, 18, [1, 3, 22], .6); wood(D, 6, [222, 167, 104], [186, 124, 62], TOP, 38); fill(px, cover(slab(30, TOP + 3, 1140, 9, 5)), [246, 208, 154], .85); for (let x = 86; x < 1150; x += 62) fill(px, cover(slab(x, TOP + 2, 4, 34, 1)), [107, 59, 18], .85);
+  o.legs.forEach((l, i) => {
+    const x = X(i), y = TOP + 58 + (160 - T) * .62, c = club(l.t || l.o.split("@")[1], l.lg), a = l.k === "o" ? club(l.o.split("@")[0], l.lg) : null, B = slab(x - T / 2, y, T, T, T * .17), hi = mix(wall(c), WHITE, .16), lo = shady(wall(c));
+    soft(px, cover(B), 0, 12, 16, [1, 3, 22], .8); fill(px, fat(B, Math.max(5, T * .036)), NAVY); fill(px, cover(B), down(hi, lo, y, T)); fill(px, cover(slab(x - T / 2 + 5, y + 4, T - 10, T * .06, T * .03)), WHITE, .28);
+    const tank = l.lg === "nba", z = T * (l.k === "p" ? tank ? 1.16 : .98 : a ? .64 : .92), Y = y + T * (l.k === "p" ? tank ? .55 : .47 : .43); if (l.k === "p") wear(px, c, l.no, "", x, Y, z, 0, {rim:Math.max(2, T * .016), sr:10, dy:6, sa:.6}); else if (a){ stand(px, sign(a, false), x - T * .17, y + T * .3, z, 0, {sr:8, dy:5}); stand(px, sign(c, false), x + T * .17, y + T * .56, z, 0, {sr:8, dy:5}); } else stand(px, sign(c, false), x, Y, z, 0, {sr:10, dy:6});
+    /* the line: big the number, small what is counted */
+    const s = say(l.cap.replace("\u2212", "-")), u = say(l.unit || ""), h = T * .4, room = T * 1.02, S = Math.min(h * 1.02, room / (wide(s, "num") + (u ? .1 + wide(u, "num") * .5 : 0) + .24)), q = u ? S * .5 : 0, w = wide(s, "num") * S + (u ? S * .1 + wide(u, "num") * q : 0), P = slab(x - w / 2 - S * .2, y + T - h * .42, w + S * .4, h, h * .32), b = y + T - h * .42 + h / 2 + ncap * S / 2;
+    soft(px, cover(P), 0, 8, 10, [1, 3, 22], .7); fill(px, fat(P, Math.max(4, T * .03)), NAVY); fill(px, cover(P), down(WHITE, [222, 231, 255], y + T - h * .42, h)); note(px, s, x - w / 2, b, S, NAVY); if (u) note(px, u, x - w / 2 + wide(s, "num") * S + S * .1, b, q, [70, 84, 150]);
+  });
+  /* he stands there, under the moon */
+  const k = .84, G = guy({c:"cob", ...o.who}, "smug", "cheer"); stand(px, G, 1062, TOP + 3 - 85 * k, 276 * k, 0, {sr:10, dy:8, sa:.5});
+  /* the sea, and a friend with a saw */
+  const wave = (y, a, l, s) => [[...Array.from({length:101}, (_, i) => [i * 12, y + a * Math.sin(i * 12 / l * 6.2832 + s)]).flat(), W, H, 0, H]];
+  fill(px, cover(wave(SEA, 8, 210, 0)), [74, 112, 255], .94); fill(px, cover(wave(SEA + 24, 8, 250, 4)), [58, 94, 248], .9); const f = X(n > 3 ? 1 : 0), z = clamp(gap / 210, .66, 1) * 1.08, bx = f + 60 * z, by = SEA + 32, at = p => [p.map((v, i) => i & 1 ? by + (v - 4) * z : bx + (v - 50) * z)];
+  stand(px, guy({c:"sky", hat:"back", f:"hot", x:""}, "smug", "hips"), bx + 8 * z, by - 34 * z, 150 * z, 0, {sr:6, dy:4, sa:.4});
+  const blade = at([-34, -28, 22, -20, 22, -6, 17, 0, 12, -7, 7, -1, 2, -9, -3, -3, -8, -10, -13, -4, -18, -12, -23, -6, -28, -14, -34, -16]); fill(px, fat(blade, 4), NAVY); fill(px, cover(blade), [234, 240, 255]); const grip = at([18, -24, 30, -25, 38, -18, 38, -8, 30, -2, 19, -4]); fill(px, fat(grip, 4), NAVY); fill(px, cover(grip), [255, 138, 30]);
+  const hull = at([3, 4, 97, 4, 95, 13, 90, 22, 84, 27, 78, 29, 22, 29, 16, 27, 10, 22, 5, 13]); wood(hull, 4.5, [212, 154, 92], [160, 98, 42], by, 26 * z); fill(px, cover(at([6, 12, 94, 12, 93, 15, 7, 15])), [107, 59, 18], .8);
+  fill(px, cover(wave(SEA + 50, 7, 230, 1.6)), down([44, 78, 236], [28, 48, 180], SEA + 42, 50));
+  /* what it is about */
+  const [A, C] = n > 1 ? ["WHICH LEG ", "BREAKS?"] : ["DOES IT ", "HOLD?"], s = fit(A + C, 138, 830), x0 = 44, y0 = 100 + s * CAP * .5; loud(px, [{t:A.trim(), s, x:x0, y:y0, left:1}, {t:C, s, x:x0 + wide(A) * s, y:y0, left:1, ink:"gold"}], {x:460, y:y0, r:-3, line:.09, deep:.055});
+  brand(px, 1056, 612, 46); return done(px);
 }
 export const has = k => Object.hasOwn(STICK, k);

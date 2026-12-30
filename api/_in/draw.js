@@ -33,7 +33,7 @@ export const look = who => { let h = 2166136261; for (const q of String(who)) h 
   const pick = a => { h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return a[(h >>> 5) % a.length]; }, c = pick(["cob", "sky", "vio", "teal", "ice", "cob"]);
   return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "hawk", "spin", "west", "party", "leaf"]), x:pick(["", "", "black", "dots", "specs"])}; };
 const SKIN = {cob:[74, 101, 246], sky:[129, 151, 255], ice:[211, 221, 255], vio:[138, 102, 250], teal:[51, 171, 226], nav:[42, 63, 190]};
-function guy(l, face, pose){
+export function guy(l, face, pose){
   const d = new Uint8ClampedArray(CW * CH * 4), put = (p, rgb) => { if (!p) return; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++){ const a = rgb ? p.d[j * p.w + i] : p.d[(j * p.w + i) * 4 + 3]; if (!a) continue; const o = ((p.y + j) * CW + p.x + i) * 4, r = 1 - a / 255, s = (j * p.w + i) * 4; for (let n = 0; n < 4; n++) d[o + n] = (n > 2 ? a : rgb ? rgb[n] * a / 255 : p.d[s + n]) + d[o + n] * r; } };
   put(piece("b-" + pose)); put(piece("s-" + pose), SKIN[l.c]); put(piece(l.c)); if (l.x) put(piece("x-" + l.x)); if (face) put(piece("f-" + face)); if (l.hat) put(piece(l.hat + "-" + l.f));
   /* the cut line of a sticker: the same outline six pixels wider in ice, and once more below as a shadow */
