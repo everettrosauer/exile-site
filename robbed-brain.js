@@ -7,7 +7,7 @@
      ROB.miss(c)         {n, unit, short: "one rebound short", big: "ONE REBOUND SHORT"}
      ROB.ok(c)           a crime somebody typed, cleaned up, or null: the numbers have to say that it was a robbery
      ROB.pack(c, by) / ROB.open(text)      the link. Everything stands behind the #, so no name ever reaches a server
-     ROB.say(c, by)      one sentence for the chat
+     ROB.say(c, by, more)   one sentence for the chat. more: what the tape says (rob-tape.js)
      c.legs              how many other picks of the same slip hit (0: nobody asked). "5 of 6 hit" hurts more
    The jury: one case, the same on every phone (room.js keeps it, locked). k = {id, c, by, x, l, v:{key: {n, x, l, s:1 robbed | 0 deserved, q, r}}}
      ROB.file(id, c, who)      a new case. who: {n, x, l}, whoever got robbed
@@ -49,7 +49,7 @@
   const pack = (c, by) => [c.who, c.t, c.no, c.lg, c.what, c.line, c.got, c.over ? "o" : "u", c.day || "", clean(by, 14), c.team ? 1 : "", c.legs || ""].map(x => encodeURIComponent(String(x).replace(/~/g, " "))).join("~");
   const open = text => { let a = []; try { a = String(text || "").split("~").map(x => decodeURIComponent(x.replace(/\+/g, "%20"))); } catch (_) { return null; } const c = ok({who:a[0], t:a[1], no:a[2], lg:a[3], what:a[4], line:a[5], got:a[6], over:a[7] !== "u", day:a[8], team:a[10] === "1", legs:a[11]}); return c ? {c, by:clean(a[9], 14)} : null; };
   const of = c => { const n = need(c), u = unit(c.what, n); return n + " " + (u && !/ /.test(c.what) ? u : c.what); };
-  const say = (c, by) => (c.team ? c.who + ": " + (c.over ? "over " : "under ") + c.line + " points, it ended with " + c.got + ". " : c.over ? c.who + " needed " + of(c) + " and stopped at " + c.got + ". " : c.who + " had to stop at " + of(c) + " and got " + c.got + ". ") + (c.legs ? hit(c) + ". " : "") + (by ? by + " was robbed." : "I was robbed.");
+  const say = (c, by, more) => (c.team ? c.who + ": " + (c.over ? "over " : "under ") + c.line + " points, it ended with " + c.got + ". " : c.over ? c.who + " needed " + of(c) + " and stopped at " + c.got + ". " : c.who + " had to stop at " + of(c) + " and got " + c.got + ". ") + (more ? more + " " : "") + (c.legs ? hit(c) + ". " : "") + (by ? by + " was robbed." : "I was robbed.");
   const hit = c => c.legs + " of " + (c.legs + 1) + " hit";
 
   /* ---------- the jury ---------- */

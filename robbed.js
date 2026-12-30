@@ -17,10 +17,13 @@
 
   /* ---------- the movie ---------- */
   const make = q => { const o = B.open(q.c); return ROBF.film(o.c, {by:q.by, me:{id:q.x, name:q.by || "Me", look:q.l}}); }, spec = () => S.K && !S.up ? {c:B.pack(S.K.c, ""), by:S.K.by, x:S.K.x || "a3", l:S.K.l} : {c:B.pack(S.c, ""), by:S.by, x:vic().id, l:vic().look};
-  const words = () => S.K ? B.say(S.K.c, S.K.by) : B.say(S.c, S.by), filmO = {film:make, look:false, text:() => words() + " Robbed or deserved? You are the jury.", url:() => link(), words:"Making your movie", done:how => told(how), on:s => { if (s === "ready" && S.up) room(); if (S.up) acts(); }};
+  const words = () => { const c = S.K ? S.K.c : S.c; return B.say(c, S.K ? S.K.by : S.by, S.tape && same(S.tape.c, c) ? B.clue(c, S.tape.tp).join(" ") : ""); }, filmO = {film:make, look:false, text:() => words() + " Robbed or deserved? You are the jury.", url:() => link(), words:"Making your movie", done:how => told(how), on:s => { if (s === "ready" && S.up) room(); if (S.up) acts(); }};
   let films = null, was = ""; const film = () => films || (films = new Promise((ok, no) => { let on = false; AR.film(XC => { on = true; try { if (!S.V){ S.V = XC.view(filmO); $("rbd-film").replaceChildren(S.V.see); } ok(S.V); } catch (e) { no(e); } }); setTimeout(() => { if (!on) no(new Error("late")); }, 20000); }));
   /* the same movie again just goes on */
-  async function roll(){ const k = JSON.stringify([spec(), !!S.up]); if (k === was) return; was = k; try { const V = await film(); if (k !== was) return; filmO.look = !S.up; acts(); const f = await V.set(spec()); if (f) AR.speak(f.words); acts(); } catch (_) { if (k !== was) return; was = ""; films = null; $("rbd-film").replaceChildren(h("div", "rbd-bad", STK.empty("oops"), el("p", "", "The movie did not get through."), btn("Try again", "btn btn--small", () => roll()))); } }
+  async function roll(){ evidence(); const k = JSON.stringify([spec(), !!S.up]); if (k === was) return; was = k; try { const V = await film(); if (k !== was) return; filmO.look = !S.up; acts(); const f = await V.set(spec()); if (f) AR.speak(f.words); acts(); } catch (_) { if (k !== was) return; was = ""; films = null; $("rbd-film").replaceChildren(h("div", "rbd-bad", STK.empty("oops"), el("p", "", "The movie did not get through."), btn("Try again", "btn btn--small", () => roll()))); } }
+
+  /* when each one of them really fell (rob-tape.js). Only where somebody wrote it down: no rebounds, no bet from another year */
+  let laid = ""; async function evidence(){ const c = S.up ? S.c : S.K && S.K.c, box = $("rbd-ev"), k = c ? B.pack(c, "") : ""; if (!window.ROBT || k === laid) return; laid = k; const tp = c ? await ROBT.of(c) : null; if (k !== laid) return; S.tape = tp ? {c, tp} : null; box.hidden = !tp; box.replaceChildren(...(tp ? [el("h2", "rbt__h", "The evidence"), ROBT.strip(c, tp)] : [])); }
 
   /* ---------- a case: one room for the whole chat ---------- */
   /* whose case is it? One that I made for a friend (the name on it is not mine) has me on the jury like everybody else: other */
