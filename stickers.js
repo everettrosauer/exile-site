@@ -4,7 +4,7 @@
    sticker points at it, so a page only pays for what it shows.
    Everything gives back an <svg> as wide as the box you put it in, hidden from screen readers (say it in words next to it):
      STK.game("knockout")          also slips streak mystery higher wrongguy grid scores lines players ranks chat pickem path huddle five cards paper
-                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars dance walkout scramble tonight
+                                   iq tiers wheel squares bingo playoffs parlay bracket party perfect blind call rundown recap group tv duel draft kick threes rookie trade island vote sit seven sweat wrapped roast awards rivals closet exile punishments fans map capsule wars dance walkout scramble tonight proof
      STK.level(1 to 10)            STK.badge("roach", got)      got false is the dark one that is still to win
      STK.flame(days)               STK.coins(n)                 grow with the number
      STK.guy("happy", userId)      moods: happy smug hope sleep sad panic dead. The same id always gets the same color and hat. A third word picks the hat
@@ -509,6 +509,12 @@
         .add(R(121, 32, 54, 52, 13), g("cob"), T("?", 148, 73, 42, W, 'text-anchor="middle"') + G("translate(129 40)", sh), "#1423A0", 6)
         .add(R(40, 122, 60, 56, 14), g("hot"), up(70, 150) + G("translate(49 131)", sh), "#A93A06", 6).add(R(40, 70, 60, 56, 14), g("vio"), up(70, 98) + G("translate(49 79)", sh), "#3B1FA8", 6).on(ok(99, 124) + ok(99, 72))
         .put("", buddy(70, 44, 29, "grin", "cob", "crown", "gold")).put("", tok(148, 153, 30, "sky", "panic", 0)).add(sea(176, 7), "#4C74FF", L("M8 188q9 -6 18 0M70 190q9 -6 18 0M132 189q9 -6 18 0", W, 4, O(.6)))];
+    },
+    proof(){      /* an instant camera. The photo is still warm, and there he is */
+      return [glow("r", 100, 92, 104, .8) + P(spark(24, 118, 9) + spark(182, 132, 11) + spark(170, 14, 8), W, 'class="s-pulse"'),
+        pic().put("rotate(4 100 140)", pic().add(R(53, 92, 94, 104, 7), W, R(62, 100, 76, 66, 4, g("nav")) + P("M100 133L62 104V100H76ZM100 133L108 100H128ZM100 133L138 112V136ZM100 133L138 162V166H122ZM100 133L96 166H76ZM100 133L62 156V134Z", COB, O(.7)) + L("M74 181H104", S_ICE, 6, O(.7)) + G("translate(121 180) rotate(-9)", R(-15, -9, 30, 18, 4, "none", 'stroke="#F2402C" stroke-width="4"') + L("M-7 0L-2 4 7 -4", "#F2402C", 4)), S_ICE, 4).put("", tok(100, 137, 27, "cob", "sad", 0)))
+        .add(R(40, 14, 30, 20, 7), g("red"), "", "#7E0F06", 3).add(R(18, 28, 164, 84, 22), g("ice"), P("M18 78H182V90A22 22 0 0 1 160 112H40A22 22 0 0 1 18 90Z", g("cob")) + L("M18 78H182", NAVY, 5) + L("M34 44Q38 38 46 38H70", W, 6) + R(136, 40, 32, 22, 6, g("nav"), LINE(5)) + L("M143 47H153", W, 4, O(.8)) + C(34, 62, 6, "#F2402C", LINE(4)), S_ICE, 6)
+        .add(C(100, 66, 37), g("sky"), C(100, 66, 26, g("ink"), LINE(6)) + C(100, 66, 14, COB) + C(100, 66, 7, NAVY) + C(91, 56, 6, W) + C(108, 75, 3, W, O(.8)) + L("M72 50A33 33 0 0 1 88 36", W, 5, O(.9)), S_SKY, 4).on(R(52, 101, 96, 10, 5, NAVY))];
     },
     walkout(){      /* out of the tunnel, arms up, fire left and right */
       const fl = (x, s) => G(at(x, 190, 0, s), P("M0 0C-24 0 -32 -20 -21 -40 -14 -52 -13 -62 -16 -74 -2 -67 5 -55 6 -45 11 -51 12 -58 10 -67 27 -52 33 -30 25 -13 20 -3 10 0 0 0Z")), fi = (x, s) => G(at(x, 190, 0, s), P("M0 -3C-11 -3 -15 -13 -9 -23 -5 -30 -3 -35 -3 -42 8 -34 14 -22 11 -12 9 -5 5 -3 0 -3Z", "#FFF3BF"));

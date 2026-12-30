@@ -1,6 +1,6 @@
 /* The end of fantasy football, the way in: a shelf on top of /games and one strip on the front page. From Friday, January 1, 2027, 6 am (that minute the shelf of New Year's Eve goes) until Saturday, January 16, 1 pm, always on the reader's own clock. Two times:
      finals   until Monday, January 4, midnight: the last weekend is on, the league can vote already
-     after    from Tuesday, January 5: it is over, and the chat needs something to play
+     after    from Tuesday, January 5: it is over, and the chat needs something to play. From Friday, January 8, last place has to prove that it paid
      FTS.shelf(node)   the shelf: the champion on the podium in gold, last place on the porcelain throne in the cold light, the headline, five tiles
      FTS.strip(node)   the strip on the front page: the two of them side by side, it leads to the shelf
      FTS.scene(o)      the picture alone, for a poster. o: {still:true}
@@ -9,7 +9,7 @@
 (() => {
   "use strict"; if (window.FTS || !window.AR) return;
   const {el} = EX, {h} = AR, NS = "http://www.w3.org/2000/svg", NAVY = "#0A1440", ICE = "#EAF0FF", W = "#fff";
-  const FROM = () => new Date(2027, 0, 1, 6).getTime(), OVER = () => new Date(2027, 0, 5).getTime(), END = () => new Date(2027, 0, 16, 13).getTime();
+  const FROM = () => new Date(2027, 0, 1, 6).getTime(), OVER = () => new Date(2027, 0, 5).getTime(), END = () => new Date(2027, 0, 16, 13).getTime(), PROVE = () => new Date(2027, 0, 8).getTime();
   /* the same minute for everybody: the last game of the finals, the playoff board, the 14 teams are known, the first playoff kickoff */
   const MONDAY = Date.parse("2027-01-05T01:15:00Z"), BOARD = Date.parse("2027-01-13T23:00:00Z"), TEAMS = Date.parse("2027-01-11T06:00:00Z"), LOCK = Date.parse("2027-01-16T21:30:00Z");
   const CSS = `.fts__a{position:relative;aspect-ratio:400/218;overflow:hidden}.fts__a>*{position:absolute;pointer-events:none}.fts__a svg{display:block;width:100%;height:auto;overflow:visible}.fts__bg{inset:0}
@@ -78,7 +78,7 @@
     return (done ? [T("awards", "First up", "Hand out the trophies. And the toilet.", 1),
         T("knockout", now >= BOARD ? "Open now" : today(BOARD) ? "Today" : "Jan 13", "Everybody gets a seat in the playoffs run.", now >= BOARD),
         T("picksix", now >= LOCK ? "Locked" : today(LOCK) ? "Locks today" : "Till Jan 16", "Playoff fantasy. Six guys, no draft."),
-        T("punishments", "Last place", "A deal is a deal. Pick one of 100."),
+        now < PROVE() ? T("punishments", "Last place", "A deal is a deal. Pick one of 100.") : T("proof", "Paid up?", "The loser's photo, as breaking news."),
         now >= TEAMS && now < LOCK ? T("bracket", "14 teams", "13 picks. One link for the chat.") : T("walkout", "The champ", "A tunnel, a name, a lot of fire.")]
       : [T("awards", "Vote now", new Date(now).getDate() === 4 ? "The envelopes open tonight." : "The envelopes open Monday night.", 1),
         T("punishments", "Last place", "The chat votes. The loser signs."), T("wheel", "Spin it", "It stops where it stops. No mercy."), T("roast", "Trash talk", "Your opponent on 16 posters."),
