@@ -68,3 +68,21 @@ html.big-text .tng-r__n b,html.big-text .tng-r__n small,html.big-text .tng-p__t 
 /* three, two, one: before a night that runs on every phone at the same moment */
 .tng-321{position:absolute;z-index:6;inset:0;display:grid;place-items:center;font:900 clamp(7rem,34vw,11rem)/1 var(--num);font-style:italic;color:#FFD66B;text-shadow:0 6px 0 #0A145A,0 14px 34px rgba(5,10,60,.7);-webkit-text-stroke:3px #0A145A;paint-order:stroke fill;pointer-events:none;animation:tng321 1s cubic-bezier(.2,.9,.3,1) both} @keyframes tng321{0%{transform:scale(2.4);opacity:0}22%{transform:scale(1);opacity:1}78%{transform:scale(1);opacity:1}100%{transform:scale(.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.tng-321{animation:none}}
+/* one card at a time on a phone (deck.js): the first one stands on the first screen, also in a small browser window. The crane is under it until the three are in */
+#t-deck{display:none} .tng-dk0 .skel{height:100%;border-radius:28px} .tng-dk0 .dk__go .skel{height:64px;border-radius:19px} .tng-dk0 .dk__go .skel:nth-child(2){height:60px;border-radius:50%} .tng-dk0 .dk__foot{height:44px} .ar .tng-one{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+@media (max-width:699px){
+  .tng.is-dk #t-deck,html:not(.tng-all) .tng:is(:not([data-view]),[data-view=load]) #t-deck{display:block} .tng.is-dk #t-pick,html:not(.tng-all) .tng:is(:not([data-view]),[data-view=load]) #t-pick{display:none}
+  #t-deck .dk{--dh:clamp(190px,calc(100dvh - 572px - (1rem - 16px)*8),430px)}
+}
+/* a small window: the bar with the tabs steps aside while somebody picks, and the two buttons for the sign shrink to their pictures */
+@media (max-width:699px) and (max-height:759px){
+  html.is-picking{--tabs:env(safe-area-inset-bottom,0px)} html.is-picking .tab{display:none}
+  #t-deck .dk{--dh:clamp(176px,calc(100dvh - 470px - env(safe-area-inset-bottom,0px) - (1rem - 16px)*8),320px)}
+  .tng-new:not(.big-text) .tng:is(.is-dk,:not([data-view]),[data-view=load]) .tng-h{position:relative} .tng-new:not(.big-text) .tng:is(.is-dk,:not([data-view]),[data-view=load]) .sub{min-height:46px;padding-right:114px}
+  .tng-new:not(.big-text) .tng:is(.is-dk,:not([data-view]),[data-view=load]) .tng-sign{position:absolute;right:0;bottom:0;display:flex;gap:8px;min-height:0;margin:0} .ar.ar .tng.is-dk .tng-sign .btn{width:48px;padding:0;gap:0;font-size:0} .tng.is-dk .tng-sign .btn .ico{width:21px;height:21px}
+}
+/* the smallest windows (an old iPhone in Safari): the two little signs over the headline go, the two buttons stay on the screen */
+@media (max-width:699px) and (max-height:639px){.tng:is(.is-dk,:not([data-view]),[data-view=load]) .tags{display:none} #t-deck .dk{--dh:clamp(152px,calc(100dvh - 392px - env(safe-area-inset-bottom,0px) - (1rem - 16px)*8),320px)}}
+/* who is at the table already */
+.tng-heads{float:left;display:flex;margin:2px 11px 0 0} .tng-heads .guy{width:41px;margin-left:-13px} .tng-heads .guy:first-child{margin-left:0}
+@media (max-width:699px) and (max-height:579px){#t-deck .dkc__f{display:none}}
