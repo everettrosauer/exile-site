@@ -1,6 +1,6 @@
 /* A night that is over, played again on /tonight. For the hours without a game (an ad is seen at ten in the evening, the next cards come in the morning) and for somebody who sits at his table alone
    and wants to see how a night ends. The newest finished board of the knockout, its cards without the end, four of ours at the table, and the whole night on the same crane in about 25 seconds.
-     const O = await TNO.open(get, {skip, days, id})     get: loads a script once. skip: boards that were played already, days: evenings this table knows already, id: this one and no other. null: there is none
+     const O = await TNO.open(get, {skip, days, id, lg})     get: loads a script once. skip: boards that were played already, days: evenings this table knows already, id: this one and no other, lg: only "nba" or "nfl". null: there is none
        O.id, O.name "last night" | "Monday" | "Week 16", O.d (its real day), O.c, O.L: the cards the way TNB.deal gives them, O.all: every line it has, O.more: how many other nights are left
        O.seat(T)              ours sit down with three cards each. T is a table of tonight-brain.js where the visitor has locked in
        await O.play(draw, {T, at})     the night. draw() after every beat. O.fast = true: hurry up. O.stop(). With T and at (ms, AR.now) it is a table of friends: every phone shows the same moment, whoever comes in late catches up
@@ -18,7 +18,7 @@
 
   const day_ = b => B.dayOf(Math.max(...b.lines.map(l => Date.parse(l.starts))));      /* the evening a board belongs to: the one of its last game */
   async function open(get, o){
-    const {skip = [], days = [], id = ""} = o || {}, all = (await boards(get)).filter(b => id ? b.id === id : !skip.includes(b.id) && !days.includes(day_(b))), W = all[0]; if (!W) return null; const now = AR.now(), first = Date.parse(B.dayOf(now + DAY) + "T09:00:00Z"), END = new Map();
+    const {skip = [], days = [], id = "", lg = ""} = o || {}, all = (await boards(get)).filter(b => lg && b.lg !== lg ? false : id ? b.id === id : !skip.includes(b.id) && !days.includes(day_(b))), W = all[0]; if (!W) return null; const now = AR.now(), first = Date.parse(B.dayOf(now + DAY) + "T09:00:00Z"), END = new Map();
     /* the same hour on the next evening: open for picks, and all of them on one evening, so the table takes ten good ones the way it always does. A night with a single game gives all it has */
     const lines = W.lines.map(l => { let t = Date.parse(l.starts); while (t < first) t += DAY; while (t >= first + DAY) t -= DAY; END.set(W.id + "." + l.id, l); return Object.assign({}, l, {starts:new Date(t).toISOString(), past:AR.short(l.starts), now:null, result:null, off:null}); });
     const D = B.deal([{id:W.id, status:"open", league:W.lg, lines}], now) || {c:lines.slice(0, B.CARDS).map(l => W.id + "." + l.id), L:lines.slice(0, B.CARDS).map(l => ({r:W.id + "." + l.id, l}))}, L = new Map(lines.map(l => [W.id + "." + l.id, l])), find = r => L.get(r) || null, last = Math.max(...W.lines.map(l => Date.parse(l.starts))), d = B.dayOf(last), ago = Math.round((Date.parse(B.dayOf(now) + "T12:00:00Z") - Date.parse(d + "T12:00:00Z")) / DAY), wd = new Date(d + "T17:00:00Z").toLocaleDateString("en-US", {weekday:"long", timeZone:"UTC"});
