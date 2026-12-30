@@ -1,5 +1,6 @@
 /* The door back to tonight's table (/tonight) and to the couch (/party) on the front page. Loaded only when this phone sits at one of them (the stores "tonight" and "night"), and it asks nobody anything: what it knows is the text tonight.js and night.js kept.
      TND.couch(node)  the same strip for the couch, until the night is over. TND.sofa() has its words
+     TND.pier(node)   the same strip for the pier of /legs with a real parlay, until the next morning. TND.legs() has its words
      TND.door(node)   fills the node with one strip, or hides it. Gives back true when something stands there
      TND.words()      [the loud line, the quiet one, does it shake] or null. The first one that fits: a night of mine is over and I have not seen who it was, a table for today, a bill nobody paid, no table today */
 (() => {
@@ -37,11 +38,17 @@
     if (t > end || obj(R.x).e && R.x.e[0]) return ["Who won the night?", own + ". Somebody wears the crown.", true];
     const n = men.length > 1 ? men.length + " are in." : "Only you are in.", more = left ? " " + left + (left > 1 ? " calls" : " call") + " left for you." : ""; return t < st ? [own, AR.near(g.st) + ". " + n + more, !!left] : [own + " is on", men.length > 1 ? "Tap what happens. " + n : "Get the room in.", true];
   }
-  const couch = node => fill(node, sofa(), "/party", "party"), door = node => fill(node, words(), "/tonight");
+  /* the pier: legs.js writes down what it saw last (exile_legs.door). me: is it mine, st: "wet", "dry" or nothing yet */
+  function legs(){
+    const d = obj(obj(AR.store.get("legs")).door), t = AR.now(); if (!d.n || !(d.last + 14 * 36e5 > t)) return null; const who = d.who || "Your friend", own = d.me ? "Your" : who + (/s$/i.test(who) ? "'" : "'s"), l = d.n === 1 ? " leg" : " " + d.n + " legs";
+    if (d.st === "dry") return [d.me ? "You stay dry" : who + " stays dry", d.n === 1 ? "The leg held." : "All " + d.n + " legs held.", false]; if (d.st === "wet") return [d.me ? "You are in the water" : who + " is in the water", d.why || "One leg broke.", false];
+    if (t >= d.first) return [own + l, "It is on. See which one shakes.", true]; return [own + l, AR.near(new Date(d.first).toISOString()) + ". " + (d.saws ? AR.plural(d.saws, "friend is", "friends are") + " sawing." : d.me ? "Nobody saws yet." : "Which one breaks?"), false];
+  }
+  const pier = node => fill(node, legs(), "/legs", "legs"), couch = node => fill(node, sofa(), "/party", "party"), door = node => fill(node, words(), "/tonight");
   function fill(node, w, to, art){
     if (!node) return false; if (!w){ node.remove(); return false; }
     if (!document.getElementById("tnd-css")){ const s = el("style"); s.id = "tnd-css"; s.textContent = CSS; document.head.append(s); }
     const a = h("a", "tnd" + (w[2] ? " is-due" : ""), h("span", "tnd__s" + (w[3] ? " is-isle" : "")), h("span", "tnd__t", el("b", null, w[0]), el("span", null, w[1])), AR.ico("next")); a.href = to; a.firstChild.setAttribute("aria-hidden", "true"); node.replaceChildren(a); draw(a.firstChild, 40, w[3], art); return true;
   }
-  window.TND = {door, words, couch, sofa};
+  window.TND = {door, words, couch, sofa, pier, legs};
 })();

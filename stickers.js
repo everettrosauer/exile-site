@@ -510,6 +510,16 @@
         .add(R(40, 122, 60, 56, 14), g("hot"), up(70, 150) + G("translate(49 131)", sh), "#A93A06", 6).add(R(40, 70, 60, 56, 14), g("vio"), up(70, 98) + G("translate(49 79)", sh), "#3B1FA8", 6).on(ok(99, 124) + ok(99, 72))
         .put("", buddy(70, 44, 29, "grin", "cob", "crown", "gold")).put("", tok(148, 153, 30, "sky", "panic", 0)).add(sea(176, 7), "#4C74FF", L("M8 188q9 -6 18 0M70 190q9 -6 18 0M132 189q9 -6 18 0", W, 4, O(.6)))];
     },
+    legs(){      /* he stands on two posts, and a friend saws at one of them */
+      const sea = (y, a) => "M-4 200V" + y + [0, 1, 2, 3].map(i => `q13 ${-a} 26 0t26 0`).join("") + "V200Z";
+      return [glow("b", 100, 96, 106, .95) + P(spark(30, 34, 9) + spark(182, 62, 8), W, 'class="s-pulse"'),
+        pic().add(R(34, 78, 28, 122, 4), "#B9783A", P("M34 78h9v122h-9Z", "#E7B170", O(.8)) + L("M34 128h28M34 148h28M34 168h28", "#6B3B12", 3), "#5B2F0B", 5).add(R(128, 78, 28, 122, 4), "#B9783A", P("M128 78h9v122h-9Z", "#E7B170", O(.8)) + L("M128 148h28M128 168h28", "#6B3B12", 3), "#5B2F0B", 5)
+          .add(R(0, 66, 188, 19, 7), "#D49A5C", P("M0 66h188v6H0Z", "#F0C58D", O(.85)) + L("M28 66v19M62 66v19M96 66v19M130 66v19M164 66v19", "#6B3B12", 3), "#5B2F0B", 6)
+          .add(R(20, 88, 56, 44, 12), g("hot"), T("25+", 48, 121, 29, W, 'text-anchor="middle"'), "#A93A06", 6).add(R(114, 88, 56, 44, 12), g("vio"), T("8+", 142, 121, 29, W, 'text-anchor="middle"'), "#3B1FA8", 6)
+          .put("", buddy(92, 38, 31, "grin", "cob", "cap", "hot")).put("", tok(175, 160, 20, "sky", "smug", 6)).add("M154 172H196V190H166Q157 188 154 172Z", "#9A5A22", P("M154 172H196V178H155Z", "#D49A5C", O(.8)), "#5B2F0B", 5)
+          .add("M110 146L162 150V162L110 157Z", "#E8EEFF", L("M112 158l5 5 5-4 5 5 5-4 5 5 5-4 5 5 5-4", "#7F92DA", 3), "#33418F", 4).add(R(153, 143, 20, 22, 7), "#FF7A1F", "", "#8E3A04", 4)
+          .add(sea(180, 7), "#4C74FF", L("M8 191q9 -6 18 0M74 192q9 -6 18 0", W, 4, O(.6)))];
+    },
     robbed(){      /* he is off with your last point. The mask fools nobody */
       const eye = x => E(x, 111, 10.5, 9, "#fff") + C(x + 4, 112, 5.200, NAVY), st = [0, 1, 2, 3, 4, 5, 6].map(i => `M${i * 30 - 4} 190L${i * 30 + 8} 166H${i * 30 + 21}L${i * 30 + 7} 190Z`).join("");
       return [glow("r", 100, 92, 104, .9) + P(spark(176, 40, 10) + spark(26, 40, 8), W, 'class="s-pulse"'),

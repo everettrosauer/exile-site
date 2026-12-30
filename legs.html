@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Last Leg: your parlay, live with your group chat | Exile</title>
+<meta name="description" content="Put in your real parlay from any sportsbook. Your group chat taps the leg that breaks, then everybody watches every leg live. No screenshot, no sign up.">
+<link rel="canonical" href="https://www.joinexile.com/legs">
+<meta name="theme-color" content="#2338D0">
+<meta property="og:title" content="Which leg breaks?">
+<meta property="og:description" content="A real parlay on a pier in the sea. Tap the leg that breaks, then watch it live.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://www.joinexile.com/og/legs.jpg?v=1">
+<meta property="og:image:alt" content="A round guy with a propeller hat stands on a wooden pier at night, two friends beside him. Four posts hold it, each with a shirt or a ball and a number. Two others saw at the posts from little boats.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon-180.png">
+<link rel="manifest" href="/app.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Exile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/legs.css">
+<link rel="stylesheet" href="/about.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/legs#app","name":"Last Leg by Exile","url":"https://www.joinexile.com/legs","description":"Put in your real parlay from any sportsbook. Your group chat taps the leg that breaks, then everybody watches every leg live. No screenshot, no sign up.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/legs.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/legs#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Last Leg","item":"https://www.joinexile.com/legs"}]}]}</script>
+</head>
+<body class="ar">
+<a class="skip" href="#main">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
+
+<header class="top">
+  <div class="top__in">
+    <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
+    <nav aria-label="Main">
+      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap" href="/slips">Slips</a>
+      <a class="link only-lap" href="/games" aria-current="page">Games</a>
+      <a class="link only-lap" href="/scores">Scores</a>
+      <a class="link only-lap" href="/lines">Lines</a>
+      <a class="link only-lap" href="/players">Players</a>
+      <a class="link only-lap" href="/ranks">Ranks</a>
+      <button class="btn btn--small when-out" type="button" data-login>Log in</button>
+      <a class="top__guy only-in" href="/me" aria-label="Me" data-guy></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="ar-main lgs">
+  <script>(function(d){try{var m=JSON.parse(localStorage.getItem("exile_legs")||"{}");if(/[#&][rg]=/.test(location.hash)||m.cur||(m.draft||[]).length)d.classList.add("lgs-in")}catch(e){}})(document.documentElement)</script>
+  <div class="lgs-top" id="g-head"><h1 class="lgs-h">Which leg <b>breaks?</b></h1><p class="sub">Put in your real parlay. The chat saws at one leg. Then everybody watches it live.</p></div>
+  <div id="g-tabs" hidden></div>
+  <div class="lgs-box" id="g-box"></div>
+  <div id="g-ask" hidden></div>
+  <section class="lgs-pick" id="g-pick"><h2 class="lgs-h2">Your first leg</h2><div class="lgs-segs"><i class="skel" style="width:172px;height:54px;border-radius:17px"></i><i class="skel" style="width:170px;height:54px;border-radius:17px"></i></div><i class="skel" style="display:block;height:54px;margin-top:12px;border-radius:16px"></i><div class="lgs-found"><i class="skel lgs-m"></i><i class="skel lgs-m"></i><i class="skel lgs-m"></i></div></section>
+  <div id="g-list" hidden></div>
+  <div id="g-more" hidden></div>
+  <section class="about" aria-labelledby="about-h"><div class="about__in">
+    <h2 id="about-h">Your slip is a group sport</h2>
+    <p class="about__p">Everybody posts a parlay in the chat. Then nobody looks at it again until it is dead. Here it is a pier in the sea: you stand on it, every leg is a post, and your friends saw.</p>
+    <ol class="about__s"><li><span><b>Put your legs in</b>One tap for the player, one for the number, over or under. From DraftKings, FanDuel, PrizePicks, anywhere.</span></li><li><span><b>Send one link</b>Every friend saws at the leg that breaks. Or stands with you, because all of them hold.</span></li><li><span><b>Watch it live</b>Every number counts up on every phone. One breaks: splash.</span></li></ol>
+    <div class="about__q"><h3>Fair questions</h3>
+      <details open><summary>Which bets can I put in?</summary><p>Every normal leg of the NFL and the NBA: points, rebounds, assists, threes, yards, catches, touchdowns, a double double, a team to win, a spread, total points. The numbers of the sportsbooks are there already. Yours is another one? Type it in.</p></details>
+      <details><summary>Do I have to place it with Exile?</summary><p>No, and you can not. Exile takes no bets and no money. You bet where you bet, or nowhere at all. Here your friends watch it with you.</p></details>
+      <details><summary>Do my friends have to sign up?</summary><p>No. They open the link, tap one leg, type a first name. That is all.</p></details>
+      <details><summary>What is the pier?</summary><p>You stand on it, and every leg of your parlay is one post. When a leg breaks, you go swimming. When all of them hold, you stay dry.</p></details>
+      <details><summary>What if a player does not play?</summary><p>The leg falls out, the way most sportsbooks do it, and the others go on. The same when a number lands exactly on the line.</p></details>
+      <details><summary>Can the whole chat put theirs in?</summary><p>Yes. Tap &quot;Put yours in, too&quot; and your pier stands beside the others, under the same link. Then you see who falls first.</p></details>
+    </div>
+    <ul class="about__l"><li><a href="/tonight">Pick 3 with friends tonight</a></li><li><a href="/parlay">Build one parlay together</a></li><li><a href="/robbed?own=1">Missed by one? Go to court</a></li></ul>
+  </div></section>
+</main>
+
+<nav class="tab" aria-label="Pages">
+  <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
+  <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
+  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
+  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+</nav>
+
+<script defer src="/config.js"></script>
+<script defer src="/site.js"></script>
+<script>/* the login, for somebody who has one. Everybody else gets it a moment later (AR.lib in arena.js) */if(/has-acct/.test(document.documentElement.className)||/access_token/.test(location.hash))document.write('<script defer src="/vendor/supabase-2.119.2.js"><\/script>')</script>
+<script defer src="/app.js"></script>
+<script defer src="/art.js"></script>
+<script defer src="/stickers.js"></script>
+<script defer src="/arena.js"></script>
+<script defer src="/closet-items.js"></script>
+<script defer src="/room.js"></script>
+<script defer src="/legs-brain.js"></script>
+<script defer src="/pier.js"></script>
+<script defer src="/legs-pick.js"></script>
+<script defer src="/legs-pic.js"></script>
+<script defer src="/legs.js"></script>
+</body>
+</html>
