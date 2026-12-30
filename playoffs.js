@@ -384,7 +384,7 @@
   /* ---------- the frame ---------- */
   const VIEWS = [["play", "Pick"], ["seeds", "Seeds"], ["team", "My team"], ["bracket", "Bracket"]];
   function nav(){
-    const names = lg === "nba" ? ["East", "West"] : CF, conf = h("div", "seg po-only-ph"); conf.setAttribute("role", "group"); conf.setAttribute("aria-label", "Conference"); CF.forEach((c, k) => { const b = btn(names[k], "", () => { S.conf = c; save(); $("po-grid").dataset.conf = c; conf.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (lg === "nba") load(); }); b.setAttribute("aria-pressed", String(c === S.conf)); conf.append(b); }); conf.id = "po-conf";
+    const names = lg === "nba" ? ["East", "West"] : CF, conf = h("div", "seg po-only-ph"); conf.setAttribute("role", "group"); conf.setAttribute("aria-label", "Conference"); CF.forEach((c, k) => { const b = btn(names[k], "", () => { S.conf = c; save(); $("po-grid").dataset.conf = c; conf.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); if (lg === "nba") load(); }); b.setAttribute("aria-pressed", String(c === S.conf)); conf.append(b); }); conf.id = "po-conf"; if (lg === "nfl"){ conf.hidden = true; conf.style.display = "none"; }      /* only the seeds need it, go() brings it */
     const tabs = h("div", "seg po-tabs"); tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Steps"); VIEWS.forEach(([k, t]) => { const b = btn(t, k === "seeds" ? "po-only-ph" : "", () => go(k)); b.dataset.v = k; b.setAttribute("aria-pressed", String(k === S.view)); tabs.append(b); }); $("po-nav").dataset.lg = lg; AR.fill("po-nav", AR.leagues(lg, l => { lg = l; load(); }), lg === "nfl" ? tabs : null, conf);
   }
   function go(v, still_){

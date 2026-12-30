@@ -25,8 +25,22 @@ const DOWN = {"X-Exile-Source":"down"}, full = status => status === 402 || statu
 const still = (a, body) => {
   try {
     const d = JSON.parse(body), now = Date.parse(d.now), at = (a === "boards" ? d.boards : [d.board]).filter(b => b && b.status === "open").flatMap(b => [...(b.lines || []), ...(b.more || [])]).map(l => Date.parse(l.starts));
-    return at.length ? Math.max(0, Math.min(21600, Math.floor((Math.min(...at) - now) / 1e3))) || 0 : 0;
-  } catch (_) { return 0; }
+    const left = at.length ? Math.max(0, Math.min(21600, Math.floor((Math.min(...at) - now) / 1e3))) || 0 : 0; return [left, doze(left, now)];
+  } catch (_) { return [0, 10]; }
+};
+/* An old copy may go out at once while the next one is fetched (stale-while-revalidate). With a game on: ten seconds. When nothing moves: an hour, because a visitor who comes alone would otherwise wait for two
+   servers before the first card is there. arena.js adds the age of the copy to its clock, and the next look of the same page has the new one. In seconds.
+   A board on which nothing has begun: not over the moment a new board can open (10 am and 6 pm in New York), and not in the last hour before its first game, when players are ruled out.
+   Scores with no game on: not over the next start, and not over 4 am, when a new day begins. The film and the box of a finished game never change again: a week */
+const HOUR = 3600, NY = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", hour:"numeric", minute:"numeric", second:"numeric", hourCycle:"h23"});
+const until = (now, hours) => { const [h, m, s] = NY.format(now).split(":").map(Number), day = h * HOUR + m * 60 + s; return Math.min(...hours.map(x => (x * HOUR - day + 86400) % 86400 || 86400)); };
+const doze = (keep, now) => Math.max(10, Math.min(HOUR, keep - HOUR, until(now, [10, 18]) - 10));      /* the ten seconds of max-age come before it */
+const nap = (a, body, fresh, more) => {
+  if ((a === "film" || a === "game") && fresh >= HOUR) return 7 * 86400; if (a !== "scores") return more;
+  try {
+    const d = JSON.parse(body), now = Date.parse(d.now), next = d.games.filter(g => g.state === "pre").map(g => Math.floor((Date.parse(g.starts) - now) / 1e3) - fresh); if (d.games.some(g => g.state === "in")) return more;
+    return Math.max(more, Math.min(HOUR, until(now, [4]) - fresh, ...next)) || more;
+  } catch (_) { return more; }
 };
 
 export default {
@@ -49,11 +63,11 @@ export default {
 
       /* How long is it good? The function says so itself. While games run: ten seconds here, and never a second in the phone. */
       const says = r.headers.get("cache-control") || "", n = word => Number((new RegExp("(?:^|[ ,])" + word + "=(\\d+)").exec(says) || [])[1] || 0);
-      const fresh = n("max-age"), more = n("stale-while-revalidate"), live = board || fresh <= 15, keep = board ? still(a, body) : 0;
+      const fresh = n("max-age"), more = n("stale-while-revalidate"), live = board || fresh <= 15, [keep, old] = board ? still(a, body) : [0, 10];
       return new Response(body, {headers:{
         "Content-Type":TYPE,
         "Cache-Control":live ? "public, max-age=0, must-revalidate" : says,
-        "Vercel-CDN-Cache-Control":live ? "max-age=10, stale-while-revalidate=10" + (keep ? ", stale-if-error=" + keep : "") : "max-age=" + fresh + ", stale-while-revalidate=" + more + (SLOW.test(a) ? ", stale-if-error=86400" : "")
+        "Vercel-CDN-Cache-Control":live ? "max-age=10, stale-while-revalidate=" + old + (keep ? ", stale-if-error=" + keep : "") : "max-age=" + fresh + ", stale-while-revalidate=" + nap(a, body, fresh, more) + (SLOW.test(a) ? ", stale-if-error=86400" : "")
       }});
     } catch (_) {
       return say(504, "That took too long. Try again.", DOWN);

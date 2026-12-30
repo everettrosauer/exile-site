@@ -1,6 +1,6 @@
 /* Pick six: a stage at night with six guys on it, cards in club colors, a trap door for each of them, and the island under it. */
 .px{padding-top:12px}
-.px-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px} .px-top h1{margin:0;font-size:clamp(2.1rem,10.4vw,3.4rem);line-height:.92} .px-top .sub{margin:5px 0 0;font-size:.88rem;line-height:1.3} .px-top .sub em{color:#FF9486;font-style:normal;font-weight:700} .px-lg{flex:none} .ar .px-lg .seg{padding:4px} .ar .px-lg .seg button{min-height:44px;min-width:44px;padding:0 9px;font-size:.78rem} .px-lg .seg svg{display:none}
+.px-lg:empty{flex:none;width:103px;height:52px} .px-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 0 10px} .px-top h1{margin:0;font-size:clamp(2.1rem,10.4vw,3.4rem);line-height:.92} .px-top .sub{margin:5px 0 0;font-size:.88rem;line-height:1.3} .px-top .sub em{color:#FF9486;font-style:normal;font-weight:700} .px-lg{flex:none} .ar .px-lg .seg{padding:4px} .ar .px-lg .seg button{min-height:44px;min-width:44px;padding:0 9px;font-size:.78rem} .px-lg .seg svg{display:none}
 .px-cols>*{min-width:0}
 .px-sk--ask{height:44px;margin:14px 0 12px;border-radius:14px;width:70%} .px-sk{display:flex;gap:12px;overflow:hidden} .px-sk i{flex:0 0 168px;height:246px;border-radius:22px}
 
