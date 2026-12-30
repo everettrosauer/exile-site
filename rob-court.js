@@ -7,7 +7,7 @@
      RCT.door(mem)              not ruled yet today: a small card that goes to the court, for the page of a case. Or null
      RCT.bench(o)               Judge Penny behind her bench, an <svg>: {mood, sign, side}
    Everybody gets the same five on the same day. A day begins at 4 in the morning in New York, before that tonight's games are not on the list.
-   Kept in exile_robbed.court: {n: which day, c: [the cases, packed], j: [what she said], v: [what I said], done, run: [last day with a full court, how many in a row]}. tests/robbed/court.mjs reads the first part in node */
+   Kept in exile_robbed.court: {n: which day, c: [the cases, packed], j: [what she said], v: [what I said], done, run: [last day with a full court, how many in a row], rem: a reminder is in the calendar}. tests/robbed/court.mjs reads the first part in node */
 (function(root){
   "use strict"; const B = root.ROB; if (!B || !B.judge || root.RCT) return;
   /* left out on purpose, like in the videos (NOT in post-film.js): a joke beside these names could be read as something else. It says nothing about anybody */
@@ -63,9 +63,13 @@
   }
   const send = (m, cls) => AR.shareBtn("Send it to the chat", cls || "btn is-go btn--loud btn--wide", {pic:() => pic(m), text:() => words(m), get url(){ return url(m); }});
 
+  /* a new five tomorrow, and nobody remembers that by themselves: nine in the morning, thirty days in a row, in the calendar they have anyway. Far in the east the new day begins later than nine */
+  const late = (k, src) => window[k] ? Promise.resolve() : new Promise((ok, no) => { const s = el("script"); s.src = src; s.onload = ok; s.onerror = () => { s.remove(); no(new Error("late")); }; document.head.append(s); });
+  function bell(m, keep){ const b = AR.btnIco("bell", "Remind me every morning", "btn btn--ghost btn--wide", () => late("TNM", "/tonight-more.js").then(() => { const d = new Date(AR.now()); d.setDate(d.getDate() + 1); d.setHours(9, 0, 0, 0); let at = +d; while (B.night(at) <= m.n) at += 36e5; TNM.cal({at, days:30, what:"Robbed or deserved? Court is open", text:"Five bad beats of last night", link:location.origin + "/robbed?v=cal"}); m.rem = 1; keep(); AR.buzz(14); b.remove(); }).catch(() => AR.toast("Bad line. Tap once more.", true))); return b; }
+
   async function sit(o){
     let m = o.mem(); const foe = AR.dare(), mine = good(m) ? m : null; let L, R; const {box, ask, acts} = o, V = [MASK(1), MASK(0)];
-    if (mine){ L = cases(m); R = m.j; } else { L = docket(o.list, AR.now()); if (L.length < FEW) return false; R = null; m = {n:today(), c:[], j:[], v:[], run:(m || {}).run}; }
+    if (mine){ L = cases(m); R = m.j; } else { L = docket(o.list, AR.now()); if (L.length < FEW) return false; R = null; m = {n:today(), c:[], j:[], v:[], run:(m || {}).run, rem:(m || {}).rem}; }
     const N = () => mine ? m.c.length : Math.min(OF, L.length), T = new Map(), tape = c => { if (!T.has(c)) T.set(c, ROBT.of(c).then(tp => B.judge(c, tp)).catch(() => B.judge(c, null))); return T.get(c); };
     /* the first one is known at once. The other four when she has looked at all of them, a few at a time */
     const five_ = mine ? Promise.resolve() : (async () => { const say = []; await tape(L[0]); for (let i = 0; i < L.length; i += 3) say.push(...await Promise.all(L.slice(i, i + 3).map(tape))); const at = five(L, say.map(j => j.v)); L = at.map(i => L[i]); m.c = L.map(c => B.pack(c, "")); m.j = at.map(i => say[i].v); keep(); })();
@@ -88,7 +92,7 @@
       judge({mood:n === of ? "champ" : n / of >= .5 ? "happy" : "smug", sign:n + " of " + of}, fresh ? "is-hit" : ""); speak(w.title, foe ? n > foe.score ? "You beat " + foe.name + ", " + n + " to " + foe.score + "." : n === foe.score ? "The same as " + foe.name + ". Somebody has to go again tomorrow." : foe.name + " is the better judge, " + foe.score + " to " + n + "." : w.text); o.title(n + " of " + of, "with the judge.", foe ? w.text : "Five new cases tomorrow morning." + (m.run && m.run[1] > 1 ? " Day " + m.run[1] + " in a row." : ""));
       if (fresh){ snd(n / of >= .5 ? "win" : "aww"); up(); if (n === of && !calm()) AR.boom({title:"Your honor.", text:"All " + of + " like Judge Penny.", confetti:true, art:[bench({mood:"champ", sign:n + " of " + of})], ms:2600}); } const L_ = cases(m);
       const list = h("ul", "rct-r", ...L_.map((c, i) => { const yes = m.v[i] === m.j[i], t = c.t ? ART.jersey(c.t, c.no, c.lg) : STK.ball(c.lg); return h("li", yes ? "is-yes" : "", h("span", "rct-r__a", t), h("span", "rct-r__w", el("b", "", short(c)), el("span", "", c.over ? c.got + " of " + B.need(c) + " " + (B.need(c) === 1 ? B.unit(c.what, 1) : stat(c)) : c.got + " " + stat(c) + ", limit " + B.need(c))), el("b", "rct-r__s" + (m.v[i] ? "" : " is-b"), said(m.v[i])), h("span", "rct-r__k", ico(yes ? "check" : "x"), el("span", "sr", yes ? "The judge says the same." : "The judge says " + said(m.j[i]).toLowerCase() + "."))); }));
-      ask.hidden = true; ask.replaceChildren(); const tn = el("a", "btn btn--wide", "Pick 3 tonight, last one pays"); tn.href = "/tonight"; acts.hidden = false; acts.replaceChildren(send(m), tn, el("h2", "rct-h", "What you said"), list);
+      ask.hidden = true; ask.replaceChildren(); const tn = el("a", "btn btn--wide", "Pick 3 tonight, last one pays"); tn.href = "/tonight"; acts.hidden = false; acts.replaceChildren(...[send(m), tn, m.rem ? null : bell(m, keep), el("h2", "rct-h", "What you said"), list].filter(Boolean));
     }
     if (m.done || mine && m.v.length >= m.c.length){ over(false); return true; }
     addEventListener("keydown", e => { if (busy || m.done || e.target.closest && e.target.closest("input,[role=slider],dialog") || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return; const b = ask.querySelectorAll(".rbd-v"), i = e.key === "ArrowLeft" ? 0 : e.key === "ArrowRight" ? 1 : -1; if (i >= 0 && b[i]){ e.preventDefault(); b[i].click(); } });

@@ -191,7 +191,7 @@
   }
   /* the code for the room. fill: the questions are not to change any more */
   const codeUp = p => { p.sent = true; save(); RM.show(Y, {title:"Scan to join", line:"Point a phone at it. 20 taps, and the name pops up here.", text:"20 questions, 20 taps. Beat my sheet. No login."}); };
-  const first_ = p => AR.btnIco("people", "Show the code first", "btn btn--ghost btn--wide", () => { p.open = true; p.sent = true; save(); lit().then(ok => { if (pool() !== p) return; if (ok) codeUp(p); else scan(p); if (view === "build") still(); }); });
+  const first_ = p => AR.btnIco("users", "Show the code first", "btn btn--ghost btn--wide", () => { p.open = true; p.sent = true; save(); lit().then(ok => { if (pool() !== p) return; if (ok) codeUp(p); else scan(p); if (view === "build") still(); }); });
   /* somebody with a second phone, or the laptop under the TV: no sheet needed */
   const other = p => !lv(p) || p.mineHost || me(p) ? null : h("div", "pt-else", LAP.matches ? btn("This is the big screen", "btn btn--ghost btn--small", () => { view = "room"; openTv(p); }) : null, p.list.length ? btn("I'm in already", "btn btn--ghost btn--small", () => AR.sheet("Which one are you?", h("div", "pt-who", ...p.list.map(m => { const b = btn("", "gchip pt-whob", () => { p.me = L.key(m.n); p.put = sig(m); p.mine = {p:m.p.slice(), t:m.t, at:m.at}; save(); AR.shut(); go("room"); }); b.append(face(m, "happy"), m.n); return b; })))) : null);
   async function enter(r){
