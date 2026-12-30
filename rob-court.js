@@ -70,8 +70,9 @@
   async function sit(o){
     /* d in a dare: the day of the friend's five cases. Opened a day later it is still those five (m.d), so the two scores can be compared. When they are gone the friend's score says nothing here */
     let m = o.mem(), foe = AR.dare(), gone = ""; const d_ = foe && /^\d{4}-\d\d-\d\d$/.test(EX.q.get("d") || "") ? EX.q.get("d") : "", mine = good(m) ? m : null; let L, R; const {box, ask, acts} = o, V = [MASK(1), MASK(0)];
+    const say_ = /^#say=([01]):([\w-]+)$/.exec(location.hash), same_ = c => !!say_ && B.tag(c) === say_[2];      /* somebody tapped Robbed or Deserved under this case on the front page (rob-card.js): it comes first, and the tap counts */
     if (mine){ L = cases(m); R = m.j; if (d_ && d_ !== (m.d || m.n)) foe = null; }
-    else { const now = docket(o.list, AR.now()), then = d_ && d_ < today() ? docket(o.list, Date.parse(d_ + "T17:00:00Z")) : null, old = !!then && then.length >= FEW; if (then && !old){ gone = foe.name; foe = null; } L = old ? then : now; if (L.length < FEW) return false; R = null; m = {n:today(), c:[], j:[], v:[], run:(m || {}).run, rem:(m || {}).rem}; if (old) m.d = d_; }
+    else { const now = docket(o.list, AR.now()), then = d_ && d_ < today() ? docket(o.list, Date.parse(d_ + "T17:00:00Z")) : null, old = !!then && then.length >= FEW; if (then && !old){ gone = foe.name; foe = null; } L = old ? then : now; if (L.length < FEW) return false; const k = L.findIndex(same_); if (k > 0) L.unshift(...L.splice(k, 1)); R = null; m = {n:today(), c:[], j:[], v:[], run:(m || {}).run, rem:(m || {}).rem}; if (old) m.d = d_; }
     const N = () => mine ? m.c.length : Math.min(OF, L.length), T = new Map(), tape = c => { if (!T.has(c)) T.set(c, ROBT.of(c).then(tp => B.judge(c, tp)).catch(() => B.judge(c, null))); return T.get(c); };
     /* the first one is known at once. The other four when she has looked at all of them, a few at a time */
     const five_ = mine ? Promise.resolve() : (async () => { const say = []; await tape(L[0]); for (let i = 0; i < L.length; i += 3) say.push(...await Promise.all(L.slice(i, i + 3).map(tape))); const at = five(L, say.map(j => j.v)); L = at.map(i => L[i]); m.c = L.map(c => B.pack(c, "")); m.j = at.map(i => say[i].v); keep(); })();
@@ -98,12 +99,12 @@
     }
     if (m.done || mine && m.v.length >= m.c.length){ over(false); return true; }
     addEventListener("keydown", e => { if (busy || m.done || e.target.closest && e.target.closest("input,[role=slider],dialog") || document.querySelector("dialog[open]") || e.metaKey || e.ctrlKey || e.altKey) return; const b = ask.querySelectorAll(".rbd-v"), i = e.key === "ArrowLeft" ? 0 : e.key === "ArrowRight" ? 1 : -1; if (i >= 0 && b[i]){ e.preventDefault(); b[i].click(); } });
-    open(); return true;
+    open(); if (say_){ history.replaceState(history.state, "", location.pathname + location.search); if (!m.v.length && same_(L[0])) setTimeout(() => vote(+say_[1]), calm() ? 60 : 650); } return true;
   }
   /* the mask of the thief, and the hammer */
   function MASK(s){ const n = el("span", "rbd-i"); n.innerHTML = s ? '<svg viewBox="0 0 48 28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M24 6C18 1 7 0 1 4c-1 12 4 21 13 21 5 0 7-5 10-5s5 5 10 5c9 0 14-9 13-21-6-4-17-3-23 2zM9 12c4-3 9-1 10 4-5 2-9 1-10-4zm30 0c-1 5-5 6-10 4 1-5 6-7 10-4z"/></svg>' : '<svg viewBox="0 0 48 32" aria-hidden="true"><path fill="currentColor" d="m17 2 13 10-7 9L10 11zM14 .5a3 3 0 0 1 4-.4l1 .8-10 12.700-1-.8a3 3 0 0 1-.4-4zM33 13l1 .8a3 3 0 0 1 .4 4L28 26a3 3 0 0 1-4 .4l-1-.8zM28 15.500l17 13-2.500 3.300-17-13zM3 27h20v5H3z"/></svg>'; return n; }
   const card = m => { if (!good(m) || !m.done) return null; const n = score(m), of = m.c.length; return h("div", "rct-c", bench({mood:n / of >= .5 ? "happy" : "smug", sign:n + " of " + of}), h("div", "rct-c__w", el("b", "", "Today in court"), el("span", "", n + " of " + of + " with Judge Penny. Five new cases tomorrow.")), send(m, "btn btn--small")); };
   const door = m => { if (good(m) && m.done) return null; const a = h("a", "rct-c rct-c--go", bench({mood:"smug"}), h("span", "rct-c__w", el("b", "", "Now you are the judge"), el("span", "", good(m) && m.v.length ? AR.plural(m.c.length - m.v.length, "case") + " left today. You against Judge Penny." : "Five bad beats of last night. You against Judge Penny.")), ico("next")); a.href = "/robbed"; return a; };
-  Object.assign(root.RCT, {bench, sit, card, door, pic, good, score, words, url});
+  Object.assign(root.RCT, {bench, needs, mark, MASK, sit, card, door, pic, good, score, words, url});
 })(typeof window === "undefined" ? globalThis : window);
 if (typeof module !== "undefined" && module.exports) module.exports = globalThis.RCT;
