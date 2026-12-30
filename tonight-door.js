@@ -1,6 +1,6 @@
 /* The door back to tonight's table (/tonight) on the front page. Loaded only when this phone sits at one (the store "tonight"), and it asks nobody anything: what it knows is the text tonight.js kept.
      TND.door(node)   fills the node with one strip, or hides it. Gives back true when something stands there
-     TND.words()      [the loud line, the quiet one, does it shake] or null. The first one that fits: a night of mine is over and I have not seen who it was, a table for today, no table today */
+     TND.words()      [the loud line, the quiet one, does it shake] or null. The first one that fits: a night of mine is over and I have not seen who it was, a table for today, a bill nobody paid, no table today */
 (() => {
   "use strict"; if (window.TND || !window.AR) return;
   const el = EX.el, h = AR.h, obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
@@ -17,7 +17,10 @@
     if (late) return ["Who was last?", "All cards are done. " + cap(sign), true];
     const p = obj(N[d].p), men = Object.keys(p).filter(k => M[k] && !M[k].g).sort((a, b) => p[a][1] - p[b][1]), day = d === today ? "tonight" : new Date(d + "T17:00:00Z").toLocaleDateString("en-US", {weekday:"long", timeZone:"UTC"});
     if (d >= today){ if ((t.saw || []).includes(d)) return ["Same table tomorrow?", "The link stays the same. New cards at " + AR.time(today + "T15:00:00Z") + "."]; if (p[me]) return ["Your table " + (d === today ? "tonight" : "for " + day), (men.length > 1 ? men.length + " are in. " : "Only you are in. ") + cap(sign)]; return [men.length ? cap(AR.names(men.map(name), 2)) + (men.length > 1 ? " are in." : " is in.") : "Your table is open.", "Pick your 3. " + cap(sign), true]; }
-    const was = obj(T.h)[d]; return today <= dayOf(Date.parse(d + "T17:00:00Z") + 4 * 864e5) ? ["Same table tonight?", (was ? "Last time it was " + name(was[0]) + ". " : "") + "The link stays the same."] : null;
+    /* no table for today. Somebody may still owe one (the bills, tonight-brain.js): mine first */
+    if (today > dayOf(Math.max(Date.parse(d + "T17:00:00Z"), ...L.map(x => (N[x].t || 0) * 6e4)) + 4 * 864e5)) return null; const H_ = obj(T.h), was = H_[d], owes = Object.keys(obj(T.b)).filter(k => H_[k] && Array.isArray(T.b[k]) && !T.b[k][1]).map(k => ({k:T.b[k][4] || H_[k][0], w:cap(String(T.b[k][0])) + (T.b[k][3] > 1 ? ", " + (T.b[k][3] === 2 ? "twice" : T.b[k][3] + " times") : "") + ". "})), mine = owes.filter(o => o.k === me).pop(), his = owes.filter(o => o.k !== me && M[o.k]).pop();
+    if (mine) return ["You still owe one.", mine.w + "Prove it, or double or nothing.", true]; if (his) return [name(his.k) + " still owes one.", his.w + "Same table tonight?"];
+    return ["Same table tonight?", (was ? "Last time it was " + name(was[0]) + ". " : "") + "The link stays the same."];
   }
   const draw = (n, k) => { if (window.STK) return n.replaceChildren(AR.sticker("tonight")); if (k) setTimeout(() => { if (n.isConnected) draw(n, k - 1); }, 400); };      /* on the front page the stickers come after the first man (start.js, "ink"): wait for them, do not ask for them */
   function door(node){

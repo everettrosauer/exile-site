@@ -21,7 +21,6 @@
   let mine = [], edit = false, busy = false; /* what is tapped right now, and whether picks are being changed */
   let guess = null, asked = 0, moved = false, woe_ = "";      /* moved: the number for a tie was changed by hand. woe_: what went wrong with the last "Lock it in", it stands right over that button */
   const box = {get:k => AR.store.get("ko_" + k), set:(k, v) => AR.store.set("ko_" + k, v)}, own = k => k + (sport === "nba" ? "_nba" : "");      /* each sport keeps its own picks */
-  if (!EX.sb && !/has-acct/.test(document.documentElement.className)) AR.nolib = true;      /* most people who are new here never see the sheet with the number: they play tonight by link, or Penny. So the login (47 KB over the air) waits for that sheet */
   const ask = (action, body, open) => call("knockout", Object.assign({action}, sport === "nba" ? {sport} : {}, body), open);
   const nb = t => String(t).replace(/(\d) ([ap]m)/g, "$1\u00a0$2").replace(/([ap]m) ([A-Z]{2,4})/g, "$1\u00a0$2");      /* "7 am PT" stays on one line */
   /* What a screen reader says stands inside the button and not over it, so somebody who talks to their phone can say the words they see. */

@@ -60,7 +60,7 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <section class="tng-top" id="t-top">
     <script>/* a link or a table that is there already gets no row for a new sign. For everybody else its place is kept from the first paint on (tonight.js, "going") */(function(d){var g=/[#&][rg]=/.test(location.hash);try{var m=JSON.parse(localStorage.getItem("exile_tonight")||"{}");g=g||!!(m.last&&m.t&&m.t[m.last])||/"p":\[/.test(localStorage.getItem("exile_tonight_in")||"")}catch(e){}if(!g)d.classList.add("tng-new")})(document.documentElement);</script>
-    <div class="tng-h"><div class="tags" id="t-tags"><span class="tag2">Tonight</span></div><h1 id="t-h">Pick 3. Last one <b>does the dishes.</b></h1><p class="sub" id="t-sub">One link for the chat. No&nbsp;sign&nbsp;up.</p><div class="tng-sign" id="t-sign"></div></div>
+    <div class="tng-h"><div class="tags" id="t-tags"><span class="tag2">Tonight</span></div><h1 id="t-h">Pick 3. Last one <b>does the dishes.</b></h1><p class="sub" id="t-sub">One link for the chat. No&nbsp;sign&nbsp;up.</p><div id="t-stake" hidden></div><div class="tng-sign" id="t-sign"></div></div>
     <div class="tng-box" id="t-scene"></div>
     <div id="t-toss"></div>
   </section>
@@ -76,10 +76,10 @@
     <p class="about__p">Somebody opens the table and writes on the sign what the last one has to do. The link goes to the chat, everybody picks three on their own phone, and the crane does the rest.</p>
     <ol class="about__s"><li><span><b>Pick 3</b>Over or under on real lines from tonight's games.</span></li><li><span><b>Every hit is a block</b>It slides under your feet and you go up.</span></li><li><span><b>The last one goes</b>When the games are done the tide takes whoever stands lowest.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
-      <details open><summary>Does anybody have to sign up?</summary><p>No. Everybody opens the link, picks three and types a first name.</p></details>
+      <details open><summary>Does anybody have to sign up?</summary><p>No. Everybody opens the link, picks three and types a first name. The others see a pick only once its game has started.</p></details>
       <details><summary>What happens with the same number of hits?</summary><p>Whoever locked in later is out. So do not wait too long.</p></details>
-      <details><summary>Who can see my picks?</summary><p>Everybody at the table, but only once that game has started.</p></details>
       <details><summary>What are the tomatoes for?</summary><p>For your friends. Everybody gets three a night, and every pick that hits brings a pie. Tap a face and let it fly. It stays on until the night is over.</p></details>
+      <details><summary>What is double or nothing?</summary><p>Whoever was last can put it all on one more round of 30 seconds. Last again and it counts twice, so 50 push ups become 100. Somebody else is last and it is theirs. Four times is the most.</p></details>
       <details><summary>How many can play?</summary><p>Up to twelve on one link. Alone you play Penny, the coin of the house.</p></details>
       <details><summary>Is there money in it?</summary><p>No. No entry, no prizes. Only the dishes.</p></details>
     </div>
