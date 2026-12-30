@@ -62,6 +62,7 @@
     <script>/* a link or a table that is there already gets no row for a new sign. For everybody else its place is kept from the first paint on (tonight.js, "going") */(function(d){var g=/[#&][rg]=/.test(location.hash);try{var m=JSON.parse(localStorage.getItem("exile_tonight")||"{}");g=g||!!(m.last&&m.t&&m.t[m.last])||/"p":\[/.test(localStorage.getItem("exile_tonight_in")||"")}catch(e){}if(!g)d.classList.add("tng-new")})(document.documentElement);</script>
     <div class="tng-h"><div class="tags" id="t-tags"><span class="tag2">Tonight</span></div><h1 id="t-h">Pick 3. Last one <b>does the dishes.</b></h1><p class="sub" id="t-sub">One link for the chat. No&nbsp;sign&nbsp;up.</p><div class="tng-sign" id="t-sign"></div></div>
     <div class="tng-box" id="t-scene"></div>
+    <div id="t-toss"></div>
   </section>
   <p class="sr" id="t-say" role="status" aria-live="polite"></p>
   <div class="duo" id="t-pick">
@@ -78,6 +79,7 @@
       <details open><summary>Does anybody have to sign up?</summary><p>No. Everybody opens the link, picks three and types a first name.</p></details>
       <details><summary>What happens with the same number of hits?</summary><p>Whoever locked in later is out. So do not wait too long.</p></details>
       <details><summary>Who can see my picks?</summary><p>Everybody at the table, but only once that game has started.</p></details>
+      <details><summary>What are the tomatoes for?</summary><p>For your friends. Everybody gets three a night, and every pick that hits brings a pie. Tap a face and let it fly. It stays on until the night is over.</p></details>
       <details><summary>How many can play?</summary><p>Up to twelve on one link. Alone you play Penny, the coin of the house.</p></details>
       <details><summary>Is there money in it?</summary><p>No. No entry, no prizes. Only the dishes.</p></details>
     </div>

@@ -3,6 +3,7 @@
      const C = CRANE.show(node, {add: fn})      draws into the node, as big as the node is. Only for posters: left (px that stay free), isle (px), most (the biggest block)
      C.set({men:[{k, name, p: a person for AR.guy, house, tiles:[{id, st:"hid"|"wait"|"on"|"hit"|"half"|"miss", l, s}], tag:"last"|"out"|"first"|"", mood, me}], ghosts:2, out: k}, quick)
                    what changed since the last time moves, quick: nothing moves. out: he sits on the island already
+     C.face(k) -> {g, mud}      the head of one, and the empty layer over it that keeps what was thrown at it (tonight-toss.js). {hit: fn(k)} in show(): a tap on a head
      C.sign("does the dishes")      the board over the island. {sign: fn} in show(): what a tap on it does
      await C.fall(k)      the tide, for the one who is out
      CRANE.demo(node, cards, people, {sign: fn, end: fn})      end(root, man): what comes after the tide, a promise. Five friends and tonight's cards, again and again while somebody looks. The rule of the game without a word
@@ -37,8 +38,8 @@
       const n = h("span", "tng-had is-" + t.st, el("b", null, String(v)), el("small", null, u)); men.append(n); const w = n.offsetWidth, y = c.g._at[1] - n.offsetHeight + gs * (c.g.classList.contains("is-tag") ? -.36 : .1), at = (d, s) => `translate(${Math.max(2, Math.min(W - w - 2, x - w / 2)).toFixed(1)}px,${Math.max(2, y + d).toFixed(1)}px) scale(${s})`; n.animate([{transform:at(16, .3), opacity:0}, {transform:at(-4, 1.2), opacity:1, offset:.1, easing:"ease-out"}, {transform:at(0, 1), opacity:1, offset:.17}, {transform:at(-3, 1), opacity:1, offset:.8, easing:"ease-in"}, {transform:at(-20, .9), opacity:0}], {duration:1900, fill:"both"}).onfinish = () => n.remove(); };
     const dots = m => m.tiles.map(t => el("i", t.st === "hit" ? "is-hit" : t.st === "miss" ? "is-miss" : t.st === "half" ? "is-half" : t.st === "on" ? "is-on" : ""));
     function one(m, i, quick){
-      let c = C.get(m.k), wait = 0; if (!c){ c = {post:h("i", "tng-post"), chain:h("i", "tng-chain"), g:h("span", "tng-g"), n:h("span", "tng-n"), T:new Map(), was:{}, sig:""}; C.set(m.k, c); men.append(c.post, c.chain, c.g); tags.append(c.n); born.push(c.post, c.chain, c.g, c.n); c.fresh = !quick; }
-      const sig = JSON.stringify([m.mood, m.tag, S.out === m.k, m.p && m.p.look, m.p && m.p.crown]); if (sig !== c.sig){ c.sig = sig; c.g.replaceChildren(...[guyOf(m, m.mood || "happy"), m.tag && S.out !== m.k ? el("b", "tng-tag is-" + m.tag, m.tag === "last" ? "Last" : m.tag === "out" ? "Out" : "1st") : null].filter(Boolean)); c.g.classList.toggle("is-tag", !!m.tag); }
+      let c = C.get(m.k), wait = 0; if (!c){ c = {post:h("i", "tng-post"), chain:h("i", "tng-chain"), g:h("span", "tng-g"), mud:h("i", "tng-mud"), n:h("span", "tng-n"), T:new Map(), was:{}, sig:""}; C.set(m.k, c); if (o.hit) c.g.addEventListener("click", () => o.hit(m.k)); men.append(c.post, c.chain, c.g); tags.append(c.n); born.push(c.post, c.chain, c.g, c.n); c.fresh = !quick; }
+      const sig = JSON.stringify([m.mood, m.tag, S.out === m.k, m.p && m.p.look, m.p && m.p.crown]); if (sig !== c.sig){ c.sig = sig; c.g.replaceChildren(...[guyOf(m, m.mood || "happy"), c.mud, m.tag && S.out !== m.k ? el("b", "tng-tag is-" + m.tag, m.tag === "last" ? "Last" : m.tag === "out" ? "Out" : "1st") : null].filter(Boolean)); c.g.classList.toggle("is-tag", !!m.tag); }
       const say = m.me ? "You" : m.name; if (c.n.dataset.s !== say + m.tiles.map(t => t.st)){ c.n.dataset.s = say + m.tiles.map(t => t.st); c.n.replaceChildren(el("b", null, say), h("span", null, ...dots(m))); c.n.classList.toggle("is-me", !!m.me); } c.n.classList.toggle("is-low", i % 2 === 1);
       m.tiles.forEach(t => { let n = c.T.get(t.id); const was = c.was[t.id]; if (!n){ if (t.st === "miss"){ c.was[t.id] = "miss"; return; } n = tileOf(t); c.T.set(t.id, n); men.append(n); born.push(n); if (quick || !was) n._at = null; }
         if (t.l && t.st !== "hid" && !n._l){ face(n, t); n._l = true; } if (was === t.st) return; const go = () => { c.was[t.id] = t.st; if (t.st === "miss") return drop(c, t, n); n.className = "tng-t is-" + t.st; if (was === "hid" || !was){ face(n, t); n._l = !!t.l; } if (/hit|half/.test(t.st) && was && !quick){ snd("stamp", {vol:.5}); if (!calm()){ c.g.classList.remove("is-hop"); void c.g.offsetWidth; c.g.classList.add("is-hop"); } } };
@@ -61,7 +62,7 @@
       await nap(1020); splash(a + gs / 2, true); snd("plop"); AR.buzz(40); isle.classList.add("is-hit"); if (window.STK){ isle.dataset.n = 1; isle.replaceChildren(STK.island([], 1)); } await nap(420);
     }
     const eye = window.ResizeObserver ? new ResizeObserver(() => { if (Math.abs(root.clientWidth - W) > 1 || Math.abs(root.clientHeight - H) > 1){ root.classList.add("is-set"); lay(); requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("is-set"))); } }) : null; if (eye) eye.observe(root); size();
-    return {set, fall, sign, root, stop:() => eye && eye.disconnect(), get out(){ return S.out; }};
+    return {set, fall, sign, root, face:k => C.get(k), stop:() => eye && eye.disconnect(), get out(){ return S.out; }};
   }
 
   /* ---------- the round that explains it ---------- */
