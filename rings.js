@@ -26,20 +26,20 @@
     if (k === "last"){ const lg = AR.chose() || (dice() < .5 ? "nfl" : "nba"), t = one(ART.all[lg]); return AR.dye(h("span", "ring__a", ART.mark(t, lg)), t, lg); }
     if (k === "tonight"){ const d = new Date(AR.now()), lg = [0, 1, 4].includes(d.getDay()) && (d.getMonth() > 7 || d.getMonth() < 2) ? "nfl" : "nba", t = one(ART.all[lg]); return AR.dye(h("span", "ring__a is-shirt", ART.jersey(t, String(1 + Math.floor(dice() * 34)), lg)), t, lg); }      /* Sunday, Monday and Thursday in the season belong to football */
     if (k === "hot") return h("span", "ring__a is-flame", R.flame());
-    if (k === "reel") return h("span", "ring__a is-reel", AR.sticker("reel"));
+    if (k === "reel" || k === "robbed") return h("span", "ring__a is-reel", AR.sticker(k));
     if (k === "you") return h("span", "ring__a", R.who("happy"));
     if (k === "hurt") return h("span", "ring__a is-patch", R.patch());
     return mine ? AR.dye(h("span", "ring__a", ART.mark(mine.t, mine.lg)), mine.t, mine.lg) : h("span", "ring__a is-add", AR.ico("plus"));
   };
   let sheet = null;
   const css = () => sheet || (sheet = new Promise(ok => { if ([...document.styleSheets].some(s => String(s.href || "").includes("/rings.css"))) return ok(); const l = document.createElement("link"); l.rel = "stylesheet"; l.href = CSS; l.onload = l.onerror = () => ok(); document.head.append(l); setTimeout(ok, 1500); }));
-  /* the touchdowns as cartoons have a page of their own (/reel), so this ring is not in R.list. Gray once somebody was there today */
-  const REEL = {k:"reel", name:"The reel", path:"/reel"}, saw = () => Object.assign({}, R.kept().seen, {reel:(AR.store.get("reel") || {}).on === AR.day()});
+  /* the touchdowns as cartoons have a page of their own (/reel), so this ring is not in R.list. The night's cruelest misses have one, too (/robbed). Gray once somebody was there today */
+  const REEL = {k:"reel", name:"The reel", path:"/reel"}, ROBBED = {k:"robbed", name:"Robbed", path:"/robbed"}, there = k => (AR.store.get(k) || {}).on === AR.day(), saw = () => Object.assign({}, R.kept().seen, {reel:there("reel"), robbed:there("robbed")});
   /* "Tonight" on a Sunday at noon is "Today", and late at night it is about the next games (rundown.js knows which) */
   const name = x => { const d = new Date(AR.now()), t = d.getHours(); return x.k !== "tonight" ? x.name : t > 21 || t < 4 ? "Next up" : t < 17 && d.getDay() % 6 === 0 ? "Today" : x.name; };
   R.fill = node => {
     if (!node) return null; const row = h("nav", "rings"); row.setAttribute("aria-label", "The rundown"); row.style.cssText = "height:112px;opacity:0;overflow:hidden";      /* the height is set before the css is here, so nothing below ever moves */
-    const seen = saw(), all = [...R.list.filter(x => x.k === "you" && R.own()), REEL, ...R.list.filter(x => x.k !== "you")].map(x => { const a = h("a", "ring" + (seen[x.k] ? " is-seen" : ""), h("span", "ring__o", h("i", "ring__glow"), h("span", "ring__a is-wait")), h("span", "ring__t", name(x))); a.href = x.path || "/rundown?reel=" + x.k; a.dataset.reel = x.k; if (seen[x.k]) a.setAttribute("aria-label", name(x) + ", watched"); return a; });
+    const seen = saw(), all = [...R.list.filter(x => x.k === "you" && R.own()), REEL, ...R.list.filter(x => x.k !== "you").flatMap(x => x.k === "last" ? [x, ROBBED] : [x])].map(x => { const a = h("a", "ring" + (seen[x.k] ? " is-seen" : ""), h("span", "ring__o", h("i", "ring__glow"), h("span", "ring__a is-wait")), h("span", "ring__t", name(x))); a.href = x.path || "/rundown?reel=" + x.k; a.dataset.reel = x.k; if (seen[x.k]) a.setAttribute("aria-label", name(x) + ", watched"); return a; });
     row.append(...all); node.replaceChildren(row); node.hidden = false;
     css().then(() => { const six = all.length > 5 && innerWidth < 420; row.style.opacity = ""; row.style.overflow = ""; row.classList.toggle("is-long", six); requestAnimationFrame(() => all.forEach(a => { try { a.querySelector(".ring__a").replaceWith(R.face(a.dataset.reel)); } catch (_) {} })); });
     if (!R.on){ R.on = true; addEventListener("pageshow", e => { if (!e.persisted) return; const s = saw(); document.querySelectorAll(".rings .ring").forEach(a => a.classList.toggle("is-seen", !!s[a.dataset.reel])); }); }      /* back from the rundown with the back button: the rings have to know */
