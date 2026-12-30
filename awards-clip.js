@@ -161,7 +161,7 @@
   /* For a film every scene is played on a small tape of its own and only the tapes run in the end: a phone is done six times sooner than with all of it at once. Live it plays as it comes */
   function sound(ac, out, at, s, end){
     const O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O || !(ac instanceof O)) return band(ac, out, at, s.cuts);
-    return (async () => { for (const c of s.cuts){ const a = max(0, c[1] - .2), m = new O(1, ceil((min(end + .1, c[1] + c[2] + 1.6) - a) * ac.sampleRate), ac.sampleRate); band(m, m.destination, -a, [c]); const b = await m.startRendering(), n = ac.createBufferSource(); n.buffer = b; n.connect(out); n.start(at + a); } })();
+    return (async () => { for (const c of s.cuts){ const a = max(0, c[1] - .2), m = new O(1, ceil((min(end + .1, c[1] + c[2] + 1.6) - a) * ac.sampleRate), ac.sampleRate); band(m, m.destination, -a, [c]); const b = await m.startRendering(), n = ac.createBufferSource(); n.buffer = b; n.connect(out); const w = at + a; if (w >= 0) n.start(w); else if (-w < b.duration) n.start(0, -w); } })();
   }
   function band(ac, out, at, cuts){
     const amp = ac.createGain(); amp.gain.value = .8; amp.connect(out); const now = ac.currentTime, noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), D = noise.getChannelData(0); for (let i = 0, a = 7; i < D.length; i++){ a = (a * 16807) % 2147483647; D[i] = a / 1073741823.5 - 1; }

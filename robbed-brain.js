@@ -1,7 +1,8 @@
 /* Robbed: what a robbery is. A man needed one more and did not get it, or one too many went in. No page here, node can run it (tests/robbed/brain.mjs).
      ROB.crime(l, o)     out of a finished line of the knockout: {who, t, no, lg, what, line, got, over, day, off}, or null when it is none. o: {side: "a" | "b" the side somebody had, max: how many steps away still counts}
      ROB.mine(l, side, legs)   the same out of one of my own lost picks, in the shape of any page (robbed-door.js)
-     ROB.list(boards)    every robbery of these boards, the cruelest first
+     ROB.list(boards)    every robbery of these boards, the cruelest first. A board does not have to be finished, a game does
+     ROB.night(ms)       which evening that is, in New York ("2026-12-29")
      ROB.need(c)         the number it took: 8 for over 7.5, 7 for under 7.5 ("stop at 7")
      ROB.miss(c)         {n, unit, short: "one rebound short", big: "ONE REBOUND SHORT"}
      ROB.ok(c)           a crime somebody typed, cleaned up, or null: the numbers have to say that it was a robbery
@@ -25,9 +26,12 @@
   const need = c => c.over ? Math.floor(c.line) + 1 : Math.ceil(c.line) - 1, steps = c => c.over ? need(c) - c.got : c.got - need(c), limit = c => yards(c.what) ? Math.max(3, Math.round(c.line * .04)) : c.line >= 200 ? 3 : c.line >= 15 ? 2 : 1;
   const miss = c => { const n = steps(c), u = unit(c.what, n), t = word(n) + (u ? " " + u : "") + (c.over ? " short" : " too many"); return {n, unit:u, short:t, big:t.toUpperCase()}; };
 
+  /* the evening a game belongs to, in New York: until 4 in the morning it is still the night before */
+  const night = ms => Number.isFinite(ms) ? new Date(ms - 9 * 36e5).toISOString().slice(0, 10) : "";
   function crime(l, o){
-    o = o || {}; const v = l && l.now && num(l.now.v), line = l && num(l.line); if (!l || v === null || v === undefined || line === null || l.kind === "spread" || !l.result || l.result === "void" || v === line) return null; const over = v < line; if (o.side && (o.side === "a") !== over) return null;
-    const card = l.card || {}, c = {who:l.kind === "total" ? (l.game || l.label || "").split(/ total/i)[0] : l.who, t:card.t || "", no:card.n === 0 || card.n ? String(card.n) : "", lg:l.league === "nfl" ? "nfl" : "nba", what:l.kind === "total" ? "total points" : l.what, line, got:v, over, day:String(l.starts || "").slice(0, 10), team:l.kind === "total"}; if (!c.who || !c.what) return null;
+    o = o || {}; const v = l && l.now && num(l.now.v), line = l && num(l.line); if (!l || v === null || v === undefined || line === null || l.kind === "spread" || !l.result || l.result === "void" || v === line || l.now.state === "in" || l.now.state === "pre") return null;      /* under 7.5 with 8 after three quarters is lost, but nobody knows yet by how much */
+    const over = v < line; if (o.side && (o.side === "a") !== over) return null;
+    const card = l.card || {}, c = {who:l.kind === "total" ? (l.game || l.label || "").split(/ total/i)[0] : l.who, t:card.t || "", no:card.n === 0 || card.n ? String(card.n) : "", lg:l.league === "nfl" ? "nfl" : "nba", what:l.kind === "total" ? "total points" : l.what, line, got:v, over, day:night(Date.parse(l.starts)), team:l.kind === "total"}; if (!c.who || !c.what) return null;
     c.off = steps(c); return c.off > (o.max || limit(c)) ? null : c;
   }
   /* one of my own lost picks, in whatever shape a page keeps it: a line of the knockout, a leg of a slip, a row of /sweat. side: a is over, b is under. legs: how many others of the same slip hit */
@@ -67,6 +71,6 @@
     if (c.up > 0) return {title:"Robbed, " + to, text:lo ? p(["The rest of the jury has no heart.", "It hurts, but it is official.", "Somebody call the police."]) : p(["Nobody argues with this one.", "All of them. Put the rim in jail."]), stamp:"ROBBED"};
     return {title:"Deserved, " + to, text:lo ? p([by + " has to live with it.", "Case closed. Stop crying.", "The jury has seen worse. Last week, from " + by + "."]) : p(["Not one vote for " + by + ". Not one.", "All of them. Cold world."]), stamp:"DESERVED"};
   };
-  root.ROB = {clean, unit, word, need, miss, crime, mine, list, ok, pack, open, say, of, yards, hit, MOST, SAY, said, file, vote, shut, look:look_, join, count, final};
+  root.ROB = {clean, unit, word, need, miss, crime, night, mine, list, ok, pack, open, say, of, yards, hit, MOST, SAY, said, file, vote, shut, look:look_, join, count, final};
 })(typeof window === "undefined" ? globalThis : window);
 if (typeof module !== "undefined" && module.exports) module.exports = globalThis.ROB;
