@@ -55,6 +55,11 @@
                  database (migration herald_v1). Then /group has a card for it.
                  While it is missing or false nothing of it stands on a page,
                  no file of it is loaded and no server is asked.
+   slip          true once Last Leg (/legs) may read the picture of a slip: the
+                 function "slip" and its table are in the database (migration
+                 slip_v1). Then the button there says "Upload a slip"
+                 (legs-shot.js). While it is false people paste the words, no
+                 file of it is loaded and no picture leaves the phone.
    supabase      Sign in and player profiles. The key is a publishable key:
                  on its own it can read public profiles and nothing else.
                  What a signed in person may change is enforced in the
@@ -79,6 +84,7 @@ window.EXILE = {
   guest: true,
   push: "BOyKcOU5bUcRYII8gu_MKmncQAwxG_r9h3n1-U3kAIiYr6QzYXEjwluHungDspUT7xuN-k_9YUcfIimdEv0BkiQ",
   herald: false,
+  slip: false,
   home: "/",            /* where the app's front door is. "/" once it takes over the front page */
   supabase: {
     url: "https://vyjgpqpinjgxgyseasdq.supabase.co",
