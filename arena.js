@@ -323,8 +323,10 @@
   const enter = () => { if (step || leaving || !up()) return; try { base = location.href; owed = null; roll("manual"); push(Object.assign({}, H.state, {pop:1}), ""); roll("auto"); step = true; } catch (_) { roll("auto"); } };
   const landed = () => { roll("auto"); if (!owed) return; const o = owed; owed = null; if (o[1].split("#")[1] !== location.href.split("#")[1]) mute = Date.now() + 400; try { swap(o[0], "", o[1]); } catch (_) {} };
   const leave = ms => { clearTimeout(off); off = setTimeout(() => { if (!step || leaving || up() || Date.now() - away < 9000) return; step = false; leaving = setTimeout(() => { leaving = 0; enter(); }, 1200); H.back(); }, ms || 280); };
-  H.pushState = (s, t, u) => { if (!step) return push(s, t, u); swap(s, t, u); step = false; owed = null; if (up()) setTimeout(enter, 0); };
-  H.replaceState = (s, t, u) => { if (!step) return swap(s, t, u); const to = whole(u); swap(Object.assign({}, s, {pop:1}), t, to); owed = [s, to]; };
+  /* a page that hands history.state back (to change the address only) hands our mark back with it. On the page's own step the mark would throw the visitor out at the next reload */
+  const bare = s => { if (!s || !s.pop) return s; const o = Object.assign({}, s); delete o.pop; return Object.keys(o).length ? o : null; };
+  H.pushState = (s, t, u) => { s = bare(s); if (!step) return push(s, t, u); swap(s, t, u); step = false; owed = null; if (up()) setTimeout(enter, 0); };
+  H.replaceState = (s, t, u) => { s = bare(s); if (!step) return swap(s, t, u); const to = whole(u); swap(Object.assign({}, s, {pop:1}), t, to); owed = [s, to]; };
   addEventListener("popstate", e => {
     const ours = !!(e.state && e.state.pop);
     if (leaving && !ours){ clearTimeout(leaving); leaving = 0; e.stopImmediatePropagation(); landed(); enter(); return; }

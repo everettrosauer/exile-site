@@ -13,6 +13,7 @@
 import RB from "../reel-brain.js";
 import TNB from "../tonight-brain.js";
 import ROB from "../robbed-brain.js";
+import LGS from "../legs-brain.js";
 import {MEN} from "./_in/who.js";
 import {isChat, CHAT} from "./_in/apps.js";
 import {PAGES} from "./_in/pages.js";
@@ -113,6 +114,13 @@ function robbed(q){
   return {title, text:"Robbed or deserved? You are the jury. Nobody signs up.", alt:title + " Robbed or deserved?", id:"robbed-" + q.c, pic:{lg:c.lg, t:c.t, num:c.no, name:man.length === 1 ? man[0][1] : "", team:!!c.team, big, unit}, keep:WEEK};
 }
 
+/* a real parlay on the pier (/legs?s=...#r=...): clubs, shirt numbers, kinds and lines, nothing else (LGS.code). Who put it in and who saws stands behind the # and never comes here. His looks are four numbers, so the little guy in the picture is the one on the page */
+function legs(q){
+  const {n, who, legs:L} = q.of, say = l => { const k = club(l.k === "o" ? l.o.split("@")[1] : l.t, l.g), m = l.k === "p" ? MEN[l.g].filter(m => m[2] === l.t && m[3] === l.no) : [], bet = LGS.bet(l).replace("\u2212", "-").replace(/^1\+ /, "a ").replace(/^a (?=[aeiou])/, "an ").replace(/^an? /, "gets $&"); return l.k === "p" ? (m.length === 1 ? last(m[0][1]) : k.nick + (l.no ? " No. " + l.no : "")) + " " + bet : l.k === "o" ? nick(l.o.split("@")[0], l.g) + " at " + k.nick + " " + bet : k.nick + " " + bet; }, all = L.map(say);
+  let text = "", i = all.length; for (; i; i--){ const more = all.length - i; text = all.slice(0, i).join(", ") + (more ? " and " + more + " more" : "") + "."; if (text.length < 136) break; } const title = n > 1 ? n + " legs. Which one breaks?" : "One leg. Does it hold?";
+  return {title, text:cap(text), alt:title + " A pier in the sea by night. " + all.join(", ") + ".", img:SITE + LGS.shot(q.s), pic:{who, legs:L.map(l => ({lg:l.g, k:l.k, t:l.t, o:l.o, no:l.no, cap:LGS.cap(l), unit:LGS.unit(l)}))}, keep:WEEK};
+}
+
 /* ---------- which one is asked for. Everything that is not exactly an id, a league or a number is nothing ---------- */
 const ID = /^\d{1,12}$/, LG = /^(nfl|nba)$/, WHAT = {reel:play, player, game, team, versus:fight};
 function wanted(q){
@@ -124,14 +132,15 @@ function wanted(q){
   if (page === "tonight" && /^\d{1,2}$/.test(q.get("last") || "") && TNB.SIGNS[q.get("last") - 1]) return {page, f:tonight, last:Number(q.get("last")), go:{last:Number(q.get("last"))}};
   if (page === "party" && q.get("n") === "y") return {page, f:nye, go:{n:"y"}};
   if (page === "robbed" && q.has("c")){ const c = q.get("c"), of = ROB.untag(c); return of ? {page, f:robbed, c, of, go:{c}} : null; }
+  if (page === "legs"){ const s = q.get("s") || "", of = LGS.uncode(s); return of ? {page, f:legs, s, of, go:{s}} : null; }
   if (Object.hasOwn(DARES, page) && /^\d{1,4}$/.test(q.get("beat") || "")){ const fast = page === "higher" && q.get("m") === "fast"; return {page, f:dare, k:page, lg, fast, beat:Number(q.get("beat")), go:{...(lg ? {league:lg} : {}), ...(fast ? {m:"fast"} : {}), beat:Number(q.get("beat"))}}; } return null;
 }
 /* the same out of the name of a picture */
 function pictured(s){
-  const m = /^(play|player|game|night|team|fight|dare|robbed)-(nfl|nba|any)-([A-Za-z0-9-]{1,40}?)(?:-\d{5})?(?:\.jpg)?$/.exec(s || ""); if (!m) return null; const lg = m[2] === "any" ? "" : m[2], a = m[3].split("-"), Q = o => { const w = wanted(new URLSearchParams({...(lg ? {league:lg} : {}), ...o})); return w; };
-  return m[1] === "play" ? Q({page:"reel", p:a.join(".")}) : m[1] === "night" ? a.length === 2 ? Q({page:"game", id:a[0], man:a[1]}) : null : m[1] === "player" || m[1] === "game" ? a.length === 1 ? Q({page:m[1], id:a[0]}) : null : m[1] === "team" ? Q({page:"team", t:a[0]}) : m[1] === "robbed" ? wanted(new URLSearchParams({page:"robbed", c:lg + "-" + m[3]})) : m[1] === "fight" ? Q({page:"versus", a:a[0], b:a[1] || ""}) : Q({page:a[0], beat:String(a[1] || "").replace(/f$/, ""), ...(/f$/.test(a[1] || "") ? {m:"fast"} : {})});
+  const m = /^(play|player|game|night|team|fight|dare|robbed|legs)-(nfl|nba|any)-([A-Za-z0-9-]{1,63}?)(?:-\d{5})?(?:\.jpg)?$/.exec(s || ""); if (!m) return null; const lg = m[2] === "any" ? "" : m[2], a = m[3].split("-"), Q = o => { const w = wanted(new URLSearchParams({...(lg ? {league:lg} : {}), ...o})); return w; };
+  return m[1] === "play" ? Q({page:"reel", p:a.join(".")}) : m[1] === "night" ? a.length === 2 ? Q({page:"game", id:a[0], man:a[1]}) : null : m[1] === "player" || m[1] === "game" ? a.length === 1 ? Q({page:m[1], id:a[0]}) : null : m[1] === "team" ? Q({page:"team", t:a[0]}) : m[1] === "robbed" ? wanted(new URLSearchParams({page:"robbed", c:lg + "-" + m[3]})) : m[1] === "legs" ? wanted(new URLSearchParams({page:"legs", s:m[3]})) : m[1] === "fight" ? Q({page:"versus", a:a[0], b:a[1] || ""}) : Q({page:a[0], beat:String(a[1] || "").replace(/f$/, ""), ...(/f$/.test(a[1] || "") ? {m:"fast"} : {})});
 }
-const DRAW = new Map([[play, P.play], [player, P.player], [game, P.game], [night, P.night], [team, P.team], [fight, P.fight], [dare, P.dare], [robbed, P.robbed]]);
+const DRAW = new Map([[play, P.play], [player, P.player], [game, P.game], [night, P.night], [team, P.team], [fight, P.fight], [dare, P.dare], [robbed, P.robbed], [legs, P.slip]]);
 
 const rest = s => s.replace(/([?&])page=[^&]*&?/, "$1").replace(/[?&]$/, "");      /* what stood in the address, without our own word. It also goes into the page as it is */
 

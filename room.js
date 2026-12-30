@@ -21,6 +21,7 @@
        await Y.make()                 there is no room yet: make one. Before the share button is drawn, not when it is tapped (Safari only shares on the tap itself)
        Y.url()                        the live link, or the long one
        Y.push()                       something changed here: send it
+       Y.looked                       when this phone last knew everything the link knows (Date.now(), 0: not yet)
        Y.look()  Y.stop()             ask right now, and stop asking (another screen, another game)
        Y.most = 8000                  a TV, or a game that is on: never ask less often than this
        Y.live  Y.state                is there a room? {word:"live" | "saving" | "lost" | "gone" | "off" | "full", at}
@@ -65,7 +66,7 @@
   }
 
   function sync(o){
-    let room = o.room && !o.room.cut ? o.room : has(o.kind, o.id), v = 0, had = null, busy = false, again = false, dead = false, fails = 0, t = 0, soon = 0, hot = Date.now(), born = Date.now(), own = false, auto = [], making = null, word = "off";
+    let room = o.room && !o.room.cut ? o.room : has(o.kind, o.id), v = 0, had = null, busy = false, again = false, dead = false, fails = 0, t = 0, soon = 0, hot = Date.now(), born = Date.now(), own = false, auto = [], making = null, turn = null, word = "off";
     if (!on) room = null; if (room) keep(o.kind, o.id, room); if (room && o.got && typeof o.got.text === "string"){ had = o.got.text; v = o.got.v; }
     const seen = new Set(), say = w => { if (w === word) return; word = w; Y.state = {word:w, at:Date.now()}; if (o.change) try { o.change(Y.state); } catch (e) { console.warn(e); } seen.forEach(f => f(Y.state)); };
     const wait = () => { const q = Date.now() - hot, base = Math.min(q < 6e4 ? 2500 : q < 6e5 ? 6000 : q < 36e5 ? 20000 : 60000, Y.most || 6e4); return fails ? Math.min(q < 6e5 || Y.most ? 15000 : 60000, 3000 * 2 ** Math.min(5, fails - 1)) : base; };
@@ -73,8 +74,10 @@
     /* what the others know comes in. The page draws again when that was news */
     const take = async (body, n) => { const text = await unlock(room.key, o.kind, body); if (text === null) throw new Error("locked"); if (dead) return; const was = o.read(); v = n; had = text; if (was === text) return; o.merge(text); if (o.read() !== was){ hot = Date.now(); if (o.news) o.news(); } };
     const may = () => { if (own) return true; const n = Date.now(); auto = auto.filter(x => n - x < 6e4); if (auto.length >= 8) return false; auto.push(n); return true; };
-    async function round(){
-      if (dead || !room) return; if (busy){ again = true; return; } busy = true; again = false; clearTimeout(t);
+    /* one round at a time. Whoever asks while one is on its way waits for that one */
+    const round = () => { if (busy){ again = true; return turn; } return turn = lap(); };
+    async function lap(){
+      if (dead || !room) return; busy = true; again = false; clearTimeout(t);
       try {
         let turns = 0, knew = o.read(); if (had === null || knew === had || !own){ const d = await get(room.code, v); if (dead) return; if (d.no){ if (d.no === "gone"){ say("gone"); keep(o.kind, o.id, null); return; } throw new Error(d.no); } if (d.body) await take(d.body, d.v); }
         while (!dead && (knew = o.read()) !== had && turns++ < 6 && may()){
@@ -82,12 +85,12 @@
           if (d.ok){ v = d.v; had = knew; if (mine) hot = Date.now(); continue; } if (d.body){ own = own || mine; await take(d.body, d.v); await new Promise(ok => setTimeout(ok, Math.random() * 120 * turns)); continue; }
           if (d.no === "gone"){ say("gone"); keep(o.kind, o.id, null); return; } if (d.no === "bad"){ say("full"); fails = 0; return; } own = own || mine; throw new Error(d.no || "room");
         }
-        fails = 0; say("live");
+        fails = 0; Y.looked = Date.now(); say("live");
       } catch (e) { fails++; if (fails > 1 || navigator.onLine === false) say("lost"); }
       finally { busy = false; if (again) plan(60); else plan(); }
     }
     const Y = {
-      state:{word, at:0}, kind:o.kind, id:o.id, get live(){ return !!room && word !== "gone"; }, get room(){ return room; }, url:() => room && word !== "gone" ? location.origin + (o.path || location.pathname) + "#r=" + room.code + room.key : o.long ? o.long() : location.href, long:() => o.long ? o.long() : location.href,
+      state:{word, at:0}, looked:o.got ? Date.now() : 0, kind:o.kind, id:o.id, get live(){ return !!room && word !== "gone"; }, get room(){ return room; }, url:() => room && word !== "gone" ? location.origin + (o.path || location.pathname) + "#r=" + room.code + room.key : o.long ? o.long() : location.href, long:() => o.long ? o.long() : location.href,
       watch(f){ seen.add(f); f(Y.state); return () => seen.delete(f); },
       make(){ if (room && word !== "gone") return Promise.resolve(true); if (!on || dead) return Promise.resolve(false); return making = making || (async () => { try { const key = newKey(), text = o.read(), d = await make(o.kind, await lock(key, o.kind, text)); if (dead || d.no || !d.code) return false; room = {code:d.code, key}; v = d.v; had = text; fails = 0; keep(o.kind, o.id, room); word = "off"; say("live"); plan(); return true; } catch (_) { return false; } finally { making = null; } })(); },
       push(){ own = true; hot = Date.now(); clearTimeout(soon); if (room) soon = setTimeout(round, 150); }, look(){ hot = Date.now(); return round(); },
