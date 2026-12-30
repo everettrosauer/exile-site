@@ -2,7 +2,7 @@
      TNM.wall(T, {me, name, today, night})     the wall: one chalk mark for every time somebody was last, a small crown for every win. today: a night has just ended, its mark is drawn while somebody looks
      TNM.often(T, k)                    how often somebody was last here.  TNM.word(n)  "Third time"
      TNM.later(words, link)             tomorrow at noon in the phone's calendar
-     TNM.cal({at, what, text, link})    any other moment, with an alarm
+     TNM.cal({at, what, text, link, days})    any other moment, with an alarm. days: the same moment on so many days in a row (the court, rob-court.js)
      TNM.tv(o)                          the right side of the big screen (o: what tonight.js hands over). Gives {draw(SC), stop()}
    The marks come from T.h (tonight-brain.js): how the last twenty nights at this table ended, worked out by every phone from the same results. */
 (function(){
@@ -62,9 +62,9 @@
   /* ---------- tomorrow ---------- */
   const stamp = t => new Date(t).toISOString().replace(/[-:]|\.\d+/g, "");
   /* one entry with an alarm. at: when, what: the line one reads, text: the words in front of the link */
-  function cal({at, what, text, link}){
-    if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(what) + "&dates=" + stamp(at) + "/" + stamp(at + 9e5) + "&details=" + encodeURIComponent(text + ": " + link), "_blank", "noopener"); return; }
-    const clean = s => s.replace(/([,;\\])/g, "\\$1"), f = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exile//Tonight//EN", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:tonight-" + stamp(at) + "@joinexile.com", "DTSTAMP:" + stamp(AR.now()), "DTSTART:" + stamp(at), "DURATION:PT15M", "SUMMARY:" + clean(what), "DESCRIPTION:" + clean(text) + ": " + link, "URL:" + link, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + clean(what), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], {type:"text/calendar;charset=utf-8"});
+  function cal({at, what, text, link, days}){
+    if (!/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)){ window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(what) + "&dates=" + stamp(at) + "/" + stamp(at + 9e5) + "&details=" + encodeURIComponent(text + ": " + link) + (days ? "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY;COUNT=" + days) : ""), "_blank", "noopener"); return; }
+    const clean = s => s.replace(/([,;\\])/g, "\\$1"), f = new Blob([["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Exile//Tonight//EN", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:tonight-" + stamp(at) + "@joinexile.com", "DTSTAMP:" + stamp(AR.now()), "DTSTART:" + stamp(at), "DURATION:PT15M", ...(days ? ["RRULE:FREQ=DAILY;COUNT=" + days] : []), "SUMMARY:" + clean(what), "DESCRIPTION:" + clean(text) + ": " + link, "URL:" + link, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + clean(what), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR", ""].join("\r\n")], {type:"text/calendar;charset=utf-8"});
     const a = el("a"); a.href = URL.createObjectURL(f); a.download = "exile-tonight.ics"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); AR.toast("Open the file, then tap Add.");
   }
   function later(words, link){

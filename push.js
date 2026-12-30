@@ -15,7 +15,6 @@
   const {el} = EX, h = AR.h, btn = AR.btn, ico = AR.ico, ua = navigator.userAgent || "", wait = ms => new Promise(r => setTimeout(r, ms)), KINDS = ["lock", "open", "result", "wins", "chat"], GO = "exile_push_go", DAY = 864e5;
   const pad = /ipad/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1), ios = pad || /iphone|ipod/i.test(ua), android = /android/i.test(ua), THING = pad ? "iPad" : ios ? "iPhone" : "phone";
   const app = () => navigator.standalone === true || ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia("(display-mode:" + m + ")").matches), v = /(?:OS |Version\/)(\d+)[_.](\d+)/.exec(ua), old = ios && !!v && (+v[1] < 16 || (+v[1] === 16 && +v[2] < 4));      /* pings came to the iPhone with 16.4 */
-  AR.INK.bell = '<path d="M12 4.200a5.600 5.600 0 0 0-5.600 5.600c0 4.200-1.400 5.300-2.200 6.700h15.600c-.8-1.400-2.200-2.500-2.200-6.700A5.600 5.600 0 0 0 12 4.200zM12 2.500v1.700M9.800 19.300a2.300 2.300 0 0 0 4.400 0"/>';
 
   /* ---------- what this phone knows ---------- */
   let dead = X.shell === false; const read = () => { const r = AR.store.get("push"); return r && r.end ? r : null; }, fire = () => { document.dispatchEvent(new Event("ar-remind")); }, write = r => { AR.store.set("push", r); fire(); }, note = x => { const r = read(); if (r) AR.store.set("push", Object.assign({}, r, x)); };
