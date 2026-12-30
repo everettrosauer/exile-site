@@ -5,7 +5,7 @@
 (async function(){
   "use strict";
   const box = document.getElementById("potd"); if (!box || !window.AR || !window.ART) return; const {h} = AR, {el} = EX, $ = k => box.querySelector(".potd__" + k), net = navigator.connection || {}, CALM = AR.CALM.matches, THIN = !!net.saveData || /2g|3g/.test(net.effectiveType || ""), SLOW = CALM || THIN || (navigator.hardwareConcurrency || 4) <= 2 || (navigator.deviceMemory || 4) < 2, DAY = 864e5;
-  const bring = src => new Promise((ok, no) => { const s = el("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }), dress = new Promise(ok => { const l = el("link"); l.rel = "stylesheet"; l.href = "/reel-card.css"; l.onload = l.onerror = ok; document.head.append(l); }), away = () => { box.hidden = true; }, wait = ms => new Promise(ok => setTimeout(ok, ms));
+  const bring = src => new Promise((ok, no) => { const s = el("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); }), dress = new Promise(ok => { const l = el("link"); l.rel = "stylesheet"; l.href = "/reel-card.css"; l.onload = l.onerror = ok; document.head.append(l); }), away = () => { if (box.getBoundingClientRect().top > innerHeight) box.hidden = true; /* somebody looks at it already: the empty stage stays, the button works */ }, wait = ms => new Promise(ok => setTimeout(ok, ms));
   const get = (a, p) => AR.api(a, p, 6e4).catch(() => null), day = iso => AR.day(Date.parse(iso)), today = AR.day(), mine = AR.store.get("league");
   try { if (!window.RB) await bring("/reel-brain.js"); } catch (_) { return away(); }
 

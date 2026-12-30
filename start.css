@@ -73,7 +73,7 @@
 .pfs,.pfr{visibility:hidden;overflow:hidden} .pfs{height:calc(60vw + 387px)} .pfr{height:139px} html:not(.been) .pfr{display:none!important} @media (max-width:359px){.pfr{height:148px}} @media (min-width:466px){.pfs{height:666px}} @media (min-width:1000px){.pfr{height:212px}}
 
 /* ---------- the play of the day, drawn ---------- its looks are in reel-card.css, which comes later (reel-card.js). Only its room stands here */
-.potd{visibility:hidden;height:min(140vw,560px);margin-inline:calc(-1*var(--pad))} @media (min-width:700px){.potd{height:500px;margin-inline:0}} html.been .potd{display:none!important} .potd__more{margin:14px 0 0;text-align:center}
+.potd{height:min(140vw,560px);margin-inline:calc(-1*var(--pad));background:linear-gradient(#050A30,#13207C 52%,#2A43DC 53%,#1A2BB0)} .potd>*{visibility:hidden} @media (min-width:700px){.potd{height:500px;margin-inline:0;border-radius:32px}} html.been .potd{display:none!important} .potd__more{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 0} @media (max-width:619px){.potd__more .btn{flex:1 1 100%}}
 
 /* ---------- today's three ---------- */
 .three__hd{align-items:center} .three__hd .sub{margin-top:7px;font-size:.95rem}
