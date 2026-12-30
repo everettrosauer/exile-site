@@ -56,3 +56,4 @@ html.calm .nt *{animation:none!important} @media (prefers-reduced-motion:reduce)
 .nt-tvp{display:block;width:116px;margin:0 auto} .nt-tvp svg{display:block;width:100%;height:auto;filter:drop-shadow(0 10px 10px rgba(2,6,32,.45))} .nt-tvs{text-align:center;text-wrap:balance} .nt-tvg{display:grid;gap:15px;margin-top:6px}
 /* the room before the scripts are there, it stands in party.html: a couch, a lamp, your seat */
 .nt[aria-busy="true"] .nt-side{min-height:210px;align-content:start} .nt-1st{position:absolute;inset:0;width:100%;height:100%} .nt-1st__u{animation:nt1st 1.6s ease-in-out infinite;will-change:transform} @keyframes nt1st{50%{transform:translateY(-7px)}} @media (prefers-reduced-motion:reduce){.nt-1st__u{animation:none}}
+.nt-side>.gotn{margin:8px 0 2px}
