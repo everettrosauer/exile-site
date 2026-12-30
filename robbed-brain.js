@@ -65,7 +65,8 @@
   const of = c => { const n = need(c), u = unit(c.what, n); return n + " " + (u && !/ /.test(c.what) ? u : c.what); };
   const bet = c => c.team === 2 ? c.over ? "-" + c.line : need(c) ? "+" + c.line : "to win" : (c.over ? "Over " : "Under ") + c.line;
   const side = c => "The " + c.who + (c.over ? " had to win by " + need(c) + " and " + (c.got ? "won by " + c.got : "it ended in a tie") : need(c) ? " could lose by " + need(c) + " and lost by " + c.got : " had to win and lost by " + c.got) + ". ";
-  const say = (c, by, more) => (c.team === 2 ? side(c) : c.team ? c.who + ": " + (c.over ? "over " : "under ") + c.line + " points, it ended with " + c.got + ". " : c.over ? c.who + " needed " + of(c) + " and stopped at " + c.got + ". " : c.who + " had to stop at " + of(c) + " and got " + c.got + ". ") + (more ? more + " " : "") + (c.legs ? hit(c) + ". " : "") + (by ? by + " was robbed." : "I was robbed.");
+  /* an over is a number he needed. An under has to say that it is a bet: "had to stop at 2" leaves people asking why he had to stop */
+  const say = (c, by, more) => (c.team === 2 ? side(c) : c.team ? c.who + ": " + (c.over ? "over " : "under ") + c.line + " points, it ended with " + c.got + ". " : c.over ? c.who + " needed " + of(c) + " and stopped at " + c.got + ". " : "The bet: " + c.who + " under " + c.line + " " + c.what + ". It ended with " + c.got + ". ") + (more ? more + " " : "") + (c.legs ? hit(c) + ". " : "") + (by ? by + " was robbed." : "I was robbed.");
   const hit = c => c.legs + " of " + (c.legs + 1) + " hit";
 
   /* ---------- the jury ---------- */
