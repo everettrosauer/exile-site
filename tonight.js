@@ -8,6 +8,7 @@
   "use strict";
   const main = document.querySelector("main.tng"); if (!main || !window.EX || !window.AR || !window.TNB || !window.CRANE) return;
   const {$, el} = EX, {h, btn, ico, store, btnIco} = AR, B = TNB, KEY = "tonight", MIN = 6e4, now = () => AR.now(), calm = () => AR.CALM.matches, nap = ms => new Promise(ok => setTimeout(ok, ms)), obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {}, snd = (k, o) => { try { AR.snd(k, o); } catch (_) {} }, cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  if (!EX.sb && !/has-acct/.test(document.documentElement.className)) AR.nolib = true;      /* nobody signs up here, so whoever is new does not carry the login (47 KB over the air). "Log in" in the header brings it */
   const SIGNS = B.SIGNS;
   const code = n => { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map(x => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join(""); };
   const S = {old:null, solo:false, quick:false, run:"", seek:false, played:[], real:null, boards:null, gone:new Map(), L:new Map(), err:"", T:null, d:"", Y:null, picks:[], deal:null, lg:"", sign:"", view:"", lost:"", fresh:null, at:0, busy:false, showing:false, C:null, demo:null, want:/[?&]old=1\b/.test(location.search), now:/[?&]now=1\b/.test(location.search)}, mem = () => { const m = obj(store.get(KEY)); m.t = obj(m.t); return m; };
