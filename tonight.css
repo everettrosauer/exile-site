@@ -101,3 +101,5 @@ html.big-text .tng-r__n b,html.big-text .tng-r__n small,html.big-text .tng-p__t 
 @media (max-width:350px){.ar.ar .tng.is-dk .tng-sign .btn{padding:0 9px;gap:5px;font-size:.88rem} .tng.is-dk .tng-sign .btn .ico{width:15px;height:15px} .ar.ar .tng.is-dk .tng-h .sub{padding-right:100px;font-size:.9rem;letter-spacing:-.01em}}
 /* a card on its way out leaves the screen, not the page: without this the page was up to 40 px wider than the phone for a moment */
 @media (max-width:999px){.tng{overflow-x:clip}}
+/* a day with football and basketball: the small button next to the clock */
+.ar .tng-mix{position:relative;border:0;cursor:pointer;background:rgba(255,255,255,.16);font:700 .78rem/1 var(--ui);transition:scale .12s} .tng-mix::after{content:"";position:absolute;inset:-9px -5px} .tng-mix:active{scale:.94} .tng-mix:focus-visible{outline:3px solid #fff;outline-offset:3px}
