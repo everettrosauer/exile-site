@@ -271,7 +271,7 @@
   }
   function draw(){
     let SC = score(); if (SC && SC.over && !S.solo && (!night().o || saw(S.d)) && B.ended(S.T, S.d, SC)) push(); S.view = view(SC); main.dataset.view = S.view; { const N = night(); if (N && N.o && !S.solo && S.boards){ if (!S.old || S.old.id !== from_(N)) need(N); else if (!N.g) S.idle = S.d; else if (!saw(S.d) && S.run !== S.d) runs(N); if (S.Y) S.Y.most = SC && SC.over ? undefined : 2500; } else if (S.Y && S.Y.most) S.Y.most = undefined; } top(SC); pickView(); listView(SC); scene(SC); toms(SC); stake_();
-    if (S.tv && S.tv.draw) S.tv.draw(SC, S.view);
+    if (S.tv && S.tv.draw) S.tv.draw(SC, S.view); if (S.tv && S.view !== "over"){ const b = document.querySelector(".boom"); if (b) b.click(); }      /* somebody was quick: the next round is on, the big moment of the last one makes room */
     const none = S.view === "none" || S.view === "lost"; if (none) part("t-more", [S.view, S.lost, S.err], () => [h("div", "tng-none", S.view === "lost" && (S.again || !S.lost) ? btn("Try again", "btn is-go btn--loud", () => { if (!S.lost) return load(); const a = S.again; location.hash = "r=" + a.code + a.key; location.reload(); }) : S.view === "lost" ? btn("Open my own table", "btn is-go btn--loud", fresh) : btn("Save seats for " + day_(next_()).toLowerCase(), "btn is-go btn--loud", seatMe), h("a", "btn btn--ghost", "All games"))].map(n => { const a = n.querySelector("a"); a.href = "/games"; return n; })); else if (S.view !== "over") part("t-more", null);
   }
   /* the big screen. It opens the table itself and sits at none of the seats: everybody in the room scans the code. Escape or the x leaves */

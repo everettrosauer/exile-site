@@ -128,3 +128,5 @@
 @media (min-width:1200px) and (min-height:760px){
   .py-hero h1{font-size:clamp(4.4rem,5.6vw,5.8rem)} .py-hero .sub{font-size:1.24rem} .py-duo{grid-template-columns:minmax(0,500px) minmax(0,1fr)} .py-steps{margin-top:22px;gap:10px} .py-steps li{grid-template-columns:54px minmax(0,1fr);gap:16px;min-height:80px;padding:10px 18px 12px 14px;border-radius:22px;background:rgba(18,32,130,.6);box-shadow:var(--ring);transition:transform .2s var(--spring)} .py-steps li:hover{transform:translateX(6px)} .py-steps i{width:54px;height:54px;font-size:1.7rem} .py-steps b{font-size:1.44rem} .py-steps small{font-size:1rem}
 }
+/* a wide window: the moon hangs beside the words, not on them */
+@media (min-width:1000px){.none.is-bare{--moon:93% 66%}}

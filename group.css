@@ -309,3 +309,5 @@ html.big-text .gsb__t b{font-size:.66rem} html.big-text .gsb__t i{font-size:.9re
 @media (min-width:1000px){.gcap{margin-top:14px;padding:2px 3px 2px 12px} .gcap__w{grid-template-columns:auto auto;justify-content:start;align-items:baseline;gap:12px} .gcap__w b{font-size:1.1rem} .gcap__w small{font-size:.95rem}}
 /* a mouse gets an answer from everything that can be clicked */
 @media (hover:hover) and (pointer:fine){.gh__k,.gn,.gme__p,button.gh__a{transition:filter .15s} :is(.gh__k,.gn,.gme__p,button.gh__a):hover{filter:brightness(1.12)}}
+/* a big window: the title gets air under the bar, the clock on the card no longer touches the tabs */
+@media (min-width:1000px) and (min-height:760px){.gm{padding-top:20px} .gbar{margin:16px 0 24px}}
