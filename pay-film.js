@@ -1,0 +1,30 @@
+/* THE DAILY FILM "Who does the dishes?", for /studio (post-film.js asks for it). Five of ours stand in a line up, whoever watches says a number, the cards of last night decide it, and the last one does it.
+     PAYF.promo(o, get)   the shape PF.film gives. get: loads scripts one after the other (chain in post-film.js)
+        o: {league, seed, hook: 0 to 2, day, words}     words: somebody's own idea, out of the comments: "shaves his head". Then the cartoon has it on a cardboard sign, or one of the sixteen fits
+     PAYF.idea(words)     what was typed, so that it goes on after "Last one ...": "Eat a lemon!" becomes "has to eat a lemon". "" when nothing is left of it
+   Real: the cards, the men on them and how every card ended (tonight-old.js). Ours: the five friends and who picked what. They pick so that it is open until the last card. The film itself is the one of /tonight (tonight-clip.js). */
+(function(){
+  "use strict"; if (window.PAYF) return;
+  /* always the same ten, each with a color and a hat of its own, so that people know them again after a week */
+  const CAST = [["Maya", "a2", {h:"phones"}], ["Jake", "a3", {h:"cap", c:"hoops"}], ["Priya", "a1", {h:"leaf", c:"turf"}], ["Theo", "sky2", {h:"spin"}], ["Dre", "ora3", {h:"back"}], ["Marcus", "a3", {h:"tophat", c:"gold"}], ["Kaylee", "a1", {h:"bunny", c:"melon"}], ["Cole", "a5", {h:"viking"}], ["Wes", "a3", {h:"mullet", c:"lava"}], ["Nico", "a4", {h:"pirate"}]];
+  const LEAD = ["One of them", "Guess who", "Last one"], N = 5, DAY = 864e5, cap = t => t[0].toUpperCase() + t.slice(1);
+  const CAP = [d => "Say your number before it starts, 1 to 5. Did you have it? And what does the last one do next time? We draw the best comment.", d => "The five are ours, the cards are real: " + d + ". Tag the friend who comes last every time, and tell us what the next one has to do.", d => "Be honest, who did you have? Now you decide: what does the last one do next time? The best idea gets drawn."];
+  const idea = w => { let t = String(w || "").replace(/[\u0000-\u001f"“”<>]/g, " ").replace(/\s+/g, " ").trim().replace(/[\s.!?,;:]+$/, "").replace(/^(the )?(last( one| place)?|loser|he|she|they|you)\s+/i, "").slice(0, 44).trim(); if (!t) return ""; t = t[0].toLowerCase() + t.slice(1); const one = t.split(" ")[0]; return /^(has|is|must|can|does|goes|gets|have)$/.test(one) ? t.replace(/^have /, "has ") : /[^s']s$/.test(one) ? t : "has to " + t; };
+
+  async function promo(o, get){
+    await get(["/tonight-old.js"]); const load = src => get([src]), seed = String(o.seed || "pay"), day = /^day (\d{4}-\d\d-\d\d) pay ?(\d*)/.exec(seed), Z = AR.rng("pay " + seed), mix = l => { const a = l.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    /* the newest night of that league, or else the newest one there is */
+    const O = await TNO.open(load, {lg:o.league}) || await TNO.open(load, {}); if (!O) throw new Error("No night to show yet. Come back after the games."); O.finish(); const NOT = window.PF && PF.NOT || new Set(), won = x => (x.l.result === "a" || x.l.result === "b") && !NOT.has(x.l.who), ten = O.L.filter(won), rest = O.all.filter(x => won(x) && !ten.some(y => y.r === x.r)), C = ten.concat(rest).slice(0, Math.max(10, ten.length)); if (C.length < 6) throw new Error("Not enough cards last night.");
+    /* which one of the fifteen: they go round, so one day never has the punishment of the day before. "gets exiled" stays out: nobody can watch that being done */
+    const S = TNB.SIGNS.slice(0, 15), n = day ? Math.floor(Date.parse(day[1] + "T12:00:00Z") / DAY) + 5 * (+day[2] || 0) : Math.floor(Z() * 9999), own = idea(o.words), sign = own || S[(n * 4 + Math.floor(n / 15)) % 15], hooks = LEAD.map(t => t + " " + sign + "."), hook = (o.hook || 0) % 3;
+    /* who is where, who wins, who does it. Everybody but the winner has one of two before the last card */
+    const five = mix(CAST).slice(0, N), out = (n * 2 + 3) % N, first = (out + 1 + n % (N - 1)) % N, WAY = mix(["011", "101", "011"]), plan = five.map((_, i) => i === first ? "111" : i === out ? (Z() < .5 ? "100" : "010") : WAY.pop()), had = five.map(() => []), stars = C.filter(x => x.l.kind === "prop"), D = stars.length >= 6 ? stars : C;
+    for (let j = 0; j < 3; j++){ let Q = []; for (let i = 0; i < N; i++){ let k = Q.findIndex(x => !had[i].some(y => y.x.r === x.r)); if (k < 0){ Q = Q.concat(mix(D)); k = Q.findIndex(x => !had[i].some(y => y.x.r === x.r)); } const x = Q.splice(k, 1)[0], hit = plan[i][j] === "1"; had[i].push({x, st:hit ? "hit" : "miss", s:hit === (x.l.result === "a") ? "a" : "b"}); } }
+    const men = five.map(([name, id, look], i) => ({k:"m" + i, name, p:{id, name, look}, tiles:had[i].map(t => ({st:t.st, s:t.s, l:t.x.l}))})), when = O.name === "last night" ? "last night's games" : "the games of " + O.name, night = (o.day || "").slice(5);
+    await get(["/closet-items.js", "/tonight-pic.js", "/tonight-props.js", "/tonight-clip.js"]);
+    const F = await TNC.film({sign, men, out:"m" + out, first:"m" + first, top:"3", again:"It was " + (out + 1) + "!", nye:night === "12-31" || night === "01-01", post:true, who:{a:LEAD[hook], b:"Which one? 1 to " + N}, ad:{how:cap(O.name) + "'s real cards. 3 picks each.", end:["You pick", "the next one."], ask:"Comment it. We draw it.", foot:"Free. No money. 18+"}}); if (!F) throw new Error("This one does not work today.");
+    const tags = O.lg === "nfl" ? "#nfl #football #groupchat #friends" : "#nba #basketball #groupchat #friends";
+    return {kind:"pay", league:O.lg, seed, ms:F.ms, draw:F.draw, sound:F.sound, hooks, hook:hooks[hook], title:"Last one", words:F.words, caption:CAP[n % 3](when) + "\n" + tags, path:"tonight", bio:"joinexile.com/tonight?v=tt", still:F.still, name:"exile-last-one-" + sign.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 30), cuts:F.cuts, facts:{night:O.id, name:O.name, sign, out, first, men:five.map((f, i) => ({name:f[0], picks:had[i].map(t => ({r:t.x.r, s:t.s, st:t.st, result:t.x.l.result, line:t.x.l.line, who:t.x.l.who || ""}))}))}, free:F.free};
+  }
+  window.PAYF = {promo, idea, CAST, LEAD};
+})();

@@ -337,6 +337,7 @@
   /* ==================== the kinds ====================
      The opening lines talk to whoever is watching, they do not ask. At most six words */
   const T = {nfl:"#nfl #nfltrivia #football #sportstrivia", nba:"#nba #nbatrivia #basketball #sportstrivia"}, KINDS = {
+    pay:{title:"Last one", line:"Five friends, last night's real cards. The last one does it.", path:"tonight", both:true, own:true, hooks:["One of them does the dishes.", "Guess who does the dishes.", "Last one does the dishes."]},
     name:{title:"Name him", line:"His teams, first to last. Three seconds each.", path:"path", build:name, tone:"blue", both:true, hooks:["You will miss number 3.", "You get three seconds. Go.", "Nobody you know gets all three."], cap:["Number 3 is pure pain. Comment how many you got, 0 to 3.", "Number 1 is free. Number 3 ends friendships. Comment your score."]},
     rank:{title:"Blind rank", line:"Five men, one at a time, no take backs.", path:"blind", build:rank, tone:"vio", both:true, who:["Grandma", "Grandpa", "Grandma", "Jake", "Grandma"], hooks:["You will hate {who}'s list.", "You can do better than {who}.", "{who} ranked them. You fix it."], cap:["{who} ranked them blind and is not sorry. Drop your five, 1 to 5.", "{who} says this list is final. Fix it in the comments, 1 to 5."], tags:{nfl:"#nfl #blindranking #football #nfldebate", nba:"#nba #blindranking #basketball #nbadebate"}},
     higher:{title:"Higher or lower", line:"Five numbers that get closer and closer.", path:"higher", build:higher, tone:"blue", both:true, hooks:["You are out by round 4.", "Your gut is wrong. Watch.", "Round 5 gets everybody. Even you."], cap:["Round 5 is evil. Comment the round that got you.", "One miss and you are out. Comment how far you got."]},
@@ -377,7 +378,7 @@
   }
 
   /* ==================== the film ==================== */
-  const film = o => { if (o.kind === "big") return chain(["/big-art.js"]).then(() => BIGART.promo(o)); const p = line_.then(() => build(o)); line_ = p.catch(() => {}); return p; };
+  const film = o => { if (o.kind === "big") return chain(["/big-art.js"]).then(() => BIGART.promo(o)); if (o.kind === "pay") return chain(["/tonight-brain.js", "/pay-film.js"]).then(() => PAYF.promo(o, chain)); const p = line_.then(() => build(o)); line_ = p.catch(() => {}); return p; };
   async function build(o){
     const Kd = KINDS[o.kind], l = o.league === "nba" ? "nba" : "nfl"; if (!Kd) throw new Error("No such film."); await Promise.all([fonts(), chain(NEED[o.kind])]); const keys = mine = new Set();
     const seed = String(o.seed || o.kind), on = /^day (\d{4}-\d\d-\d\d)/.exec(seed), turn = on ? turns(on[1], o.kind) + nth({daily:true, seed}) : 0, next = (L, salt) => L[(on ? turn : hash(salt + seed)) % L.length], who = Kd.who ? next(Kd.who, "who ") : ["Jake", "Maya", "Marcus", "Priya", "Dre", "Theo"][hash("face " + seed) % 6], put = t => t.replace(/\{who\}'s/g, who + "'s").replace(/\{who\}/g, who), hooks = (Kd.lines ? Kd.lines(o.day || AR.day()) : Kd.hooks).map(put), S = {K:Kd, seed, who, day:o.day || AR.day(), now:new Date(AR.now()).toISOString(), daily:/^day /.test(seed), hook:hooks[(o.hook || 0) % 3], tone:Kd.tone, gone:false};
@@ -388,15 +389,15 @@
     } catch (e) { drop(keys); throw e; } finally { mine = null; }
   }
   /* ==================== the plan of the week ====================
-     Never the same kind twice a day, and what fits: Sunday is football, on Monday everybody talks about it, Wednesday the board opens, Tuesday is quiet. The leagues take turns over the weeks where both work */
-  const WEEK = [["td nba", "name nfl", "higher nfl"], ["td nfl", "night nfl", "rank nba"], ["rank nfl", "night nba", "exile"], ["five nfl", "higher nba", "name nfl"], ["name nfl", "wrong nfl", "night nba"], ["rank nba", "five nba", "higher nfl"], ["wrong nfl", "exile", "name nba"]];
+     "Last one" is there every day, always with another punishment: a series, people come back for it. Beside it never the same kind twice a day, and what fits: Sunday is football, on Monday everybody talks about it, Wednesday the board opens, Tuesday is quiet. The leagues take turns over the weeks where both work */
+  const WEEK = [["pay nba", "name nfl", "higher nfl"], ["pay nba", "night nfl", "rank nba"], ["pay nfl", "td nfl", "exile"], ["pay nba", "five nfl", "higher nba"], ["pay nba", "name nba", "night nba"], ["pay nba", "five nba", "rank nfl"], ["pay nba", "wrong nfl", "td nba"]];
   /* how often this kind was on before that day: its opening lines, its captions and who ranks go round in order. With dice the same line came three times a week */
   const turns = (day, kind) => { const d = new Date(day + "T12:00:00Z"), on = WEEK.map(L => L.some(x => x.split(" ")[0] === kind)); if (!on.some(Boolean)) return floor(d.getTime() / DAY); return floor((floor(d.getTime() / DAY) + 4) / 7) * on.filter(Boolean).length + on.slice(0, d.getUTCDay()).filter(Boolean).length; };
-  /* days with a film of their own. It comes first, and one of the usual three stays at home: [the kind, which opening line, who makes room]. Always such that no kind misses two turns in a row, else its next opening line is the same as the last one */
-  const SPECIAL = {"2026-12-29":["capsule", 0, "rank"], "2026-12-30":["capsule", 1, "five"], "2026-12-31":["capsule", 2, "name"], "2027-01-01":["fan", 0, "higher"], "2027-01-02":["fan", 1, "wrong"], "2027-01-03":["fan", 2, "name"]};
-  const plan = day => { const own = SPECIAL[day], L = usual(day); return own ? [{kind:own[0], league:"nfl", seed:"day " + day + " " + own[0], hook:own[1]}].concat(L.filter(x => x.kind !== own[2])).slice(0, 3) : L; };
+  /* days with a film of their own. It stands second, right after "Last one", and one of the usual three stays at home: [the kind, which opening line, who makes room]. Always such that no kind misses two turns in a row, else its next opening line is the same as the last one */
+  const SPECIAL = {"2026-12-29":["capsule", 0, "exile"], "2026-12-30":["capsule", 1, "five"], "2026-12-31":["capsule", 2, "name"], "2027-01-01":["fan", 0, "rank"], "2027-01-02":["fan", 1, "wrong"], "2027-01-03":["fan", 2, "higher"]};
+  const plan = day => { const own = SPECIAL[day], L = usual(day); return own ? [L[0], {kind:own[0], league:"nfl", seed:"day " + day + " " + own[0], hook:own[1]}].concat(L.slice(1).filter(x => x.kind !== own[2])).slice(0, 3) : L; };
   const usual = day => { const d = new Date(day + "T12:00:00Z"), week = floor(d.getTime() / DAY / 7), sum = d.getUTCMonth() > 1 && d.getUTCMonth() < 8, L = WEEK[d.getUTCDay()].map((x, i) => { let [kind, lg_] = x.split(" "); if (sum && lg_ === "nfl" && i && week % 2) lg_ = "nba"; return {kind, league:lg_ || "nfl", seed:"day " + day + " " + kind, hook:turns(day, kind) % 3}; }); return L; };
   /* another kind when one of them can not be made today (nobody has scored, a list is missing) */
   const spare = (day, had) => ["name", "higher", "five", "rank", "wrong", "exile"].filter(k => !had.includes(k)).map((kind, i) => ({kind, league:hash(day + kind) % 2 ? "nfl" : "nba", seed:"day " + day + " " + kind, hook:(turns(day, kind) + 1) % 3}));
-  window.PF = {film, plan, spare, KINDS:Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, {title:v.title, line:v.line, path:v.path, both:v.both, hooks:v.hooks, who:v.who}])), CRIMES, NOT, W, H, SAFE:[40, 140, 640, 1066]};
+  window.PF = {film, plan, spare, KINDS:Object.fromEntries(Object.entries(KINDS).map(([k, v]) => [k, {title:v.title, line:v.line, path:v.path, both:v.both, own:v.own, hooks:v.hooks, who:v.who}])), CRIMES, NOT, W, H, SAFE:[40, 140, 640, 1066]};
 })();
