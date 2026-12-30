@@ -27,6 +27,13 @@
     men.forEach(m => { const k = key(m.n), w = k.split(" "); if (w.length < 2) return; put(full, k, m); put(half, w[0][0] + " " + w.slice(1).join(" "), m); if ((m.fame || 0) > 20){ put(one, w.slice(1).join(" "), m); if (w[0].length > 3) put(one, w[0], m); } });
     const team = new Map(), abbr = {}; W.teams.forEach(t => { put(team, key(t.nick), t); (abbr[t.t] = abbr[t.t] || []).push(t); }); Object.keys(NICKS).forEach(k => { const t = team.get(key(NICKS[k])); if (t) team.set(k, t); }); return W.ix = {full, half, one, team, abbr};
   }
+  /* what the whole slip pays, decimal odds, 0: not on it. The odds of a parlay are longer than those of every leg in it. Of the amounts only their ratio is looked at, none of them stays */
+  function pays(text, n){
+    const t = flat(text).toLowerCase(), O = [...t.matchAll(/(?:^|[^\d.+\-])([+-])\s?(\d{3,6}|\d{1,3},\d{3})(?![\d,.%])/g)].map(m => { const v = Number(m[2].replace(",", "")); return v < 100 ? 0 : m[1] === "+" ? 1 + v / 100 : 1 + 100 / v; }).filter(Boolean), most = Math.max(0, ...O), prod = O.reduce((a, b) => a * b, 1);
+    const x = [...t.matchAll(/(?:^|[^\d.])(\d{1,4}(?:\.\d{1,2})?)\s?x\b/g)].map(m => Number(m[1])).filter(v => v > 1), $ = [...t.matchAll(/\$\s?([\d,]+(?:\.\d+)?)/g)].map(m => Number(m[1].replace(/,/g, ""))).filter(v => v > 0);
+    if (n > 1 && O.length && (O.length > n || O.length < n)) { const rest = O.length > n ? prod / most : 0; if (O.length === 1 || !rest || most > rest * .55) return O.length < n && O.length > 1 && most < Math.pow(1.5, n) ? 0 : most; } if (n > 1 && O.length === n) return prod; if (n === 1 && O.length === 1) return most;
+    if (x.length) return Math.max(...x); if ($.length > 1){ const a = Math.min(...$), b = Math.max(...$); if (b > a) return /to win|winnings/.test(t) && !/pay|return|payout/.test(t) && !/\d+-pick|power play|flex play/.test(t) ? 1 + b / a : b / a; } return 0;
+  }
   /* one line as a row of signs, in the order they stand there */
   function signs(line, I){
     let y = flat(line).replace(MONEY, m => " ".repeat(m.length)).replace(ODDS, (m, a) => a + " ".repeat(m.length - a.length)).replace(/\b\d{1,2}:\d\d\s*(?:[ap]m?)?\b|\b\d+(?:\.\d+)?\s?x\b/gi, m => " ".repeat(m.length)).replace(/\bo\s?\/\s?u\b/gi, "   "), x = y.toLowerCase(); const out = [], used = new Array(x.length).fill(false), take = (a, b) => { for (let i = a; i < b; i++) used[i] = true; }, free = (a, b) => { for (let i = a; i < b; i++) if (used[i]) return false; return true; };
@@ -84,7 +91,7 @@
         on();
       } lost = "";
     }
-    shut(); return {legs:out.slice(0, 24), no};
+    shut(); return {legs:out.slice(0, 24), no, pays:pays(text, out.length)};
   }
   /* ---------- the pop out ---------- */
   const PIC = {
@@ -115,7 +122,7 @@
         const l = x.l, n = h("div", "lrd-r", PIER.tile(l)), t = h("span", "lrd-r__t", el("b", null, l.n), h("i", null, l.k === "w" ? "Win" : B.bet(l)[0].toUpperCase() + B.bet(l).slice(1), l.k === "o" ? null : el("small", null, l.o.replace("@", " at ")))), out = btn("", "lgs-x", () => { snd("rip"); list.splice(list.indexOf(x), 1); draw(); }); out.append(ico("x")); AR.spoken(out, "Take out " + B.say(l)); n.append(t, out);
         if (!x.sure && (l.k === "p" || l.k === "o") && !(l.g === "nba" && B.FEAT[l.w])){ const s = h("span", "lrd-ou", el("small", null, "Over or under?")); [[1, "Over"], [0, "Under"]].forEach(([u, w]) => { const b = btn(w, "", () => { if (x.l.u === u) return; const y = B.leg(Object.assign({}, x.l, {u})); if (!y) return; x.l = y; snd("tick"); draw(); }); b.setAttribute("aria-pressed", String(l.u === u)); s.append(b); }); n.append(s); n.classList.add("is-ask"); } return n; };
       const draw = first => {
-        if (!list.length) return start(text); title(list.length === 1 ? "One leg found" : list.length + " legs found"); const whole = !hand.length && r.legs.length <= B.LEGS, go = btnIco(whole ? "send" : "check", whole ? "Put " + (list.length === 1 ? "it" : list.length === 2 ? "both" : (r.no.length ? "these " : "all ") + list.length) + " on the pier" : "Take " + (list.length === 1 ? "this one" : "these " + list.length), "btn btn--wide btn--loud is-go lrd-ok", () => { AR.shut(); o.add(list.map(x => x.l), whole); });
+        if (!list.length) return start(text); title(list.length === 1 ? "One leg found" : list.length + " legs found"); const whole = !hand.length && r.legs.length <= B.LEGS, go = btnIco(whole ? "send" : "check", whole ? "Put " + (list.length === 1 ? "it" : list.length === 2 ? "both" : (r.no.length ? "these " : "all ") + list.length) + " on the pier" : "Take " + (list.length === 1 ? "this one" : "these " + list.length), "btn btn--wide btn--loud is-go lrd-ok", () => { AR.shut(); o.add(list.map(x => x.l), whole, list.length === r.legs.length && whole ? r.pays : 0); });
         const rows = list.map(row); if (first && !AR.CALM.matches) rows.forEach((n, i) => { n.style.setProperty("--d", i * 70 + "ms"); n.classList.add("is-new"); }); box.replaceChildren(...[h("div", "lrd-l", ...rows), r.no.length ? h("div", "lrd-no", el("b", null, r.no.length === 1 ? "One line did not make it" : r.no.length + " lines did not make it"), ...r.no.slice(0, 5).map(x => h("p", null, el("span", null, x.src), el("small", null, x.why))), hand.length ? el("small", null, r.no.length > hand.length ? "Whatever has a name and a number you can add by hand on the next screen." : "Add " + (hand.length === 1 ? "it" : "them") + " by hand on the next screen.") : null) : null, r.legs.length > B.LEGS ? el("p", "lrd-hint", "Twelve legs is the most. These are the first twelve.") : null, go, btn("Paste another one", "linkbtn", () => start(""))].filter(Boolean));
       };
       snd("stamp"); AR.buzz([12, 30, 12]); draw(true);
