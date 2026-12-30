@@ -18,7 +18,7 @@
   const style = () => { if (document.getElementById("robd-css")) return; const s = el("style", null, CSS); s.id = "robd-css"; document.head.append(s); };
   window.ROBD = (at, list, o) => {
     o = o || {}; const c = (list || []).map(([l, s]) => ROB.mine(l, s, o.legs)).filter(Boolean).sort((a, b) => a.off - b.off || b.line - a.line)[0]; if (!c) return at.remove(); style();
-    const m = ROB.miss(c), last = c.team ? c.who : c.who.split(" ").slice(1).join(" ") || c.who, cap = t => t.charAt(0).toUpperCase() + t.slice(1), a = el("a", o.small ? "robd__m" : "robd__a"); a.href = "/robbed#m=" + ROB.pack(c, o.by || "");
+    const m = ROB.miss(c), last = c.team === 2 ? c.who + " " + ROB.bet(c) : c.team ? c.who : c.who.split(" ").slice(1).join(" ") || c.who, cap = t => t.charAt(0).toUpperCase() + t.slice(1), a = el("a", o.small ? "robd__m" : "robd__a"); a.href = "/robbed#m=" + ROB.pack(c, o.by || "");
     if (o.small){ at.classList.add("robd--m"); at.parentNode.style.flexWrap = "wrap"; for (const n of at.parentNode.children) if (n.tagName === "P") n.style.flex = "1 1 0"; a.append(h("span", "robd__s", STK.game("robbed")), el("span", null, "Robbed? Make the movie")); } else a.append(h("span", "robd__s", STK.game("robbed")), h("span", "robd__t", el("b", null, o.by ? o.by + " got robbed" : "You got robbed"), el("span", null, last + ", " + m.short + "." + (c.legs ? " " + ROB.hit(c) + "." : ""))), h("span", "robd__g", el("i"), el("span", null, "Movie")));
     if (!o.small) AR.spoken(a, (o.by ? o.by : "You") + " got robbed. " + last + ", " + m.short + ". Make a movie of it"); at.replaceChildren(a); at.hidden = false; return at;
   };
