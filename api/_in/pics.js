@@ -245,4 +245,12 @@ export function dare(o){
   const w = Math.min(470, 440 * p.w / p.h); stand(px, p, 300, 318, w, -5, {sr:30, dy:26, sa:.8}); if (o.name){ const t = say(o.name); ribbon(px, t, 300, 540, fit(t, 56, 440), {at:"m", r:-5, cx:300, cy:560}); } const X = 872, N = say(o.big), U = say(o.unit), s1 = fit(N, U ? 360 : 400, 540), s2 = U ? fit(U, 116, 500) : 0, s3 = fit("BEAT IT.", 204, 520), y1 = 44 + s1 * CAP, y2 = y1 + (U ? 26 + s2 * CAP : 0), y3 = y2 + 38 + s3 * CAP, off = Math.max(0, (596 - y3) / 2);
   loud(px, [{t:N, s:s1, x:X, y:y1 + off, ink:"gold"}, {t:U, s:s2, x:X, y:y2 + off}, {t:"BEAT IT.", s:s3, x:X, y:y3 + off, ink:"red"}], {x:X, y:315, r:-4, line:.07, deep:.045}); brand(px); return done(px);
 }
+/* ---------- 7. one robbery: whose shirt (or the helmet, the ball of a club), what it was, what it had to be, and the question to the whole chat ---------- */
+export function robbed(o){
+  const c = club(o.t, o.lg), px = blank(), X = 880, hi = [255, 176, 128]; rays(px, 300, 320, [226, 52, 36], [70, 10, 44], {n:15, r:1000}); vignette(px, .5, 480, 300); glow(px, 300, 310, 440, 440, [255, 150, 96], .75);
+  const tape = (x, y, r) => { const t = "DO NOT CROSS   CRIME SCENE   DO NOT CROSS   CRIME SCENE"; ribbon(px, t, x, y, 34, {at:"m", r, cx:x, cy:y + 19, c:[255, 224, 74], c2:[250, 200, 30], line:[24, 20, 10], ink:[24, 20, 10]}); }; tape(330, 150, 9);
+  if (o.team) stand(px, sign(c, false), o.lg === "nba" ? 304 : 310, 322, o.lg === "nba" ? 600 : 540, -5, {sr:34, dy:30, sa:.85, glow:hi, gr:70, ga:.7}); else wear(px, c, o.num, last(o.name || "") || c.nick, 300, 322, 520, -6, {glow:hi, gr:60, ga:.8}); tape(250, 500, -7);
+  const T = say(o.big), U = say(o.unit), s1 = fit(T, 300, 500), s2 = fit(U, 104, 520), s3 = fit("ROBBED?", 176, 520), y1 = 40 + s1 * CAP, y2 = y1 + 28 + s2 * CAP, y3 = y2 + 44 + s3 * CAP, off = Math.max(0, (606 - y3) / 2);
+  loud(px, [{t:T, s:s1, x:X, y:y1 + off, ink:"gold"}, {t:U, s:s2, x:X, y:y2 + off}, {t:"ROBBED?", s:s3, x:X, y:y3 + off, ink:"red"}], {x:X, y:315, r:-4, line:.08, deep:.045}); brand(px); return done(px);
+}
 export const has = k => Object.hasOwn(STICK, k);
