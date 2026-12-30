@@ -1,4 +1,5 @@
-/* The door back to tonight's table (/tonight) on the front page. Loaded only when this phone sits at one (the store "tonight"), and it asks nobody anything: what it knows is the text tonight.js kept.
+/* The door back to tonight's table (/tonight) and to the couch (/party) on the front page. Loaded only when this phone sits at one of them (the stores "tonight" and "night"), and it asks nobody anything: what it knows is the text tonight.js and night.js kept.
+     TND.couch(node)  the same strip for the couch, until the night is over. TND.sofa() has its words
      TND.door(node)   fills the node with one strip, or hides it. Gives back true when something stands there
      TND.words()      [the loud line, the quiet one, does it shake] or null. The first one that fits: a night of mine is over and I have not seen who it was, a table for today, a bill nobody paid, no table today */
 (() => {
@@ -27,11 +28,20 @@
   }
   /* who is in exile sits on the island, everybody else gets the crane */
   const isle = m => { const s = STK.island([m.l ? Object.assign({id:m.x}, m.l) : m.x], 1); s.setAttribute("viewBox", "44 22 304 206"); return s; };
-  const draw = (n, k, m) => { if (window.STK){ n.classList.toggle("is-isle", !!m); return n.replaceChildren(m ? isle(m) : AR.sticker("tonight")); } if (k) setTimeout(() => { if (n.isConnected) draw(n, k - 1, m); }, 400); };      /* on the front page the stickers come after the first man (start.js, "ink"): wait for them, do not ask for them */
-  function door(node){
-    if (!node) return false; const w = words(); if (!w){ node.remove(); return false; }
-    if (!document.getElementById("tnd-css")){ const s = el("style"); s.id = "tnd-css"; s.textContent = CSS; document.head.append(s); }
-    const a = h("a", "tnd" + (w[2] ? " is-due" : ""), h("span", "tnd__s" + (w[3] ? " is-isle" : "")), h("span", "tnd__t", el("b", null, w[0]), el("span", null, w[1])), AR.ico("next")); a.href = "/tonight"; a.firstChild.setAttribute("aria-hidden", "true"); node.replaceChildren(a); draw(a.firstChild, 40, w[3]); return true;
+  const draw = (n, k, m, art) => { if (window.STK){ n.classList.toggle("is-isle", !!m); return n.replaceChildren(m ? isle(m) : AR.sticker(art || "tonight")); } if (k) setTimeout(() => { if (n.isConnected) draw(n, k - 1, m, art); }, 400); };      /* on the front page the stickers come after the first man (start.js, "ink"): wait for them, do not ask for them */
+  /* the couch: whose it is, when it starts, who sits there, and what this phone has not called yet */
+  function sofa(){
+    const m = obj(AR.store.get("night")), e = obj(obj(m.list)[m.cur]), N = obj(e.N), R = obj(N.r), M = obj(N.m), me = e.who, t = AR.now(), g = obj(R.g), st = Date.parse(g.st), I = obj(M[me]), nye = R.k === "nye"; if (!I.n || I.z || !st) return null;
+    const men = Object.keys(M).filter(k => obj(M[k]).n && !M[k].z).sort((a, b) => M[a].j - M[b].j), b = men.includes((N.b || [])[0]) ? N.b[0] : men[0], own = b === me ? "Your couch" : M[b].n + (/s$/i.test(M[b].n) ? "'" : "'s") + " couch", Q = Array.isArray(R.q) ? R.q : [], A = I.r === R.s ? obj(I.a) : {}, left = Q.filter((k, i) => A[i] === undefined && (men.length > 1 || k[0] !== "w")).length, end = nye ? R.mid || st + 6 * 36e5 : st + 4.5 * 36e5;
+    if (t > end + 12 * 36e5 || !nye && t - (e.t || 0) > 72e6) return null; if (men.length < 2 && !Object.keys(A).length) return null;
+    if (t > end || obj(R.x).e && R.x.e[0]) return ["Who won the night?", own + ". Somebody wears the crown.", true];
+    const n = men.length > 1 ? men.length + " are in." : "Only you are in.", more = left ? " " + left + (left > 1 ? " calls" : " call") + " left for you." : ""; return t < st ? [own, AR.near(g.st) + ". " + n + more, !!left] : [own + " is on", men.length > 1 ? "Tap what happens. " + n : "Get the room in.", true];
   }
-  window.TND = {door, words};
+  const couch = node => fill(node, sofa(), "/party", "party"), door = node => fill(node, words(), "/tonight");
+  function fill(node, w, to, art){
+    if (!node) return false; if (!w){ node.remove(); return false; }
+    if (!document.getElementById("tnd-css")){ const s = el("style"); s.id = "tnd-css"; s.textContent = CSS; document.head.append(s); }
+    const a = h("a", "tnd" + (w[2] ? " is-due" : ""), h("span", "tnd__s" + (w[3] ? " is-isle" : "")), h("span", "tnd__t", el("b", null, w[0]), el("span", null, w[1])), AR.ico("next")); a.href = to; a.firstChild.setAttribute("aria-hidden", "true"); node.replaceChildren(a); draw(a.firstChild, 40, w[3], art); return true;
+  }
+  window.TND = {door, words, couch, sofa};
 })();
