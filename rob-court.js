@@ -44,7 +44,7 @@
   }
 
   /* ---------- the page ---------- */
-  const stat = c => AR.stat(c.what), short = c => c.who.split(" ").slice(1).join(" ") || c.who, mark = c => c.team === 2 && c.t ? ART.mark(c.t, c.lg) : c.t ? ART.jersey(c.t, c.no, c.lg) : STK.ball(c.lg), needs = c => c.team === 2 ? B.side(c).trim() : c.over ? c.who + " needed " + B.need(c) + " " + (B.unit(c.what, B.need(c)) && B.need(c) === 1 ? B.unit(c.what, 1) : stat(c)) + " and stopped at " + c.got + "." : c.who + " had to stop at " + B.need(c) + " " + (B.need(c) === 1 ? B.unit(c.what, 1) : stat(c)) + " and got " + c.got + ".";
+  const stat = c => AR.stat(c.what), short = c => c.who.split(" ").slice(1).join(" ") || c.who, mark = c => c.team === 2 && c.t ? ART.mark(c.t, c.lg) : c.t ? ART.jersey(c.t, c.no, c.lg) : STK.ball(c.lg), needs = c => c.team === 2 ? B.side(c).trim() : c.over ? c.who + " needed " + B.need(c) + " " + (B.unit(c.what, B.need(c)) && B.need(c) === 1 ? B.unit(c.what, 1) : stat(c)) + " and stopped at " + c.got + "." : "The bet: " + c.who + " under " + c.line + " " + stat(c) + ". It ended with " + c.got + ".";
   const score = m => m.v.filter((x, i) => x === m.j[i]).length, today = () => B.night(AR.now()), cases = m => (m.c || []).map(t => (B.open(t) || {}).c).filter(Boolean), good = m => !!m && m.n === today() && Array.isArray(m.c) && Array.isArray(m.v) && Array.isArray(m.j) && cases(m).length === m.c.length && m.c.length >= FEW;
   const said = s => s ? "Robbed" : "Deserved", url = m => AR.dareUrl(score(m), {d:m.d || m.n}), words = m => "Robbed or deserved? I agreed with Judge Penny on " + score(m) + " of " + m.c.length + ". " + m.v.map((x, i) => x === m.j[i] ? "✅" : "❌").join("") + " Your turn.";
 

@@ -54,6 +54,7 @@ html.signed-in body.ar{padding-bottom:0}
 
 /* ---------- the page ---------- */
 .ar-main{max-width:calc(1240px + 2 * var(--pad));margin:0 auto;padding:20px var(--pad) 48px}
+@media (max-width:680px){.ar-main{overflow-x:clip}}      /* on a phone nothing that flies, slams or slides may make the page wider than the screen: an iPhone lets the whole page wobble then. clip, not hidden: things that stick to the top or the bottom go on working */
 .ar-main--slim{max-width:calc(620px + 2 * var(--pad))}
 .ar h1{font:italic 900 clamp(2.9rem,14.4vw,5.2rem)/.85 var(--disp);letter-spacing:-.012em;text-transform:uppercase;margin:0;text-wrap:balance;overflow-wrap:break-word;text-shadow:0 10px 34px rgba(4,9,48,.5)}
 .ar h2{font:italic 900 1.7rem/1 var(--disp);letter-spacing:.003em;text-transform:uppercase;margin:0}
@@ -278,3 +279,7 @@ body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(-
 .crest[class*=" is-l"],.crest.is-lit{scale:1.16}
 /* "@ TOR · Tonight 7:30 pm" is wider than half of a 320 px screen: two rows there, one row from 360 px on */
 @media (max-width:359px){.kc .kc__vs,.sk-card .sk-card__vs{white-space:normal;text-wrap:balance}}
+/* the way to the game itself (AR.way in arena.js): one wide row */
+.gotn{grid-column:1/-1;width:100%;max-width:640px;margin:34px auto 8px} .ar .gotn h2{margin:0 0 12px;font:italic 900 1.7rem/1 var(--disp);text-transform:uppercase} .gotn .tile{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:112px;padding:8px 16px 8px 10px} .gotn .tile__s{position:static;margin:-8px 0} .gotn .tile__s svg{width:96px} .gotn .tile__t b{font-size:1.7rem} .gotn .tile__t small{font-size:.9rem}
+.gotn .tile::after{content:"Play";display:grid;place-items:center;min-height:42px;padding:0 18px;border-radius:13px;background:linear-gradient(180deg,#fff,#D9E3FF);color:#1A2BB0;font:italic 900 1.15rem/1 var(--disp);text-transform:uppercase;box-shadow:0 3px 0 #7F95F0}
+@media (max-width:359px){.gotn .tile{grid-template-columns:70px minmax(0,1fr) auto;gap:9px;padding-right:11px} .gotn .tile__s svg{width:76px} .gotn .tile__t b{font-size:1.4rem} .gotn .tile::after{padding:0 12px}}

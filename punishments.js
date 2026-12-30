@@ -149,6 +149,6 @@
 
   /* ---------- go ---------- */
   function begin(){ const d = EX.q.get("d") || "", i = by(EX.q.get("i") || ""); buttons(); if (KEYS.test(d) && d.split(".").every(by)){ hand = [...new Set(d.split("."))].map(by); at = hand.length > 2 ? 1 : 0; deck(true); } else if (i){ deal(); use(i); } else { deal(); if (!S.lv && !S.time && !S.pub){ hand = [hand[0], TODAY, hand[2]].filter((x, a, l) => x && l.indexOf(x) === a); at = hand.indexOf(TODAY); deck(true); } } }
-  { const li = /^#i-[0-9a-z]{4}$/.test(location.hash) && document.querySelector(location.hash); if (li) open_.add(li.closest(".puh").id); } list(); const r = window.ROOM && ROOM.at(); if (r) come(r); else begin(); addEventListener("hashchange", () => { const q = window.ROOM && ROOM.at(); if (q) location.reload(); });
+  { const li = /^#i-[0-9a-z]{4}$/.test(location.hash) && document.querySelector(location.hash); if (li) open_.add(li.closest(".puh").id); } { const n = $("pu-tn"); if (n) n.replaceChildren(AR.way("Nobody lost yet?", "Pick 3 with the chat. The last one pays.")); }      /* somebody who came for an idea has a chat: this is where a loser comes from */ list(); const r = window.ROOM && ROOM.at(); if (r) come(r); else begin(); addEventListener("hashchange", () => { const q = window.ROOM && ROOM.at(); if (q) location.reload(); });
   window.PUPIC = paint; window.PUK = K;
 })();

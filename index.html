@@ -73,7 +73,7 @@
       <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
       <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
       <p class="sub">Free game for your group chat. <span class="pitch__w">Last one does the dishes.</span></p>
-      <a class="btn is-go btn--loud pitch__go" href="/knockout?start=1">Start a group</a>
+      <a class="btn is-go btn--loud pitch__go" href="/tonight">Play it tonight</a>
     </div>
     <div class="pitch__show">
       <!-- what Exile is, in seven seconds: eight friends, a red line, two of them fall (fight.js, start.js asks for it. The box has a first picture in plain css) -->
@@ -81,10 +81,18 @@
       <div class="fight" id="fight"></div>
       <div class="pitch__card is-one" id="pitch-card"><div class="kc kc--wait" aria-hidden="true"><span class="kc__top"><span class="kc__art"><span class="pic" id="wait-pic"></span></span><span class="kc__in"><span class="kc__first">On the line</span><b class="kc__name">Who is it?</b><span class="kc__vs">A real line, right now</span><span class="kc__line"><span class="skel"></span></span><span class="kc__form"></span></span></span><p class="pc__ask">Over or under. That's the whole game.</p><span class="kc__go"><span class="kb">Over</span><span class="kb">Under</span></span></div></div>
       <div class="seats" id="seats"></div>
-      <p class="pitch__more"><span>Free. No money. 18 and over.</span></p>
+      <p class="pitch__more"><span>Free. No money. 18 and over.</span><a class="linkbtn pitch__alt" href="/knockout?start=1">Or a group for the season</a></p>
     </div>
   </section>
 
+  <!-- somebody new: what all of it is about, as a toy. Sixteen things the last one may have to do, acted out one at a time (lop() in start.js, the cartoons are those of tonight-props.js) -->
+  <section class="lop is-new" id="lop" aria-labelledby="lop-h">
+    <div class="lop__t"><h2 id="lop-h">Last one <em id="lop-w" style="--n:14.2">does the dishes.</em></h2></div>
+    <button class="lop__s" id="lop-s" type="button" aria-label="Show another one"></button>
+    <div class="lop__b"><button class="btn btn--loud lop__n" id="lop-n" type="button" hidden></button><a class="btn is-go btn--loud" id="lop-go" href="/tonight?last=1">Play for this</a><p class="sub">Send one link. Everybody picks 3. Nobody signs up.</p></div>
+  </section>
+
+  <p class="chp is-new" id="chp-1"><b>Last night</b></p>
   <!-- somebody new: the best touchdown of the day, drawn, runs here by itself. reel-card.js fills it, start.js asks for that when it comes near -->
   <section class="potd is-new" id="potd" aria-labelledby="potd-h"><a class="potd__a" href="/reel"><span class="potd__s" aria-hidden="true"></span><div class="potd__in"><div class="potd__t"><h2 id="potd-h"><span>Every touchdown.</span> <b>Drawn.</b></h2></div><div class="potd__bug" aria-hidden="true"></div><div class="potd__who"></div><span class="btn is-go btn--loud potd__go">Watch the reel</span></div></a></section>
   <p class="potd__more is-new"><a class="btn btn--ghost" href="/watch">Missed a game? Watch it as a cartoon</a> <a class="btn btn--ghost" href="/robbed">Missed by one? Make it a movie</a></p>
@@ -110,6 +118,7 @@
 
   <section class="strip" id="live" aria-label="Scores"><div id="day" hidden></div><div class="rail" id="live-rail"><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span><span class="skel gm--wait"></span></div></section>
 
+  <p class="chp is-new"><b>Every day</b></p>
   <section class="four is-new" id="four" aria-labelledby="four-h">
     <div class="hd"><h2 id="four-h">Penny's top ten</h2><a href="/games" id="four-all">All games</a></div>
     <div class="ten" id="four-l"><span class="skel ten__skel"></span><span class="skel ten__skel"></span><span class="skel ten__skel"></span></div>
@@ -128,17 +137,13 @@
     </a>
   </section>
 
-  <section class="crew" id="crew" aria-labelledby="crew-h">
-    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Pick your 3 first. Then name the group and send one link.</p><a class="btn is-go btn--loud" href="/knockout?start=1">Start a group</a></div></div>
-  </section>
-
-  <section class="three is-new" id="three" aria-labelledby="three-h">
-    <div class="hd three__hd"><div><h2 id="three-h">Alone on the couch?</h2><p class="sub">Three quick ones. New every morning.</p></div></div>
-    <div class="threes" id="threes"><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait"></span><span class="skel big3 big3--wait big3--easy"></span></div>
-  </section>
-
   <section class="packs is-new" id="packs" aria-labelledby="packs-h">
     <a class="tease tease--pack" href="/cards"><div class="tease__t"><h2 id="packs-h">A free pack every day</h2><p class="sub">Five cards. Fill a locker with every player.</p><span class="btn is-go btn--loud" id="packs-go">Rip it open</span></div><div class="tease__pic" id="pack" aria-hidden="true"></div></a>
+  </section>
+
+  <p class="chp is-new"><b>All season</b></p>
+  <section class="crew" id="crew" aria-labelledby="crew-h">
+    <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Pick your 3 first. Then name the group and send one link.</p><a class="btn is-go btn--loud" href="/knockout?start=1">Start a group</a></div></div>
   </section>
 
   <section class="hot" id="hot" aria-labelledby="hot-h" hidden>
