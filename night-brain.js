@@ -8,7 +8,7 @@
    /tv may use this file too: NIGHT.unpack(text of the room "night") gives N, NIGHT.table(N, feed) who leads. */
 (root => {
   "use strict";
-  const YN = ["Yes", "No"], TT = ["@0", "@1"], T3 = ["@0", "Tied", "@1"], MOST = 16, NOBODY = "-";
+  const YN = ["Yes", "No"], TT = ["@0", "@1"], T3 = ["@0", "Tied", "@1"], MOST = 24, NOBODY = "-";
   /* key, kind (w: which of you, c: yes or no about the room and the clock, g: the football game, b: the basketball game), nights (n: only New Year's Eve, a: every night), question, drawing, more: {o: the answers, r: the rule in party.js that knows it, l:1 something that happens late}
      The key goes into the link: never use one twice, never change what one asks */
   const BANK = [
