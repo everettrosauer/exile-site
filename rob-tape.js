@@ -5,6 +5,7 @@
      ROB.fall(c, tp, 12)   for a film that drops at most twelve balls: {had, at: [the second of every ball], x: the second it went over the line (an under), end, per}
      ROB.clue(c, tp)       ["He had 20 with 2:52 left.", "Then nothing."]
      ROB.clock(lg, s, end) {q: 4, sign: "4th", t: "2:52", left: 172}
+     ROB.judge(c, tp)      what Judge Penny says (rob-court.js): {v: 1 robbed or 0 deserved, due, want, why}
      await ROBT.of(c)      looks for his game and brings the tape, or null. Asks once for the same case
      ROBT.strip(c, tp)     the evidence as a piece of the page: four quarters, a ball for every one of them, a finger runs over it
    c is a crime (robbed-brain.js, loaded first). tests/robbed/tape.mjs reads the first half in node */
@@ -37,7 +38,20 @@
     if (top >= B.need(c)) return [he + " had " + top + " " + (at(when).q === tp.per ? left(when) : IN[at(when).q]) + ".", "Then " + he.toLowerCase() + " lost " + (top - c.got) + " of them."];      /* the cruelest of all: he was there, and then he lost two yards */
     const k = at(end); return k.q === tp.per ? [he + " had " + c.got + " " + left(end) + ".", k.left < 45 ? "Then the horn." : "Then nothing."] : [he + " had " + c.got + " " + ["", "after one quarter", "at the half", "after three quarters", "before overtime"][k.q] + ".", "Then nothing for " + Math.round((tp.end - end) / 60) + " minutes."];
   }
-  Object.assign(B, {taped, tape, fall, clue, clock});
+  /* Judge Penny goes by the clock alone. Up to then he had a pace: how many more were coming in the time that was left?
+     Over: the one he needed was due and never came, that is robbery. Under: one more was not due and came anyway, that is robbery too. {v: 1 robbed or 0 deserved, due: 1.3 or null, want: 1, why: "one or two short sentences"} */
+  function judge(c, tp){
+    const [He, his] = c.team ? ["They", "their"] : ["He", "his"], w = n => c.team ? "points" : B.unit(c.what, n), one = n => Math.round(n * 10) / 10, says = (v, due, want, why) => ({v:v ? 1 : 0, due, want, why}), pace = d => "At " + his + " pace " + (!d ? "no" : d < 1 ? "only " + d : d) + " more " + w(d === 1 ? 1 : 2) + (d === 1 ? " was" : " were") + " coming. ";
+    if (!tp){ const m = B.miss(c), ok = m.n <= (B.yards(c.what) ? 3 : 1); return says(ok, null, m.n, "Nobody wrote the clock down. " + m.short[0].toUpperCase() + m.short.slice(1) + (ok ? ". That is enough for me." : ". That is not even close.")); }
+    if (c.over){
+      const want = B.need(c) - c.got; let s = 0, top = 0, t = 0; tp.l.forEach(([at, n]) => { s += n; top = Math.max(top, s); if (n > 0) t = at; }); if (top >= B.need(c)) return says(1, null, want, He + " had it already. Then they took it back.");
+      if (!c.got) return says(0, 0, want, "Not one in the whole game. There is nothing to steal here."); const due = one(c.got / Math.max(1, t) * (tp.end - t)); return says(due >= want, due, want, pace(due) + He + " needed " + want + ".");
+    }
+    const o = upTo(tp.l, B.need(c) + 1), Q4 = 4 * long(c.lg)[0], late = Q4 - o.t; if (o.t >= Q4) return says(1, null, 1, "It was safe after four quarters. Overtime does not count in my court.");
+    if (!o.was) return says(late <= 300, null, 1, late <= 300 ? "Nothing at all until " + clock(c.lg, o.t, tp.end).t + " before the end. Who does that?" : "It was gone " + ["", "in the first quarter", "before the half", "in the third", "in the fourth"][clock(c.lg, o.t, tp.end).q] + ". You had time to say goodbye.");
+    const want = B.need(c) + 1 - o.was, due = one(o.was / Math.max(1, o.t) * (tp.end - o.t)); return says(due < want, due, want, pace(due) + (due < want ? "This had to hold." : "This was never safe."));
+  }
+  Object.assign(B, {taped, tape, fall, clue, clock, judge});
   if (typeof document === "undefined" || !root.AR) return;
 
   /* ---------- his game, out of the league's own list ---------- */
