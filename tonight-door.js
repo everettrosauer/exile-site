@@ -38,9 +38,14 @@
     if (t > end || obj(R.x).e && R.x.e[0]) return ["Who won the night?", own + ". Somebody wears the crown.", true];
     const n = men.length > 1 ? men.length + " are in." : "Only you are in.", more = left ? " " + left + (left > 1 ? " calls" : " call") + " left for you." : ""; return t < st ? [own, AR.near(g.st) + ". " + n + more, !!left] : [own + " is on", men.length > 1 ? "Tap what happens. " + n : "Get the room in.", true];
   }
+  /* the days after: the season goes on under the same link. w: my place in the week k, u units, cap: I wear the hat, at: when something happened last */
+  function week(w, t){
+    if (!(w.n > 0) || t - w.at > 10 * 864e5) return null; const k = Math.floor((Math.floor((t - 324e5) / 864e5) - 5) / 7); if (w.k === k - 1 && w.n > 1) return ["The week is over", "Who wears the captain's hat?", true]; if (w.k !== k) return ["Who goes next?", "Your group's pier is empty.", false];
+    const n = Math.abs(w.u), u = (w.u > 0 ? "+" : "\u2212") + (Number.isInteger(n) ? n : n.toFixed(1)) + (n === 1 ? " unit" : " units"); return ["Who goes next?", w.cap ? "You are the captain, " + u + "." : w.i ? "You are " + w.i + (w.i % 10 === 1 && w.i !== 11 ? "st" : w.i % 10 === 2 && w.i !== 12 ? "nd" : w.i % 10 === 3 && w.i !== 13 ? "rd" : "th") + " of " + w.n + " this week." : "The saws are ready.", false];
+  }
   /* the pier: legs.js writes down what it saw last (exile_legs.door). me: is it mine, st: "wet", "dry" or nothing yet */
   function legs(){
-    const d = obj(obj(AR.store.get("legs")).door), t = AR.now(); if (!d.n || !(d.last + 14 * 36e5 > t)) return null; const who = d.who || "Your friend", own = d.me ? "Your" : who + (/s$/i.test(who) ? "'" : "'s"), l = d.n === 1 ? " leg" : " " + d.n + " legs";
+    const d = obj(obj(AR.store.get("legs")).door), t = AR.now(); if (!d.n || !(d.last + 14 * 36e5 > t)) return week(obj(d.w), t); const who = d.who || "Your friend", own = d.me ? "Your" : who + (/s$/i.test(who) ? "'" : "'s"), l = d.n === 1 ? " leg" : " " + d.n + " legs";
     if (d.st === "dry") return [d.me ? "You stay dry" : who + " stays dry", d.n === 1 ? "The leg held." : "All " + d.n + " legs held.", false]; if (d.st === "wet") return [d.me ? "You are in the water" : who + " is in the water", d.why || "One leg broke.", false];
     if (t >= d.first) return [own + l, "It is on. See which one shakes.", true]; return [own + l, AR.near(new Date(d.first).toISOString()) + ". " + (d.saws ? AR.plural(d.saws, "friend is", "friends are") + " sawing." : d.me ? "Nobody saws yet." : "Which one breaks?"), false];
   }

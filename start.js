@@ -438,8 +438,8 @@
   const tond = () => { const m = AR.store.get("tonight"), t = m && m.last && m.t && m.t[m.last], d = t && (String(t.t).match(/20\d\d-\d\d-\d\d(?=":\{"t")/g) || []).sort().pop(); if (!d || Date.parse(d + "T17:00:00Z") + 4 * 864e5 < AR.now()) return null; return tndr("door"); };
   /* and the couch of /party it sits on, until the night is over (TND.couch) */
   const sofa = () => { const m = AR.store.get("night"), e = m && m.list && m.list[m.cur], N = e && e.N, g = N && N.r && N.r.g; if (!g || !N.m || !(N.m[e.who] || {}).n || Date.parse(g.st) + 864e5 < AR.now()) return null; return tndr("couch"); };
-  /* and the pier of /legs with the real parlay, until the next morning (TND.pier) */
-  const pier = () => { const d = (AR.store.get("legs") || {}).door; return d && d.n && d.last + 14 * 36e5 > AR.now() ? tndr("pier") : null; };
+  /* and the pier of /legs: the real parlay until the next morning, then the place in the week, for ten days (TND.pier) */
+  const pier = () => { const d = (AR.store.get("legs") || {}).door; return d && (d.n && d.last + 14 * 36e5 > AR.now() || d.w && d.w.n && AR.now() - d.w.at < 864e6) ? tndr("pier") : null; };
   const capd = () => { if (!AR.store.get("capsules")) return null; const n = h("div"), s = el("script"); n.hidden = true; s.src = "/capsule-door.js"; s.onload = () => { if (window.CAPD) CAPD.door(n); }; document.head.append(s); return n; };
   function nobody_(d, g, w){
     const G0 = d.group, nx = d.next, old = !!(G0.past || []).length, n = w.all.length, t = old ? "Nobody picked." : "You're early.", opens = nx ? (g === "nba" ? nx.name + "'s board opens at " + AR.time(nx.opens) + (AR.ZONE ? " " + AR.ZONE : "") : nx.name + " opens " + AR.whenZ(nx.opens)) + "." : "", p = old ? "So nobody goes home." : d.board.name + (d.board.status === "final" ? " is over. " : " is locked. ") + (n < 2 ? "Bring somebody for the next one." : "Bring a few more for the next one.");
