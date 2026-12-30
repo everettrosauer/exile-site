@@ -84,7 +84,7 @@
       const g = x.createRadialGradient(540, 960, 500, 540, 960, 1150); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.62)"); x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.strokeStyle = "rgba(255,255,255,.9)"; x.lineWidth = 7; [[60, 150, 1, 1], [1020, 150, -1, 1], [60, 1540, 1, -1], [1020, 1540, -1, -1]].forEach(([X, Y, a, b]) => { x.beginPath(); x.moveTo(X, Y + b * 90); x.lineTo(X, Y); x.lineTo(X + a * 90, Y); x.stroke(); });
       shade(x, 12, 2, .8); if (sin(t * 5.2) > -.3){ x.fillStyle = RED; x.beginPath(); x.arc(118, 214, 17, 0, TAU); x.fill(); } put(x, "REC", 150, 234, C, 60, 200, "#fff"); put(x, "CAM 04  " + A[1], 962, 234, C, 60, 560, "#fff", "right"); const d = new Date(F.at + t * 1000); put(x, d.toLocaleDateString("en-US", {month:"2-digit", day:"2-digit", year:"numeric"}) + "  " + d.toLocaleTimeString("en-US", {hour12:false}), 100, 1300, C, 56, 860, "#fff");
-      put(x, F.found, 100, 1376, C, 56, 880, "#8DFFCB"); shade(x); x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(100, 1408, 880, 54); x.fillStyle = "#45E7A2"; x.fillRect(106, 1414, 868 * k, 42); put(x, k < 1 ? "DEBT PAID " + floor(k * 100) + "%" : "DEBT PAID", 540, 1450, C, 44, 700, k > .55 ? "#04251A" : "#fff", "center");
+      put(x, F.found, 100, 1376, C, 56, 880, "#8DFFCB"); shade(x); x.fillStyle = "rgba(0,0,0,.55)"; x.fillRect(100, 1408, 880, 54); x.fillStyle = "#45E7A2"; x.fillRect(106, 1414, 868 * k, 42); [["#fff", 106 + 868 * k, 980], ["#04251A", 100, 106 + 868 * k]].forEach(([c, a, b]) => { x.save(); x.beginPath(); x.rect(a, 1400, b - a, 70); x.clip(); put(x, k < 1 ? "DEBT PAID " + floor(k * 100) + "%" : "DEBT PAID", 540, 1450, C, 44, 700, c, "center"); x.restore(); });
     }
   };
 
