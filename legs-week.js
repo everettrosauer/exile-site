@@ -1,7 +1,7 @@
 /* The season of Last Leg (/legs): one link, a new parlay every night. The table of the week, the last nights, who wears which hat, and the picture of it for the chat. Loaded by legs.js as soon as a table
    has a first result. The counting is in legs-brain.js (rows, titles, cups), nothing is counted here.
      LWEEK.block(o)      the nodes for #g-week. o = {T, now, me, nm: fn(id) -> "You" or the name, name: fn(id) -> the name, face: fn(id) -> {id, look}, link: fn() -> the address, week: null or 0 (the whole season), pick: fn(week), anew: fn()}
-     LWEEK.rest(o)       nobody stands on the pier: {head: [plain, gold, line], view: what PIER.set() takes}
+     LWEEK.rest(o)       nobody stands on the pier (or nobody ever did: "Who goes first?"): {head: [plain, gold, line], view: what PIER.set() takes}
      LWEEK.over(o, w)    week w is over: once, on every phone
    Head to head (LGS.matches): every week one friend. Two posts in the sea, whoever leads stands higher. A tap shows where the points come from.
      LWEEK.head(p, "cap" | "saw" | "fish", mood)      a face with the hat of a title. Whoever leads wears it on the pier and in the boat, too (pier.js, legs-pic.js)
@@ -101,9 +101,11 @@
 
   /* ---------- nobody stands on the pier ---------- */
   function rest(o){
-    const e = nights(o.T)[0], n = e && night(o, e.d), me = e && e.p === o.me, folk = Object.keys(o.T.m).filter(p => p !== o.me).sort((a, b) => o.T.m[a].j - o.T.m[b].j).map(p => ({k:p, p:o.face(p)}));
-    return {head:["Who goes", "next?", e ? e.r === 1 ? (me ? "You stayed dry " : o.nm(e.p) + " stayed dry ") + n + ". " + (me ? "Do it again." : "Your turn.") : e.r === 3 ? (me ? "You" : o.nm(e.p)) + " cashed out " + n + ". " + (me ? "Go again." : "Your turn.") : (me ? "You swam " : o.nm(e.p) + " swam ") + n + ". " + (me ? "Get back up there." : "The saws are ready.") : "The saws are ready."],
-      view:{legs:[{id:"+", l:{k:"p", u:1, demo:"#2E4BE8", art:() => { const s = svg(`<path d="M100 48V152M48 100H152" stroke="#fff" stroke-width="30" stroke-linecap="round"/>`); s.setAttribute("class", "lgw-plus"); return s; }}, st:"wait", fill:0, say:"YOU?", saws:folk}], on:[]}};
+    const first = !B.known(o.T), e = nights(o.T)[0], n = e && night(o, e.d), me = e && e.p === o.me, folk = Object.keys(o.T.m).filter(p => p !== o.me).sort((a, b) => o.T.m[a].j - o.T.m[b].j).map(p => ({k:p, p:o.face(p)}));
+    /* nobody ever stood here: a link that was made for the whole chat. A few of our own friends wait with their saws, without a name */
+    if (first) [["maya", "beanie"], ["theo", "back"], ["wes", "spin"]].slice(0, Math.max(0, 3 - folk.length)).forEach(([id, c]) => folk.push({k:"~" + id, p:{id, look:{h:c}}}));
+    return {head:first ? ["Who goes", "first?", "Put your parlay in. Your friends saw at the leg that breaks."] : ["Who goes", "next?", e ? e.r === 1 ? (me ? "You stayed dry " : o.nm(e.p) + " stayed dry ") + n + ". " + (me ? "Do it again." : "Your turn.") : e.r === 3 ? (me ? "You" : o.nm(e.p)) + " cashed out " + n + ". " + (me ? "Go again." : "Your turn.") : (me ? "You swam " : o.nm(e.p) + " swam ") + n + ". " + (me ? "Get back up there." : "The saws are ready.") : "The saws are ready."],
+      view:{legs:[{id:"+", l:{k:"p", u:1, demo:"#2E4BE8", art:() => { const s = svg(`<path d="M100 48V152M48 100H152" stroke="#fff" stroke-width="30" stroke-linecap="round"/>`); s.setAttribute("class", "lgw-plus"); return s; }}, st:"wait", fill:0, say:"YOU?", saws:folk}].flatMap(x => first ? ["+", "+2", "+3"].map((id, i) => Object.assign({}, x, {id, saws:folk.filter((_, k) => k % 3 === i)})) : [x]), on:[]}};
   }
 
   /* ---------- the week is over ---------- */

@@ -107,6 +107,8 @@ const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", 
 
 /* a couch for New Year's Eve (/party?n=y#r=...): the link goes out a day early, so "tonight" would be wrong. One finished picture (exile-server/tools/site/og/nye.mjs) */
 const nye = () => ({title:"Who makes it to midnight?", text:"New Year's Eve, same couch. Twelve calls, one tap each, nobody signs up. There is a seat for you.", alt:"Five round friends with party hats sit on one couch under the fireworks, two of them are asleep already.", img:SITE + "/og/nye.jpg?v=1", keep:WEEK});
+/* an empty pier for a whole group chat (/legs?go=1#r=...): nobody put anything in yet, so there is no slip to draw. One finished picture (exile-server/tools/site/og/pier.mjs) */
+const pier = () => ({title:"Who goes first?", text:"Put your parlay in, real or not. The chat saws at the leg that breaks, live on every phone. Nobody signs up.", alt:"An empty pier in the sea by night with three signs that ask: You? Round friends wait in their boats with saws.", img:SITE + "/og/pier.jpg?v=1", keep:WEEK});
 /* one robbery (/robbed?c=nba-SA-2-0-205-20-o): a club, the number on a shirt, a line and what it was (ROB.tag). Who had the bet stands behind the # and never comes here. The words are the ones of the page itself */
 function robbed(q){
   const c = {...q.of}, k = club(c.t, c.lg); if (/\+/.test(c.what)) c.what = c.what.replace("points", "pts").replace("rebounds", "reb").replace("assists", "ast").replace("receiving", "rec").replace(/ing\b/g, ""); const man = c.team ? [] : MEN[c.lg].filter(m => m[2] === c.t && m[3] === c.no), need = ROB.need(c), it = /\+/.test(c.what) ? c.what : ROB.unit(c.what, c.over ? need : c.got) || c.what; c.who = c.team ? k.nick : man.length === 1 ? man[0][1] : "Number " + c.no + " of the " + k.nick; const say = o => ROB.say(o, "").replace(/ ?I was robbed\.$/, ""), title = [c, {...c, who:last(c.who)}].map(say).find(t => t.length < 71) || say(c);
@@ -132,6 +134,7 @@ function wanted(q){
   if (page === "tonight" && /^\d{1,2}$/.test(q.get("last") || "") && TNB.SIGNS[q.get("last") - 1]) return {page, f:tonight, last:Number(q.get("last")), go:{last:Number(q.get("last"))}};
   if (page === "party" && q.get("n") === "y") return {page, f:nye, go:{n:"y"}};
   if (page === "robbed" && q.has("c")){ const c = q.get("c"), of = ROB.untag(c); return of ? {page, f:robbed, c, of, go:{c}} : null; }
+  if (page === "legs" && q.get("go") === "1") return {page, f:pier, go:{go:"1"}};
   if (page === "legs"){ const s = q.get("s") || "", of = LGS.uncode(s); return of ? {page, f:legs, s, of, go:{s}} : null; }
   if (Object.hasOwn(DARES, page) && /^\d{1,4}$/.test(q.get("beat") || "")){ const fast = page === "higher" && q.get("m") === "fast"; return {page, f:dare, k:page, lg, fast, beat:Number(q.get("beat")), go:{...(lg ? {league:lg} : {}), ...(fast ? {m:"fast"} : {}), beat:Number(q.get("beat"))}}; } return null;
 }
