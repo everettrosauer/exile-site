@@ -65,6 +65,23 @@
   window.EXILE.paintInstall = paintInstall;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", paintInstall); else paintInstall();
 })();
+/* ---- the end of every page ----
+   The same on all of them: a hairline, one line, four links (.foot2 in arena.css). It stands behind <main>, so the grid of no page touches it. Where the text at the end (.about) lies out of the flow, under a game that
+   fills the screen, it is the last thing in there. It always begins below the first screen, so nothing moves while a page loads.
+   A page that has to add a sentence says it in its html: <footer class="foot2" data-add="Not part of the NFL or the NBA."></footer>. Pages that are one full screen have none: <body data-foot="none">.
+   And: a game that takes the text at the end away takes the foot and the row for the group chat (.gotn) with it, html.no-end says so. A page does nothing for it. */
+(function(){
+  "use strict";
+  var main = document.querySelector("body>main"), end = document.querySelector("main>.about,main~.about"), root = document.documentElement; if (!main || !document.body.classList.contains("ar") || document.body.dataset.foot === "none") return;
+  document.querySelectorAll("main>footer.foot2,body>footer:not(.foot2)").forEach(function(n){ n.remove(); });      /* the feet from before */
+  var foot = document.querySelector("body>footer.foot2") || document.createElement("footer"), box = document.createElement("div"), say = document.createElement("p"), nav = document.createElement("nav");
+  foot.className = "foot2"; box.className = "foot2__in"; nav.setAttribute("aria-label", "More pages");
+  say.textContent = "Free to play. No money, no prizes. 18 and over." + (foot.dataset.add ? " " + foot.dataset.add : "");
+  [["All games", "/games"], ["Help", "/support"], ["Privacy", "/privacy"], ["Terms", "/terms"]].forEach(function(x){ var a = document.createElement("a"); a.href = x[1]; a.textContent = x[0]; nav.append(a); });
+  box.append(say, nav); foot.replaceChildren(box);
+  if (end && end.parentNode !== main) end.after(foot); else if (end && (getComputedStyle(end).position === "absolute" || main.matches(".dr:not(.ar-main)"))) end.append(foot); else main.after(foot);
+  if (end && window.ResizeObserver) new ResizeObserver(function(){ root.classList.toggle("no-end", !end.getClientRects().length); }).observe(end);
+})();
 /* The week changes shape on December 14, 2026 (12:00 am New York). Copy that explains the changeover retires itself then:
    [data-old-week] goes away, [data-new-week] takes the sentence in that attribute, [data-new-week-show] appears. */
 (function(){

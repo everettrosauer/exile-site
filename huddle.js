@@ -111,7 +111,7 @@
   AR.huddle = {make, solve, catalog};
   if (window.HUDDLE_TEST) return;
   /* ================= the board ================= */
-  const KEYS = ["g", "b", "p", "y"], WORDS = ["Easy", "Medium", "Hard", "Brutal"], FACE = ["🟩", "🟦", "🟪", "🟨"], INKS = ["#45E7A2", "#6C86FF", "#B983FF", "#FFD25E"];
+  const KEYS = ["g", "b", "p", "y"], WORDS = ["Easy", "Medium", "Hard", "Brutal"], FACE = ["🟩", "🟦", "🟪", "🟨"], INKS = ["#7bd5a7", "#729886", "#83a996", "#f0c988"];
   const SHAPES = ['<circle cx="12" cy="12" r="8.500"/>', '<rect x="4" y="4" width="16" height="16" rx="3"/>', '<path d="M12 3.200 21.500 20h-19z"/>', '<path d="m12 2.500 2.900 6.100 6.700.9-4.900 4.600 1.200 6.700L12 17.500l-5.900 3.300 1.200-6.700L2.400 9.500l6.700-.9z"/>'];
   const shape = (k, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "shp shp--" + KEYS[k] + (cls ? " " + cls : "")); s.setAttribute("aria-hidden", "true"); s.innerHTML = SHAPES[k]; return s; };
   const grid = $("hu-grid"), foot = $("hu-foot"), end = $("hu-end"), main = $("main"), LG = {nfl:"NFL", nba:"NBA"};
@@ -155,7 +155,7 @@
   const repaint = () => { grid.querySelectorAll(".ht[data-i]").forEach(b => mark(b, Number(b.dataset.i))); const go = $("hu-go"), n = S.sel.length; if (!go) return; go.disabled = n !== 4; go.classList.toggle("is-go", n === 4); if (go.dataset.n !== String(n)){ go.dataset.n = n; const pips = h("span", "hu__pips", ...[0, 1, 2, 3].map(k => el("i", k < n ? "is-on" : ""))); pips.setAttribute("aria-hidden", "true"); go.replaceChildren(n === 4 ? "Check" : n ? (4 - n) + " more" : "Pick 4", ...(n < 4 ? [pips] : [])); } $("hu-clear").disabled = !n; const c = foot.querySelector(".hu__coach span"), t = same() || COACH[n]; if (c && c.textContent !== t) c.textContent = t; };
   const tap = i => { if (busy || S.over) return; const at = S.sel.indexOf(i); if (at >= 0) S.sel.splice(at, 1); else if (S.sel.length < 4) S.sel.push(i); else { shake([...grid.querySelectorAll(".ht.is-on")]); AR.buzz(20); return; } const spark = at < 0 && same(); AR.buzz(spark ? [8, 30, 14] : 8); AR.snd(spark ? "pop" : "tap", {pitch:.9 + S.sel.length * .12}); keep(); repaint(); if (spark && !AR.CALM.matches) grid.querySelectorAll(".ht.is-on .ht__j").forEach(b => b.animate([{transform:"none"}, {transform:"translateY(-9px) scale(1.2) rotate(-5deg)"}, {transform:"none"}], {duration:340, easing:"cubic-bezier(.3,1.5,.5,1)"})); };
   /* what the board says, right in the middle of it: "One away" */
-  const pop = (t, cls) => { const n = $("hu-pop"); n.className = "hu__pop"; n.textContent = t; void n.offsetWidth; n.className = "hu__pop is-up" + (cls ? " " + cls : ""); clearTimeout(pop.t); pop.t = setTimeout(() => { n.className = "hu__pop"; }, cls === "is-hit" ? 1150 : 1700); };
+  const POP = $("hu-pop"), pop = (t, cls) => { const n = POP; $("hu-foot").append(n); n.className = "hu__pop"; n.textContent = t;      /* it stands straight in the row under the board, never over a name */ void n.offsetWidth; n.className = "hu__pop is-up" + (cls ? " " + cls : ""); clearTimeout(pop.t); pop.t = setTimeout(() => { n.className = "hu__pop"; }, cls === "is-hit" ? 1150 : 1700); };
   const shake = list => { if (!AR.CALM.matches) list.forEach(n => n.animate([{transform:"translateX(0)"}, {transform:"translateX(-7px)"}, {transform:"translateX(6px)"}, {transform:"translateX(-4px)"}, {transform:"none"}], {duration:340})); };
 
   /* everything that moves house slides there from where it was: tiles in a shuffle, and the four of a solved group into their banner */
@@ -193,7 +193,7 @@
     if (busy) return; busy = true; const lg = G, mine = turn, o = shelf(lg), a = ahead && ahead.lg === lg && ahead.at === o.used && ahead.day === AR.day() ? ahead : prep(); let p = null; try { p = await a.p; } catch (_) {} if (mine !== turn) return; busy = false; ahead = null;
     if (!p){ AR.toast("No connection right now. Check it and try again."); return; }
     if (!S.free) today = S; if (fresh || !OT) OT = {n:0, got:0, miss:0}; o.used++; shelve(lg, o); S = {day:today.day, p, order:p.order, sel:[], found:[], tries:[], miss:OT.miss, over:null, pts:0, free:true};
-    end.hidden = true; end.replaceChildren(); draw(); AR.snd("whistle"); scrollTo({top:0, behavior:"auto"}); $("hu-pop") && pop(OT.n ? "Board " + (OT.n + 1) : "Overtime", "is-hit");
+    end.hidden = true; end.replaceChildren(); draw(); AR.snd("whistle"); scrollTo({top:0, behavior:"auto"}); pop(OT.n ? "Board " + (OT.n + 1) : "Overtime", "is-hit");
     if (!AR.CALM.matches) grid.querySelectorAll(".ht").forEach((n, i) => n.animate([{opacity:0, transform:"translateY(-26px) rotate(" + (i % 2 ? 5 : -5) + "deg)"}, {opacity:1, transform:"none"}], {duration:300, delay:i * 16, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}));
   };
   const leave = () => { if (busy) return; S = today; OT = null; end.replaceChildren(); draw(); finish(true); scrollTo({top:0, behavior:"auto"}); };
@@ -231,8 +231,9 @@
   /* ---------- the top, and getting going ---------- */
   const how = () => AR.how("How to huddle", [[STK.game("huddle"), "16 players. They make four groups of four, like \"Plays for the Eagles\" or \"Won MVP\"."], ["check", "Tap four that belong together, then Check. Every player fits one group only."], [h("span", "hu__hl", life(true), life(false)), "Four mistakes and you are exiled till tomorrow. Each one costs 20 points."], [h("span", "hu__key", ...[0, 1, 2, 3].map(k => shape(k))), "Green is easy, then blue, then purple. Gold is brutal."]], "Same 16 for everybody today.");
   /* what the colors are worth, for a laptop: next to the board there is room for it. A solved one gets its tick */
-  const legend = () => { let n = $("hu-key"); if (!n){ n = h("ul", "hu__legend"); n.id = "hu-key"; $("hu-bar").after(n); } n.replaceChildren(...WORDS.map((w, k) => h("li", "is-" + KEYS[k] + (S && S.found.includes(k) ? " is-got" : ""), shape(k), el("b", null, w), el("span", null, S && S.found.includes(k) ? S.p.groups[k].name : ["Start here", "You know this", "Think about it", "It is a trick"][k]), S && S.found.includes(k) ? ico("check") : null))); };
-  const bar = () => { const q = AR.btnIco("info", "How", "btn btn--ghost btn--small", how); q.setAttribute("aria-label", "How it works"); AR.fill("hu-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };
+  /* the four shapes in one line, from easy to brutal (a laptop has the room) */
+  const legend = () => { let n = $("hu-key"); if (!n){ n = h("p", "hu__legend"); n.id = "hu-key"; $("hu-bar").after(n); n.append(...KEYS.map((_, k) => shape(k)), el("span", null, "Four groups, from easy to brutal.")); } };
+  const bar = () => { const q = AR.howb(how); AR.fill("hu-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };
   const top = () => { const dare = dared(), n = AR.hero({game:"huddle", title:"Huddle", sub:"Find the four groups of four.", tags:[AR.tag([ico("cal"), "Today, " + AR.date(AR.day() + "T17:00:00Z")])]}); if (dare) n.querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, dare.name + " got ", el("b", null, String(dare.score)), ". Beat it."))); AR.fill("hu-top", n); };
   const start = async () => {
     const lg = G; turn++; busy = false; OT = ahead = null; end.hidden = true; end.replaceChildren(); foot.hidden = false; const day = AR.day(), had = AR.store.get("huddle_" + lg);

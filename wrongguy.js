@@ -85,9 +85,9 @@
   }
 
   /* ---------- the lineup ---------- */
-  const NIGHT = {k:"", city:"", nick:"", chest:"", c1:"#141D58", c2:"#1D2A78", c3:"#0A1240", n:"#8EA4FF", o:"#0A1240", g:"#8EA4FF", cut:"", bend:"flat", neck:"vee"};
+  const NIGHT = {k:"", city:"", nick:"", chest:"", c1:"#142920", c2:"#1f3a2e", c3:"#0a1c14", n:"#90ae9f", o:"#0a1c14", g:"#90ae9f", cut:"", bend:"flat", neck:"vee"};
   const dark = () => h("span", "sus__dark", ART.jersey(Object.assign({league:S.league}, NIGHT), "", S.league), el("i", null, "?"));
-  const stamp = ok => { const n = STK.stamp(ok ? "Him" : "Wrong guy"); if (ok) n.querySelectorAll("[stroke],[fill]").forEach(x => ["stroke", "fill"].forEach(a => { if (x.getAttribute(a) === "#F2402C") x.setAttribute(a, "#0C9A63"); })); return h("span", "stamp", n); };
+  const stamp = ok => { const n = STK.stamp(ok ? "Him" : "Wrong guy"); if (ok) n.querySelectorAll("[stroke],[fill]").forEach(x => ["stroke", "fill"].forEach(a => { if (x.getAttribute(a) === "#cd5f4e") x.setAttribute(a, "#2f7350"); })); return h("span", "stamp", n); };
   function ask(i, moved){
     const c = S.cards[i], turn = ++S.turn, rows = ROWS[c.k], who = {a:c.side === "a" ? c.him : c.not, b:c.side === "a" ? c.not : c.him}, t = ART.team(c.him.t, S.league); S.at = i; S.open = true; S.tapped = false; S.skip = null;
     const strip = AR.dye(h("div", "ask", h("span", "ask__j", ART.jersey(c.him.t, c.him.num, S.league, last(c.him))), h("div", "ask__t", el("small", null, (cold || (i && i < S.cards.length - 1) ? "" : i ? right() === i ? "Nobody got you yet. " : "The mean one. " : "Warm up. ") + "Which one is"), AR.big("", c.him.name + "?"), el("span", null, t.nick + " " + c.him.pos + " · this season"))), c.him.t, S.league);
@@ -162,7 +162,7 @@
   /* five cards, face down, each with its tick: the picture for the group chat says how it went and never who it was */
   function cardsArt(){
     const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 760 270");
-    s.innerHTML = '<defs><linearGradient id="wgc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4F6AFA"/><stop offset="1" stop-color="#16258F"/></linearGradient></defs>' + S.picks.map((p, i) => { const x = 84 + i * 148, a = (i - 2) * 5, y = 128 + Math.abs(i - 2) * 9; return `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-66" y="-92" width="132" height="184" rx="20" fill="#fff"/><rect x="-57" y="-83" width="114" height="166" rx="13" fill="url(#wgc)"/><path d="M-57 -30H57M-57 0H57M-57 30H57" stroke="#fff" stroke-opacity=".16" stroke-width="3"/><text x="0" y="34" text-anchor="middle" font-family="Saira Condensed" font-weight="800" font-size="104" fill="#fff">?</text><circle cx="0" cy="92" r="31" fill="#fff"/><circle cx="0" cy="92" r="25" fill="${p.ok ? "#16B978" : "#F2402C"}"/><path d="${p.ok ? "M-11 92L-3 100 12 84" : "M-9 83L9 101M9 83L-9 101"}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join("");
+    s.innerHTML = '<defs><linearGradient id="wgc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#598470"/><stop offset="1" stop-color="#1c3e30"/></linearGradient></defs>' + S.picks.map((p, i) => { const x = 84 + i * 148, a = (i - 2) * 5, y = 128 + Math.abs(i - 2) * 9; return `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-66" y="-92" width="132" height="184" rx="20" fill="#fbf6eb"/><rect x="-57" y="-83" width="114" height="166" rx="13" fill="url(#wgc)"/><path d="M-57 -30H57M-57 0H57M-57 30H57" stroke="#fbf6eb" stroke-opacity=".16" stroke-width="3"/><text x="0" y="34" text-anchor="middle" font-family="ExileHead" font-weight="800" font-size="104" fill="#fbf6eb">?</text><circle cx="0" cy="92" r="31" fill="#fbf6eb"/><circle cx="0" cy="92" r="25" fill="${p.ok ? "#59aa7f" : "#cd5f4e"}"/><path d="${p.ok ? "M-11 92L-3 100 12 84" : "M-9 83L9 101M9 83L-9 101"}" fill="none" stroke="#fbf6eb" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join("");
     return s;
   }
 

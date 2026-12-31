@@ -59,6 +59,8 @@
     if (window.ART && window.ART.mark) wait.splice(0).forEach(([t, s]) => draw(t, s));
     if (!window.STK) return;
     document.querySelectorAll('.avatar[data-guy="1"]').forEach(dress);
+    /* the closed door of a page has a picture. Its room is there from the start (league-night.css), so nothing moves when it comes */
+    [["l-out", "empty", "friends"], ["b-out", "empty", "slips"], ["m-out", "big", "point"], ["s-out", "big", "cheer"], ["j-oops", "big", "shrug"], ["l-oops", "empty", "oops"], ["m-oops", "empty", "oops"], ["s-oops", "empty", "oops"], ["b-oops", "empty", "oops"]].forEach(([id, kind, k]) => { const box = document.getElementById(id); if (box) safe(() => { const n = EX.el("span", "ln-pic"); n.setAttribute("aria-hidden", "true"); n.append(window.STK[kind](k)); box.prepend(n); }); });
     if (EX.me) EX.me().then(u => { if (!u) return; mine = u.id; const at = document.querySelector(".top__guy"); if (at) safe(() => { const n = EX.el("span", "guy is-me"); n.setAttribute("aria-hidden", "true"); n.append(guy(u.id)); at.replaceChildren(n); }); }).catch(() => {});
   });
 })();

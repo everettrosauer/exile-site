@@ -13,7 +13,7 @@
   const FEEDS = {nba:{PTS:0, AST:1, REB:2, STL:3, BLK:3, "3PT":4}, QB:{YDS:0, RTG:0, RUSH:1, TD:3}, RB:{RUSH:1, REC:2, TD:3}, WR:{YDS:2, REC:2, TD:3}, TE:{YDS:2, REC:2, TD:3}, DEF:{ALLOWED:4}}, feeds = (lg, m, k) => (lg === "nba" ? FEEDS.nba : FEEDS[m.w])[k];
   const places = m => m.w.length > 1 && /^[GFC]+$/.test(m.w) ? [...m.w] : [m.w], first = m => m.w === "DEF" ? "" : m.n.split(" ").length > 1 ? m.n.split(" ")[0] : "", or = l => l.length < 3 ? l.join(" or ") : l.slice(0, -1).join(", ") + " or " + l[l.length - 1];
   const lum = c => { const v = [1, 3, 5].map(i => { const x = parseInt(String(c).slice(i, i + 2), 16) / 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
-  const dye = (n, T) => { ART.paint(n, T); n.style.setProperty("--ink2", lum(T.c1) < .17 ? T.c1 : "#101C5C"); return n; };
+  const dye = (n, T) => { ART.paint(n, T); n.style.setProperty("--ink2", lum(T.c1) < .17 ? T.c1 : "#122a20"); return n; };
 
   /* ---------- the machine ---------- */
   const clubFace = T => dye(h("span", "pd__face", h("span", "pd__mark", PS.mark(T)), h("span", "pd__nm", h("small", null, T.city), AR.big("", T.nick))), T), yearFace = d => h("span", "pd__face pd__face--y", h("b", null, "'" + String(d).slice(2) + "s"));

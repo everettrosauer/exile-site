@@ -7,12 +7,12 @@
 <title>Me | Exile</title>
 <meta name="description" content="Your level, your badges, your records and your groups.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Come see my trophy room.">
 <meta property="og:description" content="Levels, badges, streaks and records from every Exile game. Some of it was luck. Nobody has to know.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/me.jpg?v=1">
-<meta property="og:image:alt" content="Shelves full of badges, trophies and crowns behind the words My trophy room.">
+<meta property="og:image" content="https://www.joinexile.com/og/me.jpg?v=2">
+<meta property="og:image:alt" content="Shelves full of badges, trophies and crowns, next to the words My trophy room.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
-<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
@@ -58,27 +58,30 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div class="mm">
     <div class="mm__a">
-      <section class="stage" id="m-stage" aria-label="You"><div class="stage__sky" id="m-sky" aria-hidden="true"></div>
-        <div class="stage__top" id="m-top"><span class="tag2">Level 1</span></div>
-        <div class="stage__guy" id="m-guy"><span class="skel stage__skel"></span></div>
-        <div class="stage__name"><h1 id="m-name" class="big" style="--em:3.65">Player one</h1></div>
-        <div class="stage__lv" id="m-lv"><span class="skel stage__bar"></span></div>
+      <section class="stage" id="m-stage" aria-label="You">
+        <div class="mc__top"><b aria-hidden="true">Exile</b><span id="m-top"></span></div>
+        <div class="mc__me"><div class="stage__guy" id="m-guy"><span class="skel stage__skel"></span></div><div class="mc__t"><div class="stage__name"><h1 id="m-name" class="big" style="--em:3.65">Player one</h1></div><p class="mc__s" id="m-since">Member since today</p><div class="mc__d" id="m-dress"></div></div></div>
+        <div id="m-talk"><p class="say">&nbsp;</p></div>
+        <ul class="mc__n" id="m-nums"><li><b>0</b><small>days in a row</small></li><li><b>0</b><small>badges</small></li><li><b>0</b><small>knockouts won</small></li></ul>
+        <div class="mc__g" id="m-mine"></div>
+        <div class="stage__lv" id="m-lv"></div>
       </section>
       <section id="m-keep" hidden></section>
-      <section class="pan flm" id="m-flame" aria-label="Your flame"><div class="skel flm__skel"></div></section>
     </div>
     <div class="mm__b">
       <div class="mm__n"><div id="m-day"><div class="skel day__skel"></div></div><section id="m-new" aria-label="New"></section><section id="m-race" aria-label="This week" hidden></section></div>
-      <section id="m-lock" aria-labelledby="m-h0"><h2 class="sr" id="m-h0">My locker</h2><div id="m-locker"><div class="skel lk__skel"></div></div></section>
-      <section id="m-badges" aria-labelledby="m-h1"><div class="hd"><h2 id="m-h1">Trophy wall</h2><span class="hd__n" id="m-bn"></span></div><div class="wall" id="m-wall"><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span><span class="skel bg__skel"></span></div><div id="m-more"></div></section>
-      <section id="m-srec" aria-labelledby="m-h2"><div class="hd"><h2 id="m-h2">Your records</h2><a href="/ranks">All ranks</a></div><div id="m-recs"><div class="skel rec__skel"></div></div></section>
-      <section aria-labelledby="m-h3"><div class="hd"><h2 id="m-h3">Your groups</h2></div><div id="m-groups"><div class="skel rec__skel"></div></div></section>
+      <section id="m-grp" aria-labelledby="m-h3" hidden><div class="hd"><h2 id="m-h3">Your groups</h2></div><div id="m-groups"></div></section>
+      <section class="flm" id="m-flame" aria-label="Your flame" hidden></section>
+      <section id="m-none" hidden><div class="hd"><h2>Your locker</h2></div><p class="mm__p">Win something and it hangs here.</p></section>
+      <section id="m-lock" aria-labelledby="m-h0" hidden><div class="hd"><h2 id="m-h0">My locker</h2></div><div id="m-locker"></div></section>
+      <section id="m-badges" aria-labelledby="m-h1" hidden><div class="hd"><h2 id="m-h1">Trophy wall</h2><span class="hd__n" id="m-bn"></span></div><div class="wall" id="m-wall"></div><div id="m-more"></div></section>
+      <section id="m-srec" aria-labelledby="m-h2" hidden><div class="hd"><h2 id="m-h2">Your records</h2><a href="/ranks">All ranks</a></div><div id="m-recs"></div></section>
       <section aria-labelledby="m-h4"><div class="hd"><h2 id="m-h4">Players and teams</h2></div><div id="m-fans"><div class="skel rec__skel"></div></div></section>
       <section aria-labelledby="m-h5"><h2 class="fold" id="m-h5"><button type="button" id="m-fold" aria-expanded="false" aria-controls="m-set"><b>Settings</b><small>Name, team, sound</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h2><div id="m-set" hidden><div class="skel rec__skel rec__skel--l"></div></div></section>
     </div>
   </div>
-  <footer class="foot2">Free to play. Coins are free and worth nothing. 18 and over.<br><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </main>
+<footer class="foot2" data-add="Coins are free and worth nothing."></footer>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>

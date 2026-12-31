@@ -18,7 +18,7 @@ import {MEN} from "./_in/who.js";
 import {isChat, CHAT} from "./_in/apps.js";
 import {PAGES} from "./_in/pages.js";
 import * as P from "./_in/pics.js";
-const SITE = "https://www.joinexile.com", LOOK = 1;      /* LOOK: one more when a drawing changes */
+const SITE = "https://www.joinexile.com", LOOK = 2;      /* LOOK: one more when a drawing changes */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]), number = (...a) => { let h = 2166136261; for (const c of JSON.stringify(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 89999 + 10000; };
 const one = s => String(s === null || s === undefined ? "" : s).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60), list = x => Array.isArray(x) ? x : [], num = v => v === null || v === "" || v === undefined ? NaN : Number(v), cap = t => t.charAt(0).toUpperCase() + t.slice(1), n1 = v => (Math.round(v * 10) / 10).toLocaleString("en-US");
 const last = n => RB.last(n), dot = s => s + (/[.?!]$/.test(s) ? "" : "."), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"), NO = Symbol("nothing to show");
@@ -62,9 +62,9 @@ async function player(q){
 }
 async function game(q){
   const lg = q.lg, d = await ask({a:"game", league:lg, id:q.id}), g = d.game; if (!g || String(g.id) !== q.id || !g.away || !g.home) throw NO; const a = club(g.away.t, lg), h = club(g.home.t, lg), x = num(g.away.score), y = num(g.home.score), base = {id:"game-" + lg + "-" + q.id}, both = a.nick + " at " + h.nick, pic = {lg, away:{t:g.away.t, score:x}, home:{t:g.home.t, score:y}};
-  if (g.state === "pre" || !Number.isFinite(x) || !Number.isFinite(y)){ if (g.state !== "pre") throw NO; const w = when(g.starts, g.tbd), soon = Date.parse(g.starts) - Date.now(); return {...base, title:both + ". " + w.join(" ").trim() + ".", text:"Who you got? The lines, the numbers and the live score.", alt:"A " + a.nick + " and a " + h.nick + (lg === "nba" ? " ball" : " helmet") + " crash into each other. " + w.join(" ").trim() + ".", pic:{...pic, when:w}, keep:soon < 36e5 ? 60 : 1800}; }
+  if (g.state === "pre" || !Number.isFinite(x) || !Number.isFinite(y)){ if (g.state !== "pre") throw NO; const w = when(g.starts, g.tbd), soon = Date.parse(g.starts) - Date.now(); return {...base, title:both + ". " + w.join(" ").trim() + ".", text:"Who you got? The lines, the numbers and the live score.", alt:"A " + a.nick + " and a " + h.nick + (lg === "nba" ? " ball" : " helmet") + " side by side. " + w.join(" ").trim() + ".", pic:{...pic, when:w}, keep:soon < 36e5 ? 60 : 1800}; }
   const over = g.state === "post", say = one(g.clock).replace(/\s*-\s*/g, " "), c = RB.clock(say), gap = Math.abs(x - y), hot = !over && c.q >= 4 && gap <= 8 && (c.left === null || c.left <= 480), clock = say || (over ? "Final" : "Live"), score = x > y ? a.nick + " " + x + ", " + h.nick + " " + y : h.nick + " " + y + ", " + a.nick + " " + x;
-  return {...base, title:score + ". " + (over ? clock.replace("/", ", ") + "." : (c.say && c.left ? c.say : clock) + "."), text:over ? "How it went, play by play. Who called it?" : hot ? "This one is close. Get in here." : "It is on right now. Every play, live.", alt:"A " + a.nick + " and a " + h.nick + (lg === "nba" ? " ball" : " helmet") + " crash into each other. " + score + ".", pic:{...pic, score:true, clock, hot}, keep:over ? 86400 : 60};
+  return {...base, title:score + ". " + (over ? clock.replace("/", ", ") + "." : (c.say && c.left ? c.say : clock) + "."), text:over ? "How it went, play by play. Who called it?" : hot ? "This one is close. Get in here." : "It is on right now. Every play, live.", alt:"A " + a.nick + " and a " + h.nick + (lg === "nba" ? " ball" : " helmet") + " side by side. " + score + ".", pic:{...pic, score:true, clock, hot}, keep:over ? 86400 : 60};
 }
 /* One man in one game (/game?...&man=..., the link that goes with his film): his number and every shot he took, out of the same answer the film room asks for. Nothing there: the game */
 async function night(q){
@@ -85,7 +85,7 @@ async function team(q){
 }
 async function fight(q){
   const lg = q.lg, d = await ask({a:"players", league:lg}), i = k => list(d.cols).indexOf(k), men = [q.a, q.b].map(id => { const r = list(d.rows).find(r => String(r[i("id")]) === id); if (!r) throw NO; return {t:String(r[i("t")] || ""), num:one(r[i("num")]), name:one(r[i("name")])}; }), [m, n] = men;
-  return {title:m.name + " or " + n.name + "?", text:"Who you got? One tap, then the whole chat finds out who is wrong.", alt:"The jerseys of " + m.name + " and " + n.name + " with a crack of light between them. Who you got?", id:"fight-" + lg + "-" + q.a + "-" + q.b, pic:{lg, men}, keep:86400};
+  return {title:m.name + " or " + n.name + "?", text:"Who you got? One tap, then the whole chat finds out who is wrong.", alt:"The jerseys of " + m.name + " and " + n.name + " side by side. Who you got?", id:"fight-" + lg + "-" + q.a + "-" + q.b, pic:{lg, men}, keep:86400};
 }
 /* What a number means in a game: [the big word, the small one], and one line about the game. name is the one in arena.js. top: a link that says more is a joke */
 const DARES = {
@@ -100,15 +100,15 @@ function dare(q){
 }
 
 /* the chat's board of today's Scramble (/scramble?b=1#r=...): who is on it stands behind the # and never comes here, so everybody gets the same words and one finished picture (exile-server/tools/site/og/board.mjs) */
-const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=1", keep:3600});
+const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=2", keep:3600});
 
 /* a table for one night (/tonight?last=1#r=...): the number is one of the signs in tonight-brain.js, never a word from the address. Who sits there stands behind the #. One finished picture for every sign (exile-server/tools/site/og/tonight.mjs) */
-const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"A cartoon of a round friend who was last tonight. Last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=2", keep:WEEK});
+const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"A cartoon of a round friend who was last tonight. Last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=3", keep:WEEK});
 
 /* a couch for New Year's Eve (/party?n=y#r=...): the link goes out a day early, so "tonight" would be wrong. One finished picture (exile-server/tools/site/og/nye.mjs) */
-const nye = () => ({title:"Who makes it to midnight?", text:"New Year's Eve, same couch. Twelve calls, one tap each, nobody signs up. There is a seat for you.", alt:"Five round friends with party hats sit on one couch under the fireworks, two of them are asleep already.", img:SITE + "/og/nye.jpg?v=1", keep:WEEK});
+const nye = () => ({title:"Who makes it to midnight?", text:"New Year's Eve, same couch. Twelve calls, one tap each, nobody signs up. There is a seat for you.", alt:"Five round friends with party hats sit on one couch under the fireworks, two of them are asleep already.", img:SITE + "/og/nye.jpg?v=2", keep:WEEK});
 /* an empty pier for a whole group chat (/legs?go=1#r=...): nobody put anything in yet, so there is no slip to draw. One finished picture (exile-server/tools/site/og/pier.mjs) */
-const pier = () => ({title:"Who goes first?", text:"Put your parlay in, real or not. The chat saws at the leg that breaks, live on every phone. Nobody signs up.", alt:"An empty pier in the sea by night with three signs that ask: You? Round friends wait in their boats with saws.", img:SITE + "/og/pier.jpg?v=1", keep:WEEK});
+const pier = () => ({title:"Who goes first?", text:"Put your parlay in, real or not. The chat saws at the leg that breaks, live on every phone. Nobody signs up.", alt:"An empty pier in the sea by night with three signs that ask: You? Round friends wait in their boats with saws.", img:SITE + "/og/pier.jpg?v=2", keep:WEEK});
 /* one robbery (/robbed?c=nba-SA-2-0-205-20-o): a club, the number on a shirt, a line and what it was (ROB.tag). Who had the bet stands behind the # and never comes here. The words are the ones of the page itself */
 function robbed(q){
   const c = {...q.of}, k = club(c.t, c.lg); if (/\+/.test(c.what)) c.what = c.what.replace("points", "pts").replace("rebounds", "reb").replace("assists", "ast").replace("receiving", "rec").replace(/ing\b/g, ""); const man = c.team ? [] : MEN[c.lg].filter(m => m[2] === c.t && m[3] === c.no), need = ROB.need(c), it = /\+/.test(c.what) ? c.what : ROB.unit(c.what, c.over ? need : c.got) || c.what; c.who = c.team ? k.nick : man.length === 1 ? man[0][1] : "Number " + c.no + " of the " + k.nick; const say = o => ROB.say(o, "").replace(/ ?I was robbed\.$/, ""), title = [c, {...c, who:last(c.who)}].map(say).find(t => t.length < 71) || say(c);
@@ -169,7 +169,7 @@ export default {
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(text)}">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:site_name" content="Exile">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
@@ -183,7 +183,7 @@ export default {
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
 <script>if(!/${CHAT}/i.test(navigator.userAgent))location.replace(${JSON.stringify(path)}+(${rest})(location.search)+location.hash)</script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A1440;font:600 1.1rem system-ui,sans-serif}a{padding:18px 28px;border-radius:16px;background:#fff;color:#2338D0}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E2119;font:600 1.1rem system-ui,sans-serif}a{padding:18px 28px;border-radius:16px;background:#FAF3E2;color:#0E2D20}</style>
 </head>
 <body><a href="${esc(to)}">Go to Exile</a></body>
 </html>

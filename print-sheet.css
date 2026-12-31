@@ -1,66 +1,66 @@
 /* The two pages with a sheet to print: the sheet lies on the night as real paper, the buttons, the loud way to the live game, and what the printer gets.
    The drawing itself comes from print-bracket.js and print-squares.js. The parts (buttons, switch, panel) come from arena.css. */
 .ps{display:flex;flex-direction:column;gap:11px}
-.ps-top h1{font-size:clamp(2.600rem,13.500vw,5rem);line-height:.88}
-.ar .ps-top .sub{margin-top:7px;color:#EAF0FF}
+.ps-top h1{font-size:var(--h1);line-height:1}
+.ar .ps-top .sub{margin-top:7px;color:#eee8d8}
 
 /* the paper: a second sheet under it, a soft light over it, a shadow on the ground */
 .ps-desk{position:relative;margin:4px 2px 6px}
-.ps-desk::before{content:"";position:absolute;inset:3px 2px -2px 3px;border-radius:3px;background:linear-gradient(160deg,#C9D4FA,#93A5EC);box-shadow:0 26px 40px -14px rgba(2,6,32,.95);transform:rotate(1.500deg)}
-.ps-paper{position:relative;display:block;width:100%;margin:0;padding:3.600%;border:0;border-radius:3px;background:#fff;box-shadow:0 1px 2px rgba(2,6,32,.5),0 14px 30px -10px rgba(2,6,32,.75);transform:rotate(-1deg);cursor:zoom-in;transition:transform .25s var(--spring);-webkit-tap-highlight-color:transparent}
-.ps-paper::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(118deg,rgba(255,255,255,0) 62%,rgba(20,38,130,.1));pointer-events:none}
+.ps-desk::before{content:"";position:absolute;inset:3px 2px -2px 3px;border-radius:3px;background:linear-gradient(#a8a191,#a8a191);box-shadow:0 26px 40px -14px rgba(0,5,2,0.57);transform:rotate(1deg)}
+.ps-paper{position:relative;display:block;width:100%;margin:0;padding:3.600%;border:0;border-radius:3px;background:#ffffff;box-shadow:0 1px 2px rgba(0,5,2,0.3),0 14px 30px -10px rgba(0,5,2,0.45);transform:rotate(-.6deg);cursor:zoom-in;transition:transform .25s var(--spring);-webkit-tap-highlight-color:transparent}
+.ps-paper::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(118deg,rgba(26,48,38,0) 62%,rgba(26,48,38,0.06));pointer-events:none}
 svg.ps-svg{overflow:visible} .ps-paper svg.ps-svg,.ps-paper .ps-sk{display:block;width:100%;height:auto;aspect-ratio:var(--ar)}
-.ps-sk{border-radius:2px;background:repeating-linear-gradient(0deg,#E9EDFB 0 1px,transparent 1px 9%),repeating-linear-gradient(90deg,#E9EDFB 0 1px,transparent 1px 9%)}
-@media (hover:hover){.ps-paper:hover{transform:rotate(-.4deg) translateY(-3px)}} .ps-paper:active{transform:rotate(-1deg) scale(.99)}
-.ps-look{position:absolute;right:-6px;top:-22px;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#4F6AFA,#2B44E0);box-shadow:inset 0 1.500px 0 rgba(255,255,255,.4),0 3px 0 #16258F,0 8px 14px -4px rgba(2,6,32,.8);color:#fff} .ps-look .ico{width:20px;height:20px;stroke-width:2.500}
-.ar .ps-paper:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.ps-sk{border-radius:2px;background:repeating-linear-gradient(0deg,#e9e2d1 0 1px,transparent 1px 9%),repeating-linear-gradient(90deg,#e9e2d1 0 1px,transparent 1px 9%)}
+@media (hover:hover){.ps-paper:hover{transform:rotate(-.6deg) translateY(-2px)}} .ps-paper:active{transform:rotate(-.6deg) scale(.99)}
+.ps-look{position:absolute;right:-6px;top:-22px;z-index:1;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(#27523f,#27523f);box-shadow:0 8px 14px -4px rgba(0,5,2,0.48);color:#fdf6e6} .ps-look .ico{width:20px;height:20px;stroke-width:2.500}
+
 
 /* what to do with it */
 .ps-do{display:grid;gap:12px;align-content:start}
 .ar .ps-mode{display:grid;grid-template-columns:1fr 1fr} .ar .ps-mode button[disabled]{opacity:.6;cursor:default}
-.ps-note{margin:0;color:#D3DCFF;font-size:.92rem;line-height:1.4;text-align:center;text-wrap:balance}
+.ps-note{margin:0;color:#ded6c0;font-size:.92rem;line-height:1.4;text-align:center;text-wrap:balance}
 .ps-two{display:grid;grid-template-columns:1fr 1fr;gap:12px} .ps-two .btn,.ps-go,.ps-pdf{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding-left:8px;padding-right:8px;text-decoration:none;text-align:center;line-height:1.1} .ar .ps-two .btn{font-size:.92rem;white-space:nowrap}
 @media (max-width:389px){.ps-top .sub{font-size:.9rem}} @media (max-width:359px){.ps-two{grid-template-columns:minmax(0,1fr)} .ps-paper .ps-look{top:-28px;width:36px;height:36px}}
 .ar .ps-go{min-height:58px;font-size:1.560rem} .ps-go .ico{width:27px;height:27px;stroke-width:2.300}
 .ps-note .ps-wipe{display:inline-flex;align-items:center;min-height:44px;padding:0 10px}
 /* a phone: the fat button rides along at the bottom until its own place comes up */
-@media (max-width:999px){.ps-ride{position:sticky;bottom:calc(var(--tabs) + 10px);z-index:5} .ps-ride::before{content:"";position:absolute;z-index:-1;inset:-34px calc(-1 * var(--pad)) -12px;background:linear-gradient(180deg,rgba(9,18,76,0),rgba(9,18,76,.94) 52%);opacity:0;transition:opacity .2s;pointer-events:none} .ps-ride.is-on::before{opacity:1}}
+@media (max-width:999px){.ps-ride{position:sticky;bottom:calc(var(--tabs) + 10px);z-index:5} .ps-ride::before{content:"";position:absolute;z-index:-1;inset:-34px calc(-1 * var(--pad)) -12px;background:linear-gradient(180deg,rgba(17,39,29,0),rgba(17,39,29,0.94) 52%);opacity:0;transition:opacity .2s;pointer-events:none} .ps-ride.is-on::before{opacity:1}}
 
 /* the live one: gold, loud, two helmets in it */
-.ps-live{position:relative;z-index:6;display:grid;gap:14px;margin-top:40px;padding:0 16px 18px;border-radius:26px;background:linear-gradient(180deg,#FFE9A8,#FFC94A 54%,#F5A81C);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 6px 0 #A86A06,0 26px 40px -16px rgba(2,6,32,.95);color:#1D1300;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,box-shadow .08s}
-.ps-live:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 2px 0 #A86A06,0 16px 26px -14px rgba(2,6,32,.95)}
+.ps-live{position:relative;z-index:6;display:grid;gap:14px;margin-top:40px;padding:0 16px 18px;border-radius:18px;background:#5e2a24;box-shadow:inset 0 0 0 1px var(--ring),0 22px 36px -20px rgba(0,5,2,0.57);color:#f3ecda;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,box-shadow .08s}
+.ps-live:active{transform:translateY(4px);box-shadow:0 16px 26px -14px rgba(0,5,2,0.57)}
 .ps-live__a{position:relative;display:block;height:104px;margin-top:-26px}
-.ps-cr{position:absolute;bottom:0;width:134px;filter:drop-shadow(0 8px 8px rgba(80,44,0,.45))} .ps-cr svg{display:block;width:100%;height:auto} .ps-cr--a{right:calc(50% - 14px);transform:rotate(9deg)} .ps-cr--b{left:calc(50% - 14px);transform:rotate(-9deg)}
-.ps-live__a::before{content:"";position:absolute;left:50%;top:-14px;width:112px;height:104px;margin-left:-56px;background:#fff;clip-path:polygon(50% 0,58% 32%,80% 12%,69% 40%,100% 38%,74% 54%,94% 76%,65% 67%,64% 100%,50% 72%,34% 98%,35% 67%,6% 78%,27% 54%,0 38%,31% 40%,20% 12%,42% 32%)}
-.ps-say{position:absolute;right:-4px;top:-14px;z-index:2;padding:9px 13px 10px;border-radius:16px 16px 4px 16px;background:#fff;color:#0A1440;font:700 .84rem/1.15 var(--ui);transform:rotate(3deg);box-shadow:0 8px 16px -6px rgba(2,6,32,.8)}
-.ar .ps-live h2{font-size:clamp(1.700rem,8.100vw,2.150rem);line-height:.94;color:#1D1300;text-align:center;text-wrap:balance}
-.ps-live p{margin:0;color:#3A2700;font-size:.98rem;font-weight:600;line-height:1.4;text-align:center;text-wrap:balance}
-.ar .ps-live .btn{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#2F49E6,#1A2BB0);--side:#0B1562}
-@media (prefers-reduced-motion:no-preference){.ps-cr--a{animation:ps-a 3.200s var(--ease) 2} .ps-cr--b{animation:ps-b 3.200s var(--ease) 2} .ps-live__a::before{animation:ps-c 3.200s var(--ease) 2}}
-@keyframes ps-a{0%,60%{transform:rotate(9deg)}74%{transform:translateX(-26px) rotate(2deg)}84%{transform:translateX(3px) rotate(13deg)}100%{transform:rotate(9deg)}} @keyframes ps-b{0%,60%{transform:rotate(-9deg)}74%{transform:translateX(26px) rotate(-2deg)}84%{transform:translateX(-3px) rotate(-13deg)}100%{transform:rotate(-9deg)}} @keyframes ps-c{0%,60%{transform:none}74%{transform:scale(.2)}84%{transform:scale(1.200) rotate(9deg)}100%{transform:none}}
+.ps-cr{position:absolute;bottom:0;width:134px;filter:drop-shadow(0 8px 8px rgba(0,5,2,0.27))} .ps-cr svg{display:block;width:100%;height:auto} .ps-cr--a{right:calc(50% - 14px);transform:rotate(9deg)} .ps-cr--b{left:calc(50% - 14px);transform:rotate(-9deg)}
+
+.ps-say{position:absolute;right:-4px;top:-14px;z-index:2;padding:9px 13px 10px;border-radius:13px 13px 4px 13px;background:var(--felt);color:#fdf6e6;font:600 .84rem/1.15 var(--ui);box-shadow:var(--ring)}
+.ar .ps-live h2{font-size:clamp(1.600rem,7.200vw,1.950rem);line-height:1.08;color:#f3ecda;text-align:center;text-wrap:balance}
+.ps-live p{margin:0;color:#e6dac6;font-size:.98rem;font-weight:500;line-height:1.45;text-align:center;text-wrap:balance}
+.ar .ps-live .btn{display:flex;align-items:center;justify-content:center;gap:10px;background:#d8b779;color:#271c0e}
+@media (prefers-reduced-motion:no-preference){.ps-cr--a{animation:ps-a 3.200s var(--ease) 2} .ps-cr--b{animation:ps-b 3.200s var(--ease) 2}}
+@keyframes ps-a{0%,60%{transform:rotate(9deg)}74%{transform:translateX(-26px) rotate(2deg)}84%{transform:translateX(3px) rotate(13deg)}100%{transform:rotate(9deg)}} @keyframes ps-b{0%,60%{transform:rotate(-9deg)}74%{transform:translateX(26px) rotate(-2deg)}84%{transform:translateX(-3px) rotate(-13deg)}100%{transform:rotate(-9deg)}}
 
 /* names for the squares */
-.ps-names{display:grid;gap:12px} .ar .ps-names textarea{width:100%;min-height:132px;padding:13px 14px;border:0;border-radius:16px;background:rgba(6,12,52,.72);box-shadow:inset 0 0 0 1.500px rgba(178,196,255,.5);color:#fff;font:600 1rem/1.5 var(--ui);resize:vertical} .ar .ps-names textarea::placeholder{color:#A9B7F0;opacity:1} .ar .ps-names textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.ps-names p{margin:0;color:#D3DCFF;font-size:.92rem;line-height:1.4} .ps-names .ps-bad{min-height:1.400em;color:#FFB3A8;font-weight:600}
+.ps-names{display:grid;gap:12px} .ar .ps-names textarea{width:100%;min-height:132px;padding:13px 14px;border:0;border-radius:12px;background:var(--track);box-shadow:var(--fline);color:#f3ecda;font:500 1rem/1.5 var(--ui);resize:vertical} .ar .ps-names textarea::placeholder{color:#a9b3a3;opacity:1} .ar .ps-names textarea:focus-visible{outline:0;box-shadow:var(--fline-on)}
+.ps-names p{margin:0;color:#ded6c0;font-size:.92rem;line-height:1.4} .ps-names .ps-bad{min-height:1.400em;color:#e9b2a6;font-weight:600}
 
 /* up close */
-.ps-zoom{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:rgba(5,9,38,.94)} .ps-zoom::backdrop{background:rgba(5,9,38,.8)}
-.ps-zoom__in{width:100%;height:100%;overflow:auto;overscroll-behavior:contain;padding:76px 16px 40px;box-sizing:border-box} .ps-zoom__in svg.ps-svg{display:block;box-sizing:content-box;width:var(--zw);max-width:none;height:auto;margin:0 auto;padding:34px;background:#fff;border-radius:3px}
-.ar .ps-zoom__x{position:fixed;right:14px;top:14px;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:#fff;color:#1A2BB0;box-shadow:0 4px 0 #8DA2F5,0 10px 24px rgba(2,6,32,.8);cursor:pointer} .ps-zoom__x .ico{width:26px;height:26px;stroke-width:2.600}
-.ps-fine{margin:12px 0 0;color:#BDC9F9;font-size:.84rem}
+.ps-zoom{width:100vw;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:rgba(11,33,24,0.94)} .ps-zoom::backdrop{background:rgba(11,33,24,0.8)}
+.ps-zoom__in{width:100%;height:100%;overflow:auto;overscroll-behavior:contain;padding:76px 16px 40px;box-sizing:border-box} .ps-zoom__in svg.ps-svg{display:block;box-sizing:content-box;width:var(--zw);max-width:none;height:auto;margin:0 auto;padding:34px;background:#ffffff;border-radius:3px}
+.ar .ps-zoom__x{position:fixed;right:14px;top:14px;display:grid;place-items:center;width:50px;height:50px;padding:0;border:0;border-radius:50%;background:var(--felt);color:#fdf6e6;box-shadow:var(--ring);cursor:pointer} .ps-zoom__x .ico{width:26px;height:26px;stroke-width:2.600}
+.ps-fine{margin:12px 0 0;color:#cdc4af;font-size:.84rem}
 
 @media (min-width:1000px){
-  .ps{display:grid;grid-template-columns:minmax(0,1fr) 384px;grid-template-areas:"desk top" "desk do" "desk note" "desk go" "desk pdf" "desk live";grid-template-rows:auto auto auto auto auto 1fr;column-gap:44px;row-gap:14px;align-items:start}
-  .ps-top{grid-area:top} .ps-desk{grid-area:desk;margin:10px 6px 20px} .ps-do{grid-area:do;margin-top:4px} .ps-note{grid-area:note} .ps-ride{grid-area:go} .ps-pdf{grid-area:pdf} .ps-live{grid-area:live;margin-top:36px;gap:11px} .ps-live__a{height:88px} .ps-live__a::before{height:92px;width:100px;margin-left:-50px;top:-12px} .ps-cr{width:118px}
-  .ps-top h1{font-size:3.600rem} .ps-look{right:-10px;top:-12px;width:42px;height:42px}
+  .ps{display:grid;grid-template-columns:384px minmax(0,1fr);grid-template-areas:"top desk" "do desk" "note desk" "go desk" "pdf desk" "live desk";grid-template-rows:auto auto auto auto auto 1fr;column-gap:44px;row-gap:14px;align-items:start}
+  .ps-top{grid-area:top} .ps-desk{grid-area:desk;margin:10px 6px 20px} .ps-do{grid-area:do;margin-top:4px} .ps-note{grid-area:note} .ps-ride{grid-area:go} .ps-pdf{grid-area:pdf} .ps-live{grid-area:live;margin-top:36px;gap:11px} .ps-live__a{height:88px} .ps-cr{width:118px}
+   .ps-look{right:-10px;top:-12px;width:42px;height:42px}
 }
-@media (min-width:1000px) and (max-width:1160px){.ps{grid-template-columns:minmax(0,1fr) 340px;column-gap:28px} .ps-top h1{font-size:3.100rem}}
+@media (min-width:1000px) and (max-width:1160px){.ps{grid-template-columns:340px minmax(0,1fr);column-gap:28px} }
 
 /* ---------- on paper: the sheet and nothing else, on Letter and on A4. The sizes (--pw) leave room for older iPhones, which take their own margins: half an inch all around is still one page ---------- */
 .ps-print{display:none}
 @media print{
-  html,body,html:root body.ar{background:#fff!important;color:#000!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
+  html{color-scheme:light!important} html,body,html:root body.ar{background:#ffffff!important;color:#000000!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
   body.ar>*:not(.ps-print):not(#a-art){display:none!important} body.ar>.ps-print{display:block!important;break-inside:avoid} .ps-print svg.ps-svg{display:block;width:var(--pw);max-width:100%;height:auto;margin:0 auto;overflow:visible}
-  .ps-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:none!important}
+  .ps-print *{-webkit-print-color-adjust:exact;print-color-adjust:exact;text-shadow:none}
 }
 @media (min-width:1000px){.foot2{padding-inline:0}}   /* the words at the bottom stand on the grid */

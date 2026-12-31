@@ -7,12 +7,12 @@
 <title>All NFL and NBA players, stats and standings | Exile</title>
 <meta name="description" content="Search every NFL and NBA player by name, team or number. Season stats, last games, jersey numbers, the league leaders, all 62 teams and the standings. Free.">
 <link rel="canonical" href="https://www.joinexile.com/players">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Every player. Every team.">
 <meta property="og:description" content="Every NFL and NBA player: his jersey, his numbers, his last games. Search your guy and tap him.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/players.jpg?v=1">
-<meta property="og:image:alt" content="A wall of jerseys from every NFL and NBA team behind the words Every player. Every team.">
+<meta property="og:image" content="https://www.joinexile.com/og/players.jpg?v=2">
+<meta property="og:image:alt" content="A wall of jerseys from NFL and NBA teams, next to the words Every player. Every team.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,15 +25,15 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}if(/[?&]view=teams/.test(location.search))d.classList.add("pl-is-teams")})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
-<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/players.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/players#app","name":"Players by Exile","url":"https://www.joinexile.com/players","description":"Search every NFL and NBA player by name, team or number. Season stats, last games, jersey numbers, the league leaders, all 62 teams and the standings. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/players.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/players#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Players","item":"https://www.joinexile.com/players"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/players#app","name":"Players by Exile","url":"https://www.joinexile.com/players","description":"Search every NFL and NBA player by name, team or number. Season stats, last games, jersey numbers, the league leaders, all 62 teams and the standings. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/players.jpg?v=2","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/players#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Players","item":"https://www.joinexile.com/players"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -85,7 +85,7 @@
     <section id="pl-stars" hidden></section>
     <section id="pl-teams" aria-labelledby="pl-teams-h">
       <div class="hd hd--first"><h2 id="pl-teams-h">Teams</h2><a id="pl-to-teams" href="/players?view=teams">Standings</a></div>
-      <div id="pl-rail" class="rail pl-rail"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>
+      <div id="pl-rail" class="rail pl-rail clubs"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></div>
     </section>
     <section id="pl-faces" aria-labelledby="pl-faces-h">
       <div class="hd"><h2 id="pl-faces-h">The stars</h2><span class="pl-note">The ten biggest names</span></div>

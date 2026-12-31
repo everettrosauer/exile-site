@@ -166,7 +166,7 @@
   }
   function swap(lg){ if (S.lg === lg) return; S.lg = AR.league(lg); S.show = S.me = null; S.tried = false; farOnce = false; meAt = 0; const u = new URL(location.href); if (lg === "nba") u.searchParams.set("league", "nba"); else u.searchParams.delete("league"); history.replaceState(history.state, "", u.pathname + u.search); scrollTo(0, 0); paint(); load(); }
   function paintMore(){
-    const s = S.show, k = [h("div", "pan bg-send", STK.empty("friends"), h("div", null, Object.assign(el("h2", null, "Bring your people"), {id:"bg-more-h"}), el("p", null, "More people, more splash. They need nothing but the link."), friends("Send the link", "btn is-go btn--wide")))];
+    const s = S.show, k = [h("div", "pan bg-send", STK.empty("friends"), h("div", null, Object.assign(el("h2", null, "Bring your people"), {id:"bg-more-h"}), el("p", null, "More people, more splash. They need nothing but the link."), friends("Send the link", "btn btn--wide")))];
     if (ON && s){ const b = s.before, o = nba() ? ["The playoffs one", "Wild Card to Super Bowl. One floor for the whole NFL.", "nfl"] : ["The NBA one", "A new floor every Monday, four nights, one winner.", "nba"]; k.push(h("div", "pan bg-send", STK.ball(o[2]), h("div", null, el("h2", null, o[0]), el("p", null, (nba() && b && b.winner ? b.winner.name + " won the last one. " + num(b.of) + " played. " : "") + o[1]), btn("Go there", "btn btn--ghost btn--wide", () => swap(o[2]))))); }
     else k.push(h("div", "pan bg-send", STK.trophy(), h("div", null, el("h2", null, "Play now"), el("p", null, "It starts January 16. The knockout with your friends runs every week, right now."), link("btn btn--ghost btn--wide", "/knockout", "Play the knockout")))); AR.fill("bg-more", h("div", "bg-g2", ...k));
   }

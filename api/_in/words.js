@@ -104,10 +104,10 @@ export function rude(text) {
 /* ---------- the name of a group, for a title and for the picture ---------- */
 const PLAIN = {"ß":"ss", "æ":"ae", "Æ":"AE", "œ":"oe", "Œ":"OE", "ø":"o", "Ø":"O", "ł":"l", "Ł":"L", "đ":"d", "Đ":"D", "ð":"d", "Ð":"D", "þ":"th", "Þ":"TH", "ı":"i", "ħ":"h", "Ħ":"H", "’":"'", "‘":"'", "ʼ":"'", "`":"'", "´":"'", "“":'"', "”":'"', "–":"-", "—":"-", "•":" ", "·":" ", "|":" ", "~":" ", "…":"...", "€":"E", "£":"L"};
 const LINK = /https?:|www\.|\/\/|[a-z0-9]\.(com|net|org|gg|io|co|me|ly|xyz|app|bet|tv|us|uk|ru|cn|info|link|site|shop|club|live|online|biz|top|vip)\b/i;      /* our picture is no place for somebody's address */
-/** {title: the name as typed, for the words, shown: its plain capitals, for the picture} or null: nothing there we can or want to write on a picture. */
+/** {title: the name as typed, for the words, shown: the same in plain letters, for the picture} or null: nothing there we can or want to write on a picture. */
 export function tidy(raw){
   const title = String(raw === null || raw === undefined ? "" : raw).normalize("NFC").replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cs}\p{Zl}\p{Zp}]+/gu, " ").replace(/\p{M}{3,}/gu, "").replace(/\s+/g, " ").trim(); if (!title) return null; const cut = [...title].slice(0, 30).join("").trim();
-  const shown = [...cut].map(c => PLAIN[c] || c).join("").normalize("NFKD").replace(/\p{M}/gu, "").toUpperCase().replace(/[^A-Z0-9.,!?'"&+\-#@$%/():;*=_ ]/g, " ").replace(/\s+/g, " ").replace(/^[ ,.;:)\-/=_*]+|[ ,;:(\-/=_*]+$/g, "").slice(0, 34).trim(), n = s => (s.match(/[\p{L}\p{N}]/gu) || []).length;
+  const shown = [...cut].map(c => PLAIN[c] || c).join("").normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^A-Za-z0-9.,!?'"&+\-#@$%/():;*=_ ]/g, " ").replace(/\s+/g, " ").replace(/^[ ,.;:)\-/=_*]+|[ ,;:(\-/=_*]+$/g, "").slice(0, 34).trim(), n = s => (s.match(/[\p{L}\p{N}]/gu) || []).length;
   return n(shown) < 2 || n(shown) * 2 < n(cut) || rude(cut) || rude(shown) || LINK.test(cut) || LINK.test(shown) ? null : {title:cut, shown};
 }
 /** The first name of whoever sent it, or "" */

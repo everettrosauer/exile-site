@@ -4,6 +4,7 @@
      WEEK.at(d)            {k, me, all, room, sure, out, solo}     k: "pick" (nothing in yet, three can still be had) "ready" (in, first game to come) "live" "forgot" (closed without them)
                            "early" (closed, and nobody in the group has a pick: made between two boards, or all of them slept. Then nobody goes home) "over" or ""
                            sure: "safe" or "gone" as soon as nothing can change it any more, by the hits and what is still open. A chance of 0% is not enough
+                           room: how many seats there are. In a last round one: the crown
      WEEK.need(d)          {l, s, t:"19 more yards by Lamb", n: the same after "You need", p:"Then it's 12%. If not, 78%."} or null
      WEEK.story(d)         {t, p} the first words on a new board: who is out, who comes back, who sent you home
      WEEK.penny(d, hush)   she picks for whoever forgot, once a run. {k, t, p, hits, used} or null: nothing to say, or a server that does not know her. The words of every page come from here
@@ -17,6 +18,11 @@
      WEEK.vote(d)          the last round, whoever is out has a vote: "todo" mine is missing, "in" it is in, "others" I'm still in and they vote, "pot" the votes are in and nobody opened the pot on this phone. "": nothing to say, or a server that does not know a vote
      WEEK.fav(d)           id of the island's favorite, who wears a flower in every list. Only when the pot was opened on this phone, else null
      WEEK.jury()           loads what draws it (jury-brain.js, jury.js, jury.css), once. A promise: window.JURY or null
+     WEEK.loot(d)          a last round in which the island can steal the crown (board.steal). False: a round from before, there the island plays for pride
+     WEEK.crown(d)         its three sentences: {isle: for whoever is on the island, in_: for whoever is still in, won: for the moment it happens}
+     WEEK.thief(d)         the row of whoever on the island has it: would take it right now, or took it (then group.stolen). Nobody: null
+     WEEK.price(d)         for somebody on the island while that round is on: "Maya has 2. You need 3." or ""
+     WEEK.odds(d, r)       the chance of one row. In a last round the chance to win it, wherever they are. WEEK.chase(d) everybody who is after the crown, the best chance first
    The first part needs no page, tools can run it with node (AR is asked for only inside). */
 (function(root){
   "use strict";
@@ -32,16 +38,28 @@
     return !!((d.me && d.me.picks) || []).length || all(g).some(r => r.picked) || !!(g && (g.past || []).length) || !!(kept && kept.at > Date.now() - 10 * 864e5) || !!(pen && (pen.ids || []).some(i => String(i).startsWith(lg)));
   }
 
+  /* ---------- the crown can be stolen. In a last round with board.steal the island picks too, and whoever of them has more hits than everybody who is still in takes the crown. As many hits are not enough. The server counts it, in here are the words and who can still do what ---------- */
+  const loot = d => !!(d && d.board && d.board.final && d.board.steal), away = (d, r) => r.was ? r.was === "out" : ((d.group || {}).exile || []).includes(r);
+  const thief = d => { const g = d && d.group; return (g && g.thief && (g.exile || []).find(r => r.id === g.thief)) || null; };
+  const crown = d => ({isle:"Beat everybody who is still in and the crown is yours.", in_:d && d.group && !(d.group.exile || []).length ? "" : "The island picks " + (d && d.sport === "nba" ? "tonight" : "this week") + " too.", won:"Stolen from the island."});      /* in_ is empty where nobody is out */
+  const odds = (d, r) => none(r.chance) ? null : d.board.final && !away(d, r) ? 1 - r.chance : r.chance;
+  const chase = d => { const g = d.group, L = (g.rows || []).concat(loot(d) ? g.exile || [] : []), p = r => none(r.chance) ? -1 : odds(d, r); return L.map((r, i) => [r, i]).sort((a, b) => p(b[0]) - p(a[0]) || a[1] - b[1]).map(x => x[0]); };
+
   const left = r => (r.picks || []).filter(p => p.hidden || none(p.hit)).length, low = r => r.hits || 0, high = r => low(r) + left(r);
+  /* how many of my open picks somebody else has too. Whatever they bring me, they bring them: so many hits I never gain on them */
+  const both = (me, r) => (me.picks || []).filter(p => !p.hidden && none(p.hit) && (r.picks || []).some(q => !q.hidden && q.l === p.l && q.s === p.s)).length;
   /* decided long before the last whistle: more people above you than there are seats, or too few who could still pass you. The same score is never decided, the closer guess takes it */
   function sure(d, me, L, room){
     const b = d.board, g = d.group; if (!me || !me.picked || !room || g.counted || now() < T(b.shut_at || b.last_at)) return "";
+    /* the crown: Penny's three can not win it, and they keep nobody from it. Whoever is out there needs more hits than everybody who is in, whoever is in as many as the best out there */
+    if (b.final){ if (me.penny) return ""; const own = r => r !== me && r.picked && !r.ghost && !r.penny, out = away(d, me), A = (g.rows || []).filter(own), X = loot(d) ? (g.exile || []).filter(own) : [];
+      return A.some(r => out ? low(r) + both(me, r) >= high(me) : low(r) + both(me, r) > high(me)) || X.some(r => low(r) + both(me, r) > high(me)) ? "gone" : A.every(r => high(r) < low(me)) && X.every(r => out ? high(r) < low(me) : high(r) <= low(me)) ? "safe" : ""; }
     const rest = L.filter(r => r !== me && r.picked && !r.ghost), could = rest.filter(r => high(r) >= low(me)).length, above = rest.filter(r => low(r) > high(me)).length; return could < room ? "safe" : above >= room ? "gone" : "";
   }
   function at(d){
     const b = d && d.board, g = d && d.group, A = all(g), me = A.find(r => r.me) || null, out = !!g && g.state === "out", solo = A.length < 2, w = {k:"", me, all:A, out, solo, room:0, sure:""}; if (!b || !d.me) return w;
     const has = (d.me.picks || []).length > 0, n = now(), free = (b.lines || []).filter(l => !l.result && !l.off && T(l.starts) > n).length, L = out ? g.exile || [] : g ? g.rows : [];
-    w.room = !g ? 0 : out ? b.final ? 0 : Math.max(1, g.back || 1) : b.final ? 1 : g.safe || 0;
+    w.room = !g ? 0 : out ? b.final ? loot(d) ? 1 : 0 : Math.max(1, g.back || 1) : b.final ? 1 : g.safe || 0;
     if (b.status === "final" || (g && g.counted)){ const nx = d.next && T(d.next.opens), no = !!g && !has && !A.some(r => r.picked); w.k = no ? !nx || n < nx + 36e5 ? "early" : "" : !solo && !g.result ? "" : solo && !has ? "" : nx ? n < nx + 36e5 ? "over" : "" : n - T(b.last_at) < 84 * 36e5 ? "over" : ""; return w; }      /* it is the news until the next board is up */
     w.k = has ? n < T(b.first_at) ? "ready" : "live" : free > 2 && n < T(b.shut_at || b.last_at) ? "pick" : !g ? "" : !A.some(r => r.picked) ? "early" : solo ? "" : "forgot"; if (w.k === "live" && !solo) w.sure = sure(d, me, L, w.room); return w;
   }
@@ -52,7 +70,7 @@
     const by_ = String(l.what).replace(/^win by (\S+) or more$/, "win by $1+"), t = l.kind === "spread" ? who + (a ? " have to " : " must not ") + by_ : l.kind === "total" ? on ? a ? count(Math.max(1, up - v), "more point") + " in this one" : by - v > 0 ? "Only " + count(by - v, "more point") + " in this one" : "No more points in this one" : (a ? up + " points or more" : by + " points or less") + " in this one"
       : on ? a ? Math.max(1, up - v) + " more " + st(Math.max(1, up - v)) + " by " + who : by - v > 0 ? "Only " + (by - v) + " more " + st(by - v) + " for " + who : "Nothing more for " + who : a ? up + " " + st(up) + " by " + who : who + " under " + (by + 1) + " " + st(2);
     const out = g.state === "out", win = b.final && !out, p = x => out || win ? 1 - x : x, y = p(R.hit), n = p(R.miss), good = out || win, top = good ? y >= .985 : y <= .015;
-    return {l, s:R.s, t, n:l.kind === "spread" ? who + (a ? " to " : " not to ") + by_ : t, p:(top ? out ? "Then you're as good as back." : win ? "Then it's as good as yours." : "Then you're as good as safe." : "Then it's " + pct(y) + ".") + " If not, " + pct(n) + "."};
+    return {l, s:R.s, t, n:l.kind === "spread" ? who + (a ? " to " : " not to ") + by_ : t, p:(top ? out && !loot(d) ? "Then you're as good as back." : out || win ? "Then it's as good as yours." : "Then you're as good as safe." : "Then it's " + pct(y) + ".") + " If not, " + pct(n) + "."};
   }
 
   /* ---------- Penny covers you: once a run. She loses every tie, and the second time it is the island. The server does it and says so (board.penny, group.cover, a row with penny, past[].penny), in here are only the words ---------- */
@@ -68,14 +86,25 @@
   /* the round before is told on the new board too, but not forever: ten minutes after somebody has read it here, what counts is what comes */
   const told = d => { const o = seen(d, "ko_nap"); if (!o && box()) box().set("ko_nap" + NBA(d), {k:key(d), at:now()}); return !!o && now() - o.at > 6e5; };
 
+  /* on the island, and the crown is open: how many hits it takes right now */
+  function price(d){
+    const g = d && d.group, me = g && (g.exile || []).find(r => r.me); if (!loot(d) || !me || !me.picked || g.counted) return ""; const own = r => r !== me && r.picked && !r.ghost && !r.penny, top = L => (L || []).filter(own).sort((x, y) => low(y) - low(x) || odds(d, y) - odds(d, x))[0], a = top(g.rows), x = top(g.exile), mine = low(me), more = v => { let n = mine; while (n <= v) n++; return num(n); };
+    /* somebody who is still in has my picks too: they get every hit I get, and as many are not enough */
+    const past = r => "You can't pass " + nick(g, r.name) + " any more.", wall = low(a || {}) < 3 && (g.rows || []).filter(own).find(r => low(r) + both(me, r) >= high(me)); if (wall) return both(me, wall) + (me.picks || []).filter(p => !none(p.hit) && (wall.picks || []).some(q => q.l === p.l && q.s === p.s)).length > 2 ? nick(g, wall.name) + " has the same 3. You can't pass that." : past(wall);
+    /* somebody else from the island is ahead of everybody. As many as they have is a tie, and the closer guess takes it */
+    if (x && low(x) > mine && (!a || low(x) > low(a))) return high(me) < low(x) ? past(x) : nick(g, x.name) + (low(x) >= 3 ? " has all 3. You need the same and the closer guess." : " has " + num(low(x)) + " on the island. You need " + (high(me) > low(x) ? more(low(x)) : "the same and the closer guess") + ".");
+    if (a && low(a) >= mine) return low(a) >= 3 ? nick(g, a.name) + " has all 3. Nobody beats that." : low(a) ? nick(g, a.name) + " has " + num(low(a)) + ". You need " + more(low(a)) + "." : "Nobody still in has a hit yet. You need 1.";
+    return x && low(x) === mine ? "Tied with " + nick(g, x.name) + " on the island. The closer guess takes it." : !a || chase(d)[0] === me ? "The crown is yours right now." : "You lead " + num(mine) + " to " + num(low(a)) + " right now.";
+  }
+
   /* a new board is up. What did the last one do to them? */
   function story(d){
-    const g = d.group, L = g && (g.past || []).slice(-1)[0], me = all(g).find(r => r.me); if (!L || !me) return null; const f = n => nick(g, n), gone = L.cut.concat(L.ghosts), oth = gone.filter(n => n !== me.name), foe = box() && box().get("ko_foe" + NBA(d)), his = foe && foe.g === g.id && foe.b !== d.board.id && all(g).find(r => r.id === foe.id), next = d.board.final ? "One wins it all" : count(g.cut, "goes home", "go home"), back = L.back.filter(n => n !== me.name);
-    if (L.champion) return L.champion === me.name ? {t:"Do it again.", p:"You won the last one. Now everybody wants your spot."} : {t:"Everybody is back in.", p:f(L.champion) + (d.sport === "nba" ? " won last week. This is a new one." : d.board.no === 1 && d.board.of > 3 ? " won the last one. This is the real one, four rounds to the Super Bowl." : " won the last one. This is a new run.")};
-    if (gone.includes(me.name) && g.state === "out") return L.ghosts.includes(me.name) ? {t:"You sent yourself home.", p:"You forgot to pick last time. Best score in exile gets back in.", foe:me} : his ? {t:f(his.name) + " sent you home.", p:f(his.name) + (his.picked ? " picked again already. " : " picks again now. ") + "Best score in exile gets back in.", foe:his} : {t:"Get even.", p:"You got exiled last time. Best score in exile gets back in."};
+    const g = d.group, L = g && (g.past || []).slice(-1)[0], me = all(g).find(r => r.me); if (!L || !me) return null; const f = n => nick(g, n), gone = L.cut.concat(L.ghosts), oth = gone.filter(n => n !== me.name), foe = box() && box().get("ko_foe" + NBA(d)), his = foe && foe.g === g.id && foe.b !== d.board.id && all(g).find(r => r.id === foe.id), next = d.board.final ? loot(d) && crown(d).in_.slice(0, -1) || "One wins it all" : count(g.cut, "goes home", "go home"), back = L.back.filter(n => n !== me.name), way = !d.board.final ? "Best score in exile gets back in." : loot(d) ? crown(d).isle : "This is the last round. The next run starts with everybody.";
+    if (L.champion) return L.champion === me.name ? {t:"Do it again.", p:L.stolen ? "You stole the last crown. Now everybody is watching you." : "You won the last one. Now everybody wants your spot."} : {t:"Everybody is back in.", p:f(L.champion) + (L.stolen ? " stole the crown" : " won") + (d.sport === "nba" ? " last week. This is a new one." : (L.stolen ? " last time." : " the last one.") + (d.board.no === 1 && d.board.of > 3 ? " This is the real one, four rounds to the Super Bowl." : " This is a new run."))};
+    if (gone.includes(me.name) && g.state === "out") return L.ghosts.includes(me.name) ? {t:"You sent yourself home.", p:"You forgot to pick last time. " + way, foe:me} : his ? {t:f(his.name) + " sent you home.", p:f(his.name) + (his.picked ? " picked again already. " : " picks again now. ") + way, foe:his} : {t:"Get even.", p:"You got exiled last time. " + way};
     if (L.back.includes(me.name)) return {t:"You're back in.", p:"Don't waste it. " + (oth.length ? names(oth.map(f), 4) + " took your place in exile. " : "") + next + "."};
-    if (g.state === "out") return {t:"Pick 3. Leave exile.", p:(back.length ? names(back.map(f)) + " got out last time. " : "") + "Best score in exile gets back in."};
-    return {t:(g.rows || []).length + " left. " + (d.board.final ? "One wins." : count(g.cut, "goes home", "go home") + "."), p:(oth.length ? names(oth.map(f), 4) + (oth.length > 1 ? " are out. " : " is out. ") : "") + (back.length ? names(back.map(f)) + (back.length > 1 ? " are" : " is") + " back in." : "")};
+    if (g.state === "out") return {t:!d.board.final ? "Pick 3. Leave exile." : loot(d) ? "Pick 3. Steal the crown." : "Pick 3. Play for pride.", p:(back.length && !loot(d) ? names(back.map(f)) + " got out last time. " : "") + way};
+    return {t:(g.rows || []).length + " left. " + (d.board.final ? "One wins." : count(g.cut, "goes home", "go home") + "."), p:(oth.length ? names(oth.map(f), 4) + (oth.length > 1 ? " are out. " : " is out. ") : "") + (back.length ? names(back.map(f)) + (back.length > 1 ? " are" : " is") + " back in." : "") + (loot(d) && crown(d).in_ ? (back.length ? " " : "") + crown(d).in_ : "")};
   }
 
   /* ---------- what this phone remembers of a board ---------- */
@@ -87,7 +116,7 @@
   }
   function ride(d){
     const o = d && d.group && seen(d, "ko_ride"), me = o && all(d.group).find(r => r.me); if (!me) return ""; const say = x => root.AR.when(new Date(x[1]).toISOString()) + " ", h = me.how, hi = o.hi, lo = o.lo;
-    return h === "cut" ? lo[0] < .5 ? say(lo) + "it was only " + pct(lo[0]) + ". Exiled anyway." : "" : h === "stay" ? hi[0] >= .3 ? say(hi) + "it was " + pct(hi[0]) + " to go home. Still here." : "" : h === "back" ? lo[0] < .5 ? say(lo) + "you had " + pct(lo[0]) + ". Back anyway." : "" : h === "exile" ? hi[0] >= .3 ? say(hi) + "you had " + pct(hi[0]) + " to get out. So close." : "" : h === "win" ? hi[0] > .5 ? say(hi) + "you had " + pct(1 - hi[0]) + ". Won it anyway." : "" : h === "lost" ? lo[0] < .7 ? say(lo) + "you had " + pct(1 - lo[0]) + " to win it all." : "" : "";
+    return h === "cut" ? lo[0] < .5 ? say(lo) + "it was only " + pct(lo[0]) + ". Exiled anyway." : "" : h === "stay" ? hi[0] >= .3 ? say(hi) + "it was " + pct(hi[0]) + " to go home. Still here." : "" : h === "back" ? lo[0] < .5 ? say(lo) + "you had " + pct(lo[0]) + ". Back anyway." : "" : h === "exile" ? hi[0] >= .3 ? say(hi) + "you had " + pct(hi[0]) + (loot(d) ? " to steal it. So close." : " to get out. So close.") : "" : h === "win" && away(d, me) ? lo[0] < .5 ? say(lo) + "you had " + pct(lo[0]) + ". Stole it anyway." : "" : h === "win" ? hi[0] > .5 ? say(hi) + "you had " + pct(1 - hi[0]) + ". Won it anyway." : "" : h === "lost" ? lo[0] < .7 ? say(lo) + "you had " + pct(1 - lo[0]) + " to win it all." : "" : "";
   }
 
   /* ---------- your own words, as a picture for the chat ---------- */
@@ -98,11 +127,14 @@
     win:{q:"Say something", over:"champion", tone:"gold", go:"Send it to the chat", L:["Last one standing. Frame it.", "I would like to thank nobody.", "One knee is fine.", "It was never close. It was very close."]},
     back:{q:"Say something", over:"back from exile", tone:"green", go:"Send it to the chat", L:["I'm back from exile. I know things now.", "Did you miss me?", "The island sends its regards.", "You should have locked the door."]},
     exile:{q:"A word from exile", over:"still in exile", tone:"blue", go:"Send it to the chat", L:["Exile is nice. Nobody here knows ball either.", "Send sunscreen.", "The coconut and I have an understanding.", "I live here now."]}};
+  SAID.steal = {q:"Say something", over:"crown thief", tone:"gold", go:"Send it to the chat", L:["Stolen from the island. Frame it.", "You should have watched the beach.", "I was never gone. I was waiting.", "Exile was part of the plan.", "The coconut and I thank nobody."]};
+  SAID.loot = Object.assign({}, SAID.steal, {q:"Rub it in", L:["The crown is coming to the island.", "Somebody tell them to look at the beach."].concat(SAID.steal.L.slice(1))});      /* it is decided, and the last game is still on */
   SAID.gone = SAID.cut; SAID.safe = SAID.stay; SAID.lost = Object.assign({}, SAID.cut, {q:"Say something", over:"so close", tone:"blue", L:["I want a word with the fourth quarter.", "Second place is just loud last place.", "Next run is mine."]});
   let css = null; const style = () => css || (css = new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/week.css"; l.onload = l.onerror = ok; document.head.append(l); }));
-  const art = (how, me) => { const S = root.STK, id = (me && me.id) || "you"; return how === "win" ? S.trophy() : ["stay", "safe"].includes(how) ? S.shield() : how === "back" ? S.badge("back", true) : how === "gone" || how === "lost" ? S.guy("sad", id) : S.island([id], 1); };
+  const art = (how, me) => { const S = root.STK, id = (me && me.id) || "you"; return ["win", "steal", "loot"].includes(how) ? S.trophy() : ["stay", "safe"].includes(how) ? S.shield() : how === "back" ? S.badge("back", true) : how === "gone" || how === "lost" ? S.guy("sad", id) : S.island([id], 1); };
   function speak(how, o){
-    const A = root.AR, {el} = root.EX, {h, btn} = A, M_ = o.me && o.me.penny && how !== "ghost" ? (o.say || []).concat("I slept. Penny did the work.") : o.say, K = Object.assign({}, SAID[how] || SAID.cut, M_ && M_.length ? {L:M_.concat((SAID[how] || SAID.cut).L.filter(t => !M_.includes(t)).slice(0, 3))} : null), me = o.me || {}, who = one(me.name) || "Me", board = o.b.name, sub = o.g.name + ", " + board + (me.penny ? ". Penny picked." : me.picked && me.picks && me.hits !== undefined && ["cut", "stay", "back", "exile", "win", "lost"].includes(how) ? ". " + String(me.hits).replace(".5", "½").replace(/^0½/, "½") + " for " + me.picks.length + "." : ".");
+    if (how === "win" && o.g && o.g.stolen && o.me && o.me.was === "out") how = "steal";
+    const A = root.AR, {el} = root.EX, {h, btn} = A, M_ = o.me && o.me.penny && how !== "ghost" ? (o.say || []).concat("I slept. Penny did the work.") : o.say, K = Object.assign({}, SAID[how] || SAID.cut, M_ && M_.length ? {L:M_.concat((SAID[how] || SAID.cut).L.filter(t => !M_.includes(t)).slice(0, 3))} : null), me = o.me || {}, who = one(me.name) || "Me", board = o.b.name, sub = o.g.name + ", " + board + (me.penny ? ". Penny picked." : me.picked && me.picks && me.hits !== undefined && ["cut", "stay", "back", "exile", "win", "lost", "steal"].includes(how) ? ". " + String(me.hits).replace(".5", "½").replace(/^0½/, "½") + " for " + me.picks.length + "." : ".");
     let say = K.L[0]; let sent = false; const P = {over:who + (K.over[0] === "'" ? /s$/.test(who) ? K.over.replace("'s", "'") : K.over : ", " + K.over), title:say, sub, tone:K.tone, sticker:art(how, me)}, q = el("b", "wk__q"), pic = h("div", "kart wk wk--" + K.tone, el("small", "wk__o", P.over), h("span", "wk__a", art(how, me)), q, el("small", "wk__s", sub));
     const go = A.shareBtn(K.go, "btn btn--wide btn--loud is-go", {url:o.url, text:() => say, poster:P, done:() => { box().set("ko_said" + (o.nba ? "_nba" : ""), {k:o.key, how, say}); sent = true; if (o.done) o.done(say); }});
     const own = A.field("Or in your own words", {maxlength:64, type:"text", autocomplete:"off", enterkeyhint:"done", placeholder:"I have nothing to say"}), L = h("div", "wk__l", ...K.L.map(t => { const x = btn(t, "wk__c", () => { own.i.value = ""; put(t); A.buzz(8); }); return x; })); let t = 0;
@@ -116,8 +148,8 @@
   /* ---------- the free nap: a ticket, good for one. Used: somebody punched a hole in it, and what is behind it shows through ---------- */
   const NAP = "M10 3H122a7 7 0 0 1 7 7V22a9 9 0 0 0 0 18V52a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7V40a9 9 0 0 0 0-18V10a7 7 0 0 1 7-7Z", HOLE = "M108 18a13 13 0 1 0 .01 0Z";
   function ticket(used){
-    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), id = "nap" + (used ? "u" : "f"); s.setAttribute("viewBox", "-2 -2 136 82"); s.setAttribute("class", "nap__k" + (used ? " is-used" : "")); s.setAttribute("aria-hidden", "true"); const gold = 'fill="url(#' + id + ')" stroke="#0A1440" stroke-width="4" stroke-linejoin="round"';
-    s.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0B8"/><stop offset="1" stop-color="#FFC23F"/></linearGradient></defs><g transform="rotate(-5 66 31)"><path fill-rule="evenodd" d="' + NAP + (used ? HOLE : "") + '" ' + gold + '/><path d="M85 9V54" stroke="#8C5A10" stroke-width="2.5" stroke-dasharray="4 5"/><text x="15" y="29" class="nap__k1">Free nap</text><text x="15" y="49" class="nap__k2">1 per run</text>' + (used ? "" : '<circle cx="108" cy="31" r="12" fill="none" stroke="#8C5A10" stroke-width="2.5" stroke-dasharray="4 5"/>') + '</g>' + (used ? '<circle class="nap__o" cx="116" cy="66" r="10.500" ' + gold + '/>' : ""); return s;
+    const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), id = "nap" + (used ? "u" : "f"); s.setAttribute("viewBox", "-2 -2 136 82"); s.setAttribute("class", "nap__k" + (used ? " is-used" : "")); s.setAttribute("aria-hidden", "true"); const gold = 'fill="url(#' + id + ')" stroke="#0b1d15" stroke-width="4" stroke-linejoin="round"';
+    s.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8e3c3"/><stop offset="1" stop-color="#e8be76"/></linearGradient></defs><g transform="rotate(-5 66 31)"><path fill-rule="evenodd" d="' + NAP + (used ? HOLE : "") + '" ' + gold + '/><path d="M85 9V54" stroke="#775e32" stroke-width="2.5" stroke-dasharray="4 5"/><text x="15" y="29" class="nap__k1">Free nap</text><text x="15" y="49" class="nap__k2">1 per run</text>' + (used ? "" : '<circle cx="108" cy="31" r="12" fill="none" stroke="#775e32" stroke-width="2.5" stroke-dasharray="4 5"/>') + '</g>' + (used ? '<circle class="nap__o" cx="116" cy="66" r="10.500" ' + gold + '/>' : ""); return s;
   }
   /* week.css comes when it is needed: until it is there the thing keeps its room and shows nothing */
   const dressed = n => { n.style.visibility = "hidden"; style().then(() => { n.style.visibility = ""; }); return n; }, coin = mood => { const n = root.STK.penny(mood, true); n.setAttribute("aria-hidden", "true"); return n; };
@@ -137,5 +169,5 @@
   const fav = d => { const J = d && d.group && d.group.jury; return J && !J.open && J.fav && vote(d) !== "pot" ? J.fav : null; };
   let jury_ = null; const jury = () => jury_ || (jury_ = Promise.all(["/jury-brain.js", "/jury.js"].map(src => new Promise((ok, no) => { const x = document.createElement("script"); x.src = src; x.async = false; x.onload = ok; x.onerror = no; document.head.append(x); }))).then(() => root.JURY.css).then(() => root.JURY, () => { jury_ = null; return null; }));
 
-  root.WEEK = {ours, at, need, story, penny, hint, nap, stub, ticket, on, keep, ride, speak, spoke, key, nick, SAID, vote, fav, jury};
+  root.WEEK = {ours, at, need, story, penny, hint, nap, stub, ticket, on, keep, ride, speak, spoke, key, nick, SAID, vote, fav, jury, loot, crown, thief, odds, chase, price};
 })(typeof window === "undefined" ? globalThis : window);

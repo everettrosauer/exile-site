@@ -25,7 +25,7 @@
    Changed how things are kept? Give KEPT a new number, the old copies go away by themselves. A new page? Add its name to PAGES.
    "home" in PAGES is the front page, /. */
 "use strict";
-const OFF = false, KEPT = "exile-kept-3", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
+const OFF = false, KEPT = "exile-kept-4", WAIT = 3500, LONG = 20e3, AT = "/app/kept/";
 const PAGES = new Set(("home games knockout slips streak pickem mystery wrongguy grid higher path huddle five cards scores game lines players player team ranks me paper "
   + "iq tiers wheel squares bingo playoffs bracket parlay party call rundown group tv duel draft kick threes rookie trade island how perfect blind vote sit awards wrapped roast calledit seven sweat superbowl bookie picksix recap rewind rivals flame drill reel versus trapdoor closet exile punishments big map fans capsule wars dance watch imposter couch scramble walkout tonight proof robbed legs support print-bracket print-squares").split(" "));
 const ALONE = ["kick", "threes", "rookie", "drill", "rewind"];                         /* need no server at all: they come along with the first page that is kept, so they work on a plane without ever having been opened */
@@ -64,7 +64,7 @@ async function page(e, p){
     return r;
   } catch (_) { clearTimeout(quiet); net.catch(() => {}); if (had) return serve(p, had); return offline(); }
 }
-async function offline(){ const r = await record("offline"); return r ? serve("offline", r) : new Response("<!doctype html><meta name=viewport content='width=device-width'><title>Exile</title><body style='margin:0;display:grid;place-items:center;min-height:100vh;background:#0A1440;color:#fff;font:600 1.1rem system-ui;text-align:center'><p>No connection.<br>Try again in a minute.</p>", {status:503, headers:{"Content-Type":TYPE.html}}); }
+async function offline(){ const r = await record("offline"); return r ? serve("offline", r) : new Response("<!doctype html><meta name=viewport content='width=device-width'><title>Exile</title><body style='margin:0;display:grid;place-items:center;min-height:100vh;background:#0b1d15;color:#fbf6eb;font:600 1.1rem system-ui;text-align:center'><p>No connection.<br>Try again in a minute.</p>", {status:503, headers:{"Content-Type":TYPE.html}}); }
 
 /* ---------- editions: <page> is a note {id, at, html, files:{"/arena.js":"<hash>.js"}}, f/<hash>.js is a file. Same bytes are kept once ---------- */
 const box = () => caches.open(KEPT), hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", b))].slice(0, 9).map(x => x.toString(16).padStart(2, "0")).join("");
@@ -83,7 +83,7 @@ async function piece(rest){
 }
 
 /* Look at the page as it is on the network now and say its edition's id. store: keep it. how: "default" takes the bytes the page just ran with, "no-cache" asks the server. */
-const EXTRA = ["/art2.js", "/shell.js", "/shell.css", "/app/kept.js", "/fonts/saira-latin-900-italic.woff2", "/fonts/sora.woff2", "/fonts/saira-condensed-latin-800-normal.woff2", "/fonts/saira-condensed-latin-600-normal.woff2"];
+const EXTRA = ["/art2.js", "/shell.js", "/shell.css", "/app/kept.js", "/fonts/exile-serif.woff2", "/fonts/exile-text-500.woff2", "/fonts/exile-text-600.woff2"];
 async function edition(p, how, store, more, html, had){
   if (!html){ const r = await fetch(urlOf(p), {cache:how}); if (!r.ok) throw new Error("no page"); html = await r.text(); }
   const full = printed(html), all = (more || []).filter(f => isList(f) || !full || printOf(f)); let id = full ? await hex(new TextEncoder().encode(html)) : "";      /* full: the names have prints. Then the HTML alone says which version this is: one request, not thirty */

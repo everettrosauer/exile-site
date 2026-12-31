@@ -21,7 +21,7 @@
       for (let i = 0; i < 4; i++){
         const k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight, 1)), c = document.createElement("canvas");
         c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-        const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        const g = c.getContext("2d"); g.fillStyle = "#fbf6eb"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
         const data = c.toDataURL("image/jpeg", q), b64 = data.slice(data.indexOf(",") + 1);
         if (data.indexOf("data:image/jpeg") === 0 && b64.length <= MAX_B64) return {b64, preview: data};
         side = Math.round(side * 0.72); q -= 0.08;

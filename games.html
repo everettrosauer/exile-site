@@ -7,12 +7,12 @@
 <title>Free NFL and NBA games online, new every day | Exile</title>
 <meta name="description" content="Play free NFL and NBA games right in your browser. Guess the player, fill the grid, rip a pack, run a survivor pool with friends. New ones every day.">
 <link rel="canonical" href="https://www.joinexile.com/games">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="New games every day. All free.">
 <meta property="og:description" content="Guess the player, fill the grid, beat the books, open a pack. Every Exile game in one place, NFL and NBA.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/games.jpg?v=1">
-<meta property="og:image:alt" content="The stickers of fourteen Exile games fly around the words New games every day.">
+<meta property="og:image" content="https://www.joinexile.com/og/games.jpg?v=2">
+<meta property="og:image:alt" content="Twelve small tiles with the stickers of Exile games, next to the words New games every day.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,9 +25,9 @@
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
-<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
@@ -61,49 +61,47 @@
 
 <main id="main" class="ar-main">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <script>/* What opens today, before the first picture. gs-nye: New Year's Eve, until Friday 6 am on this clock (nye-shelf.js). gs-fan: the end of fantasy football, from January 1, 6 am, until January 16, 1 pm, for football people (fantasy-shelf.js). gs-b: the boost under the card (boost.js), as high as the row was the last time. games.js takes the first two off again */(function(d,c){var l="",a={},b;try{l=(/[?&]league=(nfl|nba)/.exec(location.search)||[])[1]||JSON.parse(localStorage.exile_league||'""');a=JSON.parse(localStorage.exile_on_air||"{}")||{};b=JSON.parse(localStorage.exile_boost_row||"null")}catch(e){}if(d>=new Date(2026,11,29)&&d<new Date(2027,0,1,6))c.add("gs-nye");if(d>=new Date(2027,0,1,6)&&d<new Date(2027,0,16,13)&&l!="nba"&&!(!l&&a.nba&&!a.nfl&&Math.abs(d-a.at)<72e5))c.add("gs-fan");if(b&&Date.parse(b.u)>d&&/^(used|no)$/.test(b.s))c.add("gs-b-"+b.s)})(new Date,document.documentElement.classList)</script>
+  <script>/* What opens today, before the first picture. gs-nye: New Year's Eve, until Friday 6 am on this clock (nye-shelf.js). gs-fan: the end of fantasy football, from January 1, 6 am, until January 16, 1 pm, for football people (fantasy-shelf.js). gs-b: the boost under the card (boost.js), as high as the row was the last time. gs-7: the night show of /seven waits (g-night). games.js takes the first two off again */(function(d,c){var l="",a={},b;try{l=(/[?&]league=(nfl|nba)/.exec(location.search)||[])[1]||JSON.parse(localStorage.exile_league||'""');a=JSON.parse(localStorage.exile_on_air||"{}")||{};b=JSON.parse(localStorage.exile_boost_row||"null")}catch(e){}if(d>=new Date(2026,11,29)&&d<new Date(2027,0,1,6))c.add("gs-nye");if(d>=new Date(2027,0,1,6)&&d<new Date(2027,0,16,13)&&l!="nba"&&!(!l&&a.nba&&!a.nfl&&Math.abs(d-a.at)<72e5))c.add("gs-fan");if(b&&Date.parse(b.u)>d&&/^(used|no)$/.test(b.s))c.add("gs-b-"+b.s);try{var q=JSON.parse(localStorage.exile_seven||"{}"),e=new Date(d-1008e5).toLocaleDateString("en-CA",{timeZone:"America/New_York"}),t=q.T||{},x=t[q.cur]||t[Object.keys(t)[0]];if(x&&x.me&&x.now&&x.now.y==e&&x.seen!=e&&x.now.w)c.add("gs-7")}catch(z){}})(new Date,document.documentElement.classList)</script>
   <div class="gtop">
     <header class="gtop__t"><h1>Games</h1><div class="tags" id="g-tags"><span class="tag2">New every day</span></div></header>
+    <div class="find" id="g-find" role="search">
+      <div class="find__c" id="g-chips" role="group" aria-label="Kinds of games"></div>
+      <label class="find__i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 20.500 20.500"/></svg><span class="sr">Find a game</span><input id="g-q" type="search" placeholder="Find a game" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
+    </div>
     <!-- the order of a phone, wide windows sort with "order" in games.css. A browser may paint at every script, so there is none in here: what opens and how high it is stands on <html> before the first block comes -->
+    <section class="gnight" id="g-night" aria-label="Last night"></section>
     <section class="nxs" id="g-next" aria-label="Play now"><div class="skel nx__skel"></div></section>
+    <section class="punch" id="g-punch" aria-label="Today's seven"><div class="skel punch__skel"></div><div class="skel punch__bst"></div></section>
+    <a class="gw gpaste" id="g-paste" href="/legs" data-g="legs"><span class="gw__s" id="g-paste-s"></span><span class="gw__t"><b>Paste your parlay</b><small>Your chat taps the leg that breaks.</small></span><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M9 5.500 15.500 12 9 18.500"/></svg></a>
+    <section class="gslip" id="g-slip" aria-label="Slips"></section>
     <section class="nys" id="g-nye" hidden></section>
     <section class="fts" id="g-fan" hidden></section>
-    <section class="punch" id="g-punch" aria-label="New today"><div class="skel punch__skel"></div><div class="skel punch__bst"></div></section>
-    <section class="gslip" id="g-slip" aria-label="Slips"></section>
   </div>
   <p class="sr" id="g-say" role="status"></p>
-  <div class="find" id="g-find" role="search">
-    <label class="find__i"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 20.500 20.500"/></svg><span class="sr">Find a game</span><input id="g-q" type="search" placeholder="Find a game" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>
-    <div class="find__c" id="g-chips" role="group" aria-label="Kinds of games"></div>
-  </div>
   <section class="found" id="g-found" aria-live="polite" hidden></section>
+  <!-- two kinds of tiles: a wide row for the best ten and for whatever a filter finds, a small one for all the others -->
   <div class="hall" id="g-hall">
-    <section class="gten" data-kind="top" aria-labelledby="g-h0"><div class="hd"><h2 id="g-h0">Penny's top ten</h2><span class="hd__n">Start with these</span></div><div class="ten" id="g-ten"><div class="skel ten__skel"></div><div class="skel ten__skel"></div><div class="skel ten__skel"></div></div></section>
-    <section class="gnew" id="g-new" data-kind="friends" aria-label="New in the hall"><div class="skel gnew__skel"></div></section>
-    <section data-kind="friends" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2><span class="hd__n">One link and they are in</span></div><div id="g-ko"><div class="skel ko__skel"></div></div><div class="gwide" id="g-wide"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div></div><div class="gsg" id="g-friends"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
+    <section class="gten" data-kind="top" aria-labelledby="g-h0"><div class="hd"><h2 id="g-h0">Start with these</h2></div><div class="gwide" id="g-ten"><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div><div class="skel gw__skel"></div></div></section>
+    <section data-kind="friends" aria-labelledby="g-h1"><div class="hd"><h2 id="g-h1">With friends</h2><span class="hd__n">One link and they are in</span></div><div class="gsg" id="g-friends"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
     <section data-kind="easy" aria-labelledby="g-h8" hidden><div class="hd"><h2 id="g-h8">No ball knowledge needed</h2></div><div class="gwide" id="g-easy"></div></section>
-    <section data-kind="picks" aria-labelledby="g-h2"><div class="hd"><h2 id="g-h2">Call your shot</h2><span class="hd__n">Free coins</span></div><div class="gsg" id="g-picks"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
-    <section data-kind="daily" aria-labelledby="g-h3" hidden><div class="hd"><h2 id="g-h3">New every day</h2></div><div class="gsg" id="g-daily"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
-    <section data-kind="live" aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Game day</h2><span class="hd__n">While it is on TV</span></div><div class="gsg" id="g-live"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
-    <section data-kind="chat" aria-labelledby="g-h6"><div class="hd"><h2 id="g-h6">For the group chat</h2><span class="hd__n">Start something</span></div><div id="g-iq"><div class="skel gw__skel"></div></div><div class="gsg" id="g-chat"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
-    <section data-kind="play" aria-labelledby="g-h4"><div class="hd"><h2 id="g-h4">One thumb</h2></div><div class="gsg" id="g-play"><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
-    <section data-kind="read" aria-labelledby="g-h7"><div class="hd"><h2 id="g-h7">The news</h2></div><div class="gsg" id="g-read"><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
+    <section data-kind="live" aria-labelledby="g-h5"><div class="hd"><h2 id="g-h5">Tonight</h2><span class="hd__n">While it is on TV</span></div><div class="gsg" id="g-live"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
+    <section data-kind="play" aria-labelledby="g-h4"><div class="hd"><h2 id="g-h4">One minute</h2><span class="hd__n">One thumb is enough</span></div><div class="gsg" id="g-play"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
+    <section data-kind="chat" aria-labelledby="g-h6"><div class="hd"><h2 id="g-h6">For the group chat</h2><span class="hd__n">Start something</span></div><div class="gsg" id="g-chat"><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div><div class="skel gs__skel"></div></div></section>
   </div>
   <nav class="garound" id="g-around" aria-label="More of Exile"></nav>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
-    <h2 id="about-h">Free sports games, all in one hall</h2>
+    <h2 id="about-h">73 games, one club</h2>
     <p class="about__p">More than 60 free games about the NFL and the NBA, some for you alone and some for the whole group chat. The daily ones change every night, so there is always something to brag about at breakfast.</p>
-    <ol class="about__s"><li><span><b>Pick one</b>Tap a sticker, or hit Surprise me and let the hall decide.</span></li><li><span><b>Play it</b>Most daily games take two minutes. No app store, no waiting.</span></li><li><span><b>Send it</b>Drop your score in the chat and see who bites.</span></li></ol>
+    <ol class="about__s"><li><span><b>Pick one</b>Tap a game, or let the dice decide.</span></li><li><span><b>Play it</b>Most take two minutes. No app store.</span></li><li><span><b>Send it</b>Drop it in the chat. See who bites.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Are the games really free?</summary><p>Yes, all of them. There is nothing to buy. Coins are free too and worth nothing.</p></details>
       <details><summary>Do I need an account?</summary><p>Not to play. The daily games run right away. Log in when you want a group, or your scores on the big ranks.</p></details>
       <details><summary>When do new games come out?</summary><p>The daily ones change at 4 am in New York, every day of the year, NFL and NBA.</p></details>
-      <details><summary>What should I start with?</summary><p>Mystery player if you like to guess. The grid if you like to think. The kick if you like to flick.</p></details>
     </div>
-    <ul class="about__l"><li><a href="/mystery">Mystery player</a></li><li><a href="/grid">Today's grid</a></li><li><a href="/knockout">Start a knockout</a></li></ul>
+    <ul class="about__l"><li><a href="/mystery">Mystery player</a></li><li><a href="/knockout">Start a knockout</a></li></ul>
   </div></section>
-  <footer class="foot2">Free to play. Coins are free and worth nothing. 18 and over.<br><a href="/me">Me</a><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
 </main>
+<footer class="foot2" data-add="Coins are free and worth nothing."></footer>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>

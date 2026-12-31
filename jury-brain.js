@@ -6,7 +6,7 @@
                                 "in" the pot is open, games are on   "none" nobody voted   "done" the round is counted
                         fin     the friends I can vote for: [{id, name, r, hits, tops, back, slept, say:"6 hits", more:"On top twice"}], what speaks for them comes from the rounds of this run
                         voted, yet   rows of those who are out: have voted, have not.   votes [{by, to}] rows, count [{r, n}] the most first: both only when the pot is open
-                        fav     row of the island's favorite or null, robbed: who would have won it without the vote, champ: who did.   tie: rows on top with the same hits right now, the favorite among them
+                        fav     row of the island's favorite or null, robbed: who would have won it without the vote, champ: who did, stolen: somebody from the island did (they had more hits than everybody who was still in).   tie: rows on top with the same hits right now, the favorite among them
                         called  my friend won it all
      JURY.order(R)      {list, open}: the votes in the order they are read. It stays open as long as it can, and it is the same on every phone. open: the last one decides it
      JURY.beg(R)        lines for somebody who needs votes. JURY.say(R) the sentences that more than one page says: {pot, fav, sub, fate, tie, called}
@@ -36,10 +36,10 @@
     const inn = r => r.was ? r.was === "in" : (g.rows || []).includes(r), F = A.filter(inn), X = A.filter(r => !inn(r)), L = run(g, b), over = b.status === "final" && !!g.counted, voted = (J.voted || []).map(by).filter(Boolean);
     const fin = F.map(r => Object.assign({id:r.id, name:nick(g, r.name), r}, speaks(r, L))).sort((x, y) => y.hits - x.hits || y.tops - x.tops || (x.name < y.name ? -1 : 1)), votes = J.open ? [] : (J.votes || []).map(([v, f]) => ({by:by(v), to:by(f)})).filter(v => v.by && v.to), N = new Map(); votes.forEach(v => N.set(v.to, (N.get(v.to) || 0) + 1));
     const R = {id:b.id + (g.id || ""), g, b, nba, me, out:!!me && !inn(me), fin, voted, yet:X.filter(r => !voted.includes(r)), n:J.open ? voted.length : votes.length, of:Math.max(J.of || X.length, voted.length), until:J.until || b.first_at, mine:J.mine ? by(J.mine) : null, votes, count:[...N].map(([r, n]) => ({r, n})).sort((x, y) => y.n - x.n || (x.r.name < y.r.name ? -1 : 1)),
-      fav:!J.open && J.fav ? by(J.fav) : null, robbed:!J.open && over && J.robbed ? by(J.robbed) : null, champ:over ? A.find(r => r.how === "win") || null : null, over, tonight:nba || /bowl/i.test(b.name || "") ? "tonight" : "this week"};
+      fav:!J.open && J.fav ? by(J.fav) : null, robbed:!J.open && over && J.robbed ? by(J.robbed) : null, champ:over ? A.find(r => r.how === "win") || null : null, stolen:over && !!g.stolen, over, tonight:nba || /bowl/i.test(b.name || "") ? "tonight" : "this week"};
     R.left = T(R.until) - now; R.soon = R.left > 0 && R.left < 2 * 36e5; R.called = !!(R.champ && R.out && R.mine === R.champ);
     /* games are on, and nobody is ahead of the favorite: that is when the vote counts */
-    const top = !R.over && !J.open ? Math.max(0, ...F.filter(r => r.picked && !r.penny).map(r => r.hits || 0)) : 0, up = top ? F.filter(r => r.picked && !r.penny && (r.hits || 0) === top) : []; R.tie = R.fav && up.length > 1 && up.includes(R.fav) ? up : null;
+    const top = !R.over && !J.open ? Math.max(0, ...F.filter(r => r.picked && !r.penny).map(r => r.hits || 0)) : 0, up = top ? F.filter(r => r.picked && !r.penny && (r.hits || 0) === top) : [], sea = b.steal ? Math.max(0, ...X.filter(r => r.picked).map(r => r.hits || 0)) : 0 /* somebody on the island has more than all of them: then no vote helps */; R.tie = R.fav && up.length > 1 && up.includes(R.fav) && sea <= top ? up : null;
     R.k = J.open ? R.out && J.can !== false ? R.mine ? "voted" : "vote" : "ask" : R.over ? "done" : !votes.length ? "none" : o.seen ? "in" : "pot"; return R;
   }
 
@@ -62,7 +62,7 @@
     w.tie = R.tie && f ? "Tied. The island is on " + (mine_ ? "your" : poss(Nn(f))) + " side." : "";
     /* the vote made the difference */
     const L = R.robbed && R.champ ? [R.robbed, R.champ] : null; w.fate = !L ? "" : (() => { const [r, c] = L, a = r.me ? "You" : Nn(r), z = c.me ? "you" : Nn(c); return a + " and " + z + " were tied. The island had voted for " + z + "."; })();
-    w.called = R.called ? R.robbed ? "You called it. Your vote did that." : "You called it." : ""; return w;
+    w.called = R.called ? R.robbed ? "You called it. Your vote did that." : "You called it." : R.stolen && R.champ && R.champ.me && R.mine ? "You voted for " + Nn(R.mine) + ". Then you took it yourself." : ""; return w;
   }
   /* ten ways to ask for a vote. Never mean about a real friend, and never about money */
   function beg(R){

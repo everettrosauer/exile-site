@@ -74,7 +74,7 @@
   /* the fight card once more, as one drawing for the picture that goes into the chat: both faces, who won stands left and wears the crown. Somebody with a photo shows up as their own little guy */
   function duel(a, b, gid, win, over){
     const NS = "http://www.w3.org/2000/svg", n = document.createElementNS(NS, "svg"), at = (s, x, y, w) => { s.setAttribute("x", x); s.setAttribute("y", y); s.setAttribute("width", w); s.setAttribute("height", w); n.append(s); }, shape = (d, f) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); p.setAttribute("fill", f); n.append(p); }, mood = v => !over ? "smug" : v > 0 ? "smug" : v < 0 ? "dead" : "hope", one = (p, v) => p.chat ? crest(gid) : STK.guy(mood(v), p.id || p.name, AR.lookOf(p) || undefined);
-    n.setAttribute("viewBox", "0 0 720 350"); shape("M46 0H410L326 350H46A46 46 0 0 1 0 304V46A46 46 0 0 1 46 0Z", "#4765F6"); shape("M410 0H674A46 46 0 0 1 720 46V304A46 46 0 0 1 674 350H326Z", win > 0 && over ? "#4A2199" : "#7B3BE4"); shape("M402 0H418L334 350H318Z", "#fff");
+    n.setAttribute("viewBox", "0 0 720 350"); shape("M46 0H410L326 350H46A46 46 0 0 1 0 304V46A46 46 0 0 1 46 0Z", "#54806b"); shape("M410 0H674A46 46 0 0 1 720 46V304A46 46 0 0 1 674 350H326Z", win > 0 && over ? "#274a3b" : "#467560"); shape("M402 0H418L334 350H318Z", "#fbf6eb");
     const y = over ? 88 : 34, k = over ? 240 : 282; at(one(a, win), 176 - k / 2, y, k); at(one(b, -win), 550 - k / 2, y, k); if (over && win) at(STK.crown(), 112, -4, 128); return n;
   }
   /* the other matchups of the week, small */
