@@ -6,6 +6,10 @@
   "use strict";
   const {h, btn, ico} = AR, {el, $} = EX, PL = window.PL = {};
   PL.LG = {nfl:"NFL", nba:"NBA"};
+  /* a gold or a light blue is too bright under cream letters: the same color as a deeper cloth */
+  const lit = c => [.2126, .7152, .0722].reduce((s, w, i) => { const v = parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) / 255; return s + w * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0);
+  PL.cloth = c => { let k = 1, x = c; while (/^#[0-9a-f]{6}$/i.test(c || "") && k > .4 && lit(x) > .206){ k -= .04; x = "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); } return x; };
+  PL.dye = (n, t, g, t2) => { AR.dye(n, t, g, t2); n.style.setProperty("--c1", PL.cloth(ART.team(t || "", g).c1)); if (t2 !== undefined) n.style.setProperty("--d1", PL.cloth(ART.team(t2 || "", g).c1)); return n; };
 
   /* ---------- words and numbers ---------- */
   const UNIT = PL.UNIT = {"PASS YDS":"pass yards", "PASS TD":"TD passes", "RUSH YDS":"rush yards", "RUSH TD":"rush TDs", "REC YDS":"rec yards", "REC":"catches", "REC TD":"TD catches", TGT:"targets", TKL:"tackles", SACK:"sacks", INT:"picks", FG:"field goals", PUNTS:"punts", "KICK PTS":"kicking points", XP:"extra points", GP:"games", PTS:"points", REB:"rebounds", AST:"assists", "3PM":"threes", STL:"steals", BLK:"blocks", MIN:"minutes"};
@@ -32,7 +36,7 @@
   /* ---------- the small jersey card ---------- */
   PL.stat = p => p.v1 && p.k1 ? h("span", "pc__v", el("b", null, PL.n(p.v1)), el("small", null, PL.unit(p.k1, p.v1))) : h("span", "pc__v pc__v--no", el("small", null, "No stats yet"));
   PL.card = (p, o) => {
-    o = o || {}; const a = el("a", "pc"), x = PL.st(p.st); a.href = PL.url(p); AR.dye(a, p.t, p.g);
+    o = o || {}; const a = el("a", "pc"), x = PL.st(p.st); a.href = PL.url(p); PL.dye(a, p.t, p.g);
     const top = h("span", "pc__a", ART.jersey(p.t, p.num, p.g), x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.s) : null, o.ball ? h("span", "pc__b", STK.ball(p.g)) : null); top.dataset.t = p.t;
     a.append(top, h("span", "pc__in", el("span", "pc__f", p.first || " "), AR.big("pc__n", p.last), el("span", "pc__p", p.sub || [p.pos, p.t].filter(Boolean).join(" · ")), PL.stat(p)));
     return AR.spoken(a, p.name + ", " + [p.pos, ART.team(p.t, p.g).nick, p.num ? "number " + p.num : ""].filter(Boolean).join(", ") + (x ? ". " + x.words : "") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : ""));
@@ -77,7 +81,7 @@
 
   /* the standings of a list of teams, one row a team */
   PL.row = (t, g, o) => {
-    o = o || {}; const a = h("a", "tr" + (o.me ? " is-me" : "")); a.href = PL.teamUrl(t.t, g); AR.dye(a, t.t, g); if (o.me) a.setAttribute("aria-current", "true");
+    o = o || {}; const a = h("a", "tr" + (o.me ? " is-me" : "")); a.href = PL.teamUrl(t.t, g); PL.dye(a, t.t, g); if (o.me) a.setAttribute("aria-current", "true");
     a.append(el("span", "tr__k", String(o.k)), h("span", "tr__m", ART.mark(t.t, g)), h("span", "tr__t", el("b", null, t.nick), el("small", null, o.small || t.fate || t.city)), el("span", "tr__r", t.w + "-" + t.l + (t.d ? "-" + t.d : "")), el("span", "tr__s" + (/^W/.test(t.streak) ? " is-w" : ""), /^[WL]\d/.test(t.streak || "") ? t.streak : ""));
     return AR.spoken(a, o.k + ". " + t.name + ", " + AR.plural(t.w, "win") + ", " + AR.plural(t.l, "loss", "losses") + (t.fate ? ". " + t.fate : ""));
   };
@@ -117,14 +121,14 @@
   const fan = men => AR.fill("pl-fan", ...[men[1], men[0], men[2]].filter(Boolean).map(p => ART.jersey(p.t, p.num, p.g))), fanT = teams => { const top = teams.slice().sort((a, b) => b.pct - a.pct); AR.fill("pl-fan", ...[top[1], top[0], top[2]].filter(Boolean).map((t, i) => ART.mark(t.t, S.g, i === 2))); };
 
   /* every team in a row: tap one for its page */
-  const rail = () => { const all = ART.all[S.g].slice().sort((a, b) => ART.team(a, S.g).city.localeCompare(ART.team(b, S.g).city) || a.localeCompare(b)); $("pl-rail").replaceChildren(...all.map(t => { const c = ART.team(t, S.g), a = h("a", "tm", h("span", "tm__m", ART.mark(t, S.g)), el("b", null, t)); a.href = PL.teamUrl(t, S.g); a.title = c.city + " " + c.nick; return AR.dye(AR.spoken(a, a.title), t, S.g); })); $("pl-rail").scrollLeft = 0; PL.arrows($("pl-teams").querySelector(".hd"), $("pl-rail")); };
+  const rail = () => { const all = ART.all[S.g].slice().sort((a, b) => ART.team(a, S.g).city.localeCompare(ART.team(b, S.g).city) || a.localeCompare(b)); $("pl-rail").replaceChildren(...all.map(t => { const c = ART.team(t, S.g), a = h("a", "tm clubt" + (c.nick.length > 9 ? " is-long" : ""), h("span", "tm__m clubt__m", ART.mark(t, S.g)), el("b", null, c.nick)); a.href = PL.teamUrl(t, S.g); a.title = c.city + " " + c.nick; return PL.dye(AR.spoken(a, a.title), t, S.g); })); $("pl-rail").scrollLeft = 0; PL.arrows($("pl-teams").querySelector(".hd"), $("pl-rail")); };
 
   /* the ten biggest names, as cards somebody would want to own */
   const face = (p, i) => {                    /* with no place (i is null) the corner says his position: the one man a search found */
     const lone = i === null, corner = lone ? (p.pos.length < 3 ? p.pos : "") : String(i + 1);
     const c = ART.team(p.t, p.g), x = PL.st(p.st), art = h("span", "fc__a", h("span", "fc__j", ART.jersey(p.t, p.num, p.g))), foil = el("span", "fc__foil"); art.dataset.t = p.t; foil.setAttribute("aria-hidden", "true");
     const a = h("a", "fc" + (i === 0 ? " is-one" : ""), art, corner ? el("span", "fc__k" + (lone ? " fc__k--pos" : ""), corner) : null, x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.words) : null, h("span", "fc__in", el("span", "fc__f", p.first), AR.big("fc__n", p.last), h("span", "fc__r", h("span", "fc__m", ART.mark(p.t, p.g)), h("span", "fc__v", p.v1 ? el("b", null, PL.n(p.v1)) : null, el("small", null, p.v1 ? PL.unit(p.k1, p.v1) : "No stats yet")))), foil);
-    a.href = PL.url(p); AR.dye(a, p.t, p.g); a.style.setProperty("--i", i || 0); AR.spoken(a, (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); AR.tilt(a); return a;
+    a.href = PL.url(p); PL.dye(a, p.t, p.g); a.style.setProperty("--i", i || 0); AR.spoken(a, (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); AR.tilt(a); return a;
   };
 
   /* the leaders: three jerseys on steps, and all ten in a pop out */
@@ -134,7 +138,7 @@
     const all = btn("Top ten", "pod__all", () => ten(c, g)); all.setAttribute("aria-label", "Top ten, " + c.label); all.append(ico("next"));
     return h("article", "pan pod", h("div", "pod__h", h("h3", null, c.label), all), h("div", "pod__in", man(c.rows[1], 2), man(c.rows[0], 1), man(c.rows[2], 3)));
   };
-  const ten = (c, g) => { const top = Math.max(1e-9, ...c.rows.map(r => Number(r.v) || 0)); AR.sheet(c.label, el("p", "sub", (g === "nba" ? "Best in the NBA, a game." : "Best in the NFL, this season.")), h("ol", "tenl", ...c.rows.map((r, i) => { const a = h("a", "tl", el("span", "tl__k", String(i + 1)), h("span", "tl__j", ART.jersey(r.t, r.num, g)), h("span", "tl__t", el("b", null, r.name), h("span", "tl__b", el("i"))), el("span", "tl__v", PL.n(r.v))); a.href = PL.url({id:r.id, g}); AR.dye(a, r.t, g); a.querySelector(".tl__b i").style.width = Math.max(4, r.v / top * 100) + "%"; return h("li", null, a); }))); };
+  const ten = (c, g) => { const top = Math.max(1e-9, ...c.rows.map(r => Number(r.v) || 0)); AR.sheet(c.label, el("p", "sub", (g === "nba" ? "Best in the NBA, a game." : "Best in the NFL, this season.")), h("ol", "tenl", ...c.rows.map((r, i) => { const a = h("a", "tl", el("span", "tl__k", String(i + 1)), h("span", "tl__j", ART.jersey(r.t, r.num, g)), h("span", "tl__t", el("b", null, r.name), h("span", "tl__b", el("i"))), el("span", "tl__v", PL.n(r.v))); a.href = PL.url({id:r.id, g}); PL.dye(a, r.t, g); a.querySelector(".tl__b i").style.width = Math.max(4, r.v / top * 100) + "%"; return h("li", null, a); }))); };
 
   /* everybody: chips, a sort, the grid */
   let stop = null, turn = 0; const SORT = {fame:(a, b) => a.i - b.i, name:(a, b) => a.last.localeCompare(b.last) || a.first.localeCompare(b.first), num:(a, b) => (a.num === "" ? 200 : Number(a.num) - (a.num === "00" ? .5 : 0)) - (b.num === "" ? 200 : Number(b.num) - (b.num === "00" ? .5 : 0)) || a.i - b.i};
@@ -154,7 +158,7 @@
   /* today's argument: two big names who do the same job, the same two for everybody all day. A tap settles it */
   const argue = men => {
     const g = S.g, dice = AR.rng("argue " + g + " " + AR.day()), top = men.filter(p => p.v1 && p.num && !/^(K|P|LS|OT|OL)$/.test(p.pos) && (g === "nba" || !/^(G|C)$/.test(p.pos))).slice(0, 44), a = top[Math.floor(dice() * Math.min(30, top.length))], pal = a ? top.filter(p => p !== a && p.pos === a.pos && p.t !== a.t && p.k1 === a.k1).sort((x, y) => Math.abs(x.i - a.i) - Math.abs(y.i - a.i)).slice(0, 4) : [], b = pal[Math.floor(dice() * pal.length)], n = $("pl-vs"); n.hidden = !b; if (!b) return;
-    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); AR.spoken(n, "Today's argument. " + a.name + " or " + b.name + "? Settle it"); AR.dye(n, a.t, g, b.t);
+    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); AR.spoken(n, "Today's argument. " + a.name + " or " + b.name + "? Settle it"); PL.dye(n, a.t, g, b.t);
   };
   const mine = men => { const ids = new Set(PL.stars("stars").filter(x => x.league === S.g).map(x => String(x.id))), list = men.filter(p => ids.has(p.id)); AR.fill("pl-stars", ...(list.length ? [h("div", "hd hd--first", el("h2", null, "You follow"), el("span", "pl-note n", String(list.length))), h("div", "rail pcs", ...list.map(p => PL.card(p)))] : [])); };
 
@@ -187,7 +191,7 @@
     const R = [reel(12, p => ART.mark(p.t, p.g)), reel(19, p => ART.jersey(p.t, p.num, p.g)), reel(26, p => el("b", null, p.pos))], art = h("div", "slot kart", h("span", "slot__lamps", ...Array.from({length:9}, (_, i) => { const n = el("i"); n.style.setProperty("--i", i); return n; })), h("span", "slot__in", ...R.map(r => r.w)), el("i", "slot__line")); art.setAttribute("aria-hidden", "true");
     const name = h("div", "slot__n", el("span", "slot__q", "Who is it going to be?")), go = PL.link("See his card", "btn is-go btn--loud", PL.url(man)), again = btn("Spin again", "btn btn--ghost", spin), acts = h("div", "slot__go", go, again); go.hidden = true; again.disabled = true; name.setAttribute("role", "status");
     AR.sheet("Random player", art, name, acts);
-    const land = () => { AR.dye(art, man.t, man.g); art.classList.add("is-done"); const c = ART.team(man.t, man.g); name.replaceChildren(el("span", "slot__f", man.first), AR.big("slot__l", man.last), el("span", "slot__t", [man.pos, "number " + man.num, c.city + " " + c.nick].join(", "))); go.hidden = false; again.disabled = false; go.focus({preventScroll:true}); AR.confetti(70); AR.buzz([14, 30, 40]); };
+    const land = () => { PL.dye(art, man.t, man.g); art.classList.add("is-done"); const c = ART.team(man.t, man.g); name.replaceChildren(el("span", "slot__f", man.first), AR.big("slot__l", man.last), el("span", "slot__t", [man.pos, "number " + man.num, c.city + " " + c.nick].join(", "))); go.hidden = false; again.disabled = false; go.focus({preventScroll:true}); AR.confetti(70); AR.buzz([14, 30, 40]); };
     if (AR.CALM.matches || !art.animate){ R.forEach(r => { r.s.style.transform = "translateY(" + -r.n * H + "px)"; }); land(); return; }
     await Promise.all(R.map((r, i) => { const a = r.s.animate([{transform:"translateY(0)"}, {transform:"translateY(" + (-r.n * H - 14) + "px)", offset:.86}, {transform:"translateY(" + -r.n * H + "px)"}], {duration:1150 + i * 620, easing:"cubic-bezier(.16,.66,.3,1)", fill:"forwards"}); return a.finished.then(() => { r.w.classList.add("is-in"); AR.buzz(16); }).catch(() => {}); }));
     if (art.isConnected) land();

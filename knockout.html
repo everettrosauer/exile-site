@@ -7,12 +7,12 @@
 <title>Free survivor pool with friends, NFL and NBA | Exile</title>
 <meta name="description" content="A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.">
 <link rel="canonical" href="https://www.joinexile.com/knockout">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Pick 3. Don't get exiled.">
 <meta property="og:description" content="Three free picks on real NFL and NBA lines. The worst scores in your group go home. Last one left wins.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/knockout.jpg?v=1">
-<meta property="og:image:alt" content="Jerseys stand on two cliffs while a scared player falls into the red pit between them, with the words Pick 3. Don't get exiled.">
+<meta property="og:image" content="https://www.joinexile.com/og/knockout.jpg?v=2">
+<meta property="og:image:alt" content="Jerseys stand on two cliffs while a scared player falls into the gap between them, under the words Pick 3. Don't get exiled.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,9 +32,9 @@ var q=new URLSearchParams(location.search),had=function(k){return JSON.parse(loc
 if(c){k=JSON.stringify(Object.assign(l==="nba"?{action:"load",sport:"nba",code:c}:{action:"load",code:c},/^[a-z2-9]{5}$/.test(q.get("b")||"")?{b:q.get("b")}:{}));p=fetch("https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1",{method:"POST",headers:{"Content-Type":"application/json",apikey:"sb_publishable_oVHFGG3GlPmlSsQB_kwXAw_SFSaccyR"},body:k})}
 else if(!had("ko_group")&&!sessionStorage.getItem("exile_far")){k="a=board&league="+l;p=fetch("/api/sports?"+k)}
 if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
-<link rel="preload" href="/fonts/saira-latin-900-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/saira-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
@@ -44,7 +44,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <link rel="stylesheet" href="/stakes.css">
 <link rel="stylesheet" href="/table.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/knockout#app","name":"Knockout by Exile","url":"https://www.joinexile.com/knockout","description":"A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/knockout.jpg?v=1","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/knockout#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Knockout","item":"https://www.joinexile.com/knockout"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/knockout#app","name":"Knockout by Exile","url":"https://www.joinexile.com/knockout","description":"A free survivor pool for friends. Everybody picks 3 real over or under lines, the worst scores get exiled, the best one in exile comes back. NFL and NBA.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/knockout.jpg?v=2","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/knockout#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Knockout","item":"https://www.joinexile.com/knockout"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -69,12 +69,12 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 
 <main id="main" class="ar-main ko has-fi">
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:190px;height:54px"></div></div><button class="btn btn--ghost btn--small" type="button" id="k-how">How it works</button></div>
   <div id="k-wait" role="status" aria-label="One sec">
-    <div class="fight kfi0" aria-hidden="true"></div><script>(function(){var d=document,m=d.getElementById("main"),q=location.search,c=/[?&]code\b/.test(q),s=/[?&]start\b/.test(q),g=function(k){try{return localStorage.getItem("exile_ko_"+k)}catch(e){}},v=g("view"),k=!s&&(v?/deck/.test(v):innerWidth<700&&!g("mine")&&!g("mine_nba")&&!g("guest")&&!g("guest_nba"));if(k||c||s||/has-acct/.test(d.documentElement.className)){d.querySelector(".kfi0").remove();m.classList.remove("has-fi")}if(k){m.classList.add("is-dk0");if(c)m.classList.add("is-in0")}})()</script>
     <span class="skel kin0"></span>
     <p class="ko__h" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p>
-    <span class="skel" style="width:72%;height:20px;margin:16px 0 34px"></span>
+    <span class="skel kosub"></span>
+    <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:178px;height:48px"></div></div><button class="howb" type="button" id="k-how">How it works</button></div>
+    <div class="fight kfi0" aria-hidden="true"></div><script>(function(){var d=document,m=d.getElementById("main"),q=location.search,c=/[?&]code\b/.test(q),s=/[?&]start\b/.test(q),g=function(k){try{return localStorage.getItem("exile_ko_"+k)}catch(e){}},v=g("view"),k=!s&&(v?/deck/.test(v):innerWidth<700&&!g("mine")&&!g("mine_nba")&&!g("guest")&&!g("guest_nba"));if(k||c||s||/has-acct/.test(d.documentElement.className)){d.querySelector(".kfi0").remove();m.classList.remove("has-fi")}if(k){m.classList.add("is-dk0");if(c)m.classList.add("is-in0")}})()</script>
     <div class="kgrid ktap" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
     <div class="dk dk0" aria-hidden="true"><div class="dk__pile"><span class="skel"></span></div><div class="dk__go"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
   </div>
@@ -110,7 +110,6 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
     </div>
     <section id="k-demo" hidden></section>
     <section id="k-next" hidden></section>
-    <p class="foot2" id="k-fine">Free. No prizes, no entry fee, nothing to bet. Lines are close to a coin flip and are set once for everybody.</p>
   </div>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">A survivor pool where the losers can come back</h2>
@@ -118,7 +117,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
     <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. Forgot to pick? Penny picks for you, once.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Is this a normal survivor pool?</summary><p>Same thrill, other rules. You don't pick one team to win and you never run out of teams. You pick three lines, and only the worst scores in your group go.</p></details>
-      <details><summary>What happens if I get exiled?</summary><p>You keep picking from the island. The best score down there gets back in.</p></details>
+      <details><summary>What happens if I get exiled?</summary><p>You keep picking from the island. The best score down there gets back in, and in the last round the island can steal the crown.</p></details>
       <details><summary>What if there is a tie?</summary><p>Everybody guesses the total points of the last game. The closest guess stays.</p></details>
       <details><summary>How often do we play?</summary><p>NFL once a week. NBA on Monday, Wednesday, Friday and Sunday, with a winner every week.</p></details>
       <details><summary>Does it cost anything?</summary><p>No. No entry fee, no prizes, nothing to bet.</p></details>
@@ -126,6 +125,7 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
     <ul class="about__l"><li><a href="/how">See it in 20 seconds</a></li><li><a href="/bracket">Playoff bracket</a></li><li><a href="/wheel">Punishment wheel</a></li></ul>
   </div></section>
 </main>
+<footer class="foot2" data-add="Lines are close to a coin flip and are set once for everybody."></footer>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>

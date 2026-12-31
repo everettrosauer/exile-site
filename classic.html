@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>@view-transition{navigation:auto}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Exile | Fantasy for your bets. Up to three picks a week against your friends</title>
 <meta name="description" content="A private league for you and your friends. Up to three picks a week from real slips. Every pick scores 0 to 100 and the money on it never matters. Built for the NFL playoffs. Free, no prizes.">
 <meta property="og:title" content="Exile | Fantasy for your bets">
 <meta property="og:description" content="Up to three picks a week. Screenshot your slips. Beat your friends on points, not money.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/classic">
-<meta property="og:image" content="https://www.joinexile.com/og.png?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og.png?v=4">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#D3DEFF">
+<meta name="theme-color" content="#183A2C">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://www.joinexile.com/classic">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
@@ -21,14 +22,19 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preload" href="/fonts/sora.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");var t=new URLSearchParams(location.search).get("theme");if(t==="night"||t==="day")localStorage.setItem("exile_theme",t);if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);</script>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
+<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");var t=new URLSearchParams(location.search).get("theme");if(t==="night"||t==="day")localStorage.setItem("exile_theme",t);if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/league-night.css">
 <link rel="stylesheet" href="/home.css">
 </head>
-<body>
+<body class="ar ln">
 <a class="skip" href="#top">Skip to the page</a>
+<div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
@@ -230,22 +236,8 @@
 </section>
 
 </main>
+<footer class="foot2" data-add="Not a sportsbook. If betting stops being fun: 1-800-GAMBLER."></footer>
 
-<footer>
-  <div class="foot">
-    <div><a class="wordmark" href="/">Exile</a></div>
-    <div>
-      <ul class="foot__links">
-        <li><a href="/rules">How it works</a></li>
-        <li><a href="/privacy">Privacy</a></li>
-        <li><a href="/terms">Terms</a></li>
-      </ul>
-      <p><b>Exile is a free game. No money is wagered here. If betting stops being fun: 1-800-GAMBLER.</b></p>
-      <p>Exile is not a sportsbook. It takes no bets, holds no money and gives no prizes or advice. Sportsbook slips are for people 21 and over.</p>
-      <p>Contact: <span data-contact="Exile"><a href="mailto:hello@joinexile.com">hello@joinexile.com</a></span>. &copy; 2026 Exile.</p>
-    </div>
-  </div>
-</footer>
 
 <!-- Popups. One per question. -->
 <dialog class="pop" id="p-how" aria-labelledby="p-how-t"><div class="pop__in">

@@ -12,7 +12,7 @@
 
   /* ---------- crests ---------- */
   const {quest:Q, bang, crest} = RV;
-  const flag = () => svg("0 0 60 78", "rv-flag", '<path d="M10 4V76" stroke="#0A1440" stroke-width="10" stroke-linecap="round"/><path d="M10 4V76" stroke="#E0A566" stroke-width="5" stroke-linecap="round"/><path class="rv-flag__c" d="M13 7Q26 0 36 7T57 6V35Q46 42 36 35T13 36Z" fill="#fff" stroke="#0A1440" stroke-width="4.500" stroke-linejoin="round"/>');
+  const flag = () => svg("0 0 60 78", "rv-flag", '<path d="M10 4V76" stroke="#0b1d15" stroke-width="10" stroke-linecap="round"/><path d="M10 4V76" stroke="#c3a779" stroke-width="5" stroke-linecap="round"/><path class="rv-flag__c" d="M13 7Q26 0 36 7T57 6V35Q46 42 36 35T13 36Z" fill="#fbf6eb" stroke="#0b1d15" stroke-width="4.500" stroke-linejoin="round"/>');
   /* both of them in one picture, for the chat */
   function duo(a, b, sad){
     const s = svg("0 0 320 160", "rv-duo", ""), at = (n, x, y, w, r, more) => { n.setAttribute("x", 0); n.setAttribute("y", 0); n.setAttribute("width", w); n.setAttribute("height", w); const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("transform", `translate(${x} ${y}) rotate(${r} ${w / 2} ${w / 2})`); if (more) g.setAttribute("opacity", more); g.append(n); s.append(g); };

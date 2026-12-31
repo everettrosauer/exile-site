@@ -28,8 +28,10 @@
 
   /* ---------- how many go home: the same two lines as cut() and backs() in functions/knockout/logic.ts ---------- */
   const backs = n => n < 1 ? 0 : Math.max(1, Math.round(n / 10)), cut = (n, back) => n < 2 ? 0 : Math.min(n - 1, Math.max(1, Math.ceil(n * .3 - .5)) + (n >= 4 ? back || 0 : 0));
-  /* one round further, when everybody picks */
-  const next = (n, x) => { const b = backs(x), left = n - cut(n, b) + b; return {left, out:n + x - left}; };
+  /* since the round whose first game is after this moment, nobody extra goes home for the one who comes back (STEAL_FROM in there: the island can steal the crown, too) */
+  const FREE = T("2026-12-31T12:00:00Z");
+  /* one round further, when everybody picks. first: when that round starts */
+  const next = (n, x, first) => { const b = backs(x), left = n - cut(n, T(first) > FREE ? 0 : b) + b; return {left, out:n + x - left}; };
 
   /* ---------- the NBA: a run is one week, Monday, Wednesday, Friday and Sunday, the board is up from 10 am in New York ---------- */
   const plus = (d, n) => new Date(T(d + "T12:00:00Z") + n * DAY).toISOString().slice(0, 10), dow = d => new Date(d + "T12:00:00Z").getUTCDay(), monday = d => plus(d, -((dow(d) + 6) % 7)), WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -60,7 +62,7 @@
       if (all_ < 2 || s.st === "done") return;
       if (s.st === "now" && told){ fresh = !!s.win; if (fresh){ n = all_; x = 0; } return; }
       if (s.fresh){ n = all_; x = 0; fresh = false; } if (s.end){ s.about = 1; fresh = true; return; }
-      const q = next(n, x); s.about = q.left; if (q.left < 2){ fresh = true; } else { n = q.left; x = q.out; }      /* a small group may have its winner before the last round: then the next one starts with everybody */
+      const q = next(n, x, s.first); s.about = q.left; if (q.left < 2){ fresh = true; } else { n = q.left; x = q.out; }      /* a small group may have its winner before the last round: then the next one starts with everybody */
     });
     const over = lg === "nfl" && t > T(SB.last) + GAME, gi = S.findIndex(s => s.big), gate = lg === "nfl" ? {i:gi, up:t >= T(WC.opens), past:i >= gi, first:WC.first, opens:WC.opens} : null;
     return {lg, S, at:i, gate, g, b, inn, out, me, meIn:!!me && inn.includes(me), told, hush, over, players:all_, live:!!b && b.status !== "final" && t >= T(b.first_at)};
@@ -84,5 +86,5 @@
     return now < T(WC.first) ? "On " + long(WC.first, zone) + " everybody starts fresh." : "";
   }
 
-  const ROAD = Object.assign(root.ROAD || {}, {WAY, WC, SB, read, big, hurry, after, late, day, long, wd, cut, backs, next, one, count, nyDay}); root.ROAD = ROAD; if (typeof module !== "undefined" && module.exports) module.exports = ROAD;
+  const ROAD = Object.assign(root.ROAD || {}, {WAY, WC, SB, read, big, hurry, after, late, day, long, wd, cut, backs, next, one, count, nyDay, FREE}); root.ROAD = ROAD; if (typeof module !== "undefined" && module.exports) module.exports = ROAD;
 })(typeof window !== "undefined" ? window : globalThis);

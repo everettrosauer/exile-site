@@ -14,7 +14,7 @@
   const wait = ms => new Promise(ok => setTimeout(ok, CALM.matches ? 0 : ms)), pick = list => list[Math.floor(Math.random() * list.length)];
   const draw = (box, cls, html) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.innerHTML = html; return s; };      /* only ever our own drawings, never words from outside */
   const bulb = on => draw("0 0 64 76", "bulb" + (on ? " is-on" : ""), '<path class="bulb__g" d="M32 4C17 4 6 15 6 30c0 10 5 16 10 22 3 4 4 6 4 10h24c0-4 1-6 4-10 5-6 10-12 10-22C58 15 47 4 32 4z"/><path class="bulb__w" d="M23 33l5 7 4-6 4 6 5-7M28 41v20M36 41v20"/><path class="bulb__b" d="M20 62h24v4a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z"/><path class="bulb__s" d="M14 29c0-9 6-15 14-17"/>');
-  const calendar = () => draw("0 0 80 80", "mcal", '<rect x="8" y="14" width="64" height="58" rx="13" fill="#EAF0FF" stroke="#0A1440" stroke-width="5"/><path d="M8 34V27a13 13 0 0 1 13-13h38a13 13 0 0 1 13 13v7z" fill="#7A4DF0" stroke="#0A1440" stroke-width="5"/><path d="M25 7v13M55 7v13" stroke="#0A1440" stroke-width="10" stroke-linecap="round"/><path d="M25 8v11M55 8v11" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M24 46h7M37 46h7M50 46h7M24 59h7M37 59h7" stroke="#3C57F3" stroke-width="6" stroke-linecap="round"/><path d="M49 58l4 4 8-9" fill="none" stroke="#16B978" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>');
+  const calendar = () => draw("0 0 80 80", "mcal", '<rect x="8" y="14" width="64" height="58" rx="13" fill="#eee8da" stroke="#0b1d15" stroke-width="5"/><path d="M8 34V27a13 13 0 0 1 13-13h38a13 13 0 0 1 13 13v7z" fill="#507e69" stroke="#0b1d15" stroke-width="5"/><path d="M25 7v13M55 7v13" stroke="#0b1d15" stroke-width="10" stroke-linecap="round"/><path d="M25 8v11M55 8v11" stroke="#fbf6eb" stroke-width="4" stroke-linecap="round"/><path d="M24 46h7M37 46h7M50 46h7M24 59h7M37 59h7" stroke="#487762" stroke-width="6" stroke-linecap="round"/><path d="M49 58l4 4 8-9" fill="none" stroke="#59aa7f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>');
   let S = null, turn = 0;
 
   /* ---------- who is it ---------- */
@@ -107,7 +107,7 @@
   const no = n => { if (!n || CALM.matches) return; n.classList.remove("is-no"); void n.offsetWidth; n.classList.add("is-no"); setTimeout(() => n.classList.remove("is-no"), 420); };
 
   /* ---------- the stage ---------- */
-  const GHOST = {nfl:{k:"", league:"nfl", chest:"", c1:"#27306E", c2:"#161D4C", c3:"#4A58B0", n:"#FFFFFF", o:"#0A0F33", g:"#B9A6FF", cut:"band"}, nba:{k:"", league:"nba", chest:"", c1:"#27306E", c2:"#161D4C", c3:"#4A58B0", n:"#FFFFFF", o:"#0A0F33", g:"#B9A6FF", cut:"panel", neck:"vee"}};
+  const GHOST = {nfl:{k:"", league:"nfl", chest:"", c1:"#253c31", c2:"#14261e", c3:"#4a6759", n:"#fbf6eb", o:"#071710", g:"#9cb9ab", cut:"band"}, nba:{k:"", league:"nba", chest:"", c1:"#253c31", c2:"#14261e", c3:"#4a6759", n:"#fbf6eb", o:"#071710", g:"#9cb9ab", cut:"panel", neck:"vee"}};
   const WHERE = {G:"Guard", F:"Forward", C:"Center"}, spot = (p, r) => { p.textContent = S.league === "nba" ? WHERE[r.pos] || r.pos : r.pos; p.classList.toggle("is-w", p.textContent.length > 3); }, split = w => w.replace(/^(South|North)(east|west)$/, "$1 $2"), tail = r => String(r.last || r.name).replace(/ (Jr\.?|Sr\.?|I{2,3}|IV|V)$/, "");
   function front(team, num){
     const c = team ? ART.team(team, S.league) : GHOST[S.league], s = ART.jersey(c, num, S.league); if (num !== "") return s;
@@ -201,7 +201,7 @@
     const mine = Object.entries(box().g).filter(([k, v]) => k.startsWith(S.league + " ") && v.g.length).sort((a, b) => b[1].at - a[1].at)[0], first = mine && S.rows.find(r => r.id === mine[1].g[0]), three = first ? [first] : []; AR.shuffle(S.rows.slice(0, 24)).forEach(r => { if (three.length < 3 && three.every(x => x.t !== r.t)) three.push(r); });
     return h("div", "starts", ...three.map(r => name(r, "Start with ")));
   }
-  const name = (r, say) => { const b = btn("", "starts__b", () => guess(r)), w = Math.max(...tail(r).split(/[ -]/).map(x => x.length)); if (w > 11) b.classList.add("is-bare"); b.append(ART.jersey(r.t, r.num, S.league), el("span", w > 11 ? "is-xl" : w > 8 ? "is-l" : null, tail(r))); b.setAttribute("aria-label", (typeof say === "string" ? say : "") + r.name); return b; };
+  const name = (r, say) => { const b = btn("", "starts__b", () => guess(r)), w = Math.max(...tail(r).split(/[ -]/).map(x => x.length)); if (w > 9) b.classList.add("is-bare"); b.append(ART.jersey(r.t, r.num, S.league), el("span", w > 9 ? "is-xl" : w > 6 ? "is-l" : null, tail(r))); b.setAttribute("aria-label", (typeof say === "string" ? say : "") + r.name); return b; };
 
   /* After a guess three names again, so nobody has to type to go on: one who fits everything that is known by now, and two who break it somewhere. As soon as three or fewer of the big names are left he is one of the three, and
      from then on nobody new comes in: a wrong one leaves two. Thrown from the day and the guesses, whoever guesses the same gets the same, also after a reload */
@@ -235,7 +235,7 @@
   const toStage = () => { if (innerWidth < 900) scrollTo({top:Math.max(0, scrollY + $("my-stage").getBoundingClientRect().top - 84), behavior:CALM.matches ? "auto" : "smooth"}); };
   async function finale(paid){
     const me = S, side = $("my-side"); side.classList.add("is-over"); guy(); toStage(); await reveal(true); if (S !== me) return; const n = S.ids.length;
-    if (S.won){ const c = ART.team(S.man.t, S.league); AR.confetti(170, [c.c1, c.c2, c.c3, "#FFFFFF", "#EAF0FF", "#45E7A2"]); AR.buzz([20, 40, 20, 40, 60]); } else { AR.buzz([80]); } if (AR.snd) AR.snd(S.won ? "win" : "lose");
+    if (S.won){ const c = ART.team(S.man.t, S.league); AR.confetti(170, [c.c1, c.c2, c.c3, "#fbf6eb", "#eee8da", "#7bd5a7"]); AR.buzz([20, 40, 20, 40, 60]); } else { AR.buzz([80]); } if (AR.snd) AR.snd(S.won ? "win" : "lose");
     if (!CALM.matches){ const s = S.won ? h("div", "stage__shout is-won", el("b", null, n === 1 ? "First try" : n < 4 ? "Too easy" : n < 7 ? "Got him" : "Barely")) : h("div", "stage__shout", STK.stamp("Exiled")); $("my-stage").append(s); await wait(S.won ? 1250 : 1500); s.classList.add("is-off"); setTimeout(() => s.remove(), 260); } if (S !== me) return;
     over(true, await paid);
   }
@@ -349,7 +349,7 @@
   async function elsewhere(s){ try { const me = await AR.arcade("me"), d = me && me.day === s.day && me.today && me.today.mystery && me.today.mystery[s.league]; if (!d || !Array.isArray(d.guesses) || S !== s || s.done) return; adopt(d.guesses, d.hints, d.won ? 1 : 0); S.done = true; S.won = !!d.won; save({p:1}); scene(); await reveal(false); over(false, null); } catch (_) {} }
 
   const S0 = {me:"x"};
-  const tools = [["cal", "Old ones", () => S && oldOnes()], ["info", "How it works", how]].map(([k, t, fn]) => { const b = btn("", "my__tool", fn); b.append(ico(k)); b.setAttribute("aria-label", t); b.title = t; return b; }); fill("my-tools", ...tools);
+  const tools = [["cal", "Old ones", () => S && oldOnes()], ["info", "How it works", how]].map(([k, t, fn]) => { const b = btn("", "my__tool" + (k === "info" ? " howb" : ""), fn); b.append(ico(k)); b.setAttribute("aria-label", t); b.title = t; return b; }); fill("my-tools", ...tools);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.mode === "day" && S.day !== AR.day() && (S.done || !S.ids.length)) start(); });
   EX.me().then(u => { if (u){ S0.me = u.id; if (S){ S.me = u.id; const g = $("my-guy"); if (g){ g.dataset.m = ""; guy(); } } } }).catch(() => {}); start();
 })();

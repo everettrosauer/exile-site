@@ -48,7 +48,7 @@
   const {h, btn, btnIco, ico} = AR, el = EX.el, ua = navigator.userAgent || "", IOS = /iphone|ipad|ipod/i.test(ua), REAL = IOS ? "Safari" : /android/i.test(ua) ? "Chrome" : "your browser";
   const HOST = ([[/instagram/i, "Instagram"], [/tiktok|musical_ly|bytedance/i, "TikTok"], [/fban|fbav|fb_iab/i, "Facebook"], [/snapchat/i, "Snapchat"]].find(x => x[0].test(ua)) || [])[1] || "";
   /* a white shirt: on this blue it is the brightest thing in the room */
-  const SHIRT = {k:"SEAT", league:"nfl", city:"", nick:"", chest:"", c1:"#F3F6FF", c2:"#2C46EC", c3:"#FF5A41", n:"#1B2FB8", o:"#FFFFFF", g:"#A9BAFF", cut:"band", h:"#F3F6FF", m:"#2C46EC", s1:"#2C46EC", s2:"#FF5A41"};
+  const SHIRT = {k:"SEAT", league:"nfl", city:"", nick:"", chest:"", c1:"#f4eedf", c2:"#3b6c56", c3:"#da715e", n:"#26503e", o:"#fbf6eb", g:"#bdb7aa", cut:"band", h:"#f4eedf", m:"#3b6c56", s1:"#3b6c56", s2:"#da715e"};
   const shirt = (name, no, nba) => ART.jersey(SHIRT, String(no), nba ? "nba" : "nfl", (first(name) || "You").toUpperCase().slice(0, 12)), num = g => Math.max(1, Math.min(99, g || 1));
 
   async function take(){      /* the login itself. x.seat says how it failed: full (too many new ones from one Wi-Fi), off (it was switched off again), net */
@@ -87,7 +87,7 @@
 
   /* ---------- a number on the seat ---------- */
   function keep(o){
-    o = o || {}; css(); const n = AR.store.get("ko_name") || (read("seat") || {}).n || "", was = (user() || {}).id, form = el("form"), st = AR.status(), ph = AR.phoneBits(false, null, true), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), art = h("div", "kart seat__a seat__a--k", el("i", "seat__l"), h("span", "seat__j", shirt(n, num(o.no), o.lg === "nba")), h("span", "seat__k", STK.lock())); art.setAttribute("aria-hidden", "true"); go.type = "submit"; form.noValidate = true;
+    o = o || {}; css(); const n = AR.store.get("ko_name") || (read("seat") || {}).n || "", was = (user() || {}).id, form = el("form"), st = AR.status(), ph = AR.phoneBits(false, null, true), go = btn("Text me a code", "btn btn--wide btn--loud is-go"), art = h("div", "kart seat__a seat__a--k", h("span", "seat__j", shirt(n, num(o.no), o.lg === "nba")), h("span", "seat__k", STK.lock())); art.setAttribute("aria-hidden", "true"); go.type = "submit"; form.noValidate = true;
     form.append(el("p", "sub", (o.line ? o.line + " " : HOST ? "You are in " + HOST + "'s own browser, and " + REAL + " will not know you. " : "Right now your seat lives on this phone only. ") + "Put your number on it, and it is yours on every phone."), ...ph.kids, st, go, btn("Later", "linkbtn seat__later", () => AR.shut()), ph.fine);
     form.addEventListener("submit", e => { e.preventDefault(); if (go.disabled) return; ph.send(st, go, async () => { AR.shut(); const u = user() || {}; if (u.id !== was) return location.reload(); saved(n, o); }); });
     AR.sheet("Keep my seat", art, form); const i = form.querySelector("#k-phone"); if (i && !i.value) i.focus({preventScroll:true});
@@ -113,22 +113,20 @@
   /* ---------- the look. It lies in here, so it is one file less to ask for ---------- */
   let dressed = false; const css = () => { if (dressed) return; dressed = true; const s = el("style"); s.id = "seat-css"; s.textContent = CSS; document.head.append(s); };
   const CSS = `
-.seat__a{height:236px;background:radial-gradient(58% 72% at 50% 0,rgba(226,234,255,.85),rgba(150,172,255,.28) 56%,transparent 78%),linear-gradient(180deg,#4F6BFF,#2036C4 58%,#142380)}
-.seat__l{position:absolute;inset:0;background:conic-gradient(from 150deg at 50% -12%,transparent,rgba(255,255,255,.34) 9deg,transparent 20deg 40deg,rgba(255,255,255,.34) 51deg,transparent 60deg)}
-.seat__j{position:absolute;left:50%;top:14px;width:308px;margin-left:-154px;transform-origin:50% 10%} .seat__j .art{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(4,10,60,.55))} .seat__j.is-bare .art__city{opacity:.3}
+.seat__a{height:236px;background:#1f4d3a}
+.seat__j{position:absolute;left:50%;top:14px;width:308px;margin-left:-154px;transform-origin:50% 10%} .seat__j .art{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 18px rgba(1,4,2,0.33))} .seat__j.is-bare .art__city{opacity:.3}
 .seat__j.is-new{animation:seatj .22s ease-out} @keyframes seatj{40%{transform:scale(1.035) rotate(-.6deg)}}
-.seat__a{-webkit-mask-image:linear-gradient(180deg,#000 82%,transparent);mask-image:linear-gradient(180deg,#000 82%,transparent)}
 .seat__m{position:absolute;z-index:2;left:0;right:0;bottom:0;height:0} .seat__m .guy{position:absolute;bottom:10px;width:84px} .seat__m .guy:nth-child(1){left:6px} .seat__m .guy:nth-child(2){right:6px} .seat__m .guy:nth-child(3){left:66px;bottom:-4px;width:72px} .seat__m .guy:nth-child(4){right:66px;bottom:-4px;width:72px}
 .ar .seat__s{margin:0 0 12px} .ar .seat__s+.seat__i{margin-top:0}
-.ar .seat .seat__i{display:block;width:100%;min-height:72px;margin:4px 0 0;padding:4px 14px 0;border:0;border-radius:16px;background:linear-gradient(180deg,#FFFFFF,#DDE5FF);box-shadow:inset 0 0 0 3px #1B2FB8,inset 0 0 0 5px #F3F6FF,inset 0 0 0 7px rgba(27,47,184,.55),0 5px 0 #0A1147,0 14px 24px -10px rgba(2,6,40,.8);color:#1B2FB8;font:800 clamp(1.9rem,10vw,2.6rem)/1 var(--num);letter-spacing:.05em;text-align:center;text-transform:uppercase;outline-offset:4px;caret-color:#FF4A33}
-.ar .seat .seat__i::placeholder{color:#5D6DB8;opacity:1} .seat__i:focus-visible{outline:3px solid #fff}
+.ar .seat .seat__i{display:block;width:100%;min-height:72px;margin:4px 0 0;padding:4px 14px 0;border:0;border-radius:12px;background:#132a20;box-shadow:inset 0 0 0 1px rgba(243,236,218,.18);color:#fdf6e6;font:800 clamp(1.9rem,10vw,2.6rem)/1 var(--num);letter-spacing:.05em;text-align:center;text-transform:none;caret-color:#d8b779}
+.ar .seat .seat__i::placeholder{color:#a9b3a3;opacity:1} .ar .seat .seat__i:focus{outline:0;box-shadow:inset 0 0 0 1.5px #d8b779}
 .ar .seat label.check.seat__t{margin:14px 0 0;min-height:44px;align-items:center} .ar .seat .form__status:empty{display:none} .ar .seat .form__status{margin:10px 0 0} .ar .seat .btn--loud{margin-top:14px}
-.seat__x{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:8px 0 0} .ar .seat__x .linkbtn,.ar .seat__later{min-height:44px;padding:0 4px;color:#D3DCFF} .seat__later{display:block;margin:4px auto 0}
-.seat__a--k{height:176px} .seat__a--k .seat__j{top:-2px;width:270px;margin-left:-135px} .seat__k{position:absolute;z-index:2;left:50%;bottom:-2px;width:92px;margin-left:44px;filter:drop-shadow(0 6px 10px rgba(4,8,50,.6))} .seat__k svg{display:block;width:100%;height:auto}
+.seat__x{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px;margin:8px 0 0} .ar .seat__x .linkbtn,.ar .seat__later{min-height:44px;padding:0 4px;color:#d5cdbf} .seat__later{display:block;margin:4px auto 0}
+.seat__a--k{height:176px} .seat__a--k .seat__j{top:-2px;width:270px;margin-left:-135px} .seat__k{position:absolute;z-index:2;left:50%;bottom:-2px;width:92px;margin-left:44px;filter:drop-shadow(0 6px 10px rgba(1,4,2,0.36))} .seat__k svg{display:block;width:100%;height:auto}
 .seat__b{position:relative;display:block;width:min(270px,68vw)} .seat__b .art{width:100%;height:auto} .seat__b i{position:absolute;right:-18px;bottom:-14px;width:46%} .seat__b i svg{display:block;width:100%;height:auto}
 .skeep{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:2px 12px;margin:16px 0;padding:12px 14px 12px 8px} .skeep__j{grid-row:1/3} .skeep__j .art{display:block;width:94px;height:auto;margin-left:-4px} .skeep__j.is-off{opacity:.55;filter:grayscale(1)}
-.ar .skeep h3{margin:0;font:italic 900 1.24rem/1 var(--disp);text-transform:uppercase;text-wrap:balance} .ar .skeep p{margin:5px 0 0;font-size:.88rem;line-height:1.35;color:#D3DCFF} .skeep__b{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px} .ar .skeep .linkbtn{min-height:44px;padding:0 2px} .ar .skeep .btn{margin:0}
-.skeep.is-loud{grid-template-columns:128px minmax(0,1fr);padding:16px 16px 14px 10px;background:radial-gradient(80% 120% at 14% 10%,rgba(255,255,255,.38),transparent 62%),linear-gradient(120deg,#F2482F,#8A1450 62%,#3A1586)} .skeep.is-loud .skeep__j .art{width:142px} .ar .skeep.is-loud h3{font-size:1.6rem} .ar .skeep.is-loud p{color:#FFF0EC} .ar .skeep.is-loud .linkbtn{color:#fff}
+.ar .skeep h3{margin:0;font:700 1.24rem/1 var(--disp);text-transform:none;text-wrap:balance} .ar .skeep p{margin:5px 0 0;font-size:.88rem;line-height:1.35;color:#d5cdbf} .skeep__b{grid-column:2;display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px} .ar .skeep .linkbtn{min-height:44px;padding:0 2px} .ar .skeep .btn{margin:0}
+.skeep.is-loud{grid-template-columns:128px minmax(0,1fr);padding:16px 16px 14px 10px;background:#5e2a24} .skeep.is-loud .skeep__j .art{width:142px} .ar .skeep.is-loud h3{font-size:1.6rem} .ar .skeep.is-loud p{color:#e6dfdd} .ar .skeep.is-loud .linkbtn{color:#fdf6e6}
 @media (max-width:359px){.skeep,.skeep.is-loud{grid-template-columns:70px minmax(0,1fr)} .skeep__j .art,.skeep.is-loud .skeep__j .art{width:78px} .ar .skeep.is-loud h3{font-size:1.36rem}}
 @media (max-width:599px) and (max-height:719px){.seat__a{height:168px} .seat__j{top:4px;width:280px;margin-left:-140px} .seat__m .guy{width:68px} .seat__m .guy:nth-child(3),.seat__m .guy:nth-child(4){width:58px} .seat__a--k{height:128px}}
 @media (max-width:599px) and (max-height:599px){.seat__a{height:100px} .seat__j{top:-20px;width:238px;margin-left:-119px} .seat__m .guy{width:54px} .seat__m .guy:nth-child(n+3){display:none} .ar .seat .seat__i{min-height:60px} .seat__a--k{height:92px} .seat__k{width:64px}}

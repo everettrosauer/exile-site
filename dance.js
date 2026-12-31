@@ -99,14 +99,14 @@
   async function record(){
     if (film) return; if (window.CLIP) CLIP.wake(); const my = ctl = new AbortController(); film = {}; touched = true; const ring = el("span", "dn-ring"); main.replaceChildren(ring, el("span", null, "Making it")); main.setAttribute("aria-disabled", "true"); AR.buzz(14); AR.speak && AR.speak("Making the video. Eight seconds.");
     try {
-      await need("/clip.js"); CLIP.wake(); if (!CLIP.can()) throw new Error("NoFilm"); tune.stop(); box.classList.add("is-film"); await Promise.all(["italic 900 100px Saira", "700 30px Sora"].map(f => document.fonts.load(f)));
+      await need("/clip.js"); CLIP.wake(); if (!CLIP.can()) throw new Error("NoFilm"); tune.stop(); box.classList.add("is-film"); await Promise.all(["700 100px ExileHead", "700 30px ExileText"].map(f => document.fonts.load(f)));
       const c = el("canvas"), s = DA.show(Object.assign(setup(), {calm:false}), 1), d = DB.of(o.d), m = o.men[0]; c.width = 720; c.height = 1280; let left = "";
       const f = await CLIP.make({canvas:null, w:720, h:1280, ms:DB.SECS * 1000, bits:4e6, signal:my.signal, name:"exile-" + plain(m.last).replace(/ /g, "-") + "-" + o.d, draw:(t, q) => { q.setTransform(1, 0, 0, 1, 0, 0); s.draw(q, t * 2, 0, 1280, true); blit(q.canvas); }, sound:(ac, out, at) => DA.music(ac, out, at, d.mood, d.hits), on:k => { ring.style.setProperty("--k", k.toFixed(3)); const n = String(Math.max(1, Math.ceil(DB.SECS * (1 - k)))); if (n !== left) ring.textContent = left = n; }});
       s.free(); if (my !== ctl) return; film = null; made = f; if (window.CNT) CNT.done("dance"); box.classList.remove("is-film"); AR.buzz(25); AR.snd("coin"); AR.speak && AR.speak("Your video is ready"); go_(); again(); PAGE.file = f;
     } catch (e) { if (my !== ctl || e.name === "AbortError") return; film = null; ctl = null; box.classList.remove("is-film"); go_(); again(); AR.toast("No video on this phone right now. The picture and the link work.", true); main.replaceChildren(ico("send"), "Send the picture"); main.go = () => link.click(); }
   }
   /* what is being made stands in the middle of the stage, all of it, on its own blurred sides */
-  const blit = c => { const W = cv.width, H = cv.height, y = Math.round(V.bar * V.k), h_ = H - y, w = Math.min(W, h_ * 9 / 16), q = w * 16 / 9; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#070D38"; x.fillRect(0, 0, W, H); x.globalAlpha = .35; x.drawImage(c, 0, (H - W * 16 / 9) / 2, W, W * 16 / 9); x.globalAlpha = 1; x.drawImage(c, (W - w) / 2, y + (h_ - q) / 2, w, q); };
+  const blit = c => { const W = cv.width, H = cv.height, y = Math.round(V.bar * V.k), h_ = H - y, w = Math.min(W, h_ * 9 / 16), q = w * 16 / 9; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = "#06170f"; x.fillRect(0, 0, W, H); x.globalAlpha = .35; x.drawImage(c, 0, (H - W * 16 / 9) / 2, W, W * 16 / 9); x.globalAlpha = 1; x.drawImage(c, (W - w) / 2, y + (h_ - q) / 2, w, q); };
 
   /* ---------- the buttons on the stage ---------- */
   const tag = el("p", "dn-tag"), dice = btn("", "dn-ib", () => { const L = DB.DANCES.filter(d => d.k !== o.d), P = DB.SPOTS.filter(s => s !== o.s), W = words.filter(t => t !== o.t); o.d = L[Math.random() * L.length | 0].k; o.s = P[Math.random() * P.length | 0]; o.t = W[Math.random() * W.length | 0] || ""; AR.snd("coin"); AR.buzz(16); change("dance"); }); dice.append(ico("dice")); dice.setAttribute("aria-label", "Surprise me");
@@ -134,7 +134,7 @@
     if (same){ hot = kept.l || []; if (!first && kept.m) first = kept.m; } if (!first) first = STARS[Math.floor(AR.rng("dance man " + day)() * STARS.length)];
     let more = []; if (link0.more.length){ more = (await FIG.learn(link0.more).catch(() => [])).filter(m => m.name); }
     if (!STARS.some(m => keyOf(m) === keyOf(first))) o.who.push(first); o.men = [first].concat(more); o.t = o.t || (link0.quiet ? "" : lines()[more.length > 1 ? 1 : AR.rng("dance words " + day)() * 4 | 0]);
-    try { await Promise.race([document.fonts.load("italic 900 100px Saira"), nap(900)]); } catch (_) {} fit(); change("init"); $("dn").removeAttribute("aria-busy"); requestAnimationFrame(tick);
+    try { await Promise.race([document.fonts.load("700 100px ExileHead"), nap(900)]); } catch (_) {} fit(); change("init"); $("dn").removeAttribute("aria-busy"); requestAnimationFrame(tick);
     if (window.ResizeObserver) new ResizeObserver(() => { fit(); one(); }).observe(box); if (window.IntersectionObserver) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; }, {threshold:.05}).observe(box);
     /* who was the hottest last night: he opens the page next time, today he stands first in the row */
     const later = window.requestIdleCallback ? f => requestIdleCallback(f, {timeout:1500}) : f => setTimeout(f, 600); later(() => { const mine = (store.get("stars") || []).filter(m => m && m.id).slice(0, 5); if (mine.length) FIG.learn(mine.map(m => ({id:m.id, lg:m.league, name:m.name}))).then(L => { o.who = L.filter(m => m.name && m.t).concat(o.who); rowWho(); }).catch(() => {});      /* the men somebody follows stand first */

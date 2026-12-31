@@ -19,8 +19,8 @@
   let up = null;      /* the bar that is on now, and the result it belongs to */
   const down = () => { if (!up) return; up.n.remove(); up.eye.disconnect(); if (up.low) up.low.disconnect(); clearTimeout(up.t); up = null; document.body.classList.remove("has-tdb"); };
   async function bar(k, at){
-    const d = await read(k); if (!at.isConnected) return; down(); const all = d.n >= SEVEN.length, i = SEVEN.findIndex(g => g.k === k), to = all ? null : SEVEN.slice(i + 1).concat(SEVEN.slice(0, i)).find(g => !d.list.find(x => x.g === g).in);
-    const go = all ? h("button", "btn tdb__go is-gold", h("span", "tdb__s", STK.trophy()), h("span", "tdb__t", el("small", null, "Seven for seven"), el("b", null, "See your day")), ico("next")) : link(to.path + "?league=" + AR.league(), "btn is-go tdb__go", h("span", "tdb__s", AR.sticker(to.k)), h("span", "tdb__t", el("small", null, SEVEN.length - d.n === 1 ? "The last one" : "Next up"), el("b", null, SHORT[to.k] || to.name)), ico("next"));
+    const d = await read(k); if (!at.isConnected) return; down(); const all = d.n >= SEVEN.length, i = SEVEN.findIndex(g => g.k === k), in_ = g => d.list.find(x => x.g === g).in, three = AR.three().map(k => SEVEN.find(g => g.k === k)).find(g => g && !in_(g)), to = all ? null : three || SEVEN.slice(i + 1).concat(SEVEN.slice(0, i)).find(g => !in_(g));
+    const go = all ? h("button", "btn tdb__go is-gold", h("span", "tdb__s", STK.trophy()), h("span", "tdb__t", el("small", null, "Seven for seven"), el("b", null, "See your day")), ico("next")) : link(to.path + "?league=" + AR.league(), "btn is-go tdb__go", h("span", "tdb__s", AR.sticker(to.k)), h("span", "tdb__t", el("small", null, SEVEN.length - d.n === 1 ? "The last one" : three ? "Next of today's three" : "Next up"), el("b", null, SHORT[to.k] || to.name)), ico("next"));
     if (all){ go.type = "button"; go.addEventListener("click", () => show()); } else go.setAttribute("aria-label", "Next up: " + to.name);
     const n = h("div", "tdb" + (all ? " is-all" : ""), h("div", "tdb__in", h("span", "tdb__n", ring(d.n, SEVEN.length), el("b", null, String(d.n))), go)); n.setAttribute("role", "region"); n.setAttribute("aria-label", d.n + " of " + SEVEN.length + " daily games played"); n.querySelector(".tdb__n").setAttribute("aria-hidden", "true");
     document.body.append(n); document.body.classList.add("has-tdb");
@@ -54,7 +54,7 @@
     if (!first || calm){ num.textContent = String(d.sum); sky.style.setProperty("--up", 7); return; }
     /* seven notes up, the sun a step with each */
     let sum = 0; sky.style.setProperty("--up", 0); await nap(620); for (const [i, g] of d.list.entries()){ if (!box.open) return; stops[i].classList.add("is-on"); sky.style.setProperty("--up", i + 1); AR.snd("coin", {pitch:.8 + i * .1, vol:.7}); AR.buzz(12); const a = sum; sum += g.pts; AR.roll(num, a, sum); await nap(235); }
-    await nap(420); if (!box.open) return; box.classList.add("is-full"); AR.snd("win"); AR.buzz([20, 40, 30, 40, 60]); AR.confetti(190, ["#FFD25E", "#FFFFFF", "#FF9F68", "#A9BAFF", "#45E7A2"]);
+    await nap(420); if (!box.open) return; box.classList.add("is-full"); AR.snd("win"); AR.buzz([20, 40, 30, 40, 60]); AR.confetti(190, ["#f0c988", "#fbf6eb", "#e1a280", "#bdb7aa", "#7bd5a7"]);
   }
   window.TODAY = {show, worth, read, SHORT};
 })();

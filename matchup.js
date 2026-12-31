@@ -700,7 +700,7 @@
     const r = from.getBoundingClientRect(), x0 = r.left + r.width / 2, y0 = r.top + r.height / 2, w = window.innerWidth, h = window.innerHeight;
     const c = document.createElement("canvas"), dpr = Math.min(2, window.devicePixelRatio || 1), g = c.getContext && c.getContext("2d"); if (!g) return;
     c.className = "burst"; c.width = w * dpr; c.height = h * dpr; c.setAttribute("aria-hidden", "true"); document.body.append(c); g.scale(dpr, dpr);
-    const css = getComputedStyle(document.documentElement), col = ["--blue", "--pos", "--blue-2", "--ink"].map(v => css.getPropertyValue(v).trim() || "#2437C9").concat("#FFFFFF");
+    const css = getComputedStyle(document.documentElement), col = ["--blue", "--pos", "--blue-2", "--ink"].map(v => css.getPropertyValue(v).trim() || "#2e5a47").concat("#fbf6eb");
     const bits = Array.from({length: 28}, (_, i) => { const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.6, v = 140 + Math.random() * 240; return {vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: 5 + Math.random() * 4, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, c: col[i % col.length], dot: i % 3 === 0}; });
     const t0 = performance.now(), LIFE = 1000;
     const step = now => {

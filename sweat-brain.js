@@ -172,9 +172,9 @@
   };
 
   /* ---------- where I stand in the knockout group. sure: with so many more hits nobody can push me under the red line, whatever the others do. null: that cannot be promised.
-     how: the way a finished round ended for me, as the server says it (stay, win, cut, ghost, lost, back, exile). A round that is over has no chances any more. seen: I have been in exile before ---------- */
+     how: the way a finished round ended for me, as the server says it (stay, win, cut, ghost, lost, back, exile). A round that is over has no chances any more. seen: I have been in exile before. loot: I am on the island in the last round, and whoever beats everybody there takes the crown. stolen: somebody did ---------- */
   const stand = (g, b) => {
-    const i = g.rows.findIndex(r => r.me), me = g.rows[i], end = b.status === "final", mine_ = me || (g.exile || []).find(r => r.me), o = {name:g.name || "", of:g.rows.length, place:i < 0 ? null : i + 1, chance:end ? null : num(g.chance), how:end && mine_ && mine_.how || "", seen:!!mine_ && (g.past || []).some(r => [].concat(r.cut || [], r.ghosts || []).includes(mine_.name)), state:g.state || "in", final:!!g.final, hits:me ? me.hits : 0, red:i >= 0 && has(g.safe) ? i >= g.safe : null, sure:null}; if (i < 0 || g.final || !has(g.safe) || b.status === "final") return o;
+    const i = g.rows.findIndex(r => r.me), me = g.rows[i], end = b.status === "final", mine_ = me || (g.exile || []).find(r => r.me), o = {name:g.name || "", of:g.rows.length, place:i < 0 ? null : i + 1, chance:end ? null : num(g.chance), how:end && mine_ && mine_.how || "", seen:!!mine_ && (g.past || []).some(r => [].concat(r.cut || [], r.ghosts || []).includes(mine_.name)), loot:!!b.steal && g.state === "out", stolen:!!g.stolen, state:g.state || "in", final:!!g.final, hits:me ? me.hits : 0, red:i >= 0 && has(g.safe) ? i >= g.safe : null, sure:null}; if (i < 0 || g.final || !has(g.safe) || b.status === "final") return o;
     const more = r => (r.picks || []).filter(p => p.hidden || p.hit === null || p.hit === undefined).length, L = g.rows.filter(r => r.picked), k = L.length - g.safe, mine = more(me); if (k <= 0){ o.sure = 0; return o; }
     for (let n = 0; n <= mine; n++) if (L.filter(r => !r.me && r.hits + more(r) < me.hits + n).length >= k){ o.sure = n; break; } return o;
   };

@@ -244,7 +244,7 @@ function everybody(lg){
 <h2 class="sr">Jump to a team</h2><ul class="pg-jump">${clubs.map(c => `<li><a href="#${c.k.toLowerCase()}">${sign(c, lg)}<span>${esc(c.k)}</span></a></li>`).join("")}</ul>
 <div class="pg-every">${clubs.map(c => `<section id="${c.k.toLowerCase()}" style="--c1:${c.c1};--g:${c.g}"><h2><a href="${c.url}">${sign(c, lg)}<span><small>${esc(c.city)}</small>${esc(c.nick)}</span></a></h2><ul>${all.filter(m => m.t === c.k).map(li).join("")}</ul></section>`).join("\n")}${none.length ? `<section><h2>No team right now</h2><ul>${none.map(li).join("")}</ul></section>` : ""}</div>
 ${play(lg)}`;
-  return {html:FRAME({title:`${LG[lg]} players by team: stats and last 10 games | Exile`, desc:`${n1(all.length)} ${LG[lg]} players with real numbers this season, by team. Tap a name for his last ten games, his season and who he plays next. Free, no login.`, url, lg, pic:SITE + "/og/players.jpg?v=1", alt:"Jerseys of NFL and NBA players stand in rows.", ld:[trail([["Exile", "/"], [LG[lg] + " players", url]])], body}), keep:DAY};
+  return {html:FRAME({title:`${LG[lg]} players by team: stats and last 10 games | Exile`, desc:`${n1(all.length)} ${LG[lg]} players with real numbers this season, by team. Tap a name for his last ten games, his season and who he plays next. Free, no login.`, url, lg, pic:SITE + "/og/players.jpg?v=2", alt:"Jerseys of NFL and NBA players stand in rows.", ld:[trail([["Exile", "/"], [LG[lg] + " players", url]])], body}), keep:DAY};
 }
 
 /* ---------- the list for search engines. A page changes when the club has played, so its date is the day of its last final (or the day these pages were made, when that is later). Nobody knows that day? Then no date: a wrong one costs more than none ---------- */

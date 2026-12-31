@@ -15,8 +15,8 @@
 import {tidy, person, under} from "./_in/words.js";
 import {isApp, SOURCE} from "./_in/apps.js";
 import {draw} from "./_in/draw.js";
-const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 1;      /* LOOK: one more when the drawing changes */
-const GENERAL = {title:"Pick 3. Don't get exiled.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. Last one left wins.", pic:SITE + "/og/knockout.jpg?v=1", alt:"Jerseys stand on two cliffs while a scared player falls into the red pit between them, with the words Pick 3. Don't get exiled."};
+const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 2;      /* LOOK: one more when the drawing changes */
+const GENERAL = {title:"Pick 3. Don't get exiled.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. Last one left wins.", pic:SITE + "/og/knockout.jpg?v=2", alt:"Jerseys stand on two cliffs while a scared player falls into the gap between them, with the words Pick 3. Don't get exiled."};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]), number = (...a) => { let h = 2166136261; for (const c of JSON.stringify(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 899999 + 100000; };
 
 const nobody = {};      /* the picture without a group, one a sport, drawn once: three of ours keep a place free */
@@ -26,7 +26,7 @@ async function group(code, nba, b){
   try {
     const r = await fetch(HOME, {method:"POST", signal:AbortSignal.timeout(5000), headers:{"Content-Type":"application/json"}, body:JSON.stringify(Object.assign({action:"load"}, nba ? {sport:"nba"} : {}, {code}, b ? {b} : {}))});
     const v = r.status === 200 ? (await r.json()).invite : null; if (!v || typeof v !== "object") return null; const n = tidy(v.name), count = Math.max(0, Math.min(999, Math.floor(Number(v.players)) || 0));
-    return {title:n ? n.title : "", shown:n ? n.shown : "YOUR GROUP CHAT", by:person(v.by), count, looks:(Array.isArray(v.looks) ? v.looks : []).slice(0, Math.min(6, count)).map(x => String(x).slice(0, 40)), late:!!v.late, full:!!v.full, nba};
+    return {title:n ? n.title : "", shown:n ? n.shown : "Your group chat", by:person(v.by), count, looks:(Array.isArray(v.looks) ? v.looks : []).slice(0, Math.min(6, count)).map(x => String(x).slice(0, 40)), late:!!v.late, full:!!v.full, nba};
   } catch (_) { return null; }
 }
 /* The words over and under the picture, the way a friend says it */
@@ -35,7 +35,7 @@ function words(g){
   return {
     title:g.full ? name + ": " + many + "It's full." : g.count < 2 ? (g.by || "A friend") + " wants you in" + (g.title ? " " + g.title : "") : name + ": " + many + (g.late ? "You're late." : "Are you?"),
     text:under(g),
-    alt:name + ". " + (g.count === 1 ? "1 is in" : g.count + " are in") + ", standing on a ledge over a red pit" + (g.full ? "." : ", next to an empty place that says you.")};
+    alt:name + ". " + (g.count === 1 ? "1 is in" : g.count + " are in") + ", standing on a ledge over the water" + (g.full ? "." : ", next to an empty place that says you.")};
 }
 
 export default {
@@ -61,7 +61,7 @@ export default {
 <title>${esc(w.title)}</title>
 <meta name="description" content="${esc(w.text)}">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#2338D0">
+<meta name="theme-color" content="#183A2C">
 <meta property="og:site_name" content="Exile">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${SITE}${good ? "/in/" + code + (nba ? "?league=nba" : "") : "/knockout"}">
@@ -76,7 +76,7 @@ export default {
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/app/icon-180.png">
 <script>if(!/${SOURCE}/i.test(navigator.userAgent))location.replace(${JSON.stringify(to)}+location.hash)</script>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0A1440;font:600 1.1rem system-ui,sans-serif}a{padding:18px 28px;border-radius:16px;background:#fff;color:#2338D0}</style>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E2119;font:600 1.1rem system-ui,sans-serif}a{padding:18px 28px;border-radius:16px;background:#FAF3E2;color:#0E2D20}</style>
 </head>
 <body><a href="${esc(to)}">${esc(g && g.title ? "Go to " + g.title : "Go to Exile")}</a></body>
 </html>

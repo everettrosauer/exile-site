@@ -4,7 +4,7 @@
 .lg__meta{color:var(--mute);margin:0 2px 18px}
 .lg__h{font-size:1.05rem;margin:28px 2px 10px}
 .lg__list,.lg__games,.lg__members,.mg__picks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.lg__list a,.lg__list div.glass{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:20px;color:var(--ink);text-decoration:none}
+.lg__list a,.lg__list div.glass{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;border-radius:16px;color:var(--ink);text-decoration:none}
 .lg__list a>span:first-child{display:grid;gap:2px;min-width:0}
 .lg__list small{color:var(--mute);font-size:.82rem}
 .lg__form{margin-top:20px;max-width:560px}
@@ -14,8 +14,8 @@
 .lg__invite,.lg__start,.lg__end{margin-bottom:12px}
 .lg__end{border-color:var(--blue)}
 .lg__link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-bottom:8px}
-.lg__link input{min-width:0;padding:10px 14px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);font:500 .86rem/1.2 var(--ui)}
-.lg__game{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:14px 16px;border-radius:18px;color:var(--ink);text-decoration:none}
+.lg__link input{min-width:0;padding:10px 14px;border:0;border-radius:12px;background:var(--track);color:#f3ecda;font:500 .86rem/1.2 var(--ui);box-shadow:var(--fline)}
+.lg__game{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 14px;padding:14px 16px;border-radius:14px;color:var(--ink);text-decoration:none}
 .lg__game.is-mine{border-color:var(--blue)}
 .lg__n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 .lg__n--r{text-align:right}
@@ -30,7 +30,7 @@
 .lg__recap{display:grid;gap:2px;padding:8px 18px 16px}
 .lg__aw{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
 .lg__aw>span{display:grid;gap:1px;min-width:0}
-.lg__aw small{font-size:.74rem;color:var(--mute)}
+.lg__aw small{font-size:.75rem;color:var(--mute)}
 .lg__aw b{font-weight:600}
 .lg__aw span span{font-size:.84rem;color:var(--mute);overflow-wrap:anywhere}
 .lg__aw em{font-style:normal;font-size:1.15rem;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
@@ -38,17 +38,17 @@
 .lg__post{margin-top:10px}
 .lg__tablewrap{padding:6px 8px;overflow-x:auto}
 .lg__table{width:100%;border-collapse:collapse;font-size:.92rem}
-.lg__table th{padding:10px 10px 8px;text-align:left;font-size:.74rem;font-weight:500;color:var(--mute)}
+.lg__table th{padding:10px 10px 8px;text-align:left;font-size:.75rem;font-weight:500;color:var(--mute)}
 .lg__table td{padding:12px 10px;border-top:1px solid var(--line);white-space:nowrap}
 .lg__table td a{color:var(--ink);font-weight:600;text-decoration:none}
 .lg__table td a:hover{text-decoration:underline}
 .lg__table tr.is-me td{background:var(--glass-2)}
 .lg__table td:first-child{width:28px;color:var(--mute)}
-.lg__week{margin-bottom:8px;border-radius:18px;background:var(--glass);border:1px solid var(--edge)}
+.lg__week{margin-bottom:8px;border-radius:14px;background:var(--glass);border:1px solid var(--edge)}
 .lg__week summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;list-style:none}
 .lg__week summary::-webkit-details-marker{display:none}
 .lg__week .lg__games{padding:0 10px 10px}
-.lg__members li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:18px}
+.lg__members li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:14px}
 .lg__members a{display:flex;align-items:center;gap:12px;min-width:0;color:var(--ink);text-decoration:none}
 .lg__members a span:last-child{display:grid;min-width:0}
 .lg__members small{color:var(--mute);font-size:.8rem}
@@ -69,11 +69,11 @@
 .mg__titles{display:flex;flex-wrap:wrap;gap:6px}
 .mg__titles:empty{display:none}
 .mg__stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
-.mg__stats div{padding:12px 14px;border-radius:16px;background:var(--glass-2);border:1px solid var(--line)}
-.mg__stats dt{font-size:.74rem;color:var(--mute)}
+.mg__stats div{padding:12px 14px;border-radius:13px;background:var(--glass-2);border:1px solid var(--line)}
+.mg__stats dt{font-size:.75rem;color:var(--mute)}
 .mg__stats dd{margin:2px 0 0;font-size:1.1rem;font-weight:600;letter-spacing:-.02em}
 .mg__vs{margin:0;font-weight:500}
-.mg__picks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:18px}
+.mg__picks li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-radius:14px}
 .mg__picks li>div:first-child{display:grid;gap:2px;min-width:0}
 .mg__picks small{color:var(--mute);font-size:.78rem}
 .mg__r{display:flex;align-items:center;gap:10px;flex:none}
@@ -93,7 +93,7 @@
 @media (min-width:900px){ .lg__game .lg__n:first-child{text-align:right} .lg__game .lg__n--r{text-align:left} .lg__game{column-gap:22px} }
 
 /* on a wide screen the league reads as one calm column, not a stretched phone */
-@media (min-width:900px){ .lg{max-width:calc(760px + 2 * clamp(12px,3vw,28px))} .lg__boss{max-width:none} }
+@media (min-width:900px){ .lg{max-width:calc(760px + 2 * clamp(16px,3vw,28px))} .lg__boss{max-width:none} }
 
 /* week by week history on a player page, and the weekly honors tags */
 .mg__picks li>.mg__wk{display:grid;gap:2px;min-width:0;color:inherit;text-decoration:none}
@@ -117,11 +117,11 @@
 .lg__aw--new .bdg{width:42px;height:42px}
 .bs{padding:14px}
 .bs__got{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:4px}
-.bs__b{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;width:100%;min-height:44px;padding:10px 2px 8px;border:1px solid transparent;border-radius:16px;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--ease)}
+.bs__b{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;width:100%;min-height:44px;padding:10px 2px 8px;border:1px solid transparent;border-radius:13px;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--ease)}
 .bs__b:hover{background:var(--glass-2);border-color:var(--line);transform:translateY(-1px)}
 .bs__b .bdg{width:56px;height:56px}
-.bs__b b{font-size:.74rem;font-weight:600;line-height:1.2}
-.bs__n{position:absolute;top:6px;left:calc(50% + 12px);min-width:24px;padding:2px 6px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:.68rem;font-weight:700;line-height:1.3;box-shadow:0 0 0 2px var(--ground-2)}
+.bs__b b{font-size:.75rem;font-weight:600;line-height:1.2}
+.bs__n{position:absolute;top:6px;left:calc(50% + 12px);min-width:24px;padding:2px 6px;border-radius:999px;background:var(--ink);color:var(--ground);font-size:.75rem;font-weight:700;line-height:1.3;box-shadow:0 0 0 2px var(--ground-2)}
 .bs__none{margin:2px 2px 0}
 .bs__h{margin:14px 2px 10px;font-size:.8rem;font-weight:600;letter-spacing:0;color:var(--mute)}
 .bs__got[hidden] + .bs__none + .bs__h{margin-top:10px}
@@ -159,22 +159,22 @@
 .mg__wk.tk--off{min-height:56px}
 
 /* ---------- rule book 3: the week's leaderboard, the special event, house powers ---------- */
-:root{--mid:#8A5A00;--mid-bg:rgba(200,140,0,.14)}
-:root[data-theme="night"]{--mid:#F2C14E;--mid-bg:rgba(242,193,78,.14)}
+:root{--mid:#6a5328;--mid-bg:rgba(159,127,66,0.14)}
+:root[data-theme="night"]{--mid:#caa96d;--mid-bg:rgba(202,169,109,0.14)}
 .mid{color:var(--mid)}
 .lg__fine{margin:0 0 14px}
 .lg__code{margin:6px 0 0}
 .lg__code b{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92rem;letter-spacing:.06em;color:var(--ink);-webkit-user-select:all;user-select:all}
 /* the special event: one dark card, like the scoreboard */
-.lg__sp{margin:0 0 12px;padding:16px 18px 18px;border-radius:24px;color:#fff;background:radial-gradient(120% 90% at 0 0,#2A40D6 0,transparent 55%),linear-gradient(165deg,#0A1440,#141F66)}
-.lg__sp-k{display:block;font-size:.74rem;font-weight:600;color:#F2C14E}
-.lg__sp h2{margin:4px 0 6px;font-family:var(--num);font-weight:800;font-size:clamp(1.7rem,7.4vw,2.3rem);line-height:1;letter-spacing:-.01em;color:#fff;overflow-wrap:anywhere}
-.lg__sp p{margin:0 0 8px;font-size:.9rem;line-height:1.45;color:#DCE2FF;overflow-wrap:anywhere}
-.lg__sp p.lg__sp-when{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.lg__sp p.lg__sp-when.is-shut{color:#F2C14E}
+.lg__sp{margin:0 0 12px;padding:16px 18px 18px;border-radius:16px;color:#fdf6e6;background:radial-gradient(120% 90% at 0 0,#27523f 0,transparent 55%),linear-gradient(#10261d,#10261d)}
+.lg__sp-k{display:block;font-size:.75rem;font-weight:600;color:#caa96d}
+.lg__sp h2{margin:4px 0 6px;font-family:var(--num);font-weight:800;font-size:clamp(1.7rem,7.4vw,2.3rem);line-height:1;letter-spacing:-.01em;color:#fdf6e6;overflow-wrap:anywhere}
+.lg__sp p{margin:0 0 8px;font-size:.9rem;line-height:1.45;color:#e2dccc;overflow-wrap:anywhere}
+.lg__sp p.lg__sp-when{font-weight:600;color:#fdf6e6;font-variant-numeric:tabular-nums}
+.lg__sp p.lg__sp-when.is-shut{color:#caa96d}
 .lg__sp .actions{margin-top:12px}
-.lg__sp .btn{background:#fff;color:#0A1440;border-color:transparent}
-.lg__sp .btn:hover{background:#E6ECFF}
+.lg__sp .btn{background:#faf3e2;color:#0e2d20;border-color:transparent}
+.lg__sp .btn:hover{background:#e8e1d0}
 .lg__sp.is-offer{color:var(--ink);background:none;border:1.5px dashed var(--tk-line)}
 .lg__sp.is-offer .lg__sp-k{color:var(--mid)}
 .lg__sp.is-offer h2{color:var(--ink);font-size:1.5rem}
@@ -184,7 +184,7 @@
 .lg__board{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .lg__list,.lg__games,.lg__members,.mg__picks,.lg__board{grid-template-columns:minmax(0,1fr)}
 .lg__members small{overflow-wrap:anywhere}
-.lg__row{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:58px;padding:9px 16px 11px 12px;border-radius:18px;color:var(--ink);text-decoration:none;overflow:hidden}
+.lg__row{position:relative;display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:0 10px;min-height:58px;padding:9px 16px 11px 12px;border-radius:14px;color:var(--ink);text-decoration:none;overflow:hidden}
 .lg__row.is-me{border-color:var(--blue)}
 .lg__rk{font-family:var(--num);font-weight:800;font-size:1.3rem;line-height:1;text-align:center;color:var(--mute)}
 .lg__lock{display:block;width:16px;height:16px;margin:auto;fill:none;stroke:var(--mute);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
@@ -198,7 +198,7 @@
 .lg__rbar{position:absolute;left:0;bottom:0;height:3px;border-radius:0 3px 3px 0;background:var(--blue);transform-origin:0 50%;animation:lgbar .7s var(--ease) both}
 @keyframes lgbar{from{transform:scaleX(0)}}
 .lg__row.is-new{animation:lgpulse 1.4s var(--ease) 1}
-@keyframes lgpulse{0%{box-shadow:0 0 0 0 rgba(63,90,255,.5)}100%{box-shadow:0 0 0 10px rgba(63,90,255,0)}}
+@keyframes lgpulse{0%{box-shadow:0 0 0 0 rgba(0,5,2,0.3)}100%{box-shadow:0 0 0 10px rgba(39,82,63,0)}}
 #l-board-d{margin:10px 2px 0}
 #l-board-d:empty{display:none}
 @media (min-width:900px){ .lg__duo.is-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:0 18px;align-items:start} }
@@ -210,7 +210,7 @@
 .lg__mn .tag{margin-left:0}
 .lg__members .mini{flex:none}
 .tag--house{border-color:transparent;background:var(--mid-bg);color:var(--mid);font-weight:600}
-@media (max-width:760px){ .lg .btn--small,.mg .btn--small{min-height:44px} .lg__link input{min-height:44px} }
+@media (max-width:760px){ .lg .btn--small,.mg .btn--small{min-height:44px} .lg__link input{min-height:52px} }
 @media (prefers-reduced-motion:reduce){ .lg__rbar,.lg__row.is-new{animation:none} }
 .lg__week summary b{white-space:nowrap}
 /* the player page: the lists under the top card wait a moment for the badges, then land together */
