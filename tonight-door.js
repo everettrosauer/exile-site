@@ -50,6 +50,7 @@
   function legs(){
     const d = obj(obj(AR.store.get("legs")).door), t = AR.now(); if (!d.n || !(d.last + 14 * 36e5 > t)) return week(obj(d.w), t); const who = d.who || "Your friend", own = d.me ? "Your" : who + (/s$/i.test(who) ? "'" : "'s"), l = d.n === 1 ? " leg" : " " + d.n + " legs";
     if (d.st === "dry") return [d.me ? "You stay dry" : who + " stays dry", d.n === 1 ? "The leg held." : "All " + d.n + " legs held.", false]; if (d.st === "wet") return [d.me ? "You are in the water" : who + " is in the water", d.why || "One leg broke.", false];
+    if (d.out) return [d.me ? "You are out" : who + " is out", (d.out === "0" ? "" : d.out + " points. ") + (d.me ? "Would it have hit?" : "Too early?"), false]; if (d.one) return [own + " last leg", "Cash out or let it ride?", true];
     if (t >= d.first) return [own + l, "It is on. See which one shakes.", true]; return [own + l, AR.near(new Date(d.first).toISOString()) + ". " + (d.saws ? AR.plural(d.saws, "friend is", "friends are") + " sawing." : d.me ? "Nobody saws yet." : "Which one breaks?"), false];
   }
   const pier = node => fill(node, legs(), "/legs", "legs"), couch = node => fill(node, sofa(), "/party", "party"), door = node => fill(node, words(), "/tonight");
