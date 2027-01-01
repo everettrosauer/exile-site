@@ -154,7 +154,7 @@
 .tk--sp .tk__k.is-pos{color:var(--pos)} .tk--sp .tk__k.is-neg{color:var(--neg)}
 
 /* the lock in moment: the new ticket lands with a small stamp */
-.slot.is-new .tk{animation:stamp .7s cubic-bezier(.2,.9,.3,1.25) both}
+.slot.is-new .tk{animation:stamp .7s cubic-bezier(.2,.9,.3,1.25) backwards}
 .slot.is-new .tk::after{content:"Locked";position:absolute;right:calc(var(--stub) + 10px);top:10px;z-index:1;padding:3px 9px;border:2px solid var(--hit);border-radius:8px;color:var(--hit);font:800 .78rem/1 var(--num);letter-spacing:.08em;text-transform:none;transform:rotate(-8deg);animation:ink 1.5s ease-out both;pointer-events:none}
 @keyframes stamp{0%{transform:scale(1.06);opacity:.4}55%{transform:scale(.985);opacity:1}100%{transform:none}}
 @keyframes ink{0%{opacity:0;transform:rotate(-8deg) scale(1.9)}22%{opacity:1;transform:rotate(-8deg) scale(1)}78%{opacity:1}100%{opacity:0}}

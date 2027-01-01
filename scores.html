@@ -11,7 +11,7 @@
 <meta property="og:title" content="Every game. Live. Right here.">
 <meta property="og:description" content="Live NFL and NBA scores, win chances and the stars of the night. See who is cooking and who is blowing it.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/scores.jpg?v=2">
+<meta property="og:image" content="https://www.joinexile.com/og/scores.jpg?v=3">
 <meta property="og:image:alt" content="A scoreboard with two seconds left in the 4th over a football helmet and a basketball, next to the words Every game. Live.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/scores.css">
 <link rel="stylesheet" href="/ride.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/scores#app","name":"Scores by Exile","url":"https://www.joinexile.com/scores","description":"Live NFL and NBA scores with the last play, who has the ball, win chances and the stars of every game. Every week of the season, playoffs too. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/scores.jpg?v=2","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/scores#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Scores","item":"https://www.joinexile.com/scores"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/scores#app","name":"Scores by Exile","url":"https://www.joinexile.com/scores","description":"Live NFL and NBA scores with the last play, who has the ball, win chances and the stars of every game. Every week of the season, playoffs too. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/scores.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/scores#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Scores","item":"https://www.joinexile.com/scores"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -44,7 +44,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores" aria-current="page">Scores</a>
@@ -68,10 +69,11 @@
   <script>/* you had picks riding a while ago: their place is free from the start, so nothing jumps */(function(n){try{var m=JSON.parse(localStorage.getItem("exile_ride"));if(m&&m.p&&m.p.length&&Date.now()-m.a<432e5)n.hidden=false}catch(e){}})(document.getElementById("rd"))</script>
   <div id="rd-back" hidden></div>
   <section id="sc-live" class="lv" aria-label="Live now" hidden><div class="lv__h" aria-hidden="true"><i class="skel lv__k"></i></div><i class="skel lv__w" aria-hidden="true"></i></section>
-  <section id="sc-who" class="who who--bones" aria-label="Who wins?" hidden></section>
-  <script>/* the strip on top (live now, or kickoff in) comes with the data. On a day and at an hour when games are on or close its place is free from the start, so nothing jumps. The same for the question who wins: from the morning after the last game until the first one starts */(function(n,w){try{var t=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),h=t.getHours(),d=t.getDay(),m=t.getMonth()+1,q=/league=(nfl|nba)/.exec(location.search),g=q?q[1]:JSON.parse(localStorage.getItem("exile_league")||'"nfl"');if(g==="nba"?(m>9||m<7)&&(h>14||h<1):(m>8||m<3)&&(d===0&&h>8||(d===1||d===4)&&h>15&&h<20)||(m===12||m===1)&&d===6&&h>8||(m>9||m<7)&&h>14&&h<19)n.hidden=false;if(w(g,m,d,h))document.getElementById("sc-who").hidden=false}catch(e){}})(document.getElementById("sc-live"),function(g,m,d,h){return g==="nba"?(m>9||m<7)&&h>1&&h<19:(m>8||m<2)&&!(d===0&&h>12||d===1&&(h<1||h>19)||d===4&&h>19||(d===2||d===5)&&h<1)})</script>
-  <div id="sc-sum" hidden></div>
+  <section id="sc-who" class="who" aria-label="Who wins?" hidden></section>
+  <script>/* the strip on top (live now, or kickoff in) comes with the data. Its place is free from the start, so nothing jumps: as high as it was a moment ago, or, on a day and at an hour when games are on or close (from noon in New York on, on a weekend from eight: near_ in scores.js), as high as it usually is */(function(n){try{var t=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),h=t.getHours(),d=t.getDay(),m=t.getMonth()+1,w=m===12||m===1,q=/league=(nfl|nba)/.exec(location.search),g=q?q[1]:JSON.parse(localStorage.getItem("exile_league")||'"nfl"'),s=JSON.parse(localStorage.getItem("exile_strip")||"null"),a=s?Date.now()-s[2]:-1;if(a>=0&&a<3e6&&s[0]===g){n.hidden=!s[1];n.className="lv lv--kept";n.style.minHeight=s[1]+"px"}else{var W=d===0||d===6,N=(m>9||m<7)&&(W?h>7&&h<13:h>11&&h<19);if(g==="nba"?N||(m>9||m<7)&&(h>11||h<1):N||(m>8||m<3)&&(d===0&&h>7||(d===1||d===4)&&h>11&&h<20)||w&&d===6&&h>7){n.hidden=false;if(g==="nba"?N:d===0||w&&d===6?h<13:1)n.className="lv lv--early"}}}catch(e){}})(document.getElementById("sc-live"))</script>
   <nav id="sc-when" class="wh" aria-label="Pick a week or a day"><i class="wh__a skel"></i><span class="wh__sk"><i class="skel"></i><i class="skel"></i><i class="skel"></i><i class="skel"></i></span><i class="wh__a skel"></i></nav>
+  <div id="sc-sum" hidden></div>
+  <script>/* basketball before the evening: "That was Tuesday" comes a second later than the games. Its place is free from the start (sum and eve in scores.js fill it or take it away). Around New Year and on weekends the first game is early */(function(n){try{var t=new Date(new Date().toLocaleString("en-US",{timeZone:"America/New_York"})),h=t.getHours(),d=t.getDay(),m=t.getMonth()+1,q=new URLSearchParams(location.search),g=q.get("league")||JSON.parse(localStorage.getItem("exile_league")||'"nfl"');if(g==="nba"&&!q.get("day")&&(m>10||m<5)&&h>3&&h<(d===0||d===6?10:m===12&&t.getDate()>19||m===1&&t.getDate()<4?12:15)){n.hidden=false;n.className="is-wait"}}catch(e){}})(document.getElementById("sc-sum"))</script>
   <p class="sr" id="sc-say" role="status"></p>
   <div id="sc-list" class="sc-list"><div class="gmz gmz--first">
     <div class="gm gm--skel" aria-hidden="true"><div class="gm__st skel"></div><div class="gm__sk"><i class="skel"></i><i class="skel"></i></div><div class="gm__sk gm__sk--b"><i class="skel"></i></div></div>
@@ -96,7 +98,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

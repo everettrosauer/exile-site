@@ -1,6 +1,6 @@
 /* Lines: what every sportsbook says about every game and every player, side by side. Only to look at: nothing on this page takes a pick.
    Three views, kept in the address (?view=players&league=nba), so a link opens what the sender saw:
-     games     a card a game on a phone (the best price for every side in gold), a real grid of books on a laptop
+     games     a row a game on a phone (who, when, spread, total, chance), a real grid of books on a laptop (the best price in gold)
      players   a card a line: the number most books have, his last games, where to go over and where to stay under
      hot       who keeps beating his line, who never does, who is rising, who has his birthday
    A tap opens all the books in a pop out. ?line=<id> opens one player's line (that is what a shared picture links to), ?game=<id> one game.
@@ -11,15 +11,13 @@
   const pickV = () => { const v = EX.q.get("view"); return VIEWS.includes(v) ? v : EX.q.get("line") ? "players" : "games"; };
   const S = {view:pickV(), g:AR.league(), m:"spread", q:"", stat:"", game:"", gap:false, sort:"fame"};
   let D = null, turn = 0, eye = null, drawn = 0;
-  /* a gold or a light blue is too bright under cream letters: the same color as a deeper cloth */
-  const light = c => [.2126, .7152, .0722].reduce((s, w, i) => { const v = parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) / 255; return s + w * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0), cloth = c => { let k = 1, x = c; while (/^#[0-9a-f]{6}$/i.test(c || "") && k > .4 && light(x) > .206){ k -= .04; x = "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); } return x; };
-  const dye = (n, t, g, t2) => { AR.dye(n, t, g, t2); n.style.setProperty("--c1", cloth(ART.team(t || "", g).c1)); if (t2 !== undefined) n.style.setProperty("--d1", cloth(ART.team(t2 || "", g).c1)); return n; };
+  const dye = (n, t, g, t2) => { AR.dye(n, t, g, t2); return n; };
 
   /* ---------- the books: a letter tile of our own and the name in words, never a logo ---------- */
-  const TILE = {dk:["DK", "#47725e"], fd:["FD", "#577265"], mgm:["MG", "#975539"], czr:["CZ", "#397064"], fan:["FA", "#90464f"], br:["BR", "#446c5a"]};
+  const TILE = {dk:"DK", fd:"FD", mgm:"MG", czr:"CZ", fan:"FA", br:"BR"};
   let BOOKS = [{k:"dk", name:"DraftKings"}, {k:"fd", name:"FanDuel"}, {k:"mgm", name:"BetMGM"}, {k:"czr", name:"Caesars"}, {k:"fan", name:"Fanatics"}, {k:"br", name:"BetRivers"}];
   const nameOf = k => (BOOKS.find(b => b.k === k) || {name:String(k || "").toUpperCase()}).name;
-  const tile = k => { const t = TILE[k] || [String(k || "").slice(0, 2).toUpperCase(), "#446c5a"], n = el("i", "bk", t[0]); n.style.background = t[1]; n.setAttribute("aria-hidden", "true"); return n; };
+  const tile = k => { const n = el("i", "bk", TILE[k] || String(k || "").slice(0, 2).toUpperCase()); n.setAttribute("aria-hidden", "true"); return n; };
   const book = k => h("span", "bkn", tile(k), nameOf(k));
   const gold = (k, words) => h("span", "gold", words ? el("span", "gold__w", words + " ") : null, nameOf(k));
 
@@ -41,16 +39,15 @@
 
   /* ---------- small drawings ---------- */
   const draw = (box, cls, body, fit) => { const s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); if (fit) s.setAttribute("preserveAspectRatio", fit); s.innerHTML = body; return s; };      /* only ever our own shapes, never text from outside */
-  const rgb = c => { const m = /^#(\w\w)(\w\w)(\w\w)$/.exec(c || ""); return m ? m.slice(1).map(x => parseInt(x, 16)) : [142, 164, 255]; }, far = (a, b) => { const x = rgb(a), y = rgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); };
-  const hues = (a, b, g) => { const x = team(a, g).g, y = team(b, g).g; return far(x, y) > 95 ? [x, y] : [x, "#eee8da"]; };      /* two teams in the same color: the home team pulls in white */
   const both = p => { const n = Math.round(p * 100); return n < 1 ? ["<1%", ">99%"] : n > 99 ? [">99%", "<1%"] : [n + "%", 100 - n + "%"]; };      /* the two always add up to 100 */
-  /* the tug of war: whoever is likelier to win has pulled the knot over */
+  /* a chance as one flat bar: the likelier side is cream, and the longer one */
+  const bar = (p, up) => { const n = h("span", "tug__r", el("i", up === 0 ? "is-up" : ""), el("i", up === 1 ? "is-up" : "")); n.style.setProperty("--p", Math.min(94, Math.max(6, p * 100)) + "%"); return n; };
   const tug = (home, x, big) => {
-    const c = hues(x.away, x.home), a = 1 - home, [H, A] = both(home), n = h("div", "tug" + (big ? " tug--big" : "")), rope = h("span", "tug__r", el("i"), el("i"), el("b")); n.style.setProperty("--p", Math.min(94, Math.max(6, a * 100)) + "%"); n.style.setProperty("--ca", c[0]); n.style.setProperty("--ch", c[1]);
-    n.append(el("b", "n" + (a >= home ? " is-up" : ""), A), rope, el("b", "n" + (home >= a ? " is-up" : ""), H)); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Chance to win: " + nick(x.away) + " " + A + ", " + nick(x.home) + " " + H); return n;
+    const a = 1 - home, [H, A] = both(home), n = h("div", "tug" + (big ? " tug--big" : ""));
+    n.append(el("b", "n" + (a >= home ? " is-up" : ""), A), bar(a, a >= home ? 0 : 1), el("b", "n" + (home >= a ? " is-up" : ""), H)); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Chance to win: " + nick(x.away) + " " + A + ", " + nick(x.home) + " " + H); return n;
   };
-  /* over against under, the same rope in ice and blue */
-  const fairBar = (f, big) => { const [O, U] = both(f), n = h("div", "tug tug--fair" + (big ? " tug--big" : "")), rope = h("span", "tug__r", el("i"), el("i"), el("b")); n.style.setProperty("--p", Math.min(94, Math.max(6, f * 100)) + "%"); n.append(h("b", "n" + (f >= .5 ? " is-up" : ""), el("small", null, "Over"), O), rope, h("b", "n" + (f <= .5 ? " is-up" : ""), U, el("small", null, "Under"))); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Chance of over " + O + ", under " + U); return n; };
+  /* over against under, the same bar */
+  const fairBar = (f, big) => { const [O, U] = both(f), n = h("div", "tug tug--fair" + (big ? " tug--big" : "")); n.append(h("b", "n" + (f >= .5 ? " is-up" : ""), el("small", null, "Over"), O), bar(f, f >= .5 ? 0 : 1), h("b", "n" + (f <= .5 ? " is-up" : ""), U, el("small", null, "Under"))); n.setAttribute("role", "img"); n.setAttribute("aria-label", "Chance of over " + O + ", under " + U); return n; };
 
   /* how a number moved, as steps: the books hang a new one, it does not slide */
   const steps = (x, w) => { const a = [], add = v => { if (num(v) && (!a.length || a[a.length - 1] !== v)) a.push(v); }; if (x.open) add(x.open[w]); (x.moves || []).forEach(m => add(m[w])); if (x.main) add(x.main[w]); return a; };
@@ -75,26 +72,11 @@
   /* ---------- games ---------- */
   const duoArt = (x, cls, kids) => { const n = h("div", "gd" + (cls ? " " + cls : ""), h("span", "gd__m", ART.mark(x.away, S.g)), kids, h("span", "gd__m gd__m--h", ART.mark(x.home, S.g, true))); dye(n, x.away, S.g, x.home); return n; };
   const price = (o, m, s, was) => h("span", "pr", m === "total" && !was ? el("small", null, s ? "Under" : "Over") : null, el("b", null, m === "ml" ? AR.odds(o.p) : m === "total" ? String(o.n) : sgn(o.n)), m === "ml" || o.p === null ? null : el("span", null, AR.odds(o.p)));
-  /* a game on a phone, like the board on the wall: the two teams under each other in their colors, three numbers next to each, the best price in gold and the book that has it */
-  const cell = (x, m, s) => { const o = bestOf(x, m, s), td = el("td", "gb__c" + (o && o.all.length > 1 ? " is-gold" : "")); td.dataset.m = m; if (!o){ td.append(el("span", "gx__no", "Not up")); return td; }
-    td.append(h("b", "n", m === "total" ? ico(s ? "down" : "up") : null, m === "total" ? el("span", "sr", s ? "under " : "over ") : null, m === "ml" ? AR.odds(o.p) : m === "total" ? String(o.n) : sgn(o.n)), h("small", "n", m === "ml" || o.p === null ? null : AR.odds(o.p), tile(o.k), el("span", "sr", " at " + nameOf(o.k)))); return td; };
-  const howMany = x => Math.max(0, ...["ml", "spread", "total"].map(m => Object.keys(x[m] || {}).length)), newest = x => [since(x, "spread"), since(x, "total"), moved(x, "spread"), moved(x, "total")].filter(Boolean)[0];
-  function gameCard(x, i){
-    const on = begun(x), n = howMany(x), mv = newest(x), c = h("article", "gx gb" + (on ? " is-shut" : "")), w = n > 1 ? "All " + n + " books" : n ? "Up close" : "This game", all = btn(w, "gb__all", () => openGame(x, "spread")); c.id = "g" + x.id; c.dataset.me = x.id; c.style.setProperty("--i", i % 8);
-    all.append(ico("next")); all.setAttribute("aria-label", w + ", " + nick(x.away) + " at " + nick(x.home));
-    const row = (t, s) => { const th = h("th", "gb__t", h("span", "gb__m", ART.mark(t, S.g)), h("span", "gb__n", AR.big("", nick(t)), num(x.chance) ? h("small", null, both(x.chance)[s ? 0 : 1], el("i", null, " to win")) : null)), r = h("tr", "", th, ...["spread", "total", "ml"].map(m => cell(x, m, s))); th.scope = "row"; dye(r, t, S.g); return r; };
-    c.append(h("div", "gb__top", h("b", "n", on ? ico("lock") : null, on ? "Started" : AR.time(x.starts)), mv && !on ? h("span", "gb__mv" + (mv.you ? " is-you" : ""), mv.dir ? ico(mv.dir) : null, mv.what === "Total" ? "Total was " + mv.from : "Was " + mv.what + " " + mv.from) : null, all),
-      h("table", "gb__g", el("caption", "sr", "Best prices, " + nick(x.away) + " at " + nick(x.home)), h("thead", "", h("tr", "", ...["Team", "Spread", "Total", "Winner"].map((t, k) => { const z = h("th", "", k ? t : el("span", "sr", t)); z.scope = "col"; return z; }))), h("tbody", "", row(x.away, 0), row(x.home, 1))));
-    c.addEventListener("click", e => { if (e.target.closest("a,button")) return; const r = e.target.closest("[data-m]"); openGame(x, r ? r.dataset.m : "spread"); }); return c;
-  }
-  /* a game that is days away or already on: one row, the rest is in the pop out */
+  /* a game on a phone is one row: who, when, and the three numbers in big. A small arrow says that a number has moved, the books and the prices are in the pop out */
   const gameRow = (x, late) => {
-    const on = begun(x), f = x.main && num(x.main.spread) ? x.main.spread : null, t = x.main && num(x.main.total) ? x.main.total : null, b = btn("", "gl" + (on ? " is-shut" : ""), () => openGame(x, "spread")); b.id = "g" + x.id; b.dataset.me = x.id;
-    b.append(h("span", "gl__m", ART.mark(x.away, S.g), ART.mark(x.home, S.g, true)), h("span", "gl__t", el("b", null, nick(x.away) + " at " + nick(x.home)), el("small", null, on ? "Started" : late ? AR.short(x.starts) : AR.time(x.starts))), h("span", "gl__n n", el("b", null, f === null ? "Soon" : f === 0 ? "Even" : (f < 0 ? x.away : x.home) + " −" + Math.abs(f)), t === null ? null : el("small", null, "Total " + t)), ico("next")); return b; };
-  /* a phone starts with the next three games: who, when, and the three numbers in big */
-  const topGame = x => {
-    const f = x.main && num(x.main.spread) ? x.main.spread : null, t = x.main && num(x.main.total) ? x.main.total : null, fav = f === null ? x.chance >= .5 ? x.home : x.away : f < 0 ? x.away : x.home, w = num(x.chance) ? both(x.chance)[fav === x.home ? 0 : 1] : null, one = (v, k) => h("span", "g3__n", el("b", "n", v === null ? "Soon" : v), el("small", null, k)), b = btn("", "g3", () => openGame(x, "spread")); b.dataset.me = x.id;
-    b.append(h("span", "g3__m", ART.mark(x.away, S.g), ART.mark(x.home, S.g, true)), h("span", "g3__t", el("b", null, nick(x.away) + " at " + nick(x.home)), el("small", null, soon(x.starts))), one(f === null ? null : f === 0 ? "Even" : fav + " \u2212" + Math.abs(f), "Spread"), one(t === null ? null : String(t), "Total"), one(w, fav + " wins")); return b; };
+    const on = begun(x), f = x.main && num(x.main.spread) ? x.main.spread : null, t = x.main && num(x.main.total) ? x.main.total : null, fav = f === null ? x.chance >= .5 ? x.home : x.away : f < 0 ? x.away : x.home, w = num(x.chance) ? both(x.chance)[fav === x.home ? 0 : 1] : null;
+    const one = (v, k, m) => h("span", "g3__n", h("b", "n", v === null ? "Soon" : v, m && m.dir ? ico(m.dir) : null), el("small", null, k)), mv = k => on ? null : since(x, k) || moved(x, k), b = btn("", "g3" + (on ? " is-shut" : ""), () => openGame(x, "spread")); b.id = "g" + x.id; b.dataset.me = x.id;
+    b.append(h("span", "g3__m", ART.mark(x.away, S.g), ART.mark(x.home, S.g, true)), h("span", "g3__t", el("b", null, nick(x.away) + " at " + nick(x.home)), el("small", null, on ? "Started" : late ? AR.short(x.starts) : AR.time(x.starts))), one(f === null ? null : f === 0 ? "Even" : fav + " \u2212" + Math.abs(f), "Spread", mv("spread")), one(t === null ? null : String(t), "Total", mv("total")), one(w, fav + " wins")); return b; };
   /* what moved the most since the books hung it, and first of all what moved since this phone last looked */
   const movers = list => { const far = v => Math.abs(v.a[v.a.length - 1] - v.a[0]); return list.filter(x => !begun(x)).map(x => ["spread", "total"].map(w => { const v = since(x, w) || moved(x, w); return v && v.dir ? {x, w, v, d:far(v) * (w === "spread" ? 2 : 1) + (v.you ? 99 : 0)} : null; }).filter(Boolean).sort((a, b) => b.d - a.d)[0]).filter(Boolean).sort((a, b) => b.d - a.d); };
   const mover = o => { const x = o.x, t = o.w === "total", me = t ? "" : nick(x.away) === o.v.what ? x.away : x.home, b = btn("", "mo" + (o.v.you ? " is-you" : ""), () => openGame(x, o.w)); dye(b, me || x.away, S.g, t ? x.home : undefined);
@@ -103,13 +85,13 @@
   /* the laptop: books in columns, games in rows */
   function gameGrid(list){
     const m = S.m, up = b => x => ["ml", "spread", "total"].some(k => x[k] && x[k][b.k]), open = list.filter(x => !begun(x)), has = BOOKS.filter(b => (open.length ? open : list).some(up(b))), N = has.length + 4, th = (scope, cls, ...k) => { const n = h("th", cls, ...k); n.scope = scope; return n; };
-    const t = h("table", "og", el("caption", "sr", M[m][0] + " at every sportsbook. The best price of each row is marked."), h("thead", "", h("tr", "", th("col", "og__g", "Game"), th("col", "og__ch", "Chance"), th("col", "og__be", "Best"), ...has.map(b => th("col", "og__b", tile(b.k), el("span", null, b.name))), th("col", "og__mv", "Moved")))); let when = "";
+    const t = h("table", "og", el("caption", "sr", M[m][0] + " at every sportsbook. The best price of each row is marked."), h("thead", "", h("tr", "", th("col", "og__g", "Game"), th("col", "og__ch", "Chance"), th("col", "og__be", "Best"), ...has.map(b => th("col", "og__b", b.name)), th("col", "og__mv", "Moved")))); let when = "";
     list.forEach(x => {
       const on = begun(x), key = on ? "Already started" : dayWord(x.starts) + ", " + AR.time(x.starts) + (AR.ZONE ? " " + AR.ZONE : "");
       if (key !== when){ when = key; const c = th("colgroup", "og__w", el("span", null, key)); c.colSpan = N; t.append(h("tbody", "og__wb", h("tr", "", c))); }
       const b = h("tbody", "og__x" + (on ? " is-shut" : "")), ch = el("td", "og__ch"), mw = m === "total" ? "total" : "spread", mv = since(x, mw) || moved(x, mw), mc = el("td", "og__mv"), go = btn("", "og__go", () => openGame(x, m)); ch.rowSpan = mc.rowSpan = 2; b.id = "g" + x.id; b.dataset.me = x.id;
       if (num(x.chance)) ch.append(tug(x.chance, x)); else ch.append(el("span", "og__no", "Not up yet")); go.setAttribute("aria-label", nick(x.away) + " at " + nick(x.home) + (mv ? ". " + mv.what + (mv.you ? " was " : " opened ") + mv.from + ", now " + mv.to : ". No move yet") + ". See everything"); mc.append(go);
-      if (mv) go.append(stair(mv.a), h("span", "og__say", el("b", null, mv.you ? "You saw " + mv.from : "Opened " + mv.from), h("small", null, mv.dir ? ico(mv.dir) : null, mv.dir ? (mv.dir === "up" ? "Up " : "Down ") + r1(Math.abs(mv.a[mv.a.length - 1] - mv.a[0])) + " since" : "And came back"))); else go.append(h("span", "og__say", el("small", null, on ? "Prices stand still" : "No move yet"), el("b", null, "See all"))); go.append(ico("next"));
+      if (mv) go.append(stair(mv.a), h("span", "og__say", h("b", null, mv.dir ? ico(mv.dir) : null, "was " + mv.from))); go.append(ico("next"));
       [0, 1].forEach(s => { const o = bestOf(x, m, s), tm = s ? x.home : x.away, a = th("row", "og__g", h("span", "og__tm", ART.mark(tm, S.g), h("span", "", el("b", null, nick(tm)), el("small", null, m === "total" ? (s ? "Under" : "Over") : (s ? "home" : "away"))))), r = h("tr", "", a); dye(a, tm, S.g);
         if (!s) r.append(ch); const be = el("td", "og__be"); if (o) be.append(price(o, m, s, true), el("span", "og__at", nameOf(o.k))); else be.append(el("span", "og__no", "Not up yet")); r.append(be);
         has.forEach(k => { const v = at(x, m, k.k, s), td = el("td", "og__c"); if (!v) td.append(el("span", "og__no", "·"), el("span", "sr", "Nothing yet")); else { const top = o && o.all.length > 1 && o.ties.includes(k.k); if (top) td.classList.add("is-best"); td.append(price(v, m, s, true)); if (top) td.append(el("span", "sr", "best")); } r.append(td); });
@@ -121,13 +103,13 @@
   const inOrder = list => list.slice().sort((a, b) => begun(a) - begun(b) || Date.parse(a.starts) - Date.parse(b.starts));
   const marketSeg = (cur, fn) => { const n = h("div", "seg"); n.setAttribute("role", "group"); n.setAttribute("aria-label", "Which line"); Object.keys(M).forEach(k => { const b = btn(M[k][0], "", () => { n.querySelectorAll("button").forEach(z => z.setAttribute("aria-pressed", String(z === b))); AR.buzz(8); fn(k); }); b.setAttribute("aria-pressed", String(k === cur)); n.append(b); }); return n; };
   function drawGames(keep){
-    const list = inOrder((D.games || []).filter(x => x && x.away && x.home)), out = $("ln-out"); if (!list.length){ $("ln-three").hidden = true; return nothing("games"); }
-    if (LAP.matches){ AR.fill("ln-tools", marketSeg(S.m, m => { S.m = m; out.replaceChildren(gameGrid(list)); }), h("p", "ln-note", el("i", "ln-key"), "The best price in the row. Tap a game to see it up close.")); out.replaceChildren(gameGrid(list)); return; }
-    /* phone: what moved, then the next day with games as cards. Every day after it, and what is already on, is a row per game: the same card twenty times is no page */
-    const three = list.filter(x => !begun(x)).slice(0, 3), T = $("ln-three"), days = [], items = []; T.hidden = !three.length; T.replaceChildren(...three.map(topGame)); list.filter(x => !three.includes(x)).forEach(x => { const w = begun(x) ? "Already started" : dayWord(x.starts), d = days[days.length - 1]; if (d && d.w === w) d.l.push(x); else days.push({w, l:[x], on:begun(x)}); }); const big = days.findIndex(d => !d.on);
-    for (let k = days.length - 1; k > big + 1; k--){ const a = days[k - 1], b = days[k]; if (big >= 0 && !a.on && !b.on && a.l.length < 3 && b.l.length < 3){ a.l.push(...b.l); a.w = "Coming up"; a.mix = true; days.splice(k, 1); } }      /* three days with one game each are one list */
-    days.forEach((d, k) => { items.push({w:d.w, n:d.l.length}); if (k === big) d.l.forEach((x, i) => items.push({x, i})); else items.push({l:d.l, mix:d.mix}); if (k === (big < 0 ? 0 : big)) items.push({gap:true}); });
-    AR.fill("ln-tools", movs(list)); const box = el("div", "gx-list"); out.replaceChildren(box); pour(box, items, o => o.x ? gameCard(o.x, o.i) : o.l ? h("div", "gl-box pan", ...o.l.map(x => gameRow(x, o.mix))) : o.gap ? strip() : h("h2", "gx-day", el("span", null, o.w), el("small", null, AR.plural(o.n, "game"))), Math.max(12, keep || 0), 8);
+    const list = inOrder((D.games || []).filter(x => x && x.away && x.home)), out = $("ln-out"); if (!list.length) return nothing("games");
+    if (LAP.matches){ const grid = h("div", "", gameGrid(list)); AR.fill("ln-tools", marketSeg(S.m, m => { S.m = m; grid.replaceChildren(gameGrid(list)); }), h("p", "ln-note", el("i", "ln-key"), "The best price in the row. Tap a game to see it up close.")); out.replaceChildren(...[grid, movs(list), strip(5)].filter(Boolean)); return; }
+    /* phone: a list a day, a row a game. What moved and where the books disagree come after the first day */
+    const days = [], items = []; list.forEach(x => { const w = begun(x) ? "Already started" : dayWord(x.starts), d = days[days.length - 1]; if (d && d.w === w) d.l.push(x); else days.push({w, l:[x], on:begun(x)}); }); const big = Math.max(0, days.findIndex(d => !d.on));
+    for (let k = days.length - 1; k > big + 1; k--){ const a = days[k - 1], b = days[k]; if (!a.on && !b.on && a.l.length < 3 && b.l.length < 3){ a.l.push(...b.l); a.w = "Coming up"; a.mix = true; days.splice(k, 1); } }      /* three days with one game each are one list */
+    days.forEach((d, k) => { items.push({w:d.w, n:d.l.length}, {l:d.l, mix:d.mix}); if (k === big) items.push({mv:true}, {gap:true}); });
+    $("ln-tools").replaceChildren(); const box = el("div", "gx-list"); out.replaceChildren(box); pour(box, items, o => o.l ? h("div", "gl-box", ...o.l.map(x => gameRow(x, o.mix))) : o.mv ? movs(list) || "" : o.gap ? strip(10) : h("h2", "gx-day", el("span", null, o.w), el("small", null, AR.plural(o.n, "game"))), Math.max(12, keep || 0), 8);
   }
 
   /* one game in a pop out: every book as a row, the same way round as the card (away on the left, home on the right) */
@@ -232,35 +214,25 @@
       on ? "" : use, h("div", "acts ps__acts", share, more, gm, !on && (S.g === "nba" || /^(QB|RB|FB|WR|TE)$/.test(p.pos)) ? Object.assign(h("a", "act", ico("check"), "Start him?"), {href:"/sit?p=" + encodeURIComponent(p.pid) + (S.g === "nba" ? "&league=nba" : "")}) : null));
   }
 
-  /* where the books disagree the most, the reason to come here. Three cards beside the title on a laptop, one strip above the games on a phone.
+  /* where the books disagree the most, the reason to come here. Five cards under the table on a laptop, a strip after the first day on a phone.
      A yard is not a catch, so for this list a gap is weighed by its stat */
   const STEP = {passing_yards:9, rushing_yards:4, receiving_yards:4, receptions:1, points:1.5, rebounds:1, assists:1, threes:1}, heavy = p => p.gap / (STEP[p.stat] || 2);
   const gaps = async () => { try { const d = await AR.api("props", {league:S.g}, 3e5), men = new Set(); if (d.books && d.books.length) BOOKS = d.books; return (d.props || []).filter(p => p && p.each && num(p.line) && !begun(p)).map(ready).filter(p => p.gap > 0).sort((a, b) => heavy(b) - heavy(a)).filter(p => !men.has(p.pid) && men.add(p.pid)); } catch (_) { return []; } };
   const allGaps = () => go({view:"players", gap:true, sort:"gap", stat:"", game:"", q:""});
-  async function aside(){
-    const box = $("ln-side"), g = S.g; if (!LAP.matches || (box.dataset.g && box.dataset.g !== g)) box.replaceChildren(); if (!LAP.matches) return; const a = await gaps(); if (g !== S.g || !LAP.matches) return; box.dataset.g = g; if (a.length < 2) return void box.replaceChildren();
-    box.replaceChildren(...agree(a, 3));
-  }
   const gapCard = p => { const b = btn("", "gapc", () => openProp(p)); dye(b, p.t, S.g); b.append(h("span", "gapc__p", ART.jersey(p.t, p.num, S.g)), h("span", "gapc__t", el("small", null, statOf(p)), AR.big("", p.l1), h("span", "gapc__n", h("i", "", tile(bookAt(p, p.lo)[0]), el("b", null, String(p.lo))), h("i", "", tile(bookAt(p, p.hi)[0]), el("b", null, String(p.hi)))))); b.setAttribute("aria-label", p.who + ", " + statOf(p) + ". " + gapWords(p) + ". See every book"); return b; };
-  const agree = (a, n) => [h("div", "gapcs__h", h("h2", null, "The books can't agree"), btn("See them all", "linkbtn", allGaps)), h("div", n > 3 ? "rail gapr" : "gapcs is-" + Math.min(3, a.length), ...a.slice(0, n).map(gapCard))];
-  const strip = () => { const n = h("div", "gaps", h("div", "gapcs__h", h("h2", null, "The books can't agree")), h("div", "rail gapr", ...Array.from({length:3}, () => el("i", "skel gapc")))); gaps().then(a => { if (!n.isConnected) return; if (a.length < 2) n.remove(); else n.replaceChildren(...agree(a, 10)); }); return n; };
+  const agree = (a, n) => [h("div", "gapcs__h", h("h2", null, "The books can't agree"), btn("See them all", "linkbtn", allGaps)), h("div", LAP.matches ? "gapcs" : "rail gapr", ...a.slice(0, n).map(gapCard))];
+  const strip = n => { const box = h("div", "gaps", h("div", "gapcs__h", h("h2", null, "The books can't agree")), h("div", LAP.matches ? "gapcs" : "rail gapr", ...Array.from({length:LAP.matches ? 5 : 3}, () => el("i", "skel gapc")))); gaps().then(a => { if (!box.isConnected) return; if (a.length < 2) box.remove(); else box.replaceChildren(...agree(a, n)); }); return box; };
 
-  /* ---------- hot: flames for the men who keep going over, ice for the men who never do ---------- */
-  const N = n => Math.round(n * 10) / 10;
-  const flames = (n, tall, base, seed, fill) => { const W = 400, dice = AR.rng(seed), s = W / n; let d = "M-20 160V" + base + "H0"; for (let i = 0; i < n; i++){ const x = i * s, t = tall * (.45 + .55 * dice()), p = base - t, q = x + s * (.46 + .3 * dice()); d += "C" + [x + s * .02, base - t * .4, q - s * .36, p + t * .52, q, p, q - s * .03, p + t * .36, x + s * 1.08, base - t * .46, x + s, base].map(N).join(" "); } return '<path fill="' + fill + '" d="' + d + 'H420V160H-20z"/>'; };
-  const fire = (w, k) => [draw("0 0 400 150", "hc__fx hc__fx--back", '<g class="fl fl1">' + flames(6 * k, 128, 136, "a" + w, "#c76b4a") + '</g><g class="fl fl2">' + flames(7 * k, 92, 140, "b" + w, "#df965d") + "</g>", "none"), draw("0 0 400 150", "hc__fx hc__fx--front", '<g class="fl fl2">' + flames(8 * k, 128, 126, "c" + w, "#e1b66b") + '</g><g class="fl fl3">' + flames(9 * k, 80, 140, "d" + w, "#f5dbb1") + "</g>", "none")];
-  const icicles = (n, tall, base, seed, fill, line) => { const dice = AR.rng(seed), s = 400 / n; let d = "M-10 -10V" + base + "H0", z = ""; for (let i = 0; i < n; i++){ const x = i * s, t = base + tall * (.25 + .75 * dice()), m = x + s * .5; d += "Q" + [x + s * .4, base + (t - base) * .24, m, t].map(N).join(" ") + "Q" + [x + s * .6, base + (t - base) * .24, x + s, base].map(N).join(" "); if (line) z += "M" + N(x + s * .4) + " " + N(base * .6) + "Q" + [x + s * .45, base + (t - base) * .3, m - 1, t - (t - base) * .4].map(N).join(" "); } return '<path fill="' + fill + '" d="' + d + 'H410V-10z"/>' + (line ? '<path fill="none" stroke="#fbf6eb" stroke-opacity=".9" stroke-width="2.500" stroke-linecap="round" vector-effect="non-scaling-stroke" d="' + z + '"/>' : ""); };
-  const ice = (w, k) => [draw("0 0 400 110", "hc__fx hc__fx--back", icicles(9 * k, 96, 12, "a" + w, "rgba(205,199,185,0.6)"), "none"), draw("0 0 400 110", "hc__fx hc__fx--front", icicles(8 * k, 84, 14, "b" + w, "#dbe3e9", true), "none")];
+  /* ---------- hot: who keeps going over, and who never does ---------- */
   const CUBE = '<g stroke-linejoin="round" stroke-linecap="round"><path fill="none" stroke="#eee8da" stroke-width="12" d="M50 12 86 29 86 70 50 90 14 70 14 29z"/><path fill="#c4bfb1" stroke="#0b1d15" stroke-width="5" d="M50 12 86 29 86 70 50 90 14 70 14 29z"/><path fill="#dfe6ea" d="M50 15.500 82 30.500 50 46 18 30.500z"/><path fill="#8ba89a" d="M52 49 83 33.500V68.500L52 86z"/><path fill="none" stroke="#fbf6eb" stroke-width="4" d="M23 42v20M23 70v.1M60 60l12-6"/></g>';
   const CAKE = '<g stroke-linejoin="round" stroke-linecap="round"><path fill="none" stroke="#eee8da" stroke-width="13" d="M12 98h116M22 94V66q0-8 8-8h6V44q0-8 8-8h52q8 0 8 8v14h6q8 0 8 8v28zM50 36V20M70 36V16M90 36V20"/><ellipse cx="70" cy="99" rx="62" ry="8" fill="#bdb7aa" stroke="#0b1d15" stroke-width="5"/><path fill="#729886" stroke="#0b1d15" stroke-width="5" d="M20 66q0-8 8-8h84q8 0 8 8v30q-50 9-100 0z"/><path fill="#90ae9f" stroke="#0b1d15" stroke-width="5" d="M34 44q0-8 8-8h56q8 0 8 8v20H34z"/><path fill="#fbf6eb" stroke="#0b1d15" stroke-width="4" d="M34 44q0-8 8-8h56q8 0 8 8v5q-4 9-9 1-4-6-9 1-5 10-10 1-4-7-9 1-5 8-10 0-4-8-9-1-5 9-10 0-4-7-9 0-4 5-7-3z"/><path fill="#fbf6eb" stroke="#0b1d15" stroke-width="4" d="M20 68q0-10 8-10h84q8 0 8 10v6q-5 10-11 1-5-7-10 1-6 11-12 1-5-8-11 1-6 9-12 0-5-9-11-1-6 10-12 0-5-8-11 0-5 6-9-5z"/><path stroke="#0b1d15" stroke-width="10" d="M50 34V21M70 34V17M90 34V21"/><path stroke="#eee8da" stroke-width="5" d="M50 34V21M90 34V21"/><path stroke="#bdb7aa" stroke-width="5" d="M70 34V17"/></g><g class="cake__f"><path fill="#d9ad61" stroke="#0b1d15" stroke-width="3" d="M50 3q7 7 5 12-2 5-5 5t-5-5q-2-5 5-12zM70-1q7 7 5 12-2 5-5 5t-5-5q-2-5 5-12zM90 3q7 7 5 12-2 5-5 5t-5-5q-2-5 5-12z"/></g>';
   const cake = n => draw("0 -6 140 118", "cake", CAKE + (n ? '<text class="cake__n" x="70" y="98" text-anchor="middle">' + Number(n) + "</text>" : ""));
-  const party = w => { const dice = AR.rng(w), C = ["#f0c988", "#eee8da", "#90ae9f", "#e19e78", "#9be3c2"]; let d = ""; for (let i = 0; i < 34; i++) d += '<rect x="' + N(dice() * 400) + '" y="' + N(dice() * 130) + '" width="' + N(4 + dice() * 5) + '" height="' + N(7 + dice() * 6) + '" rx="1.500" fill="' + C[i % 5] + '" transform="rotate(' + Math.round(dice() * 180) + " " + N(dice() * 400) + ' 65)" opacity="' + N(.45 + dice() * .5) + '"/>'; return draw("0 0 400 130", "bc__c", d, "xMidYMid slice"); };
   const named = o => { const k = String(o.name).indexOf(" "); return k < 0 ? ["", o.name] : [o.name.slice(0, k), o.name.slice(k + 1)]; };
   /* from a hot card to the line it is about: the same pop out as in Players, or his page when the line is gone */
   const toLine = async o => { const home = "/player?id=" + encodeURIComponent(o.pid) + "&league=" + S.g; try { const d = await AR.api("props", {league:S.g}, 6e4), p = (d.props || []).find(x => String(x.pid) === String(o.pid) && (x.stat === o.stat || x.k === o.k)); if (d.books) BOOKS = d.books; if (p) openProp(p); else location.href = home; } catch (_) { location.href = home; } };
   function hotCard(o, kind, i){
-    const [a, z] = named(o), c = btn("", "hc hc--" + kind + (i ? "" : " is-top"), () => toLine(o)), w = kind === "fire" ? "Over" : "Under", fx = (kind === "fire" ? fire : ice)(o.pid, i ? 1 : 1.5); c.style.setProperty("--i", i); dye(c, o.t, S.g);
-    c.append(h("span", "hc__art", fx[0], h("span", "hc__pic", ART.jersey(o.t, o.num, S.g)), fx[1], h("span", "hc__run", el("b", null, String(o.run)), el("small", null, "in a row"))), h("span", "hc__in", el("span", "kc__first", a), AR.big("hc__name", z), h("span", "hc__line", w + " ", el("b", null, String(o.line)), " " + statOf(o)), el("span", "hc__vs", o.t + (o.starts ? " · " + (Date.parse(o.starts) <= AR.now() ? "Started" : soon(o.starts)) : ""))));
+    const [a, z] = named(o), c = btn("", "hc hc--" + kind + (i ? "" : " is-top"), () => toLine(o)), w = kind === "fire" ? "Over" : "Under"; c.style.setProperty("--i", i); dye(c, o.t, S.g);
+    c.append(h("span", "hc__art", h("span", "hc__pic", ART.jersey(o.t, o.num, S.g)), h("span", "hc__run", el("b", null, String(o.run)), el("small", null, "in a row"))), h("span", "hc__in", el("span", "kc__first", a), AR.big("hc__name", z), h("span", "hc__line", w + " ", el("b", null, String(o.line)), " " + statOf(o)), el("span", "hc__vs", o.t + (o.starts ? " · " + (Date.parse(o.starts) <= AR.now() ? "Started" : soon(o.starts)) : ""))));
     c.setAttribute("aria-label", o.name + ", " + w.toLowerCase() + " " + o.line + " " + statOf(o) + " " + o.run + " games in a row. See every book"); return c;
   }
   function upCard(o, i){
@@ -276,25 +248,25 @@
       over.length ? sec("fire", STK.flame(7), "On fire", "They went over today's number every single time lately.", ...most(over, (o, i) => hotCard(o, "fire", i), "hgrid", LAP.matches ? 13 : 7)) : null,
       under.length ? sec("ice", draw("0 0 100 100", "cube", CUBE), "Ice cold", "They stayed under today's number every single time lately.", ...most(under, (o, i) => hotCard(o, "ice", i), "hgrid", LAP.matches ? 13 : 5)) : null,
       up.length ? sec("up", STK.game("higher"), "Heating up", "The last five games against the whole season.", ...most(up, upCard, "ugrid", LAP.matches ? 12 : 6)) : null,
-      bd.length ? sec("bd", cake(), "Birthday today", "Nobody wants to lose on their birthday.", h("div", "bgrid", ...bd.map((o, i) => { const a = h("a", "bc" + (i ? "" : " is-top"), i ? null : party(o.pid), h("span", "bc__p", ART.jersey(o.t, o.num, S.g)), h("span", "bc__t", el("b", null, o.name), el("small", null, nick(o.t) + (o.pos ? " " + o.pos : ""))), i ? (num(o.turns) ? h("span", "bc__n", el("small", null, "turns"), el("b", null, String(o.turns))) : null) : h("span", "bc__k", cake(o.turns), num(o.turns) ? el("span", "sr", "turns " + o.turns) : null)); a.href = "/player?id=" + encodeURIComponent(o.pid) + "&league=" + S.g; dye(a, o.t, S.g); return a; }))) : null));
+      bd.length ? sec("bd", cake(), "Birthday today", "Nobody wants to lose on their birthday.", h("div", "bgrid", ...bd.map((o, i) => { const a = h("a", "bc" + (i ? "" : " is-top"), h("span", "bc__p", ART.jersey(o.t, o.num, S.g)), h("span", "bc__t", el("b", null, o.name), el("small", null, nick(o.t) + (o.pos ? " " + o.pos : ""))), i ? (num(o.turns) ? h("span", "bc__n", el("small", null, "turns"), el("b", null, String(o.turns))) : null) : h("span", "bc__k", cake(o.turns), num(o.turns) ? el("span", "sr", "turns " + o.turns) : null)); a.href = "/player?id=" + encodeURIComponent(o.pid) + "&league=" + S.g; dye(a, o.t, S.g); return a; }))) : null));
   }
 
   /* ---------- how to read this: every idea is one drawing and two short sentences ---------- */
   const stack = (n, x) => { let s = ""; for (let i = 0; i < n; i++) s += '<g transform="translate(' + x + " " + (92 - i * 6.500) + ')"><path fill="#977537" d="M-23 0v5a23 8 0 0 0 46 0V0z"/><ellipse rx="23" ry="8" fill="#f0c988" stroke="#6f5525" stroke-width="1.500"/></g>'; return s; };
   function openHow(){
     const g = S.g, [n1, n2, n3] = g === "nba" ? [112, 108, 217.5] : [27, 20, 44.5], A = g === "nba" ? "BOS" : "KC", B = g === "nba" ? "LAL" : "SF", a = nick(A, g), b = nick(B, g), step = (title, art, ...say) => h("li", "hw", h("div", "hw__a", art), h("div", "hw__t", el("h3", null, title), ...say.map(t => el("p", null, t))));
-    const lane = (t, n, w, flip) => h("span", "hw__lane", h("i", "hw__go", ART.mark(t, g, flip)), el("b", null, w)), race = h("div", "hw__race" + (g === "nba" ? " is-wood" : ""), lane(A, 0, a + " −3"), lane(B, 3, b + " +3")); race.children[1].classList.add("is-ahead");
+    const lane = (t, n, w, flip) => h("span", "hw__lane", h("i", "hw__go", ART.mark(t, g, flip)), el("b", null, w)), race = h("div", "hw__race", lane(A, 0, a + " −3"), lane(B, 3, b + " +3")); race.children[1].classList.add("is-ahead");
     const sum = h("div", "hw__sum", h("span", "", el("b", null, String(n1)), el("small", null, a)), el("i", null, "+"), h("span", "", el("b", null, String(n2)), el("small", null, b)), el("i", null, "="), h("span", "is-up", el("b", null, String(n1 + n2)), el("small", null, "over " + n3)));
     const coins = draw("0 0 320 112", "hw__coins", stack(11, 44) + '<path fill="none" stroke="#bdb7aa" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M90 66h34m-9-9 9 9-9 9"/>' + stack(11, 170) + stack(10, 226) + '<path fill="none" stroke="#7bd5a7" stroke-width="3" stroke-linecap="round" d="M258 32v62M258 32h-6M258 94h-6"/><text x="268" y="70" class="hw__plus">+100</text>');
     const two = h("div", "hw__two", h("span", "pr", el("b", null, "−115")), h("span", "pr is-best", el("b", null, "−105")));
-    const pull = h("div", "hw__pull", STK.guy("panic", "a4"), h("span", "tug__r"), STK.guy("smug", "b2")), hue = hues(B, A, g); pull.children[1].append(el("i"), el("i"), el("b")); pull.style.setProperty("--p", "34%"); pull.style.setProperty("--ca", hue[0]); pull.style.setProperty("--ch", hue[1]);
+    const pull = h("div", "hw__pull", ART.mark(B, g), h("div", "tug", el("b", "n", "34%"), bar(.34, 1), el("b", "n is-up", "66%")), ART.mark(A, g, true)); pull.setAttribute("aria-hidden", "true");
     AR.sheet("How to read this", h("ol", "hws",
       step("Spread", race, "A head start. The " + a + " are better, so they begin 3 points behind. The " + b + " begin 3 ahead.", a + " −3 have to win by 4 or more. " + b + " +3 can lose by 2 and still be right. Exactly 3 is a tie."),
       step("Total", sum, "Add up both scores. More than the number is over. Less is under."),
       step("Minus 110", coins, "Put up 110 coins, win 100. You get your 110 back too.", "A plus is the other way round: +150 means 100 coins win 150."),
       step("Winner", h("div", "hw__two", h("span", "pr", el("small", null, a), el("b", null, "−150")), h("span", "pr", el("small", null, b), el("b", null, "+130"))), "Just who wins. Minus is the favorite. Plus is the underdog, and pays more."),
       step("Gold", two, "Same pick, better price. Closer to plus is always better for you, and we paint it gold."),
-      step("Tug of war", pull, "Who should win, with the books' cut taken out. Whoever holds more of the rope wins more often."),
+      step("Chance", pull, "Who should win, with the books' cut taken out. The longer side wins more often."),
       step("The steps", stair([2.5, 2.5, 3, 3.5], "stair--big"), "Every step is a new number. It moves when the books change their mind.")),
       h("p", "sub", "None of this is a bet. We only show what the books say. Want to play for free coins? That is what slips are for."), btn("Got it", "btn btn--wide is-go", () => AR.shut()));
   }
@@ -316,7 +288,7 @@
   };
   let asked = 0, opened = false;
   async function show(quiet){
-    const my = ++turn, v = S.view, main = $("main"); VIEWS.forEach(k => main.classList.toggle("is-" + k, k === v)); aside(); if (v !== "games") $("ln-three").hidden = true; if (!quiet){ if (v === "games" && !LAP.matches){ $("ln-three").hidden = false; $("ln-three").replaceChildren(...[1, 2, 3].map(() => h("div", "skel g3-skel"))); } gs(); if (eye) eye.disconnect(); D = null; bones(); write(); }
+    const my = ++turn, v = S.view, main = $("main"); VIEWS.forEach(k => main.classList.toggle("is-" + k, k === v)); if (!quiet){ gs(); if (eye) eye.disconnect(); D = null; bones(); write(); }
     try {
       const far = v === "players" ? AR.api("hot", {league:S.g}, 3e5).then(learn).catch(() => {}) : null, d = await AR.api(ASK[v], {league:S.g}, quiet ? 1e3 : 3e4); if (v === "hot") learn(d); if (far) await Promise.race([far, new Promise(ok => setTimeout(ok, 250))]); if (my !== turn) return; asked = Date.now(); const mark = x => x && [x.at, (x.games || x.props || x.over || []).length, (x.games || x.props || []).filter(begun).length].join(), same = D && mark(d) === D.mark_; if (quiet && same) return stamp();
       if (quiet && document.activeElement && $("ln-tools").contains(document.activeElement) && document.activeElement.type === "search") return; const back = quiet ? hold() : null; D = d; D.mark_ = mark(d); if (d.books && d.books.length) BOOKS = d.books; stamp();
@@ -324,16 +296,17 @@
       if (!opened){ opened = true; const l = EX.q.get("line"), x = EX.q.get("game"); if (v === "players" && l){ const p = D.props.find(z => z.id === l); if (p) openProp(p); else AR.toast("That line is gone. Here are the ones that are up."); } else if (v === "games" && x){ const p = D.games.find(z => z.id === x); if (p) openGame(p, "spread"); } }
     } catch (e) { if (my !== turn) return; if (quiet && D) stamp(true); else { $("ln-out").removeAttribute("aria-busy"); $("ln-at").hidden = true; oops(e); } }
   }
-  /* the guess stands there as a small card. A tap opens it where it is */
+  /* the guess stands there as one row on a phone. A tap opens it where it is, its cross folds it up again */
   function gs(){ const d = AR.store.get("guess_" + S.g), n = d && d.day === AR.day() && d.q && d.a ? d.a.length : 0; $("ln-gs-t").textContent = n > 4 ? "Done for today. See how you did." : n ? n + " of 5 done. Keep going." : "Guess five numbers. 100 points."; }
-  $("ln-gs-s").append(AR.sticker("lines")); $("ln-gs").addEventListener("click", () => { const g = $("ln-guess"); $("main").classList.add("is-guess"); AR.buzz(8); g.scrollIntoView({block:"start", behavior:AR.CALM.matches ? "auto" : "smooth"}); const b = g.querySelector("button"); if (b) b.focus({preventScroll:true}); });
-  const go = o => { Object.assign(S, o); if (window.GUESS) GUESS.show(S.g); $("ln-views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view))); /* back to the switches, not to the top: the game stands above them */ const y = document.querySelector(".ln-bar").getBoundingClientRect().top - 88; if ((o.view || o.g) && y < 0) window.scrollBy({top:y, behavior:"instant"}); show(); };
+  $("ln-gs-s").append(AR.sticker("lines")); $("ln-gs").addEventListener("click", () => { const g = $("ln-guess"); $("main").classList.add("is-guess"); AR.buzz(8); /* it opens where it is. Only when its button would lie under the bar of a small phone, the card goes to the top */ const r = g.getBoundingClientRect(); if (r.bottom > innerHeight - 80) window.scrollBy({top:r.top - 78, behavior:"instant"}); const b = g.querySelector(".lg__go,.lg__acts .btn"); if (b) b.focus({preventScroll:true}); });
+  if (window.GUESS) GUESS.fold = () => { gs(); $("main").classList.remove("is-guess"); $("ln-gs").focus({preventScroll:true}); const y = $("ln-gs").getBoundingClientRect().top - 88; if (y < 0) window.scrollBy({top:y, behavior:"instant"}); };
+  const go = o => { Object.assign(S, o); if (window.GUESS) GUESS.show(S.g); $("ln-views").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === S.view))); /* back to the switches when somebody is further down */ const y = document.querySelector(".ln-bar").getBoundingClientRect().top - 88; if ((o.view || o.g) && y < 0) window.scrollBy({top:y, behavior:"instant"}); show(); };
   const leagueBar = g => $("ln-league").replaceChildren(AR.leagues(g, k => go({g:k, game:"", stat:""})));
 
-  $("ln-sticker").append(AR.sticker("lines")); leagueBar(S.g); $("ln-how").addEventListener("click", openHow);
+  leagueBar(S.g); $("ln-how").addEventListener("click", openHow);
   $("ln-views").querySelectorAll("button").forEach(b => { if (b.dataset.v === "hot") b.prepend(STK.flame(3)); b.addEventListener("click", () => { if (S.view !== b.dataset.v){ AR.buzz(8); go({view:b.dataset.v}); } }); });
   Object.assign(S, {stat:EX.q.get("stat") || "", game:EX.q.get("of") || "", gap:EX.q.get("gap") === "1", sort:SORTS[EX.q.get("sort")] ? EX.q.get("sort") : "fame"}); go({});
-  LAP.addEventListener("change", () => { (LAP.matches || $("main").classList.contains("is-guess") ? document.querySelector(".ln-hero") : $("ln-gs")).after($("ln-guess")); if (D) show(); else aside(); });
+  LAP.addEventListener("change", () => { if (D) show(); });
   setInterval(() => { if (document.hidden || !D) return; if (Date.now() - asked > 6e4 && !AR.open()) show(true); else stamp($("ln-at").classList.contains("is-bad")); }, 2e4);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - asked > 6e4 && !AR.open()) show(true); });
 })();

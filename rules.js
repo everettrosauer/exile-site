@@ -1,5 +1,5 @@
-/* How it works (/rules). The page is plain text first: everything here only makes it livelier.
-   Nothing on this page is saved, stored or sent anywhere. The amount slider is a toy and never leaves the page. */
+/* The weekly league (/rules). The page is plain text first: everything here only makes it livelier.
+   Nothing on this page is saved, stored or sent anywhere. */
 (function(){
   "use strict";
 
@@ -25,8 +25,7 @@
     deadline: "Sunday at 1:00 pm",       /* lineups lock */
     playersMin: 2, playersMax: 40, weeksMin: 1, weeksMax: 18,
     recheckHours: 12, missHours: 72, lateSlipDays: 7, rulingDays: 7, sameGameLift: 15, slipAge: 21,
-    chanceMin: 5, chanceMax: 95,      /* the "try a pick" slider */
-    amountMin: 1, amountMax: 1000     /* the amount slider. It changes nothing, which is the point */
+    chanceMin: 5, chanceMax: 95       /* the "try a pick" slider */
   };
 
   var root = document.documentElement, $ = function(id){ return document.getElementById(id); };
@@ -144,11 +143,10 @@
     };
   }
 
-  /* ---------- 3. try a pick, and 7. the amount that changes nothing ---------- */
+  /* ---------- 3. try a pick ---------- */
   function pick(){
-    var range = $("pk-range"), by = $("pk-by"), chance = Number(range.value), shown = close(chance, Number(by.value)), moves = 0, lastAmt = null;
+    var range = $("pk-range"), by = $("pk-by"), chance = Number(range.value), shown = close(chance, Number(by.value));
     range.min = RULES.chanceMin; range.max = RULES.chanceMax;
-    var amt = $("mn-range"); amt.min = RULES.amountMin; amt.max = RULES.amountMax;
     function paint(run){
       var h = hit(chance), top = missMax(chance), d = Number(by.value), c = close(chance, d);
       $("pk-chance").textContent = chance + "%";
@@ -161,28 +159,11 @@
       $("pk-mark").style.left = Math.max(0, Math.min(100, c)) + "%";
       if (run) count($("pk-close"), shown, c, pts, 420); else $("pk-close").textContent = pts(c);
       shown = c;
-      /* the money section scores the same pick */
-      $("mn-pick").textContent = "Same pick, " + chance + "% chance";
-      $("mn-hit").textContent = pts(h); $("mn-miss").textContent = pts(top);
     }
     range.addEventListener("input", function(){ chance = Number(range.value); paint(false); });
     by.addEventListener("input", function(){ paint(false); });
     document.querySelectorAll(".hw-pre button").forEach(function(b){ b.addEventListener("click", function(){ chance = Number(b.getAttribute("data-p")); range.value = chance; paint(true); }); });
-
-    /* The amount: it moves a number and a bar, and that is all it does. The points are never touched from here. */
-    function paintAmt(byHand){
-      var v = Number(amt.value);
-      if (byHand && v !== lastAmt){ moves++; replay($("mn-pinned"), "is-held"); }
-      lastAmt = v;
-      $("mn-amt").textContent = "$" + plain(v);
-      $("mn-moves").textContent = plain(moves);
-      $("mn-amt").style.setProperty("--grow", String((v - RULES.amountMin) / (RULES.amountMax - RULES.amountMin)));      /* the number gets bigger. The points do not */
-      amt.setAttribute("aria-valuetext", "Amount " + plain(v) + " dollars. The points do not change.");
-      fillOf(amt);
-    }
-    amt.addEventListener("input", function(){ paintAmt(true); });
-    document.querySelectorAll(".hw-ends button").forEach(function(b){ b.addEventListener("click", function(){ amt.value = b.getAttribute("data-a") === "min" ? RULES.amountMin : RULES.amountMax; paintAmt(true); }); });
-    paint(false); paintAmt(false);
+    paint(false);
   }
 
   /* ---------- 3b. a parlay: tap a leg to flip it, and the score follows the count of legs in ---------- */
@@ -200,22 +181,14 @@
     paint(false);
   }
 
-  /* ---------- 3c. ten picks each way: a dot is as big as the points it stands for ---------- */
-  function fair(){
-    document.querySelectorAll(".hw-dots").forEach(function(row){
-      var p = Number(row.getAttribute("data-dots")), size = function(x){ return (8 + Math.abs(x) / M * 28).toFixed(1) + "px"; };
-      [].forEach.call(row.children, function(d, i){ d.style.setProperty("--s", size(d.className === "h" ? hit(p) : missAvg(p))); d.style.setProperty("--i", String(i)); });
-    });
-  }
-
   /* ---------- 4. the live tracker: a made up game, one drive at a time ---------- */
   function tracker(){
     var rows = [].slice.call(document.querySelectorAll("#hw-tk [data-leg]")), at = 0;
     /* each frame: the clock line, the parlay's live chance, the win chance, the swing line, then one [state, text, bar %] per leg */
     var F = [
-      ["DAL 17, SEA 20. 9:40 left in the 3rd", 31, 34, "If Smith-Njigba gets to 6 catches, your win chance goes to 47%.", [["on", "Up by 3", 70], ["in", "Hit", 100], ["", "62 of 80", 77], ["", "4 of 6", 66]]],
-      ["DAL 17, SEA 20. 2:15 left in the 3rd", 44, 43, "If Lamb gets to 80 receiving yards, your win chance goes to 58%.", [["on", "Up by 3", 72], ["in", "Hit", 100], ["", "71 of 80", 89], ["in", "Hit, 6 catches", 100]]],
-      ["DAL 17, SEA 27. 11:02 left in the 4th", 71, 62, "If Lamb gets to 80 receiving yards, your win chance goes to 79%.", [["on", "Up by 10", 88], ["in", "Hit", 100], ["", "78 of 80", 97], ["in", "Hit, 7 catches", 100]]],
+      ["DAL 17, SEA 20. 9:40 left in the 3rd", 31, 34, "If the Seattle receiver gets to 6 catches, your win chance goes to 47%.", [["on", "Up by 3", 70], ["in", "Hit", 100], ["", "62 of 80", 77], ["", "4 of 6", 66]]],
+      ["DAL 17, SEA 20. 2:15 left in the 3rd", 44, 43, "If the Dallas receiver gets to 80 yards, your win chance goes to 58%.", [["on", "Up by 3", 72], ["in", "Hit", 100], ["", "71 of 80", 89], ["in", "Hit, 6 catches", 100]]],
+      ["DAL 17, SEA 27. 11:02 left in the 4th", 71, 62, "If the Dallas receiver gets to 80 yards, your win chance goes to 79%.", [["on", "Up by 10", 88], ["in", "Hit", 100], ["", "78 of 80", 97], ["in", "Hit, 7 catches", 100]]],
       ["DAL 24, SEA 27. Final", 100, 100, "All four legs in. That parlay scores 92 and wins you the week.", [["in", "Hit, won by 3", 100], ["in", "Hit", 100], ["in", "Hit, 94 yards", 100], ["in", "Hit, 8 catches", 100]]]
     ];
     function paint(){
@@ -250,33 +223,29 @@
     paint();
   }
 
-  /* ---------- the rules as a short list: a sticker, the rule, one line. The thing to poke is folded away under each one until somebody asks for it. Words and order are those of the page,
+  /* ---------- the rules as a short list: a small drawing next to the headline, one line under it. Where there is something to try it is folded away until somebody asks for it. Words and order are those of the page,
      so without this script it reads like before ---------- */
-  var ROWS = {league:["group", "See a sample table"], picks:["slips", "How a pick gets in"], points:["pickem", "Try a pick"], parlay:["parlay", "Flip a leg"], edge:["iq", "Show me"], live:["sweat", "Watch one"], special:["party", "Tap the board"], fairplay:["lock", "Who checks it"], money:["trophy", "Move the money"]};
+  var ROWS = {league:["group"], picks:["slips", "How a pick gets in"], points:["pickem", "Try a pick"], parlay:["parlay", "Flip a leg"], edge:["iq"], live:["sweat", "Watch one"], special:["party", "Tap the board"], fairplay:["lock", "Who checks it"], money:["trophy"]};
+  var REST = ["parlay", "edge", "live", "special", "fairplay", "money"];      /* the first three rules are the game. These are one line each, until somebody taps the line */
   function list(){
-    var ids = Object.keys(ROWS).filter($), box = document.createElement("div"); box.className = "hw-rows"; $(ids[0]).before(box);
-    var fold = function(s, open){ s.classList.toggle("is-open", open); var b = s.querySelector(".hw-try"); b.setAttribute("aria-expanded", String(open)); b.firstChild.textContent = open ? "Close" : ROWS[s.id][1]; };
+    var ids = Object.keys(ROWS).filter($), box = document.createElement("div"), rest = document.createElement("div"), word = document.createElement("h2"); box.className = "hw-rows"; rest.className = "hw-rest"; word.className = "hw-rest__h"; word.textContent = "Good to know"; $(ids[0]).before(box); box.after(word, rest);
+    var small = function(id){ return REST.indexOf(id) >= 0; }, fold = function(s, open){ var b = s.querySelector(".hw-try"), h = s.querySelector(".hw__hook"); if (!b) return; s.classList.toggle("is-open", open); b.setAttribute("aria-expanded", String(open)); if (small(s.id)) b.setAttribute("aria-label", h.textContent); else b.firstChild.textContent = open ? "Close" : ROWS[s.id][1]; };
     ids.forEach(function(id){
-      var s = $(id), say = s.querySelector(".hw__say"), demo = say.nextElementSibling, pic = document.createElement("span"), b = document.createElement("button"); pic.className = "hw-pic"; pic.setAttribute("aria-hidden", "true"); pic.setAttribute("data-k", ROWS[id][0]); say.prepend(pic); demo.id = demo.id || "hw-x-" + id;
-      b.type = "button"; b.className = "btn btn--ghost btn--small hw-try"; b.setAttribute("aria-controls", demo.id); b.append(document.createTextNode("")); s.classList.add("hw-row"); say.append(b); box.append(s); fold(s, false);
+      var s = $(id), say = s.querySelector(".hw__say"), demo = say.nextElementSibling, pic = document.createElement("span"), b = document.createElement("button"); pic.className = "hw-pic"; pic.setAttribute("aria-hidden", "true"); pic.setAttribute("data-k", ROWS[id][0]); s.classList.add("hw-row"); if (small(id)) s.classList.add("is-small"); say.prepend(pic); (small(id) ? rest : box).append(s); if (!demo && !small(id)) return; if (demo) demo.id = demo.id || "hw-x-" + id; else say.id = say.id || "hw-x-" + id;
+      b.type = "button"; b.className = "hw-try"; b.setAttribute("aria-controls", (demo || say).id); b.append(document.createTextNode("")); say.append(b); fold(s, false);
       b.addEventListener("click", function(){ var open = !s.classList.contains("is-open"); ids.forEach(function(k){ if (k !== id && $(k).classList.contains("is-open")) fold($(k), false); }); fold(s, open); if (open){ s.classList.add("is-seen"); s.scrollIntoView({block:"start", behavior:calm ? "auto" : "smooth"}); if (id === "picks") playDemo(); } });
     });
-    var from = function(){ var s = $(location.hash.slice(1)); if (s && s.classList.contains("hw-row")){ if (!s.classList.contains("is-open") && s.id !== ids[0]) s.querySelector(".hw-try").click(); else s.scrollIntoView({block:"start"}); } }; window.addEventListener("hashchange", from); setTimeout(from, 60);
+    var from = function(){ var s = $(location.hash.slice(1)); if (s && s.classList.contains("hw-row")){ var t = s.querySelector(".hw-try"); if (t && !s.classList.contains("is-open")) t.click(); else s.scrollIntoView({block:"start"}); } }; window.addEventListener("hashchange", from); setTimeout(from, 60);
   }
   var playDemo = function(){};
   /* the drawings come after the words */
   function draw(){
-    var face = document.createElement("span"); face.className = "hw-face"; face.setAttribute("aria-hidden", "true"); document.querySelector("#hook .hw__in").append(face);
-    var put = function(){ if (!window.STK) return; try { face.append(STK.guy("smug", "ref", "cap")); } catch (_) {} document.querySelectorAll(".hw-pic").forEach(function(n){ var k = n.getAttribute("data-k"); try { n.append(k === "lock" ? STK.lock() : k === "trophy" ? STK.trophy() : STK.game(k)); } catch (_) { n.remove(); } }); root.classList.add("hw-drawn"); };
+    var put = function(){ if (!window.STK) return; document.querySelectorAll(".hw-pic").forEach(function(n){ var k = n.getAttribute("data-k"); try { n.append(k === "lock" ? STK.lock() : k === "trophy" ? STK.trophy() : STK.game(k)); } catch (_) { n.remove(); } }); root.classList.add("hw-drawn"); };
     var next = function(l){ if (!l.length) return put(); var s = document.createElement("script"); s.src = l[0]; s.onload = function(){ next(l.slice(1)); }; s.onerror = put; document.head.append(s); }; next(["/art.js", "/stickers.js"]);
   }
 
-  /* ---------- the bar at the top, and what plays when a section comes into view ---------- */
+  /* ---------- what plays when a section comes into view ---------- */
   function scrolling(playSteps){
-    var bar = $("hw-bar"), waiting = false;
-    var draw = function(){ waiting = false; var max = root.scrollHeight - window.innerHeight; bar.style.transform = "scaleX(" + (max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0) + ")"; };
-    window.addEventListener("scroll", function(){ if (!waiting){ waiting = true; requestAnimationFrame(draw); } }, {passive: true});
-    window.addEventListener("resize", draw); requestAnimationFrame(draw);      /* not now: measuring here would force a full layout inside this script */
     var parts = [].slice.call(document.querySelectorAll(".hw"));
     var seen = function(s){ if (s.classList.contains("is-seen")) return; s.classList.add("is-seen"); if (s.id === "picks") playSteps(); };
     if (!("IntersectionObserver" in window)){ parts.forEach(seen); return; }
@@ -303,7 +272,7 @@
 
   try {
     fill();
-    var playSteps = steps(); pick(); legs(); fair(); tracker(); special(); join(); fullRules();
+    var playSteps = steps(); pick(); legs(); tracker(); special(); join(); fullRules();
     root.classList.add("how-on");                 /* only now do the sliders show and the plain lists step aside */
     playDemo = playSteps; list(); draw(); scrolling(function(){});
   } catch (e) {

@@ -1,9 +1,10 @@
-/* Exile in 20 seconds: the link somebody drops into a group chat. Six cards that play like a story, for a friend who knows nothing about the game.
+/* Exile in 20 seconds: the link somebody drops into a group chat. Six cards that play like a story, for a friend who knows nothing about the game. The first three are the whole game and take ten seconds.
    Everything that moves is CSS (how.css, transform and opacity only), so holding a finger down stops the whole picture at once. This file draws the six
    scenes, turns the cards and hears the fingers. Jake is the one who gets exiled: he says "I know ball" on card 1 and still says it on the island.
-   The rules on the cards are the knockout's: pick 3, fewest hits goes, about 3 in 10 a round, Penny picks once for whoever forgot, the best one in exile comes back, one winner, and in the last round the best one in exile can steal the crown.
+   There are two stories. Without a code it is the game of tonight (/tonight): one link, 3 picks each, the last one does the dare, last three times is exile, a win or three nights without last place brings you home, and card 5 tells of the knockout.
+   With a code it is the friend's knockout: pick 3, fewest hits goes, about 3 in 10 a round, the best one in exile comes back, one winner, and in the last round the best one in exile can steal the crown.
      /how?code=CODE        an invitation: the big button opens that group
-     /how?code=CODE&from=Maya    and the last card says whose group is waiting */
+     /how?code=CODE&from=Maya    and a line above the button says whose group is waiting (a phone: on the last card) */
 (function(){
   "use strict";
   const {h, btn, ico} = AR, $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg", calm = () => AR.CALM.matches, q = new URLSearchParams(location.search);
@@ -15,14 +16,13 @@
   /* ---------- parts. p puts a thing on the scene: x, y, w in hundredths of the scene's width, a is its motion, d when it starts, snd what it sounds like then ---------- */
   const vars = (n, o) => { Object.entries(o).forEach(([k, v]) => { if (v !== undefined) n.style.setProperty("--" + k, v); }); return n; };
   const p = (kid, x, y, w, a, d, snd) => { const n = vars(h("div", "p" + (a ? " a-" + a : ""), kid), {x, y, w, d:d === undefined ? undefined : d + "s"}); if (snd) n.dataset.snd = snd; return n; };
-  const LOOK = {Maya:["Maya"], Theo:["k9"], Priya:["Priya"], Dre:["b7"], Nico:["c3"]}, guy = (who, mood, hat) => { const n = h("span", "gy", STK.guy(mood || "happy", (LOOK[who] || ["Jake"])[0], hat)); return n; };
+  const LOOK = {Maya:["Maya", "phones"], Theo:["k9", "back"], Priya:["Priya", "beanie"], Dre:["b7", "cap"]}, guy = (who, mood, hat) => { const l = LOOK[who] || ["Jake", "spin"]; return h("span", "gy", STK.guy(mood || "happy", l[0], hat || l[1])); };
   const two = (who, a, b, d) => { const n = h("span", "gy gy2", h("i", "gy__a", guy(who, a)), h("i", "gy__b", guy(who, b))); return vars(n, {d:d + "s"}); };      /* one face, then another one */
   const says = (t, d, cls) => { const n = vars(h("span", "say" + (cls ? " " + cls : ""), t), {d:d + "s"}); n.dataset.snd = "pop"; return n; };
   const shirt = (t, n, lg, cls) => AR.dye(h("span", "sh" + (cls ? " " + cls : ""), ART.jersey(t, n, lg)), t, lg);
-  const MEN = {curry:["GS", "30", "nba"], pat:["KC", "15", "nfl"], jj:["MIN", "18", "nfl"]};
-  const chip = (m, over) => h("span", "chip", shirt(...MEN[m]), h("i", "chip__s", ico(over ? "up" : "down")));
+  const MEN = {curry:["GS", "30", "nba"], pat:["KC", "15", "nfl"]};
   const roll = (a, b, d) => { const n = vars(h("span", "roll", h("i", null, h("b", null, a), h("b", null, b))), {d:d + "s"}); return n; };
-  const THUMB = '<path d="M40 214V78C40 38 52 14 74 14s34 24 34 64v28c14 0 24 10 24 28v80z" fill="none" stroke="none"/><path d="M40 214V78C40 38 52 14 74 14s34 24 34 64v28c14 0 24 10 24 28v80z" fill="#fbf6eb" stroke="#0b1d15" stroke-width="5" stroke-linejoin="round"/><path d="M96 40c5 10 8 22 8 38v30c14 0 24 10 24 28v74h-22v-60c0-20-10-30-10-52z" fill="#d0cbbd"/><path d="M55 58c0-19 7-30 19-30s19 11 19 30c0 8-5 12-19 12s-19-4-19-12z" fill="#90ae9f" stroke="#0b1d15" stroke-width="5"/><path d="M62 52c1-9 5-15 11-16" stroke="#fbf6eb" stroke-width="5" stroke-linecap="round" fill="none"/>';
+  const THUMB = '<path d="M40 334V78C40 38 52 14 74 14s34 24 34 64v28c14 0 24 10 24 28v200z" fill="#fbf6eb" stroke="#0b1d15" stroke-width="5" stroke-linejoin="round"/><path d="M96 40c5 10 8 22 8 38v30c14 0 24 10 24 28v196h-22V150c0-20-10-30-10-52z" fill="#d0cbbd"/><path d="M55 58c0-19 7-30 19-30s19 11 19 30c0 8-5 12-19 12s-19-4-19-12z" fill="#90ae9f" stroke="#0b1d15" stroke-width="5"/><path d="M62 52c1-9 5-15 11-16" stroke="#fbf6eb" stroke-width="5" stroke-linecap="round" fill="none"/>';
   const DUCK_BACK = '<path d="M26 112C4 100 0 80 6 70c14 10 26 12 40 14z" fill="#c09b54" stroke="#0b1d15" stroke-width="4.500" stroke-linejoin="round"/><ellipse cx="112" cy="106" rx="92" ry="30" fill="#c09b54" stroke="#0b1d15" stroke-width="4.500"/><ellipse cx="112" cy="104" rx="64" ry="15" fill="#0b1d15"/>';
   const DUCK_FRONT = '<path d="M20 106c0 40 42 60 92 60s92-20 92-60c-14 18-50 25-92 25s-78-7-92-25z" fill="#d8b779" stroke="#0b1d15" stroke-width="4.500" stroke-linejoin="round"/><path d="M38 134c18 12 44 17 72 17" stroke="#f8e4c3" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M170 134c-6-22 4-34 6-50-8-6-12-16-12-27 0-20 15-34 34-34s34 14 34 33c0 18-10 28-16 40-4 9 0 22-12 34-10 9-28 12-34 4z" fill="#d8b779" stroke="#0b1d15" stroke-width="4.500" stroke-linejoin="round"/><path d="M226 52c14-4 28-1 32 6 3 6-4 15-14 17-9 2-18-1-22-7z" fill="#c9705c" stroke="#0b1d15" stroke-width="4" stroke-linejoin="round"/><circle cx="208" cy="48" r="7.500" fill="#0b1d15"/><circle cx="210.500" cy="45.500" r="2.600" fill="#fbf6eb"/><path d="M178 44c3-8 9-12 17-12" stroke="#f8e4c3" stroke-width="6" stroke-linecap="round" fill="none"/>';
   const WAVE = (c, o) => { let d = "M0 14"; for (let i = 0; i < 10; i++) d += "q10-12 20 0t20 0"; return svg("0 0 400 60", '<path d="' + d + 'V60H0z" fill="' + c + '"/>' + (o ? '<path d="' + d + '" fill="none" stroke="#fbf6eb" stroke-width="2.500" opacity="' + o + '"/>' : "")); };
@@ -30,73 +30,72 @@
   /* ---------- how things move: the keyframes, next to the scenes they are for (how.css says who uses which). o is opacity, t transform, e the timing, 1u a hundredth of the scene.
      Whatever a line leaves out is the resting style. ---------- */
   const MOVES = {
-    pop:"from{o:0;t:scale(.3)}",
-    rise:"from{o:0;t:translateY(34u)}",
+    pop:"from{o:0;t:scale(.6)}",
+    rise:"from{o:0;t:translateY(16u)}",
     off:"from{o:1}",
-    bye:"0%{o:0;t:scale(.3)}14%{o:1;t:scale(1.06)}22%,82%{o:1;t:none}100%{o:0;t:scale(.8)}",
-    press:"0%{o:0}30%{o:1;t:translateY(1.1u) scale(.96)}",
-    thumb:"0%{o:0;t:translate(26u,60u) rotate(-14deg)}10%{o:1}32%{o:1;t:rotate(-14deg)}40%{t:translateY(1.6u) rotate(-14deg) scale(.93)}54%{o:1;t:rotate(-14deg)}100%{o:1;t:translate(34u,76u) rotate(-8deg)}",
-    fly:"0%{o:0;t:translate(-14u,-46u) scale(1.7) rotate(-12deg)}20%{o:1}",
-    drop:"from{o:0;t:translateY(-22u) scale(1.5)}",
+    bye:"0%{o:0;t:scale(.6)}14%{o:1;t:scale(1.03)}22%,82%{o:1;t:none}100%{o:0}",
+    press:"0%{o:0}30%{o:1;t:translateY(.8u) scale(.97)}",
+    thumb:"0%{o:0;t:translate(20u,50u) rotate(-14deg)}10%{o:1}32%{o:1;t:rotate(-14deg)}40%{t:translateY(1.6u) rotate(-14deg) scale(.95)}54%{o:1;t:rotate(-14deg)}88%{o:1}100%{o:0;t:translate(26u,60u) rotate(-8deg)}",
     roll:"from{t:none}",
     show:"from{o:0}",
-    die:"0%{t:none}20%{t:translateX(-2.6u) rotate(-3deg)}45%{t:translateX(2.4u) rotate(3deg)}70%{t:translateX(-1.4u) rotate(1deg)}",
-    ax1:"0%{o:0;t:translateX(84u)}6%{o:1}78%{o:1;t:translateX(19.6u)}94%{o:1}100%{o:0;t:translateX(19.6u)}",
-    ay1:"0%{t:translateY(92u);e:cubic-bezier(.2,.7,.4,1)}48%{t:translateY(-24u) rotate(-200deg);e:cubic-bezier(.6,0,.8,.5)}100%{t:translateY(32u) rotate(-340deg)}",
+    ax1:"0%{o:0;t:translateX(84u)}6%{o:1}78%{o:1;t:translateX(18u)}94%{o:1}100%{o:0;t:translateX(18u)}",
+    ay1:"0%{t:translateY(92u);e:cubic-bezier(.2,.7,.4,1)}48%{t:translateY(-14u) rotate(-200deg);e:cubic-bezier(.6,0,.8,.5)}100%{t:translateY(30u) rotate(-340deg)}",
     ax2:"0%{o:0;t:translateX(-18u)}6%{o:1}92%{o:1}100%{o:0;t:translateX(67u)}",
-    ay2:"0%{t:translateY(78u) rotate(-40deg);e:cubic-bezier(.2,.7,.4,1)}50%{t:translateY(-14u) rotate(0);e:cubic-bezier(.6,0,.8,.5)}100%{t:translateY(50u) rotate(50deg)}",
-    yell:"0%{o:0;t:scale(.4)}16%{o:1;t:scale(1.14)}28%,80%{o:1;t:none}100%{o:0;t:translateY(-5u)}",
+    ay2:"0%{t:translateY(78u) rotate(-40deg);e:cubic-bezier(.2,.7,.4,1)}50%{t:translateY(-10u) rotate(0);e:cubic-bezier(.6,0,.8,.5)}100%{t:translateY(20u) rotate(50deg)}",
     col:"from{t:translateY(80u)}",
-    lava:"from{t:translateY(70u)}",
-    fall:"0%{o:1;t:none;e:cubic-bezier(.2,.7,.5,1)}36%{o:1;t:translate(-3u,-24u) rotate(-50deg);e:cubic-bezier(.5,0,.9,.6)}99%{o:1}100%{o:0;t:translate(1u,50u) rotate(210deg)}",
-    splash:"0%{o:0}10%{o:1;t:none}100%{o:0;t:translate(calc((var(--k) - 2)*8u),-22u) scale(.5)}",
-    stamp:"from{o:0;t:scale(2.8) rotate(9deg)}",
+    tide:"from{t:translateY(70u)}",
+    fall:"0%{o:1;t:none;e:cubic-bezier(.2,.7,.5,1)}36%{o:1;t:translate(-3u,-14u);e:cubic-bezier(.5,0,.9,.6)}99%{o:1}100%{o:0;t:translate(1u,50u)}",
+    splash:"0%{o:0}10%{o:1;t:none}100%{o:0;t:translate(calc((var(--k) - 2)*8u),-18u) scale(.5)}",
+    stamp:"from{o:0;t:rotate(7deg) scale(1.5)}",
     peek:"0%{o:0;t:translateY(20u)}2%{o:1;t:translateY(20u)}",
-    quake:"25%{t:translate(-6px,6px)}60%{t:translate(5px,-4px)}",
     sea:"to{t:translateX(22u)}",
     bob:"from{t:translateY(-.8u)}to{t:translateY(.8u)}",
     leave:"from{o:1}to{o:0;t:translateY(-5u)}",
-    tick:"0%{o:0;t:scale(.2)}14%{o:1;t:scale(1.25)}22%,82%{o:1;t:none}100%{o:0;t:translateY(-6u)}",
+    tick:"0%{o:0;t:scale(.4)}14%{o:1;t:scale(1.1)}22%,82%{o:1;t:none}100%{o:0;t:translateY(-6u)}",
     duck:"0%{o:0;t:translate(-6u,-26u) scale(.28)}10%{o:1}",
-    rock:"from{t:rotate(-4deg)}to{t:rotate(4deg)}",
-    beam:"from{t:rotate(-13deg)}to{t:rotate(13deg)}",
-    crown:"0%{o:0;t:translateY(-60u) rotate(-40deg);e:cubic-bezier(.5,0,.9,.6)}20%{o:1}56%{o:1;t:translateY(2u) rotate(0)}76%{t:translateY(-6u) rotate(5deg)}",
-    side:"from{o:0;t:translateX(calc(var(--dir)*-26u))}",
-    bow:"from{t:none}",
-    conf:"0%,90%{o:1}100%{o:0;t:translate(var(--dx),230u) rotate(var(--r))}",
-    you:"to{t:scale(1.07)}"
+    crown:"0%{o:0;t:translateY(-34u);e:cubic-bezier(.5,0,.9,.6)}20%{o:1}64%{o:1;t:translateY(1.4u)}80%{t:translateY(-2u)}",
+    conf:"0%,86%{o:1}100%{o:0;t:translate(var(--dx),150u) rotate(var(--r))}"
   };
   document.head.append(Object.assign(document.createElement("style"), {textContent:Object.entries(MOVES).map(([k, v]) => "@keyframes hw-" + k + "{" + v.replace(/([{;])o:/g, "$1opacity:").replace(/([{;])t:/g, "$1transform:").replace(/([{;])e:/g, "$1animation-timing-function:").replace(/(\d)u\b/g, "$1cqh") + "}").join("")}));
 
-  /* the white button at the end. While the story runs it asks what is open: on a day without a board nobody is promised picks. Then it is the seat at the friend's table, or a finished week to try */
-  const doors = []; let shut = false; const door = a => { a.textContent = !shut ? "Make my picks" : code ? "Take my seat" : "Try it, 60 seconds"; a.href = shut && !code ? "/rewind?go=1" : "/knockout" + (code ? "?code=" + code : ""); if (!doors.includes(a)) doors.push(a); return a; };
-  EX.call("knockout", {action:"lines"}, true).then(r => { shut = !(r.boards || []).some(b => b.status === "open" && b.knockout !== false && (b.lines || []).filter(l => !AR.shut_(l)).length > 2); doors.forEach(door); }).catch(() => {});
-  /* ---------- the six cards. ms: how long, bg: its ground, say: read out loud, cap: the small line, art: the scene ---------- */
-  const friends = () => ["Maya", "Theo", "Priya", OUT].map((n, i) => p(h("span", "fr", guy(n, ["happy", "hope", "happy", "smug"][i]), h("b", null, n), h("span", "pips", ...[0, 1, 2].map(k => vars(h("i"), {d:(i === 3 ? 1.45 + k * .42 : .7 + i * .22 + k * .3).toFixed(2) + "s"})))), 2 + i * 24.500, 0, 22, "pop", .08 + i * .09, i ? "" : "pop"));
-  const DOTS = "";
-  const cards = [
-    {ms:3900, title:["Your friends.", "3 picks each."], cap:["More than 4.5 threes? Tap ", h("b", null, "over"), "."], say:"Your friends. Three picks each. Over or under, on real players.",
-      art:() => { const lc = AR.dye(h("div", "lc", h("div", "lc__top", h("span", "lc__a", ART.jersey("GS", "30", "nba")), h("span", "lc__in", h("small", null, "Stephen"), AR.big("", "Curry"), h("span", "lc__n", h("b", null, "4.5"), "threes tonight"))), h("div", "lc__go", h("span", "ob", "Over", ico("up"), vars(h("i", "ob__on", "Over", ico("up")), {d:"1.12s"})), h("span", "ob", "Under", ico("down")))), "GS", "nba");
-        const tray = h("div", "tray", h("span", "tray__g", two(OUT, "hope", "smug", 2.3)), ...[chip("curry", true), chip("pat", false), chip("jj", true)].map((c, i) => h("span", "slot", (() => { c.classList.add(i ? "is-drop" : "is-fly"); c.dataset.snd = i ? "tap" : "fly"; return vars(c, {d:[1.22, 1.85, 2.2][i] + "s"}); })())));
-        return [...friends(), p(lc, 3, 36, 94, "rise", .32), p(tray, 3, 91, 94, "rise", .5), p(svg("0 0 146 210", THUMB), 21, 73, 25, "thumb", .72, ""), p(says("I know ball.", 2.6), 3, 80.5, 60)]; }},
-    {ms:4000, bg:"radial-gradient(110% 64% at 50% 36%,#3a6e53 0,#27523f 48%,#17352a 82%,#0f241b)", title:["Real games", "decide."], cap:["NFL and NBA, live."], say:"Real games decide. One pick hits, another one dies.",
-      art:() => { const tile = (m, name, side, line, stat, a, b, d, hit) => { const t = vars(AR.dye(h("div", "tl " + (hit ? "is-hit" : "is-miss"), h("i", "tl__on"), shirt(...MEN[m]), AR.big("tl__n", name), h("span", "tl__p", side, " " + line, ico(side === "Over" ? "up" : "down")), roll(a, b, d), h("span", "tl__s", stat), h("span", "tl__r", ico(hit ? "check" : "x"), hit ? "Hit" : "Miss")), MEN[m][0], MEN[m][2]), {d:d + "s"}); return t; };
-        const l = tile("curry", "Curry", "Over", "4.5", "threes", "4", "5", 1.25, true), r = tile("pat", "Mahomes", "Under", "1.5", "TD passes", "1", "2", 2.6, false); l.querySelector(".tl__r").dataset.snd = "win"; r.querySelector(".tl__r").dataset.snd = "lose";
-        return [p(ART.hoop(), 6, -3, 40, "pop", .05), p(l, 2, 31, 46, "rise", .1), p(r, 52, 31, 46, "rise", .2), h("div", "arc arc--1", h("i", null, ART.ball("nba"))), h("div", "arc arc--2", h("i", null, ART.ball("nfl"))), p(h("b", "yell", "Swish!"), 40, 5, 40, "yell", 1.2), p(h("b", "yell is-r", "Touchdown!"), 44, 14, 54, "yell", 2.5), p(two(OUT, "smug", "panic", 2.7), 38, 94, 24, "pop", .4)]; }},
-    {ms:3900, bg:"radial-gradient(120% 56% at 50% 104%,#8e3121,rgba(94,42,36,0) 80%),radial-gradient(100% 56% at 50% 28%,#2a5642,#1b3e2f 60%,#0f241b)", title:["Worst picks", "*go home."], cap:["Fewest hits? You're out."], say:"The worst picks go home. " + OUT + " got exiled.",
+  /* the main button, on every card. While the story runs it asks what is open: on a day without a board nobody is promised picks. Then it is the seat at the friend's table, or last night once more (/tonight does that) */
+  const door = shut => { const a = $("hw-go"); a.textContent = !shut ? "Make my picks" : code ? "Take my seat" : "Try it, 30 seconds"; a.href = code ? "/knockout?code=" + code : "/tonight"; }; door(false);
+  EX.call("knockout", {action:"lines"}, true).then(r => door(!(r.boards || []).some(b => b.status === "open" && (!code || b.knockout !== false) && (b.lines || []).filter(l => !AR.shut_(l)).length > 2))).catch(() => {});
+  /* ---------- the six cards. ms: how long, bg: its ground, say: read out loud, cap: the small line, art: the scene, 100 wide and 112 high ---------- */
+  const FELT = "radial-gradient(90% 56% at 50% 40%,#2a5642,#1b3e2f 62%,#14301f)", CREW = ["Maya", "Theo", "Priya", OUT], MOOD = ["happy", "hope", "happy", "smug"];
+  const friends = y => CREW.map((n, i) => p(h("span", "fr", guy(n, MOOD[i]), h("b", null, n), h("span", "pips", ...[0, 1, 2].map(k => vars(h("i"), {d:(i === 3 ? 1.5 + k * .4 : .9 + i * .2 + k * .3).toFixed(2) + "s"})))), 4 + i * 23.400, y, 22, "pop", .1 + i * .16, i ? "" : "pop"));
+  /* the cartoon of /tonight for whoever is last: the file comes while the first card plays. No internet: Jake only looks sad */
+  let props; const PROPS = () => props || (props = new Promise(ok => { const x = document.createElement("script"); x.src = "/tonight-props.js"; x.onload = () => ok(true); x.onerror = () => ok(false); document.head.append(x); }));
+  const dishes = () => { const n = h("div", "dish"); PROPS().then(on => n.append(on && window.PAY ? PAY.scene(0, {guy:{id:"Jake", look:{h:"spin"}}, still:calm()}) : guy(OUT, "sad"))); return n; };
+  const over = {title:["One link.", "3 picks each."], cap:["More than 4.5 threes? Tap ", h("b", null, "over"), "."], say:"One link. Three picks each. Over or under, on real players.", ms:3700, bg:FELT,
+      art:() => { const lc = AR.dye(h("div", "lc", h("div", "lc__top", h("span", "lc__a", ART.jersey("GS", "30", "nba")), h("span", "lc__in", h("small", null, "Stephen", h("i", "ex", "Example")), AR.big("", "Curry"), h("span", "lc__n", h("b", null, "4.5"), "threes tonight"))), h("div", "lc__go", h("span", "ob", "Over", ico("up"), vars(h("i", "ob__on", "Over", ico("up")), {d:"1.12s"})), h("span", "ob", "Under", ico("down")))), "GS", "nba");
+        const link = says("Who's in?", .1, "lk"); link.append(h("i", null, "joinexile.com")); return [p(link, 5, 0, 60), ...friends(18.500), p(lc, 5, 55, 90, "rise", .3), p(svg("0 0 146 330", THUMB), 22, 92, 25, "thumb", .72, ""), p(says("I know ball.", 2.5, "is-r"), 45, 4.500, 50)]; }};
+  const real = {ms:3200, bg:FELT, title:["Real games", "decide."], cap:["NFL and NBA, live."], say:"Real games decide. One pick hits, another one misses.",
+      art:() => { const tile = (m, name, side, line, stat, a, b, d, hit) => vars(AR.dye(h("div", "tl " + (hit ? "is-hit" : "is-miss"), h("i", "tl__on"), shirt(...MEN[m]), AR.big("tl__n", name), h("span", "tl__p", side, " " + line, ico(side === "Over" ? "up" : "down")), roll(a, b, d), h("span", "tl__s", stat), h("span", "tl__r", ico(hit ? "check" : "x"), hit ? "Hit" : "Miss")), MEN[m][0], MEN[m][2]), {d:d + "s"});
+        const l = tile("curry", "Curry", "Over", "4.5", "threes", "4", "5", 1, true), r = tile("pat", "Mahomes", "Under", "1.5", "TD passes", "1", "2", 2.1, false); l.querySelector(".tl__r").dataset.snd = "win"; r.querySelector(".tl__r").dataset.snd = "lose";
+        return [p(ART.hoop(), 9.500, 1, 35, "pop", .05), p(ART.post(), 61, .500, 25, "pop", .1), p(l, 5, 34, 43.500, "rise", .1), p(r, 51.500, 34, 43.500, "rise", .18), p(h("i", "ex", "Example"), 5, 109.500, 90, "pop", .3), h("div", "arc arc--1", h("i", null, ART.ball("nba"))), h("div", "arc arc--2", h("i", null, ART.ball("nfl"))), p(two(OUT, "smug", "panic", 2.2), 43.500, 13, 17, "pop", .3)]; }};
+  const last = {title:["Free.", "No money.", "No download."], cap:null, ms:0, bg:FELT, say:"Free. No money. No download. Make my picks.",
+      art:() => [p(h("i", "table"), 16, 27, 68), ...CREW.map((n, i) => p(guy(n, MOOD[i]), [1, 20, 56, 75][i], [31, 5, 5, 31][i], 24, "pop", .1 + i * .08)), p(h("span", "you", h("b", null, "You?")), 34, 60, 32, "pop", .5, "pop")]};      /* a table with one free seat */
+  const isle = (say, cap, title) => ({ms:4500, bg:"linear-gradient(#14301f,#1b4032 44%,#27523f 74%)", title, cap:[cap], say,
+      art:() => { const duck = h("div", "duck", svg("0 0 262 170", DUCK_BACK), h("span", "duck__g", guy(OUT, "happy")), svg("0 0 262 170", DUCK_FRONT));
+        return [h("div", "sea sea--1", WAVE("#2f5746", .22)), p(STK.island(["b7"], 3), 5, 14, 90, "bob", 0), p(h("span", "isl", two(OUT, "sad", "smug", 1.1)), 45, 38, 20, "leave", 2.25), ...[0, 1, 2].map(k => p(h("span", "tick", ico("check")), 33 + k * 12, 67, 10, "tick", 1.15 + k * .26, "coin")), p(says("I still know ball.", .45, "is-m is-bye2"), 20, 1, 70), h("div", "sea sea--2", WAVE("#274b3b", .28)), p(duck, 24, 66, 60, "duck", 2.4, "fly"), p(says("I'm back.", 3.2, "is-r"), 1, 60, 36), h("div", "sea sea--3", WAVE("#1f3e30", .32))]; }});
+  const king = (title, cap, say, quip) => ({ms:4100, bg:"radial-gradient(74% 46% at 50% 44%,rgba(216,183,121,.3),rgba(216,183,121,0) 76%),linear-gradient(#1f4434,#14301f)", title, cap:[cap], say,
+      art:() => [p(guy("Priya", "hope"), 2, 47, 22, "pop", .3), p(guy("Theo", "happy"), 7, 80, 22, "pop", .4), p(guy("Dre", "happy"), 76, 43, 22, "pop", .35), p(h("div", "pod", h("b", null, "1"), h("small", null, "Maya")), 32, 76, 36, "col", .05), p(guy("Maya", "happy", "none"), 25, 27, 50, "rise", .2), p(STK.crown(), 32, 15, 36, "crown", .75, "win"), p(guy(OUT, "smug"), 71, 84, 22, "pop", .45), p(says(quip, 2, "is-r"), 40, 70, 58),
+        h("div", "conf", ...Array.from({length:14}, (_, i) => vars(h("i"), {c:["#fbf6eb", "#8fb09b", "#d8b779"][i % 3], cx:(4 + i * 37 % 92) + "%", dx:((i * 53 % 24) - 12) + "vmin", r:(i * 97 % 360 - 180) + "deg", d:(1.2 + i * 71 % 90 / 60).toFixed(2) + "s", t:(2.3 + i * 31 % 13 / 10).toFixed(1) + "s"})))]});
+  const cards = code ? [
+    Object.assign({}, over, {title:["Your friends.", "3 picks each."], say:"Your friends. Three picks each. Over or under, on real players."}), real,
+    {ms:3900, bg:FELT, title:["Worst picks", "*go home."], cap:["Fewest hits? You're out."], say:"The worst picks go home. " + OUT + " got exiled.",
       art:() => { const col = (n, x, H, hits, mood, i) => [vars(p(h("div", "col", h("b", null, String(hits)), h("small", null, hits === 1 ? "hit" : "hits")), x, 112 - H, 22, "col", .05 + i * .07), {H}), n === OUT ? null : p(guy(n, mood), x, 112 - H - 21.500, 22, "pop", .25 + i * .07)];
         const f = p(h("span", "fall__s", two(OUT, "hope", "panic", 1.05)), 76, 112 - 22 - 21.500, 22, "fall", 1.75, "fly");
-        return [...col("Theo", 2, 47, 1, "hope", 0), ...col("Maya", 26.600, 65, 3, "happy", 1), ...col("Priya", 51.300, 56, 2, "smug", 2), ...col(OUT, 76, 22, 0, "", 3), p(says("Wait.", 1.15, "is-r is-bye"), 60, 56, 38), f, p(guy(OUT, "panic"), 76, 65, 22, "peek", 2.85), p(says("Blub.", 3.05, "is-r"), 60, 52, 38), h("div", "lava", h("i", "lava__l"), h("i", "lava__g")), p(h("i", "splash", ...[0, 1, 2, 3, 4].map(k => vars(h("i"), {k, d:(2.3 + k * .02) + "s"}))), 76, 73, 22), p(STK.stamp("Exiled"), 11, -7, 78, "stamp", 2.55, "stamp")]; }},
-    {ms:4400, bg:"linear-gradient(#1f4434 0,#3d6150 26%,#8a7a55 46%,#c09b54 58%,#d8b779 66%)", title:[OUT + " is", "not gone."], cap:["In exile you keep picking. The best one gets back in, or steals the crown at the end."], say:OUT + " is not gone. In exile you keep picking. The best one gets back in, or steals the crown in the last round.",
-      art:() => { const duck = h("div", "duck", svg("0 0 262 170", DUCK_BACK), h("span", "duck__g", guy(OUT, "happy")), svg("0 0 262 170", DUCK_FRONT), h("span", "duck__f", "Back in!"));
-        return [h("i", "sun"), h("div", "sea sea--1", WAVE("#567969", .35)), p(STK.island(["b7"], 3), 1, 17, 82, "bob", 0), p(h("span", "isl", two(OUT, "sad", "smug", 1.1)), 42, 38, 20, "leave", 2.25), ...[0, 1, 2].map(k => p(h("span", "tick", ico("check")), 36 + k * 11, 24, 9.500, "tick", 1.15 + k * .24, "coin")), p(says("I still know ball.", .45, "is-m is-bye2"), 23, 4, 76), h("div", "sea sea--2", WAVE("#3d6150", .4)), p(duck, 24, 69, 64, "duck", 2.4, "fly"), h("div", "sea sea--3", WAVE("#2b4c3d", .45))]; }},
-    {ms:3700, bg:DOTS + "radial-gradient(96% 58% at 50% 46%,#b08b4c 0,#80603a 40%,#5a4228 74%,#33261a)", title:["Last one left", "_wins."], cap:["About four weeks of football, or one of NBA."], say:"The last one left wins. About four weeks in the NFL, one week in the NBA.",
-      art:() => { const bow = (n, x, y, w, dir, d) => vars(p(guy(n, "happy"), x, y, w, "bow", d), {dir});
-        return [h("i", "beam"), h("i", "beam beam--2"), bow("Priya", 0, 54, 25, 1, .95), bow("Dre", 75, 52, 25, -1, 1.05), p(h("div", "pod", h("b", null, "1"), h("small", null, "Maya")), 30, 74, 40, "col", .05), p(guy("Maya", "happy", "none"), 23, 23, 54, "rise", .2), p(STK.crown(), 30.500, 4, 39, "crown", .75, "win"), bow("Theo", 5, 82, 26, 1, 1.15), p(guy(OUT, "smug"), 70, 84, 27, "pop", .4), p(says("Rigged.", 2.1, "is-r2"), 60, 72, 40), h("div", "conf", ...Array.from({length:34}, (_, i) => vars(h("i"), {c:["#fbf6eb", "#4f8f6c", "#d8b779", "#c9705c", "#8fb09b"][i % 5], cx:(i * 37 % 100) + "%", dx:((i * 53 % 40) - 20) + "vmin", r:(i * 97 % 720 - 360) + "deg", d:(1 + i * 71 % 90 / 100).toFixed(2) + "s", t:(1.7 + i * 31 % 13 / 10).toFixed(1) + "s"})))]; }},
-    {ms:0, title:["Free.", "No money.", "No download."], cap:null, say:"Free. No money. No download. Make my picks.",
-      art:() => { const l = ["Maya", "Theo", "Priya", OUT].map((n, i) => p(guy(n, ["happy", "hope", "happy", "smug"][i]), [1, 17, 57, 73][i], [16, -7, -7, 16][i], 26, "pop", .15 + i * .08)); return [h("i", "beam"), h("i", "beam beam--2"), l[1], l[2], l[0], l[3], p(h("span", "you", h("i"), h("b", null, "You?")), 32, 8, 36, "you", .55, "pop")]; },
-      foot:() => { const who = WHO, go = door(h("a", "btn is-go btn--loud")), look = h("a", "hw-look", "Look around first"), u = new URL("https://www.joinexile.com/how"); look.href = window.EXILE.home || "/"; if (code) u.searchParams.set("code", code); if (code && from) u.searchParams.set("from", from);
-        return h("div", "hw-cta", who ? h("p", "hw-who", guy("Maya", "happy"), h("span", null, who)) : null, go, AR.shareBtn("Send it to the group", "btn btn--ghost", {url:u.href, text:code ? "20 seconds and you get it. We need one more to exile." : "This is Exile in 20 seconds. Who in here goes home first?"}), h("p", "hw-fine", look, h("span", null, "18 and up."))); }},
+        return [...col("Theo", 2, 47, 1, "hope", 0), ...col("Maya", 26.600, 65, 3, "happy", 1), ...col("Priya", 51.300, 56, 2, "smug", 2), ...col(OUT, 76, 22, 0, "", 3), p(says("Wait.", 1.15, "is-r is-bye"), 60, 53, 38), f, p(guy(OUT, "panic"), 76, 69, 22, "peek", 2.85), p(says("Blub.", 3.05, "is-r"), 60, 55, 38), h("div", "tide", WAVE("#1f3e30", .4)), p(h("i", "splash", ...[0, 1, 2, 3, 4].map(k => vars(h("i"), {k, d:(2.3 + k * .02) + "s"}))), 76, 73, 22), p(STK.stamp("Exiled"), 14, -8, 72, "stamp", 2.55, "stamp")]; }},
+    isle(OUT + " is not gone. In exile you keep picking. The best one gets back in, or steals the crown in the last round.", "In exile you keep picking. The best one gets back in, or steals the crown at the end.", [OUT + " is", "not gone."]),
+    king(["One wins", "_it all."], "About four weeks of football, or one of NBA.", "One wins it all. About four weeks in the NFL, one week in the NBA.", "Rigged."), last
+  ] : [
+    over, real,
+    {ms:3300, bg:FELT, title:["Last one", "*does the dare."], cap:["Fewest hits is last. Same hits? The\u00a0numbers\u00a0decide."], say:"The last one does the dare. Fewest hits is last. With the same hits the numbers decide. Tonight " + OUT + " does the dishes.",
+      art:() => [...[["Maya", 3, "happy"], ["Priya", 2, "smug"], ["Theo", 1, "hope"], [OUT, 0, "panic"]].map(([n, k, m], i) => p(h("span", "rk" + (k ? "" : " is-0"), guy(n, m), h("b", null, k + (k === 1 ? " hit" : " hits"))), 3 + i * 24.500, 0, 21, "pop", .1 + i * .13, i ? "" : "pop")), p(dishes(), 2, 34, 96, "rise", .85, "lose"), p(says("Rigged.", 1.9, "is-r"), 60, 33.500, 38)]},
+    isle("Last three times? You are exiled. Win a night, or three nights without last place, and you are home.", "Win a night, or three nights without last place, and you are home.", ["Last three times?", "*Exiled."]),
+    king(["Or play for", "_the crown."], "The knockout: worst picks go home, one wins it all. Even exile can steal it at the end.", "Or play for the crown. In the knockout the worst picks go home and one wins it all. In the last round the best one in exile can steal the crown.", "I let Maya win."), last
   ];
 
   /* ---------- the player ---------- */
@@ -104,7 +103,7 @@
   const PLAY = '<path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/>', STOP = '<path d="M8.500 6v12M15.500 6v12" stroke-width="3"/>', AGAIN = '<path d="M5 12a7 7 0 1 0 2.300-5.200M7.500 3v4.200h4.200" stroke-width="2.600"/>';
   const hold = on => stage.classList.toggle("is-held", on || S.off), icon = () => { const end = S.i === LAST || calm(); pauseB.replaceChildren(svg("0 0 24 24", end ? AGAIN : S.off ? PLAY : STOP, "ico")); pauseB.setAttribute("aria-label", end ? "Play again" : S.off ? "Play" : "Pause"); }, pause = on => { S.off = on; icon(); hold(false); };
   const head = l => h("h1", "c__h", ...l.map(t => { const m = {"*":"is-red", "_":"is-gold"}[t[0]]; return [AR.big(m || "", m ? t.slice(1) : t), " "]; }).flat());
-  const make = (c, i) => { const sc = h("div", "sc", ...c.art()); sc.setAttribute("aria-hidden", "true"); return h("section", "c c--" + (i + 1), Object.assign(h("i", "c__bg"), c.bg ? {style:"background:" + c.bg} : {}), h("div", "c__t", head(c.title)), h("div", "c__a", sc), h("div", "c__b", c.foot ? c.foot() : h("p", "c__cap", ...c.cap.map(k => k.cloneNode ? k.cloneNode(true) : k)))); };
+  const make = (c, i) => { const sc = h("div", "sc", ...c.art()); sc.setAttribute("aria-hidden", "true"); return h("section", "c c--" + (i + 1), Object.assign(h("i", "c__bg"), {style:"background:" + c.bg}), h("div", "c__t", head(c.title), c.cap ? h("p", "c__cap", ...c.cap.map(k => k.cloneNode ? k.cloneNode(true) : k)) : null), h("div", "c__a", sc)); };
   const draw = (i, dir) => {
     const c = cards[i], old = [...face.children], n = S.next && S.next.i === i ? S.next.n : make(c, i); S.i = i; S.next = null; clearTimeout(S.wait); if (i < LAST) S.wait = setTimeout(() => { S.next = {i:i + 1, n:make(cards[i + 1], i + 1)}; }, 1700);      /* the next card is drawn while this one plays, so the turn itself is quick */
     stage.dataset.i = document.documentElement.dataset.hw = i + 1;
@@ -112,12 +111,13 @@
     stage.classList.toggle("is-calm", calm()); const still = calm() || !c.ms; bars.replaceChildren(...cards.map((_, x) => { const f = h("span"), b = h("i", x < i || x === i && still ? "is-done" : x === i ? "is-now" : "", f); if (x === i && !still){ vars(b, {t:c.ms + "ms"}); f.addEventListener("animationend", () => step(1, true)); } return b; }));
     if (dir) voice.textContent = c.say; mark(); $("hw-next").disabled = i === LAST; $("hw-prev").disabled = i === 0; pause(false);
   };
-  /* the two sides of a wide window: the six cards as a list, and a door for whoever has seen enough. A phone never makes them */
-  const LAP = matchMedia("(min-width:1180px) and (min-height:600px)"), LIST = [["3 picks each", "You and your friends"], ["Real games decide", "NFL and NBA, live"], ["Worst picks go home", "About 3 in 10, every round"], [OUT + " is not gone", "The best one gets back in"], ["Last one left wins", "Unless the island steals it"], ["Your turn", "Free, no download"]];
-  const mark = () => document.querySelectorAll(".hw-it").forEach((b, x) => { if (x === S.i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-  const sides = () => { if (!LAP.matches || S.side) return; S.side = true; const l = h("nav", "hw-side hw-side--l", h("p", "hw-side__h", "How it works"), h("ol", "", ...LIST.map(([a, b], i) => { const x = btn("", "hw-it", () => { if (i !== S.i) draw(i, i > S.i ? 1 : -1); AR.snd("tick"); }); const n = h("i", "", String(i + 1)); n.setAttribute("aria-hidden", "true"); x.append(n, h("span", null, h("b", null, a), " ", h("small", null, b))); return h("li", null, x); }))), go = door(h("a", "btn is-go btn--loud")); l.setAttribute("aria-label", "All six cards");
-    const r = h("aside", "hw-side hw-side--r", h("div", "hw-3", guy("Theo", "hope"), guy("Maya", "happy"), guy("Priya", "smug")), h("p", "hw-side__b", WHO || "Seen enough?"), go, h("small", "", "Free. No money. No download.")); r.setAttribute("aria-label", "Start"); $("main").append(l, r); mark(); };
-  LAP.addEventListener("change", sides);
+  /* a wide window has the six cards as a list next to the picture (how.html), a phone never shows it. An invitation tells the other story */
+  const ITEMS = [...document.querySelectorAll(".hw-it")], mark = () => ITEMS.forEach((b, x) => { if (x === S.i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  if (code) [["3 picks each", "You and your friends"], null, ["Worst picks go home", "About 3 in 10, every round"], [OUT + " is not gone", "The best one gets back in"], ["One wins it all", "Even the island can steal it"]].forEach((t, i) => { if (t) ["b", "small"].forEach((k, x) => { ITEMS[i].querySelector(k).textContent = t[x]; }); });
+  ITEMS.forEach((b, i) => b.addEventListener("click", () => { if (i !== S.i) draw(i, i > S.i ? 1 : -1); AR.snd("tick"); }));
+  /* what stands around the main button: whose group it is, and at the end of the story the link for the others */
+  { const u = new URL("https://www.joinexile.com/how"), say = WHO && h("p", "hw-who", guy("Maya", "happy"), h("span", null, WHO)); if (code) u.searchParams.set("code", code); if (WHO && from) u.searchParams.set("from", from); if (say) $("hw-go").before(say); $("hw-look").href = window.EXILE.home || "/";
+    $("hw-go").before(AR.shareBtn("Send it to the group", "btn btn--ghost hw-send", {url:u.href, text:code ? "20 seconds and you get it. We need one more to exile." : "This is Exile in 20 seconds. Who in here does the dishes first?"})); $("hw-go").parentNode.classList.add("is-in"); }
   const nudge = () => { if (!calm() && stage.animate) stage.animate([{transform:"none"}, {transform:"translateX(14px)"}, {transform:"none"}], {duration:240, easing:"ease-out"}); };
   const step = (dir, auto) => { const i = S.i + dir; if (i < 0 || i > LAST) return auto ? null : nudge(); draw(i, dir); if (!auto) AR.snd("tick"); };
   const close = () => { let own = false; try { own = document.referrer && new URL(document.referrer).origin === location.origin && !/\/how\b/.test(document.referrer) && history.length > 1; } catch (_) {} if (own) history.back(); else location.href = window.EXILE.home || "/"; };
@@ -132,10 +132,10 @@
   addEventListener("keydown", e => { if (AR.open() || e.metaKey || e.ctrlKey || e.altKey) return; const on = e.target.closest && e.target.closest("a,button"); if (e.key === "ArrowRight") step(1); else if (e.key === "ArrowLeft") step(-1); else if (e.key === "Escape") close(); else if (e.key === " " && !on && S.i < LAST && !calm()) pause(!S.off); else return; e.preventDefault(); });
   stage.addEventListener("animationstart", e => { const s = e.target.dataset && e.target.dataset.snd; if (s && !e.pseudoElement) AR.snd(s, {vol:.7}); });      /* a thing makes its sound when it starts to move, so a held picture is silent too */
   const away = () => stage.classList.toggle("is-away", document.hidden); document.addEventListener("visibilitychange", away); away();
-  $("hw-prev").append(ico("back")); $("hw-next").append(ico("next")); $("hw-close").append(ico("x")); $("hw-prev").addEventListener("click", () => step(-1)); $("hw-next").addEventListener("click", () => step(1)); $("hw-close").addEventListener("click", close);
+  $("hw-prev").append(ico("back")); $("hw-next").append(ico("next")); if (!code) setTimeout(PROPS, 700); $("hw-close").append(ico("x")); $("hw-prev").addEventListener("click", () => step(-1)); $("hw-next").addEventListener("click", () => step(1)); $("hw-close").addEventListener("click", close);
   pauseB.addEventListener("click", () => { if (S.i === LAST || calm()) draw(0, -1); else pause(!S.off); });
   addEventListener("pageshow", e => { if (e.persisted) draw(S.i, 0); }); AR.CALM.addEventListener("change", () => draw(S.i, 0));
   /* art2.js (hoop, balls) and the loud letters first, then the story starts: the first second is the best one. Nobody waits longer than that */
   if (calm()) document.querySelector(".hw-name span").textContent = "tap to go on";
-  icon(); sides(); try { ART.hoop(); } catch (_) {} const go = () => { if (!S.on){ S.on = true; draw(0, 0); } }; Promise.all([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 60))]).then(go); setTimeout(go, 900);
+  icon(); try { ART.hoop(); } catch (_) {} const go = () => { if (!S.on){ S.on = true; draw(0, 0); } }; Promise.all([document.fonts ? document.fonts.ready : 0, new Promise(r => setTimeout(r, 60))]).then(go); setTimeout(go, 900);
 })();

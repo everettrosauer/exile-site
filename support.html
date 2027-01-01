@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -48,14 +49,12 @@
 
 <main id="main" class="ar-main sp">
   <header class="sp-top">
-    <div class="sp-top__t"><h1>Need a hand?</h1><p class="sub">Write to us. A person reads it, not a robot.</p></div>
-    <span class="sp-top__g" id="sp-guy" aria-hidden="true"></span>
-    <div class="sp-mail"><a class="btn btn--loud btn--wide is-go" href="mailto:hello@joinexile.com?subject=Help%20with%20Exile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500A1.500 1.500 0 0 1 5 5h14a1.500 1.500 0 0 1 1.500 1.500v11A1.500 1.500 0 0 1 19 19H5a1.500 1.500 0 0 1-1.500-1.500zM4 7l8 6 8-6"/></svg>Write to us</a><p><span id="sp-at">hello@joinexile.com</span><button class="sp-copy" id="sp-copy" type="button" hidden>Copy</button></p></div>
+    <h1>Need a hand?</h1><p class="sub">Tap what is wrong. Or write to us, a person reads it.</p>
   </header>
   <section aria-labelledby="sp-h">
     <h2 class="sp-h" id="sp-h">What people ask</h2>
     <div class="sp-l">
-    <details class="sp-q " id="code" open>
+    <details class="sp-q" id="code">
       <summary><span class="sp-q__s" data-s="code" aria-hidden="true"></span><span>The login code does not come</span></summary>
       <div class="sp-q__a"><ul>
         <li>Give it a minute. Then tap <b>Send a new code</b>.</li>
@@ -108,15 +107,18 @@
       </ul><div class="sp-q__b"><a class="btn" href="mailto:hello@joinexile.com?subject=A%20score%20is%20wrong&amp;body=The%20game:%0AThe%20player:%0AMy%20group:%0AWhat%20is%20wrong:">Tell us</a><a class="btn btn--ghost" href="/scores">Look at the scores</a></div></div>
     </details>
     </div>
+    <script>/* a wide window has room for the first answer, a phone shows all six questions */if(matchMedia("(min-width:900px)").matches)document.getElementById("code").open=true</script>
   </section>
-  <nav class="sp-more" aria-label="More to read"><a href="/how"><b>How it works</b><span>The knockout in 20 seconds</span></a><a href="/rules"><b>Weekly league</b><span>The rules, with real slips</span></a><a href="/privacy"><b>Privacy</b><span>What we keep and what not</span></a><a href="/terms"><b>Terms</b><span>The fine print, short</span></a></nav>
+  <div class="sp-mail"><a class="btn btn--loud btn--wide is-go" href="mailto:hello@joinexile.com?subject=Help%20with%20Exile"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 6.500A1.500 1.500 0 0 1 5 5h14a1.500 1.500 0 0 1 1.500 1.500v11A1.500 1.500 0 0 1 19 19H5a1.500 1.500 0 0 1-1.500-1.500zM4 7l8 6 8-6"/></svg>Write to us</a><p><span id="sp-at">hello@joinexile.com</span><button class="sp-copy" id="sp-copy" type="button" hidden>Copy</button></p></div>
+  <nav class="sp-more" aria-label="More to read"><a href="/how"><b>How it works</b><span>Exile in 20 seconds</span></a><a href="/rules"><b>Weekly league</b><span>The rules, with real slips</span></a><a href="/privacy"><b>Privacy</b><span>What we keep and what not</span></a><a href="/terms"><b>Terms</b><span>The fine print, short</span></a></nav>
 </main>
 <footer class="foot2" data-add="If betting stops being fun: 1-800-GAMBLER."></footer>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
@@ -133,7 +135,7 @@
 /* Only decoration, the copy button, and a question that is in the address (/support#delete) opens by itself */
 addEventListener("DOMContentLoaded", () => {
   if (!window.AR || !window.STK) return; const $ = k => document.getElementById(k), S = {code:() => STK.lock(), pings:() => STK.guy("sleep", "jake"), leave:() => STK.game("island"), delete:() => STK.empty("oops"), rude:() => STK.megaphone(), score:() => STK.game("scores")};
-  $("sp-guy").append(STK.big("cheer", "bb theo")); document.querySelectorAll("[data-s]").forEach(n => n.append(S[n.dataset.s]()));
+  document.querySelectorAll("[data-s]").forEach(n => n.append(S[n.dataset.s]()));
   const c = $("sp-copy"); c.hidden = false; c.addEventListener("click", async () => { try { await navigator.clipboard.writeText("hello@joinexile.com"); AR.toast("Copied."); } catch (_) { getSelection().selectAllChildren($("sp-at")); AR.toast("Hold your finger on it to copy."); } });
   const go = () => { const d = document.querySelector("details#" + (/^#([a-z]+)$/.exec(location.hash) || [0, "none"])[1]); if (d){ document.querySelectorAll(".sp-q[open]").forEach(x => { if (x !== d) x.open = false; }); d.open = true; d.scrollIntoView(); } }; go(); addEventListener("hashchange", go);
 });

@@ -16,19 +16,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night");var u=navigator.userAgent||"";if(d.classList.contains("signed-in")&&(/iphone|ipod/i.test(u)||(/android/i.test(u)&&/mobile/i.test(u)))&&localStorage.getItem("exile_a2hs_closed")!=="1"&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&navigator.standalone!==true)d.classList.add("want-a2hs")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night");var u=navigator.userAgent||"";if(d.classList.contains("signed-in")&&(/iphone|ipod/i.test(u)||(/android/i.test(u)&&/mobile/i.test(u)))&&localStorage.getItem("exile_a2hs_closed")!=="1"&&!(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)&&navigator.standalone!==true)d.classList.add("want-a2hs")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
-<script>if(/[?&]demo=1(&|$)/.test(location.search)){var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/demo.js";document.head.appendChild(l)}</script>
+<script>if(/[?&]demo=1(&|$)/.test(location.search)){document.documentElement.classList.add("is-demo");var l=document.createElement("link");l.rel="preload";l.as="script";l.href="/demo.js";document.head.appendChild(l)}</script>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/matchup.css">
 <link rel="stylesheet" href="/chat.css">
 <link rel="stylesheet" href="/league-night.css">
+<link rel="stylesheet" href="/league-club.css">
 </head>
-<body class="ar ln">
+<body class="ar ln has-lo">
 <a class="skip" href="#main">Skip to your matchup</a>
 
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
@@ -37,7 +38,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -76,11 +78,29 @@
     <div class="actions"><button class="btn" type="button" id="m-reload">Try again</button></div>
   </div>
 
-  <div class="card empty" id="m-out" hidden>
-    <h2>Your matchup lives here</h2>
-    <p>Log in to see who you play this week, who is ahead, and which pick could flip it.</p>
-    <div class="actions"><a class="btn" id="m-login" href="/account?in=1&amp;next=%2Fmatchup">Log in</a><a class="btn btn--ghost" href="/matchup?demo=1">See a sample matchup</a></div>
-  </div>
+  <section class="lo" id="m-out" aria-labelledby="m-out-h" hidden>
+    <div class="lo__h"><h2 id="m-out-h">Weekly league</h2><a class="howb" href="/rules">How it works</a></div>
+    <p class="lo__p"><span class="lo__new">One group of friends, one matchup a week. You need an invitation.</span><span class="lo__back">You are logged out. Log in and pick up where you left off.</span></p>
+    <div class="lo__go"><a class="btn is-go lo__tn" href="/tonight">Play tonight, no account</a><a class="btn lo__in" id="m-login" href="/account?in=1&amp;next=%2Fmatchup">Log in</a></div>
+    <a class="lo__see" href="/matchup?demo=1">See a sample matchup</a>
+    <a class="lo__pic" href="/matchup?demo=1" tabindex="-1" aria-hidden="true">
+      <span class="lo__top"><b>Sunday Sweats</b><span class="lo__live">Live</span></span>
+      <span class="lo__vs"><span><span class="lo__g" data-w="demo-a"></span><b>You</b><small>2-1, 2nd</small></span><em>115</em><em class="is-up">139</em><span><span class="lo__g" data-w="demo-b" data-mood="smug"></span><b>Jake</b><small>3-0, 1st</small></span></span>
+      <span class="lo__bar"><i style="width:34%"></i></span>
+      <span class="lo__pct"><span><b>34%</b> win chance</span><b>66%</b></span>
+      <span class="lo__rows">
+        <span><span><b>Celtics to win</b><small class="is-hit">Hit, 66 points</small></span><span><b>Bills to win</b><small class="is-hit">Hit, 64 points</small></span></span>
+        <span><span><b>Bills minus 6.5</b><small>Close miss, 49 points</small></span><span><b>Lakers plus 4.5</b><small class="is-hit">Hit, 75 points</small></span></span>
+        <span><span><b>4 leg parlay</b><small>1 of 4 in</small></span><span><b>Over 47.5</b><small>30 so far</small></span></span>
+      </span>
+      <span class="lo__cap">Sample. Made up names, picks and scores.</span>
+    </a>
+    <ol class="lo__how" aria-label="How a week goes">
+      <li><b>Screenshot 1 to 3 picks</b><small>Bets or parlays you already made, from any app.</small></li>
+      <li><b>Each one scores 0 to 100</b><small>Harder picks score more. A close miss still counts.</small></li>
+      <li><b>The higher week wins</b><small>You face one friend a week. Best record takes the title.</small></li>
+    </ol>
+  </section>
 
   <div class="sb sb--none" id="m-none" hidden>
     <h1>No matchup yet</h1>
@@ -210,7 +230,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
@@ -223,6 +244,7 @@
 <script defer src="/league-night.js"></script>
 <script defer src="/chat.js"></script>
 <script defer src="/matchup.js"></script>
+<script defer src="/league-club.js"></script>
 <script defer src="/stickers.js"></script>
 <script defer src="/art.js"></script>
 </body>

@@ -18,7 +18,7 @@ import {MEN} from "./_in/who.js";
 import {isChat, CHAT} from "./_in/apps.js";
 import {PAGES} from "./_in/pages.js";
 import * as P from "./_in/pics.js";
-const SITE = "https://www.joinexile.com", LOOK = 2;      /* LOOK: one more when a drawing changes */
+const SITE = "https://www.joinexile.com", LOOK = 3;      /* LOOK: one more when a drawing changes */
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]), number = (...a) => { let h = 2166136261; for (const c of JSON.stringify(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 89999 + 10000; };
 const one = s => String(s === null || s === undefined ? "" : s).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 60), list = x => Array.isArray(x) ? x : [], num = v => v === null || v === "" || v === undefined ? NaN : Number(v), cap = t => t.charAt(0).toUpperCase() + t.slice(1), n1 = v => (Math.round(v * 10) / 10).toLocaleString("en-US");
 const last = n => RB.last(n), dot = s => s + (/[.?!]$/.test(s) ? "" : "."), nth = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"), NO = Symbol("nothing to show");
@@ -100,15 +100,17 @@ function dare(q){
 }
 
 /* the chat's board of today's Scramble (/scramble?b=1#r=...): who is on it stands behind the # and never comes here, so everybody gets the same words and one finished picture (exile-server/tools/site/og/board.mjs) */
-const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Four friends stand on posts in the sea, the best one with a crown, two sleep in hammocks and one sits on a tiny island, next to the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=2", keep:3600});
+const board = () => ({title:"Today's Scramble. Who is still asleep?", text:"Same tiny games for the whole chat. One try a day. The last one sleeps on the island.", alt:"Three friends stand on posts in the sea at night, one sleeps in a hammock and one in the water, under the words Who is still asleep?", img:SITE + "/og/scramble-board.jpg?v=3", keep:3600});
 
 /* a table for one night (/tonight?last=1#r=...): the number is one of the signs in tonight-brain.js, never a word from the address. Who sits there stands behind the #. One finished picture for every sign (exile-server/tools/site/og/tonight.mjs) */
-const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"A cartoon of a round friend who was last tonight. Last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=3", keep:WEEK});
+const tonight = q => ({title:"Pick 3. Last one " + TNB.SIGNS[q.last - 1] + ".", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"A drawing of a round friend who was last tonight. Last one " + TNB.SIGNS[q.last - 1] + ".", img:SITE + "/og/tonight/" + q.last + ".jpg?v=3", keep:WEEK});
 
+/* own words on the sign (/tonight?i=1#r=...): what they say stands behind the #, so the preview says nothing about it, and above all not "the dishes" */
+const pays = () => ({title:"Pick 3. Last one pays up.", text:"Tonight's games, three taps, nobody signs up. You in?", alt:"Five round friends in jerseys look at you, one of them in the spotlight, under the words Who gets exiled first?", img:SITE + "/og/start.jpg?v=3", keep:WEEK});
 /* a couch for New Year's Eve (/party?n=y#r=...): the link goes out a day early, so "tonight" would be wrong. One finished picture (exile-server/tools/site/og/nye.mjs) */
 const nye = () => ({title:"Who makes it to midnight?", text:"New Year's Eve, same couch. Twelve calls, one tap each, nobody signs up. There is a seat for you.", alt:"Five round friends with party hats sit on one couch under the fireworks, two of them are asleep already.", img:SITE + "/og/nye.jpg?v=2", keep:WEEK});
 /* an empty pier for a whole group chat (/legs?go=1#r=...): nobody put anything in yet, so there is no slip to draw. One finished picture (exile-server/tools/site/og/pier.mjs) */
-const pier = () => ({title:"Who goes first?", text:"Put your parlay in, real or not. The chat saws at the leg that breaks, live on every phone. Nobody signs up.", alt:"An empty pier in the sea by night with three signs that ask: You? Round friends wait in their boats with saws.", img:SITE + "/og/pier.jpg?v=2", keep:WEEK});
+const pier = () => ({title:"Who goes first?", text:"Put your parlay in, real or not. The chat saws at the leg that breaks, live on every phone. Nobody signs up.", alt:"An empty pier in the sea at night with three signs that ask: You? Two friends wait in the water.", img:SITE + "/og/pier.jpg?v=3", keep:WEEK});
 /* one robbery (/robbed?c=nba-SA-2-0-205-20-o): a club, the number on a shirt, a line and what it was (ROB.tag). Who had the bet stands behind the # and never comes here. The words are the ones of the page itself */
 function robbed(q){
   const c = {...q.of}, k = club(c.t, c.lg); if (/\+/.test(c.what)) c.what = c.what.replace("points", "pts").replace("rebounds", "reb").replace("assists", "ast").replace("receiving", "rec").replace(/ing\b/g, ""); const man = c.team ? [] : MEN[c.lg].filter(m => m[2] === c.t && m[3] === c.no), need = ROB.need(c), it = /\+/.test(c.what) ? c.what : ROB.unit(c.what, c.over ? need : c.got) || c.what; c.who = c.team ? k.nick : man.length === 1 ? man[0][1] : "Number " + c.no + " of the " + k.nick; const say = o => ROB.say(o, "").replace(/ ?I was robbed\.$/, ""), title = [c, {...c, who:last(c.who)}].map(say).find(t => t.length < 71) || say(c);
@@ -131,7 +133,7 @@ function wanted(q){
   if (page === "player" && ID.test(id)) return ID.test(q.get("vs") || "") ? on({f:fight, a:id, b:q.get("vs"), go:{id, league:lg || "nfl", vs:q.get("vs")}}) : on({f:player, id, go:{id, league:lg || "nfl"}}); if (page === "game" && ID.test(id)) return ID.test(q.get("man") || "") ? on({f:night, id, man:q.get("man"), go:{id, league:lg || "nfl", man:q.get("man")}}) : on({f:game, id, go:{id, league:lg || "nfl"}});
   if (page === "team" && /^[A-Za-z]{2,5}$/.test(q.get("t") || "")){ const t = q.get("t").toUpperCase(); return on({f:team, t, go:{t, league:lg || "nfl"}}); } if (page === "versus" && ID.test(q.get("a") || "") && ID.test(q.get("b") || "")) return on({f:fight, a:q.get("a"), b:q.get("b"), go:{a:q.get("a"), b:q.get("b"), league:lg || "nfl"}});
   if (page === "scramble" && q.has("b")) return {page, f:board, go:{b:"1"}};
-  if (page === "tonight" && /^\d{1,2}$/.test(q.get("last") || "") && TNB.SIGNS[q.get("last") - 1]) return {page, f:tonight, last:Number(q.get("last")), go:{last:Number(q.get("last"))}};
+  if (page === "tonight" && /^\d{1,2}$/.test(q.get("last") || "") && TNB.SIGNS[q.get("last") - 1]) return {page, f:tonight, last:Number(q.get("last")), go:{last:Number(q.get("last"))}}; if (page === "tonight" && !q.has("last") && q.get("i") === "1") return {page, f:pays, go:{i:"1"}};
   if (page === "party" && q.get("n") === "y") return {page, f:nye, go:{n:"y"}};
   if (page === "robbed" && q.has("c")){ const c = q.get("c"), of = ROB.untag(c); return of ? {page, f:robbed, c, of, go:{c}} : null; }
   if (page === "legs" && q.get("go") === "1") return {page, f:pier, go:{go:"1"}};
@@ -143,6 +145,8 @@ function pictured(s){
   const m = /^(play|player|game|night|team|fight|dare|robbed|legs)-(nfl|nba|any)-([A-Za-z0-9-]{1,63}?)(?:-\d{5})?(?:\.jpg)?$/.exec(s || ""); if (!m) return null; const lg = m[2] === "any" ? "" : m[2], a = m[3].split("-"), Q = o => { const w = wanted(new URLSearchParams({...(lg ? {league:lg} : {}), ...o})); return w; };
   return m[1] === "play" ? Q({page:"reel", p:a.join(".")}) : m[1] === "night" ? a.length === 2 ? Q({page:"game", id:a[0], man:a[1]}) : null : m[1] === "player" || m[1] === "game" ? a.length === 1 ? Q({page:m[1], id:a[0]}) : null : m[1] === "team" ? Q({page:"team", t:a[0]}) : m[1] === "robbed" ? wanted(new URLSearchParams({page:"robbed", c:lg + "-" + m[3]})) : m[1] === "legs" ? wanted(new URLSearchParams({page:"legs", s:m[3]})) : m[1] === "fight" ? Q({page:"versus", a:a[0], b:a[1] || ""}) : Q({page:a[0], beat:String(a[1] || "").replace(/f$/, ""), ...(/f$/.test(a[1] || "") ? {m:"fast"} : {})});
 }
+/* One picture, one address: the one that stands in our own heads. api/page.js writes it without the number */
+const named = c => c.img ? c.img.split("?pic=")[1] || "" : c.id + "-" + number(LOOK, c.pic) + ".jpg";
 const DRAW = new Map([[play, P.play], [player, P.player], [game, P.game], [night, P.night], [team, P.team], [fight, P.fight], [dare, P.dare], [robbed, P.robbed], [legs, P.slip]]);
 
 const rest = s => s.replace(/([?&])page=[^&]*&?/, "$1").replace(/[?&]$/, "");      /* what stood in the address, without our own word. It also goes into the page as it is */
@@ -156,11 +160,13 @@ export default {
     let c = null; if (w) try { c = await w.f(w); } catch (e) { if (e !== NO && e && e.name !== "TimeoutError" && e.name !== "AbortError") console.warn("card " + page + ": " + (e && e.message)); }
 
     if (q.has("pic")){
+      /* an old number, a made up one, something behind it: nothing is drawn, one step on to the address that Vercel keeps. Else anybody could have the same picture drawn again and again, 0.3 seconds each. Not longer than the picture itself, so a live game never makes a chain of them */
+      const said = q.get("pic"), home = c && !head ? named(c) : ""; if (home && ([...q.keys()].length > 1 || said !== home && said !== c.id + ".jpg")){ const s = Math.min(300, c.keep); return new Response(null, {status:302, headers:{...H, Location:"/api/card?pic=" + home, "Cache-Control":"public, max-age=" + s, "Vercel-CDN-Cache-Control":"max-age=" + s}}); }
       let jpg = null; if (c && !head) try { jpg = DRAW.get(w.f)(c.pic); } catch (e) { console.warn("card, drawing " + page + ": " + (e && e.message)); }
       if (!jpg && !(c && head)) return new Response(null, {status:302, headers:{...H, Location:usual[2], "Cache-Control":"public, max-age=30", "Vercel-CDN-Cache-Control":"max-age=30"}});
       return new Response(jpg, {headers:{...H, "Content-Type":"image/jpeg", "Cache-Control":"public, max-age=" + c.keep, "Vercel-CDN-Cache-Control":"max-age=" + c.keep}});
     }
-    const [title, text, pic, alt] = c ? [c.title, c.text, c.img || SITE + "/api/card?pic=" + c.id + "-" + number(LOOK, c.pic) + ".jpg", c.alt] : usual, keep = !c ? 15 : Math.min(c.keep, 3600);
+    const [title, text, pic, alt] = c ? [c.title, c.text, c.img || SITE + "/api/card?pic=" + named(c), c.alt] : usual, keep = !c ? 15 : Math.min(c.keep, 3600);
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>

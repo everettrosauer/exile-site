@@ -121,7 +121,7 @@
 
   /* ---------- your own words, as a picture for the chat ---------- */
   const SAID = {
-    cut:{q:"Any last words?", over:"'s last words", tone:"red", go:"Send it to the chat", L:["Tell my flame I love it.", "I want a recount.", "I regret nothing. Except my picks.", "It was windy. In a dome.", "Water my plants.", "I was robbed by a backup tight end.", "Remember me as 3 for 3."]},
+    cut:{q:"Any last words?", over:"'s last words", tone:"red", go:"Send it to the chat", L:["Cancel my dinner plans.", "I want a recount.", "I regret nothing. Except my picks.", "It was windy. In a dome.", "Water my plants.", "I was robbed by a backup tight end.", "Remember me as 3 for 3."]},
     ghost:{q:"What's your excuse?", over:"'s excuse", tone:"red", go:"Send it to the chat", L:["I forgot to pick. I remembered to get exiled.", "My phone was on silent. So was I.", "I was saving my picks for later.", "The dog ate my picks.", "Wait, that was today?"]},
     stay:{q:"Rub it in", over:"still in", tone:"green", go:"Send it to the chat", L:["Still in. I will not be taking questions.", "The line came for me. I moved.", "You can send me a postcard.", "Skill. Pure skill. Do not look it up.", "I knew it the whole time. I did not."]},
     win:{q:"Say something", over:"champion", tone:"gold", go:"Send it to the chat", L:["Last one standing. Frame it.", "I would like to thank nobody.", "One knee is fine.", "It was never close. It was very close."]},

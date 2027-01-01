@@ -43,13 +43,15 @@ html.signed-in body.ar{padding-bottom:0}
 .tab__ko svg{width:20px;height:20px;stroke-width:2.1}
 .tab a[aria-current="page"],.tab a[aria-current="page"] span{color:var(--gold)} .tab__ko[aria-current="page"] span{box-shadow:inset 0 0 0 1.5px rgba(216,183,121,.75)}
 @media (min-width:900px){.tab{display:none} .ar .top .only-lap{display:inline-flex} }
+/* the one door: who has no login and no group on this device sees "Tonight" (one link, nobody signs up), everybody else "Knockout". The line in the head of a page sets no-grp before the first paint */
+html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-grp .tab .nav-if[aria-current]{color:#c8c1b1} html.no-grp .ar .top .nav-if[aria-current]{color:inherit;background:none}
 @media (max-width:899px){.ar .top .lap{display:none}}
 /* a phone on its side: the height belongs to the game. The tabs go, their pages stand in the top bar instead, and the bar scrolls away with the page */
 @media (orientation:landscape) and (max-height:430px) and (min-width:540px){
   html:root:root:root{--tabs:env(safe-area-inset-bottom,0px)} .tab{display:none}      /* three times: many pages say 74 px for phones in their own file */
   .ar .top{position:relative} .ar .top__in{min-height:calc(52px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:0}
 }
-@media (orientation:landscape) and (max-height:430px) and (min-width:540px) and (max-width:899px){.ar .top .only-lap:is([href="/games"],[href="/knockout"],[href="/scores"]){display:inline-flex;padding:12px 10px}}
+@media (orientation:landscape) and (max-height:430px) and (min-width:540px) and (max-width:899px){.ar .top .only-lap:is([href="/games"],[href="/knockout"],[href="/tonight"],[href="/scores"]){display:inline-flex;padding:12px 10px}}
 
 /* ---------- the page ---------- */
 /* one frame: 1240 px of content (100 to 1340 in a window of 1440), 16 px left and right on a phone, the title 20 px under the bar, 30 on a laptop.
@@ -64,6 +66,9 @@ html.signed-in body.ar{padding-bottom:0}
 .ar h3{font:700 1.2rem/1.05 var(--disp);letter-spacing:-.012em;text-transform:none;margin:0}
 .ar em,.boom em{font-style:normal} .ar h1 em,.ar h2 em{color:#dc6a54;text-shadow:none;filter:none}
 .ar .sub{margin:12px 0 0;color:#ded6c0;font-size:1rem;line-height:1.45;max-width:48ch;text-wrap:pretty} .ar .sub b{color:#fdf6e6}
+/* the line right under the title of a page: ONE size on a laptop, 17 px, and 10 px of air (it was anything from 15 to 21). The front page and /tonight have a bigger title and keep their own line; where the box has a gap of its own, the gap stays */
+@media (min-width:900px) and (min-height:600px){.ar.ar.ar main :is(h1+:is(.sub,.lead,.cp-sub,.xl-sub,.du-line,.tm__sub,.dv-say,.kk-sub,.dr-sub,.th-line):not(:is(.tng-h,.pitch__say)>*),h1~.fp-why,.ro-tag,.sw-sub){font-size:1.0625rem;line-height:1.45}
+  .ar.ar.ar main :is(h1+:is(.sub,.cp-sub,.xl-sub,.du-line,.dv-say):not(:is(.tng-h,.pitch__say,.rbd-top,.lgs-top,.my__top,.px-top__t,.wk-stage,.st-top,.prp__top,.rd-side,.shop__t)>*),h1~.fp-why){margin-top:10px}}
 .ar .form__fine{color:var(--mute)} .ar .linkbtn{color:var(--blue-2)}
 /* whatever is pressed goes down a little. No weight at all: any rule of a page wins */
 :where(.ar :is(button,summary,.btn,.act,.tile,a.rw):active:not(:disabled)){translate:0 1px}
@@ -88,6 +93,24 @@ html.signed-in body.ar{padding-bottom:0}
 .ar .seg svg{width:20px;height:20px}
 .ar .seg [aria-pressed="true"],.ar .seg [aria-selected="true"],.ar .seg [aria-current="page"]{background:var(--felt);color:#fdf6e6;box-shadow:var(--picked)}
 @media (hover:hover){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-selected="true"],[aria-current],:disabled):hover{background:rgba(250,243,226,0.08);color:#fdf6e6}}
+/* the league switch on a laptop: on every page in the row of its title, the middle of the switch on the middle of the title (the row is 64 high, the switch 48: 8 px under its top), at the right edge of the text. Where there is a letter i, the i is the last one.
+   What holds both is named in the first line. Second line: a switch that stood in a row of its own below the title, it is taken out of the flow and the game moves up. Third line: rows that hold more than the switch and go up as a whole. Last: switches that stood beside the title already.
+   A page with a picture or its board at the right of the title keeps the switch where it is used: knockout, tonight, blind, perfect, cards, iq, huddle, pickem, players, squares, wrapped, walkout, calledit */
+@media (min-width:900px){
+  .ar.ar :is(.bk-hero,.rw-start,.td .is-game,.fp){position:relative}
+  .ar.ar :is(.bk-lg,.rw-start>.rw-ctl,.is-game>.tq-top){position:absolute;grid-area:auto;top:8px;right:0;margin:0}
+  .ar.ar .fp-top.is-start~.fp-wall .fp-bar{position:absolute;top:38px;right:var(--pad);margin:0}
+  .ar.ar .po-nav{position:absolute;top:38px;right:var(--pad);flex-wrap:nowrap;gap:12px;max-width:calc(100% - 2*var(--pad) - 400px);margin:0}
+  .ar.ar :is(.my__bar,.wg-top__l,.fx-hd>.fx-bar){align-self:start;margin:8px 0 0} .ar.ar .lob__r>.hd{margin-top:8px} .ar.ar .lo__h>.howb{margin-top:10px}
+  /* what is left of the old rows */
+  .ar.ar .bk-hero__r{grid-column:1/-1;min-height:48px} .ar.ar :is(.is-game>.tq-top,.rw-start>.rw-ctl){flex-direction:row-reverse;gap:20px} .ar.ar .is-game>.tq-ring{margin-top:18px} .ar.ar .rw-ctl+.rw-set{grid-row-start:2}
+  .ar.ar .po-nav>:first-child{order:2;flex:none} .ar.ar .fx-row>.seg{order:2}
+  .ar.ar .sc-top{grid-template-columns:minmax(0,1fr) auto auto} .ar.ar .sc-top h1{grid-column:1} .ar.ar :is(.sc-reel,.sc-lg){grid-row:1} .ar.ar .sc-reel{grid-column:2} .ar.ar .sc-lg{grid-column:3}
+}
+@media (min-width:1000px){      /* these five are a phone page up to here */
+  .ar.ar .ar-main.ln{position:relative} .ar.ar .ln-bar__l{position:absolute;top:38px;right:calc(var(--pad) + 56px)} .ar.ar .fv__top{top:38px}
+  .ar.ar :is(.gr>.gr-bar,.pa__bar,.tw__h>.seg){align-self:start;min-height:48px;margin:8px 0 0}
+}
 .rail{display:flex;overscroll-behavior-x:contain;gap:10px;margin:-10px calc(-1 * var(--pad)) -8px;padding:14px var(--pad) 22px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--pad);scrollbar-width:none;-webkit-overflow-scrolling:touch} .rail::-webkit-scrollbar{display:none} .rail>*{flex:none;scroll-snap-align:start}
 
 /* ---------- buttons: flat felt, the main one cream ---------- */
@@ -101,9 +124,14 @@ html.signed-in body.ar{padding-bottom:0}
 .ar .btn--wide{width:100%}
 .ar .btn--loud{min-height:56px;font:700 1.4rem/1 var(--disp);letter-spacing:-.012em;text-transform:none}
 /* on a laptop no button of a page is a banner: at most 360 px, 56 px high, on the edge of the text (a pop out keeps its full width) */
-@media (min-width:900px){.ar main .btn{max-width:360px} .ar main .btn.is-go:not(.btn--small){min-height:56px}}
+@media (min-width:900px){.ar main .btn{max-width:360px} .ar main .btn.is-go:not(.btn--small){min-height:56px}
+  /* but alone in a panel or in a side column (up to 600 px wide) it is as wide as that: class btn--fill, or one of the boxes named here */
+  .ar main :is(.btn--fill,:is(.nt-side,.prp__side>.pan,.fm-form,.fm-ctl,.aw-add,.cq-go,.st-cta__in,.hw-cta,.dv-run,.rw-real,.ci-cta__in,.vt-ctl,.wr-cta__in,.lgs-found)>.btn){max-width:none} .ar main .dv-run>.btn{width:100%}}
+@media (min-width:1000px){.ar main .prp__pic #prf-go:only-of-type{grid-column:1/-1;width:var(--pw)}}      /* as wide as the picture above it */
+/* one voice: the main button speaks serif on every page (a page that says it with the same weight wins) */
+.ar .btn.is-go:where(:not(.btn--loud,.btn--small)),.ar.ar .rk-go>.btn.is-go,.ar main>:is(.empty,#b-oops) .btn:not(.btn--ghost){font:700 1.25rem/1 var(--disp);letter-spacing:-.012em}
 .ar .btn.is-tease{background:rgba(250,243,226,0.1);color:#e9e2d3;box-shadow:inset 0 0 0 1px rgba(204,197,180,0.5)}      /* picks are missing, but a tap shows where to go */
-.ar .btn.is-go,.ar .btn.is-go:hover{--side:#a69f8f;background:#faf3e2;color:#0e2d20}
+.ar .btn.is-go,.ar .btn.is-go:hover{--side:#a69f8f;background:#faf3e2;color:#0e2d20} .ar .btn.is-go[disabled],.ar .btn.is-go[disabled]:hover{background:rgba(250,243,226,.09);color:#cac1ac;box-shadow:var(--ring)}
 
 
 .ar .actions{gap:12px}
@@ -129,9 +157,9 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 .kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px;padding-top:18px}
 .kc{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;background:#152b22;box-shadow:inset 0 0 0 1px var(--line);text-align:center;isolation:isolate;transition:transform .28s var(--ease),box-shadow .2s,opacity .25s,filter .25s}
 .kc__top{position:relative;display:flex;flex-direction:column;flex:1;width:100%;padding:0;border:0;border-radius:18px 18px 0 0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.kc__art{position:relative;display:block;height:112px;border-radius:18px 18px 0 0;background:radial-gradient(86% 96% at 50% 22%,rgba(250,243,226,0.13),transparent 74%),linear-gradient(180deg,color-mix(in srgb,var(--c1,#243a30) 64%,#10261d),color-mix(in srgb,var(--c1,#243a30) 26%,#152b22) 78%,#152b22)}
-.is-two>.kc__top .kc__art,.kc__art.is-two{background:radial-gradient(70% 90% at 50% 20%,rgba(250,243,226,0.13),transparent 70%),linear-gradient(180deg,transparent 40%,#152b22),linear-gradient(104deg,color-mix(in srgb,var(--c1) 64%,#10261d) 49.6%,rgba(250,243,226,0.4) 49.7% 50.3%,color-mix(in srgb,var(--d1) 64%,#10261d) 50.4%)}
-.kc__art::before{content:attr(data-t);position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;border-radius:inherit;font:700 6.6rem/.8 var(--disp);letter-spacing:-.04em;color:rgba(253,246,230,0.05);-webkit-mask-image:linear-gradient(#000000 40%,transparent);mask-image:linear-gradient(#000000 40%,transparent)}
+.kc__art{position:relative;display:block;height:112px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,transparent 58%,#152b21),radial-gradient(74% 82% at 50% 34%,color-mix(in srgb,var(--c1,#27523f) 35%,transparent),transparent),#1f4433}
+.is-two>.kc__top .kc__art,.kc__art.is-two{background:linear-gradient(180deg,transparent 58%,#152b21),radial-gradient(46% 82% at 24% 34%,color-mix(in srgb,var(--c1,#27523f) 35%,transparent),transparent),radial-gradient(46% 82% at 76% 34%,color-mix(in srgb,var(--d1,#27523f) 35%,transparent),transparent),#1f4433}
+.kc__art::before{content:none}
 .art{display:block;overflow:visible}
 .pic{position:absolute;left:0;right:0;top:-18px;bottom:0;display:flex;justify-content:center;-webkit-mask-image:linear-gradient(#000000 82%,transparent 100%);mask-image:linear-gradient(#000000 82%,transparent 100%);transition:transform .34s var(--spring)}
 .pic .art--jersey{width:132px;height:auto;flex:none;align-self:flex-start;filter:drop-shadow(0 10px 9px rgba(0,5,2,0.3))}
@@ -148,8 +176,8 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 .kc__form{display:flex;align-items:end;justify-content:center;gap:8px;height:24px;margin:8px 0 0;font-size:.75rem;font-weight:500;letter-spacing:-.01em;line-height:1;color:var(--mute);white-space:nowrap}
 .kc__go{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 10px 15px}
 .kc__shut{grid-column:1/-1;display:grid;place-content:center;min-height:46px;padding:0 6px;border-radius:10px;background:rgba(250,243,226,0.06);color:var(--mute);font-size:.75rem;font-weight:500;line-height:1.25}
-.kc__ok{position:absolute;right:-5px;top:-9px;z-index:2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#faf3e2;color:#0e2d20;box-shadow:0 6px 16px rgba(0,5,2,0.36);transform:scale(0);transition:transform .3s var(--spring);pointer-events:none} .kc__ok svg{width:18px;height:18px;stroke-width:3.4}
-.kc.is-on{background:#21372d;outline:2px solid #faf3e2;outline-offset:-2px} .kc.is-on .kc__ok{transform:none} .kc.is-on .pic{transform:translateY(-6px) scale(1.06)}
+.kc__ok{position:absolute;right:7px;top:7px;z-index:2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#faf3e2;color:#0e2d20;box-shadow:0 6px 16px rgba(0,5,2,0.36);transform:scale(0);transition:transform .3s var(--spring);pointer-events:none} .kc__ok svg{width:18px;height:18px;stroke-width:3.4}
+.kc.is-on{background:#21372d} .kc.is-on::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 2px #faf3e2;pointer-events:none} .kc.is-on .kc__ok{transform:none} .kc.is-on .pic{transform:translateY(-6px) scale(1.06)}
 .is-full .kc:not(.is-on){opacity:.52;filter:saturate(.65)}
 .kc.is-shut:not(.is-on){opacity:.6;filter:saturate(.3)}
 @media (hover:hover) and (pointer:fine){.kc{transform:perspective(760px) rotateX(var(--rx)) rotateY(var(--ry))} .kc:hover{box-shadow:inset 0 0 0 1px rgba(210,203,187,0.5),var(--drop)} .kc:hover .pic{transform:translateY(-8px) scale(1.07)} .is-full .kc:not(.is-on):hover{opacity:.85}
@@ -243,22 +271,24 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 .clubs{display:grid;grid-template-columns:repeat(var(--clubs,4),minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .ar .clubt{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0;min-height:100px;margin:0;padding:10px 3px 11px;overflow:hidden;border:0;border-radius:14px;background:var(--felt);box-shadow:var(--fline);color:#fdf6e6;font:600 .9375rem/1.1 var(--ui);letter-spacing:-.012em;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s}
 .clubt__m{display:block;width:72px;max-width:86%;margin:0;filter:none} .clubt__m :is(svg,.art){display:block;width:100%;height:auto} .ar .clubt b{max-width:100%;overflow:hidden;padding:0 1px;font:inherit;letter-spacing:inherit;white-space:nowrap;text-overflow:ellipsis;text-shadow:none} .ar .clubt small{color:#ded6c0;font:600 .8125rem/1.2 var(--ui);font-variant-numeric:tabular-nums}
-.ar .clubt:is([aria-pressed="true"],[aria-current],.is-mine,.is-lit){box-shadow:inset 0 0 0 1.5px var(--gold,#d8b779)} @media (hover:hover){.ar .clubt:hover{background:var(--felt-2);filter:none}} @media (max-width:899px){.ar .clubt.is-long b{font-size:.78rem}} @media (min-width:760px) and (max-width:899px),(max-width:389px){.ar .clubt{padding-inline:1px;font-size:.86rem} .ar .clubt.is-long b{font-size:.75rem;letter-spacing:-.03em}} @media (max-width:359px){.clubs{grid-template-columns:repeat(3,minmax(0,1fr))}} html.big-text .clubs{grid-template-columns:repeat(3,minmax(0,1fr))} html.big-text .ar .clubt,html.big-text .ar .clubt.is-long b{font-size:min(.9375rem,4.3vw);letter-spacing:-.02em}
+.ar .clubt:is([aria-pressed="true"],[aria-current],.is-mine,.is-lit){box-shadow:inset 0 0 0 1.5px var(--gold,#d8b779)} @media (hover:hover){.ar .clubt:hover{background:var(--felt-2);filter:none}} .ar .clubt.is-long{padding-inline:1px} .ar .clubt.is-long b{max-width:none;overflow:visible;padding:0;letter-spacing:-.03em} @media (max-width:899px){.ar .clubt.is-long b{font-size:.78rem}} @media (min-width:760px) and (max-width:899px),(max-width:389px){.ar .clubt{padding-inline:1px;font-size:.86rem} .ar .clubt.is-long b{font-size:.75rem;letter-spacing:-.03em}} @media (max-width:359px){.clubs{grid-template-columns:repeat(3,minmax(0,1fr))}} html.big-text .clubs{grid-template-columns:repeat(3,minmax(0,1fr))} html.big-text .ar .clubt,html.big-text .ar .clubt.is-long b{font-size:min(.9375rem,4.3vw);letter-spacing:-.02em}
 @media (min-width:760px){.clubs{grid-template-columns:repeat(var(--clubs,8),minmax(0,1fr));gap:12px} .ar .clubt{min-height:124px} .clubs:has(>:nth-child(30):last-child){grid-template-columns:repeat(var(--clubs,6),minmax(0,1fr))}} @media (min-width:1200px){.clubs:has(>:nth-child(30):last-child){grid-template-columns:repeat(var(--clubs,10),minmax(0,1fr))}}
 
 /* the button for "How it works": put the class howb on any button and it is the letter i in a round hairline, 44 px. What stands in it is only heard. Always the last one in its row, at the right. AR.howb(fn) makes one */
-.ar .howb{position:relative;display:inline-grid;place-items:center;flex:none;width:44px;min-width:0;height:44px;min-height:44px;margin-left:auto;padding:0;overflow:hidden;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px rgba(243,236,218,.3);color:#fdf6e6;font-size:0;line-height:0;cursor:pointer;transition:background .12s}
+.ar .howb{position:relative;display:inline-grid;place-items:center;place-content:center;flex:none;width:44px;min-width:0;height:44px;min-height:44px;margin-left:auto;padding:0;overflow:hidden;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px rgba(243,236,218,.3);color:#fdf6e6;font-size:0;text-decoration:none;line-height:0;cursor:pointer;transition:background .12s}
 .ar .howb::before{content:"i";font:700 1.3rem/1 var(--disp);letter-spacing:0} @supports (content:"i" / ""){.ar .howb::before{content:"i" / ""}} .howb>:is(svg,[aria-hidden]){display:none!important} @media (hover:hover){.ar .howb:hover{background:rgba(250,243,226,.1);filter:none}}
-.how{display:grid;gap:12px;margin:0 0 20px;padding:0;list-style:none} .how li{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:14px;padding:12px;border-radius:14px;background:rgba(13,35,26,0.45);box-shadow:var(--ring);font-size:1rem;line-height:1.35} .how__a{display:grid;place-items:center;height:72px} .how__a svg{max-width:84px;max-height:72px;height:auto;width:100%} .how__a .ico{width:58px;height:58px;padding:14px;border-radius:14px;background:#27523f;color:#fdf6e6;stroke-width:2.4} .how li b{display:block;font:700 1.2rem/1 var(--disp);color:var(--blue-2)} .how em{font-style:normal;color:#e59281;font-weight:700}
+.how{display:grid;gap:0;margin:0 0 12px;padding:0;list-style:none} .how li{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:14px;padding:12px 0;font-size:1rem;line-height:1.35;text-wrap:pretty} .how li:first-child{padding-top:4px} .how li+li{border-top:1px solid rgba(243,236,218,.14)} .how__a{display:grid;place-items:center;min-height:58px} .how__a svg{max-width:84px;max-height:60px;height:auto;width:100%} .how__a .ico{width:52px;height:52px;padding:13px;border-radius:12px;background:#27523f;color:#fdf6e6;stroke-width:2.2} .how li b{display:block;font:700 1rem/1.05 var(--disp);color:var(--blue-2)} .how em{font-style:normal;color:#e59281;font-weight:700} @media (min-width:600px){.how li{padding:9px 0}}
+/* its button stays in reach while a long list rolls under it: the ground of the pop out lies round it as a shadow */
+#ar-sheet-b>.how~.btn.is-go{position:sticky;z-index:2;bottom:0;box-shadow:0 30px 0 10px #193026,0 -6px 14px 6px #193026}
 
 /* ---------- moments ---------- */
-.ar .toast{z-index:90;bottom:calc(var(--tabs) + 18px);padding:14px 20px;border-radius:12px;background:var(--felt);color:#fdf6e6;font-weight:600;line-height:1.35;text-wrap:balance;box-shadow:var(--ring),var(--shadow)} html.signed-in .ar .toast{bottom:calc(var(--tabs) + 18px)} .ar .toast.is-bad{background:#8e3121;color:#fdf6e6}
+.ar .toast{z-index:90;bottom:calc(var(--tabs) + 18px);padding:14px 20px;border-radius:12px;background:var(--felt);color:#fdf6e6;font-weight:600;line-height:1.35;text-wrap:balance;box-shadow:var(--ring),var(--shadow)} html.signed-in .ar .toast{bottom:calc(var(--tabs) + 18px)} .ar .toast.is-bad{box-shadow:inset 0 0 0 1.5px #d45843,var(--shadow)}
 .ar .toast:popover-open{top:calc(6px + env(safe-area-inset-top,0px)) !important;right:auto;bottom:auto !important;margin:0}      /* over an open pop out it hangs from the top, not on its buttons */
 body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(--tabs) + 106px)}
 .kconf{position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
-.boom{position:fixed;inset:0;z-index:85;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fdf6e6;overflow:hidden;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 60% at 50% 46%,rgba(39,82,63,0.95),rgba(11,34,24,0.97) 78%);text-align:center;animation:kfade .18s} .boom.is-off{opacity:0;transition:opacity .25s}
-.boom__art{display:flex;justify-content:center;margin:0 0 8px} .boom__art>*{width:min(128px,31vw);margin:0 -12px;filter:drop-shadow(0 20px 18px rgba(0,5,2,0.42));animation:kslam .5s var(--spring) both} .boom__art>*:nth-child(1){rotate:-6deg;translate:0 8px} .boom__art>*:nth-child(2){animation-delay:.09s;z-index:1} .boom__art>*:nth-child(3){rotate:6deg;translate:0 8px;animation-delay:.18s} .boom__art .pic{position:relative;inset:auto;top:0;-webkit-mask-image:none;mask-image:none} .boom__art .pic .art{width:100%} .boom__art .pic.is-two .art{width:56%;margin:14px -4px 0} .boom__art>*:only-child{width:min(56vw,240px);rotate:none;translate:none} .boom__art>svg{flex:none;height:auto;max-height:34vh}
-.boom strong{display:block;font:700 clamp(3.6rem,18vw,7rem)/.92 var(--disp);letter-spacing:-.02em;text-transform:none;text-shadow:none;text-wrap:balance;animation:kslam .45s .2s var(--spring) both} .boom p{margin:14px 0 0;font-size:1.06rem;color:#ded6c0;animation:kfade .4s .4s both}
+.boom{position:fixed;inset:0;z-index:85;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;color:#fdf6e6;overflow:hidden;display:grid;place-items:center;padding:20px;background:radial-gradient(70% 60% at 50% 46%,#214a39,#0c2319 78%);text-align:center;animation:kfade .18s} .boom.is-off{opacity:0;transition:opacity .25s}
+.boom__art{display:flex;justify-content:center;margin:0 0 8px} .boom__art>*{width:min(128px,31vw);margin:0 -12px;filter:drop-shadow(0 20px 18px rgba(0,5,2,0.42));animation:kslam .5s var(--spring) backwards} .boom__art>*:nth-child(1){rotate:-6deg;translate:0 8px} .boom__art>*:nth-child(2){animation-delay:.09s;z-index:1} .boom__art>*:nth-child(3){rotate:6deg;translate:0 8px;animation-delay:.18s} .boom__art .pic{position:relative;inset:auto;top:0;-webkit-mask-image:none;mask-image:none} .boom__art .pic .art{width:100%} .boom__art .pic.is-two .art{width:56%;margin:14px -4px 0} .boom__art>*:only-child{width:min(56vw,240px);rotate:none;translate:none} .boom__art>svg{flex:none;height:auto;max-height:34vh}
+.boom strong{display:block;font:700 clamp(3.6rem,18vw,7rem)/.92 var(--disp);letter-spacing:-.02em;text-transform:none;text-shadow:none;text-wrap:balance;animation:kslam .45s .2s var(--spring) backwards} .boom p{margin:14px 0 0;font-size:1.06rem;color:#ded6c0;animation:kfade .4s .4s backwards}
 @keyframes kslam{0%{transform:scale(1.4);opacity:0}60%{opacity:1}100%{transform:none}} @keyframes kfade{from{opacity:0}}
 @keyframes krise{from{opacity:0;transform:translateY(26px) scale(.96)}} .rise>*{isolation:isolate;animation:krise .46s var(--ease) backwards;animation-delay:calc(min(var(--i,0),14) * 38ms)}
 
@@ -301,7 +331,7 @@ main:not(:has(>.about)):has(~.foot2){min-height:calc(100vh - 67px);min-height:ca
 /* ---------- from page to page like in an app: the two bars stay where they are, the page between them changes. The switch for it (@view-transition) and which way it goes stand at the top of
    every page: a browser that draws before this file is here would call it off. next and prev: from tab to tab. deep: into a game. back: out of it ---------- */
 .ar .top__in{view-transition-name:top} ::view-transition-group(top){border-radius:99px} .ar>nav.tab{view-transition-name:tab} ::view-transition{pointer-events:none} ::view-transition-group(*){animation-duration:.2s}
-::view-transition-old(root){animation:none;mix-blend-mode:normal} ::view-transition-new(root){animation:vt-deep .24s cubic-bezier(.2,.8,.3,1) both;mix-blend-mode:normal}
+::view-transition-old(root){animation:none;mix-blend-mode:normal} ::view-transition-new(root){animation:vt-deep .24s cubic-bezier(.2,.8,.3,1) backwards;mix-blend-mode:normal}
 :root:active-view-transition-type(next)::view-transition-new(root){animation-name:vt-next} :root:active-view-transition-type(prev)::view-transition-new(root){animation-name:vt-prev} :root:active-view-transition-type(back)::view-transition-new(root){animation-name:vt-back}
 @keyframes vt-deep{from{opacity:0;transform:translateY(18px) scale(.985)}} @keyframes vt-next{from{opacity:0;transform:translateX(34px)}} @keyframes vt-prev{from{opacity:0;transform:translateX(-34px)}} @keyframes vt-back{from{opacity:0;transform:scale(1.02)}}
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}} .calm::view-transition-group(*),.calm::view-transition-old(*),.calm::view-transition-new(*){animation:none !important}

@@ -17,8 +17,10 @@
   const O = (x, y, r, f, m) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${m ? " " + m : ""}/>`, E = (x, y, a, b, f, m) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"${m ? " " + m : ""}/>`, R = (x, y, w, hh, r, f, m) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="${r}" fill="${f}"${m ? " " + m : ""}/>`;
   const K = `stroke="${NAVY}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"`;
 
-  const seed = n => "vt" + String(n || "").trim().toLowerCase();
-  const guy = VS.guy = (name, mood, hat) => STK.guy(mood || "happy", seed(name), hat || undefined);
+  const seed = n => AR.head(n);      /* one person, one head: arena.js */
+  /* the name rolls the hat (the third roll of look() in stickers.js). Two of the ten do not belong to a quiet night at the fire: the mohawk and the paper cone */
+  const calmHat = who => { let h = 2166136261; for (const q of who) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0; for (let i = 0; i < 3; i++) h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return {}[(h >>> 5) % 10]; };
+  const guy = VS.guy = (name, mood, hat) => STK.guy(mood || "happy", seed(name), hat || AR.lookOf({name}) || calmHat(seed(name)));
   const SKIN = {cob:"#dccfb3", sky:"#97b398", ice:"#e6dcc6", vio:"#97697a", teal:"#cba760", nav:"#8da0a6"}, skinOf = s => { const u = s.querySelector("use"), m = u && /^#s-y-\w+-(\w+)-/.exec(u.getAttribute("href") || ""); return SKIN[m && m[1]] || SKIN.cob; };
   const first = n => { const s = [...String(n || "").trim()][0]; return s ? s.toUpperCase() : "?"; };
   const plop = (n, frames, o) => { if (!n || !n.animate || calm()) return Promise.resolve(); const a = n.animate(frames, typeof o === "number" ? {duration:o, easing:"cubic-bezier(.3,1.3,.5,1)"} : o); return a.finished.catch(() => {}); };
@@ -114,7 +116,7 @@
     const d = clamp(Math.min(W / (n > 5 ? 7.5 : n > 3 ? 6.8 : 5.4), Z / (n > 5 ? 6 : 4.9)), 34, W > 620 ? 104 : 76), S = ROWS[n] || []; return S.map(([x, y]) => ({x:x * W, y:y * Z, d:d * (n < 6 && y > .7 ? 1.06 : 1), room:n > 5 ? W * (y > .7 ? .2 : .235) : n > 4 ? W * (y > .7 ? .25 : .188) : n > 3 ? W * .25 : W * .32}));
   }
 
-  VS.camp = (node, o) => {
+  VS.camp = (node, o) => { AR.cast((o.people || []).map(p => p.name));
     o = o || {}; const box = h("div", "vs-camp" + (o.full ? " is-full" : "")), back = h("div", "vs-back"), glow = h("i", "vs-glow"), logs = draw(120, 50, L("M22 40L98 20", NAVY, 18) + L("M22 40L98 20", "#7a5b48", 13.4) + L("M22 20L98 40", NAVY, 18) + L("M22 20L98 40", "#956f55", 13.4) + O(98, 40, 5, "#bfa883") + O(22, 40, 4.500, "#bfa883"), "vs-logs"), raft = h("span", "vs-raft", RAFT()), field = h("div", "vs-field"), night = h("i", "vs-night");
     field.append(glow, raft, logs, night); box.append(back, field); node.append(box); let men = [], W = 0, H = 0, Z = 0, fn = null, dead = false, lit = o.lit !== false, size = .75, S = null;
     const B = blaze(field, 10, 10), F = {big:1, x:0, y:0, w:10, h:10, v:0, to:0, s:1, line:5}; B.list.push(F);
@@ -127,7 +129,7 @@
     const make = q => { const p = {name:String(q.name || q), look:"happy", hot:1}; p.head = h("span", "vs-head"); p.body = h("span", "vs-body"); p.man = h("span", "vs-man", p.body, p.head); p.tag = h("span", "vs-tag", h("b", null, p.name)); p.badge = h("span", "vs-mark"); p.badge.hidden = true; p.pole = h("span", "vs-pole", POLE()); p.n = h("div", "vs-p", h("i", "vs-shade"), p.pole, h("span", "vs-log", LOG()), p.man, p.badge, p.tag); p.f = {x:0, y:0, w:1, h:1, v:0, to:lit ? .8 : 0, s:Math.random() * 9}; paint(p); B.list.unshift(p.f); field.append(p.n); if (fn) hand(p); return p; };
     const hand = p => { p.hit = btn("", "vs-hit", () => fn && fn(men.indexOf(p))); p.n.append(p.hit); label(p); };
     const C = {box,
-      set(list){ if (men.some(p => p.gone)) home(); const was = men; list = (list || []).slice(0, 8); const fresh = []; men = list.map(q => { const name = String(q.name || q), old = was.find(p => p.name === name && !p.used && !p.gone); if (old){ old.used = 1; return old; } const p = make(q); fresh.push(p); return p; }); was.forEach(p => { if (!men.includes(p)){ B.list = B.list.filter(f => f !== p.f); p.n.remove(); } }); men.forEach(p => { delete p.used; }); shape(); fresh.forEach((p, i) => { p.f.v = 0; plop(p.n, [{transform:`translateY(${-90 - i * 6}px) scale(.8,1.15)`, opacity:0}, {transform:"translateY(0) scale(1.12,.84)", opacity:1, offset:.55}, {transform:"translateY(-9px) scale(.97,1.05)", offset:.76}, {transform:"none"}], {duration:520, delay:was.length ? 0 : i * 80, fill:"backwards", easing:"cubic-bezier(.45,.05,.55,.95)"}); }); return C; },
+      set(list){ if (men.some(p => p.gone)) home(); const was = men; list = (list || []).slice(0, 8); AR.cast(list.map(q => q.name || q)); const fresh = []; men = list.map(q => { const name = String(q.name || q), old = was.find(p => p.name === name && !p.used && !p.gone); if (old){ old.used = 1; return old; } const p = make(q); fresh.push(p); return p; }); was.forEach(p => { if (!men.includes(p)){ B.list = B.list.filter(f => f !== p.f); p.n.remove(); } }); men.forEach(p => { delete p.used; }); shape(); fresh.forEach((p, i) => { p.f.v = 0; plop(p.n, [{transform:`translateY(${-90 - i * 6}px) scale(.8,1.15)`, opacity:0}, {transform:"translateY(0) scale(1.12,.84)", opacity:1, offset:.55}, {transform:"translateY(-9px) scale(.97,1.05)", offset:.76}, {transform:"none"}], {duration:520, delay:was.length ? 0 : i * 80, fill:"backwards", easing:"cubic-bezier(.45,.05,.55,.95)"}); }); return C; },
       mark(i, text, cls, said){ const p = men[i]; if (!p) return C; const had = !p.badge.hidden, none = text === null || text === undefined || text === ""; p.said = none ? "" : said || String(text); p.badge.hidden = none; p.badge.className = "vs-mark" + (cls ? " " + cls : ""); p.badge.textContent = none ? "" : String(text); label(p); if (!none) plop(p.badge, had ? [{transform:"scale(1.35)"}, {transform:"none"}] : [{transform:"scale(0) rotate(-30deg)"}, {transform:"none"}], 260); return C; },
       tap(f){ fn = f || null; box.classList.toggle("is-tap", !!fn); men.forEach(p => { if (fn && !p.hit) hand(p); else if (!fn && p.hit){ p.hit.remove(); p.hit = null; } }); return C; },
       mood(i, mood, hat){ const p = men[i]; if (p && (p.look !== mood || hat !== undefined)){ p.look = mood; if (hat !== undefined) p.hat = hat; paint(p); } return C; },
@@ -170,7 +172,7 @@
     const run = Array(n).fill(0); let turn = 0; list.forEach((r, k) => { for (let i = 0; i < n; i++) run[i] += pts(r, i); if (run.some((v, i) => i !== out && v >= run[out])) turn = k + 1; });
     return {list, turn:Math.min(turn, list.length - 1), pts};
   }
-  VS.count = (node, o) => new Promise(done => {
+  VS.count = (node, o) => new Promise(done => { AR.cast(o.names);
     const names = o.names, rows = (o.rows || []).filter(r => r && r.orders), n = names.length, N = rows.length, who = r => typeof r.by === "number" ? names[r.by] : String(r.by), mine = r => o.me !== undefined && o.me !== null && (r.by === o.me || who(r) === o.me), says = r => mine(r) ? "You say" : who(r) + " says";
     const R3 = o.R[2], out = R3.out, safe = R3.safe, S = {over:false, hurry:false}, still = calm();
     const wait = ms => new Promise(ok => { if (S.over || calm()) return ok(); let left = ms, was = performance.now(); const t = setInterval(() => { const now = performance.now(); if (!document.hidden) left -= Math.min(200, now - was); was = now; if (left <= 0 || S.hurry || S.over){ S.hurry = false; clearInterval(t); ok(); } }, 30); });
@@ -234,7 +236,7 @@
 
   /* ---------- the poster: 1080 square, the last picture of the count with the two awards under it ---------- */
   const toImg = (w, hh, inner, wide_) => new Promise((ok, no) => { const im = new Image(), z = wide_ / w; im.onload = () => ok(im); im.onerror = () => no(new Error("no picture")); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${hh}" width="${Math.round(w * z)}" height="${Math.round(hh * z)}">${inner}</svg>`); });
-  VS.poster = async ({names, rows, Q, R}) => {
+  VS.poster = async ({names, rows, Q, R}) => { AR.cast(names);
     const X = 1080, c = document.createElement("canvas"), x = c.getContext("2d"), out = R[2].out, name = String(names[out]), N = rows.length, put = rows.filter(r => r.orders[2][0] === out).length; c.width = c.height = X; await Promise.all(["700 100px ExileHead", "800 100px 'ExileHead'", "600 40px ExileText"].map(f => document.fonts.load(f).catch(() => {})));
     const hz = 612, q = sea(X, X, hz, {z:2.3, mr:92, mx:868, my:462, ix:.17, iz:.86, quiet:330}), svgOf = n => n.innerHTML, dead = guy(name, "dead"), skin = SKIN.sky, [bg, man, body, raft, f0, f1] = await Promise.all([toImg(X, X, q.html, X), STK.image(dead, 640), toImg(100, 72, BODY(skin), 420), toImg(190, 140, `<g transform="translate(8 72)">${svgOf(RAFT(true)).replace(/<text.*<\/text>/, "")}</g>`, 1000), STK.image(guy(names[R[0].out], "happy"), 320), STK.image(guy(names[R[1].out], "smug"), 320)]);
     const font = (s, f) => { x.font = f.replace("$", s + "px"); }, SA = "700 $ ExileHead", NU = "800 $ 'ExileHead'", SO = "600 $ ExileText", size = (t, f, max, w, min) => { let z = max; for (; z > (min || 22); z -= 2){ font(z, f); if (x.measureText(t).width <= w) break; } return z; }, shade = (on, y) => { x.shadowColor = on ? "rgba(2,12,7,0.7)" : "transparent"; x.shadowBlur = on ? 30 : 0; x.shadowOffsetY = on ? y || 12 : 0; }, box = (X0, Y, w, hh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(X0, Y, w, hh, r); else x.rect(X0, Y, w, hh); };
@@ -242,7 +244,7 @@
     x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#e2a095"; font(56, SA); shade(true); x.fillText("The chat has spoken.", X / 2, 92); const T = name, z = size(T, SA, 270, 980, 60); x.fillStyle = "#fbf6eb"; x.fillText(T, X / 2 - 6, 118 + z * .74 + (270 - z) * .28); shade(false);
     /* him, on the raft */
     const mw = 312, mx = X / 2 - mw / 2, my = 322, rw = 510, rz = rw / 150; shade(true, 8); x.drawImage(raft, X / 2 - rw / 2 - 8 * rz, my + mw * .845 + 41 - 72 * rz, 190 * rz, 140 * rz); shade(false); x.save(); x.translate(X / 2 - rw / 2 + 154 * rz, my + mw * .845 + 41 - 44 * rz); x.rotate(-.035); x.fillStyle = "#b74e3e"; font(Math.round(16.5 * rz), SA); x.fillText("BYE", 0, 0); x.restore(); x.drawImage(body, X / 2 - 98, my + mw * .845, 196, 196 * .72); x.textAlign = "center"; x.fillStyle = "#2e5a47"; font(46, NU); x.fillText(first(name), X / 2, my + mw * .845 + 63); x.drawImage(man, mx, my, mw, mw);
-    x.save(); x.translate(X / 2, my + mw * .985); x.rotate(-.05); const sw = 330, sh = 104; shade(true, 8); x.fillStyle = "#7a3027"; box(-sw / 2, -sh / 2, sw, sh, 20); x.fill(); shade(false); x.fillStyle = "#fbeee6"; font(76, SA); x.fillText("Exiled", 0, 25); x.restore();
+    x.save(); x.translate(X / 2, my + mw * .985); const sw = 330, sh = 104; shade(true, 8); x.fillStyle = "#7a3027"; box(-sw / 2, -sh / 2, sw, sh, 20); x.fill(); shade(false); x.fillStyle = "#fbeee6"; font(76, SA); x.fillText("Exiled", 0, 25); x.restore();
     /* how sure they were */
     const big = put ? put + " of " + N : String((R[2].list.find(r => r.i === out) || {}).pts || ""), small = put ? "put " + name + " first" : "points, the most"; x.textAlign = "left"; shade(true); x.fillStyle = "#fbf6eb"; font(size(big, NU, 116, 270), NU); x.fillText(big, 54, 420); x.fillStyle = "#e3decf"; font(size(small, SO, 34, 270, 20), SO); x.fillText(small, 58, 464); shade(false);
     /* the two awards */

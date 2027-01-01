@@ -11,8 +11,8 @@
 <meta property="og:title" content="Last night in 60 seconds.">
 <meta property="og:description" content="The closest finish, the best line, who is hot and who is hurt. NFL and NBA, one tap at a time.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/rundown.jpg?v=2">
-<meta property="og:image:alt" content="A jersey in a story circle with a play button, next to the words Last night in 60 seconds.">
+<meta property="og:image" content="https://www.joinexile.com/og/rundown.jpg?v=3">
+<meta property="og:image:alt" content="The line of a win chance that falls to 9% and shoots back up, next to the words Last night in 60 seconds.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -44,6 +44,12 @@
     <h1>The rundown</h1>
     <p class="sub">Last night in 60 seconds. Tap, tap, done.</p>
     <nav id="rd-reels" class="rd-reels" aria-label="Reels"></nav>
+    <div class="rd-keysbox">
+      <p class="rd-keys"><kbd aria-hidden="true">&larr;</kbd><kbd aria-hidden="true">&rarr;</kbd><span>Cards</span></p>
+      <p class="rd-keys"><kbd aria-hidden="true">&uarr;</kbd><kbd aria-hidden="true">&darr;</kbd><span>Reels</span></p>
+      <p class="rd-keys"><kbd class="is-wide" aria-hidden="true">Space</kbd><span>Pause</span></p>
+      <p class="rd-keys"><kbd class="is-wide" aria-hidden="true">Esc</kbd><span>Close</span></p>
+    </div>
   </aside>
 
   <section id="rd-stage" class="rd-stage" aria-label="Stories">
@@ -64,12 +70,7 @@
   <button id="rd-prev" class="rd-arrow rd-arrow--l" type="button" aria-label="Previous card"></button>
   <button id="rd-next" class="rd-arrow rd-arrow--r" type="button" aria-label="Next card"></button>
 
-  <aside class="rd-side rd-side--r" aria-label="Next reel and keys">
-    <p class="rd-keys"><kbd aria-hidden="true">&larr;</kbd><kbd aria-hidden="true">&rarr;</kbd><span>Cards</span></p>
-    <p class="rd-keys"><kbd aria-hidden="true">&uarr;</kbd><kbd aria-hidden="true">&darr;</kbd><span>Reels</span></p>
-    <p class="rd-keys"><kbd class="is-wide" aria-hidden="true">Space</kbd><span>Pause</span></p>
-    <p class="rd-keys"><kbd class="is-wide" aria-hidden="true">Esc</kbd><span>Close</span></p>
-  </aside>
+  <aside class="rd-side rd-side--r" aria-label="Next reel"></aside>
 </main>
 
 <script defer src="/config.js"></script>

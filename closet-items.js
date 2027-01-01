@@ -205,7 +205,7 @@
       return svg("chair", [flat(id, z)], 240, 262); };
     /* today's shop. The same rule as on the server (shopOf in functions/arcade/closet.ts): every pile, all legends, all epics ..., has an order of its own, and each day takes the next ones out of it */
     const boil = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; }, PILES = [0, 1, 2, 3, 4].map(r => LIST.filter(i => r > 0 && i.r === r).sort((a, b) => boil(a.k) - boil(b.k) || (a.k < b.k ? -1 : 1)));
-    const shop = day => { const n = Math.round((Date.parse(day + "T12:00:00Z") - Date.parse("2026-12-28T12:00:00Z")) / 864e5), u = n + Math.floor(n / 2), at = (r, i) => PILES[r][(i % PILES[r].length + PILES[r].length) % PILES[r].length]; return [...new Set([n % 2 ? at(3, u + 1) : at(4, n / 2), at(3, u), at(2, 2 * n), at(2, 2 * n + 1), at(1, 2 * n), at(1, 2 * n + 1)])]; };
+    const STAND = {rainbow:"ski", waves:"tophat"}, shop = day => { const n = Math.round((Date.parse(day + "T12:00:00Z") - Date.parse("2026-12-28T12:00:00Z")) / 864e5), u = n + Math.floor(n / 2), at = (r, i) => PILES[r][(i % PILES[r].length + PILES[r].length) % PILES[r].length]; return [...new Set([n % 2 ? at(3, u + 1) : at(4, n / 2), at(3, u), at(2, 2 * n), at(2, 2 * n + 1), at(1, 2 * n), at(1, 2 * n + 1)].map(i => STAND[i.k] ? LIST.find(x => x.k === STAND[i.k]) : i))]; };      /* the rainbow and the big wave are never one of the six: goggles and a top hat stand there on their days */
     window.CLOSET = {LIST, I, shop, live,chair,  get:k => LIST.find(i => i.k === k) || null, has:k => own(I, k)};
     return (m, p, l) => { const q = parts(p, l), k = key(m, p, q); return keep(k, () => { const r = body(m, p, q); return r.air + done(k, r.p); }); };
   });

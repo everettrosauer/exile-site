@@ -21,7 +21,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -30,9 +30,20 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/league.css">
 <link rel="stylesheet" href="/league-night.css">
-<style>/* the invite: who asks, the name as big as it gets, the faces with one empty chair, one white button */
-.ar .jn__card h1{margin:2px 0 14px;font-size:clamp(2.5rem,12vw,3.8rem);line-height:.9;overflow-wrap:anywhere} .jn__card .cap{font-size:1rem;color:#e3ddcd} .jn__f{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px} .jn__f>*{width:50px;height:50px} .jn__f svg{display:block;width:100%;height:100%} .jn__f i{display:grid;place-items:center;box-sizing:border-box;border:2.500px dashed #faf3e2;border-radius:50%;background:rgba(250,243,226,0.1);font:700 1.500rem/1 var(--disp)} .jn__f:empty{display:none}
-.ln .jn__facts{color:#fdf6e6;font-weight:600} .ln .jn__facts li{padding-left:0} .ln .jn__facts li::before{display:none} .jn .actions{display:grid;gap:4px} .jn__ls{display:flex;flex-wrap:wrap;justify-content:center;gap:0 24px;margin:0} .jn__ls a{display:inline-flex;align-items:center;min-height:44px;color:#e3ddcd;font-weight:600;text-decoration:underline;text-underline-offset:3px}</style>
+<script>/[?&]code=[^&]*[a-z0-9]/i.test(location.search)||document.documentElement.classList.add("no-code")</script>
+<style>/* the invite: who asks, the name as big as it gets, the heads with one empty chair, one cream button. How it works stands under it, on a laptop beside it (it is there from the first moment, so nothing moves) */
+.jn.app{box-sizing:border-box;max-width:var(--frame);padding:20px var(--pad) 40px} .jn .jn__card{padding:0;border-radius:0;background:none;box-shadow:none} .jn__card[hidden]{display:none} .jn__card:not([hidden]){display:grid;align-content:start}
+.ar .jn__card h1{margin:4px 0 0;font-size:var(--h1);line-height:1;letter-spacing:-.02em;overflow-wrap:anywhere;text-wrap:balance} .ar .jn__card .cap{margin:0;color:#ded6c0;font-size:1rem;line-height:1.35}
+.jn__f{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0} .jn__f>*{width:50px;height:50px} .jn__f svg{display:block;width:100%;height:100%} .jn__f i{display:grid;place-items:center;box-sizing:border-box;border:1.5px dashed rgba(216,183,121,.8);border-radius:50%;color:var(--gold);font:700 1.35rem/1 var(--disp)} .jn__f:empty{display:none}
+.ln .jn__facts{gap:4px;margin:14px 0 0;color:#ded6c0;line-height:1.4} .ln .jn__facts li{padding-left:0} .ln .jn__facts li::before{display:none} .jn__card .field{margin-top:18px}
+.ar .jn .actions{display:grid;gap:10px;margin:18px 0 0} .ar .jn .actions .btn{margin:0;max-width:none} .ln .jn .actions .btn:not(.is-go){background:var(--felt);color:#fdf6e6} .ar .jn__card .form__status{margin:12px 0 0;color:#ded6c0;font-size:.9375rem;line-height:1.4} .ar .jn__card .form__status:empty{display:none} .jn__card:not(.is-told) .form__status{order:9}
+.jn__ls{display:flex;flex-wrap:wrap;gap:0 24px;margin:0} .jn__ls a{display:inline-flex;align-items:center;min-height:44px;color:#ded6c0;font-weight:600;text-decoration:underline;text-underline-offset:3px} @media (hover:hover){.jn__ls a:hover{color:#fdf6e6}}
+.jn__how{margin-top:30px;padding:20px 18px 18px;border-radius:18px;background:var(--pan);box-shadow:var(--ring),var(--drop)} .ln .jn .jn__how h2{margin:0 0 12px;font-size:1.5rem;line-height:1.1} .ln .jn__how .steps3{gap:0} .ln .jn__how .steps3 li{padding:13px 0 13px 32px;border:0;border-top:1px solid var(--line);border-radius:0;background:none;box-shadow:none} .ln .jn__how .steps3 li::before{left:0;top:12px;width:20px;height:24px;place-items:center start;font-size:1.25rem} .jn__how .steps3 b{font-size:1rem;line-height:1.3} .jn__how .steps3 span{margin-top:3px;font-size:.9375rem;line-height:1.4} .ar .jn__how .form__fine{max-width:none;margin:0;padding-top:13px;border-top:1px solid var(--line);font-size:.8125rem;line-height:1.45}
+/* a link without a code: ask for a new one, or open an own table. How it works belongs to an invite, so it is not here. An empty envelope instead */ html:not(.no-code) .jn__no,.no-code .jn__has,.no-code .jn__how{display:none!important} .ar .jn .jn__e{width:100%} .ar .jn .jn__e svg{display:block;width:min(230px,62vw);height:auto;margin:clamp(28px,8svh,64px) auto 0}
+.jn__w{display:grid;gap:12px;max-width:520px} .jn__w .skel{display:block;border-radius:12px}
+@media (max-width:899px){.ar .jn #j-oops .actions.jn__no{grid-template-columns:minmax(0,1fr);width:100%} .ar .jn #j-oops .actions:not(.jn__no){grid-template-columns:repeat(auto-fit,minmax(min(100%,8.5rem),1fr));width:100%} .ar .jn #j-oops .actions .btn{min-height:56px} .jn__w:not([hidden])~.jn__how{visibility:hidden} .jn.is-known .jn__how{display:none}}
+@media (min-width:900px){.no-code .jn>#j-oops{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,520px) minmax(0,600px);justify-content:space-between;column-gap:40px} .no-code .jn>#j-oops>*{grid-column:1} .ar .jn #j-oops>.jn__e{grid-column:2;grid-row:1/5;align-self:start} .ar .jn .jn__e svg{width:300px;margin:26px auto 0}}
+@media (min-width:900px){.ln .jn.app{display:grid;grid-template-columns:minmax(0,520px) minmax(0,600px);justify-content:space-between;align-items:start;align-content:start;column-gap:40px;min-height:calc(100vh - 185px);min-height:calc(100svh - 185px);max-width:var(--frame);padding:30px var(--pad) 48px} .jn>:is(.jn__w,.jn__card,#j-oops){grid-area:1/1} .jn>.jn__how{grid-area:1/2;margin-top:8px;padding:24px 28px 22px} .ln .jn .jn__how h2{font-size:1.75rem} .ln .jn__how .steps3 li{padding:16px 0 16px 38px} .ln .jn__how .steps3 li::before{top:15px} .jn__f{gap:10px;margin-top:22px} .jn__f>*{width:64px;height:64px} .ar .jn__card .cap{font-size:1.125rem} .ln .jn__facts{margin-top:18px;font-size:1.0625rem} .ar .jn .actions{margin-top:24px;justify-items:start} .ar .jn .actions .btn{width:auto;min-width:240px;min-height:56px} .ar .jn #j-oops .actions{display:flex;gap:12px} .ar .jn #j-oops .actions .btn{min-width:180px} .jn__card .field{max-width:360px}}</style>
 </head>
 <body class="ar ln">
 <a class="skip" href="#main">Skip to the page</a>
@@ -43,7 +54,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -65,8 +77,9 @@
 
 <main id="main" class="app jn">
   <noscript><div class="card"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <div id="j-wait" role="status" aria-label="Loading"><span class="skel" style="width:100%;height:420px;border-radius:21px"></span></div>
-  <div class="card empty" id="j-oops" hidden><h2 id="j-oops-t">That invite did not open</h2><p id="j-oops-d"></p><div class="actions"><a class="btn" href="/knockout">Pick your 3</a><a class="btn btn--ghost" href="/league">Your leagues</a></div></div>
+  <div class="jn__w" id="j-wait" role="status" aria-label="Loading"><span class="skel" style="width:150px;height:22px"></span><span class="skel" style="width:min(320px,86%);height:52px"></span><span class="skel" style="width:230px;height:50px"></span><span class="skel" style="width:min(300px,80%);height:44px"></span><span class="skel" style="width:min(360px,100%);height:56px"></span></div>
+  <div class="card empty" id="j-oops" hidden><h2 id="j-oops-t">That invite did not open</h2><p id="j-oops-d">This link has no invite code in it. Ask your friend to send it again.</p><div class="actions jn__has"><a class="btn btn--loud is-go" href="/knockout">Pick your 3</a><a class="btn btn--ghost" href="/league">Your leagues</a></div><div class="actions jn__no"><button class="btn btn--loud is-go" type="button" id="j-ask">Ask for a new link</button><a class="btn btn--ghost" href="/tonight">Open my own table</a></div><div class="jn__e jn__no" aria-hidden="true"><svg viewBox="0 0 240 206" focusable="false"><ellipse cx="120" cy="194" rx="98" ry="7" fill="#06120d" opacity=".5"/><g stroke="#0b1d15" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M26 92 120 28l94 64z" fill="#d6cdbb"/><path d="M26 92h188v72H26z" fill="#4b443a"/><path d="M26 92l94 62 94-62v88a10 10 0 0 1-10 10H36a10 10 0 0 1-10-10z" fill="#fbf6eb"/></g><path d="M31 185l62-49M209 185l-62-49" fill="none" stroke="#0b1d15" stroke-width="2.600" stroke-linecap="round" opacity=".2"/><g transform="translate(16 8)" stroke="#0b1d15" stroke-width="2.600" stroke-linejoin="round"><path d="M102 78c-13-15-27-12-25-1 2 9 14 11 25 5zM106 78c13-15 27-12 25-1-2 9-14 11-25 5z" fill="#d8b779"/><path d="M102 84c-10 2-16 9-11 14 5 4 11-3 12-10zM106 84c10 2 16 9 11 14-5 4-11-3-12-10z" fill="#b9975a"/><rect x="100.500" y="74" width="7" height="21" rx="3.500" fill="#4b443a"/></g></svg></div></div>
+  <script>/* a link without a code: the answer is known right away, so it is the first picture */if(/no-code/.test(document.documentElement.className)){document.getElementById("j-wait").hidden=true;document.getElementById("j-oops").hidden=false}</script>
   <div class="card jn__card" id="j-in" hidden>
     <p class="cap" id="j-by"></p>
     <h1 id="j-name"></h1>
@@ -75,22 +88,23 @@
     <label class="field" id="j-you-f" hidden>Your name, as friends will see it<input id="j-you" type="text" maxlength="40" autocomplete="nickname" placeholder="Your first name works"></label>
     <p class="form__status" id="j-status" role="status"></p>
     <div class="actions" id="j-acts"></div>
-    <div id="j-how">
-      <h2>How it works</h2>
-      <ol class="steps3">
-        <li><b>Bring 1 to 3 picks a week</b><span>Any bet or parlay you placed. NFL and NBA. Any size.</span></li>
-        <li><b>Screenshot it</b><span>Exile reads the pick and locks it. It never reads your stake.</span></li>
-        <li><b>Beat one friend a week</b><span>Every pick scores 0 to 100. A close miss still scores.</span></li>
-      </ol>
-    </div>
-    <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. We grade the pick, not the price tag: a $1 slip scores the same as a $100 slip. Sportsbook slips are for people 21 and over.</p>
   </div>
+  <section class="jn__how" id="j-how">
+    <h2>How it works</h2>
+    <ol class="steps3">
+      <li><b>Bring 1 to 3 picks a week</b><span>Any bet or parlay you placed. Any sport. Any size.</span></li>
+      <li><b>Screenshot it</b><span>Exile reads the pick and locks it. It never reads your stake.</span></li>
+      <li><b>Beat one friend a week</b><span>Every pick scores 0 to 100. A close miss still scores.</span></li>
+    </ol>
+    <p class="form__fine">Free. No prizes, no entry fee. Exile never holds money or places bets. We grade the pick, not the price tag: a $1 slip scores the same as a $100 slip. Sportsbook slips are for people 21 and over.</p>
+  </section>
 </main>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

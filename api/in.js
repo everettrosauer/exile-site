@@ -15,11 +15,13 @@
 import {tidy, person, under} from "./_in/words.js";
 import {isApp, SOURCE} from "./_in/apps.js";
 import {draw} from "./_in/draw.js";
-const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 2;      /* LOOK: one more when the drawing changes */
-const GENERAL = {title:"Pick 3. Don't get exiled.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. Last one left wins.", pic:SITE + "/og/knockout.jpg?v=2", alt:"Jerseys stand on two cliffs while a scared player falls into the gap between them, with the words Pick 3. Don't get exiled."};
+const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 3;      /* LOOK: one more when the drawing changes */
+const GENERAL = {title:"Pick 3. Don't get exiled.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. One wins it all.", pic:SITE + "/og/knockout.jpg?v=2", alt:"Jerseys stand on two cliffs while a scared player falls into the gap between them, with the words Pick 3. Don't get exiled."};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]), number = (...a) => { let h = 2166136261; for (const c of JSON.stringify(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 899999 + 100000; };
 
 const nobody = {};      /* the picture without a group, one a sport, drawn once: three of ours keep a place free */
+/* the last pictures by what is on them: a made up number or something behind the address is a new address for Vercel, but nothing is drawn twice. No redirect here: each question to the server counts as one invite opened */
+const drawn = new Map(), once = (o, k = JSON.stringify(o)) => { const v = drawn.get(k) || draw(o); drawn.delete(k); drawn.set(k, v); if (drawn.size > 24) drawn.delete(drawn.keys().next().value); return v; };
 
 /* The group behind a code, or null */
 async function group(code, nba, b){
@@ -46,7 +48,7 @@ export default {
 
     if (q.has("pic")){
       const g = good ? await group(code, nba) : null, keep = g ? 600 : 30;
-      const jpg = head ? null : g ? draw({name:g.shown, count:g.count, looks:g.looks, nba, late:g.late, full:g.full}) : nobody[nba] || (nobody[nba] = draw({nba, looks:["exile-h", "exile-k", "exile-d"]}));
+      const jpg = head ? null : g ? once({name:g.shown, count:g.count, looks:g.looks, nba, late:g.late, full:g.full}) : nobody[nba] || (nobody[nba] = draw({nba, looks:["exile-h", "exile-k", "exile-d"]}));
       return new Response(jpg, {headers:{...H, "Content-Type":"image/jpeg", "Cache-Control":"public, max-age=" + keep, "Vercel-CDN-Cache-Control":"max-age=" + keep}});
     }
 

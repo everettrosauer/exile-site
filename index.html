@@ -5,14 +5,14 @@
 <style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pick 3. Don't get exiled. | Exile</title>
-<meta name="description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home every week. NFL and NBA. No money, no prizes.">
+<meta name="description" content="Free game for your group chat. Pick 3 players, real lines. Worst picks go home. NFL and NBA. No money, no prizes.">
 <link rel="canonical" href="https://www.joinexile.com/">
 <meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Who in this chat gets exiled first?">
-<meta property="og:description" content="The free game for your group chat. Pick 3 players every week. The worst picks go home. NFL and NBA, no money.">
+<meta property="og:description" content="The free game for your group chat. Pick 3 players. The worst picks go home. NFL and NBA, no money.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/">
-<meta property="og:image" content="https://www.joinexile.com/og/start.jpg?v=2">
+<meta property="og:image" content="https://www.joinexile.com/og/start.jpg?v=3">
 <meta property="og:image:alt" content="Five friends in team jerseys on a stage, the one in the middle stands on a red trap door and looks scared, under the words Who gets exiled first?">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");if(parseFloat(getComputedStyle(d).fontSize)>19)d.classList.add("big-text");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <script>/* the first question goes out now, while the scripts are still on their way. arena.js takes the answer over (EARLY). Above the styles on purpose: a script below them waits for them */
 (function(d,w){try{if(!d.dataset.kept&&/(^|\.)joinexile\.com$/.test(location.hostname)&&!sessionStorage.getItem("exile_far")){var k="a=boards",p=fetch("/api/sports?"+k).then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EARLY={};w.EARLY[k]=p}}catch(e){}})(document.documentElement,window);</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
@@ -39,14 +39,15 @@
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
-<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame","ko_guest","ko_guest_nba","ko_penny"].some(function(k){return localStorage.getItem("exile_"+k)})||/"t":\{"/.test(localStorage.getItem("exile_tonight")||"")||(localStorage.getItem("exile_night")||"").split('"j":').length>2/* sat on a couch of /party with somebody */||/"door":\{/.test(localStorage.getItem("exile_legs")||"")/* stood on a pier of /legs, or sawed */)d.classList.add("been")}catch(e){}})(document.documentElement);</script>
+<script>/* somebody who has played on this device gets their own top from the first paint on, not the pitch */(function(d){try{var p=JSON.parse(localStorage.getItem("exile_pocket")||"null");if(d.classList.contains("signed-in")||p&&(p.xp||p.flame&&p.flame.best||p.slips&&p.slips.length||p.turns&&p.turns.length)||["iq","tiers","call_days","guess_rec","flame","ko_guest","ko_guest_nba","ko_penny","me_book","nos"/* no sports, said on /games or in a game: they get the games for a room (start.js, NOS) */].some(function(k){return localStorage.getItem("exile_"+k)})||/"t":\{"/.test(localStorage.getItem("exile_tonight")||"")||(localStorage.getItem("exile_night")||"").split('"j":').length>2/* sat on a couch of /party with somebody */||/"(fires|live|books)":\{"/.test(["vote","imposter","bookie"].map(function(k){return localStorage.getItem("exile_"+k)}).join())/* voted, dealt or bet with friends */||/"door":\{/.test(localStorage.getItem("exile_legs")||"")/* stood on a pier of /legs, or sawed */)d.classList.add("been")}catch(e){}})(document.documentElement);</script>
 <div class="arena" aria-hidden="true"><i class="arena__beams"></i><i class="arena__floor"></i></div>
 
 <header class="top">
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -69,7 +70,7 @@
       <a class="how20" href="/how"><span class="how20__o" aria-hidden="true"><i></i><span id="how20"></span></span><span class="how20__t"><b>New here?</b> <span>20 seconds.</span></span></a>
       <div class="tags pitch__tags" id="pitch-tags"><span class="tag2 tag2--ice">Free</span><span class="tag2">NFL and NBA</span></div>
       <h1 id="pitch-h">Pick 3. Don't get <em>exiled</em>.</h1>
-      <p class="sub">Free game for your group chat. <span class="pitch__w">Last one does the dishes.</span></p>
+      <p class="sub"><span class="pitch__f">Free. </span><span class="pitch__w">You all pick 3, the last one does the dishes.</span> <span class="pitch__u">Nobody signs up.</span></p>
       <a class="btn is-go btn--loud pitch__go" href="/tonight">Play it tonight</a>
     </div>
     <div class="pitch__show">
@@ -82,23 +83,31 @@
     </div>
   </section>
 
-  <!-- somebody new: what all of it is about, as a toy. Sixteen things the last one may have to do, acted out one at a time (lop() in start.js, the cartoons are those of tonight-props.js) -->
+  <!-- somebody new: how a night goes, in three pictures. Everybody picks, the games decide, and the last one pays: sixteen things he may have to do, acted out one at a time (lop() in start.js, the cartoons are those of tonight-props.js) -->
   <section class="lop is-new" id="lop" aria-labelledby="lop-h">
-    <div class="lop__t"><h2 id="lop-h">Last one <em id="lop-w" style="--n:14.2">does the dishes.</em></h2></div>
-    <button class="lop__s" id="lop-s" type="button" aria-label="Show another one"></button>
-    <p class="sub lop__p">One link, everybody picks 3. No sign up.</p>
-    <div class="lop__b"><button class="btn lop__n" id="lop-n" type="button" hidden></button><a class="btn" id="lop-go" href="/tonight?last=1">Play for this</a></div>
+    <h2 id="lop-h">How a night goes</h2>
+    <div class="lop__1"><div class="nite" id="nite-1" aria-hidden="true"></div><h3>Everybody picks 3</h3><p class="sub">You send one link. No sign up.</p></div>
+    <div class="lop__1"><div class="nite" id="nite-2" aria-hidden="true"></div><h3>The games decide</h3><p class="sub">All of you see who is last.</p></div>
+    <div class="lop__3">
+      <button class="lop__s" id="lop-s" type="button" aria-label="Show another one"></button>
+      <h3 class="lop__t">Last one <em id="lop-w" style="--n:14.2">does the dishes.</em></h3>
+      <div class="lop__b"><button class="btn lop__n" id="lop-n" type="button" hidden></button><a class="btn" id="lop-go" href="/tonight?last=1">Play for this</a></div>
+    </div>
   </section>
 
-  <!-- somebody new who bets for real: the toy pier of /legs (legd() in start.js) -->
-  <section class="legd is-new" id="legd" aria-labelledby="legd-h"><h2 id="legd-h">Got a parlay? <em>Which leg breaks?</em></h2><p class="sub legd__p">Your real one. Everybody saws at a leg.</p><a class="legd__b" id="legd-b" href="/legs" tabindex="-1" aria-hidden="true"></a><a class="btn legd__go" href="/legs">Paste it</a></section>
+  <!-- somebody new: who it is for, three quiet rows. People who know nothing about ball, people with a real parlay, and one who wants to play alone right now. start.js puts the pictures in -->
+  <section class="two is-new" id="two" aria-label="More ways to play">
+    <a class="rw2" id="easy" href="/games?kind=easy"><span class="rw2__s" aria-hidden="true"></span><span class="rw2__t"><b>Don't know ball?</b> <small>Ten games that don't care.</small></span></a>
+    <a class="rw2" id="legd" href="/legs"><span class="rw2__s" aria-hidden="true"></span><span class="rw2__t"><b>Got a real parlay?</b> <small>Paste it. Friends call the miss.</small></span></a>
+    <a class="rw2" id="perf" href="/perfect"><span class="rw2__s" aria-hidden="true"></span><span class="rw2__t"><b>Can you go <span id="perf-w">82</span> and 0?</b> <small id="perf-say">Spin a team, take one legend.</small></span></a>
+  </section>
 
   <!-- somebody who is back: right now, what is left today, and one thing for the chat -->
   <section class="back" id="back" aria-label="Your day">
     <div class="bk bk--l">
     <div class="mine" id="mine"></div>
     <div class="now" id="now"><div class="boss boss--wait"><span class="skel" style="width:70%;height:44px"></span><span class="skel" style="width:46%;height:18px"></span><span class="skel" style="width:100%;height:56px;border-radius:13px"></span></div></div>
-    <script>/* as high as last time, so what stands below does not jump when today's comes in (start.js, "now_h": the width, then #now, #mine and #pan). The very first time: the room of the parlay row */try{var S=localStorage,H=JSON.parse(S.getItem("exile_now_h")||"null"),M=document.getElementById("mine").style;if(H&&H[0]===innerWidth){document.getElementById("now").style.minHeight=H[1]+"px";if(H[2])M.minHeight=H[2]+"px"}else{H=0;if(S.getItem("exile_par_low")!=="true"&&!S.getItem("exile_no_par")&&!/^[67]$/.test(new Date().getMonth()))M.minHeight="88px"}}catch(e){}</script>
+    <script>/* as high as last time, so what stands below does not jump when today's comes in (start.js, "now_h": the width, then #now, #mine and #pan) */try{var H=JSON.parse(localStorage.getItem("exile_now_h")||"null");if(H&&H[0]===innerWidth){document.getElementById("now").style.minHeight=H[1]+"px";if(H[2])document.getElementById("mine").style.minHeight=H[2]+"px"}else H=0}catch(e){}</script>
     <!-- last night as stories, a quiet row under the picks -->
     <div class="story" id="rings"></div>
     <a class="nyd" id="nyd" href="/games" hidden></a><script>/* New Year's Eve, until Thursday noon on this clock (nye-shelf.js). The room for it is there before the first picture */(function(d,r){if(d>=new Date(2026,11,29)&&d<new Date(2026,11,31,12)){document.getElementById("nyd").hidden=false;r.classList.add("has-nyd")}})(new Date,document.documentElement)</script>
@@ -127,7 +136,7 @@
   <div class="spec is-new" id="spec"></div>
 
   <section class="four is-new" id="four" aria-labelledby="four-h">
-    <div class="hd"><h2 id="four-h">Penny's top ten</h2><a href="/games" id="four-all">All games</a></div>
+    <div class="hd"><h2 id="four-h">Our top ten</h2><a href="/games" id="four-all">All games</a></div>
     <div class="ten" id="four-l"><span class="skel ten__skel"></span><span class="skel ten__skel"></span><span class="skel ten__skel"></span></div>
   </section>
 
@@ -144,19 +153,13 @@
     <div class="crew__in"><div class="crew__pic" id="table" aria-hidden="true"></div><div class="crew__t"><h2 id="crew-h">Got a group chat?</h2><p class="sub">Pick your 3 first. Then name the group and send one link.</p><a class="btn" href="/knockout?start=1">Start a group</a></div></div>
   </section>
 
-  <!-- somebody new: two quiet rows, the easy games and the newest one. start.js puts the pictures in -->
-  <section class="two is-new" id="two" aria-label="Two more">
-    <a class="rw2" id="easy" href="/games?kind=easy"><span class="rw2__s" aria-hidden="true"></span><span class="rw2__t"><b>Don't know ball?</b> <small>Ten games that don't care.</small></span></a>
-    <a class="rw2" id="perf" href="/perfect"><span class="rw2__s" aria-hidden="true"></span><span class="rw2__t"><b>Can you go <span id="perf-w">82</span> and 0?</b> <small id="perf-say">Spin a team, take one legend.</small></span></a>
-  </section>
-
   <section class="hot" id="hot" aria-labelledby="hot-h" hidden>
     <div class="hd"><h2 id="hot-h">Hot right now</h2><a href="/players">All players</a></div>
     <div class="rail" id="hot-rail"></div>
   </section>
 
   <section class="news" id="news" aria-labelledby="news-h">
-    <a class="tease tease--news" href="/paper"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">Last night as one loud front page. Fresh every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
+    <a class="tease tease--news" href="/paper"><div class="tease__pic" id="paper"></div><div class="tease__t"><h2 id="news-h">Read all about it</h2><p class="sub">Last night on one front page. New every morning.</p><span class="btn btn--loud" id="news-go">Read today's paper</span></div></a>
   </section>
 
 </main>
@@ -165,7 +168,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
@@ -177,7 +181,7 @@
 <script defer src="/art.js"></script>
 <script>/* the stickers, for somebody who has been here. Somebody new gets them when the first man stands there (start.js, "ink") */if(document.documentElement.classList.contains("been"))document.write('<script defer src="/stickers.js"><\/script>')</script>
 <script defer src="/arena.js"></script>
-<script>/* the pocket and the rings are for somebody who has been here */if(document.documentElement.classList.contains("been"))document.write('<script defer src="/pocket.js"><\/script><script defer src="/rings.js"><\/script><script defer src="/week-brain.js"><\/script>')</script>
+<script>/* the pocket and the rings are for somebody who has been here */if(document.documentElement.classList.contains("been"))document.write('<script defer src="/pocket.js"><\/script><script defer src="/rings.js"><\/script><script defer src="/week-brain.js"><\/script><script defer src="/me-brain.js"><\/script>')</script>
 <script defer src="/start.js"></script>
 </body>
 </html>

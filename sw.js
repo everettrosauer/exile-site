@@ -59,7 +59,7 @@ async function page(e, p){
   const had = await record(p), net = fetch(e.request); let quiet = 0;
   try {
     const r = await Promise.race([net, new Promise((_, no) => { quiet = setTimeout(() => no(new Error("silent")), had ? WAIT : LONG); })]); clearTimeout(quiet);
-    if (r.status >= 500 && had) return serve(p, had);
+    if ((r.status >= 500 || r.status === 402 || r.status === 429) && had) return serve(p, had);
     if (r.ok && !r.redirected && r.type === "basic"){ const c = r.clone(); e.waitUntil(c.text().then(t => { fresh.set(p, t); }).catch(() => {})); }
     return r;
   } catch (_) { clearTimeout(quiet); net.catch(() => {}); if (had) return serve(p, had); return offline(); }

@@ -13,7 +13,7 @@
   const room = (id, k) => ({v:1, id, k, m:{}, r:{}, b:null});
   /* the words of the look: a few short keys, nothing else gets in */
   const look = l => { const o = {}; ["b", "c", "h", "n", "x"].forEach(k => { if (typeof obj(l)[k] === "string" && /^[a-z0-9_-]{1,16}$/i.test(l[k])) o[k] = l[k]; }); return Object.keys(o).length ? o : null; };
-  const man = m => { m = obj(m); const o = {c:int(m.c, 1, 1e6), n:clean(m.n) || "Somebody", x:/^[\w-]{1,24}$/.test(m.x || "") ? m.x : "x", o:m.o ? 1 : 0, j:int(m.j, 0, 1e11)}, l = look(m.l); if (l) o.l = l; return o; }, entry = e => Array.isArray(e) ? [e[0] ? 1 : 0, int(e[1], 0, 36000), int(e[2], 0, 99999), int(e[3], 0, 36000)] : null;
+  const man = m => { m = obj(m); const o = {c:int(m.c, 1, 1e6), n:clean(m.n) || "Somebody", x:/^[\w-]{1,24}$/.test(m.x || "") ? String(m.x) : "x", o:m.o ? 1 : 0, j:int(m.j, 0, 1e11)}, l = look(m.l); if (l) o.l = l; return o; }, entry = e => Array.isArray(e) ? [e[0] ? 1 : 0, int(e[1], 0, 36000), int(e[2], 0, 99999), int(e[3], 0, 36000)] : null;
 
   /* the same room gives the same text on every phone: sorted, and nothing twice */
   const sorted = v => Array.isArray(v) ? v.map(sorted) : v && typeof v === "object" ? Object.keys(v).sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).reduce((o, k) => { if (v[k] !== null && v[k] !== undefined) o[k] = sorted(v[k]); return o; }, {}) : v, pack = N => JSON.stringify(sorted(N));

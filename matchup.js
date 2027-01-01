@@ -592,7 +592,7 @@
       });
       b.append(ul);
     });
-    $("p-sum-d").textContent = "Every pick scores 0 to 100, so a week is out of " + outOf() + ". A hit is 50 to 100: the harder the pick, the more it scores. A miss is 0 to about 50, by how close it came. A parlay gets credit for every leg that hits." + (parOn() ? " A slot you skip scores " + P(M.par) + ", the same as the average pick, once your lineup locks. So betting more is no edge. A week with no picks scores 0." : "") + " Money never counts. A small bet scores the same as a big one.";
+    $("p-sum-d").textContent = "Every pick scores 0 to 100, so a week is out of " + outOf() + ". A hit is 50 to 100: the harder the pick, the more it scores. A miss is 0 to about 50, by how close it came. A parlay gets credit for every leg that hits." + (parOn() ? " A slot you skip scores " + P(M.par) + ", the same as the average pick, once your lineup locks. So more slips are no edge. A week with no picks scores 0." : "") + " Money never counts. A small bet scores the same as a big one.";
   }
 
   function paintStory(){

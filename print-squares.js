@@ -20,25 +20,25 @@
   function sheet(){
     const P = PS.pad(W, H, "Super Bowl squares 2027, " + all() + " squares" + (nums ? ", numbers drawn" : ", numbers blank") + (crew.length ? ", " + AR.plural(crew.length, "name") : "") + ", ready to print"), {rect, line, path, text} = P, G = C * 10, big = C * 10 / n, mid = {"text-anchor":"middle"};
     /* the head */
-    const z = Math.min(66, (W - 4) / (PS.wide("Super Bowl squares 2027", "disp") + .02)), T = P.text(0, 56, "", z.toFixed(1), "disp"); T.append(PS.node("tspan", {}, "Super Bowl squares "), PS.node("tspan", {fill:"#6b6b6b"}, "2027"));
-    text(0, 85, "Sunday, February 14, 2027. Kickoff 6:30 pm in New York.", 11.500, "ui"); text(W, 85, all() + " squares, " + (n === 10 ? "one number" : "two numbers") + " on each side", 11.500, "ui", {"text-anchor":"end"}); line(0, 95, W, 95, {"stroke-width":3});
+    text(-2, 52, "Super Bowl squares 2027", 52, "disp"); const gr = {"stroke-width":1.800, stroke:PS.G};
+    text(0, 80, "Sunday, February 14, 2027. Kickoff 6:30 pm in New York.", 11.500, "ui"); text(W, 80, all() + " squares, " + (n === 10 ? "one number" : "two numbers") + " on each side", 11.500, "ui", {"text-anchor":"end"}); P.rule(91);
     /* the two teams */
-    rect(X0, 104, G, 44, {"stroke-width":2.200}); P.helmet(X0 + 10, 108, 48); text(X0 + 68, 135, "AFC", 27, "disp"); line(X0 + 128, 138, X0 + G - 14, 138, {"stroke-width":1, stroke:"#666666"}); text(X0 + 128, 116, "Team", 9, "ui", {fill:"#333333"});
-    const g = P.put("g", {transform:"translate(0 " + (Y0 + G) + ") rotate(-90)"}), Q = [rect(0, 0, G, 44, {"stroke-width":2.200}), P.helmet(10, 4, 48), text(68, 31, "NFC", 27, "disp"), line(128, 34, G - 14, 34, {"stroke-width":1, stroke:"#666666"}), text(128, 12, "Team", 9, "ui", {fill:"#333333"})]; g.append(...Q);
+    rect(X0, 104, G, 44, gr); P.helmet(X0 + 11, 110, 44); text(X0 + 68, 134, "AFC", 23, "disp"); line(X0 + 128, 137, X0 + G - 14, 137, {"stroke-width":.8}); text(X0 + 128, 117, "Team", 9.600, "ui");
+    const g = P.put("g", {transform:"translate(0 " + (Y0 + G) + ") rotate(-90)"}), Q = [rect(0, 0, G, 44, gr), P.helmet(11, 6, 44), text(68, 30, "NFC", 23, "disp"), line(128, 33, G - 14, 33, {"stroke-width":.8}), text(128, 13, "Team", 9.600, "ui")]; g.append(...Q);
     /* the corner: where to look */
-    text(X0 / 2 - 2, 121, "Last digit", 18, "disp", mid); text(X0 / 2 - 2, 135, "of the score", 10.500, "ui", mid); path("M44 154H82M76 148.500L82 154L76 159.500", {"stroke-width":2}); path("M56 165V183M50.500 177L56 183L61.500 177", {"stroke-width":2});
+    text(X0 / 2 - 4, 120, "Last digit", 15.500, "disp", mid); text(X0 / 2 - 4, 134, "of the score", 10.500, "ui", mid); path("M44 155H81M76 150L81 155L76 160", {"stroke-width":1.2}); path("M56 165V183M51 178L56 183L61 178", {"stroke-width":1.2});
     /* the ten numbers on both sides */
-    TEN.forEach(i => { rect(X0 + i * C, 148, C, 40, {fill:"#ececec", "stroke-width":1}); rect(44, Y0 + i * C, 46, C, {fill:"#ececec", "stroke-width":1}); if (nums){ text(X0 + i * C + C / 2, 179.500, String(nums[0][i]), 33, "num", mid); text(67, Y0 + i * C + C / 2 + 11.500, String(nums[1][i]), 33, "num", mid); } });
+    TEN.forEach(i => { rect(X0 + i * C, 148, C, 40, {fill:"#eef1ed", "stroke-width":.7}); rect(44, Y0 + i * C, 46, C, {fill:"#eef1ed", "stroke-width":.7}); if (nums){ text(X0 + i * C + C / 2, 178.500, String(nums[0][i]), 29, "num", mid); text(67, Y0 + i * C + C / 2 + 10.500, String(nums[1][i]), 29, "num", mid); } });
     /* the squares */
-    rect(X0, Y0, G, G, {stroke:"none"}); for (let i = 1; i < n; i++){ line(X0 + i * big, Y0, X0 + i * big, Y0 + G, {"stroke-width":1}); line(X0, Y0 + i * big, X0 + G, Y0 + i * big, {"stroke-width":1}); } if (n === 5) for (let i = 1; i < 5; i++){ line(X0 + i * big, 148, X0 + i * big, Y0, {"stroke-width":2.400}); line(44, Y0 + i * big, X0, Y0 + i * big, {"stroke-width":2.400}); }
+    rect(X0, Y0, G, G, {stroke:"none"}); for (let i = 1; i < n; i++){ line(X0 + i * big, Y0, X0 + i * big, Y0 + G, {"stroke-width":.7}); line(X0, Y0 + i * big, X0 + G, Y0 + i * big, {"stroke-width":.7}); } if (n === 5) for (let i = 1; i < 5; i++){ line(X0 + i * big, 148, X0 + i * big, Y0, {"stroke-width":1.800, stroke:PS.G}); line(44, Y0 + i * big, X0, Y0 + i * big, {"stroke-width":1.800, stroke:PS.G}); }
     deal.forEach((t, i) => name(P, t, X0 + (i % n) * big + big / 2, Y0 + Math.floor(i / n) * big + big / 2, big - 9));
-    rect(X0, 148, G, 40, {fill:"none", "stroke-width":2.200}); rect(44, Y0, 46, G, {fill:"none", "stroke-width":2.200}); rect(X0, Y0, G, G, {fill:"none", "stroke-width":2.800});
+    rect(X0, 148, G, 40, Object.assign({fill:"none"}, gr)); rect(44, Y0, 46, G, Object.assign({fill:"none"}, gr)); rect(X0, Y0, G, G, {fill:"none", "stroke-width":2.400, stroke:PS.G});
     /* who won what */
-    const y0 = 860, rh = 25, w = 622, cx = [0, 66, 120, 174, 398, w]; rect(0, y0, w, 20, {fill:"#000000", stroke:"none"}); [["AFC", 1], ["NFC", 2]].forEach(([t, i]) => text((cx[i] + cx[i + 1]) / 2, y0 + 14.800, t, 13.5, "disp", {fill:"#ffffff", "text-anchor":"middle"})); text(9, y0 + 14.800, "Score", 14, "disp", {fill:"#ffffff"}); text(cx[3] + 9, y0 + 14.800, "Winner", 14, "disp", {fill:"#ffffff"}); text(cx[4] + 9, y0 + 14.800, "Winner gets", 14, "disp", {fill:"#ffffff"});
-    ["Q1", "Half", "Q3", "Final"].forEach((t, i) => { const y = y0 + 20 + i * rh; text(9, y + 18.500, t, 18, "disp"); if (i) line(0, y, w, y, {"stroke-width":.8}); }); [1, 2, 3, 4].forEach(i => line(cx[i], y0 + 20, cx[i], y0 + 20 + 4 * rh, {"stroke-width":.8})); rect(0, y0, w, 20 + 4 * rh, {fill:"none", "stroke-width":2.200});
+    const y0 = 860, rh = 25, w = 622, cx = [0, 66, 120, 174, 398, w]; rect(0, y0, w, 20, {fill:PS.G, stroke:"none"}); [["AFC", 1], ["NFC", 2]].forEach(([t, i]) => text((cx[i] + cx[i + 1]) / 2, y0 + 14.800, t, 13.5, "disp", {fill:"#ffffff", "text-anchor":"middle"})); text(9, y0 + 14.800, "Score", 14, "disp", {fill:"#ffffff"}); text(cx[3] + 9, y0 + 14.800, "Winner", 14, "disp", {fill:"#ffffff"}); text(cx[4] + 9, y0 + 14.800, "Winner gets", 14, "disp", {fill:"#ffffff"});
+    ["Q1", "Half", "Q3", "Final"].forEach((t, i) => { const y = y0 + 20 + i * rh; text(9, y + 18, t, 15, "disp"); if (i) line(0, y, w, y, {"stroke-width":.7}); }); [1, 2, 3, 4].forEach(i => line(cx[i], y0 + 20, cx[i], y0 + 20 + 4 * rh, {"stroke-width":.8})); rect(0, y0, w, 20 + 4 * rh, Object.assign({fill:"none"}, gr));
     P.code(W - 114, y0, 114, URL_);
     /* the foot */
-    text(0, 996, "Where the two last digits meet, that square wins. Overtime counts for the final.", 11, "ui"); text(0, 1009, "A free fan sheet. Exile is not affiliated with the NFL.", 8.600, "ui", {fill:"#333333"}); text(W, 996, "joinexile.com/squares", 20, "num", {"text-anchor":"end"}); text(W, 1009, "Scan it. The live one scores itself.", 9.200, "ui", {"text-anchor":"end"});
+    text(0, 997, "Where the two last digits meet, that square wins. Overtime counts for the final.", 10.500, "ui"); text(0, 1010, "The live one scores itself. Scan it. Made by fans, not affiliated with the NFL.", 9, "ui", {fill:"#222222"}); text(W, 996, "joinexile.com/squares", 18, "disp", {"text-anchor":"end"}); text(W, 1010, "Free. No money. 18+", 10, "ui", {"text-anchor":"end"});
     return P.svg;
   }
 

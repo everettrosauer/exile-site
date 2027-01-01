@@ -19,11 +19,11 @@ window.EXILE_DEMO = function(){
       /* a spread that lost by half a point: a miss, and the nearest miss there is, so it scores almost the full 50 */
       play(2, 2, "Pick", {label:"Bills minus 6.5", platform:"FanDuel", chance:0.5, hit:75, miss:25, status:"lost", state:"final", points:48.52, proof:{read:"high", price:"match", result:"feed"}, legs:[leg("BUF Bills vs MIA Dolphins: BUF Bills -6.5", {game:BM, market:"spread", pick:"BUF Bills", line:-6.5, now:6, need:7, dir:"over", unit:"point lead", on:"away", out:"lost", live:live(null, "BUF 27, MIA 21", "Final", "lost", true, {hs:21, as:27})})]}),
       /* a four leg parlay on one game, mid game: one leg hit, three still live. Its stored label is cut mid word, as real ones can be */
-      play(3, 3, "Pick", {kind:"parlay", label:"4 leg parlay: Seahawks, Lamb yards, Lamb TD, Smith-Njigba cat", chance:0.16, chance_now:0.31, chance_lock:0.16, chance_basis:"live", hit:92, miss:42, proof:{read:"high", price:"none", result:null}, legs:[
+      play(3, 3, "Pick", {kind:"parlay", label:"4 leg parlay: Seahawks, receiver yards, receiver TD, 6 cat", chance:0.16, chance_now:0.31, chance_lock:0.16, chance_basis:"live", hit:92, miss:42, proof:{read:"high", price:"none", result:null}, legs:[
         g1("SEA Seahawks to win", {pick:"SEA Seahawks", now:3, need:1, dir:"over", unit:"point lead", on:"home", live:live(null, "DAL 17, SEA 20", "9:40 - 3rd", "won", false, {hs:20, as:17, period:3})}),
-        g1("CeeDee Lamb 1+ touchdowns", {market:"player_prop", pick:"CeeDee Lamb 1+ touchdowns", player:"CeeDee Lamb", stat:"touchdowns", ou:"over", line:0.5, now:1, need:1, dir:"over", unit:"touchdowns", live:live(1, "DAL 17, SEA 20", "9:40 - 3rd", "won", true, {hs:20, as:17, period:3})}),
-        g1("CeeDee Lamb 80+ receiving yards", {market:"player_prop", pick:"CeeDee Lamb 80+ receiving yards", player:"CeeDee Lamb", stat:"receiving_yards", ou:"over", line:79.5, now:62, need:80, dir:"over", unit:"receiving yards", live:live(62, "DAL 17, SEA 20", "9:40 - 3rd", "lost", false, {hs:20, as:17, period:3})}),
-        g1("Jaxon Smith-Njigba 6+ cat", {market:"player_prop", pick:"Jaxon Smith-Njigba 6+ catches", player:"Jaxon Smith-Njigba", stat:"receptions", ou:"over", line:5.5, now:4, need:6, dir:"over", unit:"catches", live:live(4, "DAL 17, SEA 20", "9:40 - 3rd", "lost", false, {hs:20, as:17, period:3})})]}),
+        g1("Dallas receiver 1+ touchdowns", {market:"player_prop", pick:"Dallas receiver 1+ touchdowns", player:"Dallas receiver", stat:"touchdowns", ou:"over", line:0.5, now:1, need:1, dir:"over", unit:"touchdowns", live:live(1, "DAL 17, SEA 20", "9:40 - 3rd", "won", true, {hs:20, as:17, period:3})}),
+        g1("Dallas receiver 80+ receiving yards", {market:"player_prop", pick:"Dallas receiver 80+ receiving yards", player:"Dallas receiver", stat:"receiving_yards", ou:"over", line:79.5, now:62, need:80, dir:"over", unit:"receiving yards", live:live(62, "DAL 17, SEA 20", "9:40 - 3rd", "lost", false, {hs:20, as:17, period:3})}),
+        g1("Seattle receiver 6+ cat", {market:"player_prop", pick:"Seattle receiver 6+ catches", player:"Seattle receiver", stat:"receptions", ou:"over", line:5.5, now:4, need:6, dir:"over", unit:"catches", live:live(4, "DAL 17, SEA 20", "9:40 - 3rd", "lost", false, {hs:20, as:17, period:3})})]}),
     ],
   };
   const b = {
@@ -55,21 +55,21 @@ window.EXILE_DEMO = function(){
     round:4, of:4, status:"live", winner:null, waiting:0, me:"a", boss:false, lineup:["Pick", "Pick", "Pick"], a, b,
     hidden:false, locked_in:false, can_lock_in:false,
     /* sentences and the win block are written the way the server writes them: already in page points */
-    gap:-24.48, leader:"b", outlook:{a:"Behind by 24.5. 4 leg parlay: Seahawks, Lamb yards, Lamb TD, Smith-Njigba cat hitting (+92.0) flips it.", b:"Ahead by 24.5."},
-    keys:[{side:"a", id:3, label:"4 leg parlay: Seahawks, Lamb yards, Lamb TD, Smith-Njigba cat", kind:"hit", pts:92}],
+    gap:-24.48, leader:"b", outlook:{a:"Behind by 24.5. 4 leg parlay: Seahawks, receiver yards, receiver TD, 6 cat hitting (+92.0) flips it.", b:"Ahead by 24.5."},
+    keys:[{side:"a", id:3, label:"4 leg parlay: Seahawks, receiver yards, receiver TD, 6 cat", kind:"hit", pts:92}],
     win:{show:true, why:"", as_of:iso(now), basis:"locked picks only", method:"exact", final:false, clinched:null,
       a:{chance:0.34, proj:{lo:156.5, mid:172, hi:206.5}, proj_text:"Projected 157 to 207"}, b:{chance:0.66, proj:{lo:163, mid:185, hi:213}, proj_text:"Jake: projected 163 to 213"}, tie:0, flags:[],
       /* what one open pick would do to the win chance, in the words the server writes */
-      swings:[{side:"a", id:3, leg:3, label:"Jaxon Smith-Njigba 6+ catches", if_hit:0.47, if_miss:0.21, delta:0.13, text:"If Smith-Njigba gets to 6 catches, your win chance goes to 47%."},
+      swings:[{side:"a", id:3, leg:3, label:"Seattle receiver 6+ catches", if_hit:0.47, if_miss:0.21, delta:0.13, text:"If the Seattle receiver gets to 6 catches, your win chance goes to 47%."},
         {side:"b", id:13, leg:null, label:"Over 47.5, Chiefs at Rams", if_hit:0.83, if_miss:0.53, delta:0.17, text:"If the total gets to 48, Jake's win chance goes to 83%."}],
       lines:{win:"Win chance 34%", other:"Jake 66%", tie:null, notes:["From locked picks only."]}},
     story:[
-      {at:iso(now - 0.6 * H), side:"a", kind:"leg", text:"DAL Cowboys vs SEA Seahawks: CeeDee Lamb 1+ touchdowns: Hit. Part of 4 leg parlay: Seahawks, Lamb yards, Lamb TD, Smith-Njigba cat", pts:null, flip:false, out:"won"},
+      {at:iso(now - 0.6 * H), side:"a", kind:"leg", text:"DAL Cowboys vs SEA Seahawks: Dallas receiver 1+ touchdowns: Hit. Part of 4 leg parlay: Seahawks, receiver yards, receiver TD, 6 cat", pts:null, flip:false, out:"won"},
       {at:iso(now - 1.5 * H), side:"b", kind:"final", text:"Lakers plus 4.5: Hit", pts:75, flip:true, lead:"b", out:"won"},
       {at:iso(now - 2.5 * H), side:"a", kind:"final", text:"Bills minus 6.5: Miss", pts:48.52, flip:false, out:"lost"},
       {at:iso(now - 2.6 * H), side:"b", kind:"final", text:"Bills to win: Hit", pts:64, flip:false, out:"won"},
       {at:iso(now - 3 * H), side:"a", kind:"final", text:"Celtics to win: Hit", pts:66, flip:true, first:true, lead:"a", out:"won"},
-      {at:iso(now - 30 * H), side:"a", kind:"locked", text:"Locked in 4 leg parlay: Seahawks, Lamb yards, Lamb TD, Smith-Njigba cat", pts:null, flip:false, out:null},
+      {at:iso(now - 30 * H), side:"a", kind:"locked", text:"Locked in 4 leg parlay: Seahawks, receiver yards, receiver TD, 6 cat", pts:null, flip:false, out:null},
     ],
     rivalry:{a:1, b:2}, now:iso(now), display:{base:0, mult:1},
   };

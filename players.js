@@ -9,6 +9,8 @@
   /* a gold or a light blue is too bright under cream letters: the same color as a deeper cloth */
   const lit = c => [.2126, .7152, .0722].reduce((s, w, i) => { const v = parseInt(c.slice(1 + i * 2, 3 + i * 2), 16) / 255; return s + w * (v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); }, 0);
   PL.cloth = c => { let k = 1, x = c; while (/^#[0-9a-f]{6}$/i.test(c || "") && k > .4 && lit(x) > .206){ k -= .04; x = "#" + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join(""); } return x; };
+  /* the one soft light behind a jersey: a third of the club's color over the felt. A black club would only make a hole in it: then a little cream */
+  PL.dark = c => !/^#[0-9a-f]{6}$/i.test(c || "") || lit(c) < .012; PL.light = (t, g) => { const c = ART.team(t || "", g); return !c.k || PL.dark(c.c1) ? "rgba(243,236,218,.1)" : "color-mix(in srgb," + c.c1 + " 35%,transparent)"; };
   PL.dye = (n, t, g, t2) => { AR.dye(n, t, g, t2); n.style.setProperty("--c1", PL.cloth(ART.team(t || "", g).c1)); if (t2 !== undefined) n.style.setProperty("--d1", PL.cloth(ART.team(t2 || "", g).c1)); return n; };
 
   /* ---------- words and numbers ---------- */
@@ -34,11 +36,13 @@
   });
 
   /* ---------- the small jersey card ---------- */
+  /* a very long name with a hyphen takes two lines, then nobody needs glasses */
+  const two = PL.two = (cls, n) => n.length > 14 && n.includes("-") ? el("b", (cls + " is-two").trim(), n.replace("-", "-\u200b")) : null;
   PL.stat = p => p.v1 && p.k1 ? h("span", "pc__v", el("b", null, PL.n(p.v1)), el("small", null, PL.unit(p.k1, p.v1))) : h("span", "pc__v pc__v--no", el("small", null, "No stats yet"));
   PL.card = (p, o) => {
     o = o || {}; const a = el("a", "pc"), x = PL.st(p.st); a.href = PL.url(p); PL.dye(a, p.t, p.g);
-    const top = h("span", "pc__a", ART.jersey(p.t, p.num, p.g), x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.s) : null, o.ball ? h("span", "pc__b", STK.ball(p.g)) : null); top.dataset.t = p.t;
-    a.append(top, h("span", "pc__in", el("span", "pc__f", p.first || " "), AR.big("pc__n", p.last), el("span", "pc__p", p.sub || [p.pos, p.t].filter(Boolean).join(" · ")), PL.stat(p)));
+    const top = h("span", "pc__a", ART.jersey(p.t, p.num, p.g), o.ball ? h("span", "pc__b", STK.ball(p.g)) : null); top.dataset.t = p.t;
+    a.append(top, h("span", "pc__in", el("span", "pc__f", p.first || " "), two("pc__n", p.last) || AR.big("pc__n", p.last), h("span", "pc__p", p.sub || [p.pos, p.t].filter(Boolean).join(" · "), x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.s) : null), PL.stat(p)));
     return AR.spoken(a, p.name + ", " + [p.pos, ART.team(p.t, p.g).nick, p.num ? "number " + p.num : ""].filter(Boolean).join(", ") + (x ? ". " + x.words : "") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : ""));
   };
   /* A grid that fills itself as the reader comes near its end: never more than 60 new cards at once, a dozen a frame. Gives back a stop */
@@ -50,6 +54,8 @@
     const see = new IntersectionObserver(x => { if (x.some(e => e.isIntersecting)) more(); }, {rootMargin:"1100px 0px"}); if (i < list.length) see.observe(end); else end.remove();
     return () => { off = true; see.disconnect(); end.remove(); };
   };
+  /* The bar of chips gets a ground of its own only while it is stuck to the top of the window. Above it, for the eye of the browser, a line nobody sees. Everything below the top counts as in sight, or a jump down the page would go unnoticed */
+  PL.stuck = bar => { const s = el("i", "pl-edge"); s.setAttribute("aria-hidden", "true"); bar.before(s); new IntersectionObserver(x => { const e = x[x.length - 1]; bar.classList.toggle("is-stuck", !e.isIntersecting && e.boundingClientRect.top < 100); }, {rootMargin:(matchMedia("(min-width:900px)").matches ? 6 : bar.id === "pl-bar" ? 58 : 0) - document.querySelector(".top").offsetHeight + "px 0px 99999px 0px"}).observe(s); };
   PL.chip = (text, on, fn, more) => { const b = btn("", "pchip", fn); b.append(...[].concat(more || [], text)); b.setAttribute("aria-pressed", String(!!on)); return b; };
 
   /* ---------- stars: the men and the teams somebody follows, on this device ---------- */
@@ -128,13 +134,13 @@
     const lone = i === null, corner = lone ? (p.pos.length < 3 ? p.pos : "") : String(i + 1);
     const c = ART.team(p.t, p.g), x = PL.st(p.st), art = h("span", "fc__a", h("span", "fc__j", ART.jersey(p.t, p.num, p.g))), foil = el("span", "fc__foil"); art.dataset.t = p.t; foil.setAttribute("aria-hidden", "true");
     const a = h("a", "fc" + (i === 0 ? " is-one" : ""), art, corner ? el("span", "fc__k" + (lone ? " fc__k--pos" : ""), corner) : null, x ? el("span", "st" + (x.bad ? " st--bad" : ""), x.words) : null, h("span", "fc__in", el("span", "fc__f", p.first), AR.big("fc__n", p.last), h("span", "fc__r", h("span", "fc__m", ART.mark(p.t, p.g)), h("span", "fc__v", p.v1 ? el("b", null, PL.n(p.v1)) : null, el("small", null, p.v1 ? PL.unit(p.k1, p.v1) : "No stats yet")))), foil);
-    a.href = PL.url(p); PL.dye(a, p.t, p.g); a.style.setProperty("--i", i || 0); AR.spoken(a, (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); AR.tilt(a); return a;
+    a.href = PL.url(p); PL.dye(a, p.t, p.g); a.style.setProperty("--lt", PL.light(p.t, p.g)); AR.spoken(a, (lone ? "" : "Number " + (i + 1) + ", ") + [p.name, p.pos, (c.city + " " + c.nick).trim()].filter(Boolean).join(", ") + (p.v1 ? ". " + PL.n(p.v1) + " " + PL.unit(p.k1, p.v1) : "") + (x ? ". " + x.words : "")); return a;
   };
 
   /* the leaders: three jerseys on steps, and all ten in a pop out */
   const PER = {nba:"A game", nfl:"This season"};
   const pod = (c, g) => {
-    const man = (r, k) => { if (!r) return el("span", "pod__m pod__m--" + k); const a = h("a", "pod__m pod__m--" + k, ART.jersey(r.t, r.num, g), h("span", "pod__s", h("span", "pod__n", AR.big("", PL.back(PL.names(r.name)[1]))), el("b", null, PL.n(r.v)), el("i", null, String(k)))); a.href = PL.url({id:r.id, g}); return AR.spoken(a, EX.ord(k) + ", " + r.name + ", " + PL.n(r.v)); };
+    const man = (r, k) => { if (!r) return el("span", "pod__m pod__m--" + k); const a = h("a", "pod__m pod__m--" + k, ART.jersey(r.t, r.num, g), h("span", "pod__s", h("span", "pod__n", PL.two("", PL.back(PL.names(r.name)[1])) || AR.big("", PL.back(PL.names(r.name)[1]))), el("b", null, PL.n(r.v)), el("i", null, EX.ord(k)))); a.href = PL.url({id:r.id, g}); return AR.spoken(a, EX.ord(k) + ", " + r.name + ", " + PL.n(r.v)); };
     const all = btn("Top ten", "pod__all", () => ten(c, g)); all.setAttribute("aria-label", "Top ten, " + c.label); all.append(ico("next"));
     return h("article", "pan pod", h("div", "pod__h", h("h3", null, c.label), all), h("div", "pod__in", man(c.rows[1], 2), man(c.rows[0], 1), man(c.rows[2], 3)));
   };
@@ -158,7 +164,7 @@
   /* today's argument: two big names who do the same job, the same two for everybody all day. A tap settles it */
   const argue = men => {
     const g = S.g, dice = AR.rng("argue " + g + " " + AR.day()), top = men.filter(p => p.v1 && p.num && !/^(K|P|LS|OT|OL)$/.test(p.pos) && (g === "nba" || !/^(G|C)$/.test(p.pos))).slice(0, 44), a = top[Math.floor(dice() * Math.min(30, top.length))], pal = a ? top.filter(p => p !== a && p.pos === a.pos && p.t !== a.t && p.k1 === a.k1).sort((x, y) => Math.abs(x.i - a.i) - Math.abs(y.i - a.i)).slice(0, 4) : [], b = pal[Math.floor(dice() * pal.length)], n = $("pl-vs"); n.hidden = !b; if (!b) return;
-    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(ART.jersey(a.t, a.num, g), h("span", "argue__t", el("small", null, "Today's argument"), AR.big("", PL.back(a.last)), el("em", null, "or"), AR.big("", PL.back(b.last)), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); AR.spoken(n, "Today's argument. " + a.name + " or " + b.name + "? Settle it"); PL.dye(n, a.t, g, b.t);
+    n.classList.remove("skel"); n.href = PL.url(a) + "&vs=" + b.id; n.replaceChildren(el("small", "argue__k", "Today's argument"), ART.jersey(a.t, a.num, g), h("span", "argue__t", el("b", "argue__q", PL.back(a.last) + " or " + PL.back(b.last) + "?"), h("span", "argue__go", "Settle it", ico("next"))), ART.jersey(b.t, b.num, g)); AR.spoken(n, "Today's argument. " + a.name + " or " + b.name + "? Settle it"); PL.dye(n, a.t, g, b.t);
   };
   const mine = men => { const ids = new Set(PL.stars("stars").filter(x => x.league === S.g).map(x => String(x.id))), list = men.filter(p => ids.has(p.id)); AR.fill("pl-stars", ...(list.length ? [h("div", "hd hd--first", el("h2", null, "You follow"), el("span", "pl-note n", String(list.length))), h("div", "rail pcs", ...list.map(p => PL.card(p)))] : [])); };
 
@@ -188,10 +194,10 @@
     AR.buzz(14); let men; try { men = await PL.men(S.g); } catch (e) { AR.toast(PL.say(e), true); return; }
     const known = men.filter(p => p.fame >= 14 && p.t && p.num), man = known[Math.floor(Math.random() * known.length)] || men[0], any = () => known[Math.floor(Math.random() * known.length)] || man, H = 118;
     const reel = (n, draw) => { const s = el("span", "slot__s"); for (let i = 0; i < n; i++) s.append(h("span", "slot__c", draw(any()))); s.append(h("span", "slot__c", draw(man))); return {w:h("span", "slot__w", s), s, n}; };
-    const R = [reel(12, p => ART.mark(p.t, p.g)), reel(19, p => ART.jersey(p.t, p.num, p.g)), reel(26, p => el("b", null, p.pos))], art = h("div", "slot kart", h("span", "slot__lamps", ...Array.from({length:9}, (_, i) => { const n = el("i"); n.style.setProperty("--i", i); return n; })), h("span", "slot__in", ...R.map(r => r.w)), el("i", "slot__line")); art.setAttribute("aria-hidden", "true");
+    const R = [reel(12, p => ART.mark(p.t, p.g)), reel(19, p => ART.jersey(p.t, p.num, p.g)), reel(26, p => el("b", null, p.pos))], art = h("div", "slot kart", h("span", "slot__in", ...R.map(r => r.w))); art.setAttribute("aria-hidden", "true");
     const name = h("div", "slot__n", el("span", "slot__q", "Who is it going to be?")), go = PL.link("See his card", "btn is-go btn--loud", PL.url(man)), again = btn("Spin again", "btn btn--ghost", spin), acts = h("div", "slot__go", go, again); go.hidden = true; again.disabled = true; name.setAttribute("role", "status");
     AR.sheet("Random player", art, name, acts);
-    const land = () => { PL.dye(art, man.t, man.g); art.classList.add("is-done"); const c = ART.team(man.t, man.g); name.replaceChildren(el("span", "slot__f", man.first), AR.big("slot__l", man.last), el("span", "slot__t", [man.pos, "number " + man.num, c.city + " " + c.nick].join(", "))); go.hidden = false; again.disabled = false; go.focus({preventScroll:true}); AR.confetti(70); AR.buzz([14, 30, 40]); };
+    const land = () => { PL.dye(art, man.t, man.g); art.classList.add("is-done"); const c = ART.team(man.t, man.g); name.replaceChildren(el("span", "slot__f", man.first), AR.big("slot__l", man.last), el("span", "slot__t", [man.pos, "number " + man.num, c.city + " " + c.nick].join(", "))); go.hidden = false; again.disabled = false; go.focus({preventScroll:true}); AR.buzz([14, 30, 40]); };
     if (AR.CALM.matches || !art.animate){ R.forEach(r => { r.s.style.transform = "translateY(" + -r.n * H + "px)"; }); land(); return; }
     await Promise.all(R.map((r, i) => { const a = r.s.animate([{transform:"translateY(0)"}, {transform:"translateY(" + (-r.n * H - 14) + "px)", offset:.86}, {transform:"translateY(" + -r.n * H + "px)"}], {duration:1150 + i * 620, easing:"cubic-bezier(.16,.66,.3,1)", fill:"forwards"}); return a.finished.then(() => { r.w.classList.add("is-in"); AR.buzz(16); }).catch(() => {}); }));
     if (art.isConnected) land();
@@ -227,6 +233,6 @@
     AR.api("leaders", {league:g}, 300e3).then(d => { if (late()) return; const cats = (d.cats || []).filter(c => c.rows && c.rows.length); $("pl-lead").hidden = !cats.length; $("pl-pods").replaceChildren(...cats.map(c => pod(c, g))); $("pl-pods").scrollLeft = 0; PL.arrows($("pl-lead").querySelector(".hd"), $("pl-pods")); }).catch(() => { if (!late()) $("pl-lead").hidden = true; });
   }
   const show = () => { const q = S.q; $("pl-to-teams").href = "/players?view=teams&league=" + S.g; if (S.view === "teams") { $("pl-table").replaceChildren(); table(); } else { const b = $("pl-bar").querySelector(".pchips"); if (b) b.scrollLeft = 0; men(); } if (q) look(); };
-  AR.league(S.g); input.value = S.q; league(); if (S.q) both(); view(S.view);
+  AR.league(S.g); input.value = S.q; league(); if (S.q) both(); PL.stuck($("pl-bar")); view(S.view);
   addEventListener("pageshow", e => { if (e.persisted && S.view === "men") PL.men(S.g).then(mine).catch(() => {}); });      /* back from a player's page: he may have a star now */
 })();

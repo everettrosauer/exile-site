@@ -112,3 +112,16 @@ try {
     if (!/^\/account/.test(location.pathname)) location.replace("/account" + location.hash);
   }
 } catch (_) {}
+
+/* A login can ride in the end of an address (#access_token=...): that is how the link in our own mails works, and all of those open /account.
+   Anywhere else such an address is somebody's trick to swap the seat on this phone for their own, so it is not looked at. And on /account
+   it never takes the place of another login without a question. Goes into createClient (app.js, account.js, arena.js). */
+window.EXILE.auth = {auth: {detectSessionInUrl: function (url, params) {
+  try {
+    if (!params.access_token || !/^\/account(\.html)?\/?$/.test(url.pathname)) return false;
+    var ref = new URL(window.EXILE.supabase.url).hostname.split(".")[0];
+    var had = JSON.parse(localStorage.getItem("sb-" + ref + "-auth-token") || "null");
+    var id = JSON.parse(atob(params.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub;
+    return !had || !had.user || had.user.id === id || window.confirm("This link logs this phone in as somebody else. The seat you have here now is gone then. Go on?");
+  } catch (_) { return false; }
+}}};

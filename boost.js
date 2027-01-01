@@ -68,7 +68,7 @@
     document.body.append(box); box.addEventListener("close", () => { fast = true; box.remove(); busy = false; }); box.showModal(); box.tabIndex = -1; box.focus({preventScroll:true}); AR.speak("Boost charged. Double for every pick. One slip, today only."); const at = c => { if (box.open) box.classList.add(c); };
     if (fast) return true; box.addEventListener("pointerdown", e => { if (!e.target.closest("a,button")) fast = true; });      /* a tap goes to the end */
     await rest(520); if (!box.open) return true; at("is-fill"); AR.snd("coin", {pitch:1.2, vol:.8}); AR.buzz(16); await rest(460); at("is-shake"); for (let i = 0; i < 4 && !fast; i++){ AR.snd("tick", {pitch:.8 + i * .22, vol:.8}); AR.buzz(10); await rest(110); }
-    if (!box.open) return true; at("is-zap"); AR.snd("win"); AR.buzz([30, 40, 70]); AR.confetti(150, ["#f0c988", "#fbf6eb", "#d6ab60", "#bdb7aa", "#ddd7c9"]); await rest(760);
+    if (!box.open) return true; at("is-zap"); AR.snd("win"); AR.buzz([30, 40, 70]); await rest(760);
     for (const [i, s] of steps.entries()){ if (!box.open) return true; s.classList.add("is-on"); if (!fast){ AR.snd("tick", {pitch:.9 + i * .16, vol:.9}); AR.buzz(8); } await rest(210); } await rest(240); at("is-end"); return true;
   }
   window.BST = {cell, bolt, row, full, next, NINE};

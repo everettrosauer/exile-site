@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct");if(localStorage.getItem("exile_theme")==="night")d.setAttribute("data-theme","night")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -24,6 +24,17 @@
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/league-night.css">
+<style>
+/* The account. No box around the page: the title stands where it stands on every page, the form under it, what happens next beside it. Lists have hairlines, no boxes */
+:root{--h1s:clamp(1.85rem,9.6vw,2.5rem)} html:not(.signed-in) .lnav{display:none}
+.ln .page{max-width:var(--frame);padding:20px var(--pad) 0} .ln .page>.acct{max-width:none;padding:0;border-radius:0;background:none;box-shadow:none} .ln .acct h1{margin:0} .ln .acct .lead{margin:10px 0 0;color:#ded6c0;font-size:1.0625rem;line-height:1.45}
+.acct .seg{display:flex;max-width:360px;margin-top:20px} .acct .seg button{flex:1} .ln .acct form{margin-top:22px} .ln .acct .form__row .btn{min-height:56px} .ln .acct form .btn[type="submit"]{width:100%;max-width:360px;font:700 1.25rem/1 var(--disp)} .acct .handle{gap:8px} .ln .acct :is(input:not([type="checkbox"]),.handle):is(:focus,:focus-visible,:focus-within){outline:0} .acct .form__fine{font-size:.875rem;line-height:1.5}
+.ln .acct h2{color:#f5efdf;font-size:1.5rem} .ln .acct .steps3{gap:0;border-bottom:1px solid rgba(243,236,218,.14)} .ln .acct .steps3 li{padding:16px 0 17px 34px;border-top:1px solid rgba(243,236,218,.14);border-radius:0;background:none;box-shadow:none} .ln .acct .steps3 li::before{left:0;top:15px;width:auto;height:auto;font:700 1.375rem/1.1 var(--num)} .ln .acct .steps3 li.is-done::before{top:16px;width:22px;height:22px} .ln .acct .steps3 b{font:700 1.125rem/1.2 var(--disp)} .ln .acct .steps3 span{margin-top:3px;font-size:.9375rem;line-height:1.45}
+.ln .acct .card{max-width:560px;padding:0;border:0;background:none;box-shadow:none} .acct__head{margin:0} #ac-steps{margin-top:24px} .ln .avatar--xl:not(.is-guy){background-color:#27523f;color:#fdf6e6;box-shadow:inset 0 0 0 1px rgba(216,183,121,.6);font:700 2rem/1 var(--disp)} .ln .acct .danger .btn--danger{background:none;box-shadow:inset 0 0 0 1px rgba(226,148,130,.55);color:#e9a796}
+@media (hover:hover){.ln .acct .danger .btn--danger:hover{background:rgba(142,49,33,.45)}}
+@media (max-width:899px){#au-next{margin-top:14px;padding-top:26px} #view-in:not([hidden]){display:flex;flex-direction:column} #view-in>*{min-width:0} #view-in .acct__head{display:contents} #install-slot{order:-3} #view-in h1{order:-2} #who-line{order:-1} #view-in .acct__head .actions{margin:16px 0 8px} .ln .danger{margin-bottom:28px}}
+@media (min-width:900px){.ln .page{padding-top:30px} .join2{grid-template-columns:minmax(0,560px) minmax(0,460px);justify-content:space-between;gap:0 56px} #au-next{padding-top:12px} #ac-steps{max-width:560px} .ln .acct #editor{display:grid;grid-template-columns:minmax(0,560px) minmax(0,460px);column-gap:64px;justify-content:space-between;align-items:start;max-width:none} #editor>*{grid-column:1;min-width:0} #editor>.photo{grid-column:2;grid-row:1/span 7;align-items:flex-start;gap:24px;margin:24px 0 0} .ln .acct .avatar--xl{width:112px;height:112px} .ln .danger{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 60px;align-items:center;margin-top:40px} .danger .form__status{grid-column:1/-1}}
+</style>
 </head>
 <body class="ar ln">
 <a class="skip" href="#main">Skip to your account</a>
@@ -34,7 +45,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile, home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -108,9 +120,9 @@
           <ol class="steps3">
             <li><b>Create your account</b><span id="au-step1">An email and a password. Nothing to pay and nothing to install.</span></li>
             <li><b>Write your profile</b><span>A name, a handle and a photo if you like. It is what your league sees.</span></li>
-            <li><b>Join a league and make your picks</b><span>Screenshot a bet or a parlay you already made and lock it in. One to three picks a week, against one friend.</span></li>
+            <li><b>Join a league and make your picks</b><span>Screenshot a slip you already have and lock it in. One to three picks a week, against one friend.</span></li>
           </ol>
-          <p class="form__fine" style="margin-top:16px">Exile never connects to a sportsbook and never holds your money. It never reads your stake. A $1 slip scores the same as a $100 slip.</p>
+          <p class="form__fine" style="margin-top:16px">Exile never connects to a sportsbook and never holds any money. It never reads the amount on a slip.</p>
         </div>
       </div>
     </div>
@@ -216,7 +228,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

@@ -31,8 +31,8 @@ function lay(px, q, fade = 1){ for (let j = Math.max(0, -q.y); j < q.h && q.y + 
 /* ---------- the little guys. The same sum as look() in stickers.js, so everybody is who he is on the site ---------- */
 export const look = who => { let h = 2166136261; for (const q of String(who)) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0;
   const pick = a => { h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return a[(h >>> 5) % a.length]; }, c = pick(["cob", "sky", "vio", "teal", "ice", "cob"]);
-  return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "hawk", "spin", "west", "party", "leaf"]), x:pick(["", "", "black", "dots", "specs"])}; };
-const SKIN = {cob:[237, 225, 200], sky:[163, 189, 163], ice:[245, 237, 219], vio:[206, 144, 122], teal:[214, 179, 107], nav:[44, 76, 62]};      /* colors nobody has */
+  return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "beanie", "spin", "west", "phones", "spin"]), x:pick(["", "", "black", "dots", "specs"])}; };
+const SKIN = {cob:[237, 225, 200], sky:[163, 189, 163], ice:[245, 237, 219], vio:[151, 105, 122], teal:[214, 179, 107], nav:[44, 76, 62]};      /* colors nobody has */
 export function guy(l, face, pose){
   const d = new Uint8ClampedArray(CW * CH * 4), put = (p, rgb) => { if (!p) return; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++){ const a = rgb ? p.d[j * p.w + i] : p.d[(j * p.w + i) * 4 + 3]; if (!a) continue; const o = ((p.y + j) * CW + p.x + i) * 4, r = 1 - a / 255, s = (j * p.w + i) * 4; for (let n = 0; n < 4; n++) d[o + n] = (n > 2 ? a : rgb ? rgb[n] * a / 255 : p.d[s + n]) + d[o + n] * r; } };
   put(piece("b-" + pose)); put(piece("s-" + pose), SKIN[l.c]); put(piece(l.c)); if (l.x) put(piece("x-" + l.x)); if (face) put(piece("f-" + face)); if (l.hat) put(piece(l.hat + "-" + l.f));

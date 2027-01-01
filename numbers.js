@@ -1,7 +1,7 @@
-/* The owner's numbers (/numbers): how many people came today, what they did, where most of them stop, which video brought them, who comes back. In no menu, not for search engines. Whoever is not the owner reads one
+/* The owner's numbers (/numbers): first the one that counts, groups of friends that came back. Then how many people came today, what they did, where most of them stop, which video brought them, who comes back. In no menu, not for search engines. Whoever is not the owner reads one
    friendly line: the database (nu_read, migration "numbers") answers only the owner's login, and this page can not tell anybody more than it was told.
    Everything here is a sum. The phones say "one more", never who (count.js), so there is nobody to click on.
-   How it counts, in one place: PEOPLE are phones, once a day each. The way (came, played, sent it) is made of people of today. A video's row is made of phones that came for the first time, and what they ever did.
+   How it counts, in one place: GROUPS are tables on /tonight with three people or more, once a week each (Monday to Sunday), and the phone that opened the table says it. PEOPLE are phones, once a day each. The way (came, played, sent it) is made of people of today. A video's row is made of phones that came for the first time, and what they ever did.
    A share is only said from 30 people on, under that there are only counts. A sentence that says where people get lost needs ten of them. Today is never next to a whole day: last week counts up to the same hour.
    In a test the answer has demo:true, then a golden line says so. The live database never says that */
 (function(){
@@ -23,8 +23,16 @@
     draw(); only("nu"); if (!fresh && (!d.known || Date.parse(d.now) - Date.parse(d.known.at) > 10 * MIN)) load(true);      /* the sums of the rest are older than ten minutes: they are made again behind what stands here already */
   }
 
+  /* ---------- groups that came back: the one number that counts. table: a group that finished a night, table_again: one that had another night in the eight days before. In the sums each group is in a week only once ---------- */
+  const of = d => (D.days || {})[d] || {}, came = d => sum([of(d).new, of(d).back]), run = (from, to, k) => { let n = 0; for (let d = from; d <= to; d = add(d, 1)) n += Number(of(d)[k]) || 0; return n; };
+  function one(){
+    const t = D.today, mon = add(t, -((day(t).getUTCDay() + 6) % 7)), old = add(mon, -7), sun = add(mon, -1), n = run(mon, t, "table_again"), was = run(old, sun, "table_again"), by = add(t, -7), since = D.since || t, all = k => k ? "of " + num(k) + " that played" : "nobody played", f = (name, n, small, now) => h("div", now ? "is-now" : null, el("dt", null, name), el("dd", n > 999 ? "is-th" : null, num(n)), el("dd", "nu-one__s", small));
+    /* this week is still running, so next to last week stands how far that one was on the same day */
+    const two = since > sun ? null : f("Last week", was, since > old ? "since " + week(since) : by < sun && was ? num(run(old, by, "table_again")) + " by " + week(t) : all(run(old, sun, "table")));
+    return h("section", "nu-one", h("div", null, el("h1", null, "Groups that came back"), el("p", null, "Three friends or more at a Tonight table, and a second night within eight days.")), h("dl", null, ...[f("This week", n, all(run(mon, t, "table")) + (run(mon, t, "table") ? "" : " yet"), true), two].filter(Boolean)));
+  }
+
   /* ---------- today ---------- */
-  const of = d => (D.days || {})[d] || {}, came = d => sum([of(d).new, of(d).back]);
   /* The people of a day up to this very time of the day. The day turns at 4 in New York, so 1 am belongs to the evening before. The hour that is running counts by its minutes */
   const byNow = d => { const H = (D.hours || {})[d]; if (!H) return null; const [hh, mm] = D.ny.split(":").map(Number), at = (hh + 20) % 24; return Math.round(sum(Object.entries(H).map(([k, n]) => { const i = (Number(k) + 20) % 24; return i < at ? n : i === at ? n * mm / 60 : 0; }))); };
   function versus(){
@@ -52,7 +60,7 @@
       li.append(el("span", "nu-st__t", s.t), bar, el("b", "nu-st__n", num(s.n))); list.append(li); });
     /* coming back needs a night in between, so it starts again: the people who were new yesterday */
     const back = el("i", "nu-st__b"), li = h("li", again ? null : "is-zero", el("i", "nu-st__o"), el("span", "nu-st__t", "Came back"), back, el("b", "nu-st__n", num(again)), el("p", "nu-st__w", !D.since || D.since > y ? "Tomorrow shows who comes back." : was ? "of " + num(was) + " who " + (was === 1 ? "was" : "were") + " new yesterday" + (share(again, was) ? ", " + share(again, was) + " so far" : "") : "Nobody was new yesterday.")); back.style.setProperty("--v", w(Math.min(top, again))); back.style.setProperty("--i", 5); list.append(li);
-    const now = h("section", "nu-now", h("div", null, h("div", "nu-hero", el("b", "nu-big" + (n > 9999 ? " is-long" : "") + (n > 999 ? " is-th" : ""), num(n)), el("span", null, n === 1 ? "person today" : "people today")), h("div", null, versus(), whom())), h("div", "nu-way", el("h1", null, verdict(W)), list)); now.setAttribute("aria-label", "Today, " + long(t)); return now;
+    const now = h("section", "nu-now", h("div", null, h("div", "nu-hero", el("b", "nu-big" + (n > 9999 ? " is-long" : "") + (n > 999 ? " is-th" : ""), num(n)), el("span", null, n === 1 ? "person today" : "people today")), h("div", null, versus(), whom())), h("div", "nu-way", el("h2", null, verdict(W)), list)); now.setAttribute("aria-label", "Today, " + long(t)); return now;
   }
 
   /* ---------- a card: what it is, the news in one sentence, the picture, and the same as a table ---------- */
@@ -109,7 +117,7 @@
   /* ---------- groups, and what else there is ---------- */
   const SIZE = ["Only one", "2 friends", "3 or 4", "5 to 9", "10 and more"], K = () => D.known || {}, last7 = k => sum(Object.keys(D.days || {}).filter(d => d > add(D.today, -7)).map(d => of(d)[k]));
   function groups(){
-    const k = K(), l = (k.sizes || []).map(([n, a], i) => [SIZE[i], n, a]), top = Math.max(1, ...l.map(x => x[1])), one = l[0] ? l[0][1] : 0; return card("groups", "Groups, all of them", !k.groups ? "No group yet." : k.groups >= 10 && one > k.groups / 2 ? "More than half are one person waiting for friends." : num(k.alive) + " of " + num(k.groups) + " picked in the last 7 days.", k.groups ? [key(["var(--nu4)", "picked this week"], ["var(--nu1)", "quiet"]), h("ul", "nu-rows", ...l.map(([t, n, a]) => h("li", null, el("b", null, t), el("strong", null, num(n)), bar(a, n, top))))] : [h("p", "nu-note", "The first one is the hardest.")], k.groups ? () => [["Friends", "Groups", "Picked"], l] : null);
+    const k = K(), l = (k.sizes || []).map(([n, a], i) => [SIZE[i], n, a]), top = Math.max(1, ...l.map(x => x[1])), one = l[0] ? l[0][1] : 0; return card("groups", "Season groups, all of them", !k.groups ? "No group yet." : k.groups >= 10 && one > k.groups / 2 ? "More than half are one person waiting for friends." : num(k.alive) + " of " + num(k.groups) + " picked in the last 7 days.", k.groups ? [key(["var(--nu4)", "picked this week"], ["var(--nu1)", "quiet"]), h("ul", "nu-rows", ...l.map(([t, n, a]) => h("li", null, el("b", null, t), el("strong", null, num(n)), bar(a, n, top))))] : [h("p", "nu-note", "The first one is the hardest.")], k.groups ? () => [["Friends", "Groups", "Picked"], l] : null);
   }
   function rest(){
     const k = K(), e = D.ever || {}, f = (t, n, s) => h("div", null, el("dt", null, t), h("dd", null, num(n || 0), s ? el("small", null, s) : null)), w = n => n ? num(n) + " in 7 days" : "none in 7 days", b = (k.boards || []), n7 = last7("new"), a7 = last7("db_accounts"), r = a7 ? n7 / a7 : 0;
@@ -124,13 +132,13 @@
   function post(){
     const from = [add(D.today, -6), D.since || D.today].sort()[1], l = Object.entries(D.days || {}).filter(([d]) => d >= from).map(x => x[1]), S = k => sum(l.map(x => x[k])), done = sum(Object.values((D.games || {})["7"] || {}).map(x => x[1])), g = S("db_groups"), n = S("new"), fr = S("friend"), bits = [done ? plural(done, "game").replace(/^\d+/, x => num(x)) + " played to the end." : "", g ? num(g) + " new group" + (g === 1 ? "" : "s") + "." : "", fr ? num(fr) + " came because of a friend." : ""].filter(Boolean).join(" ");
     const o = {over:"Exile, " + short(from) + (from === D.today ? "" : " to " + short(D.today)), title:num(n) + " new " + (n === 1 ? "player" : "players"), sub:bits || "It starts here.", sticker:STK.island(["me", "b2", "c3"], 3), stickerH:380, tone:"blue"}, img = el("img", "nu-post"); img.alt = "The picture: " + num(n) + " new players. " + bits; const id = JSON.stringify([o.over, o.title, o.sub]); if (pic.id !== id){ if (pic.url) URL.revokeObjectURL(pic.url); pic = {id, url:"", made:AR.poster(o).then(f => (pic.url = URL.createObjectURL(f)))}; } if (pic.url) img.src = pic.url; else pic.made.then(u => { img.src = u; }).catch(() => img.remove());
-    return card("post", "This week in one picture", n ? "Show somebody." : null, [img, AR.shareBtn("Send it", "btn is-go btn--wide", {text:"Exile this week: " + num(n) + " new players. " + bits, url:"https://www.joinexile.com", poster:o})]);
+    return card("post", "This week in one picture", n ? "Show somebody." : null, [img, AR.shareBtn("Send it", "btn btn--wide", {text:"Exile this week: " + num(n) + " new players. " + bits, url:"https://www.joinexile.com", poster:o})]);
   }
 
   function draw(){
     const y = scrollY, seg = h("div", "seg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "How many days"); [["1", "Today"], ["7", "7 days"], ["28", "28 days"]].forEach(([k, t]) => { const b = btn(t, "", () => { if (span === k) return; span = k; draw(); const f = box.querySelector('.nu-bar .seg [aria-pressed="true"]'); if (f) f.focus({preventScroll:true}); }); b.setAttribute("aria-pressed", String(k === span)); seg.append(b); });
     const had = box.querySelector(".nu-now"), fresh = today(); if (had) fresh.classList.add("is-still");
-    box.replaceChildren(...[D.demo ? h("p", "nu-made", "Demo. Every number here is made up.") : null, fresh, h("div", "nu-bar", el("h2", null, "Videos"), seg), videos(), maker(), games(), days(), back(), groups(), h("div", "nu-bar", el("h2", null, "The rest")), h("div", "nu-side", rest(), plan()), post()].filter(Boolean)); if (y) scrollTo(0, y);
+    box.replaceChildren(...[D.demo ? h("p", "nu-made", "Demo. Every number here is made up.") : null, one(), fresh, h("div", "nu-bar", el("h2", null, "Videos"), seg), videos(), maker(), games(), days(), back(), groups(), h("div", "nu-bar", el("h2", null, "The rest")), h("div", "nu-side", rest(), plan()), post()].filter(Boolean)); if (y) scrollTo(0, y);
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden && D && Date.now() - at > MIN) load(); });
   load();
