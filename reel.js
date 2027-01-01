@@ -113,7 +113,7 @@
     while (c.cue < c.st.cues.length && c.st.cues[c.cue][0] <= clockT){ const q = c.st.cues[c.cue++]; AR.snd(q[1], q[2]); } if (!c.told && clockT >= c.st.td){ c.told = true; c.n.classList.add("is-td"); AR.buzz(30); mark(it.p); idle(() => { if (now() === it && T.pic){ T.picOf = it.p.key; T.pic.redraw(); } }); if (!kept.swiped && at === 0) setTimeout(() => { if (now() === it && !kept.swiped) hint(true); }, 2200); }
     const b = row.querySelector(".is-now b"); if (b) b.style.transform = "scaleX(" + Math.min(1, clockT / (c.st.end + 1.800)).toFixed(3) + ")";
     /* a phone that does not keep up gets a softer picture, not a slower one */
-    if (dt > .024) slow++; else if (slow > 0) slow -= .25; if (slow > 26 && k > 1){ slow = 0; k = Math.max(1, k - .25); fitCard(c); } raf = requestAnimationFrame(tick);
+    if (dt > .024) slow++; else if (slow > 0) slow -= .25; if (slow > 26 && k > 1){ slow = 0; k = Math.max(1, k - .25); fitCard(c); } raf = (clockT > c.st.end + 3 ? AR.frame : requestAnimationFrame)(tick);      /* the play is over and nobody is there: it rests */
   }
   document.addEventListener("visibilitychange", () => { t0 = 0; if (!document.hidden){ run(); look(); } });
 

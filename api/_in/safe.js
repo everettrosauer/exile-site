@@ -1,0 +1,8 @@
+/* The safety lines on what our server answers itself. vercel.json puts the same ones on every page that is a file; here they go along with the answer, so they are there whatever stands in front of a function.
+   safe(answer, rule): no guessing what a file is, no frame around it, not more than our name for the next site. A page also gets its rule (Content-Security-Policy), a picture or a list needs none.
+   FULL: the real pages (page.js), letter for letter the rule in vercel.json. THIN: the small page a chat app reads (in.js, card.js) has one line of script, one of style and our icon, so nothing else may run in it.
+   tests/invite/safe.mjs watches both. */
+const LINES = {"X-Content-Type-Options":"nosniff", "Referrer-Policy":"strict-origin-when-cross-origin", "X-Frame-Options":"DENY"};
+export const FULL = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vyjgpqpinjgxgyseasdq.supabase.co; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://vyjgpqpinjgxgyseasdq.supabase.co wss://vyjgpqpinjgxgyseasdq.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+export const THIN = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+export const safe = (answer, rule) => { for (const k in LINES) answer.headers.set(k, LINES[k]); if (/^text\/html/.test(answer.headers.get("content-type") || "")) answer.headers.set("Content-Security-Policy", rule); return answer; };

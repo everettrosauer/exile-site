@@ -244,11 +244,14 @@
     for (const [i, x] of l.entries()){ const was = cur; S.p[x.id] = roll(x); if (S.view !== "play" || AR.CALM.matches) continue; cur = B.seed(more); drawStrip(new Set(CF.flatMap(c => cur[c].order.filter((t, k) => k < 7 && was[c].order.indexOf(t) > k)))); if (lap.matches && i % 3 === 0) CF.forEach((_, k) => drawLadder(k)); say(nick(x[S.p[x.id]]) + " beat the " + nick(x[S.p[x.id] === "a" ? "h" : "a"])); AR.snd("tick", {pitch:.8 + i / l.length}); await nap(Math.max(60, 150 - l.length * 2)); }
     flying = false; after(old, "", true); say("Every game is played. These are your 14", "good"); AR.snd("win"); AR.buzz([14, 40, 24]); if (S.view === "play") drawPlay();
   }
+  /* the games are on: who is left. Before that the two with the week off */
+  const still_ = () => { const out = new Set(real.map(x => x.u)), z = real[real.length - 1], won = (real.find(x => x.k === "s") || {}).t; return AR.alive(CF.flatMap(c => cur[c].order.slice(0, 7)).filter(t => !out.has(t)), won, won ? "See you in December." : "The " + nick(z.u) + " are out. The " + nick(z.t) + " play on.", btn("See the bracket", "btn btn--ghost", () => go("bracket"))); };
   function drawPlay(){
+    if (!left().length && real.length){ $("po-strip").hidden = true; document.querySelector(".po-hero .sub").textContent = "Now the games decide."; return AR.fill("po-mid", still_()); }
     const n = todo().length, bar = (...k) => h("div", "po-qc", Object.assign(AR.btnIco("back", "", "btn btn--ghost po-qb", undo), {disabled:!trail.length, ariaLabel:"One back"}), ...k), open = left().length;
-    if (!n){ const one = CF.map(c => cur[c].order[0]); AR.fill("po-mid", h("div", "pan po-set", h("div", "po-set__m", mark(one[0]), STK.trophy(), mark(one[1], true)), el("h2", null, open ? "Your 14 are in" : "The 14 are in"), el("p", "sub", "The " + nick(one[0]) + " and the " + nick(one[1]) + (AR.off("nfl") ? " were the 1 seeds. " + AR.off("nfl") : " get a week off. Everybody else has to fight.")), btn("Play the bracket", "btn is-go btn--loud btn--wide", () => { go("bracket"); watch(); })), open ? bar(btn("Change a game", "btn btn--ghost", () => go("pick")), btn("Start over", "btn btn--ghost", () => { trail = []; front = ""; fill("clear"); drawPlay(); })) : null); return; }
+    if (!n){ const one = CF.map(c => cur[c].order[0]); AR.fill("po-mid", h("div", "pan po-set", h("div", "po-set__m", mark(one[0]), STK.trophy(), mark(one[1], true)), el("h2", null, open ? "Your 14 are in" : "The 14 are in"), el("p", "sub", "The " + nick(one[0]) + " and the " + nick(one[1]) + " get a week off. Everybody else has to fight."), btn("Play the bracket", "btn is-go btn--loud btn--wide", () => { go("bracket"); watch(); })), open ? bar(btn("Change a game", "btn btn--ghost", () => go("pick")), btn("Start over", "btn btn--ghost", () => { trail = []; front = ""; fill("clear"); drawPlay(); })) : null); return; }
     const x = todo().find(q => q.id === front) || ahead_(""), y = ahead_(x.id), box = h("div", "po-qd", y ? ask(y, 1) : null, ask(x, 0)); front = x.id; box.id = "po-qd";
-    AR.fill("po-mid", box, bar(btn("Fill the rest for me", "btn btn--ghost", fillRest), btn("Skip", "btn btn--ghost", () => { if (flying || !y) return; later = later.filter(id => id !== x.id).concat(x.id); front = ""; drawPlay(); })), h("p", "po-qa", btn("All " + open + " games in a list", "po-ql", () => go("pick"))));
+    AR.fill("po-mid", box, bar(btn("Fill the rest for me", "btn btn--ghost", fillRest), btn("Skip", "btn btn--ghost", () => { if (flying || !y) return; later = later.filter(id => id !== x.id).concat(x.id); front = ""; drawPlay(); })), h("p", "po-qa", open > 1 ? btn("All " + open + " games in a list", "po-ql", () => go("pick")) : null));
   }
 
   /* ---------- the duels ---------- */
@@ -348,7 +351,7 @@
   }
   const copy = async () => { try { await navigator.clipboard.writeText(link()); AR.toast("Copied. Send it to the group chat."); } catch (_) { EX.share({text:"My playoffs", url:link()}); } };
   async function share(f){
-    const text = line(f), url = link(), file = poster; try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    const text = line(f), url = link(), file = poster; try { if (file && navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], text:text + "\n" + url, lead:"pic"}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     let im = file; try { im = im || await draw(f); } catch (_) {} if (!im) return EX.share({text, url}); const src = URL.createObjectURL(im), pic = el("img", "po-pic"); pic.src = src; pic.alt = "Your bracket: " + text; const dl = h("a", "btn is-go btn--wide", "Save the picture"); dl.href = src; dl.download = "my-playoffs.png"; const c = AR.btnIco("link", "Copy the link", "btn btn--ghost btn--wide", copy); dl.style.marginTop = c.style.marginTop = "12px"; AR.sheet("Show the group chat", pic, dl, c);
   }
   /* The picture, 1080 by 1350: the whole bracket, the champion in the middle */
@@ -375,6 +378,11 @@
   function mineAgain(){ wipe(); go("play"); }
   function drawGuest(){ const f = {a:tree(guest.seeds[0], guest.b).C.win, b:tree(guest.seeds[1], guest.b).C.win, win:guest.b.s}, who = /s$/i.test(guest.name) ? guest.name + "'" : guest.name + "'s"; AR.fill("po-guest", h("div", "pan po-guest", h("span", null, f.win ? mark(f.win) : STK.trophy()), h("div", null, el("h2", null, who + " playoffs"), el("p", "sub", f.win ? line(f).replace(" You heard it here first.", "") + " Think you know better?" : "Not finished yet. Take it from here.")), h("div", "po-win__a", btn("Start from it", "btn is-go", adopt), btn("Make my own", "btn btn--ghost", mineAgain)))); }
 
+  /* nothing to pick and no seeds to trust: one true sentence and something that can be played today */
+  function rest_(say_, panel){
+    const g = $("po-grid"); halt(); job++; askNo++; lad = []; sims = null; g.classList.remove("is-nba"); g.dataset.view = "pick"; document.body.classList.remove("po-picking"); ["po-strip", "po-live", "po-guest", "po-fine", "po-conf"].forEach(k => { const n = $(k); if (n){ n.hidden = true; if (k === "po-conf") n.style.display = "none"; } }); const t = document.querySelector(".po-tabs"); if (t) t.style.display = "none";
+    document.querySelector(".po-hero .sub").textContent = say_; [0, 1].forEach(k => $("po-l" + k).replaceChildren()); AR.fill("po-mid", panel);
+  }
   /* ---------- basketball: only a look at today ---------- */
   function drawNba(d){
     const C = ["East", "West"], pic = t => mark(t, false, "nba"); by = Object.fromEntries(d.teams.map(t => [t.t, t])); const list = C.map(c => d.teams.filter(t => t.conf === c).sort((a, b) => a.rank - b.rank)), done = d.teams.every(t => t.w + t.l >= 82), none = d.teams.every(t => !(t.w + t.l)); if (done || none) document.querySelector(".po-hero .sub").textContent = done ? "The regular season is over. These are the seeds." : "Nobody has played yet. " + AR.off("nba");
@@ -400,6 +408,9 @@
   async function load(){
     const me = ++trip, g = $("po-grid"); nav(); g.setAttribute("aria-busy", "true"); document.body.classList.toggle("po-nba", lg === "nba"); $("po-fine").hidden = lg === "nba"; document.querySelector(".po-hero .sub").textContent = lg === "nba" ? "The bracket if the season ended today." : "One question at a time. Watch the seeds jump."; clearTimeout(poll);
     try {
+      const md = AR.day().slice(5), soon = lg === "nfl" && !EX.q.get("p") && AR.early();
+      if (soon){ const t = AR.off("nfl") ? await AR.champ() : ""; if (me === trip) rest_("Back in December.", t ? AR.alive([], t, soon + " The race for the playoffs starts in December.") : AR.rested(STK.trophy(), "Too early for the playoffs", soon)); return; }
+      if (lg === "nba" && md > "04-12" && md < "10-15"){ rest_("The regular season is over.", AR.rested(STK.ball("nba"), AR.off("nba") ? "The season is over" : "The games decide now", AR.off("nba") || "The seeds are old news.")); return; }
       if (lg === "nba"){ const d = await AR.api("teams", {league:"nba"}, 6e4); if (me !== trip) return; job++; askNo++; lad = []; sims = null; g.classList.add("is-nba"); g.dataset.view = "seeds"; g.dataset.conf = S.conf; $("po-strip").hidden = $("po-live").hidden = $("po-guest").hidden = true; document.body.classList.remove("po-picking"); halt(); drawNba(d); return; }
       const d = await season(); if (me !== trip) return; take(d); sims = null; makeLadder(0); makeLadder(1); makeStrip(); say(...sayNow);
       const q = EX.q.get("p"); if (q && !guest && !load.seen){ load.seen = true; guest = decode(q, clean(EX.q.get("from")) || "A friend"); if (guest){ S.view = "bracket"; drawGuest(); } } if (!guest) $("po-guest").hidden = true; go(S.view, true); simulate(false); again();

@@ -7,6 +7,7 @@
                             and for a night somebody plays again alone ("again1"): the cards are old ones, so the rule is the ordinary one
      TWIST.first(T, d)      the first night of this week at this table that has the rule. Then the chat gets its line. The page always says it in the small line under the headline, the headline is the punishment
      TWIST.end(T, d, S, me) one sentence for the result, or "". S: what TNB.score gives. me: that one is "you"
+     TWIST.line(T, d)       the rule for the small line under the headline. In the week of the coin with the number so far, from the second night on
      TWIST.count(X, T, d, men)      the rule on a whole table, called by TNB.score and nobody else. What it writes stands above it
      TWIST.WEEKS            all of them in their order, each with from: the Monday it begins
    A twist {id, kind, from, name, line, chat, end, and its rule}
@@ -15,7 +16,7 @@
      line   the rule in one sentence that somebody understands who has never heard of it, small, under the headline
      chat   for the group chat on the first night, 90 letters at most
    Its rule, only what it needs:
-     guest  Penny plays too, however many are in
+     guest  Penny sits there, too, and flips the first three cards on the table. She is outside of the order (coin and lost in TNB.score): she never wins, she is never last, and nobody waits for her. How many lost to her stands on the wall (T.g)
      flip   a miss counts, a hit does not
      times(p, m, men, c)    what a card counts, 1 or 2. p: the pick, m: whose it is, c: the cards of the night in their order
      dark(men, c)           how many doubles somebody may still have face down, as far as the others know. Without it there is no secret about them
@@ -30,15 +31,18 @@
   /* the last night before this one that stands on the wall. Only nights that were over when tonight's cards were laid out (n.t, in minutes): so it is the same one all evening */
   const eve = (T, d) => { const t = T.n[d] ? T.n[d].t * 6e4 : 0; return Object.keys(T.h || {}).filter(q => isDay(q) && (noon(q) + 17 * 36e5 <= t || q < d && T.n[q] && T.n[q].t < T.n[d].t)).sort().pop() || ""; };
 
+  /* "Jake, Cole and Wes", "Jake, Cole and 3 more". You first */
+  const names = L => { const M = L.slice().sort((a, b) => (b === "you") - (a === "you")), n = M.length; return n < 2 ? M[0] || "" : n < 4 ? M.slice(0, -1).join(", ") + " and " + M[n - 1] : M.slice(0, 2).join(", ") + " and " + (n - 2) + " more"; };
+
   /* y(m): the name of somebody, or "you". u: who would have been last with the same picks in any other week, or null when it is the same one */
   const WEEKS = [
-    /* January 4. Nobody has to learn anything: one more at the table, and a chance that nobody has to do it */
-    {id:"penny", kind:"guest", name:"Penny plays too", line:"Penny the coin plays too this week.", chat:"This week Penny plays too. She is a coin. If she is last, nobody does it.",
-      guest:true, end:(S, y, u) => S.in < 2 ? "" : S.last.house ? "A coin saved " + y(u) + "." : y(S.last) + " lost to a coin."},
+    /* January 4. Nobody has to learn anything: one more at the table, and a line that nobody wants to read about themselves. Somebody always wins and somebody always does it. Until January 1 she played for real: "Penny wins with 3 hits" and "Nobody does it" ruined both evenings of a table that tried it */
+    {id:"penny", kind:"guest", name:"Penny plays too", line:"Penny the coin plays too this week. Don't lose to a coin.", chat:"This week Penny plays too. She is a coin. Don't lose to a coin.",
+      guest:true, end:(S, y) => !S.coin ? "" : S.lost.length ? (S.in > 2 && S.lost.length === S.in ? "everybody" : names(S.men.filter(m => S.lost.includes(m.k)).map(y))) + " lost to a coin." : S.coin.left ? "" /* one of hers is still out, nobody waits for it */ : "Nobody lost to a coin. She is not angry."},
     /* January 11, the wild card games. The last card on the table, by its place and not by the clock: it belongs to the games that start last, and a game that is moved takes the double along */
     {id:"wild", kind:"double", name:"Wild card week", line:"This week the card with the \u00d72 counts double.", chat:"This week one card counts double. Try not to fight over it.",
       times:(p, m, men, c) => card(p) === end_(c) ? 2 : 1, dark:(men, c) => men.some(m => m.picks.some(p => card(p) === end_(c) && seen(p))) ? 0 : 1, two:c => [end_(c)],
-      end:(S, y, u) => { const p = S.last.picks.find(p => p.n === 2); return u ? "Without the wild card it would be " + y(u) + "." : !p ? y(S.last) + " did not take the wild card." : p.res ? "Not even the wild card could save " + y(S.last) + "." : "The wild card let " + y(S.last) + " down."; }},
+      end:(S, y, u) => { const p = S.last.picks.find(p => p.n === 2); return u ? "Without the \u00d72 it would be " + y(u) + "." : !p ? y(S.last) + " left the \u00d72 on the table." : p.res ? "Not even the \u00d72 could save " + y(S.last) + "." : "The \u00d72 let " + y(S.last) + " down."; }},
     /* January 18. The same night upside down, for everybody who never gets one right */
     {id:"wrong", kind:"mirror", name:"Wrong is right", line:"This week misses win, so pick 3 that fail.", chat:"This week wrong is right. Pick 3 that fail. Bad week to know ball.",
       flip:true, end:(S, y) => y(S.last) + " knew too much."},
@@ -62,7 +66,7 @@
       back:true, end:(S, y, u) => { const m = S.men.find(m => m.picks.some(p => p.n === 2 && p.res === 1)); return u ? "Any other week it would be " + y(u) + "." : m ? y(m) + " missed and came back." : "Nobody came back tonight."; }}
   ].map((X, i) => X && Object.assign({from:new Date(noon(FROM) + i * 7 * DAY).toISOString().slice(0, 10)}, X));
 
-  /* been: this table had a real night before this one, somebody picked three or it hangs on the wall. The very first night of a table has the plain rules: nobody learns two things at once, and with two friends nobody is saved by a coin they have never heard of */
+  /* been: this table had a real night before this one, somebody picked three or it hangs on the wall. The very first night of a table has the plain rules: nobody learns two things at once */
   const nights = T => [...new Set([...Object.keys(T.h || {}).filter(isDay), ...Object.keys(T.n || {}).filter(q => !T.n[q].o && Object.keys(T.n[q].p || {}).length)])], been = (T, d) => nights(T).some(q => q < d);
   const of = d => WEEKS[week(d)] || null, at = (T, d) => !T || T.id === "again1" || ((T.n || {})[d] || {}).o || !been(T, d) ? null : of(d);
   const first = (T, d) => !!T && !!at(T, d) && !nights(T).some(q => q < d && week(q) === week(d) && at(T, q));
@@ -95,6 +99,10 @@
   const usual = (X, S) => { const hits = m => m.picks.reduce((n, p) => n + (p.res === null ? 0 : X.flip ? 1 - p.res : p.res), 0), far = m => X.flip ? -m.far : m.far; return S.men.filter(m => !m.house || S.in < 2).sort((a, b) => hits(b) - hits(a) || far(b) - far(a) || a.t - b.t || (a.k < b.k ? -1 : 1)).pop(); };
   const end = (T, d, S, me) => { const X = at(T, d); if (!X || !S || !S.over || !S.last) return ""; const u = usual(X, S), t = X.end(S, m => m.k === me ? "you" : m.n, u && u.k !== S.last.k ? u : null, d); return t.charAt(0).toUpperCase() + t.slice(1); };
 
-  const TWIST = {WEEKS, of, at, first, end, count, eve};
+  /* how the coin does in this week at this table, before the night d: {won, of}, or null. Every night that is over left two numbers on the wall (T.g, TNB.ended), so it is the same on every phone */
+  const tally = (T, d) => { const X = at(T, d), G = T && T.g || {}, L = X && X.guest ? Object.keys(G).filter(q => isDay(q) && q < d && week(q) === week(d)).map(q => G[q]) : []; return L.length ? {won:L.reduce((n, x) => n + x[0], 0), of:L.reduce((n, x) => n + x[1], 0)} : null; };
+  const line = (T, d) => { const X = at(T, d), n = tally(T, d); return !X ? "" : !n ? X.line : n.won ? "Penny beat " + n.won + " of " + n.of + " so far. Don't lose to a coin." : "Penny beat nobody so far. Don't be the first."; };
+
+  const TWIST = {WEEKS, of, at, first, end, count, eve, line, tally};
   if (typeof module !== "undefined" && module.exports) module.exports = TWIST; else root.TWIST = TWIST;
 })(typeof globalThis !== "undefined" ? globalThis : this);

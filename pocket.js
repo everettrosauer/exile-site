@@ -240,25 +240,20 @@
   };
   /* The flame somebody shares with a friend (/flame): "strip" goes under a result, "row" on the front page and on /me. null when no fire burns on this phone, then nothing is loaded */
   AR.flame = kind => { const s = AR.store.get("flame"); if (!s || !s.F || !Object.values(s.F).some(x => x && x.me)) return null; const at = AR.h("div", "flp-at"), go = () => window.FLP ? FLP[kind](at) : at.remove(); at.style.cssText = "grid-column:1/-1;min-height:76px"; if (window.FLP) go(); else { const n = EX.el("script"); n.src = "/flame-strip.js"; n.onload = go; n.onerror = () => at.remove(); document.head.append(n); } return at; };
-  /* What a daily game shows when it is over: xp counting up, a level bar, new badges. r: the answer of "score". Hand the node to the result screen. */
+  /* What a daily game shows when it is over: ONE line. What it was worth, the one thing that is new (a level, else a badge, else the boost of the next slip), and the way to the next game: today.js hands that over with AR.goes({text, href} or {text, click}).
+     Everything else has its own place: the battery on /slips, the division on /ranks, the fire on /me. Only friends stay: who shares a fire or sits at a table of /seven sees one row about them. r: the answer of "score". Hand the node to the result screen. */
+  let goes = null; const put = at => { const a = !goes ? null : goes.href ? Object.assign(AR.h("a", "linkbtn", goes.text), {href:goes.href}) : AR.btn(goes.text, "linkbtn", goes.click); at.replaceChildren(...(a ? [a] : [])); };
+  AR.goes = g => { goes = g || null; document.querySelectorAll(".prize__go").forEach(put); };
   AR.prize = r => {
-    const {h, el} = {h:AR.h, el:EX.el}, l = r.level, to = l.next ? (r.xp - l.at) / (l.next - l.at) : 1, was = l.next ? Math.max(0, (r.xp - (r.gained || 0) - l.at) / (l.next - l.at)) : 1, bar = h("span", "meter", el("i")), n = el("b", "n"), box = h("div", "prize pan");
-    bar.style.setProperty("--v", was * 100 + "%"); const pic = h("span", "prize__l", window.STK ? STK.level(l.n) : null);
-    box.append(pic, h("div", "prize__t", h("div", "prize__h", el("strong", null, l.name), h("span", "prize__x", n, " xp")), bar, el("small", null, l.next ? AR.num(l.next - r.xp) + " xp to " + LEVELS[l.n][0] : "The top. Nothing above this.")));
-    if (r.flame && r.flame.days) box.append(h("span", "prize__f", window.STK ? STK.flame(r.flame.days) : null, el("small", null, AR.plural(r.flame.days, "day"))));
-    n.textContent = r.gained ? "+0" : AR.num(r.xp); if (!r.gained) bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); else setTimeout(() => { bar.style.setProperty("--v", Math.min(1, to) * 100 + "%"); AR.roll(n, 0, r.gained || 0, v => "+" + Math.round(v)); }, 250);
-    if (r.badges && r.badges.length) box.append(h("div", "prize__b", ...r.badges.map(b => h("span", null, window.STK ? STK.badge(b.k, true) : null, h("span", null, el("b", null, b.name), el("small", null, b.text))))));
-    /* the battery of the boost: this game may have filled a cell, and the one that charged it gets a big moment, once a day (boost.js). Nothing to say, no row: a fourth game, or an older server */
-    const c = r.boost; if (c && c.done <= c.need && (c.done < c.need || c.have)){
-      const at = h("div"), go = () => { const n = window.BST && BST.row(c, {where:"prize"}); if (!n) return at.remove(); at.append(n); if (c.have) setTimeout(() => { if (box.isConnected && !AR.open() && !AR.busy) BST.full(c); }, 1600); };
-      at.style.cssText = "grid-column:1/-1;min-height:76px"; box.append(at); if (window.BST) go(); else { const s = el("script"); s.src = "/boost.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); }
-    }
+    const {h, el} = {h:AR.h, el:EX.el}, l = r.level || {}, won = r.gained || 0, B = r.badges || [], c = r.boost, n = el("b", "n", won ? "+0" : AR.num(r.xp)), at = h("span", "prize__go"), box = h("div", "prize");
+    const more = won && l.n > 1 && r.xp - won < l.at ? "New level: " + l.name + "." : B.length ? "New badge: " + B[0].name + "." : c && c.have && c.done >= c.need ? "Your next slip is boosted." : "";
+    box.append(h("p", "prize__t", h("span", "prize__x", n, " xp"), more ? " " : null, more ? el("span", "prize__m", more) : null), at); put(at); if (won) setTimeout(() => AR.roll(n, 0, won, v => "+" + Math.round(v)), 250);
     /* somebody who shares a fire with a friend: is it safe for today (flame-strip.js) */
     const fire = SEVEN.includes(location.pathname.slice(1)) && AR.flame("strip"); if (fire) box.append(fire);
     /* somebody who sits at a table of /seven sees how it looks there now (seven-strip.js) */
     const seat = AR.store.get("seven"); if (SEVEN.includes(location.pathname.slice(1)) && seat && seat.T && Object.values(seat.T).some(x => x && x.me)){ const at = h("div"), go = () => { if (window.S7P) S7P.strip(at); }; at.style.cssText = "grid-column:1/-1;min-height:70px"; box.append(at); if (window.S7P) go(); else { const s = el("script"); s.src = "/seven-strip.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
-    /* everybody else sees who they just passed in their division (climb.js). Never both strips, so the result stays in sight */
-    else if (!fire) { const at = h("div"), go = () => { if (window.CLB) CLB.strip(at, r); else at.remove(); }; at.style.cssText = "grid-column:1/-1;min-height:70.5px"; box.append(at); if (window.CLB) go(); else { const s = el("script"); s.src = "/climb.js"; s.onload = go; s.onerror = () => at.remove(); document.head.append(s); } }
+    /* the xp also count in the division (climb.js writes them down), /ranks says what they did */
+    else if (!fire) { const go = () => { if (window.CLB) CLB.sync({xp:r.xp}).catch(() => {}); }; if (window.CLB) go(); else { const s = el("script"); s.src = "/climb.js"; s.onload = go; document.head.append(s); } }
     return box;
   };
 })();

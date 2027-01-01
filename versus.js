@@ -40,7 +40,6 @@
   const paint = (n, T) => T.forEach((t, i) => Object.entries({"":t.c, h:t.hi, l:t.lo, r:t.rib, i:t.ink, t:t.top, f:t.foot, s:t.shade}).forEach(([k, v]) => n.style.setProperty("--" + "ab"[i] + k, v)));
 
   /* ---------- drawings of the ring ---------- */
-  const NAVY = "#05150e", line_ = 'stroke="' + NAVY + '" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"';
   const pow = w => el("span", "fx-pow", w);      /* right or wrong about a round, on a small plate */
   const VSART = '<circle class="fx-vs__s" cx="100" cy="100" r="76" fill="#fbf6eb"/><circle cx="100" cy="100" r="73" fill="#10261d"/>';
   const vs = () => { const s = svg("0 0 200 200", "fx-vs__a", VSART), t = document.createElementNS(NS, "text"); Object.entries({x:100, y:128, "text-anchor":"middle"}).forEach(([k, v]) => t.setAttribute(k, v)); t.textContent = "or"; s.append(t); return s; };

@@ -16,19 +16,15 @@
   const up = (b, n) => (b && b.pays && b.pays[n]) || (AR.UPS || UPS)[n], was = n => (AR.PAYS || OLD)[n], until = b => AR.time((b && b.until) || AR.nextDay());
   let css = false; { const c = el("link"); c.rel = "stylesheet"; c.href = "/boost.css"; c.onload = c.onerror = () => { css = true; document.querySelectorAll(".btr.is-wait").forEach(n => { n.classList.remove("is-wait"); n.removeAttribute("style"); }); }; document.head.append(c); }
 
-  /* ---------- the drawing. Like the stickers: an ice line, a navy line, thick glossy shapes, the light from the top left. The colors come along in every one of them, so it can also go on a picture ---------- */
-  const NAVY = "#0b1d15", ICE = "#eee8da"; let id = 0;
+  /* ---------- the drawing. Like every picture of the site: one shape three times (STK.show.it), a light edge up left, a dark side down right, no outline. The colors come along in every one of them, so it can also go on a picture ---------- */
+  const {it} = STK.show, bx = STK.kit.box;
   const svg = (box, inner, cls) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", box); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false"); s.setAttribute("class", cls); s.innerHTML = inner; return s; };
-  const fade = (k, l) => `<linearGradient id="${k}" x1=".2" y1="0" x2=".5" y2="1">${l.map(([c, o]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient>`;
-  const GOLD = [["#f9e6c8", 0], ["#f0c988", .4], ["#d6ab60", 1]], SHELL = [["#fbf6eb", 0], ["#d7d1c3", .5], ["#83a193", 1]], WELL = [["#061911", 0], ["#173528", 1]];
-  const ZAP = "M43 5 11 45Q9 48 13 48H29L20 73Q18 80 24 75L56 34Q59 30 54 30H37L48 8Q50 0 43 5Z";
-  const zap = (k, cut) => (cut ? `<path d="${ZAP}" fill="none" stroke="none" stroke-width="13" stroke-linejoin="round"/>` : "") + `<path d="${ZAP}" fill="${NAVY}" stroke="${NAVY}" stroke-width="4.8" stroke-linejoin="round"/><path d="${ZAP}" fill="url(#${k})"/><path d="M41 11 17 42.500" fill="none" stroke="#fbf6eb" stroke-width="3.600" stroke-linecap="round" opacity=".95"/>`;
-  const bolt = () => { const k = "btr" + ++id; return svg("-7 -7 79 95", `<defs>${fade(k, GOLD)}</defs>${zap(k, true)}`, "btrz"); };
+  const ZAP = "M43 5 11 45Q9 48 13 48H29L20 73Q18 80 24 75L56 34Q59 30 54 30H37L48 8Q50 0 43 5Z", bolt = () => svg("-7 -7 79 95", it(ZAP, "brass", 1.1), "btrz");
   function cell(n, of, o){
-    of = of || 3; o = o || {}; n = Math.max(0, Math.min(of, Number(n) || 0)); const k = "btr" + ++id, full = n >= of, gap = 4, w = (84 - gap * (of - 1)) / of, S = o.small, body = '<rect x="9" y="17" width="104" height="58" rx="17"/><rect x="110" y="34" width="15" height="24" rx="6"/>';
-    const one = i => { const x = +(19 + i * (w + gap)).toFixed(2), on = i < n, r = `<rect x="${x}" y="28" width="${w.toFixed(2)}" height="36" rx="6.500"`, none = `${r} fill="#426b59" opacity=".62"/>`, g = (on ? `${r} fill="url(#${k}g)"/>` : none) + (S ? "" : on ? `<rect x="${x + 4}" y="32" width="${(w - 8).toFixed(2)}" height="7" rx="3.500" fill="#fbf6eb" opacity=".78"/><rect x="${x + 3}" y="57" width="${(w - 6).toFixed(2)}" height="4" rx="2" fill="#977437" opacity=".45"/>` : ""); return on ? `${o.fresh && i === n - 1 ? none : ""}<g class="btrc__on${o.fresh && i === n - 1 ? " is-new" : ""}">${g}</g>` : g; };
-    const shell = `<defs>${fade(k + "g", GOLD)}${fade(k + "s", SHELL)}${fade(k + "w", WELL)}${full ? fade(k + "z", [["#fbf6eb", 0], ["#e9e3d5", .5], ["#99b5a7", 1]]) : ""}</defs>` + (S ? "" : `<ellipse cx="64" cy="85" rx="50" ry="5" fill="#020d07" opacity=".4"/><g fill="${ICE}" stroke="none" stroke-width="12" stroke-linejoin="round">${body}</g>`) + `<g fill="${NAVY}" stroke="${NAVY}" stroke-width="${S ? 9 : 7}" stroke-linejoin="round">${body}</g><rect x="110" y="34" width="15" height="24" rx="6" fill="url(#${k}s)"/><rect x="9" y="17" width="104" height="58" rx="17" fill="url(#${k}s)"/><rect x="14.500" y="23" width="93" height="46" rx="11.500" fill="url(#${k}w)"/>`;
-    return svg("0 0 134 92", shell + Array.from({length:of}, (_, i) => one(i)).join("") + (S ? "" : '<path d="M24 20.500H70" stroke="#fbf6eb" stroke-width="3" stroke-linecap="round" opacity=".95"/>') + (full ? `<g class="btrc__z${o.fresh ? " is-new" : ""}"><g transform="translate(29 3) scale(1.03)">${zap(k + "z", !S)}</g></g>` : ""), "btrc" + (S ? " btrc--s" : ""));
+    of = of || 3; o = o || {}; n = Math.max(0, Math.min(of, Number(n) || 0)); const gap = 4, w = (80 - gap * (of - 1)) / of, late = i => o.fresh && i === n - 1, one = i => bx(21 + i * (w + gap), 29, w, 34, 5), none = i => `<path d="${one(i)}" fill="#2f6049" opacity=".6"/>`;
+    return svg("0 0 134 92", it(bx(104, 34, 21, 24, 5), "brass", .8) + it(bx(9, 17, 104, 58, 15), n < of ? "cream" : "brass", .8) + `<path d="${bx(16, 24, 90, 44, 9)}" fill="#12291f"/>`
+      + Array.from({length:of}, (_, i) => i < n ? (late(i) ? none(i) : "") + `<g class="btrc__on${late(i) ? " is-new" : ""}">${it(one(i), "brass", .5)}</g>` : none(i)).join("")
+      + (n >= of ? `<g class="btrc__z${o.fresh ? " is-new" : ""}"><g transform="translate(29 3) scale(1.03)">${it(ZAP, "cream")}</g></g>` : ""), "btrc" + (o.small ? " btrc--s" : ""));
   }
 
   /* ---------- which one is next ---------- */

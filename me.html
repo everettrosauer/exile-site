@@ -11,7 +11,7 @@
 <meta property="og:title" content="Come see my trophy room.">
 <meta property="og:description" content="Levels, badges, streaks and records from every Exile game. Some of it was luck. Nobody has to know.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/me.jpg?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og/me.jpg?v=4">
 <meta property="og:image:alt" content="Shelves full of badges and trophies, next to the words My trophy room.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -31,6 +31,7 @@
 <link rel="preconnect" href="https://vyjgpqpinjgxgyseasdq.supabase.co" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/arena.css">
+<link rel="stylesheet" href="/plate.css">
 <link rel="stylesheet" href="/me.css">
 </head>
 <body class="ar">
@@ -61,17 +62,25 @@
   <div class="mm">
     <div class="mm__a">
       <section class="stage" id="m-stage" aria-label="You">
-        <div class="mc__top"><b aria-hidden="true">Exile</b><span id="m-top"></span></div>
-        <div class="mc__me"><div class="stage__guy" id="m-guy"><span class="skel stage__skel"></span></div><div class="mc__t"><div class="stage__name"><h1 id="m-name" class="big" style="--em:3.65">Player one</h1></div><p class="mc__s" id="m-since">New here today</p><div class="mc__d" id="m-dress"></div></div></div>
-        <div id="m-talk"><p class="say">&nbsp;</p><a class="btn btn--wide is-go nav-tn" href="/tonight">Play it tonight</a></div>
-        <ul class="mc__n" id="m-nums"><li><b>0</b><small>days in a row</small></li><li><b>0</b><small>badges</small></li><li><b>0</b><small>wins</small></li></ul>
-        <div class="mc__g" id="m-mine"></div><script>/* as many rows as last time: a debt, and the people they play with (me.js) */try{var R=+JSON.parse(localStorage.getItem("exile_me_rows")||"0");if(R>1&&R<6)document.getElementById("m-mine").style.minHeight=65*R+"px"}catch(e){}</script>
-        <div class="stage__lv" id="m-lv"></div>
+        <div class="stage__name"><h1 id="m-name" class="big" style="--em:3.65">Player one</h1></div>
+        <div class="mc__s"><span id="m-since">New here today</span><span id="m-dress"></span></div>
+        <div class="hall">
+          <div class="stage__guy" id="m-guy"><span class="stage__skel"></span></div>
+          <div class="hall__d"><svg class="hall__b" viewBox="0 0 48 40" aria-hidden="true"><path fill="#f8e9bf" d="M19.6 1.1L24.6 1.1L24.6 10.1L19.6 10.1Z"/><path fill="#7a582b" d="M21.5 3L26.5 3L26.5 12L21.5 12Z"/><path fill="#d0a860" d="M20.2 1.7L25.2 1.7L25.2 10.7L20.2 10.7Z"/><path fill="#f8e9bf" d="M16.6 2.6C16.6 0.9 19.1 -0.4 22.1 -0.4C25.1 -0.4 27.6 0.9 27.6 2.6C27.6 4.3 25.1 5.6 22.1 5.6C19.1 5.6 16.6 4.3 16.6 2.6Z"/><path fill="#7a582b" d="M18.5 4.5C18.5 2.8 21 1.5 24 1.5C27 1.5 29.5 2.8 29.5 4.5C29.5 6.2 27 7.5 24 7.5C21 7.5 18.5 6.2 18.5 4.5Z"/><path fill="#d0a860" d="M17.2 3.2C17.2 1.5 19.7 0.2 22.7 0.2C25.7 0.2 28.2 1.5 28.2 3.2C28.2 4.9 25.7 6.2 22.7 6.2C19.7 6.2 17.2 4.9 17.2 3.2Z"/><path fill="#f8e9bf" d="M3.6 29.6C3.6 16.6 11.6 8.6 21.6 8.6C31.6 8.6 39.6 16.6 39.6 29.6Z"/><path fill="#7a582b" d="M6 32C6 19 14 11 24 11C34 11 42 19 42 32Z"/><path fill="#d0a860" d="M4.4 30.4C4.4 17.4 12.4 9.4 22.4 9.4C32.4 9.4 40.4 17.4 40.4 30.4Z"/><path fill="#4a6a5a" d="M0.8 29.8L42.8 29.8L42.8 35.8L0.8 35.8Z"/><path fill="#0d1c15" d="M3 32L45 32L45 38L3 38Z"/><path fill="#1c3329" d="M1.6 30.6L43.6 30.6L43.6 36.6L1.6 36.6Z"/></svg><svg class="hall__l" viewBox="0 0 92 92" aria-hidden="true"><path fill="#f8e9bf" d="M24.6 82.6C24.6 79.6 33.1 77.1 43.6 77.1C54.1 77.1 62.6 79.6 62.6 82.6C62.6 85.6 54.1 88.1 43.6 88.1C33.1 88.1 24.6 85.6 24.6 82.6Z"/><path fill="#7a582b" d="M27 85C27 82 35.5 79.5 46 79.5C56.5 79.5 65 82 65 85C65 88 56.5 90.5 46 90.5C35.5 90.5 27 88 27 85Z"/><path fill="#d0a860" d="M25.4 83.4C25.4 80.4 33.9 77.9 44.4 77.9C54.9 77.9 63.4 80.4 63.4 83.4C63.4 86.4 54.9 88.9 44.4 88.9C33.9 88.9 25.4 86.4 25.4 83.4Z"/><path fill="#f8e9bf" d="M41.8 27.8L46.8 27.8L46.8 81.8L41.8 81.8Z"/><path fill="#7a582b" d="M44 30L49 30L49 84L44 84Z"/><path fill="#d0a860" d="M42.6 28.6L47.6 28.6L47.6 82.6L42.6 82.6Z"/><path fill="#86b39c" d="M4.9 32.9C4.9 14.9 18.9 5.9 42.9 5.9C66.9 5.9 80.9 14.9 80.9 32.9Z"/><path fill="#17392b" d="M8 36C8 18 22 9 46 9C70 9 84 18 84 36Z"/><path fill="#2f6049" d="M5.9 33.9C5.9 15.9 19.9 6.9 43.9 6.9C67.9 6.9 81.9 15.9 81.9 33.9Z"/><path fill="#f8e9bf" d="M4.1 32.1L84.1 32.1L84.1 37.1L4.1 37.1Z"/><path fill="#7a582b" d="M6 34L86 34L86 39L6 39Z"/><path fill="#d0a860" d="M4.7 32.7L84.7 32.7L84.7 37.7L4.7 37.7Z"/><path fill="#f8e9bf" d="M41.6 1.1L47.6 1.1L47.6 8.1L41.6 8.1Z"/><path fill="#7a582b" d="M43.5 3L49.5 3L49.5 10L43.5 10Z"/><path fill="#d0a860" d="M42.2 1.7L48.2 1.7L48.2 8.7L42.2 8.7Z"/><path d="M70 40L70 54" stroke="#d0a860" stroke-width="1.2"/><path fill="#f8e9bf" d="M66.7 54.8C66.7 53.1 67.9 51.8 69.3 51.8C70.7 51.8 71.9 53.1 71.9 54.8C71.9 56.5 70.7 57.8 69.3 57.8C67.9 57.8 66.7 56.5 66.7 54.8Z"/><path fill="#7a582b" d="M67.9 56C67.9 54.3 69.1 53 70.5 53C71.9 53 73.1 54.3 73.1 56C73.1 57.7 71.9 59 70.5 59C69.1 59 67.9 57.7 67.9 56Z"/><path fill="#d0a860" d="M67.1 55.2C67.1 53.5 68.3 52.2 69.7 52.2C71.1 52.2 72.3 53.5 72.3 55.2C72.3 56.9 71.1 58.2 69.7 58.2C68.3 58.2 67.1 56.9 67.1 55.2Z"/></svg><div class="hall__p" id="m-plate"><span class="plt is-no"><span class="plt__n">No plate yet</span><span class="plt__l">Win a night. It goes here.</span></span></div></div>
+        </div>
+        <div id="m-talk"><p class="say"><b>&nbsp;</b></p><a class="btn btn--wide is-go nav-tn" href="/tonight">Play it tonight</a></div>
+        <div class="mc__p">
+          <ul class="mc__n" id="m-nums"><li><b>0</b><small>days in a row</small></li><li><b>0</b><small>badges</small></li><li><b>0</b><small>wins</small></li></ul>
+          <div class="mc__g" id="m-mine"></div><script>/* as many rows as last time: a debt, and the people they play with (me.js) */try{var R=+JSON.parse(localStorage.getItem("exile_me_rows")||"0");if(R>1&&R<6)document.getElementById("m-mine").style.minHeight=65*R+"px"}catch(e){}</script>
+          <div class="stage__lv" id="m-lv"></div>
+          <div class="mc__c" id="m-top"></div>
+        </div>
       </section>
       <section id="m-keep" hidden></section>
     </div>
     <div class="mm__b">
       <div class="mm__n"><div id="m-day"><div class="skel day__skel"></div></div><section id="m-new" aria-label="New"></section><section id="m-race" aria-label="This week" hidden></section></div>
+      <section id="m-plates" hidden></section>
       <section id="m-grp" aria-labelledby="m-h3" hidden><div class="hd"><h2 id="m-h3">Your groups</h2></div><div id="m-groups"></div></section>
       <section class="flm" id="m-flame" aria-label="Your flame" hidden></section>
       <section id="m-none" hidden><div class="hd"><h2>Your locker</h2></div><p class="mm__p">Win something and it hangs here.</p></section>
@@ -105,7 +114,8 @@
 <script defer src="/qr.js"></script>
 <script defer src="/remind.js"></script>
 <script defer src="/me-brain.js"></script>
-<script>/* who they play with (people.js), only for a phone that has played a game between friends */try{if(["tonight","legs","vote","imposter","bookie","party","capsules","draft_crew","squares","wheel"].some(function(k){return localStorage.getItem("exile_"+k)}))document.write('<script defer src="/people.js"><\/script>')}catch(e){}</script>
+<script defer src="/plate.js"></script>
+<script>/* who they play with (people.js), only for a phone that has played a game between friends */try{if(["tonight","legs","vote","imposter","bookie","party","capsules","draft_crew","squares","wheel"].some(function(k){return localStorage.getItem("exile_"+k)}))document.write('<script defer src="/people.js"><\/script>');if(localStorage.getItem("exile_tonight"))document.write('<script defer src="/tonight-door.js"><\/script>')}catch(e){}</script>
 <script defer src="/me.js"></script>
 </body>
 </html>

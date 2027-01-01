@@ -8,17 +8,17 @@
 .hu[data-g="nba"] .hu__play::before{background:radial-gradient(circle at 50% 0,transparent 31%,rgba(196,189,172,0.18) 31.300% 32%,transparent 32.300% 55%,rgba(196,189,172,0.14) 55.300% 56%,transparent 56.300%)}
 .hu__grid{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 7px}
 /* a tile */
-.ht{--up:0px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:91px;min-width:0;padding:0 4px 7px;border:0;border-radius:14px;color:#fdf6e6;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(90% 62% at 50% 22%,color-mix(in srgb,var(--g,#a9a292) 50%,transparent),transparent 76%),linear-gradient(180deg,color-mix(in srgb,var(--c1,#243a30) 74%,#27523f) 0,#1e342a 58%,#192f25 100%);box-shadow:inset 0 0 0 1px rgba(210,203,187,0.3),0 11px 14px -6px rgba(0,5,2,0.48);transition:transform .16s var(--spring),box-shadow .12s,background .12s,color .12s}
+.ht{--up:0px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:91px;min-width:0;padding:0 4px 7px;border:0;border-radius:14px;color:#fdf6e6;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;background:radial-gradient(90% 62% at 50% 22%,color-mix(in srgb,var(--g,#a9a292) 50%,transparent),transparent 76%),linear-gradient(180deg,color-mix(in srgb,var(--c1,#243a30) 74%,#27523f) 0,#1e342a 58%,#192f25 100%);box-shadow:var(--ring),0 11px 14px -6px rgba(0,5,2,0.48);transition:transform .16s var(--spring),box-shadow .12s,background .12s,color .12s}
 .ht.skel{box-shadow:var(--ring);cursor:default;background:linear-gradient(90deg,rgba(250,243,226,0.06),rgba(250,243,226,0.14),rgba(250,243,226,0.06));background-size:200% 100%}
 .ht__j{display:block;width:min(66px,86%);margin:0 0 2px;transition:transform .22s var(--spring)} .ht__j .art{width:100%;height:auto;filter:drop-shadow(0 5px 5px rgba(0,5,2,0.3))}
 .ht__n{display:grid;align-content:center;justify-items:center;width:100%;min-height:22px;container-type:inline-size;font:700 1rem/.95 var(--disp);text-transform:none;letter-spacing:0} .ht__n .big{--fs:1.080rem;--fit:98cqw;font-weight:900}
-.ht:active{transform:translateY(var(--up));box-shadow:inset 0 0 0 1px rgba(210,203,187,0.3),0 0 0 rgba(0,5,2,0.6)}
+.ht:active{transform:translateY(var(--up));box-shadow:var(--ring),0 0 0 rgba(0,5,2,0.6)}
 .ht.is-on{transform:translateY(-6px);background:var(--felt);color:#fdf6e6;box-shadow:var(--picked)} .ht.is-on .ht__j{transform:translateY(-3px) scale(1.080)}
 @media (hover:hover) and (pointer:fine){.ht:not(.is-on):not(.skel):hover{transform:translateY(-3px);filter:brightness(1.100)} .ht:hover .ht__j{transform:translateY(-2px) scale(1.060)}}
 /* a name in two rows gets its room from the shirt, not on top of it */
 .ht:has(.is-two) .ht__j{width:min(50px,68%)} .hu .big.is-slim{--fit:104cqw;letter-spacing:-.02em} .hu :is(.ht__n,.hb__n):has(.is-slim){width:calc(100% + 6px);margin:0 -3px}
 /* a solved group */
-.hb{position:relative;grid-column:1/-1;display:grid;gap:4px;padding:9px 10px 8px;border-radius:15px;color:#fdf6e6;background:linear-gradient(180deg,var(--q),var(--q2));box-shadow:inset 0 0 0 1px rgba(250,243,226,0.4),0 14px 20px -12px rgba(0,5,2,0.54)}
+.hb{position:relative;grid-column:1/-1;display:grid;gap:4px;padding:9px 10px 8px;border-radius:15px;color:#fdf6e6;background:linear-gradient(180deg,var(--q),var(--q2));box-shadow:var(--ring),0 14px 20px -12px rgba(0,5,2,0.54)}
 .hb--g{--q:#347764;--q2:#204c40} .hb--b{--q:#27523f;--q2:#23392f} .hb--p{--q:#27523f;--q2:#20362c} .hb--y{--q:#dbbb80;--q2:#bd9853;color:#342714}
 .hb__h{display:flex;align-items:center;gap:8px;min-width:0} .hb__h strong{flex:1;min-width:0;font:700 1.180rem/1 var(--disp);text-transform:none;text-wrap:balance} .hb__h small{flex:none;padding:5px 9px;border-radius:999px;background:rgba(11,33,24,0.34);font:700 .75rem/1 var(--ui);color:#fdf6e6} .hb--y .hb__h small{background:rgba(52,39,20,0.86)}
 .hb__m{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px} .hb__p{display:grid;justify-items:center;min-width:0} .hb__j{position:relative;display:block;width:48px} .hb__j .art{width:100%;height:auto;filter:drop-shadow(0 4px 4px rgba(0,5,2,0.24))}
@@ -79,9 +79,9 @@
 :root{--h1s:var(--h1l)}
 
 /* ================= the clubhouse (LAW2) ================= */
-.hu .hero__tags{display:none} .hu .hero .sub{font-size:1rem;color:#d8d0bd} .hu__play{margin-inline:0;background:#173026;box-shadow:inset 0 0 0 1px rgba(243,236,218,.12)} .hu__play::before,.hu[data-g="nba"] .hu__play::before{content:none}
+.hu .hero__tags{display:none} .hu .hero .sub{font-size:1rem;color:#d8d0bd} .hu__play{margin-inline:0;background:#173026;box-shadow:var(--ring)} .hu__play::before,.hu[data-g="nba"] .hu__play::before{content:none}
 /* felt tiles, the colors of the club stay on the shirt */
-.ht:not(.skel){background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--c1,#243a30) 35%,transparent),transparent 76%),#1f3d31;box-shadow:inset 0 0 0 1px rgba(243,236,218,.14)} .ht.ht.is-on{background:#27523f;box-shadow:inset 0 0 0 2px #d8b779;transform:translateY(-3px)} .ht.is-on .ht__j{transform:none} @media (hover:hover) and (pointer:fine){.ht:not(.is-on):not(.skel):hover{transform:none;filter:none;background:#2f6049} .ht:hover .ht__j{transform:none}}
+.ht:not(.skel){background:radial-gradient(80% 60% at 50% 30%,color-mix(in srgb,var(--c1,#243a30) 35%,transparent),transparent 76%),#1f3d31;box-shadow:var(--ring)} .ht.ht.is-on{background:#27523f;box-shadow:inset 0 0 0 2px #d8b779;transform:translateY(-3px)} .ht.is-on .ht__j{transform:none} @media (hover:hover) and (pointer:fine){.ht:not(.is-on):not(.skel):hover{transform:none;filter:none;background:#2f6049} .ht:hover .ht__j{transform:none}}
 /* what the board says stands straight in the row under it */
 .hu__foot{position:relative} .hu__pop,.hu__pop.is-hit{top:2px;left:0;right:0;z-index:9;display:grid;place-items:center;min-height:44px;margin:0;padding:8px 14px;border-radius:12px;font-size:1.2rem;transform:none;transition:opacity .12s} .hu__pop.is-up{transform:none;transition:opacity .12s} .hu__pop.is-miss{background:#6e2a1e;box-shadow:none} .hu__pop.is-hit{background:#27523f;color:#fdf6e6;box-shadow:inset 0 0 0 1.5px #8bdbb1}
 .ar .hu__go .btn--loud.is-go{font-size:1.24rem;animation:none} .hu__coach{font-weight:500} .hu__coach .ico{display:none}

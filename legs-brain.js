@@ -259,7 +259,7 @@
       legs.push({k, g, t:k === "o" ? "" : t, o:k === "o" ? a + "@" + t : "", no:k !== "p" || no > 100 ? "" : no === 100 ? "00" : String(no), w:k === "p" ? q[1] : "", v:k === "w" ? 0 : k === "s" ? m / 4 - 60 : Math.floor(m / 2) / 2, u:k === "p" || k === "o" ? m & 1 : 1}); } return {n:legs.length, who:{c:w[0], hat:w[1], f:w[2], x:w[3]}, legs}; };
 
   /* the picture of a parlay has this name, for the page and for the chat. LOOK: one more when the drawing changes (slip() in api/_in/pics.js), chat apps keep a picture for weeks */
-  const LOOK = 1, shot = s => "/api/card?pic=legs-any-" + s + "-" + (10000 + LOOK) + ".jpg";
+  const LOOK = 2, shot = s => "/api/card?pic=legs-any-" + s + "-" + (10000 + LOOK) + ".jpg";
   const LGS = {code, uncode, shot, STAT, FEAT, MEN, LEGS, HOUSE, SLOTS, SAWS, clean, look, leg, lid, thin, thick, last, bet, cap, unit, say, need, pts, stat, feat, gone, men, blind, at, table, first, may, slips, sit, put, call, late, said, mine, tally, right, take, new_, hands, own, per, gift, ruled, each:one, rate, earn, pot, hit, cash, leave, vote, votes, voice, race, pack, open, join, sid, shut, end, fun, close, lone, house, had, counts, rows, weeks, spare, titles, trio, cups, sweep, meet, turn, matches, record, worth, known, chance, fair, joke, odds, pays, price, dayOf, weekOf, DEED, SIGN, FROM, deed, dare, debt, did, fishOf};
   if (typeof module !== "undefined" && module.exports) module.exports = LGS; else root.LGS = LGS;
 })(typeof globalThis !== "undefined" ? globalThis : this);

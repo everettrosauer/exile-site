@@ -83,7 +83,7 @@
   const inn = R => R.who.filter(i => !(R.gone || []).includes(i));
   function count(g, R){
     const D = deal(g, R), k = D.bad.length, n = {}; R.who.forEach(i => { n[i] = 0; }); if (R.point) R.point.forEach(i => { n[i] = (n[i] || 0) + 1; }); else inn(R).forEach(v => (R.votes[v] || []).slice(0, k).forEach(t => { if (t !== v && t in n) n[t]++; }));
-    const coin = rng(D.base + " coin " + R.who.map(i => n[i]).join()), lot = Object.fromEntries(R.who.map(i => [i, coin()])), l = R.who.slice().sort((a, b) => n[b] - n[a] || lot[a] - lot[b]), out = l.slice(0, k).filter(i => n[i] > 0), tie = !R.point && l.length > k && n[l[k - 1]] === n[l[k]] && n[l[k]] > 0;      /* the same number of votes: Penny flips a coin, and every phone sees the same side */
+    const coin = rng(D.base + " coin " + R.who.map(i => n[i]).join()), lot = Object.fromEntries(R.who.map(i => [i, coin()])), l = R.who.slice().sort((a, b) => n[b] - n[a] || lot[a] - lot[b]), out = l.slice(0, k).filter(i => n[i] > 0), tie = !R.point && l.length > k && n[l[k - 1]] === n[l[k]] && n[l[k]] > 0;      /* the same number of votes: the lamp decides (lamp.js), and every phone sees it stop at the same one */
     return {n, out, tie, caught:D.bad.filter(i => out.includes(i)), free:D.bad.filter(i => !out.includes(i)), D};
   }
   const hit = (g, R) => !!R.guess && R.guess[1] === deal(g, R).key;

@@ -119,15 +119,17 @@
     for (let x = was + 1; x <= 100; x++){ const v = most(D[k], Array.from({length:G}, (_, j) => l.includes(j) ? x : null)), X = stand(T.men, Object.assign({}, D, {[k]:v}), d), b = at(X), dry = !X.out.includes(k) && X.list.length > 1 && !X.level, past = ahead.filter(p => X.list.findIndex(q => q.k === p.k) > b && X.list.find(q => q.k === p.k).place > X.list[b].place); if (past.length && (dry || !low)) return {x, by:past[past.length - 1].k, dry:low && dry, out:X.out}; }
     return null;
   }
+  /* Sunday counts double for the week, from the week of TWICE on: before, two of three could not catch the first one any more when Sunday came (node tools/sim/crowd/run.mjs seven). pts: with the double, raw: without it, for the average. Weeks before that stay how they ended */
+  const TWICE = "2027-01-04";
   function week(T, today, of){
-    const mon = monday(of || today), sun = plus(mon, 6), days = Array.from({length:7}, (_, i) => { const d = plus(mon, i); return Object.assign(day(T, d, d === today), {over:d < today, now:d === today}); }), M = new Map(T.men.map(m => [m.k, {k:m.k, n:m.n, pts:0, games:0, crowns:0, exiles:0, played:0}]));
-    days.forEach(x => { x.list.forEach(p => { const m = M.get(p.k); m.pts += p.pts; m.games += p.did; m.played++; }); if (x.over){ x.king.forEach(k => M.get(k).crowns++); x.out.forEach(k => M.get(k).exiles++); } }); const same = (a, b) => a.pts === b.pts && a.crowns === b.crowns && a.exiles === b.exiles;
+    const mon = monday(of || today), sun = plus(mon, 6), twice = mon >= TWICE, days = Array.from({length:7}, (_, i) => { const d = plus(mon, i); return Object.assign(day(T, d, d === today), {over:d < today, now:d === today}); }), M = new Map(T.men.map(m => [m.k, {k:m.k, n:m.n, pts:0, raw:0, games:0, crowns:0, exiles:0, played:0}]));
+    days.forEach(x => { x.list.forEach(p => { const m = M.get(p.k); m.raw += p.pts; m.pts += twice && x.d === sun ? 2 * p.pts : p.pts; m.games += p.did; m.played++; }); if (x.over){ x.king.forEach(k => M.get(k).crowns++); x.out.forEach(k => M.get(k).exiles++); } }); const same = (a, b) => a.pts === b.pts && a.crowns === b.crowns && a.exiles === b.exiles;
     const list = placed([...M.values()].filter(m => m.played).sort((a, b) => b.pts - a.pts || b.crowns - a.crowns || a.exiles - b.exiles || (a.k < b.k ? -1 : 1)), same), over = today > sun;
     /* the Seagull: the best average of a game, five games or more. Whole numbers, crosswise: a tie is a tie to the last digit. Then more games are worth more. In weeks that ended before FROM there was none */
-    const more = (a, b) => b.pts * a.games - a.pts * b.games || b.games - a.games, birds = sun < FROM || list.length < 2 ? [] : list.filter(p => p.games >= LEAST).sort((a, b) => more(a, b) || (a.k < b.k ? -1 : 1)), gull = birds.filter(p => !more(p, birds[0])).map(p => p.k);
-    return {mon, sun, over, days, list, champ:list.length > 1 && !same(list[0], list[list.length - 1]) ? list.filter(x => same(x, list[0])).map(x => x.k) : [], gull:gull.length < list.length ? gull : []};
+    const more = (a, b) => b.raw * a.games - a.raw * b.games || b.games - a.games, birds = sun < FROM || list.length < 2 ? [] : list.filter(p => p.games >= LEAST).sort((a, b) => more(a, b) || (a.k < b.k ? -1 : 1)), gull = birds.filter(p => !more(p, birds[0])).map(p => p.k);
+    return {mon, sun, twice, over, days, list, champ:list.length > 1 && !same(list[0], list[list.length - 1]) ? list.filter(x => same(x, list[0])).map(x => x.k) : [], gull:gull.length < list.length ? gull : []};
   }
-  const avg = p => p.games ? (Math.round(p.pts / p.games * 10) / 10).toString() : "0";      /* 82.4, the way every fan reads an average */
+  const avg = p => p.games ? (Math.round(p.raw / p.games * 10) / 10).toString() : "0";      /* 82.4, the way every fan reads an average */
   /* nights in a row that somebody played and stayed. Sleeping through one is not staying */
   const dry = (T, k, today) => { let n = 0; for (let d = plus(today, -1); n < KEEP; d = plus(d, -1)){ const x = day(T, d); if (!x.list.some(p => p.k === k) || x.out.includes(k)) break; n++; } return n; };
 
@@ -151,5 +153,5 @@
     const z = X.asleep.filter(x => !x.sea).map(N); if (z.length === 1) add_(60, z[0] + " slept through all of it."); else if (z.length > 1) add_(58, z.length + " people slept through all of it.");
     const best = GAMES.map((g, i) => ({g, i, who:X.list.filter(x => x.v[i] === 100)})).filter(x => x.who.length === 1 && x.who[0].k !== top.k)[0]; if (best) add_(50, N(best.who[0]) + (best.who[0].k === me ? " were" : " was") + " the only one with 100 in " + SAY[best.i] + "."); add_(20, "It went from " + X.list[0].raft + " down to " + pt(low.raft) + "."); return L.sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => x[1]);
   }
-  root.S7 = {GAMES, SAY, SHOUTS, say, shout, MEN, KEEP, SEND, SEA, FROM, FILL, LEAST, PACE, three, clean, title, key, worth, make, add, call, name:rename, put, club, pack, open, join, okTable, day, stand, aim, week, avg, dry, idle, next, lines, total, did, num, dayOf, plus, monday, since, hash, and};
+  root.S7 = {GAMES, SAY, SHOUTS, say, shout, MEN, KEEP, SEND, SEA, FROM, TWICE, FILL, LEAST, PACE, three, clean, title, key, worth, make, add, call, name:rename, put, club, pack, open, join, okTable, day, stand, aim, week, avg, dry, idle, next, lines, total, did, num, dayOf, plus, monday, since, hash, and};
 })(typeof window === "undefined" ? globalThis : window);

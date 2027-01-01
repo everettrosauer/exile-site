@@ -1,5 +1,5 @@
 /* The day of the seven daily games. Two things:
-   1. The bar under every result: how many of the seven are in, and one button to the next one. Nobody scrolls through three screens to find it.
+   1. The way on, under every result: one link to the next of the seven, at the end of the line that says what it was worth.
    2. After the seventh: the day itself. The sun comes up a little with every game, the points are counted, and there is a picture for the chat.
         TODAY.show()          opens it again (the punch card on /games does)
         TODAY.worth(k, p)     what a result counts here, 0 to 100: the same rule as S7.worth in seven-brain.js, so 512 here is 512 at the table of /seven
@@ -14,18 +14,12 @@
   /* the day so far. The better league counts. k: the game that was over a second ago, its result may still be on the way */
   const read = async k => { let me = null; try { me = await AR.arcade("me"); } catch (_) {} const p = me && me.played || {}, list = SEVEN.map(g => { const v = LG.map(l => (p[g.k] || {})[l]).filter(x => x !== undefined && x !== null); return {g, lg:LG.filter(l => (p[g.k] || {})[l] !== undefined && (p[g.k] || {})[l] !== null), in:v.length > 0 || g.k === k, late:!v.length && g.k === k, pts:v.length ? Math.max(...v.map(x => worth(g.k, x))) : 0}; }); return {me, list, n:list.filter(x => x.in).length, sum:list.reduce((a, x) => a + x.pts, 0)}; };
 
-  /* ---------- the bar ---------- */
-  const ring = (n, all) => { const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", "0 0 48 48"); s.setAttribute("aria-hidden", "true"); for (let i = 0; i < all; i++){ const a = i / all * 2 * Math.PI - Math.PI / 2 + .1, b = (i + 1) / all * 2 * Math.PI - Math.PI / 2 - .1, q = document.createElementNS(NS, "path"), at = x => (24 + 20 * Math.cos(x)).toFixed(2) + " " + (24 + 20 * Math.sin(x)).toFixed(2); q.setAttribute("d", "M" + at(a) + "A20 20 0 0 1 " + at(b)); if (i < n) q.setAttribute("class", i === n - 1 ? "is-on is-now" : "is-on"); s.append(q); } return s; };
-  let up = null;      /* the bar that is on now, and the result it belongs to */
-  const down = () => { if (!up) return; up.n.remove(); up.eye.disconnect(); if (up.low) up.low.disconnect(); clearTimeout(up.t); up = null; document.body.classList.remove("has-tdb"); };
+  /* ---------- the way on: one link at the end of the line under the result (AR.goes in pocket.js) ---------- */
+  let up = null;      /* the result that is on now */
+  const down = () => { if (!up) return; clearTimeout(up.t); up = null; AR.goes(null); };
   async function bar(k, at){
     const d = await read(k); if (!at.isConnected) return; down(); const all = d.n >= SEVEN.length, i = SEVEN.findIndex(g => g.k === k), in_ = g => d.list.find(x => x.g === g).in, three = AR.three().map(k => SEVEN.find(g => g.k === k)).find(g => g && !in_(g)), to = all ? null : three || SEVEN.slice(i + 1).concat(SEVEN.slice(0, i)).find(g => !in_(g));
-    const go = all ? h("button", "btn tdb__go is-gold", h("span", "tdb__s", STK.trophy()), h("span", "tdb__t", el("small", null, "Seven for seven"), el("b", null, "See your day")), ico("next")) : link(to.path + "?league=" + AR.league(), "btn is-go tdb__go", h("span", "tdb__s", AR.sticker(to.k)), h("span", "tdb__t", el("small", null, SEVEN.length - d.n === 1 ? "The last one" : three ? "Next of today's three" : "Next up"), el("b", null, SHORT[to.k] || to.name)), ico("next"));
-    if (all){ go.type = "button"; go.addEventListener("click", () => show()); } else go.setAttribute("aria-label", "Next up: " + to.name);
-    const n = h("div", "tdb" + (all ? " is-all" : ""), h("div", "tdb__in", h("span", "tdb__n", ring(d.n, SEVEN.length), el("b", null, String(d.n))), go)); n.setAttribute("role", "region"); n.setAttribute("aria-label", d.n + " of " + SEVEN.length + " daily games played"); n.querySelector(".tdb__n").setAttribute("aria-hidden", "true");
-    document.body.append(n); document.body.classList.add("has-tdb");
-    /* it goes when the result goes (another round of Higher, a new league), and hides while the tiles that say the same are on the screen */
-    const eye = new ResizeObserver(() => { if (!at.isConnected || !at.offsetWidth) down(); }); eye.observe(at); let low = null; if (window.IntersectionObserver){ low = new IntersectionObserver(([e]) => n.classList.toggle("is-off", e.isIntersecting && !all), {threshold:.55}); low.observe(at); } up = {n, eye, low, t:0};
+    up = {t:0}; AR.goes(all ? {text:"Seven for seven. See your day", click:() => show()} : {text:(SEVEN.length - d.n === 1 ? "The last one: " : "Next: ") + (SHORT[to.k] || to.name).replace(/^The /, "the "), href:to.path + "?league=" + AR.league()});
     if (all && AR.store.get("perfect_day") !== AR.day()) wait(3400);
   }
   /* The seventh is in: the day opens by itself. Whoever is busy with the result opens it with the button */

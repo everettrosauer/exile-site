@@ -4,7 +4,9 @@ import zlib from "node:zlib";
 import {TEAMS, EDGE, BLOCK, FONT, MAPS} from "./kit.js";
 import {STICK} from "./stk.js";
 import {jpeg} from "./jpeg.js";
-import {guy} from "./draw.js";
+import {stood} from "./draw.js";
+import {KIT} from "./folk.js";
+import {paint} from "./paint.js";
 const W = 1200, H = 630, NIGHT = [2, 3, 26], FELT = [10, 26, 19], DEEP = [3, 11, 7], clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- colors ---------- */
@@ -239,14 +241,13 @@ export function slip(o){
     /* the line: big the number, small what is counted */
     const s = say(l.cap.replace("\u2212", "-")).replace(/^[A-Z]{3,}$/, t => t[0] + t.slice(1).toLowerCase()), u = say(l.unit || "").toLowerCase(), h = T * .34, room = T * .98, S = Math.min(h * .9, room / (wide(s, "num") + (u ? .16 + wide(u, "num") * .56 : 0) + .5)), q = u ? S * .56 : 0, w = wide(s, "num") * S + (u ? S * .16 + wide(u, "num") * q : 0), P = cover(slab(x - w / 2 - S * .34, y + T - h * .5, w + S * .68, h, h * .5)), b = y + T + ncap * S / 2; soft(px, P, 0, 6, 9, DEEP, .5); fill(px, P, INKS.white); note(px, s, x - w / 2, b, S, INKS.ink); if (u) note(px, u, x - w / 2 + wide(s, "num") * S + S * .16, b, q, [84, 104, 92]);
   });
-  /* he stands there, under the moon */
-  const k = .84, G = guy({c:"cob", ...o.who}, "smug", "cheer"); stand(px, G, 1062, TOP + 1 - 85 * k, 276 * k, 0, {sr:10, dy:6, sa:.4});
+  /* he stands there, in front of the moon */
+  const k = .68, G = stood({c:"cob", ...o.who}, "cheer", k); stand(px, G, 1062, TOP + 2 - 128 * k, G.w, 0, {sr:10, dy:6, sa:.4});
   /* the sea, and a friend with a saw */
-  const wave = (y, a, l, s) => [[...Array.from({length:101}, (_, i) => [i * 12, y + a * Math.sin(i * 12 / l * 6.2832 + s)]).flat(), W, H, 0, H]];
-  fill(px, cover(wave(SEA, 6, 230, 0)), [58, 100, 112], .95); fill(px, cover(wave(SEA + 24, 6, 270, 4)), [50, 90, 102], .95); const f = X(n > 3 ? 1 : 0), z = clamp(gap / 210, .66, 1) * 1.08, bx = f + 60 * z, by = SEA + 32, at = p => [p.map((v, i) => i & 1 ? by + (v - 4) * z : bx + (v - 50) * z)];
-  stand(px, guy({c:"sky", hat:"back", f:"hot", x:""}, "smug", "hips"), bx + 8 * z, by - 34 * z, 150 * z, 0, {sr:6, dy:4, sa:.35});
-  const blade = at([-34, -28, 22, -20, 22, -6, 17, 0, 12, -7, 7, -1, 2, -9, -3, -3, -8, -10, -13, -4, -18, -12, -23, -6, -28, -14, -34, -16]); fill(px, fat(blade, 2.5), INKS.ink); fill(px, cover(blade), [232, 226, 210]); const grip = at([18, -24, 30, -25, 38, -18, 38, -8, 30, -2, 19, -4]); fill(px, fat(grip, 2.5), INKS.ink); fill(px, cover(grip), [212, 88, 67]);
-  const hull = at([3, 4, 97, 4, 95, 13, 90, 22, 84, 27, 78, 29, 22, 29, 16, 27, 10, 22, 5, 13]); fill(px, fat(hull, 2.5), [58, 39, 22]); fill(px, cover(hull), down([176, 138, 94], [120, 87, 54], by, 26 * z)); fill(px, cover(at([6, 12, 94, 12, 93, 15, 7, 15])), [74, 51, 29], .6);
+  const wave = (y, a, l, s) => [[...Array.from({length:101}, (_, i) => [i * 12, y + a * Math.sin(i * 12 / l * 6.2832 + s)]).flat(), W, H, 0, H]], pic = {w:W, h:H, c:3, d:px};
+  fill(px, cover(wave(SEA, 6, 230, 0)), [58, 100, 112], .95); fill(px, cover(wave(SEA + 24, 6, 270, 4)), [50, 90, 102], .95); const f = X(n > 3 ? 1 : 0), z = clamp(gap / 210, .66, 1) * 1.08, bx = f + 60 * z, by = SEA + 32, at = p => "M" + p.map((v, i) => i & 1 ? by + (v - 4) * z + (i < p.length - 1 ? "L" : "Z") : bx + (v - 50) * z + " ").join("");
+  const S = stood({c:"sky", hat:"back", f:"hot", x:"", hair:""}, "saw", z * .62); stand(px, S, bx + 2 * z, by - 50 * z, S.w, 0, {sr:6, dy:4, sa:.35});
+  paint(KIT.lit(at([-34, -28, 22, -20, 22, -6, 17, 0, 12, -7, 7, -1, 2, -9, -3, -3, -8, -10, -13, -4, -18, -12, -23, -6, -28, -14, -34, -16]), "cream", 1.6 * z) + KIT.lit(at([18, -24, 30, -25, 38, -18, 38, -8, 30, -2, 19, -4]), "clay", 1.6 * z) + KIT.lit(at([3, 4, 97, 4, 95, 13, 90, 22, 84, 27, 78, 29, 22, 29, 16, 27, 10, 22, 5, 13]), "wood", 2 * z) + KIT.P(at([7, 12, 93, 12, 92, 15, 8, 15]), "#35231a", 'opacity=".55"'), pic);
   fill(px, cover(wave(SEA + 50, 6, 250, 1.6)), down([40, 78, 89], [30, 62, 72], SEA + 42, 50));
   /* what it is about */
   stack(px, [{t:n > 1 ? "Which leg" : "Does it", s:104, more:[[n > 1 ? " breaks?" : " hold?", "gold"]]}], {y0:112, y1:190, room:840}); brand(px, 56, 72, 46); return done(px);

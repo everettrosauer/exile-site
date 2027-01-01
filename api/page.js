@@ -11,6 +11,7 @@
    and until his game is over when he plays today. The pages have almost no script: one line turns New York time into the time of the reader. Looks: pages.css, shirts: the real art.js (_in/look.js). */
 import {AT, MEN, CLUBS, slug} from "./_in/who.js";
 import {SHELL, ART, pieces} from "./_in/look.js";
+import {safe, FULL} from "./_in/safe.js";
 const SITE = "https://www.joinexile.com", MADE = "2026-12-28";      /* MADE: the day this file last changed what stands on the pages (for the sitemap) */
 const DAY = 86400, WEEK = 604800, XML = "application/xml; charset=utf-8", LG = {nfl:"NFL", nba:"NBA"}, SPORT = {nfl:"American football", nba:"Basketball"};
 
@@ -264,14 +265,13 @@ export function wanted(u){
   if (!who || low(who) === "teams") return {to:"/" + lg + "/players"}; if (low(who) === "players") return {f:() => everybody(lg), to:who !== "players" ? "/" + lg + "/players" : ""};
   const m = BY[lg].get(low(who)); return m ? {f:() => player(m), to:low(who) !== who ? path(m) : ""} : null;
 }
-export default {
-  async fetch(request){
+export default { async fetch(request){ return safe(await answer(request), FULL); } };
+async function answer(request){
     const head = request.method === "HEAD", HTML = "text/html; charset=utf-8"; if (request.method !== "GET" && !head) return new Response("Use GET.", {status:405, headers:{"Cache-Control":"no-store"}});
     const w = wanted(new URL(request.url)), edge = (s, more) => ({"Cache-Control":"public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control":"max-age=" + s + (more ? ", stale-while-revalidate=" + WEEK + ", stale-if-error=" + WEEK : "")});
     if (!w) return new Response(head ? null : SHELL.lost, {status:404, headers:{"Content-Type":HTML, ...edge(3600)}}); if (w.to) return new Response(null, {status:308, headers:{Location:w.to, ...edge(DAY)}});
     if (head) return new Response(null, {headers:{"Content-Type":w.f === sitemap ? XML : HTML, "Cache-Control":"public, max-age=0, must-revalidate"}});
     try { const r = await w.f(); return new Response(r.html, {headers:{"Content-Type":r.type || HTML, ...edge(r.keep, r.keep > 300)}}); }
     catch (e) { console.error("page " + request.url + ": " + (e && e.stack || e)); return new Response(SHELL.lost, {status:500, headers:{"Content-Type":HTML, "Cache-Control":"no-store"}}); }
-  }
-};
+}
 export const _ = {player, team, everybody, sitemap, alike, BY, IDS, path};

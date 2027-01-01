@@ -8,11 +8,11 @@
 <meta name="description" content="Build one free parlay with the whole group chat. Everybody adds a real NFL or NBA leg to the same link, and the ticket shows live who hits and who sold.">
 <link rel="canonical" href="https://www.joinexile.com/parlay">
 <meta name="theme-color" content="#183A2C">
-<meta property="og:title" content="Who sells tonight?">
+<meta property="og:title" content="Add one leg. If it misses, we all know who.">
 <meta property="og:description" content="One ticket, one leg each. Add yours, and don't be the one who sells.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/parlay">
-<meta property="og:image" content="https://www.joinexile.com/og/parlay.jpg?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og/parlay.jpg?v=4">
 <meta property="og:image:alt" content="A torn slip with four friends on it, three green checks and one red cross, next to the words Who sells tonight?">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/parlay.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/parlay#app","name":"Group parlay by Exile","url":"https://www.joinexile.com/parlay","description":"Build one free parlay with the whole group chat. Everybody adds a real NFL or NBA leg to the same link, and the ticket shows live who hits and who sold.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/parlay.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/parlay#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Group parlay","item":"https://www.joinexile.com/parlay"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/parlay#app","name":"Group parlay by Exile","url":"https://www.joinexile.com/parlay","description":"Build one free parlay with the whole group chat. Everybody adds a real NFL or NBA leg to the same link, and the ticket shows live who hits and who sold.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/parlay.jpg?v=4","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/parlay#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Group parlay","item":"https://www.joinexile.com/parlay"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#py">Skip to the page</a>
@@ -59,12 +59,13 @@
 </header>
 
 <main id="py" class="ar-main py" data-view="first" aria-busy="true">
+  <script>/* somebody who has a ticket, or comes with a link, gets the ticket first, also while it loads */try{var s=JSON.parse(localStorage.getItem("exile_parlay")||"0"),p=s&&s.all&&s.all[s.cur];if(/[#&?][pr]=/.test(location.href)||p&&p.list&&p.list.length)document.getElementById("py").dataset.view="slip"}catch(e){}</script>
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
-  <header class="py-hero"><h1>Group parlay</h1><p class="sub" id="py-sub">Everybody adds one leg. Somebody always sells.</p><a class="py-real" href="/legs?paste=1">Got a real slip? <b>Paste it</b></a></header>
+  <header class="py-hero"><h1>Group parlay</h1><p class="sub" id="py-sub">Everybody adds one leg. First miss sells it.</p><script>if(/[?&]bozo\b/.test(location.search)){document.querySelector(".py-hero h1").textContent="Bozo parlay";document.getElementById("py-sub").textContent="One leg each. Biggest miss is the bozo."}</script><a class="py-real" href="/legs?paste=1"><span class="py-real__l">Got a real slip? <b>Paste it</b></span><b class="py-real__s">Paste a slip</b></a></header>
   <div class="py-tells" id="py-tell" hidden></div>
   <div class="py-duo">
     <section class="py-left" aria-label="The ticket"><div id="py-tick"><div class="skel py-sk0"></div></div><div class="py-cta" id="py-cta" hidden></div></section>
-    <section class="py-right" id="py-right" aria-label="The board"><div class="kgrid"><div class="skel py-sk"></div><div class="skel py-sk"></div></div></section>
+    <section class="py-right" id="py-right" aria-label="The board"><div class="skel py-sk1"></div><div class="kgrid"><div class="skel py-sk"></div><div class="skel py-sk"></div></div></section>
   </div>
   <div class="py-more" id="py-more" hidden></div>
   <section class="about" aria-labelledby="about-h"><div class="about__in">

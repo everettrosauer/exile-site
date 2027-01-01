@@ -12,8 +12,8 @@
 <meta property="og:description" content="A countdown, squares, 20 questions, the bracket and bingo. Everything for the party, free. Call the winner first.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/superbowl">
-<meta property="og:image" content="https://www.joinexile.com/og/superbowl.jpg?v=3">
-<meta property="og:image:alt" content="A gold cup in a beam of light in a dark stadium, next to the words The big game. February 14, 2027.">
+<meta property="og:image" content="https://www.joinexile.com/og/superbowl.jpg?v=4">
+<meta property="og:image:alt" content="A gold cup with a white hat on it in a beam of light in a dark stadium, next to the words The big game. February 14, 2027.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -34,7 +34,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/superbowl.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/superbowl#app","name":"The big game by Exile","url":"https://www.joinexile.com/superbowl","description":"Count down to Super Bowl LXI and run the party for free: squares, a 20 question prop sheet, the bracket and bingo. One link for the room, or print it.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/superbowl.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/superbowl#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The big game","item":"https://www.joinexile.com/superbowl"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/superbowl#app","name":"The big game by Exile","url":"https://www.joinexile.com/superbowl","description":"Count down to Super Bowl LXI and run the party for free: squares, a 20 question prop sheet, the bracket and bingo. One link for the room, or print it.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/superbowl.jpg?v=4","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/superbowl#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The big game","item":"https://www.joinexile.com/superbowl"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -63,19 +63,18 @@
   <section class="bb-stage" id="bb-stage" data-at="wait" aria-labelledby="bb-h">
     <h1 id="bb-h">The big game</h1>
     <p class="bb-over" id="bb-over">Super Bowl, February 14, 2027</p>
-    <div class="bb-face" id="bb-face"><span class="skel bb-sk--clock"></span><span class="bb-shirt"><i class="skel bb-sk--shirt"></i></span></div>
   </section>
+  <section class="bb-pic" id="bb-pic" aria-label="The stands">
+    <div class="bb-pic__b"><button class="bb-crowd" id="bb-crowd" type="button" aria-label="Do the wave"></button></div>
+    <div class="bb-face" id="bb-face"><span class="skel bb-sk--clock"></span></div>
+    <p class="bb-line" id="bb-line">SoFi Stadium, Inglewood.</p>
+  </section>
+  <script>/* a wide window: the days and the line stand under the title, beside the picture (superbowl.js puts them there too) */if(matchMedia("(min-width:900px)").matches)document.getElementById("bb-stage").append(document.getElementById("bb-face"),document.getElementById("bb-line"))</script>
 
   <section class="bb-sec bb-call" id="bb-call" aria-labelledby="bb-call-h">
     <div class="bb-hd"><h2 id="bb-call-h" tabindex="-1">Call the winner</h2><p class="sub" id="bb-call-s">Two taps. The chat never forgets.</p></div>
     <div class="bb-call__b" id="bb-call-b" aria-busy="true"><div class="skel bb-sk--clubs"></div></div>
   </section>
-
-  <section class="bb-pic" id="bb-pic" aria-label="The stands">
-    <div class="bb-pic__b"><div class="bb-sky" id="bb-sky" aria-hidden="true"></div><button class="bb-crowd" id="bb-crowd" type="button" aria-label="Do the wave"></button></div>
-    <p class="bb-line" id="bb-line">SoFi Stadium, Inglewood.</p>
-  </section>
-  <script>/* a wide window has no stands: the line stands under the title (superbowl.js puts it there too) */if(matchMedia("(min-width:900px)").matches)document.getElementById("bb-stage").append(document.getElementById("bb-line"))</script>
 
   <section class="bb-sec bb-doors" id="bb-doors" aria-labelledby="bb-doors-h" hidden>
     <div class="bb-hd"><h2 id="bb-doors-h">A door a day</h2><p class="sub" id="bb-doors-s">Every day opens an old Super Bowl.</p></div>
@@ -84,6 +83,7 @@
   <script>/* the doors keep their place until they are drawn (superbowl-doors.js knows the same days): nothing below them jumps */(function(n){if(n>Date.parse("2026-12-26T23:30:00Z")&&n<Date.parse("2027-03-01T09:00:00Z"))document.getElementById("bb-doors").hidden=false})(Date.now())</script>
 
   <section class="bb-sec bb-race" id="bb-race" aria-labelledby="bb-race-h">
+  <script>/* from March to November nobody is in and nobody is out: no race (early() in superbowl.js knows the same days) */(function(n){if(n>Date.parse("2027-03-01T09:00:00Z")&&n<Date.parse("2027-12-01T05:00:00Z"))document.getElementById("bb-race").hidden=true})(Date.now())</script>
     <div class="bb-hd"><h2 id="bb-race-h">Who is still in it</h2><p class="sub" id="bb-race-s">14 spots. One trophy.</p></div>
     <div class="bb-race__b" id="bb-race-b" aria-busy="true"><div class="skel bb-sk--race"></div></div>
   </section>
@@ -112,7 +112,7 @@
     <p class="about__p">Squares, a prop sheet, the playoff bracket and bingo. Every game is free, runs on one link and keeps score by itself. No login needed.</p>
     <ol class="about__s"><li><span><b>Call the winner</b>Two taps now, so you can say told you so in February.</span></li><li><span><b>Send the games</b>One link each. Everybody plays on their own phone.</span></li><li><span><b>Turn on the TV</b>Scores and tables on the big screen. You get the wings.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
-      <details open><summary>When and where is the Super Bowl in 2027?</summary><p>Super Bowl LXI is on Sunday, February 14, 2027 at SoFi Stadium in Inglewood, California. Kickoff is planned for 6:30 pm in New York, 3:30 pm in Los Angeles. It is on ESPN and ABC.</p></details>
+      <details open><summary data-next="When and where is the next Super Bowl?">When and where is the Super Bowl in 2027?</summary><p data-next="On Sunday, February 13, 2028, at Mercedes-Benz Stadium in Atlanta. Nobody has said the hour yet.">Super Bowl LXI is on Sunday, February 14, 2027 at SoFi Stadium in Inglewood, California. Kickoff is planned for 6:30 pm in New York, 3:30 pm in Los Angeles. It is on ESPN and ABC.</p></details>
       <details><summary>How do Super Bowl squares work?</summary><p>There are 100 boxes, 10 by 10, one team on each side. After every quarter you take the last digit of both scores. Where they meet is the winner. 17 to 10 means 7 and 0. A small room can use 25 boxes.</p></details>
       <details><summary>Which square numbers are good?</summary><p>0, 7, 3 and 4. In 60 Super Bowls about 7 of 10 quarter scores ended on one of those. 5 and 2 are the sad ones, about 1 in 18 together.</p></details>
       <details><summary>What is a prop sheet?</summary><p>A list of small questions about the game. Who wins the coin toss? How long is the anthem? Everybody answers before kickoff, and whoever has the most right wins. Ours has 20.</p></details>

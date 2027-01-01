@@ -5,8 +5,17 @@
 <style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy | Exile</title>
-<meta name="description" content="What Exile keeps and what it never sees: no stakes, no dollar amounts, no logins. Screenshots are read once and dropped.">
+<meta name="description" content="What Exile keeps and what it never sees. No stakes, no sportsbook logins, no trackers. Live links are locked on your phone, screenshots read once and dropped.">
 <link rel="canonical" href="https://www.joinexile.com/privacy">
+<meta property="og:title" content="Privacy on Exile">
+<meta property="og:description" content="What we keep and what we never see. Live links are locked on your phone first. In plain words.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.joinexile.com/privacy">
+<meta property="og:image" content="https://www.joinexile.com/og.png?v=5">
+<meta property="og:image:alt" content="Six friends in front of one big light, the place between them is empty, only a hat is left. Exile. The free game for your group chat">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#183A2C">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -57,7 +66,7 @@
       <li>Exile keeps your account, your profile if you make one, and the picks you lock.</li>
       <li>A pick is a team or a player, its odds and its points. <b>The money on a real slip is never stored:</b> no stake, no payout, no balance.</li>
       <li>In the free games Exile keeps your picks, your scores and your coins. Coins are free, cannot be bought, and are worth nothing.</li>
-      <li>Without a login the games run on your phone alone, and nothing about them is sent to us. A game you share by a live link is locked on your phone first, so we cannot read it.</li>
+      <li>Without a login the games run on your phone alone, and nothing about them is sent to us until you share a link. Who is in a live link and how it goes is locked on your phone first, so we cannot read it.</li>
       <li>A screenshot is read once and dropped. It is never saved.</li>
       <li>No sportsbook login or other outside account is ever connected.</li>
       <li>This site sets no cookies and runs no ad or analytics trackers. We do not sell anything.</li>
@@ -82,16 +91,17 @@
       <li><b>Coins and games.</b> If you play with a login: your score in each game with the answers it came from, your coin slips, your streak picks, your coins, your level and your badges.</li>
       <li><b>Group chat.</b> The messages and reactions you send in a knockout group, which messages you reported, and whom you blocked. You can take your own message down at any time, and that deletes it.</li>
       <li><b>Pings.</b> Only if you turn them on: the address your browser made for your phone, your time zone, which pings you want, and for three days which ones you got, so that none comes twice. Turn them off and all of it is deleted right away.</li>
-      <li><b>Live links.</b> When you play with friends on one link (the vote, a parlay, a draft, the daily seven), your phone locks the game with a key that is only in that link. We keep the locked game so your friends' phones can open it. We cannot read it. After 45 days without a change it cannot be opened any more. A sealed prediction or a time capsule stays for 400 days, until we know who was right.</li>
+      <li><b>Live links.</b> When you play with friends on one link (a table for tonight, the vote, a parlay, a draft, the daily seven), your phone locks the game with a key that is only in that link. We keep the locked game so your friends' phones can open it. We cannot read it. After 45 days without a change it cannot be opened any more. A sealed prediction or a time capsule stays for 400 days, until we know who was right.</li>
+      <li><b>What a link says openly.</b> The chat shows a picture of what is behind a link, and your friend sees what you sent. So a few things stand in the address itself, where we can see them: the teams, shirt numbers and lines of a slip in Last Leg or a pick in Robbed, never whose it is, and which of our punishments a table plays for. And first names: yours with your score when you dare a friend, and the ones on a tier list, a bingo card or a wheel you send.</li>
       <li><b>Special events.</b> If your league runs one: the lines the house sets, the pick each player makes on them, and the result the house enters. There is no slip and no money, so there is no amount to store.</li>
       <li><b>Results.</b> For each pick, the public score or stat it was graded from, and the moment your screenshot reached our server.</li>
       <li><b>An age check.</b> The time you confirmed you are 21 or older, if you add a sportsbook slip.</li>
       <li><b>A count</b> of how many screenshots you had read each day, to cap heavy use.</li>
-      <li><b>Server logs.</b> Like most sites, our host records technical details of each visit, such as IP address and browser type.</li>
+      <li><b>Server logs.</b> Like most sites, our host records technical details of each visit, such as IP address, browser type and the address of the page.</li>
       <li><b>The old waitlist.</b> If you joined an earlier waitlist, we still hold that email address and what you picked.</li>
     </ul>
-    <p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is removed when you log out.</p>
-    <p>The games also keep things in your browser's storage: your scores and coins when you play without a login, your settings, and copies of the pages you opened, so that Exile works without a connection. Log in, and the games of the last seven days move to your account. Clear the site's data in your browser, and all of it is gone.</p>
+    <p>When you log in, your browser keeps a login token in its own storage so you stay logged in. It is removed when you log out, and the mobile number you typed goes with it.</p>
+    <p>The games also keep things in your browser's storage: your scores and coins when you play without a login, the tables and live links you are in, with the first names there and who still owes what, your settings, what you have already seen, and copies of the pages you opened, so that Exile works without a connection. Log in, and the games of the last seven days move to your account. Clear the site's data in your browser, and all of it is gone.</p>
     <p>A reminder goes into your phone's own calendar. It never reaches us.</p>
     </div></details>
     <details><summary><h2>Screenshots</h2></summary><div>
@@ -105,7 +115,7 @@
     <details><summary><h2>Who else handles it</h2></summary><div>
     <ul>
       <li><b>Vercel</b> hosts the site.</li>
-      <li><b>Supabase</b> stores accounts, profiles, photos, picks, scores and messages.</li>
+      <li><b>Supabase</b> stores accounts, profiles, photos, picks, scores, messages and the locked games of live links.</li>
       <li><b>Anthropic</b> runs the AI model that reads each screenshot.</li>
       <li><b>The Odds API</b> supplies game times and odds. It receives team names and pick types. It receives nothing about you.</li>
       <li><b>Public scoreboards</b> (ESPN for scores and player stats) are read for results and live tracking. They receive a game. They receive nothing about you.</li>
@@ -124,7 +134,7 @@
       <li><b>The people in your leagues see your lineup:</b> your picks, each leg in them, their odds, their flags, their results and points, and when each screenshot reached Exile. They also see your record, your profile page and the line you post in a matchup. They never see amounts, and they never see the screenshot.</li>
       <li><b>The people in your knockout group</b> see your name, your photo if you have one, each of your picks once its game starts, how your weeks ended, and what you write in the group chat. The person who started the group can take a message down.</li>
       <li>Anyone with an invite link to a knockout group can see its name and the first names of who is in it.</li>
-      <li>Everybody who has the live link of a game sees the first names in it and what was picked. Open a friend's link, and they see that you did, with your first name if this phone already knows it.</li>
+      <li>Everybody who has the live link of a game sees the first names in it, what was picked and who still owes what. Open a friend's link, and they see that you did, with your first name if this phone already knows it.</li>
       <li><b>The rankings are public.</b> If you play with a login, everybody can see your first name and your score. Only the people in your groups see your full name and your photo there.</li>
       <li>In a special event, the league sees the board, who the house is, and each player's pick once it locks.</li>
       <li>A message in the league chat is seen by everyone in that league. A message to one league mate is seen only by the two of you. The commissioner can take down a message in the league chat, but cannot read private ones.</li>
@@ -156,7 +166,7 @@
   <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
   <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
-  <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
+  <a href="/me" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
 
 <script defer src="/config.js"></script>

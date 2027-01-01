@@ -67,7 +67,7 @@
   /* ---------- the boost. Charged by three daily games, good for one slip today. It goes on by itself with the second pick, a tap saves it for a bigger one (S.off, for this slip) ---------- */
   const UPS = AR.UPS || [1, 1, 4, 8, 16, 32, 64], charged = () => !!(S.boost && S.boost.have) && !(Date.parse(S.boost.until) <= AR.now()), lift = () => charged() && !S.off, boosted = () => lift() && S.picks.length >= MIN;
   const ups = n => (S.boost && S.boost.pays && S.boost.pays[n]) || UPS[n], pay = n => tmz(boosted() ? ups(n) : PAYS[n]), pays = n => lift() ? ups(n) : PAYS[n];      /* pay: the slip in the tray. pays: a slip that somebody could take right now */
-  const bolt = () => { const n = document.createElement("template"); n.innerHTML = '<svg viewBox="0 0 24 32" class="blt" aria-hidden="true"><path d="M14.500 1.700 2.500 18.300H10L8 30.300 21.500 12.200H13.400z" fill="#f0c988" stroke="#0b1d15" stroke-width="2.600" stroke-linejoin="round"/><path d="M12.600 6.400 6.800 15" fill="none" stroke="#f7ebd8" stroke-width="2.200" stroke-linecap="round"/></svg>'; return n.content.firstChild; };
+  const pic_ = (vb, cls, s) => { const n = document.createElement("template"); n.innerHTML = `<svg viewBox="${vb}"${cls} aria-hidden="true">${s}</svg>`; return n.content.firstChild; }, bolt = () => pic_("0 0 24 32", ' class="blt"', STK.kit.lit("M14.5 1.7L2.5 18.3L10 18.3L8 30.3L21.5 12.2L13.4 12.2Z", "brass", .8));
   const flip_ = () => { S.off = !S.off; AR.snd("flip"); buzz(10); save(); tray(); };
   /* The switch on the slip: what it does right now, in one line. Before the second pick it only says that it is there */
   function lever(){
@@ -108,7 +108,7 @@
   /* How his last five went against this very number: up is the share that went over it, by how far on average */
   const form = l => { const v = (l.card && l.card.last || []).map(x => x.v).filter(x => typeof x === "number"); return v.length < 3 ? null : {up:v.filter(x => x > l.line).length / v.length, by:sum(v, x => x) / v.length / (l.line || 1)}; };
   const SORT = {"":["clock", "Up next", "In the order they start"], hot:["fire", "On fire", "Over in the last five, most first"], cold:["ice", "Ice cold", "Under in the last five, most first"]}, SIGN = {fire:() => STK.flame(9), ice, clock:() => ico("clock")};
-  function ice(){ const n = document.createElement("template"); n.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 13v21L24 45 5 34V13z" fill="#f2ecdd" stroke="#0b1d15" stroke-width="3" stroke-linejoin="round"/><path d="M24 24 43 13v21L24 45z" fill="#9cb8aa"/><path d="M24 24 5 13v21l19 11z" fill="#d6d0c2"/><path d="M24 3 43 13 24 24 5 13z" fill="#fbf6eb"/><path d="M24 3 43 13v21L24 45 5 34V13z" fill="none" stroke="#0b1d15" stroke-width="3" stroke-linejoin="round"/><path d="M11 21v8M31 34l6-3.500" stroke="#fbf6eb" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="30" r="1.800" fill="#0b1d15"/><circle cx="31" cy="27" r="1.800" fill="#0b1d15" opacity="0"/></svg>'; return n.content.firstChild; }
+  function ice(){ const K = STK.kit; return pic_("0 0 48 48", "", K.lit("M24 3L43 13L43 34L24 45L5 34L5 13Z", ["#fffaf0", "#d3e1e0", "#3a525b"], 1.1) + K.P("M24 24L43 13L43 34L24 45Z", "#7b9ca5") + K.P("M24 24L5 13L5 34L24 45Z", "#a9c2c6") + K.L("M11 20L11 28", "#fffaf0", 2.6)); }
   /* Everything else, in a pop out: who, how the cards are sorted, which game */
   let F = null;
   function sift(){

@@ -10,7 +10,7 @@
   const dice = s => { let a = 2166136261 ^ s; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
   const svg = (vb, cls, inner) => { const n = document.createElementNS(NS, "svg"); n.setAttribute("viewBox", vb); n.setAttribute("class", cls); n.setAttribute("aria-hidden", "true"); n.setAttribute("focusable", "false"); n.innerHTML = inner; return n; };
 
-  /* ---------- stones. Every one has its own size, tone and light: warm near a torch, bottle green in the dark ---------- */
+  /* ---------- stones. Every one is one flat tone with a light edge on top and a dark one below. Warm near a torch, bottle green in the dark ---------- */
   const tone = (l, warm) => { const c = [24, 43, 35], d = [64, 90, 78], w = [190, 148, 94], a = clamp(l, 0, 1.15), b = clamp(warm, 0, 1); return [0, 1, 2].map(i => Math.round(clamp((c[i] * (.42 + a * .4) + d[i] * a * .5) * (1 - b * .5) + w[i] * b * .62 * (.35 + a * .65), 0, 255))); };
   const rgb = (c, a) => "rgba(" + c.join() + "," + (a === undefined ? 1 : a) + ")";
   function stones(x, X, Y, W, H, o){
@@ -18,9 +18,9 @@
     const light = (cx, cy) => { let l = .3 + (o.ambient || 0), w = 0; T.forEach(([tx, ty, z]) => { const d = Math.hypot(cx - tx, (cy - ty) * 1.05) / (u * 4.3 * (z || 1)), f = 1 / (1 + d * d * 2.7); l += f * .82; w += f * f * .5; }); return [l, w]; };
     while (y < Y + H){
       const hh = u * (.94 + R() * .12); let sx = X - u * R() * 1.6; while (sx < X + W){
-        const ww = u * (1.7 + R() * 1.1), g = u * .035, bx = sx + g, by = y + g, bw = ww - g * 2, bh = hh - g * 2, [l, w] = light(sx + ww / 2, y + hh / 2), k = (R() - .5) * .14, c = tone(l + k, w), hi = tone(l + k + .07, w * 1.05), lo = tone(l + k - .1, w * .8), r = u * .06, j = () => (R() - .5) * u * .02;
+        const ww = u * (1.7 + R() * 1.1), g = u * .035, bx = sx + g, by = y + g, bw = ww - g * 2, bh = hh - g * 2, [l, w] = light(sx + ww / 2, y + hh / 2), k = [0, 0, .05, -.05][R() * 4 | 0], c = tone(l + k, w), r = u * .05, e = u * .035, j = () => (R() - .5) * u * .02;
         const p = [[bx + j(), by + j()], [bx + bw + j(), by + j()], [bx + bw + j(), by + bh + j()], [bx + j(), by + bh + j()]]; x.beginPath(); x.moveTo(p[0][0] + r, p[0][1]); x.arcTo(p[1][0], p[1][1], p[2][0], p[2][1], r); x.arcTo(p[2][0], p[2][1], p[3][0], p[3][1], r); x.arcTo(p[3][0], p[3][1], p[0][0], p[0][1], r); x.arcTo(p[0][0], p[0][1], p[1][0], p[1][1], r); x.closePath();
-        const gr = x.createLinearGradient(0, by, 0, by + bh); gr.addColorStop(0, rgb(hi)); gr.addColorStop(.24, rgb(c)); gr.addColorStop(1, rgb(lo)); x.fillStyle = gr; x.fill(); x.save(); x.clip(); x.lineWidth = u * .04; x.strokeStyle = rgb(tone(l + k + .5, w * 1.2), .24); x.beginPath(); x.moveTo(bx, by + bh); x.lineTo(bx, by + u * .03); x.lineTo(bx + bw, by + u * .03); x.stroke(); x.strokeStyle = "rgba(3,13,8,0.3)"; x.beginPath(); x.moveTo(bx + bw, by); x.lineTo(bx + bw, by + bh); x.lineTo(bx, by + bh); x.stroke();
+        x.fillStyle = rgb(tone(l + k + .42, w * 1.1)); x.fill(); x.save(); x.clip(); x.fillStyle = rgb(tone(l + k - .24, w * .6)); x.fillRect(bx + e, by + e, bw, bh); x.fillStyle = rgb(c); x.fillRect(bx + e, by + e, bw - e * 2.4, bh - e * 2.4);
         x.restore(); sx += ww;
       } y += hh; row++;
     } x.restore();
@@ -35,7 +35,7 @@
   }
   function water(x, W, y, H, T, u){
     const g = x.createLinearGradient(0, y, 0, y + H); g.addColorStop(0, "#2b5342"); g.addColorStop(.3, "#163629"); g.addColorStop(1, "#05160e"); x.fillStyle = g; x.fillRect(0, y, W, H); const R = dice(5); T.forEach(([tx]) => { for (let i = 0; i < 16; i++){ const yy = y + 5 + i * H / 17, w = u * (.5 + R() * 1.3) * (1 + i / 13); x.fillStyle = "rgba(216,183,121," + (.3 - i * .016) + ")"; x.beginPath(); x.ellipse(tx + (R() - .5) * u * .9, yy, w / 2, max(1, H * .012), 0, 0, TAU); x.fill(); } });
-    for (let i = 0; i < W / 9; i++){ x.fillStyle = "rgba(165,190,178," + (.1 + R() * .24) + ")"; const yy = y + 4 + R() * H; x.beginPath(); x.ellipse(R() * W, yy, u * (.12 + R() * .5), 1 + (yy - y) / H * 1.3, 0, 0, TAU); x.fill(); } x.fillStyle = "rgba(2,11,6,0.55)"; x.fillRect(0, y - 6, W, 6); x.fillStyle = "rgba(229,223,209,0.3)"; for (let i = 0; i < W; i += u * .7){ x.beginPath(); x.ellipse(i + R() * u * .5, y + R() * 3, u * (.18 + R() * .26), 2.2, 0, 0, TAU); x.fill(); }
+    for (let i = 0; i < W / 26; i++){ x.fillStyle = "rgba(165,190,178," + (.1 + R() * .2) + ")"; const yy = y + 8 + R() * H; x.beginPath(); x.ellipse(R() * W, yy, u * (.3 + R() * .7), 1 + (yy - y) / H, 0, 0, TAU); x.fill(); } x.fillStyle = "rgba(2,11,6,0.55)"; x.fillRect(0, y - 6, W, 6); x.fillStyle = "rgba(217,228,201,0.34)"; x.fillRect(0, y, W, max(1.5, u * .045));
   }
   function wall(cv, W, H, o){
     const d = o.dpr || min(2, window.devicePixelRatio || 1), x = cv.getContext("2d"), u = o.stone || 40, top = o.top, sea = o.sea || 0, T = o.torches || []; cv.width = Math.round(W * d); cv.height = Math.round(H * d); x.setTransform(d, 0, 0, d, 0, 0); if (top > 0) sky(x, W, top, o); const Q = {stone:u, torches:T, seed:o.seed || 7}; if (top > 0) teeth(x, W, top, u, Q); stones(x, 0, max(0, top), W, H - max(0, top) - sea + 8, Q);
@@ -47,19 +47,21 @@
   const FL = ["M20 58C6 58 0 47 3 36C5 27 12 25 12 14C17 18 19 22 19 27C22 21 23 12 19 2C31 9 38 22 37 35C37 48 32 58 20 58Z", "M20 57C10 57 6 49 8 41C10 34 15 32 16 24C20 28 21 31 21 35C24 31 25 26 24 20C31 26 33 34 32 42C31 51 27 57 20 57Z", "M20 56C14 56 12 51 13 46C14 42 18 40 18 35C22 38 23 41 23 43C25 41 26 39 26 36C29 40 29 45 28 48C27 53 24 56 20 56Z"];
   /* a chain is a thin line with links of brass on it */
   const link_ = (d, cls) => `<g class="${cls || ""}" fill="none" stroke-linecap="round"><path d="${d}" stroke="#8c7040" stroke-width="1.800"/><path d="${d}" stroke="#d2b076" stroke-width="4.800" stroke-dasharray="4 6.600"/><path d="${d}" stroke="#1c2b20" stroke-width="1.900" stroke-dasharray="4 6.600"/></g>`;
-  const nail = '<circle cx="60" cy="9" r="6.500" fill="#c9a567" stroke="' + NAVY + '" stroke-width="2.500"/><circle cx="58.200" cy="7.200" r="1.900" fill="#f3e2ba"/>';
+  const nail = '<circle cx="61.400" cy="10.600" r="6.500" fill="#7a582b"/><circle cx="59.200" cy="8" r="6.500" fill="#f8e9bf"/><circle cx="60" cy="9" r="6.400" fill="#c9a05a"/>';
   const chain = k => svg("0 0 120 52", "wr-ch is-" + k, k === "none" ? nail : link_("M58 14L28 50", "l") + (k === "one" ? link_("M64 14Q74 26 72 44", "r is-torn") : link_("M62 14L92 50", "r")) + nail);
   const wave = i => svg("0 0 400 40", "wr-wave is-" + i, `<path d="M0 ${[16, 13, 11][i]}Q25 ${[2, 24, 0][i]} 50 ${[16, 13, 11][i]}T100 ${[16, 13, 11][i]}T150 ${[16, 13, 11][i]}T200 ${[16, 13, 11][i]}T250 ${[16, 13, 11][i]}T300 ${[16, 13, 11][i]}T350 ${[16, 13, 11][i]}T400 ${[16, 13, 11][i]}V90H0Z" fill="${["#37614f", "#294f3e", "#17372a"][i]}"/><path d="M0 ${[16, 13, 11][i]}Q25 ${[2, 24, 0][i]} 50 ${[16, 13, 11][i]}T100 ${[16, 13, 11][i]}T150 ${[16, 13, 11][i]}T200 ${[16, 13, 11][i]}T250 ${[16, 13, 11][i]}T300 ${[16, 13, 11][i]}T350 ${[16, 13, 11][i]}T400 ${[16, 13, 11][i]}" fill="none" stroke="${["#c1bbad", "#779989", "#567a69"][i]}" stroke-width="1.600" vector-effect="non-scaling-stroke"/>`); const flat = i => { const n = wave(i); n.setAttribute("preserveAspectRatio", "none"); return n; };
 
   /* ---------- the same on a canvas ---------- */
-  const PD = FL.map(d => window.Path2D ? new Path2D(d) : null), CO = ["#e2a962", "#f1cf8e", "#fdf4e0"];
+  const PD = FL.map(d => window.Path2D ? new Path2D(d) : null), CO = ["#d99c55", "#f0cd8c", "#fffaf0"];
   function fire(x, cx, cy, s, t){ x.save(); x.translate(cx, cy); const k = s / 60; PD.forEach((p, i) => { if (!p) return; const a = Math.sin(t * (4 + i * 1.3) + i * 2) * .04, b = 1 + Math.sin(t * (5 + i * 1.1) + i) * .05; x.save(); x.scale(k, k * b); x.transform(1, 0, a, 1, 0, 0); x.translate(-20, -57); x.fillStyle = CO[i]; x.fill(p); x.restore(); }); x.restore(); }
+  /* a shape three times: in the light, in the dark, as itself */
+  const BRASS = ["#f8e9bf", "#7a582b", "#c9a05a"], lit = (x, d, c) => { const p = new Path2D(d); [[-1.3, c[0]], [1.5, c[1]], [0, c[2]]].forEach(([v, f]) => { x.translate(v, v * 1.18); x.fillStyle = f; x.fill(p); x.translate(-v, -v * 1.18); }); };
   function torch(x, cx, cy, s, t){
-    const k = s / 60, brass = "#bf9b5c", part = (c, L) => { x.fillStyle = c; x.beginPath(); L.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fill(); }; x.save(); x.translate(cx, cy); x.scale(k, k); const g = x.createLinearGradient(0, -20, 0, 28); g.addColorStop(0, "rgba(240,212,156,0.92)"); g.addColorStop(1, "rgba(168,120,66,0.92)"); part(g, [[-15, -20], [15, -20], [11, 28], [-11, 28]]); x.restore(); fire(x, cx, cy + 24 * k, s * .5, t);
-    x.save(); x.translate(cx, cy); x.scale(k, k); x.lineCap = x.lineJoin = "round"; x.strokeStyle = brass; x.lineWidth = 3; x.beginPath(); x.moveTo(-15, -20); x.lineTo(-11, 28); x.moveTo(15, -20); x.lineTo(11, 28); x.stroke(); x.beginPath(); x.arc(0, -42, 5, 0, TAU); x.stroke(); part(brass, [[-20, -20], [-8, -36], [8, -36], [20, -20]]); part("#8c7040", [[-20, -20], [20, -20], [18, -16], [-18, -16]]); part(brass, [[-14, 28], [14, 28], [11, 35], [-11, 35]]); x.restore();
+    const k = s / 60; x.save(); x.translate(cx, cy); x.scale(k, k); x.lineWidth = 3.2; [["#7a582b", 1.2], ["#c9a05a", 0]].forEach(([c, v]) => { x.strokeStyle = c; x.beginPath(); x.arc(v, -41 + v, 5, 0, TAU); x.stroke(); }); x.fillStyle = "#6d4f2a"; x.fill(new Path2D("M-15 -20H15L11 28H-11Z")); x.fillStyle = "#e9c98d"; x.fill(new Path2D("M-12 -17H12L8.500 26H-8.500Z")); x.restore(); fire(x, cx, cy + 25 * k, s * .5, t);
+    x.save(); x.translate(cx, cy); x.scale(k, k); lit(x, "M-17 -20H-13L-9 28H-13ZM17 -20H13L9 28H13Z", BRASS); lit(x, "M-21 -19L-8 -35H8L21 -19Z", BRASS); lit(x, "M-14 27H14L11 35H-11Z", BRASS); x.restore();
   }
   function links(x, x1, y1, x2, y2, w){ const L = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), n = max(1, Math.round(L / (w * 1.55))), s = L / n; x.save(); x.translate(x1, y1); x.rotate(a); for (let i = 0; i < n; i++){ x.save(); x.translate((i + .5) * s, 0); if (i % 2) x.scale(1, .5); x.lineWidth = w * .5; x.strokeStyle = "rgba(5,21,14,0.7)"; x.beginPath(); x.ellipse(0, 0, s * .6, w * .4, 0, 0, TAU); x.stroke(); x.lineWidth = w * .28; x.strokeStyle = "#cda96b"; x.stroke(); x.lineWidth = w * .08; x.strokeStyle = "#f1deb2"; x.beginPath(); x.ellipse(0, -w * .05, s * .56, w * .38, 0, PI * 1.1, PI * 1.7); x.stroke(); x.restore(); } x.restore(); }
-  function bolt(x, cx, cy, r){ x.fillStyle = "#c9a567"; x.strokeStyle = NAVY; x.lineWidth = r * .36; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.stroke(); x.fill(); x.fillStyle = "#fbf6eb"; x.beginPath(); x.arc(cx - r * .3, cy - r * .3, r * .28, 0, TAU); x.fill(); }
+  function bolt(x, cx, cy, r){ [["#7a582b", .2], ["#f8e9bf", -.14], ["#c9a05a", 0]].forEach(([c, v]) => { x.fillStyle = c; x.beginPath(); x.arc(cx + r * v, cy + r * v * 1.18, r, 0, TAU); x.fill(); }); }
 
   /* ---------- pictures of crests, made once ---------- */
   const IM = new Map(), pic = s => { const k = [s.c, s.m > 19 ? 20 : s.m, s.g || 0].join(); if (!IM.has(k)) IM.set(k, STK.image(window.CREST.svg(s.c, {n:s.m, fire:s.g || 0}), 620)); return IM.get(k); };

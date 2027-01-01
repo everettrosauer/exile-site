@@ -7,7 +7,7 @@
           men   n the name, x the head and l what it wears (null: this game has names only), me: that is this phone. Me first, then the others the way they sat down
           at    when this phone last had it in the hand, in ms (0: not known)
           url   the way there, "/tonight#r=<32 letters>" when there is a live link
-          night 0..6 (Sunday is 0) when the table has an evening of its own (/tonight, "Make Wednesday our night"), else null
+          night 0..6 (Sunday is 0) when the table has an evening of its own (/tonight, "Pick our night"), else null
           more  the other games of the same people, newest first
      US.mates(crew)   the names without mine.   US.words(crew, 4)  "Riley, Kim, Ana and Theo".   US.key(name)  two names are the same person when this is the same
      US.face(man)     what AR.guy draws

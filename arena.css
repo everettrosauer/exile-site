@@ -1,13 +1,15 @@
 /* The kit of the clubhouse: the look every page shares. site.css loads first (reset, forms, small parts). Felt, cream paper, a little brass, one serif.
    Filled cream is only two things: the one main button of a screen (.btn.is-go), and the answer I have taken (.kb pressed). Mint is a hit. Clay is the exile zone, or a miss. Brass is a win, the line around what is picked, and the ring around what the keyboard is on.
-   A switch, tab, filter, chip: ground --track, picked --felt with the brass line --picked, not picked quiet words. A field: --track, hairline --fline, brass line while the cursor is in it. Under the mouse everything goes one step lighter (--felt-2).
-   One family: controls have 12 px corners, rows 14, cards and sheets 18, one hairline (--ring), one shadow (--drop on the page, --shadow for what floats). Whatever is pressed goes down 1 px.
+   Three surfaces, no more: the felt with one lamp at the top (.arena), a panel one step lighter (--pan) with only the light on its upper edge (--ring), and what is picked or can be typed in. A panel in a panel has no edge at all. A full hairline means one of three things: a field (--fline), picked (--picked, brass), or an empty place (dashed).
+   A switch: ground --track, picked --felt with the brass line --picked, not picked quiet words. A chip or filter that is not picked is only its words: no pill, no line. Under the mouse everything goes one step lighter (--felt-2).
+   One family: controls have 12 px corners, rows 14, cards and sheets 18, one shadow (--drop on the page, --shadow for what floats). Whatever is pressed goes down 1 px. Whatever stands on a round light (--light) is a person, a jersey or a helmet.
    A page wears it with <body class="ar">. Page styles go in the page's own file and use the tokens below. */
 :root,:root[data-theme="night"]{
   --ground:#10261d; --ground-2:#152b21; --ink:#f3ecda; --mute:#c8c1b1; --blue:#27523f; --blue-2:#bcb5a4; --on-blue:#faf3e2; --ice:#ece5d4;
   --glass:rgba(250,243,226,0.07); --glass-2:rgba(250,243,226,0.12); --edge:rgba(196,189,172,0.24); --line:rgba(182,175,159,0.2); --field:rgba(13,35,25,0.62);
   --shadow:0 18px 40px -18px rgba(0,5,2,0.6); --pos:#8bdbb1; --neg:#e29482; --hit:#67af87; --red:#c14f36; --red-2:#802b18; --gold:#d8b779; --gold-2:#c09b54;
-  --pan:linear-gradient(#172d23,#172d23); --ring:inset 0 0 0 1px rgba(190,183,167,0.24); --drop:0 10px 18px -14px rgba(0,0,0,0.4);
+  --pan:linear-gradient(#1e3a2d,#1e3a2d); --ring:inset 0 1px 0 rgba(250,243,226,.07); --drop:0 10px 18px -14px rgba(0,0,0,0.4);
+  --lamp:radial-gradient(90% 320px at 50% -70px,rgba(216,183,121,.15),rgba(216,183,121,0) 72%); --floor:radial-gradient(120vw 60vh at 50% -10vh,#173629 0,#11271d 55%,#0e2119 100%); --light:radial-gradient(circle at 36% 28%,#6f9f86,#467560);
   --track:#132a20; --felt:#27523f; --felt-2:#2f6049; --picked:inset 0 0 0 1px rgba(216,183,121,0.6); --fline:inset 0 0 0 1px rgba(243,236,218,0.18); --fline-on:inset 0 0 0 1.5px #d8b779;
   --disp:"ExileHead",Georgia,"Times New Roman",serif; --spring:cubic-bezier(.3,1.5,.5,1); --pad:max(clamp(14px,4vw,28px),env(safe-area-inset-left,0px),env(safe-area-inset-right,0px)); --tabs:0px; color-scheme:dark;
 }
@@ -17,35 +19,39 @@ html.signed-in body.ar{padding-bottom:0}
 @media (max-width:899px){:root,:root[data-theme="night"]{--tabs:calc(74px + env(safe-area-inset-bottom,0px))} html body.ar,html.signed-in body.ar{padding-bottom:var(--tabs)}}
 
 /* ---------- the felt behind everything, one lamp above it ---------- */
-.arena{position:fixed;inset:0;z-index:-1;overflow:hidden;contain:strict;background:radial-gradient(120% 60% at 50% -10%,#1b4032 0,#12291f 55%,#0e2119 100%)!important}
+.arena{position:fixed;inset:0;z-index:-1;overflow:hidden;contain:strict;background:var(--lamp),var(--floor)!important}
 .arena i{display:none!important}
+/* the grain of the cloth: one small tile (96 px, 5 %). It is part of this one still layer, a page that scrolls paints nothing of it again */
+.arena::after{content:"";position:absolute;inset:0;background:url("data:image/png;base64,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") 0 0/96px 96px} @media (min-resolution:1.9dppx){.arena::after{background-size:64px 64px}}
 
 
-[data-far],[data-far]::before,[data-far]::after{animation-play-state:paused!important}      /* an endless animation nobody can see right now (arena.js) */
+[data-far],[data-far]::before,[data-far]::after,[data-rest],[data-rest]::before,[data-rest]::after{animation-play-state:paused!important}      /* an endless animation nobody can see right now, or nobody is there (arena.js) */
 [data-still],[data-still]::before,[data-still]::after,.is-slow .stk *{animation:none!important}      /* an old phone: what its graphics chip can not move by itself */
 
 /* ---------- the top bar and the tabs ---------- */
 .ar .top{padding:0}
-.ar .top__in{max-width:none;min-height:calc(66px + env(safe-area-inset-top,0px));padding:calc(5px + env(safe-area-inset-top,0px)) max(var(--pad),calc(50% - 620px)) 5px;background:radial-gradient(120vw 60vh at 50% -10vh,#1b4032 0,#12291f 55%,#0e2119 100%);box-shadow:0 1px 0 var(--line)}
+.ar .top__in{max-width:none;min-height:calc(66px + env(safe-area-inset-top,0px));padding:calc(5px + env(safe-area-inset-top,0px)) max(var(--pad),calc(50% - 620px)) 5px;background:var(--lamp),var(--floor);box-shadow:0 1px 0 rgba(250,243,226,.06)}
 .ar .wordmark{font:700 1.62rem/1 var(--disp);letter-spacing:-.022em;text-transform:none;color:#fdf6e6}
 .ar .wordmark::after{color:var(--red)} .ar .top .wordmark{position:relative} .ar .top .wordmark::before{content:"";position:absolute;inset:-13px -12px}      /* a thumb is bigger than the word */
-.ar .top .link{color:var(--mute);font:600 .88rem/1.5 var(--ui)} .ar .top button.link{border:0;background:none;cursor:pointer}
+.ar .top .link{color:var(--mute);font:600 .88rem/1.5 var(--ui)} .ar .top button.link{border:0;background:none;cursor:pointer} .ar.ar .top .when-out{min-width:44px;padding:0 4px;background:none;box-shadow:none;color:#c8c1b1;font-weight:600} @media (hover:hover){.ar.ar .top .when-out:hover{background:none;color:#fdf6e6;filter:none}}      /* the one cream button belongs to the page, so this is only words */
 .ar .link:hover,.ar .link[aria-current="page"]{color:#fdf6e6;background:var(--glass-2)}
-.top__r{display:flex;align-items:center;gap:8px}
-.top__guy{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none}
+
+.top__guy{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none} .ar .top .spk::before{background:none;box-shadow:none}
 .top__guy .guy{width:38px}
 .ar .top .only-lap{display:none}
-/* solid: nothing on a page is ever half behind it (the bar is 68 px, --tabs leaves 74). Five equal tabs, one line for the icons, one for the words. Knockout has a hairline ring around its cup. The page I am on is brass */
+/* solid: nothing on a page is ever half behind it (the bar is 68 px, --tabs leaves 74). Five equal tabs, one line for the icons, one for the words. The page I am on is brass, and only then the one in the middle has its ring. Every page lights a tab: a page without one of its own lights Games, or Me if it is about you */
 .tab{position:fixed;left:0;right:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch;padding:4px calc(6px + env(safe-area-inset-right,0px)) calc(4px + env(safe-area-inset-bottom,0px)) calc(6px + env(safe-area-inset-left,0px));background:#0f251b;border-top:1px solid var(--line)}
 .tab a{display:grid;grid-template-rows:30px auto;justify-items:center;align-items:center;gap:6px;min-width:0;padding:5px 0 6px;border-radius:12px;color:#c8c1b1;font:500 min(.75rem,14px)/1 var(--ui);letter-spacing:0;white-space:nowrap;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.tab__ko span{display:grid;place-items:center;width:52px;height:30px;border-radius:10px;box-shadow:inset 0 0 0 1px rgba(243,236,218,.34);color:#fdf6e6}
-.tab__ko svg{width:20px;height:20px;stroke-width:2.1}
+.tab__ko span{display:grid;place-items:center;width:52px;height:30px;border-radius:10px}
+.tab__ko svg{width:22px;height:22px;stroke-width:2}
 .tab a[aria-current="page"],.tab a[aria-current="page"] span{color:var(--gold)} .tab__ko[aria-current="page"] span{box-shadow:inset 0 0 0 1.5px rgba(216,183,121,.75)}
 @media (min-width:900px){.tab{display:none} .ar .top .only-lap{display:inline-flex} }
 /* the one door: who has no login and no group on this device sees "Tonight" (one link, nobody signs up), everybody else "Knockout". The line in the head of a page sets no-grp before the first paint */
-html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-grp .tab .nav-if[aria-current]{color:#c8c1b1} html.no-grp .ar .top .nav-if[aria-current]{color:inherit;background:none}
+html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-grp .tab .nav-if[aria-current],html:not(.no-grp) .tab .nav-no[aria-current]{color:#c8c1b1} html.no-grp .ar .top .nav-if[aria-current]{color:inherit;background:none}
 @media (max-width:899px){.ar .top .lap{display:none}}
+/* a small iPhone with the bars of Safari open (553 high): the bar on top is 52 instead of 66, so the main button of every page stands free of the tabs */
+@media (max-width:899px) and (max-height:600px) and (orientation:portrait){.ar .top__in{min-height:calc(52px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-bottom:0}}
 /* a phone on its side: the height belongs to the game. The tabs go, their pages stand in the top bar instead, and the bar scrolls away with the page */
 @media (orientation:landscape) and (max-height:430px) and (min-width:540px){
   html:root:root:root{--tabs:env(safe-area-inset-bottom,0px)} .tab{display:none}      /* three times: many pages say 74 px for phones in their own file */
@@ -59,6 +65,8 @@ html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-gr
 :root{--h1l:clamp(2.55rem,14.4vw,3.5rem);--h1:var(--h1s,clamp(2.1rem,11.3vw,2.75rem));--h2:1.75rem;--frame:calc(1240px + 2 * var(--pad))}
 @media (min-width:600px){:root{--h1:3.5rem}} @media (min-width:900px){:root{--h1:4rem}} @media (orientation:landscape) and (max-height:430px){:root{--h1:2.1rem;--h2:1.5rem}}
 .ar-main{max-width:var(--frame);margin:0 auto;padding:20px var(--pad) 48px} @media (min-width:900px){.ar-main{padding-top:30px}}
+/* the letters of every title begin at the same height (y 90 on a phone): no page jumps from one to the next. The pages named here start with a picture that reaches the edges, their title stands in it at the same height */
+@media (max-width:899px) and (min-height:601px) and (orientation:portrait){.ar.ar main.ar-main:not(.ci,.cp,.dn,.tmm,.sk,.td,.pt,.st,.th,.gr,.rv,.wr,.bg){padding-top:20px}}
 @media (max-width:680px){.ar-main{overflow-x:clip}}      /* on a phone nothing that flies, slams or slides may make the page wider than the screen: an iPhone lets the whole page wobble then. clip, not hidden: things that stick to the top or the bottom go on working */
 .ar-main--slim{max-width:calc(620px + 2 * var(--pad))}
 .ar h1{font:700 var(--h1)/1 var(--disp);letter-spacing:-.025em;text-transform:none;margin:0;text-wrap:balance;overflow-wrap:break-word;text-shadow:none}
@@ -80,19 +88,23 @@ html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-gr
 
 /* a panel, chips, tags */
 .pan{position:relative;border-radius:18px;background:var(--pan);box-shadow:var(--ring),var(--drop);padding:clamp(16px,3vw,24px)}
-.pan--flat{background:rgba(15,37,27,0.55);box-shadow:var(--ring)}
+.pan--flat{background:rgba(30,58,45,.55);box-shadow:var(--ring)}
+/* a panel, a row or a tile inside a panel: no edge, no shadow of its own */
+.pan>*{--ring:0 0 #0000;--drop:0 0 #0000} .pan .pan{--ring:0 0 #0000;--drop:0 0 #0000;background:rgba(250,243,226,.045)}
 .tags{display:flex;flex-wrap:wrap;gap:8px}
-.tag2{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:999px;background:rgba(13,36,26,0.55);box-shadow:var(--ring);color:#fdf6e6;font:600 .78rem/1 var(--ui);white-space:nowrap}
+.tag2{display:inline-flex;align-items:center;gap:7px;min-height:30px;padding:0 12px;border-radius:999px;background:rgba(13,36,26,0.42);color:#fdf6e6;font:600 .78rem/1 var(--ui);white-space:nowrap}
 .tag2 b{font:800 1.06rem/1 var(--num);font-variant-numeric:tabular-nums;letter-spacing:.01em} .tag2 .ico{width:15px;height:15px;stroke-width:2.3}
 .tag2{max-width:100%} .tag2--ice{background:var(--felt);color:#fdf6e6} .tag2--red{background:#993621;box-shadow:none} .tag2--hit{background:#214a3e;color:#a9ebcc;box-shadow:inset 0 0 0 1px rgba(139,219,177,0.5)} .tag2--gold{background:#c09b54;color:#32260f;box-shadow:none}
 .livedot{position:relative;display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--pos)} .livedot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--pos);opacity:0;animation:livedot 1.7s ease-out 6;pointer-events:none}
 @keyframes livedot{0%{transform:none;opacity:.6}100%{transform:scale(3.2);opacity:0}}
 /* the switch: a dark track, the picked one is felt with a brass line. 48 px high */
-.ar .seg{display:inline-flex;gap:2px;margin:0;padding:2px;border-radius:12px;background:var(--track);border:0;box-shadow:var(--ring)}
+.ar .seg{display:inline-flex;gap:2px;margin:0;padding:2px;border-radius:12px;background:var(--track);border:0;box-shadow:none}
 .ar .seg button,.ar .seg a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:10px;background:none;color:var(--mute);font:700 .88rem/1 var(--ui);text-decoration:none;cursor:pointer;transition:background .12s,color .12s;-webkit-tap-highlight-color:transparent}
 .ar .seg svg{width:20px;height:20px}
 .ar .seg [aria-pressed="true"],.ar .seg [aria-selected="true"],.ar .seg [aria-current="page"]{background:var(--felt);color:#fdf6e6;box-shadow:var(--picked)}
 @media (hover:hover){.ar .seg :is(button,a):not([aria-pressed="true"],[aria-selected="true"],[aria-current],:disabled):hover{background:rgba(250,243,226,0.08);color:#fdf6e6}}
+/* chips and filters: what is not picked is only words. Picked: felt and the brass line. A new chip: put its class into this list */
+.ar.ar.ar :is(.gchip,.chip2,.xl-chip,.bk-chip,.cp,.pchip,.sc-only,.wh__no,.dn-t,.rbd-chip,.rk-chip,.wk-t,.wk-g,.il-chip,.fchip,.rv-chip,.ro-tabs button,.lgw-w__b):not([aria-pressed="true"],[aria-selected="true"],[aria-checked="true"],[aria-current],.is-on,.is-mine,:hover,:focus-visible){background:none;box-shadow:none;color:#c8c1b1}
 /* the league switch on a laptop: on every page in the row of its title, the middle of the switch on the middle of the title (the row is 64 high, the switch 48: 8 px under its top), at the right edge of the text. Where there is a letter i, the i is the last one.
    What holds both is named in the first line. Second line: a switch that stood in a row of its own below the title, it is taken out of the flow and the game moves up. Third line: rows that hold more than the switch and go up as a whole. Last: switches that stood beside the title already.
    A page with a picture or its board at the right of the title keeps the switch where it is used: knockout, tonight, blind, perfect, cards, iq, huddle, pickem, players, squares, wrapped, walkout, calledit */
@@ -113,25 +125,39 @@ html:not(.no-grp) .nav-tn,html.no-grp .nav-ko{display:none!important} html.no-gr
 }
 .rail{display:flex;overscroll-behavior-x:contain;gap:10px;margin:-10px calc(-1 * var(--pad)) -8px;padding:14px var(--pad) 22px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:var(--pad);scrollbar-width:none;-webkit-overflow-scrolling:touch} .rail::-webkit-scrollbar{display:none} .rail>*{flex:none;scroll-snap-align:start}
 
+/* ---------- a door: a page with one thing to press ----------
+   Title, one line, the picture from edge to edge, the cream button under the thumb (its upper edge near y 494 on a small phone), the second way as words under it.
+     <section class="doorp"> <h1> <p class="sub"> <div class="doorp__p">picture</div> <div class="doorp__go"> <button class="btn is-go"> <a class="btn">second way</a> </div> </section>
+   In .doorp__go only .is-go is a button, every other .btn turns into underlined words, and a second line (small) inside a button is not shown. A box that only groups: class doorp__w. What comes after the door stands below it.
+   On a laptop the words stand left, the picture right. A page that has its own laptop layout: doorp doorp--own */
+.doorp{display:flex;flex-direction:column;min-width:0} .doorp>*,.doorp__w>*{order:3} .doorp :is(h1,h1+.sub,header){order:0}
+.ar.ar .doorp__go .btn.is-go{min-height:56px;margin-bottom:0;white-space:nowrap} .ar.ar .doorp__go .btn:not(.is-go){width:auto;min-width:0;min-height:44px;margin:0;padding:0 10px;background:none;box-shadow:none;color:#ded6c0;font:600 1rem/1.2 var(--ui);letter-spacing:0;text-decoration:underline;text-decoration-color:rgba(250,243,226,.38);text-underline-offset:5px} .ar.ar .doorp__go .btn:not(.is-go) .ico,.ar.ar .doorp__go .btn small{display:none} @media (hover:hover){.ar.ar .doorp__go .btn:not(.is-go):hover{color:#fdf6e6;filter:none}}
+@media (max-width:899px){.ar.ar .doorp__go .btn.is-go{width:100%} .doorp__w.doorp__w{display:contents} .ar .doorp .doorp__p.doorp__p{order:1;flex:none;width:auto;height:clamp(200px,calc(100svh - var(--dx,370px)),300px);min-height:0;margin:16px calc(-1*var(--pad)) 0;border-radius:0;box-shadow:none;overflow:hidden} .ar .doorp .doorp__go.doorp__go{order:2;display:grid;justify-items:center;gap:4px;width:100%;margin:16px 0 0}}
+@media (min-width:900px){.doorp:not(.doorp--own) .doorp__w{display:contents} .doorp:not(.doorp--own){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);grid-template-rows:repeat(3,auto) 1fr;column-gap:56px;align-items:start} .doorp:not(.doorp--own)>*,.doorp:not(.doorp--own) .doorp__w>*{grid-column:1} .doorp:not(.doorp--own) .doorp__p{grid-column:2;grid-row:1/-1;height:clamp(400px,calc(100svh - 300px),560px);border-radius:18px;overflow:hidden} .doorp:not(.doorp--own) .doorp__go{display:grid;justify-items:start;gap:8px;margin-top:26px} .ar.ar .doorp:not(.doorp--own) .doorp__go .btn.is-go{width:360px;max-width:100%}}
+
 /* ---------- buttons: flat felt, the main one cream ---------- */
 .ar .btn{--up:0px;--side:#1b3127;position:relative;min-height:50px;padding:0 22px;border:0;border-radius:12px;background:#27523f;color:#fdf6e6;font:700 .96rem/1 var(--ui);letter-spacing:-.01em;box-shadow:none;transition:background .12s,filter .12s;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ar .btn:hover{transform:none;background:#27523f} @media (hover:hover){.ar .btn:hover{filter:brightness(1.17)} .ar .btn.is-go:hover{filter:brightness(1.05)}}
 .ar .btn:active{transform:none;filter:brightness(.94)}
-.ar .btn[disabled]{opacity:1;background:rgba(250,243,226,0.09);color:#cac1ac;box-shadow:var(--ring);transform:none;filter:none;cursor:default}
-.ar .btn--ghost{background:rgba(250,243,226,0.1);box-shadow:var(--ring)} .ar .btn--ghost:hover{background:rgba(250,243,226,0.15)}
+.ar .btn[disabled]{opacity:1;background:rgba(250,243,226,0.07);color:#bdb5a1;box-shadow:none;transform:none;filter:none;cursor:default}
+.ar .btn--ghost{background:rgba(250,243,226,0.09);box-shadow:none} .ar .btn--ghost:hover{background:rgba(250,243,226,0.15)}
 .ar .btn--danger,.ar .btn--danger:hover{--side:#561b0e;background:#8e3121;color:#fdf6e6}
 .ar .btn--small{min-height:44px;padding:0 15px;font-size:.86rem}
 .ar .btn--wide{width:100%}
 .ar .btn--loud{min-height:56px;font:700 1.4rem/1 var(--disp);letter-spacing:-.012em;text-transform:none}
-/* on a laptop no button of a page is a banner: at most 360 px, 56 px high, on the edge of the text (a pop out keeps its full width) */
+/* on a laptop the main button has three widths and one look (56 high, corner 12, serif 20 px, one line of words, no second line in it: that goes under the button):
+   360 alone, at the edge of the text. 240 beside another button: class btn--pair on both. As wide as the rows around it in a panel or a side column: class btn--fill. A pop out keeps its full width */
 @media (min-width:900px){.ar main .btn{max-width:360px} .ar main .btn.is-go:not(.btn--small){min-height:56px}
+  :where(.ar main .btn.is-go:not(.btn--small,.btn--fill,.btn--pair,:is(.nt-side,.prp__side>.pan,.fm-form,.fm-ctl,.aw-add,.cq-go,.hw-cta,.dv-run,.rw-real,.vt-ctl,.wr-cta__in,.lgs-found,.cl-bar)>.btn)){width:min(360px,100%)} .ar main .btn.btn--pair,.ar main :is(.gp-no__b,.jn__no,.doc__end,.sv-duo)>.btn{width:240px;max-width:100%;min-height:56px}
+  /* a second line that a page puts into the button stands under it here, in quiet words */
+  .ar main .btn.is-go:not(.btn--small):has(>small){position:relative;margin-bottom:32px;overflow:visible} .ar main .btn.is-go:not(.btn--small)>small{position:absolute;top:calc(100% + 10px);left:0;right:0;color:#c8c1b1;font:500 .9rem/1.2 var(--ui);letter-spacing:0;text-align:center;white-space:nowrap}
   /* but alone in a panel or in a side column (up to 600 px wide) it is as wide as that: class btn--fill, or one of the boxes named here */
-  .ar main :is(.btn--fill,:is(.nt-side,.prp__side>.pan,.fm-form,.fm-ctl,.aw-add,.cq-go,.st-cta__in,.hw-cta,.dv-run,.rw-real,.ci-cta__in,.vt-ctl,.wr-cta__in,.lgs-found)>.btn){max-width:none} .ar main .dv-run>.btn{width:100%}}
+  .ar main :is(.btn--fill,:is(.nt-side,.prp__side>.pan,.fm-form,.fm-ctl,.aw-add,.cq-go,.hw-cta,.dv-run,.rw-real,.vt-ctl,.wr-cta__in,.lgs-found)>.btn){max-width:none} .ar main .dv-run>.btn{width:100%}}
 @media (min-width:1000px){.ar main .prp__pic #prf-go:only-of-type{grid-column:1/-1;width:var(--pw)}}      /* as wide as the picture above it */
 /* one voice: the main button speaks serif on every page (a page that says it with the same weight wins) */
 .ar .btn.is-go:where(:not(.btn--loud,.btn--small)),.ar.ar .rk-go>.btn.is-go,.ar main>:is(.empty,#b-oops) .btn:not(.btn--ghost){font:700 1.25rem/1 var(--disp);letter-spacing:-.012em}
-.ar .btn.is-tease{background:rgba(250,243,226,0.1);color:#e9e2d3;box-shadow:inset 0 0 0 1px rgba(204,197,180,0.5)}      /* picks are missing, but a tap shows where to go */
-.ar .btn.is-go,.ar .btn.is-go:hover{--side:#a69f8f;background:#faf3e2;color:#0e2d20} .ar .btn.is-go[disabled],.ar .btn.is-go[disabled]:hover{background:rgba(250,243,226,.09);color:#cac1ac;box-shadow:var(--ring)}
+.ar .btn.is-tease{background:rgba(250,243,226,0.1);color:#e9e2d3;box-shadow:none}      /* picks are missing, but a tap shows where to go */
+.ar .btn.is-go,.ar .btn.is-go:hover{--side:#a69f8f;background:#faf3e2;color:#0e2d20} .ar .btn.is-go[disabled],.ar .btn.is-go[disabled]:hover{background:rgba(250,243,226,.07);color:#bdb5a1;box-shadow:none}
 
 
 .ar .actions{gap:12px}
@@ -154,50 +180,53 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 .kc__top:active .pic{transform:translateY(3px) scale(.96);transition-duration:.09s}
 
 /* ---------- the player card (AR.card) ---------- */
-.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 12px;padding-top:18px}
-.kc{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;background:#152b22;box-shadow:inset 0 0 0 1px var(--line);text-align:center;isolation:isolate;transition:transform .28s var(--ease),box-shadow .2s,opacity .25s,filter .25s}
+/* read top down: the jersey in front of his light, the name, when, what (points, win by), the number, his last five. Every line has its own height, so in a row of cards all numbers stand on one line, however long a name is. --kh: height of the picture, a page may say less */
+.kgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-top:12px}
+.kc{--rx:0deg;--ry:0deg;--mx:50%;--my:0%;position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;background:#1e3a2d;box-shadow:var(--ring);text-align:center;isolation:isolate;transition:transform .28s var(--ease),background .2s,opacity .25s,filter .25s}
 .kc__top{position:relative;display:flex;flex-direction:column;flex:1;width:100%;padding:0;border:0;border-radius:18px 18px 0 0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.kc__art{position:relative;display:block;height:112px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,transparent 58%,#152b21),radial-gradient(74% 82% at 50% 34%,color-mix(in srgb,var(--c1,#27523f) 35%,transparent),transparent),#1f4433}
-.is-two>.kc__top .kc__art,.kc__art.is-two{background:linear-gradient(180deg,transparent 58%,#152b21),radial-gradient(46% 82% at 24% 34%,color-mix(in srgb,var(--c1,#27523f) 35%,transparent),transparent),radial-gradient(46% 82% at 76% 34%,color-mix(in srgb,var(--d1,#27523f) 35%,transparent),transparent),#1f4433}
-.kc__art::before{content:none}
+.kc__art{position:relative;display:block;height:var(--kh,128px);border-radius:18px 18px 0 0;background:none}
+.kc__art::before{content:"";position:absolute;top:12px;bottom:4px;left:50%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--light)}
 .art{display:block;overflow:visible}
-.pic{position:absolute;left:0;right:0;top:-18px;bottom:0;display:flex;justify-content:center;-webkit-mask-image:linear-gradient(#000000 82%,transparent 100%);mask-image:linear-gradient(#000000 82%,transparent 100%);transition:transform .34s var(--spring)}
+.pic{position:absolute;left:0;right:0;top:-18px;bottom:0;display:flex;justify-content:center;-webkit-mask-image:linear-gradient(#000000 82%,transparent 100%);mask-image:linear-gradient(#000000 82%,transparent 100%);transition:transform .34s var(--ease)}
 .pic .art--jersey{width:132px;height:auto;flex:none;align-self:flex-start;filter:drop-shadow(0 10px 9px rgba(0,5,2,0.3))}
 .pic .art--helmet,.pic .art--ball{width:122px;height:auto;flex:none;align-self:center;margin-top:6px;filter:drop-shadow(0 12px 10px rgba(0,5,2,0.33))} .pic .art--ball{width:98px}
 .pic.is-two .art{width:88px;margin:14px -5px 0} .pic.is-two .art--ball{width:74px;margin:14px 2px 0}
-.kc__tag{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(12,34,25,0.8);box-shadow:inset 0 0 0 1px rgba(210,203,187,0.22);font:800 .82rem/1 var(--num);letter-spacing:.05em;white-space:nowrap}
-.kc__in{display:flex;flex-direction:column;flex:1;width:100%;padding:8px 10px 0;container-type:inline-size}
+.kc__art .pic{top:12px;bottom:4px;align-items:center;-webkit-mask-image:none;mask-image:none} .kc__art .pic .art{width:auto;height:86%;margin:0;align-self:center;filter:drop-shadow(0 3px 3px rgba(5,22,15,.35))} .kc__art .pic .art--helmet{height:66%} .kc__art .pic .art--ball{height:62%} .kc__art .pic.is-two{gap:2px} .kc__art .pic.is-two .art{height:47%;max-width:49%}
+.kc__tag{display:none}
+.kc__in{display:flex;flex-direction:column;flex:1;width:100%;padding:8px 8px 0;container-type:inline-size}
 .kc__first{font-size:.75rem;font-weight:500;line-height:1.1;color:var(--mute);min-height:1.1em}
-.kc__name{display:block;line-height:1;font-family:var(--disp);font-weight:900;letter-spacing:-.005em;text-transform:none}
-.kc__vs{margin-top:4px;font-size:.75rem;font-weight:500;letter-spacing:-.015em;line-height:1.2;color:var(--mute);white-space:nowrap}
-.kc__line{display:flex;align-items:center;justify-content:center;gap:8px;margin:8px 0 0}
-.kc__line b{font:800 2.85rem/.9 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.kc__line span{max-width:5.6em;font-size:.78rem;font-weight:600;line-height:1.08;text-align:left;color:#e3ddcd}
-.kc__form{display:flex;align-items:end;justify-content:center;gap:8px;height:24px;margin:8px 0 0;font-size:.75rem;font-weight:500;letter-spacing:-.01em;line-height:1;color:var(--mute);white-space:nowrap}
-.kc__go{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 10px 15px}
-.kc__shut{grid-column:1/-1;display:grid;place-content:center;min-height:46px;padding:0 6px;border-radius:10px;background:rgba(250,243,226,0.06);color:var(--mute);font-size:.75rem;font-weight:500;line-height:1.25}
+.kc__name{display:flex;align-items:center;justify-content:inherit;height:1.7rem;line-height:1;font-family:var(--disp);font-weight:900;letter-spacing:-.005em;text-transform:none}
+.kc__in>.kc__name{justify-content:center}
+.kc__vs{margin-top:2px;font-size:.75rem;font-weight:500;letter-spacing:-.015em;line-height:1.25;min-height:1.25em;color:var(--mute);white-space:nowrap}
+.kc__line{display:grid;grid-template-rows:auto auto;justify-items:center;gap:1px;margin:9px 0 0;font-size:.8125rem}
+.kc__line b{grid-row:2;font:800 2.75rem/.9 var(--num);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kc__line span{grid-row:1;max-width:100%;height:1.35em;overflow:hidden;font-size:.8125rem;font-weight:500;line-height:1.35;letter-spacing:-.01em;text-align:center;white-space:nowrap;text-overflow:ellipsis;color:#e3ddcd}
+.kc__form{display:flex;align-items:end;justify-content:center;gap:8px;height:22px;margin:9px 0 0;font-size:.75rem;font-weight:500;letter-spacing:-.01em;line-height:1;color:var(--mute);white-space:nowrap}
+.kc__form:not(.kc__rule)>span:not(.spark){display:none} .kc__rule{align-items:center}
+.kc__go{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:11px 10px 12px}
+.kc__shut{grid-column:1/-1;display:grid;place-content:center;min-height:46px;padding:0 6px;border-radius:10px;background:none;color:var(--mute);font-size:.75rem;font-weight:500;line-height:1.25}
 .kc__ok{position:absolute;right:7px;top:7px;z-index:2;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#faf3e2;color:#0e2d20;box-shadow:0 6px 16px rgba(0,5,2,0.36);transform:scale(0);transition:transform .3s var(--spring);pointer-events:none} .kc__ok svg{width:18px;height:18px;stroke-width:3.4}
-.kc.is-on{background:#21372d} .kc.is-on::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;box-shadow:inset 0 0 0 2px #faf3e2;pointer-events:none} .kc.is-on .kc__ok{transform:none} .kc.is-on .pic{transform:translateY(-6px) scale(1.06)}
+.kc.is-on,.kc.is-on:hover{background:#234435;box-shadow:inset 0 0 0 1.5px var(--gold)} .kc>.kc__ok{display:none} .kc.is-on .pic{transform:scale(1.04)}
 .is-full .kc:not(.is-on){opacity:.52;filter:saturate(.65)}
 .kc.is-shut:not(.is-on){opacity:.6;filter:saturate(.3)}
-@media (hover:hover) and (pointer:fine){.kc{transform:perspective(760px) rotateX(var(--rx)) rotateY(var(--ry))} .kc:hover{box-shadow:inset 0 0 0 1px rgba(210,203,187,0.5),var(--drop)} .kc:hover .pic{transform:translateY(-8px) scale(1.07)} .is-full .kc:not(.is-on):hover{opacity:.85}
-  .kc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(220px 200px at var(--mx) var(--my),rgba(250,243,226,0.2),transparent 70%);transition:opacity .2s} .kc:hover::after{opacity:1}}
+@media (hover:hover) and (pointer:fine){.kc{transform:perspective(760px) rotateX(var(--rx)) rotateY(var(--ry))} .kc:hover{background:#234435} .kc:hover .pic{transform:translateY(-2px) scale(1.04)} .is-full .kc:not(.is-on):hover{opacity:.85}
+  .kc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:radial-gradient(220px 200px at var(--mx) var(--my),rgba(250,243,226,0.09),transparent 70%);transition:opacity .2s} .kc:hover::after{opacity:1}}
 /* the two sides, and any two answers that weigh the same: felt, cream words, a small triangle. The one I took is cream, the other one goes quiet. Right (.is-right): a mint line. Wrong (.is-wrong): a clay line */
 .kb{--up:0px;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;min-width:0;min-height:46px;padding:0 4px;border:0;border-radius:12px;background:var(--felt);box-shadow:var(--ring);color:#fdf6e6;font:700 1.06rem/1 var(--disp);text-transform:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s,color .12s,opacity .15s,box-shadow .12s}
 .kb .ico{width:15px;height:15px;stroke-width:3.4}
 .kb[aria-pressed="true"]{background:#faf3e2;box-shadow:none;color:#0e2d20}
-.kc.is-on .kb[aria-pressed="false"],.kc__go.is-on .kb[aria-pressed="false"]{background:rgba(14,36,26,0.5);color:#d7ceb9;box-shadow:var(--ring)}
+.kc.is-on .kb[aria-pressed="false"],.kc__go.is-on .kb[aria-pressed="false"]{background:rgba(14,36,26,0.42);color:#d7ceb9;box-shadow:none}
 .kb:disabled{cursor:default} .kb[aria-pressed="false"]:disabled{opacity:.4} .kb.is-right{box-shadow:inset 0 0 0 2px var(--pos)} .kb.is-wrong{box-shadow:inset 0 0 0 2px #d45843}
 .kb--xl{min-height:60px;border-radius:12px;font-size:1.45rem} .kb--xl small{font:800 1.5rem/1 var(--num);font-style:normal;letter-spacing:0} .kb--xl .tri{width:14px;height:14px}
 @media (hover:hover) and (pointer:fine){.kb:not(:disabled,[aria-pressed="true"]):hover{background:var(--felt-2);filter:none}}
 /* one card across the full width, for a group with an odd number (phones only) */
 @media (max-width:999px){
   .kc.is-wide{grid-column:1/-1;display:grid;grid-template-columns:42% 1fr;grid-template-rows:1fr auto;text-align:left}
-  .is-wide .kc__top{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:42% 1fr;text-align:left} .is-wide .kc__art{height:100%;min-height:150px;border-radius:18px 0 0 0;background-size:auto} .is-wide .kc__in{padding:14px 12px 0 14px} .is-wide .kc__line{justify-content:flex-start} .is-wide .kc__form{justify-content:flex-start} .is-wide .kc__go{grid-column:1/-1;padding-top:14px} .is-wide .big{--fs:2rem}
+  .is-wide .kc__top{display:grid;grid-column:1/-1;grid-row:1;grid-template-columns:42% 1fr;text-align:left} .is-wide .kc__art{height:100%;min-height:150px;border-radius:18px 0 0 0} .is-wide .kc__art::before{top:50%;bottom:auto;width:min(132px,86%);transform:translate(-50%,-50%)} .is-wide .kc__art .pic .art--jersey{height:112px} .is-wide .kc__art .pic .art--helmet{height:86px} .is-wide .kc__art .pic .art--ball{height:80px} .is-wide .kc__art .pic.is-two .art{height:58px} .is-wide .kc__in{padding:14px 12px 0 10px} .is-wide .kc__in>.kc__name{justify-content:flex-start} .is-wide .kc__line{justify-items:start} .is-wide .kc__form{justify-content:flex-start} .is-wide .kc__go{grid-column:1/-1;padding-top:14px} .is-wide .big{--fs:2rem}
 }
-@media (max-width:359px){.kgrid{gap:28px 10px} .pic .art--jersey{width:112px} .kc__art{height:96px} .kc__line b{font-size:2.35rem} .kc__in{padding:7px 6px 0} .kc__go{gap:6px;padding:10px 7px 13px} .kb{font-size:.94rem;gap:4px} .pic.is-two .art{width:72px} .kc__form span{display:none}}
+@media (max-width:359px){.kgrid{gap:10px} .pic .art--jersey{width:112px} .kc__art{--kh:108px} .kc__line b{font-size:2.35rem} .kc__in{padding:7px 6px 0} .kc__go{gap:6px;padding:10px 7px 11px} .kb{font-size:.94rem;gap:4px} .pic.is-two .art{width:72px} .kc__art .pic.is-two .art{width:auto}}
 /* the last five games, small (AR.spark) and big (AR.bars) */
-.spark{position:relative;display:inline-flex;align-items:end;gap:3px;height:22px} .spark i{width:7px;min-height:3px;border-radius:2.5px 2.5px 0 0;background:#27523f} .spark i.is-up{background:var(--ice)} .spark::after{content:"";position:absolute;left:-3px;right:-3px;bottom:var(--at,50%);border-top:1.5px dashed rgba(250,243,226,0.62)}
+.spark{position:relative;display:inline-flex;align-items:end;gap:3px;height:22px} .spark i{width:7px;min-height:3px;border-radius:2px 2px 0 0;background:#4b7662} .spark i.is-up{background:var(--ice)} .spark::after{content:"";position:absolute;left:-3px;right:-3px;bottom:var(--at,50%);border-top:1.5px dashed rgba(250,243,226,0.62)}
 .bars{position:relative;display:flex;align-items:end;gap:10px;height:148px;margin:26px 46px 26px 0;border-bottom:1.5px solid rgba(196,189,172,0.4)}
 .bars>span{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .bars i{display:block;width:min(100%,44px);min-height:3px;border-radius:4px 4px 0 0;background:#27523f;transform-origin:bottom;animation:kgrow .5s var(--ease) backwards} .bars .is-up i{background:#faf3e2}
@@ -208,13 +237,13 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 
 /* ---------- the slip: seats at the bottom of a phone, a panel at the side of a laptop (AR.tray) ---------- */
 .kbar{position:sticky;bottom:var(--tabs);z-index:30;margin:0 calc(-1 * var(--pad));padding:10px max(clamp(8px,2.4vw,20px),env(safe-area-inset-right,0px)) 14px max(clamp(8px,2.4vw,20px),env(safe-area-inset-left,0px));background:linear-gradient(transparent,rgba(13,36,26,0.86) 46%)}
-.kbar__in{display:flex;align-items:center;gap:10px;padding:9px;border-radius:18px;background:rgba(23,45,35,0.98);box-shadow:var(--ring),var(--shadow)}
+.kbar__in{display:flex;align-items:center;gap:10px;padding:9px;border-radius:18px;background:#1e3a2d;box-shadow:var(--ring),var(--shadow)}
 .kbar__h{display:none}
 .kslots{display:flex;gap:8px;flex:none}
-.kslot{position:relative;display:grid;place-items:center;width:54px;height:56px;padding:0;border:1.5px dashed rgba(196,189,172,0.5);border-radius:12px;background:rgba(13,35,25,0.5);color:var(--mute);font:800 1.3rem/1 var(--num);transition:border-color .2s,background .2s}
-.kslot.is-on{border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c1,#243a30) 72%,#27523f),#152b22);box-shadow:inset 0 0 0 1.5px rgba(250,243,226,0.6);color:#fdf6e6;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.kslot .art{width:46px;height:auto} .kslot .art--ball{width:38px}
-.kslot__s{position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#17332a;color:#fdf6e6;box-shadow:var(--ring),0 3px 8px rgba(0,5,2,0.36)} .kslot__s .tri{width:9px;height:9px} .kslot__s .ico{width:12px;height:12px;stroke-width:3.8}
+.kslot{position:relative;display:grid;place-items:center;width:54px;height:56px;padding:0;border:1px dashed rgba(196,189,172,0.42);border-radius:12px;background:none;color:var(--mute);font:800 1.3rem/1 var(--num);transition:border-color .2s,background .2s}
+.kslot.is-on{border:0;background:radial-gradient(circle at 50% 50%,#558870 0 22px,rgba(85,136,112,0) 22.5px),rgba(13,35,25,.35);box-shadow:none;color:#fdf6e6;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kslot .art{width:36px;height:auto} .kslot .art--helmet{width:40px} .kslot .art--ball{width:34px}
+.kslot__s{position:absolute;right:-6px;top:-7px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#12291f;color:#fdf6e6} .kslot__s .tri{width:9px;height:9px} .kslot__s .ico{width:12px;height:12px;stroke-width:3.8}
 .kslot__t,.kslot__x{display:none}
 .kslot.is-in{animation:kin .34s var(--spring)} @keyframes kin{0%{transform:scale(.8)}60%{transform:scale(1.12)}}
 .kslots.is-no{animation:kno .32s} @keyframes kno{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
@@ -224,38 +253,38 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 
 /* on a laptop: more cards in a row, and .duo puts the slip in a panel at the right */
 @media (min-width:1000px){
-  .kgrid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:36px 16px}
+  .kgrid{grid-template-columns:repeat(auto-fill,minmax(188px,1fr));gap:16px}
   .duo{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:32px;align-items:start}
   .duo>.kbar{position:sticky;top:98px;bottom:auto;margin:0;padding:0;background:none}
   .duo .kbar__in{flex-direction:column;align-items:stretch;gap:14px;padding:20px;box-shadow:var(--ring),var(--drop)}
   .duo .kbar__h{display:flex;align-items:baseline;justify-content:space-between} .duo .kbar__h .n{font-size:1.25rem;color:var(--mute)}
   .duo .kslots{flex-direction:column;gap:9px}
   .duo .kslot{display:grid;grid-template-columns:54px minmax(0,1fr) 22px;justify-items:start;gap:11px;width:100%;height:64px;padding:0 12px 0 8px;text-align:left} .duo .kslot>b{justify-self:center}
-  .duo .kslot.is-on{background:linear-gradient(90deg,color-mix(in srgb,var(--c1,#243a30) 62%,#27523f),#1b3127 62%)}
+  .duo .kslot.is-on{background:radial-gradient(circle at 35px 50%,#558870 0 24px,rgba(85,136,112,0) 24.5px),rgba(250,243,226,.045)}
   .duo .kslot__s{right:auto;left:42px;top:4px} .duo .kslot__t{display:block;min-width:0;width:100%;font:600 .82rem/1.2 var(--ui)} .duo .kslot__t b{display:block;overflow:hidden;font:700 1.16rem/1.1 var(--disp);letter-spacing:0;text-transform:none;text-overflow:ellipsis;white-space:nowrap} .duo .kslot__t small{display:block;margin-top:2px;overflow:hidden;font-size:.76rem;font-weight:500;color:#ded6c0;text-overflow:ellipsis;white-space:nowrap}
   .duo .kslot__x{display:block;opacity:.6} .duo .kslot__x .ico{width:15px;height:15px;stroke-width:2.8} .duo .kslot:hover .kslot__x{opacity:1}
   .ar .duo .kbar .btn{flex:none;min-height:60px}
 }
 
 /* ---------- pop outs ---------- */
-.ar dialog.pop{width:min(520px,calc(100vw - 20px));max-height:min(90dvh,860px);border:0;border-radius:18px;background:#193026;box-shadow:var(--ring),var(--shadow)}
+.ar dialog.pop{width:min(520px,calc(100vw - 20px));max-height:min(90dvh,860px);border:0;border-radius:18px;background:#1b3629;box-shadow:var(--ring),var(--shadow)}
 .ar dialog.pop::backdrop{background:rgba(7,22,15,0.78)}
 .ar .pop__in{overscroll-behavior:contain;display:flex;flex-direction:column;padding:clamp(20px,5vw,30px)} .ar .pop__in>h2{margin:0 50px 14px 0;font-size:2rem;line-height:1.02}
-.ar .pop__x{z-index:3;display:grid;place-items:center;width:44px;height:44px;top:14px;right:14px;border:0;background:rgba(13,35,26,0.86);box-shadow:var(--ring);color:#fdf6e6;font-size:0} .ar .pop__x .ico{width:20px;height:20px;stroke-width:2.6}
+.ar .pop__x{z-index:3;display:grid;place-items:center;width:44px;height:44px;top:14px;right:14px;border:0;background:rgba(13,35,26,.5);box-shadow:none;color:#fdf6e6;font-size:0} .ar .pop__x .ico{width:20px;height:20px;stroke-width:2.6}
 .ar :where(.pop__in p:not([class*="tag"],.form__status),.pop__in li){color:#ded6c0} .ar .form__status{color:var(--pos)} .ar .form__status.is-error{color:var(--neg)} .ar .pop__in h3{margin:22px 0 0} .ar .pop__in>div>.sub:first-child{margin-top:0} .ar .pop__in .sub+.btn{margin-top:18px}
 @media (max-width:599px){.ar dialog.pop{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0;max-height:92dvh} .ar .pop__in{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))} .ar dialog.pop[open]{animation:kup .34s var(--ease)} @keyframes kup{from{transform:translateY(60%);opacity:0}}}
 .kart{position:relative;display:block;margin:calc(-1 * clamp(20px,5vw,30px)) calc(-1 * clamp(20px,5vw,30px)) 16px;overflow:hidden}                              /* a picture across the top of a pop out: first thing you hand to AR.sheet */
 /* a player, up close (AR.peek) */
-.peek{height:228px;border-radius:0} .peek::before{font-size:13rem} .peek .pic{top:20px;-webkit-mask-image:none;mask-image:none} .peek .art--jersey{width:234px} .peek .art--helmet{width:220px} .peek .art--ball{width:180px} .peek .pic.is-two .art{width:172px;margin-top:22px} .peek .pic.is-two .art--ball{width:140px}
-@media (max-height:720px){.peek{height:170px} .peek .pic{top:14px} .peek .art--jersey{width:180px} .peek .art--helmet{width:168px} .peek .art--ball{width:140px} .peek .pic.is-two .art{width:140px;margin-top:14px} .peek .pic.is-two .art--ball{width:116px}}
+.peek{height:236px;border-radius:0} .peek::before{top:18px;bottom:6px} .peek .pic{top:18px;bottom:6px}
+@media (max-height:720px){.peek{height:184px} .peek::before,.peek .pic{top:14px}}
 /* over and under are always in reach, however long the rest is */
-#ar-sheet-b>.kc__go{position:sticky;z-index:3;bottom:calc(-22px - env(safe-area-inset-bottom,0px));margin:0 calc(-1 * clamp(20px,5vw,30px)) calc(-22px - env(safe-area-inset-bottom,0px));padding:22px clamp(20px,5vw,30px) calc(20px + env(safe-area-inset-bottom,0px)) !important;background:linear-gradient(180deg,rgba(18,40,30,0),#142a20 22px)}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none} .facts li{padding:10px 8px;border-radius:12px;background:rgba(13,35,26,0.5);box-shadow:var(--ring);text-align:center;font-size:.75rem;font-weight:500;line-height:1.2;color:var(--mute)} .facts b{display:block;margin-bottom:4px;font:800 1.5rem/1 var(--num);color:#fdf6e6}
+#ar-sheet-b>.kc__go{position:sticky;z-index:3;bottom:calc(-22px - env(safe-area-inset-bottom,0px));margin:0 calc(-1 * clamp(20px,5vw,30px)) calc(-22px - env(safe-area-inset-bottom,0px));padding:22px clamp(20px,5vw,30px) calc(20px + env(safe-area-inset-bottom,0px)) !important;background:linear-gradient(180deg,rgba(27,54,41,0),#1b3629 22px)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:8px;margin:14px 0 0;padding:0;list-style:none} .facts li{padding:10px 8px;border-radius:12px;background:rgba(13,35,26,.38);text-align:center;font-size:.75rem;font-weight:500;line-height:1.2;color:var(--mute)} .facts b{display:block;margin-bottom:4px;font:800 1.5rem/1 var(--num);color:#fdf6e6}
 
 /* ---------- the top of a game page, game tiles, how it works ---------- */
 .hero{position:relative;margin:0 0 22px} .hero__tags{margin-bottom:12px} .hero__in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 14px} .hero h1{font-size:var(--h1)} .hero__s svg{display:block;width:clamp(96px,27vw,168px);height:auto;filter:drop-shadow(0 16px 18px rgba(0,5,2,0.33))} .hero__s{animation:kbob 4.6s ease-in-out 2} @keyframes kbob{50%{transform:translateY(-6px) rotate(1.5deg)}}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
-.tile{--t1:#2a5743;--t2:#1a3b2d;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:176px;padding:14px;border-radius:18px;overflow:hidden;background:radial-gradient(90% 60% at 50% 0,rgba(250,243,226,0.1),transparent 72%),linear-gradient(180deg,var(--t1),var(--t2));box-shadow:inset 0 0 0 1px rgba(210,203,187,0.2),var(--drop);color:#fdf6e6;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.tile{--t1:#2a5743;--t2:#1a3b2d;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:176px;padding:14px;border-radius:18px;overflow:hidden;background:radial-gradient(90% 60% at 50% 0,rgba(250,243,226,0.1),transparent 72%),linear-gradient(180deg,var(--t1),var(--t2));box-shadow:var(--ring),var(--drop);color:#fdf6e6;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .tile__s{position:absolute;right:3px;top:5px} .tile__s svg{display:block;width:104px;height:auto;filter:drop-shadow(0 10px 12px rgba(0,5,2,0.27));transition:transform .3s var(--spring)} @media (hover:hover){.tile:hover .tile__s svg{transform:scale(1.05)}}
 .tile__t{position:relative} .tile__t b{display:block;font:700 1.34rem/.95 var(--disp);text-transform:none;text-wrap:balance} .tile__t small{display:block;margin-top:5px;font-size:.76rem;line-height:1.25;color:#e3ddcd} .tile__ok{position:absolute;left:12px;top:12px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--pos);color:#12231c} .tile__ok .ico{width:17px;height:17px;stroke-width:3.4}
 /* a game as a row: 88 px, its picture at the left (48), the name (18), one line (14), an arrow at the right. "Next up" (AR.next) is made of them, and any page with <div class="tiles tiles--rows"> */
@@ -267,22 +296,23 @@ html.big-text body.ar :is(.btn,.btn small,.btn span,h1){white-space:normal} .big
 .tile.is-done{--t1:#1e352a;--t2:#152b21}
 /* the surfaces of the games, the same on every page: felt, light felt, slate, plum, oxblood, tobacco, brass. A little darker at the foot */
 :is(.tile--map,.tile--capsule,.tile--couch,.tile--tonight,.tile--pickem,.tile--mystery,.tile--reel,.tile--grid,.tile--cards,.tile--rewind,.tile--playoffs,.tile--squares,.tile--draft,.tile--drill,.tile--group,.tile--tv,.tile--blind,.tile--flame,.tile--closet,.tile--bracket){--t1:#2a5743;--t2:#1a3b2d} :is(.tile--slips,.tile--lines,.tile--path,.tile--call,.tile--kick,.tile--trade,.tile--bookie,.tile--parlay){--t1:#3f6d5b;--t2:#284b3d} :is(.tile--legs,.tile--watch,.tile--higher,.tile--iq,.tile--island,.tile--seven,.tile--trapdoor,.tile--sweat,.tile--proof,.tile--paper){--t1:#435a69;--t2:#2b3c48} :is(.tile--huddle,.tile--wheel,.tile--sit,.tile--duel,.tile--rivals,.tile--imposter,.tile--rundown){--t1:#60454f;--t2:#3d2b34} :is(.tile--knockout,.tile--robbed,.tile--exile,.tile--recap,.tile--roast,.tile--punishments,.tile--wrongguy,.tile--bingo,.tile--picksix,.tile--wrapped,.tile--calledit,.tile--party,.tile--dance,.tile--versus){--t1:#7a382a;--t2:#4f241b} :is(.tile--streak,.tile--fans,.tile--threes,.tile--vote,.tile--wars,.tile--tiers,.tile--walkout){--t1:#755631;--t2:#4a361f} :is(.tile--scramble,.tile--big,.tile--five,.tile--rookie,.tile--perfect,.tile--awards,.tile--superbowl){--t1:#a5854a;--t2:#6b5229}
-/* the wall of the clubs (32 or 30 of them): .clubs is the field, four in a row on a phone, eight on a laptop, .clubt is one tile: felt, the helmet or the ball 72 px, the name 15 px (over nine letters: is-long, 12.5 px on a phone). The colors of a club stay on the helmet. AR.clubTile(t, league, href or fn) makes one, AR.clubWall(league, make) the whole wall. Inside a narrow column: style="--clubs:4" */
+/* the wall of the clubs (32 or 30 of them): .clubs is the field, four in a row on a phone, eight on a laptop, .clubt is one place: the helmet or the ball 72 px lies on the felt, no box around it, the name 15 px (over nine letters: is-long, 12.5 px on a phone). The colors of a club stay on the helmet. AR.clubTile(t, league, href or fn) makes one, AR.clubWall(league, make) the whole wall. Inside a narrow column: style="--clubs:4" */
 .clubs{display:grid;grid-template-columns:repeat(var(--clubs,4),minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
-.ar .clubt{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0;min-height:100px;margin:0;padding:10px 3px 11px;overflow:hidden;border:0;border-radius:14px;background:var(--felt);box-shadow:var(--fline);color:#fdf6e6;font:600 .9375rem/1.1 var(--ui);letter-spacing:-.012em;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s}
+.ar .clubt{position:relative;display:grid;justify-items:center;align-content:center;gap:7px;min-width:0;min-height:100px;margin:0;padding:10px 3px 11px;overflow:hidden;border:0;border-radius:14px;background:none;box-shadow:none;color:#fdf6e6;font:600 .9375rem/1.1 var(--ui);letter-spacing:-.012em;text-align:center;text-decoration:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s}
 .clubt__m{display:block;width:72px;max-width:86%;margin:0;filter:none} .clubt__m :is(svg,.art){display:block;width:100%;height:auto} .ar .clubt b{max-width:100%;overflow:hidden;padding:0 1px;font:inherit;letter-spacing:inherit;white-space:nowrap;text-overflow:ellipsis;text-shadow:none} .ar .clubt small{color:#ded6c0;font:600 .8125rem/1.2 var(--ui);font-variant-numeric:tabular-nums}
-.ar .clubt:is([aria-pressed="true"],[aria-current],.is-mine,.is-lit){box-shadow:inset 0 0 0 1.5px var(--gold,#d8b779)} @media (hover:hover){.ar .clubt:hover{background:var(--felt-2);filter:none}} .ar .clubt.is-long{padding-inline:1px} .ar .clubt.is-long b{max-width:none;overflow:visible;padding:0;letter-spacing:-.03em} @media (max-width:899px){.ar .clubt.is-long b{font-size:.78rem}} @media (min-width:760px) and (max-width:899px),(max-width:389px){.ar .clubt{padding-inline:1px;font-size:.86rem} .ar .clubt.is-long b{font-size:.75rem;letter-spacing:-.03em}} @media (max-width:359px){.clubs{grid-template-columns:repeat(3,minmax(0,1fr))}} html.big-text .clubs{grid-template-columns:repeat(3,minmax(0,1fr))} html.big-text .ar .clubt,html.big-text .ar .clubt.is-long b{font-size:min(.9375rem,4.3vw);letter-spacing:-.02em}
+.ar .clubt:is([aria-pressed="true"],[aria-current],.is-mine,.is-lit){background:rgba(250,243,226,.06);box-shadow:inset 0 0 0 1.5px var(--gold,#d8b779)} @media (hover:hover){.ar .clubt:hover{background:rgba(250,243,226,.08);filter:none}} .ar .clubt.is-long{padding-inline:1px} .ar .clubt.is-long b{max-width:none;overflow:visible;padding:0;letter-spacing:-.03em} @media (max-width:899px){.ar .clubt.is-long b{font-size:.78rem}} @media (min-width:760px) and (max-width:899px),(max-width:389px){.ar .clubt{padding-inline:1px;font-size:.86rem} .ar .clubt.is-long b{font-size:.75rem;letter-spacing:-.03em}} @media (max-width:359px){.clubs{grid-template-columns:repeat(3,minmax(0,1fr))}} html.big-text .clubs{grid-template-columns:repeat(3,minmax(0,1fr))} html.big-text .ar .clubt,html.big-text .ar .clubt.is-long b{font-size:min(.9375rem,4.3vw);letter-spacing:-.02em}
 @media (min-width:760px){.clubs{grid-template-columns:repeat(var(--clubs,8),minmax(0,1fr));gap:12px} .ar .clubt{min-height:124px} .clubs:has(>:nth-child(30):last-child){grid-template-columns:repeat(var(--clubs,6),minmax(0,1fr))}} @media (min-width:1200px){.clubs:has(>:nth-child(30):last-child){grid-template-columns:repeat(var(--clubs,10),minmax(0,1fr))}}
 
-/* the button for "How it works": put the class howb on any button and it is the letter i in a round hairline, 44 px. What stands in it is only heard. Always the last one in its row, at the right. AR.howb(fn) makes one */
-.ar .howb{position:relative;display:inline-grid;place-items:center;place-content:center;flex:none;width:44px;min-width:0;height:44px;min-height:44px;margin-left:auto;padding:0;overflow:hidden;border:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 1px rgba(243,236,218,.3);color:#fdf6e6;font-size:0;text-decoration:none;line-height:0;cursor:pointer;transition:background .12s}
-.ar .howb::before{content:"i";font:700 1.3rem/1 var(--disp);letter-spacing:0} @supports (content:"i" / ""){.ar .howb::before{content:"i" / ""}} .howb>:is(svg,[aria-hidden]){display:none!important} @media (hover:hover){.ar .howb:hover{background:rgba(250,243,226,.1);filter:none}}
+/* the button for "How it works": put the class howb on any button and it is the letter i on a small round of lighter felt, 44 px. What stands in it is only heard. Always the last one in its row, at the right. AR.howb(fn) makes one */
+.ar .howb{position:relative;display:inline-grid;place-items:center;place-content:center;flex:none;width:44px;min-width:0;height:44px;min-height:44px;margin-left:auto;padding:0;overflow:hidden;border:0;border-radius:50%;background:rgba(250,243,226,.08);box-shadow:none;color:#fdf6e6;font-size:0;text-decoration:none;line-height:0;cursor:pointer;transition:background .12s}
+.ar .howb::before{content:"i";font:700 1.3rem/1 var(--disp);letter-spacing:0} @supports (content:"i" / ""){.ar .howb::before{content:"i" / ""}} .howb>:is(svg,[aria-hidden]){display:none!important} @media (hover:hover){.ar .howb:hover{background:rgba(250,243,226,.15);filter:none}}
 .how{display:grid;gap:0;margin:0 0 12px;padding:0;list-style:none} .how li{display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;gap:14px;padding:12px 0;font-size:1rem;line-height:1.35;text-wrap:pretty} .how li:first-child{padding-top:4px} .how li+li{border-top:1px solid rgba(243,236,218,.14)} .how__a{display:grid;place-items:center;min-height:58px} .how__a svg{max-width:84px;max-height:60px;height:auto;width:100%} .how__a .ico{width:52px;height:52px;padding:13px;border-radius:12px;background:#27523f;color:#fdf6e6;stroke-width:2.2} .how li b{display:block;font:700 1rem/1.05 var(--disp);color:var(--blue-2)} .how em{font-style:normal;color:#e59281;font-weight:700} @media (min-width:600px){.how li{padding:9px 0}}
 /* its button stays in reach while a long list rolls under it: the ground of the pop out lies round it as a shadow */
-#ar-sheet-b>.how~.btn.is-go{position:sticky;z-index:2;bottom:0;box-shadow:0 30px 0 10px #193026,0 -6px 14px 6px #193026}
+#ar-sheet-b>.how~.btn.is-go{position:sticky;z-index:2;bottom:0;box-shadow:0 30px 0 10px #1b3629,0 -6px 14px 6px #1b3629}
 
 /* ---------- moments ---------- */
 .ar .toast{z-index:90;bottom:calc(var(--tabs) + 18px);padding:14px 20px;border-radius:12px;background:var(--felt);color:#fdf6e6;font-weight:600;line-height:1.35;text-wrap:balance;box-shadow:var(--ring),var(--shadow)} html.signed-in .ar .toast{bottom:calc(var(--tabs) + 18px)} .ar .toast.is-bad{box-shadow:inset 0 0 0 1.5px #d45843,var(--shadow)}
+.ar .toast--go{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;text-align:left} .ar .toast--go.is-on{pointer-events:auto} .ar .toast--go .btn{flex:none;width:auto;min-width:0;min-height:44px;margin:0;padding:0 16px;font-size:1rem}
 .ar .toast:popover-open{top:calc(6px + env(safe-area-inset-top,0px)) !important;right:auto;bottom:auto !important;margin:0}      /* over an open pop out it hangs from the top, not on its buttons */
 body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(--tabs) + 106px)}
 .kconf{position:fixed;inset:0;z-index:95;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none}
@@ -296,21 +326,21 @@ body.has-tray.ar .toast,html.signed-in body.has-tray.ar .toast{bottom:calc(var(-
 .guy{position:relative;display:inline-grid;place-items:center;width:44px;aspect-ratio:1;flex:none;border-radius:50%} .guy>svg{width:100%;height:auto} .guy .avatar,.guy>.avatar{width:100%;height:100%;box-shadow:0 0 0 2px #faf3e2} .guy.is-me::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2.5px solid #faf3e2}
 .guys{display:inline-flex} .guys .guy{width:38px} .guys .guy+.guy{margin-left:-11px}
 .rowz{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.rw{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;min-height:60px;padding:8px 14px;border:0;border-radius:14px;background:rgba(19,41,31,0.78);box-shadow:var(--ring);color:#fdf6e6;font:600 .95rem/1.2 var(--ui);text-align:left;text-decoration:none} button.rw,a.rw{cursor:pointer} button.rw:active,a.rw:active{background:rgba(27,49,39,0.86)} @media (hover:hover){button.rw:hover,a.rw:hover{background:rgba(27,49,39,0.86)}}
+.rw{position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;align-items:center;gap:11px;width:100%;min-height:60px;padding:8px 14px;border:0;border-radius:14px;background:#1e3a2d;box-shadow:var(--ring);color:#fdf6e6;font:600 .95rem/1.2 var(--ui);text-align:left;text-decoration:none} button.rw,a.rw{cursor:pointer} button.rw:active,a.rw:active{background:#244636} @media (hover:hover){button.rw:hover,a.rw:hover{background:#244636}} .pan .rw:not(.is-me){background:rgba(250,243,226,.045)}
 .rw__k{min-width:1.3em;font:800 1.25rem/1 var(--num);color:var(--mute);text-align:center} .rw small{display:block;margin-top:3px;font-size:.75rem;font-weight:500;color:var(--mute)} .rw__v{font:800 1.5rem/1 var(--num);text-align:right} .rw.is-me{background:var(--felt);box-shadow:var(--picked)}
-.meter{position:relative;display:block;height:12px;border-radius:999px;background:rgba(12,34,25,0.7);box-shadow:var(--ring);overflow:hidden} .meter i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:inherit;background:#ece5d4;transition:width .7s var(--ease)} .meter.is-hit i{background:#67af87} .meter.is-miss i{background:#802b18}
+.meter{position:relative;display:block;height:12px;border-radius:999px;background:rgba(12,34,25,0.7);overflow:hidden} .meter i{position:absolute;inset:0 auto 0 0;width:var(--v,0%);border-radius:inherit;background:#ece5d4;transition:width .7s var(--ease)} .meter.is-hit i{background:#67af87} .meter.is-miss i{background:#802b18}
 .hazard{display:block;height:3px;border-radius:2px;background:#d45843}
-.skel{background:linear-gradient(90deg,rgba(250,243,226,0.06),rgba(250,243,226,0.14),rgba(250,243,226,0.06));background-size:200% 100%}
-.none{display:grid;justify-items:center;gap:6px;padding:26px 16px 30px;text-align:center} .none>svg{width:min(240px,70%)} .none p{margin:0;color:#ded6c0;max-width:34ch} .none .actions{margin-top:12px;justify-content:center}
-.prize{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px} .prize__l svg{display:block;width:58px;height:auto} .prize__h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:8px} .prize__h strong{font:700 1.25rem/1 var(--disp);text-transform:none} .prize__x{color:var(--pos);font-weight:700;font-size:.86rem} .prize__x b{font-size:1.3rem} .prize small{display:block;margin-top:7px;font-size:.75rem;color:var(--mute)} .prize__f{text-align:center} .prize__f svg{display:block;width:44px;height:auto;margin:0 auto}
-.prize__b{grid-column:1/-1;display:grid;gap:8px} .prize__b>span{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:rgba(216,183,121,0.14);box-shadow:inset 0 0 0 1px rgba(216,183,121,0.5);animation:krise .5s .5s var(--spring) backwards} .prize__b svg{width:64px;height:auto} .prize__b b{font:700 1.15rem/1 var(--disp);text-transform:none}
-.levelbar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+.skel{border-color:transparent;background:linear-gradient(90deg,#1a3428,#22402f,#1a3428);background-size:200% 100%;box-shadow:none}
+.none{display:grid;justify-items:center;gap:6px;padding:26px 16px 30px;text-align:center} .none>svg{width:min(240px,70%)} .none p{margin:0;color:#ded6c0;max-width:34ch} .none .actions{margin-top:12px;justify-content:center} .still{gap:8px} .still h2{font-size:var(--h2);text-wrap:balance} .still .sub{text-wrap:balance} .still>svg{width:min(104px,32%)} .still__r{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 10px;max-width:420px;margin-bottom:4px} .still__r svg{width:50px;height:auto} .still__r.is-many{gap:6px} .still__r.is-many svg{width:32px} .still__r.is-one svg{width:104px} @media (max-height:600px){.none.still{padding:16px 16px 20px;gap:5px} .still>svg{width:46px} .still__r.is-one svg{width:76px} .still .actions{margin-top:8px}}
+/* the end of a game: one line, what it was worth and the way on */
+.prize{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 16px;color:#ded6c0;font:500 1rem/1.35 var(--ui);text-align:center} .prize__t{margin:0} .prize__x{color:#fdf6e6;font-weight:700} .prize__x b{font-size:1.15rem} .prize__go .linkbtn{display:inline-flex;align-items:center;min-height:44px;color:#fdf6e6;font-weight:600} .prize>div{flex:1 1 100%;min-width:0;max-width:100%;margin-top:6px;text-align:left}
+
 .ar .form__fine{margin-top:16px} .ar .form__status a{color:inherit;font-weight:700} .code__f .linkbtn{margin-right:14px;white-space:nowrap} .code__f .linkbtn[disabled]{color:var(--mute);text-decoration:none}
 .copyit{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px} .copyit.is-on{position:static;display:block;width:100%;height:auto;margin:14px 0 18px;padding:14px 16px;border:0;border-radius:12px;background:rgba(13,35,26,0.6);box-shadow:var(--ring);opacity:1;color:#fdf6e6;font:600 1rem/1.45 var(--ui);resize:none;-webkit-user-select:text;user-select:text}
 /* text fields: dark felt, a hairline, 52 px, words on the left. While the cursor is in it: a brass line, nothing else. A page only says how wide it is */
-.ar .field{color:#ded6c0} .ar :is(.field input,.field select,.field textarea,.handle,.tfield){min-height:52px;padding:0 16px;border:0;border-radius:12px;background:var(--track);box-shadow:var(--fline);color:#f3ecda;font:500 1rem/1.3 var(--ui);text-align:left} .ar :is(.field textarea,textarea.tfield){padding:14px 16px;line-height:1.45} .ar .handle input{min-height:52px;padding:0;background:none;box-shadow:none}
-.ar :is(.field input,.field select,.field textarea,.tfield)::placeholder{color:#a9b3a3;opacity:1}
-.ar :where(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea):focus,.ar :is(.field input,.field select,.field textarea,.tfield):focus,.ar .handle:focus-within{outline:0;box-shadow:var(--fline-on)} .ar .handle input:focus{box-shadow:none}
+.ar .field{color:#ded6c0} .ar :is(.field input,.field select,.field textarea,.handle){min-height:52px;padding:0 16px;border:0;border-radius:12px;background:var(--track);box-shadow:var(--fline);color:#f3ecda;font:500 1rem/1.3 var(--ui);text-align:left} .ar :is(.field textarea){padding:14px 16px;line-height:1.45} .ar .handle input{min-height:52px;padding:0;background:none;box-shadow:none}
+.ar :is(.field input,.field select,.field textarea)::placeholder{color:#a9b3a3;opacity:1}
+.ar :where(input:not([type="checkbox"],[type="radio"],[type="range"],[type="file"]),select,textarea):focus,.ar :is(.field input,.field select,.field textarea):focus,.ar .handle:focus-within{outline:0;box-shadow:var(--fline-on)} .ar .handle input:focus{box-shadow:none}
  #ar-sheet .sub+.field,#ar-sheet .sub+form>.field:first-child,#ar-sheet .btn+.field{margin-top:16px} .ar .check{color:#ded6c0} .ar .check input{-webkit-appearance:none;appearance:none;width:24px;height:24px;border-radius:7px;background:rgba(7,22,15,0.5);box-shadow:inset 0 0 0 1px rgba(250,243,226,0.5);cursor:pointer} .ar .check input:checked{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230E2D20' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 12.5l4.3 4.3L18.5 7.8'/%3E%3C/svg%3E") center/18px no-repeat,#faf3e2;box-shadow:none}
 /* the end of every page: a hairline 64 px under the last block, one line, four links. site.js puts it there. A page that has to add a sentence says it in its html: <footer class="foot2" data-add="Not part of the NFL or the NBA."></footer> */
 .ar .foot2{clear:both;margin:28px 0 0;padding:0;border:0;color:var(--mute);font:500 .8125rem/1.5 var(--ui);text-align:left} .ar>.foot2{max-width:var(--frame);margin:16px auto 0;padding:0 var(--pad) 28px} .ar>.gotn+.foot2,.ar .about>.foot2{margin-top:64px}
@@ -346,4 +376,4 @@ main:not(:has(>.about)):has(~.foot2){min-height:calc(100vh - 67px);min-height:ca
 @media (max-width:599px){.ar .gotn .tile{gap:12px;padding:12px} .gotn__b{padding:0 14px}} @media (max-width:359px){.ar .gotn .tile{grid-template-columns:minmax(0,1fr) auto} .ar .gotn .tile__s{display:none}}
 
 /* ---- the look on top ---- */
-.pitch__card .kc::before,.dk__c{box-shadow:inset 0 0 0 1px var(--line)!important} #stg>:not(.nye-sky),#stg::after{display:none!important} @media (max-width:899px){.how20{gap:5px!important;font-size:.75rem!important} .how20__o{width:34px!important;height:34px!important}} .s-glow{display:none}
+.pitch__card .kc::before,.dk__c{box-shadow:inset 0 0 0 1px var(--line)!important} #stg>:not(.nye-sky),#stg::after{display:none!important} .s-glow{display:none}

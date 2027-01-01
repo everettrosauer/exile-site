@@ -8,10 +8,10 @@
 <meta name="description" content="See every NFL and NBA game today on a night map of the country: planes from city to city, live scores, the weather and the longest trip. Free.">
 <link rel="canonical" href="https://www.joinexile.com/map">
 <meta name="theme-color" content="#183A2C">
-<meta property="og:title" content="Tonight, from space.">
+<meta property="og:title" content="Watch the road teams fly in.">
 <meta property="og:description" content="Every game tonight on one map. Planes in the air, scores on the ground.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/map.jpg?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og/map.jpg?v=4">
 <meta property="og:image:alt" content="North America at night from far above, the cities glow and little planes fly between the teams, next to the words Tonight, from space. Every game on one map.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/map.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/map#app","name":"The map by Exile","url":"https://www.joinexile.com/map","description":"See every NFL and NBA game today on a night map of the country: planes from city to city, live scores, the weather and the longest trip. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/map.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/map#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The map","item":"https://www.joinexile.com/map"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/map#app","name":"The map by Exile","url":"https://www.joinexile.com/map","description":"See every NFL and NBA game today on a night map of the country: planes from city to city, live scores, the weather and the longest trip. Free.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/map.jpg?v=4","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/map#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The map","item":"https://www.joinexile.com/map"}]}]}</script>
 </head>
 <body class="ar tmb">
 <a class="skip" href="#main">Skip to the page</a>
@@ -62,8 +62,10 @@
   <section class="tm" id="tm" aria-labelledby="tm-h">
     <canvas class="tm__c" id="tm-c" aria-hidden="true"></canvas>
     <div class="tm__h"><div><h1 id="tm-h">The map</h1><p class="tm__sub" id="tm-sub">Looking for planes</p></div><div class="seg tm__d" id="tm-d" role="group" aria-label="Which day"></div></div>
+    <div class="tm__o" id="tm-o" aria-hidden="true"></div>
     <p class="sr" id="tm-say" role="status"></p>
     <div class="tm__b">
+      <div class="tm__lo" id="tm-lo" hidden></div>
       <div class="tm__nav" id="tm-nav" hidden><button class="tm__a" id="tm-prev" type="button" aria-label="Game before"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="tm__a" id="tm-next" type="button" aria-label="Next game"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="tm__r" id="tm-r" role="group" aria-label="The games"><span class="tmc skel"></span><span class="tmc skel"></span></div>
       <div class="tm__no" id="tm-none" hidden></div>
@@ -76,7 +78,7 @@
     <p class="about__p">One map for all NFL and NBA games of the day. The places, the miles, the weather and the scores are real. The plane is drawn.</p>
     <ol class="about__s"><li><span><b>Watch the planes</b>Each one flies from the city of the guests to the city of the hosts.</span></li><li><span><b>Swipe the cards</b>The map flies along. A tap on a city on the map does the same.</span></li><li><span><b>Go to the game</b>Tap the card for the live score, the lines and every play.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
-      <details open><summary>What do the rings and flags mean?</summary><p>Rings: that game is on right now. When somebody scores, the city goes off like a firework. A flag: it is over, and the flag has the color of the winner.</p></details>
+      <details open><summary>What do the rings and flags mean?</summary><p>Rings: that game is on right now. When somebody scores, the city goes off like a firework. A flag: it is over, and the flag has the color of the winner. A dark town: that team lost, and everybody went to bed.</p></details>
       <details><summary>Are the miles real?</summary><p>Yes. It is the shortest way over the ground between the two cities. Teams that share a city took the bus.</p></details>
       <details><summary>Is that really where the plane is right now?</summary><p>No. Most teams fly in the day before. The plane shows who came from where.</p></details>
       <details><summary>Where does the weather come from?</summary><p>From the forecast for the game. NBA games and football under a roof have none. It is always 70 in there.</p></details>

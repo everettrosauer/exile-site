@@ -1,0 +1,22 @@
+/* your hand: the three picks as playing cards (hand.js). The box is 660 by 440, as high as the old three were */
+.dk__fan.hnd{position:relative;isolation:isolate;display:block;width:min(100%,var(--hndw,calc(var(--fh,236px)*1.5)));aspect-ratio:660/440;margin:6px auto 8px}
+/* on a phone as wide as the page, unless the button under it would fall off the first screen */
+@media (max-width:999px){.dk__fan.hnd{--hndw:max(204px,calc((100dvh - 408px)*1.5))} .pitch__card .dk__fan.hnd{--hndw:max(168px,calc((100dvh - 462px)*1.5))} .du-dk .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 476px)*1.5))} .dk__hand.has-hnd{padding-top:0}}
+/* five cards reach over the box, 110 of 660 on each side: together they are never wider than the page */
+@media (max-width:999px){.du-dk .dk__fan.hnd{max-width:calc(75.5vw - 12px)}}
+.hnd__l{position:absolute;z-index:0;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.hnd .hnd__c.dkm{position:absolute;left:31.06%;top:7.05%;width:37.88%;max-width:none;height:auto;aspect-ratio:250/350;margin:0;padding:0;border:0;border-radius:8% / 5.7%;background:none;box-shadow:none;animation:none;transition:none;transform:translate(var(--x,0),var(--y,0)) rotate(var(--r,0deg));will-change:auto}
+.hnd .hnd__c .hnd-s{display:block;width:100%;height:100%;overflow:visible}
+@media (hover:hover){.hnd .hnd__c.dkm:hover{filter:none;translate:0 -2%}}
+.hnd .hnd__c.dkm:active{translate:0 -1%}
+.hnd .hnd__c.dkm:focus-visible{outline:3px solid var(--gold,#d0a860);outline-offset:3px}
+/* the card you touched comes to the front, its full pick stands under the hand (deck.js) */
+.hnd .hnd__c.dkm.is-read{z-index:9!important;translate:0 -4%}
+/* a low phone: the cards stay big enough to read, their lower end is in the hand and not on the screen */
+@media (max-width:999px) and (max-height:640px){.du-dk .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 410px)*2.06))} .dk__fan.hnd{--hndw:max(250px,calc((100dvh - 400px)*2.06));aspect-ratio:660/320;clip-path:inset(-20px -60px 0);margin-top:0;padding-top:0;border-bottom:2px solid #9cb89f} .pitch__card .dk__fan.hnd{--hndw:max(230px,calc((100dvh - 440px)*2.06))} .ko .dk__fan.hnd{--hndw:max(214px,calc((100dvh - 442px)*2.06))} .hnd .hnd__c.dkm{top:9.7%} .hnd__l{top:5%;height:137.5%}}
+/* the knockout on a phone: "Lock it in" stays above the tabs */
+@media (max-width:999px) and (min-height:641px){.ko .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 486px)*1.5))}}
+/* large letters: the words around the hand take a line more, the hand gives them the room */
+@media (max-width:999px) and (min-height:641px){.big-text .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 472px)*1.5))} .big-text :is(.ko,.du-dk) .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 536px)*1.5))}}
+@media (max-width:999px) and (min-height:641px) and (max-height:700px){.big-text :is(.ko,.du-dk) .dk__fan.hnd{--hndw:max(214px,calc((100dvh - 536px)*2.06));aspect-ratio:660/320;clip-path:inset(-20px -60px 0);margin-top:0;border-bottom:2px solid #9cb89f} .big-text :is(.ko,.du-dk) .hnd .hnd__c.dkm{top:9.7%} .big-text :is(.ko,.du-dk) .hnd__l{top:5%;height:137.5%}}
+@media (max-width:999px) and (max-height:640px){.big-text .du-dk .dk__fan.hnd{--hndw:max(204px,calc((100dvh - 440px)*2.06))} .big-text .du-dk:has(.hnd) .dk__p small,.big-text .du:has(.du-dk .hnd) .du-rg__t .du-line{display:none}}

@@ -276,7 +276,7 @@
     const put = () => { const deg = x * 17 * lean + a, r = ((deg % 360) + 360) % 360, up_ = r < 90 || r > 270; tilt.style.transform = `perspective(1100px) rotateX(${(-y * 13 * lean).toFixed(2)}deg) rotateY(${deg.toFixed(2)}deg)`; if (up_ !== faceUp){ faceUp = up_; tilt.classList.toggle("is-over", !faceUp); } light.style.transform = `translate3d(${(x * -26).toFixed(2)}%,${(y * -20 + x * 6).toFixed(2)}%,0)`; glare.style.transform = `translate3d(${(x * 42).toFixed(2)}%,${(y * 42).toFixed(2)}%,0)`; };
     const step = t => { run = false; if (!node.isConnected || !seen) return; if (!on_){ tx = flat ? 0 : Math.sin(t / 1500) * .5; ty = flat ? 0 : Math.cos(t / 2100) * .3; } const k = on_ ? .2 : .06, n = clamp(Math.round((t - was) / 16.7), 1, 7); was = t; for (let i = 0; i < n; i++){ x += (tx - x) * k; y += (ty - y) * k; lean += ((on_ ? 1 : .13) - lean) * k; if (!tween){ va = (va + (to - a) * .055) * .8; a += va; } }
       if (tween){ const p = clamp((t - tween.t) / tween.ms, 0, 1), e = 1 - Math.pow(1 - p, 3); a = tween.from + (tween.to - tween.from) * e; tilt.style.scale = String(1 + Math.sin(p * Math.PI) * tween.lift); if (p >= 1){ const d = tween.done; tween = null; tilt.style.scale = ""; a = to; d(); } } else { if (Math.abs(to - a) < .05 && Math.abs(va) < .05){ a = to; va = 0; } } put(); go(); };
-    const go = () => { if (!run && !CALM()){ run = true; requestAnimationFrame(step); } };
+    const go = () => { if (!run && !CALM()){ run = true; AR.frame(step); } };
     if (window.IntersectionObserver) new IntersectionObserver(e => { seen = e[e.length - 1].isIntersecting; if (seen) go(); }).observe(node);
     const aim = e => { const r = node.getBoundingClientRect(); tx = clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1); ty = clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1); };
     hit.addEventListener("pointerdown", e => { moved = 0; sx = e.clientX; sy = e.clientY; on_ = true; aim(e); node.classList.add("is-held"); go(); }); hit.addEventListener("pointermove", e => { moved = Math.max(moved, Math.hypot(e.clientX - sx, e.clientY - sy)); if (e.pointerType === "mouse" || on_){ on_ = true; node.classList.add("is-held"); aim(e); go(); } });
@@ -333,7 +333,7 @@
   /* a picture is drawn ahead of time, so the phone's share sheet opens on the tap itself. Without a share sheet it opens here, to keep */
   async function hand(p, text, url, title){
     let f; try { f = await p; } catch (e) { AR.toast(e.message || "That picture did not come out. Try again.", true); return; }
-    try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:text + (url ? "\n" + url : "")}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], text:text + (url ? "\n" + url : ""), lead:"pic"}); return; } } catch (e) { if (e && e.name === "AbortError") return; }
     const im = h("img", "rk-pic"), a = h("a", "btn btn--wide is-go", ico("out"), "Save the picture"), src = URL.createObjectURL(f); im.src = src; im.alt = title; a.href = src; a.download = f.name; try { await im.decode(); } catch (_) {} AR.sheet(title, im, a, url ? AR.btnIco("link", "Copy the link", "btn btn--wide btn--ghost", () => copy(url)) : null);
   }
   const copy = async u => { try { await navigator.clipboard.writeText(u); AR.toast("Link copied. Drop it in the chat."); } catch (_) { const i = h("input", "rk-link"); i.value = u; i.readOnly = true; i.setAttribute("aria-label", "The link"); AR.sheet("Copy this link", i); i.focus(); i.select(); } };
@@ -363,7 +363,7 @@
     st = Object.assign(st, {c, pal, tab:"name", busy:false}); stage.tap(null); stage.jump(0); draw(c); const who = () => pal ? c.first || c.last : "";
     const body = h("div", "rk-body"), seg = h("div", "seg rk-tabs"), dice = AR.btnIco("dice", "Surprise me", "btn btn--ghost", roll), done = btn(pal ? "Finish it" : "Sign it", "btn is-go", sign_);
     TABS.forEach(([k, t]) => { const b = btn(t, "", () => tab(k)); b.dataset.k = k; seg.append(b); }); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "What to change");
-    page(pal ? "Make one of a buddy" : "Rookie card", [seg, body, h("div", "rk-go", dice, done)], "is-make"); const title = () => { if (pal) H1.textContent = who() ? "Make one of " + who() : "Make one of a buddy"; }; title();
+    page(pal ? "Make one of a buddy" : "Your rookie card", [seg, body, h("div", "rk-go", dice, done)], "is-make"); const title = () => { if (pal) H1.textContent = who() ? "Make one of " + who() : "Make one of a buddy"; }; title();
     const up_ = () => { fits(c); redraw(c); };
     function tab(k){ st.tab = k; root.dataset.tab = k; seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k))); AR.fill(body, PANEL[k]()); body.dataset.k = k; stage.flip(k === "skill"); if (k === "team"){ const at = body.querySelector('[aria-pressed="true"].rk-tm'); if (at) at.parentNode.scrollLeft = at.offsetLeft - 90; } if (scrollY > 60 && innerWidth < 900) scrollTo({top:0, behavior:CALM() ? "auto" : "smooth"}); if (k === "look"){ const at = body.querySelector('[aria-pressed="true"].rk-ds'); if (at) at.parentNode.scrollLeft = at.offsetLeft - 110; } }
     const PANEL = {

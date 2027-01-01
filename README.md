@@ -7,7 +7,7 @@ Exile is a free sports pick league for friends, built around the NFL playoffs. F
 Money never matters here. Exile never reads or stores a stake, so a $1 slip and a $100 slip score the same. The site does not link to, promote or earn from any sportsbook.
 
 ## Pages
-- `index.html` home page (`home.css`). One sample matchup on the 0 to 100 scale, the scoring in three small cards, the live tracker, the special event, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
+- `index.html` home page (`start.css`). One sample matchup on the 0 to 100 scale, the scoring in three small cards, the live tracker, the special event, and popups for everything else. A signed in visitor is sent to `/matchup` (add `?site=1` to stay)
 - `matchup.html` + `matchup.css` + `matchup.js` the matchup, at `/matchup`: one dark scoreboard (the score, the win chance, the live swing line), a thin ticker of the league's other matchups, both lineups as ticket stubs behind two tabs, each pick opened up as a ticket with its legs, and what changed. `/matchup?demo=1` shows made up data from `demo.js`, labeled as a demo
 - `play.html` + `play.css` + `play.js` your lineup, at `/play`: three picks a week, filled from screenshots
 - `league.html` + `league.js` (`league.css`) your leagues, starting one, standings, schedule, awards, the invite link and the commissioner's controls, at `/league`

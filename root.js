@@ -97,11 +97,12 @@
   const A = () => root.AR, KEY = "root", wide = matchMedia("(min-width:1240px)"), $first = n => String(n || "").split(" ")[0];
   let css = null; const dressed = () => css || (css = new Promise(ok => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "/root.css"; l.onload = l.onerror = ok; document.head.append(l); }));
   const svg = (box, inner, cls) => { const n = document.createElementNS("http://www.w3.org/2000/svg", "svg"); n.setAttribute("viewBox", box); n.setAttribute("aria-hidden", "true"); if (cls) n.setAttribute("class", cls); n.innerHTML = inner; return n; };
-  const NAVY = "#0b1d15", TOMATO = `<path d="M24 13C10 9 3 18 4 29c1 10 9 16 20 16s19-6 20-16C45 18 38 9 24 13Z" fill="#d86755" stroke="${NAVY}" stroke-width="3" stroke-linejoin="round"/><path d="M10 25c0-5 3-8 7-9" fill="none" stroke="#e5b3aa" stroke-width="3.500" stroke-linecap="round"/><path d="M24 15l-9-5 7-1 1-6 5 5 8-2-4 7Z" fill="#63b47a" stroke="${NAVY}" stroke-width="2.500" stroke-linejoin="round"/>`;
-  const COCO = `<circle cx="24" cy="25" r="20" fill="#79543f" stroke="${NAVY}" stroke-width="3"/><path d="M9 18c3-6 8-9 14-10M12 34c-2-3-3-6-3-9M38 36c-4 4-9 6-14 5" fill="none" stroke="#b38a6a" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="20" r="3" fill="${NAVY}"/><circle cx="30" cy="19" r="3" fill="${NAVY}"/><circle cx="26" cy="28" r="3" fill="${NAVY}"/>`;
-  const SPLAT = `<path d="M30 6c5-3 7 5 12 5s9 1 7 6 7 6 5 11-8 2-9 7 4 10-2 11-7-6-12-5-7 9-12 5 1-8-3-12-12 1-13-5 7-5 8-9-6-9 0-12 9 4 13 3 1-4 6-5Z" fill="#c45544" stroke="#772f24" stroke-width="2.500" stroke-linejoin="round"/><path d="M22 20c4-4 12-5 17-1" fill="none" stroke="#df9285" stroke-width="3.500" stroke-linecap="round"/><g fill="#f3d5a3"><circle cx="25" cy="29" r="2"/><circle cx="34" cy="26" r="2"/><circle cx="37" cy="35" r="2"/><circle cx="28" cy="37" r="1.700"/></g>`;
-  const CRACK = `<path d="M30 4l4 15 15-6-9 13 14 7-15 2 5 15-13-9-9 14-1-16-15 1 11-10L6 18l15 2Z" fill="#fbf6eb" stroke="${NAVY}" stroke-width="2.500" stroke-linejoin="round"/><path d="M30 19l3 8 7 1-6 5 1 8-6-5-7 3 3-8-5-6 7 0Z" fill="#79543f"/>`;
-  const thing = n => n % 5 === 4 ? "coco" : "tom", art = k => svg("0 0 48 48", k === "coco" ? COCO : TOMATO, "rt-i");
+  /* drawn with the kit (stickers.js): a tomato, a coconut, and what is left of them */
+  const TOMATO = () => STK.kit.lit("M24 13C10 9 3 18 4 29C5 39 13 45 24 45C35 45 43 39 44 29C45 18 38 9 24 13Z", "clay", .9) + STK.kit.lit("M24 16L14 11L21.500 9.500L22.500 3L27.500 8L36 6L31.500 13Z", "sage2", .7);
+  const COCO = () => STK.kit.lit(STK.kit.circ(24, 25, 19.5), "wood", .9) + STK.kit.L("M10 20C12 14 17 10 23 9M9 31C10 35 13 39 17 41M39 34C36 39 31 42 26 42", "#9a7046", 2) + STK.kit.P(STK.kit.circ(29, 20, 2.4) + STK.kit.circ(35, 24, 2.4) + STK.kit.circ(29, 27, 2.4), "#2a1a10");
+  const SPLAT = `<path d="M30 6c5-3 7 5 12 5s9 1 7 6 7 6 5 11-8 2-9 7 4 10-2 11-7-6-12-5-7 9-12 5 1-8-3-12-12 1-13-5 7-5 8-9-6-9 0-12 9 4 13 3 1-4 6-5Z" fill="#c45544" stroke="#772f24" stroke-width="2.500" stroke-linejoin="round"/><g fill="#f3d5a3"><circle cx="25" cy="29" r="2"/><circle cx="34" cy="26" r="2"/><circle cx="37" cy="35" r="2"/><circle cx="28" cy="37" r="1.700"/></g>`;
+  const CRACK = `<path d="M30 4l4 15 15-6-9 13 14 7-15 2 5 15-13-9-9 14-1-16-15 1 11-10L6 18l15 2Z" fill="#fbf6eb" stroke="#0b1d15" stroke-width="2.500" stroke-linejoin="round"/><path d="M30 19l3 8 7 1-6 5 1 8-6-5-7 3 3-8-5-6 7 0Z" fill="#79543f"/>`;
+  const thing = n => n % 5 === 4 ? "coco" : "tom", art = k => svg("0 0 48 48", k === "coco" ? COCO() : TOMATO(), "rt-i"), lite = (s, ink) => STK.kit.relight(s, ink);
 
   /* what was thrown today: {day, n: all, k: {"board|line": how many}, said: {"board|line": 1}} */
   const box_ = () => { const day = A().day(), o = A().store.get(KEY); return o && o.day === day ? o : {day, n:0, k:{}, said:{}}; };
@@ -121,7 +122,7 @@
   const shirt = l => { const a = A(), v = a.view(l); return a.dye(a.h("span", "rt-a", a.pic(l)), v.mine || v.t[0], v.g); };
   /* stains stay on the shirt for the day, each at a spot that is always the same */
   const stains = (a, key, n) => { for (let i = Math.max(0, n - 5); i < n; i++) a.append(stain(key, i)); };
-  const stain = (key, i) => { let h = 2166136261; for (const c of key + i) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const s = svg("0 0 60 60", thing(i) === "coco" ? CRACK : SPLAT, "rt-x"); s.style.left = 22 + h % 48 + "%"; s.style.top = 26 + (h >>> 8) % 42 + "%"; s.style.setProperty("--r", (h >>> 16) % 360 + "deg"); return s; };
+  const stain = (key, i) => { let h = 2166136261; for (const c of key + i) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const s = svg("0 0 60 60", thing(i) === "coco" ? lite(CRACK) : lite(SPLAT, "#772f24"), "rt-x"); s.style.left = 22 + h % 48 + "%"; s.style.top = 26 + (h >>> 8) % 42 + "%"; s.style.setProperty("--r", (h >>> 16) % 360 + "deg"); return s; };
   const swing = (r, R) => { const {h} = A(), {el} = root.EX, w = A().word(r.l, r.s); return !r.num ? null : h("span", "rt-s", el("s", "n", say(R.q)), A().ico("next"), el("b", "n", say(r.to))); };
 
   function row(r, R, i){
