@@ -13,7 +13,7 @@
        broke  the last thing that happened was that a fire went out: {n, out:[id], name, at}
      CREW.tree(g)        who brought whom: {roots:[{id, d, gone, kids}], by, n(id), size, known}, null when the server does not know it yet
      CREW.recruiter(g)   who brought the most, at least two: {id, n}
-     CREW.plate(g)       "Founding crew No. 7" for the first hundred groups, else ""
+     CREW.plate(g)       "Group No. 7 of the first 100" for the first hundred groups, else ""
    The rules of a full house in words: everybody who could pick did, before there was no time left. NFL: one board is one round. NBA: one week is one round, and it is full when everybody picked on
    at least one of its nights (four nights a week, eight friends: every night would be 32 times remembering, nobody keeps that up). Friends in exile count, they play to come back.
    A friend who came too late for a round does not count in it, from the next one on they do (as long as they still can pick, everybody waits for them too). Whoever left stays in the rounds they were in. A round that nobody in the group picked puts the fire out,
@@ -75,7 +75,7 @@
   /* "You brought Jake. Jake brought Theo and Maya." */
   function told(t, who){ if (!t) return ""; const out = [], go = L => { L.forEach(x => { const k = x.kids.filter(y => !y.gone); if (k.length) out.push((x.gone ? "Someone who left" : cap(who(x.id) || "Somebody")) + " brought " + and(k.map(y => who(y.id) || "somebody")) + "."); }); L.forEach(x => go(x.kids)); }; go(t.roots); return out.join(" "); }
 
-  const founder = g => !!g && Number.isInteger(g.number) && g.number > 0 && g.number <= FOUNDERS, plate = g => founder(g) ? "Founding crew No. " + g.number : "", left = d => { const n = d && d.founding && d.founding.left; return Number.isInteger(n) && n > 0 && n <= FOUNDERS ? "Founding crews: " + n + " left." : ""; };
+  const founder = g => !!g && Number.isInteger(g.number) && g.number > 0 && g.number <= FOUNDERS, plate = g => founder(g) ? "Group No. " + g.number + " of the first 100" : "", left = d => { const n = d && d.founding && d.founding.left; return Number.isInteger(n) && n > 0 && n <= FOUNDERS ? (n > 50 ? "Be one of the first 100 groups." : "First 100 groups: " + n + " left.") : ""; };
   const CREW = {LEVELS, level, next, way, turn, num, weeks, house, broken, count, some, tree, recruiter, told, plate, left};
   root.CREW = Object.assign(root.CREW || {}, CREW); if (typeof module !== "undefined" && module.exports) module.exports = CREW;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://www.joinexile.com/knockout">
 <meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Pick 3. Don't get exiled.">
-<meta property="og:description" content="Three free picks on real NFL and NBA lines. The worst scores in your group go home. Last one left wins.">
+<meta property="og:description" content="Three free picks on real NFL and NBA lines. The worst scores in your group go home. One wins it all.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://www.joinexile.com/og/knockout.jpg?v=2">
 <meta property="og:image:alt" content="Jerseys stand on two cliffs while a scared player falls into the gap between them, under the words Pick 3. Don't get exiled.">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <script>/* the first question goes out now, while the scripts are still on their way: the invite in the address, or the open board. arena.js takes the answer over (EARLY). Only for somebody without a login.
    Above the styles on purpose: a script below them waits for them. The same words in the same order as load() in knockout.js, the address and the key are those of config.js. Do they differ? Then it is asked again, nothing breaks */
 (function(d,w){try{if(d.dataset.kept||!/(^|\.)joinexile\.com$/.test(location.hostname)||/signed-in/.test(d.className)||/access_token/.test(location.hash))return;
@@ -54,7 +54,8 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout" aria-current="page">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout" aria-current="page">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -71,10 +72,11 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div id="k-wait" role="status" aria-label="One sec">
     <span class="skel kin0"></span>
-    <p class="ko__h" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p>
+    <p class="ko__h ko__h--in" aria-hidden="true">Pick 3. Don't get <em>exiled</em>.</p><p class="ko__h ko__h--one" aria-hidden="true">One survives.</p><p class="sub ko__s" aria-hidden="true">Same group, all season. The worst scores go home.</p>
+    <a class="ktn" href="/tonight"><svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><g stroke="#0b1d15" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M76 21h9a10 10 0 0 1 0 20h-11" fill="none" stroke-width="10"/><path d="M76 21h9a10 10 0 0 1 0 20h-11" fill="none" stroke="#cd5f4e" stroke-width="4.200"/><path d="M36 12h42l-3.500 37h-35z" fill="#cd5f4e"/><rect x="14" y="49" width="88" height="12.500" rx="6.200" fill="#fbf6eb"/><rect x="21" y="61.500" width="84" height="12.500" rx="6.200" fill="#4a7863"/><rect x="10" y="74" width="92" height="12.500" rx="6.200" fill="#d6cdbb"/><rect x="18" y="86.500" width="90" height="12.500" rx="6.200" fill="#8fb3a1"/><rect x="12" y="99" width="96" height="12.500" rx="6.200" fill="#fbf6eb"/></g><g fill="none" stroke="#fbf6eb" stroke-linecap="round"><path d="M44 20l2 20" stroke-width="4.500" opacity=".4"/><path d="M28 66h34M25 91h30" stroke-width="2.600" opacity=".45"/></g><g fill="none" stroke="#0b1d15" stroke-width="2.600" stroke-linecap="round" opacity=".16"><path d="M66 57.500h26M60 82.500h32M62 107.500h36"/></g></svg><span class="ktn__t"><b>Only tonight?</b><small>One link, no account.</small></span><span class="ktn__b">Play tonight</span></a>
     <span class="skel kosub"></span>
     <div class="kotop"><div id="k-sport"><div class="seg skel" style="width:178px;height:48px"></div></div><button class="howb" type="button" id="k-how">How it works</button></div>
-    <div class="fight kfi0" aria-hidden="true"></div><script>(function(){var d=document,m=d.getElementById("main"),q=location.search,c=/[?&]code\b/.test(q),s=/[?&]start\b/.test(q),g=function(k){try{return localStorage.getItem("exile_ko_"+k)}catch(e){}},v=g("view"),k=!s&&(v?/deck/.test(v):innerWidth<700&&!g("mine")&&!g("mine_nba")&&!g("guest")&&!g("guest_nba"));if(k||c||s||/has-acct/.test(d.documentElement.className)){d.querySelector(".kfi0").remove();m.classList.remove("has-fi")}if(k){m.classList.add("is-dk0");if(c)m.classList.add("is-in0")}})()</script>
+    <div class="fight kfi0" aria-hidden="true"></div><script>(function(){var d=document,m=d.getElementById("main"),q=location.search,c=/[?&]code\b/.test(q),s=/[?&]start\b/.test(q),g=function(k){try{return localStorage.getItem("exile_ko_"+k)}catch(e){}},v=g("view"),k=!s&&(v?/deck/.test(v):innerWidth<700&&!g("mine")&&!g("mine_nba")&&!g("guest")&&!g("guest_nba"));if(k||c||s||/has-acct/.test(d.documentElement.className)){d.querySelector(".kfi0").remove();m.classList.remove("has-fi")}if(k){m.classList.add("is-dk0");if(c)m.classList.add("is-in0")}if(!c&&!s&&!g("guest")&&!g("guest_nba")&&/no-grp/.test(d.documentElement.className))m.classList.add("is-one");if(!c&&!s&&!/\w{4}-/.test(g("group")||""))m.classList.add("is-al")})()</script>
     <div class="kgrid ktap" aria-hidden="true"><span class="skel"></span><span class="skel"></span><span class="skel"></span><span class="skel"></span></div>
     <div class="dk dk0" aria-hidden="true"><div class="dk__pile"><span class="skel"></span></div><div class="dk__go"><span class="skel"></span><span class="skel"></span><span class="skel"></span></div></div>
   </div>
@@ -113,8 +115,8 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
   </div>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">A survivor pool where the losers can come back</h2>
-    <p class="about__p">Everybody in your group gets the same ten close calls and picks three. The worst scores go home, and the last one left wins.</p>
-    <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. Forgot to pick? Penny picks for you, once.</span></li></ol>
+    <p class="about__p">Everybody in your group gets the same ten close calls and picks three. The worst scores go home, and one wins it all.</p>
+    <ol class="about__s"><li><span><b>Pick 3 of 10</b>Over or under. Everybody has the same board.</span></li><li><span><b>Send the link</b>Friends open it, tap their own 3 and join your group.</span></li><li><span><b>Don't be last</b>About 3 in 10 get exiled each time. Forgot to pick? Penny, our coin, may save you, once.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Is this a normal survivor pool?</summary><p>Same thrill, other rules. You don't pick one team to win and you never run out of teams. You pick three lines, and only the worst scores in your group go.</p></details>
       <details><summary>What happens if I get exiled?</summary><p>You keep picking from the island. The best score down there gets back in, and in the last round the island can steal the crown.</p></details>
@@ -130,7 +132,8 @@ if(p){p=p.then(function(r){r.at=Date.now();return r});p.catch(function(){});w.EA
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout" aria-current="page"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

@@ -2,7 +2,7 @@
 
    Scores, players, teams, lines and the open boards are the same for every visitor. Two functions at Supabase know them. This one asks them
    once and lets Vercel keep the answer near the people for as long as it is good, so a thousand phones on a Sunday are one question
-   every ten seconds. (A plain rewrite to Supabase was not enough: every answer from there brings a cookie, and Vercel never keeps those.)
+   every ten seconds, for a board every thirty (its numbers move once a minute). (A plain rewrite to Supabase was not enough: every answer from there brings a cookie, and Vercel never keeps those.)
 
    /api/sports?a=scores&league=nfl     the words of the function "sports", passed on as they are
    /api/sports?a=boards                the open boards ("lines" of the function "knockout")
@@ -34,7 +34,7 @@ const still = (a, body) => {
    Scores with no game on: not over the next start, and not over 4 am, when a new day begins. The film and the box of a finished game never change again: a week */
 const HOUR = 3600, NY = new Intl.DateTimeFormat("en-US", {timeZone:"America/New_York", hour:"numeric", minute:"numeric", second:"numeric", hourCycle:"h23"});
 const until = (now, hours) => { const [h, m, s] = NY.format(now).split(":").map(Number), day = h * HOUR + m * 60 + s; return Math.min(...hours.map(x => (x * HOUR - day + 86400) % 86400 || 86400)); };
-const doze = (keep, now) => Math.max(10, Math.min(HOUR, keep - HOUR, until(now, [10, 18]) - 10));      /* the ten seconds of max-age come before it */
+const doze = (keep, now) => Math.max(10, Math.min(HOUR, keep - HOUR, until(now, [10, 18]) - 30));      /* the thirty seconds of max-age come before it */
 const nap = (a, body, fresh, more) => {
   if ((a === "film" || a === "game") && fresh >= HOUR) return 7 * 86400; if (a !== "scores") return more;
   try {
@@ -61,13 +61,13 @@ export default {
       const body = await r.text();
       if (r.status !== 200) return new Response(body, {status:r.status === 402 || r.status === 429 ? 503 : r.status, headers:{"Content-Type":TYPE, "Cache-Control":"no-store", ...(full(r.status) ? DOWN : {})}});      /* Vercel hands out the last good copy after an error (stale-if-error). Its docs name 500s and a dead network, not 402: so a full house goes out as 503 */
 
-      /* How long is it good? The function says so itself. While games run: ten seconds here, and never a second in the phone. */
+      /* How long is it good? The function says so itself. While games run: ten seconds here (a board: thirty), and never a second in the phone. */
       const says = r.headers.get("cache-control") || "", n = word => Number((new RegExp("(?:^|[ ,])" + word + "=(\\d+)").exec(says) || [])[1] || 0);
       const fresh = n("max-age"), more = n("stale-while-revalidate"), live = board || fresh <= 15, [keep, old] = board ? still(a, body) : [0, 10];
       return new Response(body, {headers:{
         "Content-Type":TYPE,
         "Cache-Control":live ? "public, max-age=0, must-revalidate" : says,
-        "Vercel-CDN-Cache-Control":live ? "max-age=10, stale-while-revalidate=" + old + (keep ? ", stale-if-error=" + keep : "") : "max-age=" + fresh + ", stale-while-revalidate=" + nap(a, body, fresh, more) + (SLOW.test(a) ? ", stale-if-error=86400" : "")
+        "Vercel-CDN-Cache-Control":live ? "max-age=" + (board ? 30 : 10) + ", stale-while-revalidate=" + old + (keep ? ", stale-if-error=" + keep : "") : "max-age=" + fresh + ", stale-while-revalidate=" + nap(a, body, fresh, more) + (SLOW.test(a) ? ", stale-if-error=86400" : "")
       }});
     } catch (_) {
       return say(504, "That took too long. Try again.", DOWN);

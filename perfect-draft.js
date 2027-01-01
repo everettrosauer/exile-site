@@ -160,7 +160,7 @@
         const men = got.map((i, k) => { const m = S.men[i], T = PS.worn(m, teamOf(S.boards[i])), n = h("li", "pd-m", h("span", "pd-m__a", PS.shirt(m, T)), h("span", "pd-m__t", AR.big("", m.w === "DEF" ? "Defense" : PS.last(m)), h("small", null, PS.year(m) + " " + T.nick))); n.style.setProperty("--i", k); n.dataset.k = k; return dye(n, T); });
         const say = blind ? "No numbers, no help. Let's see it." : !short.length ? "Five full bars. Nobody beats you." : names.length === 1 ? "Short on " + names[0] + " only. Will it hurt?" : "Short on " + AR.names(names.slice(0, 2)) + ". That can hurt.";
         ask.replaceChildren(); grid.replaceChildren(h("section", "pd__end" + (quiet ? " is-quiet" : ""), h("div", "pd__stage", scene, h("div", "pd__endt", h("h2", null, lg === "nba" ? "Your five is in" : "Your team is in"), h("p", null, say)), h("ol", "pd__five", ...men))));
-        go.replaceChildren(h("span", "pd__gow", AR.big("", "Play the season"))); foot.classList.add("is-on"); if (!quiet){ setTimeout(() => { if (!over){ snd("crowd"); AR.confetti(calm() ? 0 : 60); } }, calm() ? 0 : 480); go.focus({preventScroll:true}); }
+        go.replaceChildren(h("span", "pd__gow", AR.big("", "Play the season"))); foot.classList.add("is-on"); if (!quiet){ setTimeout(() => { if (!over) snd("crowd"); }, calm() ? 0 : 480); go.focus({preventScroll:true}); }
       }
       function finish(){ if (over || at !== "all" || performance.now() - since < 550) return; over = true; removeEventListener("resize", top); snd("horn"); AR.buzz([20, 30, 40]); done({men:S.men.slice(), boards:S.boards.slice()}); }
 

@@ -1,10 +1,12 @@
 /* Exile a friend (/exile). One film, as big as the screen lets it be, one white field on top of it, one red button under it. The film brings the colors (exile-clip.js), everything around it stays night. */
 body.ar.pg-xl{background:radial-gradient(90% 46svh at 50% 44svh,#27523f 0,rgba(39,82,63,0) 100%),linear-gradient(#11271e,#11271e)} body.ar.pg-xl .arena{opacity:.55}
-.xl{--fh:clamp(286px,min(calc(100svh - 356px),calc((100vw - 106px)/.5625)),620px);--fw:calc(var(--fh)*.5625);} .xl [hidden]{display:none!important}
+.xl{--fh:clamp(250px,min(calc(100svh - 408px),calc((100vw - 106px)/.5625)),620px);--fw:calc(var(--fh)*.5625);} .xl [hidden]{display:none!important}
 
 
 /* ---------- the name ---------- */
 .xl-top{max-width:760px;margin:0 auto;text-align:center} .ar .xl-top h1{margin:0;text-wrap:balance;font-size:var(--h1);line-height:1} .xl-top label{cursor:text}
+/* what comes out, in one line: the film under it is the proof */
+.ar .xl-sub{margin:6px 0 0;color:#ded6c0;font:500 min(1rem,4vw)/1.3 var(--ui);white-space:nowrap} .is-got .xl-sub{display:none}
 .xl-field{position:relative;margin:10px 0 0} .xl-field::before{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:none;pointer-events:none}
 .ar .xl-field input{position:relative;display:block;width:100%;height:52px;margin:0;padding:0 56px 0 16px;border:0;border-radius:12px;background:var(--track);color:#f3ecda;font:500 1.12rem/1.2 var(--ui);text-align:left;-webkit-appearance:none;appearance:none;caret-color:#d45843;box-shadow:var(--fline)} .ar .xl-field input::placeholder{color:#a9b3a3;opacity:1} .ar .xl-field input:focus{outline:0;box-shadow:var(--fline-on)}
 .xl-field button{position:absolute;right:4px;top:4px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:10px;background:none;color:#c8c1b1;cursor:pointer} .xl-field button svg{width:24px;height:24px}
@@ -22,21 +24,21 @@ body.ar.pg-xl{background:radial-gradient(90% 46svh at 50% 44svh,#27523f 0,rgba(3
 .xl-opts{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;max-width:760px;margin:30px auto 0} .ar .xl-opts h2{margin:0 0 12px;font-size:1.6rem;line-height:1} .xl-chips{display:flex;flex-wrap:wrap;gap:9px}
 .ar .xl-chip{position:relative;min-height:44px;max-width:100%;margin:0;padding:8px 15px;border:0;border-radius:12px;background:rgba(16,38,29,0.66);box-shadow:inset 0 0 0 1px rgba(243,236,218,.22);color:#f3ecda;font:600 .95rem/1.2 var(--ui);text-align:left;cursor:pointer;transition:background .15s;touch-action:manipulation;-webkit-tap-highlight-color:transparent} .xl-chip:active{transform:scale(.98)} .ar .xl-chip[aria-pressed="true"]{background:var(--felt);box-shadow:var(--picked);color:#fdf6e6}
 .xl-own{position:relative;margin:12px 0 0} .ar .xl-own input{width:100%;height:52px;margin:0;padding:0 62px 0 16px;border:0;border-radius:12px;background:var(--track);box-shadow:var(--fline);color:#f3ecda;font:500 1.04rem/1.2 var(--ui);-webkit-appearance:none;appearance:none} .xl-own input::placeholder{color:#a9b3a3;opacity:1} .ar .xl-own input:focus{outline:0;box-shadow:var(--fline-on)} .xl-own span{position:absolute;right:16px;top:50%;margin-top:-.5em;color:#c7beaa;font:800 1rem/1 var(--num);pointer-events:none}
-.xl-faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:460px} .xl-f{display:grid;place-items:center;aspect-ratio:1;min-width:0;margin:0;padding:5px;border:0;border-radius:14px;background:rgba(16,38,29,0.6);box-shadow:inset 0 0 0 1px rgba(243,236,218,.22);color:#f3ecda;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s} .xl-f .guy,.xl-f .guy svg{display:block;width:100%;height:100%} .xl-f>svg{width:28px;height:28px} .xl-f:active{transform:scale(.97)} .xl-f[aria-pressed="true"]{background:var(--felt);box-shadow:var(--picked)}
+.xl-faces{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:460px} .xl-f{display:grid;place-items:center;aspect-ratio:1;min-width:0;min-height:44px;margin:0;padding:5px;border:0;border-radius:14px;background:rgba(16,38,29,0.6);box-shadow:inset 0 0 0 1px rgba(243,236,218,.22);color:#f3ecda;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .15s} .xl-f .guy,.xl-f .guy svg{display:block;width:100%;height:100%} .xl-f>svg{width:28px;height:28px} .xl-f:active{transform:scale(.97)} .xl-f[aria-pressed="true"]{background:var(--felt);box-shadow:var(--picked)}
 
 /* ---------- somebody sent it: first the film, then one question ---------- */
 .is-got{--fh:clamp(300px,calc(100svh - 300px),640px)} .is-got :is(.xl-field,.xl-opts,.xl-side){display:none} .xl.is-got .xl-top h1{overflow-wrap:anywhere}
 
 /* ---------- the door ---------- */
-.xl-end{margin:34px auto 0;padding:22px 18px 24px;border-radius:18px;background:#1a382c;box-shadow:var(--ring);text-align:center;max-width:760px} .ar .xl-end h2{margin:0;font-size:1.9rem;line-height:1.05} .xl-end p{margin:8px 0 16px;color:#e3ddcd} .xl-end .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:640px;margin:0 auto;text-align:left} @media (max-width:389px){.xl-end .tile__s svg{width:78px}}
+.xl-end{margin:40px auto 0;text-align:left;max-width:760px} .ar .xl-end h2{margin:0;font-size:var(--h2);line-height:1.1} .xl-end p{margin:8px 0 16px;max-width:36em;color:#e3ddcd}
 
 /* a laptop: the questions on the left, the film stands on the right as tall as the window */
 .xl-hold{display:contents}
-@media (min-width:900px){.xl:not(.is-got) .xl-hold{display:block;grid-column:2;grid-row:1/3;align-self:stretch} .xl:not(.is-got){--fh:clamp(360px,calc(100svh - 300px),660px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:auto 1fr;gap:0 56px;align-items:start;padding-top:26px} .xl:not(.is-got)>:is(.xl-end,.about,.foot2,noscript){grid-column:1/-1} .xl:not(.is-got)::before{display:none} .xl-opts:empty{min-height:100svh}
+@media (min-width:900px){.xl:not(.is-got) .xl-hold{display:block;grid-column:2;grid-row:1/3;align-self:stretch} .xl:not(.is-got){--fh:clamp(360px,calc(100svh - 300px),660px);display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:auto 1fr;gap:0 56px;align-items:start;padding-top:30px} .xl:not(.is-got)>:is(.xl-end,.about,.foot2,noscript){grid-column:1/-1} .xl:not(.is-got)::before{display:none} .xl-opts:empty{min-height:100svh}
   .xl:not(.is-got) .xl-top{grid-column:1;grid-row:1;margin:0;max-width:none;width:100%;text-align:left} .xl:not(.is-got) .xl-opts{grid-column:1;grid-row:2;margin:28px 0 0;max-width:none} .xl:not(.is-got) .xl-show{position:sticky;top:84px;width:100%;margin:0} .xl:not(.is-got) .xl-film{left:0} .ar .xl:not(.is-got) .xl-top h1{font-size:var(--h1);line-height:1}  .xl-end{width:100%} .xl:not(.is-got) .xl-side{display:none}}
 @media (max-width:350px){.xl-r{width:62px} .xl-soft{font-size:.88rem;gap:7px;padding:4px 7px}}
 @media (max-height:480px) and (min-width:560px) and (max-width:899px){.xl{--fh:calc(100svh - 96px)}}
-html.big-text .xl-two{grid-template-columns:minmax(0,1fr)} html.big-text .xl{--fh:clamp(286px,min(calc(100svh - 420px),calc((100vw - 106px)/.5625)),560px)} html.big-text .xl-r{font-size:13px} html.big-text .ar .xl-top h1{font-size:1.9rem}
+html.big-text .xl-two{grid-template-columns:minmax(0,1fr)} html.big-text .ar .xl-sub{white-space:normal} html.big-text .xl{--fh:clamp(286px,min(calc(100svh - 420px),calc((100vw - 106px)/.5625)),560px)} html.big-text .xl-r{font-size:.86rem} html.big-text .ar .xl-top h1{font-size:1.9rem}
 @media (prefers-reduced-motion:reduce){.xl-r>i{transition:none}}
 /* on the small film the sound button stands under the sign with the crime, not on it */
 .xl-film .xc-see .xc-spk{right:5px;bottom:5px;height:26px;min-width:26px;width:auto;padding:0 9px 0 7px;grid-auto-flow:column;gap:5px} .xl-film .xc-see .xc-spk svg{width:16px;height:16px} .xl-film .xc-see .xc-spk b{font-size:.82rem}
@@ -45,9 +47,21 @@ html.big-text .xl-two{grid-template-columns:minmax(0,1fr)} html.big-text .xl{--f
 
 /* ================= the clubhouse (LAW2): title on the left, the film in the middle with its two buttons as a row under it, everything answers the mouse ================= */
 @media (hover:hover){.ar .xl-chip:not([aria-pressed="true"]):hover,.xl-soft:hover,.xl-r:hover,.xl-f:not([aria-pressed="true"]):hover{background:#2f6049}} .xl-soft{background:var(--felt);border-radius:12px}
-@media (max-width:899px) and (min-height:481px){.xl{--fh:clamp(270px,min(calc(100svh - 432px),calc((100vw - 32px)/.5625)),620px)} .xl:not(.is-got) .xl-top{text-align:left} .xl:not(.is-got) .xl-film{left:0} .xl:not(.is-got) .xl-show{margin-top:14px}
+@media (max-width:899px) and (min-height:481px){.xl{--fh:clamp(256px,min(calc(100svh - 458px),calc((100vw - 32px)/.5625)),620px)} .xl:not(.is-got) .xl-top{text-align:left} .xl:not(.is-got) .xl-film{left:0} .xl:not(.is-got) .xl-show{margin-top:14px}
   .xl-side{left:50%;top:calc(100% + 12px);bottom:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:calc(100vw - 2*var(--pad));max-width:560px;transform:translateX(-50%)} .xl-r{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:0 10px;border-radius:12px;background:var(--felt);box-shadow:var(--ring);font-size:.95rem;transition:background .12s} .xl-r>i{width:30px;height:30px;background:none;box-shadow:none} .xl-r .guy{width:30px;height:30px} .xl-r i>svg{width:22px;height:22px}
   .xl:not(.is-got) .xl-acts{margin-top:72px} .xl:not(.is-got) .xl-acts>.xl-two:nth-child(2){margin-top:0}
   .ar .xl-opts h2{font-size:var(--h2)}}
 @media (min-width:900px){.xl:not(.is-got){--fh:clamp(360px,calc(100svh - 292px),660px);grid-template-columns:minmax(0,1fr) max(var(--fw),320px)} .xl:not(.is-got) .xl-acts{width:max(var(--fw),320px);margin-inline:auto} .xl:not(.is-got) .xl-acts .btn{max-width:none} .xl:not(.is-got) .xl-two{gap:10px} .xl:not(.is-got) .xl-soft{min-height:48px;padding:4px 6px;font-size:.88rem;gap:6px;white-space:nowrap}}
+/* the twelve crimes and the eight ways out: two straight columns on a phone, on a laptop three and four */
+@media (max-width:899px){.xl-chips--why,.xl-chips--way{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .ar .xl-chips--why .xl-chip{min-height:54px;padding:7px 12px;font-size:.9rem;line-height:1.24;text-wrap:balance}}
+@media (min-width:600px) and (max-width:899px){.xl-chips--why{grid-template-columns:repeat(3,minmax(0,1fr))} .xl-chips--way{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:900px){.xl-chips--why{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px} .xl-chips--way{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .ar .xl-chip{min-height:46px;transition:background .12s}}
+@media (min-width:900px) and (max-width:1099px){.xl-chips--way{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.big-text :is(.xl-chips--why,.xl-chips--way){display:flex;flex-wrap:wrap}
 html.big-text .xl-side{grid-template-columns:minmax(0,1fr)} html.big-text .xl:not(.is-got) .xl-acts{margin-top:136px}
+/* a laptop. Somebody sent it: film and buttons in one column. The door at the end: the words, then the two games as rows next to each other */
+@media (min-width:900px){.xl.is-got .xl-acts{width:360px;margin-inline:auto} .xl.is-got .xl-acts .btn{max-width:none}
+  .xl:not(.is-got) .xl-end{max-width:none;margin-top:48px}}
+/* a low phone: the two buttons stand left and right of the film. So the film gets their row, and the main button is in sight */
+@media (max-width:899px) and (min-height:481px) and (max-height:700px){html:not(.big-text) .xl:not(.is-got){--fh:clamp(168px,calc(100svh - 394px),336px)} html:not(.big-text) .xl:not(.is-got) .xl-side{display:contents} html:not(.big-text) .xl:not(.is-got) .xl-acts{margin-top:14px}
+  html:not(.big-text) .xl:not(.is-got) .xl-r{position:absolute;top:50%;right:calc(100% + 10px);flex-direction:column;gap:6px;width:calc((100vw - 2*var(--pad) - var(--fw))/2 - 10px);max-width:104px;min-height:88px;padding:8px 4px;font-size:.84rem;text-align:center;transform:translateY(-50%)} html:not(.big-text) .xl:not(.is-got) .xl-r+.xl-r{right:auto;left:calc(100% + 10px)}}

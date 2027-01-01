@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games" aria-current="page">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -60,13 +61,12 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <header class="po-hero">
     <div><h1>Playoff machine</h1><p class="sub">One question at a time. Watch the seeds jump.</p></div>
-    <span class="po-hero__s" id="po-sticker" aria-hidden="true"></span>
   </header>
   <div class="po-nav" id="po-nav"><span class="skel po-sk--seg"></span><span class="skel po-sk--tabs"></span></div>
   <div id="po-guest" hidden></div>
   <div id="po-live" hidden></div>
-  <div class="po-strip" id="po-strip"></div><script>/* the row of seeds has its place from the start. The NBA has none */(function(){try{var q=/[?&]league=(nfl|nba)/.exec(location.search);if((q?q[1]:JSON.parse(localStorage.getItem("exile_league")||'"nfl"'))==="nba"){document.getElementById("po-strip").hidden=true;document.body.classList.remove("po-picking");window.PO_NBA=1}}catch(e){}})()</script>
-  <div class="po-grid" id="po-grid" data-view="play" data-conf="AFC" aria-busy="true"><script>/* basketball starts with the two tables, there is nothing to pick */if(window.PO_NBA)(function(g){g.className+=" is-nba";g.dataset.view="seeds"})(document.getElementById("po-grid"))</script>
+  <div class="po-strip" id="po-strip"></div><script>/* the row of seeds has its place from the start. The NBA has none, nor do the seeds and the bracket on a phone. The box of a friend's link keeps its place too */(function(d,s,off){try{var q=/[?&]league=(nfl|nba)/.exec(s),v=(/[?&]v=(play|seeds|team|bracket|pick)\b/.exec(s)||[0,"play"])[1];if((q?q[1]:JSON.parse(localStorage.getItem("exile_league")||'"nfl"'))==="nba"){off=1;d.body.classList.add("po-nba");window.PO_NBA=1}else{if(/[?&]p=[\w-]{20}/.test(s)){v="bracket";d.getElementById("po-guest").hidden=false}if(v=="seeds"&&innerWidth>999)v="play";if(v=="seeds")d.getElementById("po-nav").insertAdjacentHTML("beforeend",'<span class="skel po-sk--conf"></span>');off=v=="seeds"||v=="bracket";window.PO_V=v}if(off){d.getElementById("po-strip").hidden=true;d.body.classList.remove("po-picking")}}catch(e){}})(document,location.search)</script>
+  <div class="po-grid" id="po-grid" data-view="play" data-conf="AFC" aria-busy="true"><script>/* basketball starts with the two tables, there is nothing to pick */(function(g){if(window.PO_NBA)g.className+=" is-nba";g.dataset.view=window.PO_NBA?"seeds":window.PO_V||"play"})(document.getElementById("po-grid"))</script>
     <section class="po-lad" id="po-l0" aria-label="AFC"><div class="po-lad__h"><h2>AFC</h2></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div></section>
     <section class="po-mid" id="po-mid" aria-label="The games"><div class="skel po-sk po-sk--mid"></div><div class="skel po-sk po-sk--mid"></div><div class="skel po-sk po-sk--mid"></div></section>
     <section class="po-lad" id="po-l1" aria-label="NFC"><div class="po-lad__h"><h2>NFC</h2></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div><div class="skel po-sk"></div></section>
@@ -91,7 +91,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

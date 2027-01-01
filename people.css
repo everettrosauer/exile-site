@@ -1,0 +1,20 @@
+/* the same people in every game (people.js): one felt row with faces. Loaded with the row, never before */
+.us-row{display:grid;grid-template-columns:auto minmax(0,1fr) 22px;gap:12px;align-items:center;width:100%;min-height:68px;margin:0;padding:9px 14px 9px 10px;border:0;border-radius:14px;background:#1e352b;box-shadow:var(--ring);color:#fdf6e6;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s,transform .08s}
+.us-row:hover{background:var(--felt-2)}.us-row:active{transform:scale(.99)}
+.us-row__f{display:flex;padding-left:4px}.us-row__f .guy{width:40px;height:40px;margin-left:-14px}.us-row__f .guy:first-child{margin-left:-4px}
+.us-row__t{min-width:0}.us-row b{display:block;overflow:hidden;font:700 1.14rem/1.15 var(--disp);letter-spacing:0;text-transform:none;text-overflow:ellipsis;color:#fdf6e6}
+.us-row small{display:block;margin-top:3px;color:#ded6c0;font:600 .86rem/1.25 var(--ui);letter-spacing:0;text-transform:none}
+.us-row .ico{width:22px;height:22px}
+@media (min-width:1000px){.us-row{max-width:520px}.us-more .sub{max-width:none}} @media (max-width:359px){.us-row{gap:9px;padding-right:11px}.us-row__f .guy{width:34px;height:34px}}
+/* "More with these five" on the table, and the way back to it from a game */
+.us-more{margin:10px 0 4px}.ar .us-more h2{margin:0 0 12px}.us-more .sub{margin:-4px 0 14px}
+.us-more__t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.us-tile{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;min-height:68px;padding:8px 10px 8px 8px;border:0;border-radius:14px;background:#1e352b;box-shadow:var(--ring);color:#fdf6e6;font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s,transform .08s}
+.us-tile:hover{background:var(--felt-2)}.us-tile:active{transform:scale(.98)}.us-tile__s{display:grid;place-items:center;width:44px;height:44px}.us-tile__s>*{max-width:44px;max-height:44px}.us-tile b{font:700 1.02rem/1.15 var(--disp);letter-spacing:0;text-transform:none}
+@media (min-width:700px){.us-more__t{grid-template-columns:repeat(4,minmax(0,1fr))}.pop .us-more__t{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:359px){.us-tile{grid-template-columns:34px minmax(0,1fr);gap:8px}.us-tile__s{width:34px;height:34px}.us-tile__s>*{max-width:34px;max-height:34px}.us-tile b{font-size:.94rem}}
+.ar a.us-back{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px 0 6px;color:#c8c1b1;font:600 .95rem/1.2 var(--ui);text-decoration:none;border-radius:12px}.ar a.us-back:hover{color:#fdf6e6;background:var(--track)}.us-back .ico{width:20px;height:20px}
+/* one of them, for a page that wants one name */
+.us-men{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px;scrollbar-width:none}.us-men::-webkit-scrollbar{display:none}
+.us-man{display:inline-flex;flex:none;align-items:center;gap:7px;min-height:44px;padding:4px 14px 4px 6px;border:0;border-radius:12px;background:#1e352b;box-shadow:var(--ring);color:#fdf6e6;font:600 .95rem/1.2 var(--ui);letter-spacing:0;text-transform:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s}.us-man:hover{background:var(--felt-2)}.us-man .guy{width:34px;height:34px}
+.us-foot{margin:14px 0 0}.us-foot[hidden]{display:none}

@@ -28,7 +28,7 @@
 @keyframes shup{from{opacity:0;transform:translateY(46px) scale(.96)}}
 
 /* the pop out: a phone with Exile dropping into place, and three drawn steps */
-.shkart{height:auto} .shhero{display:block;width:100%;height:auto} .sh-drop{transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 10px 10px rgba(0,5,2,0.33));animation:shdrop .8s .25s cubic-bezier(.3,1.500,.5,1) both} @keyframes shdrop{0%{opacity:0;transform:translateY(-90px) scale(1.700) rotate(-10deg)}45%{opacity:1}}
+.shkart{height:auto} .shhero{display:block;width:100%;height:auto} .sh-drop{transform-box:fill-box;transform-origin:50% 50%;filter:drop-shadow(0 10px 10px rgba(0,5,2,0.33));animation:shdrop .8s .25s cubic-bezier(.3,1.500,.5,1) backwards} @keyframes shdrop{0%{opacity:0;transform:translateY(-90px) scale(1.700) rotate(-10deg)}45%{opacity:1}}
 .shs{display:grid;gap:12px;margin:18px 0 0;padding:0;list-style:none} .ar .shs li{display:grid;overflow:hidden;border-radius:14px;background:rgba(13,35,26,0.5);box-shadow:var(--ring);color:#fdf6e6}
 .shs__p{display:block;width:100%;height:auto;background:#1d342a} .shs__t{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;gap:12px;padding:13px 15px 15px} .ar .shs .shs__t>b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--felt);color:#fdf6e6;font:800 1.160rem/1 var(--num)}
 .shs__t strong{display:block;font:700 1.240rem/1.02 var(--disp);text-transform:none;text-wrap:balance} .shs__t small{display:block;margin-top:5px;color:#ded6c0;font-size:.86rem;font-weight:500;line-height:1.400;text-wrap:pretty}

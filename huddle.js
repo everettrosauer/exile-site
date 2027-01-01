@@ -131,11 +131,14 @@
     const x = S.p.groups[k], b = h("div", "hb hb--" + KEYS[k] + (missed ? " is-missed" : "")); b.dataset.k = k; b.setAttribute("role", "group"); b.setAttribute("aria-label", (missed ? "Missed: " : "Solved: ") + x.name.replace(/\.$/, "") + ". " + AR.names(x.m.map(i => S.p.men[i].f + " " + S.p.men[i].l)));
     b.append(h("div", "hb__h", shape(k), el("strong", null, x.name), el("small", null, WORDS[k])), h("div", "hb__m", ...x.m.map(i => { const m = S.p.men[i], n = h("span", "hb__p", h("span", "hb__j", ART.jersey(m.t, m.n, G)), names("hb__n", m.l)); n.dataset.i = i; return n; }))); return b;
   };
+  /* on a laptop a found group lands in its row at the left, and its four places on the table stay empty: nothing else moves. A phone has the banner instead */
+  const hole = () => { const n = el("span", "hu__hole"); n.setAttribute("aria-hidden", "true"); return n; };
+  const landed = k => { const x = S.p.groups[k], n = h("li", "hk__r is-got", shape(k), h("div", "hk__t", h("span", "hk__h", el("b", null, x.name), el("small", null, WORDS[k])), h("span", "hk__m" + (x.m.reduce((n, i) => n + Math.max(...cut(S.p.men[i].l).map(t => t.length)), 0) > 28 ? " is-long" : ""), ...x.m.map(i => { const m = S.p.men[i], p = h("span", "hk__p", h("span", "hb__j", ART.jersey(m.t, m.n, G)), h("span", "hk__n", ...cut(m.l).map(t => el("span", null, t)))); p.dataset.i = i; return p; })))); n.dataset.k = k; return n; };
   const life = out => { const pic = () => h("i", null, ART.mark("", G)), n = h("span", "hl" + (out ? " is-out" : ""), pic(), pic()); n.setAttribute("aria-hidden", "true"); return n; };
 
   const draw = () => {
     const lost = S.over === "lost", rest = [0, 1, 2, 3].filter(k => !S.found.includes(k)); grid.removeAttribute("aria-busy"); main.dataset.g = G; main.classList.toggle("is-over", !!S.over);
-    grid.replaceChildren(...S.found.map(k => banner(k)), ...(S.over ? (lost ? rest.map(k => banner(k, true)) : []) : left().map(tile)));
+    grid.replaceChildren(...S.found.map(k => banner(k)), ...(S.over ? (lost ? rest.map(k => banner(k, true)) : []) : S.order.map(i => S.found.includes(i >> 2) ? hole() : tile(i))));
     foots(); legend();
   };
   const foots = () => {
@@ -160,13 +163,13 @@
 
   /* everything that moves house slides there from where it was: tiles in a shuffle, and the four of a solved group into their banner */
   const flow = change => {
-    const was = new Map(); grid.querySelectorAll("[data-i]").forEach(n => was.set(n.dataset.i, (n.querySelector(".ht__j,.hb__j") || n).getBoundingClientRect())); change(); if (AR.CALM.matches) return;
-    grid.querySelectorAll("[data-i]").forEach((n, k) => { const a = was.get(n.dataset.i), pic = n.querySelector(".ht__j,.hb__j"); if (!a || !pic) return; const z = pic.getBoundingClientRect(), dx = a.left + a.width / 2 - z.left - z.width / 2, dy = a.top + a.height / 2 - z.top - z.height / 2; if (Math.abs(dx) + Math.abs(dy) < 2) return;
-      if (n.classList.contains("hb__p")) pic.animate([{transform:`translate(${dx}px,${dy}px) scale(${a.width / z.width})`, zIndex:5}, {transform:`translate(${dx * .4}px,${dy * .4 - 26}px) scale(1.25) rotate(-6deg)`, offset:.55}, {transform:"none"}], {duration:560, delay:n.dataset.i % 4 * 45, easing:"cubic-bezier(.3,.7,.3,1)", fill:"backwards"});
+    const spots = () => [...grid.querySelectorAll("[data-i]"), ...$("hu-key").querySelectorAll("[data-i]")].filter(n => n.getClientRects().length), was = new Map(); spots().forEach(n => was.set(n.dataset.i, (n.querySelector(".ht__j,.hb__j") || n).getBoundingClientRect())); change(); if (AR.CALM.matches) return;
+    spots().forEach((n, k) => { const a = was.get(n.dataset.i), pic = n.querySelector(".ht__j,.hb__j"); if (!a || !pic) return; const z = pic.getBoundingClientRect(), dx = a.left + a.width / 2 - z.left - z.width / 2, dy = a.top + a.height / 2 - z.top - z.height / 2; if (Math.abs(dx) + Math.abs(dy) < 2) return;
+      if (n.matches(".hb__p,.hk__p")) pic.animate([{transform:`translate(${dx}px,${dy}px) scale(${a.width / z.width})`, zIndex:5}, {transform:`translate(${dx * .4}px,${dy * .4 - 26}px) scale(1.25)`, offset:.55}, {transform:"none"}], {duration:560, delay:n.dataset.i % 4 * 45, easing:"cubic-bezier(.3,.7,.3,1)", fill:"backwards"});
       else n.animate([{transform:`translate(${dx}px,${dy}px)`}, {transform:"none"}], {duration:420, easing:"cubic-bezier(.3,1.2,.4,1)"}); });
     grid.querySelectorAll(".hb").forEach(b => { if (!b.dataset.seen && b.classList.contains("is-new")) b.animate([{opacity:0, transform:"scaleX(.86)"}, {opacity:1, transform:"none"}], {duration:360, easing:"cubic-bezier(.3,1.4,.5,1)"}); });
   };
-  const shuffle = () => { if (busy || S.over) return; AR.buzz(10); flow(() => { const list = AR.shuffle(left()), gone = S.order.filter(i => S.found.includes(i >> 2)); S.order = gone.concat(list); keep(); left().forEach(i => grid.append(grid.querySelector('.ht[data-i="' + i + '"]'))); }); };
+  const shuffle = () => { if (busy || S.over) return; AR.buzz(10); flow(() => { const list = AR.shuffle(left()), gone = S.order.filter(i => S.found.includes(i >> 2)); S.order = list.concat(gone); keep(); left().forEach(i => grid.append(grid.querySelector('.ht[data-i="' + i + '"]'))); grid.append(...grid.querySelectorAll(".hu__hole")); }); };
 
   const submit = async () => {
     if (busy || S.over || S.sel.length !== 4) return; const set = S.sel.slice().sort((a, b) => a - b), on = S.order.filter(i => set.includes(i)).map(i => grid.querySelector('.ht[data-i="' + i + '"]')), key = set.join();
@@ -176,7 +179,7 @@
     if (k >= 0){ S.found.push(k); S.sel = []; if (S.found.length === 4) close("won"); keep(); } else { S.miss++; if (S.miss >= 4) close("lost"); keep(); }
     await wait(620); if (mine !== turn) return;
     if (k >= 0){
-      AR.buzz([14, 30, 14]); AR.snd("coin", {pitch:.9 + S.found.length * .1}); flow(() => { draw(); const b = grid.querySelector('.hb[data-k="' + k + '"]'); if (b) b.classList.add("is-new"); }); if (!S.over) setTimeout(() => { if (mine === turn) pop(["Easy does it", "That's a group", "Nice find", "Wow. Brutal"][k], "is-hit"); }, 260);
+      AR.buzz([14, 30, 14]); AR.snd("coin", {pitch:.9 + S.found.length * .1}); flow(() => { draw(); main.querySelectorAll('.hb[data-k="' + k + '"],.hk__r[data-k="' + k + '"]').forEach(b => b.classList.add("is-new")); }); if (!S.over) setTimeout(() => { if (mine === turn) pop(["Easy does it", "That's a group", "Nice find", "Wow. Brutal"][k], "is-hit"); }, 260);
       await wait(620); busy = false; if (S.over) finish(); else { const f = grid.querySelector(".ht"); if (f && document.activeElement === document.body) f.focus({preventScroll:true}); } return;
     }
     if (foot.querySelector(".hu__coach")){ S.miss--; foots(); S.miss++; } shake(on); AR.snd("stamp"); AR.buzz([40, 40, 40]); const h4 = foot.querySelectorAll(".hl")[4 - S.miss]; if (h4) h4.classList.add("is-out", "is-now"); const lv = foot.querySelector(".hu__lives"); if (lv) lv.setAttribute("aria-label", AR.plural(4 - S.miss, "mistake") + " left");
@@ -229,16 +232,15 @@
   };
 
   /* ---------- the top, and getting going ---------- */
-  const how = () => AR.how("How to huddle", [[STK.game("huddle"), "16 players. They make four groups of four, like \"Plays for the Eagles\" or \"Won MVP\"."], ["check", "Tap four that belong together, then Check. Every player fits one group only."], [h("span", "hu__hl", life(true), life(false)), "Four mistakes and you are exiled till tomorrow. Each one costs 20 points."], [h("span", "hu__key", ...[0, 1, 2, 3].map(k => shape(k))), "Green is easy, then blue, then purple. Gold is brutal."]], "Same 16 for everybody today.");
-  /* what the colors are worth, for a laptop: next to the board there is room for it. A solved one gets its tick */
-  /* the four shapes in one line, from easy to brutal (a laptop has the room) */
-  const legend = () => { let n = $("hu-key"); if (!n){ n = h("p", "hu__legend"); n.id = "hu-key"; $("hu-bar").after(n); n.append(...KEYS.map((_, k) => shape(k)), el("span", null, "Four groups, from easy to brutal.")); } };
+  const how = () => AR.how("How to huddle", [[STK.game("huddle"), "16 players. They make four groups of four, like \"Plays for the Eagles\" or \"Won MVP\"."], ["check", "Tap four that belong together, then Check. Every player fits one group only."], [h("span", "hu__hl", life(true), life(false)), "Four mistakes and you are exiled till tomorrow. Each one costs 20 points."], [h("span", "hu__key", ...[0, 1, 2, 3].map(k => shape(k))), "The circle is easy, then the square, then the triangle. The star is brutal."]], "Same 16 for everybody today.");
+  /* four open rows, from easy to brutal (a laptop has the room): a found group lands in its own */
+  const legend = () => { let n = $("hu-key"); if (!n){ n = h("div", "hu__legend"); n.id = "hu-key"; $("hu-bar").after(n); } n.replaceChildren(el("p", null, "Four groups, from easy to brutal."), h("ul", "hk", ...KEYS.map((_, k) => S && !S.over && S.found.includes(k) ? landed(k) : h("li", "hk__r", shape(k), el("b", null, WORDS[k]))))); };
   const bar = () => { const q = AR.howb(how); AR.fill("hu-bar", AR.leagues(G, k => { G = k; top(); start(); }), q); };
   const top = () => { const dare = dared(), n = AR.hero({game:"huddle", title:"Huddle", sub:"Find the four groups of four.", tags:[AR.tag([ico("cal"), "Today, " + AR.date(AR.day() + "T17:00:00Z")])]}); if (dare) n.querySelector(".sub").replaceWith(h("p", "tag2 tag2--gold is-dare", ico("bolt"), h("span", null, dare.name + " got ", el("b", null, String(dare.score)), ". Beat it."))); AR.fill("hu-top", n); };
   const start = async () => {
     const lg = G; turn++; busy = false; OT = ahead = null; end.hidden = true; end.replaceChildren(); foot.hidden = false; const day = AR.day(), had = AR.store.get("huddle_" + lg);
     if (had && had.day === day && had.p && had.p.men){ S = had; draw(); if (S.over) finish(true); return; }
-    S = null; main.classList.remove("is-over"); main.dataset.g = lg; grid.setAttribute("aria-busy", "true"); grid.replaceChildren(...Array.from({length:16}, () => el("span", "ht skel"))); foot.replaceChildren(el("span", "skel hu__skfoot"));
+    S = null; legend(); main.classList.remove("is-over"); main.dataset.g = lg; grid.setAttribute("aria-busy", "true"); grid.replaceChildren(...Array.from({length:16}, () => el("span", "ht skel"))); foot.replaceChildren(el("span", "skel hu__skfoot"));
     try {
       const d = await AR.api("pool", {league:lg}); if (lg !== G) return; const p = make(d.rows || [], lg, day); if (!p) throw new Error("No huddle right now. Try again in a minute.");
       S = {day, p, order:p.order, sel:[], found:[], tries:[], miss:0, over:null, pts:0};
@@ -247,7 +249,7 @@
       keep(); draw(); if (S.over) finish(true); else if (!AR.CALM.matches) grid.querySelectorAll(".ht").forEach((n, i) => n.animate([{opacity:0, transform:"translateY(-26px) rotate(" + (i % 2 ? 5 : -5) + "deg)"}, {opacity:1, transform:"none"}], {duration:380, delay:i * 26, easing:"cubic-bezier(.3,1.4,.5,1)", fill:"backwards"}));
     } catch (e) { if (lg !== G) return; grid.removeAttribute("aria-busy"); foot.hidden = true; grid.replaceChildren(h("div", "none hu__oops", STK.empty("oops"), AR.loud(el("h3"), "Fumble"), el("p", null, /server/i.test(e.message) ? "No connection right now. Check it and try again." : e.message), h("div", "actions", btn("Try again", "btn is-go", start)))); }
   };
-  grid.addEventListener("keydown", e => { const d = {ArrowRight:1, ArrowLeft:-1, ArrowDown:4, ArrowUp:-4}[e.key], list = [...grid.querySelectorAll(".ht[data-i]")], at = list.indexOf(document.activeElement); if (!d || at < 0) return; e.preventDefault(); const to = list[at + d]; if (to) to.focus(); });
+  grid.addEventListener("keydown", e => { const d = {ArrowRight:1, ArrowLeft:-1, ArrowDown:4, ArrowUp:-4}[e.key], list = [...grid.querySelectorAll(".ht,.hu__hole")].filter(n => n.getClientRects().length); let at = list.indexOf(document.activeElement); if (!d || at < 0) return; e.preventDefault(); do at += d; while (list[at] && !list[at].dataset.i); if (list[at]) list[at].focus(); });
   document.addEventListener("visibilitychange", () => { if (!document.hidden && S && S.day !== AR.day()) location.reload(); });
   top(); bar(); legend(); start();
 })();

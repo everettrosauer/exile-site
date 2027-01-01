@@ -4,7 +4,7 @@
   "use strict";
   const cfg = window.EXILE && window.EXILE.supabase;
   const EX = window.EX = {cfg};
-  EX.sb = window.supabase && cfg ? window.supabase.createClient(cfg.url, cfg.key) : null;
+  EX.sb = window.supabase && cfg ? window.supabase.createClient(cfg.url, cfg.key, window.EXILE.auth) : null;
   EX.$ = id => document.getElementById(id);
   EX.q = new URLSearchParams(location.search);
   EX.el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };

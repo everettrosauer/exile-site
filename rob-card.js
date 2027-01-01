@@ -20,7 +20,7 @@
 @media (hover:hover){.ar .kase__v a:hover{background:#2f6049}}
 @media (max-width:359px){.kase__j{width:104px}.kase__b svg{width:146px}.ar .kase__v a{font-size:1.02rem;gap:6px}.kase__v svg{width:22px}}
 @media (min-width:1000px){.kase__j{justify-self:center;width:168px;margin-left:0}.kase__b svg{width:250px}.ar .kase__q{min-height:0;margin:18px 0 16px;font-size:1.08rem}.ar .kase__v{grid-template-columns:repeat(2,minmax(0,200px))}}
-@media (prefers-reduced-motion:no-preference){.kase.is-in .kase__j{animation:kase-j .4s cubic-bezier(.2,.8,.3,1) both}@keyframes kase-j{from{transform:translateY(-24px);opacity:0}}}`);
+@media (prefers-reduced-motion:no-preference){.kase.is-in .kase__j{animation:kase-j .4s cubic-bezier(.2,.8,.3,1) backwards}@keyframes kase-j{from{transform:translateY(-24px);opacity:0}}}`);
   const art = n => { const p = new Promise(ok => { let k = 0; const go = () => { if (window.STK && window.ART || ++k > n) ok(); else setTimeout(go, 100); }; go(); }); return p; };
   const fill = (stage, words, acts, foot) => { stage.setAttribute("aria-hidden", "true"); at.append(css, h("div", "kase__in", stage, el("p", "kase__q", words), h("div", "kase__v", ...acts), el("p", "kase__f", foot))); at.classList.add("is-in"); };
   try {

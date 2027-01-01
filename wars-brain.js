@@ -17,7 +17,7 @@
 (function(){
   "use strict";
   const RV = window.RV, WAR = window.WAR = {MOST:16, BOARDS:24, NAME:22, CLOSE:36 * 3600, BEAT:3600 /* the same numbers again are only worth a letter once an hour: a room takes 6,000 changes */}, J = JSON.stringify, int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b, when = v => int(v, 1.6e9, 4e9), DAY = 86400, n36 = n => Math.round(n).toString(36), p36 = s => /^-?[0-9a-z]{1,8}$/.test(s) ? parseInt(s, 36) : NaN;
-  const first = (a, b) => a.at - b.at || (a.h < b.h ? -1 : 1), HASH = /^[0-9a-z]{4,12}$/, ROUND = {wc:19, div:20, conf:21, sb:22}, num = RV.num, W10 = "No,One,Two,Three,Four,Five,Six,Seven,Eight,Nine,Ten".split(","), word = n => W10[n] || String(n), low = t => t.charAt(0).toLowerCase() + t.slice(1), many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
+  const first = (a, b) => a.at - b.at || (a.h < b.h ? -1 : 1), HASH = /^(?!constructor$)[0-9a-z]{4,12}$/, ROUND = {wc:19, div:20, conf:21, sb:22}, num = RV.num, W10 = "No,One,Two,Three,Four,Five,Six,Seven,Eight,Nine,Ten".split(","), word = n => W10[n] || String(n), low = t => t.charAt(0).toLowerCase() + t.slice(1), many = (n, one, more) => n + " " + (n === 1 ? one : more || one + "s");
   WAR.names = (w, L, max) => { const a = L.map(h => WAR.nameOf(w, h)), k = max && a.length > max ? a.slice(0, max - 1).concat((a.length - max + 1) + " more") : a; return k.length < 2 ? k.join("") : k.slice(0, -1).join(", ") + " and " + k[k.length - 1]; };
   WAR.nameOf = (w, h) => w.X[h] ? "A thrown out house" : w.H[h] ? w.H[h].n : "A house"; WAR.ord = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
 

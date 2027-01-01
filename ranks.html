@@ -11,8 +11,8 @@
 <meta property="og:title" content="Who is the best? Time to check.">
 <meta property="og:description" content="Leaderboards for the daily games, slips and streaks. Today, this week, all time. No more arguing.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/ranks.jpg?v=2">
-<meta property="og:image:alt" content="Three friends on a podium between two gold trophies, next to the words Who is the best?">
+<meta property="og:image" content="https://www.joinexile.com/og/ranks.jpg?v=3">
+<meta property="og:image:alt" content="Three friends on the steps of a podium, next to the words Who is the best?">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -43,7 +43,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -63,21 +64,21 @@
   <section class="dv" id="dv" aria-labelledby="dv-h">
     <div class="dv-a">
       <header class="dv-hd">
-        <button class="dv-hd__b" type="button" id="dv-b" aria-label="All nine divisions"><span class="skel dv-hd__k"></span></button>
         <div class="dv-hd__t">
-          <h1 id="dv-h"><small id="dv-o">Division 1 of 9</small> <b class="big dv-n" id="dv-n" style="--em:1.91">Couch</b></h1>
-          <p class="dv-say" id="dv-say">Everybody starts here. Nobody falls off.</p>
+          <h1 id="dv-h">Ranks</h1>
+          <p class="dv-say" id="dv-say">You start on the Couch, the lowest of nine. Top 5 move up.</p>
         </div>
+        <button class="dv-hd__b" type="button" id="dv-b" aria-label="All nine divisions"><span class="skel dv-hd__k"></span></button>
       </header>
-      <script>/* the name of the division from the first paint on */try{var C=JSON.parse(localStorage.getItem("exile_climb")||"null"),N=[["Couch",1.91],["Backyard",3.24],["Rec league",3.47],["JV",1],["Varsity",2.61],["College",2.45],["Pro",1.25],["All Pro",2.44],["Legends",2.62]][C&&C.v===1?C.d:0];if(N){var B=document.getElementById("dv-n");B.textContent=N[0];B.style.setProperty("--em",N[1])}}catch(e){}</script>
+      <script>/* your division from the first paint on, the same words as in ranks.js (where) */try{var C=JSON.parse(localStorage.getItem("exile_climb")||"null"),N=["on the Couch","in the Backyard","in the Rec league","in JV","in Varsity","in College","in Pro","in All Pro","in Legends"],d=C&&C.v===1?C.d:-1;if(N[d])document.getElementById("dv-say").textContent="You are "+N[d]+(d?d<8?", division "+(d+1)+" of 9. Top 5 move up, bottom 5 drop.":", the highest of nine. Top 5 get a ring.":", the lowest of nine. Top 5 move up.")}catch(e){}</script>
       <div id="dv-run"><div class="skel dv-skel"></div></div>
       <div class="dv-way" id="dv-way"></div>
       <div class="dv-up" id="dv-up"></div>
     </div>
     <div class="dv-c">
       <div class="hd dv-c__h"><h2 id="dv-h2">This week</h2><span class="dv-left" id="dv-left"></span></div>
+      <p class="dv-note" id="dv-note">House bots keep the empty seats warm.</p>
       <ol class="dv-l" id="dv-l" aria-labelledby="dv-h2"><li class="skel dv-l__k"></li></ol>
-      <p class="dv-note" id="dv-note"></p>
     </div>
   </section>
 
@@ -86,7 +87,6 @@
       <h2>Who is the best?</h2>
       <p class="sub">Every game has its own table. Every friend checks.</p>
     </div>
-    <span class="rk-top__s" id="r-art" aria-hidden="true"></span>
   </header>
 
   <nav class="rail rk-games" id="r-games" aria-label="Pick a game"><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span><span class="skel rk-game rk-game--skel"></span></nav>
@@ -114,14 +114,15 @@
       <details><summary>Who are Sal, Chalk and Nana?</summary><p>House players. We made them up, and everybody with a little house next to the name. They keep the seats warm, and real people take them as they come.</p></details>
       <details><summary>Can I see only my friends?</summary><p>Yes, in the tables per game. Pick your group instead of everybody.</p></details>
     </div>
-    <ul class="about__l"><li><a href="/games">Today's games</a></li><li><a href="/knockout">Start a group</a></li><li><a href="/iq">Ball IQ test</a></li></ul>
+    <ul class="about__l"><li><a href="/games">Today's games</a></li><li><a href="/tonight">Pick 3 with the chat</a></li><li><a href="/iq">Ball IQ test</a></li></ul>
   </div></section>
 </main>
 
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>

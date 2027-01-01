@@ -115,7 +115,7 @@
 
   /* "Poke Marcus": the chat first, his phone rings then, and a text message for whoever never looks. o: {poke:[names], g:{id, name}, ids:[for the faces], text: fn that opens the phone's own share sheet} */
   function poke(o){
-    dress(); const at = h("div", "dare"), who = o.poke, few = names(who.length > 2 ? who.slice(0, 2).concat(who.length - 2 + " more") : who); bar(at, {poke:who, g:o.g, label:"Poke in " + o.g.name, done:o.done}); AR.sheet("Poke " + few, h("div", "kart dare-p", STK.megaphone(), h("span", "guys", ...who.slice(0, 3).map((n, i) => AR.guy({id:(o.ids || [])[i] || n}, "sleep")))), el("p", "sub", "It goes in the chat, and " + (who.length > 1 ? "their phones ring" : "that phone rings") + " if pings are on."), at, o.text ? btn("Text " + (who.length > 1 ? "them" : who[0]) + " instead", "linkbtn", () => { AR.shut(); o.text(); }) : null); return at;
+    dress(); const at = h("div", "dare"), who = o.poke, few = names(who.length > 2 ? who.slice(0, 2).concat(who.length - 2 + " more") : who); bar(at, {poke:who, g:o.g, label:"Nudge in " + o.g.name, done:o.done}); AR.sheet("Nudge " + few, h("div", "kart dare-p", STK.megaphone(), h("span", "guys", ...who.slice(0, 3).map((n, i) => AR.guy({id:(o.ids || [])[i] || n}, "sleep")))), el("p", "sub", "It goes in the chat, and " + (who.length > 1 ? "their phones ring" : "that phone rings") + " if pings are on."), at, o.text ? btn("Text " + (who.length > 1 ? "them" : who[0]) + " instead", "linkbtn", () => { AR.shut(); o.text(); }) : null); return at;
   }
   Object.assign(root.DARE, {bar, poke, put, said});
 })(typeof window === "undefined" ? globalThis : window);

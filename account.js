@@ -10,7 +10,7 @@
   const show = v => { vLoad.hidden = true; vOut.hidden = v !== "out"; vIn.hidden = v !== "in"; vReset.hidden = v !== "reset"; };
 
   if (!window.supabase || !cfg){ vLoad.textContent = "Your account could not load. Reload the page, or write to hello@joinexile.com."; return; }
-  const sb = window.supabase.createClient(cfg.url, cfg.key);
+  const sb = window.supabase.createClient(cfg.url, cfg.key, window.EXILE.auth);
   const photoURL = path => cfg.url + "/storage/v1/object/public/avatars/" + path;
   const HANDLE = /^[a-z0-9_]{3,20}$/;
 

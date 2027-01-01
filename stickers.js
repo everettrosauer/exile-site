@@ -773,9 +773,9 @@
   };
   A["x-black"] = () => R(-31, 6, 13, 6, 2, NAVY) + R(18, 6, 13, 6, 2, NAVY); A["x-specs"] = () => C(-14, -6, 15, W, LINE(4) + ' fill-opacity=".3"') + C(14, -6, 15, W, LINE(4) + ' fill-opacity=".3"') + L("M-29 -8L-38 -11M29 -8L38 -11", NAVY, 4);
   A["x-dots"] = () => [-27, -21, -24, 21, 27, 24].map((x, i) => C(x, i % 3 > 1 ? 14 : 9, 1.9, NAVY, O(.55))).join("");
-  const look = who => { let h = 2166136261; for (const q of String(who)) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0;
+  const look = id => { const who = window.AR && AR.as ? AR.as(id) : id; /* the same person everywhere, see AR.head in arena.js */ let h = 2166136261; for (const q of String(who)) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0;
     const pick = a => { h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return a[(h >>> 5) % a.length]; }, c = pick(["cob", "sky", "vio", "teal", "ice", "cob"]);
-    return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "hawk", "spin", "west", "party", "leaf"]), x:pick(["", "", "black", "dots", "specs"]), m:pick(["smug", "sad", "sleep", "sad", "hope", "panic"])}; };
+    return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "beanie", "spin", "west", "phones", "spin"]), x:pick(["", "", "black", "dots", "specs"]), m:pick(["smug", "sad", "sleep", "sad", "hope", "panic"])}; };
   const buddy = (x, y, r, m, c, hat, f, more) => { const t = at(x, y, 0, r / 40); return pic().put("", tok(x, y, r, c, m, 0, more)).put(t, HATS[hat](f)); };
   /* the closet: the third word of STK.guy may be a look {h, x, n, b, c}: hat, face, neck or hand, behind, skin. A missing part is the one of the id, "none" takes it off. What is new hangs in
      closet-items.js, which comes along the first time a face wears something from it: until then the face stands there without the thing, then it pops on */

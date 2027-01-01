@@ -172,7 +172,7 @@ a.tkr[href]:hover .tkr__in{border-color:var(--blue)}
 .pk-foot:empty{display:none}
 /* your own pick that hit: the ticket turns green once, and a small burst plays above the page without taking taps */
 .tile.is-hit::before{background:linear-gradient(var(--pos-bg),var(--pos-bg)),var(--tk);box-shadow:inset 0 0 0 1.5px var(--hit)}
-.tile.is-pop{animation:hitpop .72s var(--ease) both;z-index:3}
+.tile.is-pop{animation:hitpop .72s var(--ease) backwards;z-index:3}
 @keyframes hitpop{
   0%{transform:perspective(700px) rotateX(0)}
   38%{transform:perspective(700px) rotateX(-90deg)}
@@ -371,6 +371,6 @@ a.tk--sp{text-decoration:none}
 .mgames__hint{margin:2px 4px 0;font-size:.75rem;color:var(--mute)}
 @media (min-width:761px){.mgames__chip{min-height:36px}}
 @keyframes mgIn{from{opacity:.25;transform:translateX(var(--mg-x,28px))}to{opacity:1;transform:none}}
-.mu__grid.is-in-l{animation:mgIn .3s ease both}
-.mu__grid.is-in-r{--mg-x:-28px;animation:mgIn .3s ease both}
+.mu__grid.is-in-l{animation:mgIn .3s ease backwards}
+.mu__grid.is-in-r{--mg-x:-28px;animation:mgIn .3s ease backwards}
 @media (prefers-reduced-motion:reduce){.mu__grid.is-in-l,.mu__grid.is-in-r{animation:none}}

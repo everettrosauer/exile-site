@@ -10,13 +10,13 @@
     if (!e.key || e.key.indexOf("-auth-token") < 0) return;
     var on = !!e.newValue;
     root.classList.toggle("signed-in", on);
-    if (on) root.classList.add("has-acct");
+    if (on){ root.classList.add("has-acct"); root.classList.remove("no-grp"); }
   });
   window.EXILE = window.EXILE || {};
   /* Pages that log people in or out call this so the buttons follow without a reload. */
   window.EXILE.setSignedIn = function(on){
     root.classList.toggle("signed-in", !!on);
-    if (on){ root.classList.add("has-acct"); try { localStorage.setItem("exile_has_account", "1"); } catch (_) {} }
+    if (on){ root.classList.add("has-acct"); root.classList.remove("no-grp"); try { localStorage.setItem("exile_has_account", "1"); } catch (_) {} }
   };
 
   /* ---- Home screen app ----

@@ -9,7 +9,7 @@
 
 /* ---------- the felt with the two men ---------- */
 .fx-ring{--w:min(43cqw,112cqh);position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;padding:14px 14px 16px;border-radius:18px;background:#172d23;box-shadow:var(--ring),var(--drop);color:#fdf6e6;transition:--cut .5s ease-out} .fx-ring[data-lg=nba]{--w:min(47cqw,118cqh)} .fx-ring>*{min-width:0}
-.fx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit} .fx-half{position:absolute;inset:0} .fx-half--a{background:radial-gradient(38% 52% at 25% 44%,rgba(243,223,180,.2),transparent)} .fx-half--b{background:radial-gradient(38% 52% at 75% 44%,rgba(243,223,180,.2),transparent)}
+.fx-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;border-radius:inherit} .fx-half{position:absolute;inset:0} .fx-half--a{background:radial-gradient(38% 52% at 25% 44%,rgba(243,228,196,.13),transparent)} .fx-half--b{background:radial-gradient(38% 52% at 75% 44%,rgba(243,228,196,.13),transparent)}
 .fx-boltw{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(243,236,218,.1);opacity:0;transition:opacity .3s} .fx-ring:not([data-state=ask],.is-wait) .fx-boltw{opacity:1} .fx-bolt{position:absolute;inset:0 auto 0 0;width:var(--cut);background:#d8b779} .fx-ropes,.fx-lamp,.fx-cams,.fx-bell,.fx-belt{display:none}
 
 /* ---------- the words over them: always the same height, so nothing moves when the rounds start ---------- */
@@ -35,7 +35,7 @@
 .fx-rib{display:grid;align-content:center;justify-items:center;gap:5px;width:100%;min-height:92px;padding:12px 8px 13px;border-radius:12px;background:#27523f;color:#fdf6e6;text-align:center;transition:background .15s,color .15s} .fx-rib small{display:block;max-width:100%;color:#d9d2c1;font:500 .88rem/1.2 var(--ui)} .fx-nm{display:block;font:700 1.36rem/1.12 var(--disp);letter-spacing:-.012em;text-wrap:balance} .fx-nm .big{display:inline;font:inherit;white-space:normal}
 .fx-ring:not([data-state=ask]) .fx-name:not(.is-mine) .fx-rib{background:#132a20;box-shadow:var(--ring)} .fx-name.is-mine .fx-rib{background:#faf3e2;color:#0e2d20} .fx-name.is-mine .fx-rib small{color:#40564b}
 .fx-rib .st{margin:0 0 0 6px} .fx-name.is-mine .fx-rib .st{background:#40564b;color:#fdf6e6;box-shadow:none}
-.fx-fan{position:absolute;right:8px;top:8px;display:flex;align-items:center} .fx-fan:empty{display:none} .fx-fan .guy,.fx-fan>svg{display:none} .fx-fan b{padding:4px 7px;border-radius:7px;background:#27523f;color:#fdf6e6;font:600 .78rem/1 var(--ui)}
+.fx-rib small{white-space:nowrap} .fx-fan{display:inline-flex;margin-left:7px;vertical-align:1px} .fx-fan:empty{display:none} .fx-fan .guy,.fx-fan>svg{display:none} .fx-fan b{padding:3px 6px;border-radius:6px;background:#27523f;color:#fdf6e6;font:600 .75rem/1 var(--ui)}
 .fx-pips{display:flex;justify-content:center;align-items:center;gap:6px;min-height:30px;margin:0;padding:14px 0 0;list-style:none} .fx-pips:empty,[data-state=ask] .fx-pips,.has-crew .fx-pips{display:none} .fx-pips li{position:relative;width:18px;height:16px} .fx-pips li::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;border-radius:1px;background:rgba(243,236,218,.26)} .fx-pips .is-a::after,.fx-pips .is-b::after{left:5px;right:5px;top:4px;height:8px;border-radius:50%;background:#faf3e2} .fx-pips .is-b::after{background:none;box-shadow:inset 0 0 0 1.5px #faf3e2}
 .ar .fx-skip{position:absolute;right:4px;top:4px;z-index:6;display:none;min-width:58px;min-height:44px;padding:0 12px;border:0;background:none;color:#c8c1b1;font:600 .92rem/1 var(--ui);cursor:pointer} .ar .fx-skip:hover{color:#fdf6e6} [data-state=run] .fx-skip{display:block}
 
@@ -45,13 +45,13 @@
 
 /* ---------- moves ---------- */
 @media (prefers-reduced-motion:no-preference){
-  .is-new .fx-man--a{animation:fx-ina .45s ease-out both} .is-new .fx-man--b{animation:fx-inb .45s ease-out both} @keyframes fx-ina{from{transform:translateX(-16%);opacity:0}} @keyframes fx-inb{from{transform:translateX(16%);opacity:0}}
+  .is-new .fx-man--a{animation:fx-ina .45s ease-out backwards} .is-new .fx-man--b{animation:fx-inb .45s ease-out backwards} @keyframes fx-ina{from{transform:translateX(-16%);opacity:0}} @keyframes fx-inb{from{transform:translateX(16%);opacity:0}}
   .fx-num.is-in{animation:fx-num .25s ease-out} @keyframes fx-num{from{transform:translateY(8px);opacity:0}} .fx-score b.is-up{animation:fx-up .3s ease-out} @keyframes fx-up{from{transform:scale(1.35)}}
-  .fx-p.is-new{animation:fx-land .35s ease-out both} @keyframes fx-land{from{transform:translateY(-12px);opacity:0}} .is-in .fx-r{animation:fx-rise .35s calc(var(--i)*40ms) both} @keyframes fx-rise{from{transform:translateY(10px);opacity:0}}
+  .fx-p.is-new{animation:fx-land .35s ease-out backwards} @keyframes fx-land{from{transform:translateY(-12px);opacity:0}} .is-in .fx-r{animation:fx-rise .35s calc(var(--i)*40ms) backwards} @keyframes fx-rise{from{transform:translateY(10px);opacity:0}}
 }
 .is-won-a .fx-man--a,.is-won-b .fx-man--b{transform:scale(1.05)} .is-won-a .fx-man--b,.is-won-b .fx-man--a{filter:brightness(.72)} .is-won-a .fx-num--a,.is-won-b .fx-num--b{background:#27523f;box-shadow:var(--picked)} .is-won-a .fx-num--b,.is-won-b .fx-num--a{opacity:.72}
 .has-champ[data-state=done] .fx-man:not(.is-champ){filter:brightness(.72)}
-.fx-hitme{position:absolute;left:25%;top:8px;z-index:7;translate:-50% 0;pointer-events:none;animation:fx-num .25s ease-out both} .fx-hitme--b{left:75%} .fx-pow{display:block;padding:9px 14px;border-radius:12px;background:var(--gl,#27523f);color:#fdf6e6;font:700 1rem/1 var(--ui)}
+.fx-hitme{position:absolute;left:25%;top:8px;z-index:7;translate:-50% 0;pointer-events:none;animation:fx-num .25s ease-out backwards} .fx-hitme--b{left:75%} .fx-pow{display:block;padding:9px 14px;border-radius:12px;background:var(--gl,#27523f);color:#fdf6e6;font:700 1rem/1 var(--ui)}
 /* the rounds: a question mark under both shirts, a tap is a call */
 .fx-ring.is-ask .fx-hit,.fx-ring.is-ask .fx-name{pointer-events:auto;cursor:pointer} .fx-num.is-call{box-shadow:inset 0 0 0 1.5px #d8b779}
 
@@ -68,7 +68,7 @@
 .fx-nxs{display:grid;gap:10px} .fx-nx{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 14px;border-radius:14px;background:var(--pan);box-shadow:var(--ring),var(--drop);color:#fdf6e6;text-decoration:none} .fx-nx>span:nth-child(2){flex:1;min-width:0} .fx-nx b{display:block;font:700 .98rem/1.2 var(--ui)} .fx-nx small{color:#d4ccb7;font:500 .82rem/1.3 var(--ui)} .fx-nx__m{flex:none;width:42px} .fx-nx__m svg{display:block;width:100%;height:auto} .fx-nx__l{text-align:right} .fx-nx__l .n{font-size:1.4rem;font-family:var(--num)} .fx-oops{display:grid;justify-items:center;gap:12px;text-align:center}
 
 /* ---------- the buttons at the bottom ---------- */
-.fx-cta{position:sticky;bottom:var(--tabs);z-index:20;margin:0 calc(-1*var(--pad));padding:14px var(--pad) 12px} .fx-cta.is-stuck{background:linear-gradient(transparent,rgba(14,33,25,.97) 24px)} .fx-cta__in{display:flex;gap:10px} .fx-cta .btn{flex:1 1 auto;min-width:0;padding-inline:14px} .fx-cta .fx-next{flex:0 1 auto} .fx-live{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 9px;color:#fdf6e6;font:600 .88rem/1 var(--ui)}
+.fx-cta{position:sticky;bottom:var(--tabs);z-index:20;margin:0 calc(-1*var(--pad));padding:14px var(--pad) 12px} .fx-cta.is-stuck{background:linear-gradient(transparent,#0d231a 24px)} .fx-cta__in{display:flex;gap:10px} .fx-cta .btn{flex:1 1 auto;min-width:0;padding-inline:14px} .fx-cta .fx-next{flex:0 1 auto} @media (min-width:600px) and (max-width:899px){.fx-cta__in{max-width:520px;margin:0 auto}} .fx-live{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 9px;color:#fdf6e6;font:600 .88rem/1 var(--ui)}
 
 /* ---------- pop outs ---------- */
 .fx-form{display:grid;gap:10px;margin-top:14px} .fx-lab{margin:6px 0 -3px;color:#ded6c0;font:600 .88rem/1.2 var(--ui)} .fx-say{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 14px 8px 18px;border:0;border-radius:12px;background:#27523f;color:#fdf6e6;font:600 1.02rem/1.25 var(--ui);text-align:left;cursor:pointer} .fx-say .ico{flex:none;width:22px;height:22px}
@@ -93,20 +93,21 @@
 .big-text .fx-line{position:static} .big-text .fx-top{min-height:0}
 /* with friends in the corners the shirts are smaller, so that they stand on the first screen */
 @media (max-width:899px){.has-crew .fx-men{height:clamp(120px,19svh,190px)} .has-crew .fx-rib{min-height:68px;padding:9px 8px} .has-crew .fx-nm{font-size:1.16rem}}
-@media (max-width:359px){.fx-nm{font-size:1.16rem} .fx-sh__a{width:34px} .fx-shs{gap:9px} .fx-shs li{gap:7px} .fx-cta .btn .ico{display:none} .ar .fx-cta .btn--loud{padding-inline:10px;font-size:1.18rem} .ar .fx-dice{padding:0 12px}}
+@media (max-width:359px){.fx-nm{font-size:1.16rem} .fx-sh__a{width:34px} .fx-shs{gap:9px} .fx-shs li{gap:7px} .fx-cta .btn .ico{display:none} .ar .fx-cta .btn--loud{padding-inline:10px;font-size:1.18rem} .ar .fx-dice{padding:0 12px} .fx-dice .ico{display:none} .ar .fx-row .seg button{padding:0 9px}}
 @media (max-height:700px) and (max-width:899px){.fx-men{height:clamp(120px,22svh,170px)} .fx-rib{min-height:80px}}
 
 /* ---------- laptops: the facts about the two stand at the sides, the title and the switch in one row ---------- */
 @media (min-width:900px){
   .fx-hd{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px} .fx-bar{margin-bottom:4px} .fx-row{gap:12px}
-  .fx-ring{--w:min(35cqw,112cqh);grid-template-columns:190px minmax(0,1fr) 190px;column-gap:20px;padding:22px 28px 24px} .fx-ring[data-lg=nba]{--w:min(38cqw,118cqh)} .fx-top,.fx-line{grid-area:1/2/2/3} .fx-men{grid-area:2/2/3/3;height:clamp(200px,33svh,280px)} .fx-names{grid-area:3/2/4/3;gap:20px;width:min(680px,100%);margin:18px auto 0} .fx-pips{grid-area:4/2/5/3} .fx-half--a{background:radial-gradient(24% 52% at 36% 44%,rgba(243,223,180,.2),transparent)} .fx-half--b{background:radial-gradient(24% 52% at 64% 44%,rgba(243,223,180,.2),transparent)}
+  .fx-ring{--w:min(35cqw,112cqh);grid-template-columns:190px minmax(0,1fr) 190px;column-gap:20px;padding:22px 28px 24px} .fx-ring[data-lg=nba]{--w:min(38cqw,118cqh)} .fx-top,.fx-line{grid-area:1/2/2/3} .fx-men{grid-area:2/2/3/3;height:clamp(200px,33svh,280px)} .fx-names{grid-area:3/2/4/3;gap:20px;width:min(680px,100%);margin:18px auto 0} .fx-pips{grid-area:4/2/5/3} .fx-half--a{background:radial-gradient(24% 52% at 36% 44%,rgba(243,228,196,.13),transparent)} .fx-half--b{background:radial-gradient(24% 52% at 64% 44%,rgba(243,228,196,.13),transparent)}
   .fx-man,.fx-num,.fx-hitme{left:29%} .fx-man--b,.fx-num--b,.fx-hitme--b{left:71%} .fx-big{font-size:min(2.1rem,calc(97cqw/var(--em,6)))} .fx-num b{font-size:2.5rem} .fx-rib{min-height:100px} .fx-nm{font-size:1.7rem} .fx-rib small{font-size:.94rem} .fx-top{min-height:92px} .fx-ring .fx-skip{right:16px;top:12px}
   .fx-sides,[data-state=ask] .fx-sides{display:contents} .has-crew .fx-sides{padding:0} .fx-corner{grid-row:1/5;align-content:center;align-self:center} .fx-corner--a{grid-column:1} .fx-corner--b{grid-column:3} .is-many .fx-p small{display:block}
   .fx-f{display:grid;gap:3px;padding:12px 0} .fx-f+.fx-f{border-top:1px solid rgba(243,236,218,.1)} .fx-corner--b .fx-f{text-align:right} .fx-f .n{font-size:1.5rem} .fx-f small{color:#c8c1b1;font:500 .88rem/1.25 var(--ui)}
   .fx-post{height:clamp(180px,27svh,330px)} .fx-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start} .fx-box{display:flex;flex-direction:column} .fx-cta{order:1;position:static;margin:0;padding:20px 0 0} .fx-cta.is-stuck{background:none} .fx-cta__in{justify-content:center} .fx-cta .btn{flex:0 1 auto;min-width:220px} .fx-card{order:2}
-  .fx-old.rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .fx-two{gap:16px} .fx-slot{grid-template-columns:auto auto;justify-content:center;gap:20px;min-height:112px} .fx-slot>svg{width:88px} .fx-slot .big{--fs:1.5rem;--fit:calc(100cqw - 160px)}
+  .fx-old.rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px} .fx-two{gap:16px} .fx-slot{grid-template-columns:auto auto;justify-content:center;align-items:center;gap:20px;min-height:112px} .fx-slot>svg{width:88px} .fx-slot .big{--fs:1.5rem;--fit:calc(100cqw - 160px)}
 }
 @media (max-height:480px) and (min-width:600px){.fx-men{height:150px} .fx-cta{position:static}}
 
-/* on a laptop the numbers beside his shirt are his half too */
-@media (min-width:1000px){.fx-hit--a{left:-238px}.fx-hit--b{right:-238px}.fx-corner:has(>.fx-f){pointer-events:none}}
+/* on a laptop his whole half of the felt is the button, the numbers beside his shirt too. With friends in the corners only the middle, they can be tapped themselves */
+@media (min-width:1000px){.fx-ring:not(.has-crew) .fx-hit{top:-114px;bottom:-142px} .fx-ring:not(.has-crew) .fx-hit--a{left:-238px} .fx-ring:not(.has-crew) .fx-hit--b{right:-238px}}
+/* the title fits on one line of a phone: 56 px */ :root{--h1s:var(--h1l)}

@@ -41,7 +41,7 @@
 
   /* ---------- last words ---------- */
   const last = n => { const p = String(n || "").split(" "); return (p.length > 2 && /^(Jr|Sr|I{2,3}|IV|V)\.?$/.test(p[p.length - 1]) ? p.slice(1, -1) : p.slice(1)).join(" ") || String(n || ""); };
-  const ANY = ["The ref had money on it.", "I was up 40 with a minute to go.", "It was windy. In a dome.", "Water my plants.", "Check the replay.", "I knew it. I did not know it.", "Tell my flame I love it.", "I had them all on paper."];
+  const ANY = ["The ref had money on it.", "I was up 40 with a minute to go.", "It was windy. In a dome.", "Water my plants.", "Check the replay.", "I knew it. I did not know it.", "Cancel my dinner plans.", "I had them all on paper."];
   const HERE = ["I live here now.", "The coconut picks better than I do.", "One more round and I build a hut.", "The wifi is a man yelling.", "Day two. I named the crab.", "Send fries.", "It's quiet. I hate it."], FORGOT = ["I forgot to pick. Put that on the stone.", "My phone died. Then I did.", "I was about to pick. For three days.", "0 picks, 0 regrets, 0 chance.", "Wait, that was today?"];
   const unit = w => { const u = String(w || "").trim().split(/[\s+]+/).pop().toLowerCase(); return /^[a-z]{4,12}$/.test(u) ? u : "of them"; };      /* "Rec Yards": 2 yards, Kelce. 2 yards. */
   function words(o){
@@ -85,7 +85,7 @@
   const SEVEN = /^[0-9a-z]{7}$/, DATE = /^\d{4}-\d\d-\d\d$/;
   function unpack(text, now){      /* whoever has the key could write anything in there: what does not look right is left out, also a day that is not the day of its own time stamp */
     let a; try { a = JSON.parse(text); } catch (_) { return null; } if (!Array.isArray(a) || typeof a[0] !== "string" || a[0].length > 12) return null; const S = {id:a[0], h:{}, r:{}, q:{}}, L = (x, n) => (Array.isArray(x) ? x : []).slice(0, n), late = (now || Date.now()) + DAY;
-    L(a[1], 6).forEach(D => { const [d, ...E] = L(D, 201); if (typeof d !== "string" || !DATE.test(d) || !Number.isFinite(T(d))) return; const b = dawn(d); E.forEach(e => { const [x, v, k, t, s, w, u] = L(e, 7), at = b + n36(t), i = "m" + x + " " + d; if (!SEVEN.test(x) || !SEVEN.test(v) || x === v || !WAYS[k] || !(at < late) || day(at) !== d) return; S.h[i] = {v:"m" + v, k:WAYS[k].k, t:at}; const seen = b + n36(s), said = n36(u); if (seen >= at && seen < b + 400 * DAY && ANS[w] !== undefined && said >= 0) S.r[i] = {s:seen, a:ANS[w], t:said ? b + said : 0}; }); });
+    L(a[1], 6).forEach(D => { const [d, ...E] = L(D, 201); if (typeof d !== "string" || !DATE.test(d) || !Number.isFinite(T(d))) return; const b = dawn(d); E.forEach(e => { const [x, v, k, t, s, w, u] = L(e, 7), at = b + n36(t), i = "m" + x + " " + d; if (!SEVEN.test(x) || !SEVEN.test(v) || x === v || !Number.isInteger(k) || !WAYS[k] || !(at < late) || day(at) !== d) return; S.h[i] = {v:"m" + v, k:WAYS[k].k, t:at}; const seen = b + n36(s), said = n36(u); if (seen >= at && seen < b + 400 * DAY && Number.isInteger(w) && ANS[w] !== undefined && said >= 0) S.r[i] = {s:seen, a:ANS[w], t:said ? b + said : 0}; }); });
     L(a[2], 200).forEach(e => { const [x, on, t] = L(e, 3), n = n36(t); if (SEVEN.test(x) && n < 4e12) S.q["m" + x] = [on ? 1 : 0, n]; }); return trim(S);
   }
   const off = (S, x) => !!(S.q[x] && S.q[x][0]);

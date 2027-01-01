@@ -227,6 +227,25 @@
       "permanent": false
     },
     {
+      "source": "/:page(tonight)",
+      "has": [
+        {
+          "type": "header",
+          "key": "user-agent",
+          "value": {
+            "re": ".*([Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll][Hh][Ii][Tt]|[Ff][Aa][Cc][Ee][Bb][Oo][Tt]|[Ff][Aa][Cc][Ee][Bb][Oo][Oo][Kk][Cc][Aa][Tt][Aa][Ll][Oo][Gg]|[Mm][Ee][Tt][Aa]-[Ee][Xx][Tt][Ee][Rr][Nn][Aa][Ll]|[Tt][Ww][Ii][Tt][Tt][Ee][Rr][Bb][Oo][Tt]|[Ww][Hh][Aa][Tt][Ss][Aa][Pp][Pp]|[Dd][Ii][Ss][Cc][Oo][Rr][Dd][Bb][Oo][Tt]|[Ss][Ll][Aa][Cc][Kk][Bb][Oo][Tt]|[Ss][Ll][Aa][Cc][Kk]-[Ii][Mm][Gg][Pp][Rr][Oo][Xx][Yy]|[Tt][Ee][Ll][Ee][Gg][Rr][Aa][Mm][Bb][Oo][Tt]|[Ll][Ii][Nn][Kk][Ee][Dd][Ii][Nn][Bb][Oo][Tt]|[Rr][Ee][Dd][Dd][Ii][Tt][Bb][Oo][Tt]|[Ss][Nn][Aa][Pp] [Uu][Rr][Ll] [Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Ss][Kk][Yy][Pp][Ee][Uu][Rr][Ii][Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Gg][Rr][Oo][Uu][Pp][Mm][Ee][Bb][Oo][Tt]|[Pp][Ii][Nn][Tt][Ee][Rr][Ee][Ss][Tt][Bb][Oo][Tt]|[Kk][Aa][Kk][Aa][Oo][Tt][Aa][Ll][Kk]-[Ss][Cc][Rr][Aa][Pp]|[Ll][Ii][Nn][Ee]-[Pp][Oo][Kk][Ee][Rr]|[Mm][Aa][Ss][Tt][Oo][Dd][Oo][Nn]|[Cc][Aa][Rr][Dd][Yy][Bb]|[Ii][Ff][Rr][Aa][Mm][Ee][Ll][Yy]|[Ee][Mm][Bb][Ee][Dd][Ll][Yy]|[Vv][Kk][Ss][Hh][Aa][Rr][Ee]|[Gg][Oo][Oo][Gg][Ll][Ee]-[Pp][Aa][Gg][Ee][Rr][Ee][Nn][Dd][Ee][Rr][Ee][Rr]|[Ll][Ii][Nn][Kk] [Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Ll][Ii][Nn][Kk][Pp][Rr][Ee][Vv][Ii][Ee][Ww]|[Cc][Ff][Nn][Ee][Tt][Ww][Oo][Rr][Kk]|[Oo][Kk][Hh][Tt][Tt][Pp]|[Dd][Aa][Ll][Vv][Ii][Kk]).*"
+          }
+        },
+        {
+          "type": "query",
+          "key": "i",
+          "value": "1"
+        }
+      ],
+      "destination": "/api/card?page=tonight&i=1",
+      "permanent": false
+    },
+    {
       "source": "/:page(party)",
       "has": [
         {
@@ -416,7 +435,18 @@
     },
     {
       "source": "/start",
+      "has": [
+        {
+          "type": "query",
+          "key": "app"
+        }
+      ],
       "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/start",
+      "destination": "/tonight",
       "permanent": false
     }
   ],
@@ -457,6 +487,15 @@
         {
           "key": "X-Frame-Options",
           "value": "DENY"
+        }
+      ]
+    },
+    {
+      "source": "/:page([^.]*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://vyjgpqpinjgxgyseasdq.supabase.co; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' data: blob: https://vyjgpqpinjgxgyseasdq.supabase.co wss://vyjgpqpinjgxgyseasdq.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         }
       ]
     },

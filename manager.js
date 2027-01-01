@@ -6,11 +6,13 @@
   const P = v => { const n = Math.round((Number(v) || 0) * 10) / 10; return (n < 0 ? "\u2212" : "") + Math.abs(n).toFixed(1).replace(/\.0$/, ""); };
   /* the streak chip counts weeks in a row with a pick on the board */
   const flame = n => { const c = EX.flame(n), t = n + " weeks in a row with a pick"; c.title = t; c.setAttribute("aria-label", t); return c; };
-  const VIEWS = ["g-wait", "g-oops", "g-in"], show = id => EX.show(VIEWS, id);
+  const VIEWS = ["g-wait", "g-oops", "g-out", "g-in"], show = id => EX.show(VIEWS, id);
+  /* not logged in: what this page is, a sample, and a way in that comes back to this very player */
+  const signedOut = () => { const next = encodeURIComponent(location.pathname + location.search); $("g-login").href = "/account?in=1&next=" + next; $("g-signup").href = "/account?new=1&next=" + next; show("g-out"); };
   const WORD = {won:"Hit", lost:"Miss", push:"Push", void:"Void", final:"Final", locked:"Set"};
   const back = EX.q.get("back");
   if (back && /^\/[a-z]/.test(back) && !back.startsWith("//")) $("g-back").href = back;
-  $("g-back").addEventListener("click", e => { if (!back && history.length > 1){ e.preventDefault(); history.back(); } });
+  $("g-back").addEventListener("click", e => { if (!back && window.history.length > 1){ e.preventDefault(); window.history.back(); } });
 
   /* Every past week in the leagues you share: who they played, the score, and a link to that matchup.
      Also their Crowns, Blocks and escapes, their streak of weeks with a pick, and their season points. Read from the league view, so nothing new is stored. */
@@ -62,10 +64,8 @@
       });
       const tl = $("g-titles");
       if (views.length || p.self) shelf(p, earned, many);            /* Crowns and escapes now sit on the shelf with the other badges */
-      const st = $("g-stats"), stat = (k, v) => { const d = el("div"); d.append(el("dt", null, k), el("dd", "num", v)); st.append(d); };
-      if (rows.some(r => r.final && r.opp)){ stat("Season points", P(pf)); }
-      if (streak >= 2) stat("Pick streak", streak + " weeks");
-      if (streak >= 2){ const h = document.querySelector("#g-id h1"); if (h && !h.querySelector(".flame")) h.append(flame(streak)); }
+      kept("Season points", rows.some(r => r.final && r.opp) ? P(pf) : ""); kept("Pick streak", streak >= 2 ? streak + " weeks" : "");
+      if (streak >= 2){ const h = document.querySelector("#g-id .cap"); if (h && !h.querySelector(".flame")) h.append(flame(streak)); }
       rows.sort((x, y) => String(y.week).localeCompare(String(x.week)));
       const ul = $("g-weeks"); ul.replaceChildren();
       rows.forEach(r => {
@@ -78,12 +78,14 @@
         a.append(m, st); li.append(a); ul.append(li);
       });
       $("g-weeks-wrap").hidden = !rows.length;
-    } catch (_) {}
+    } catch (_) {} finally { LATER.forEach(k => { const d = later(k); if (d && !d.lastChild.textContent) d.remove(); }); }
   }
+  /* two numbers come with that second answer. Their room is kept from the start (an empty dd, league-club.css), so nothing moves when they land. No number: the room goes */
+  const LATER = ["Season points", "Pick streak"], later = k => [...$("g-stats").children].find(d => d.firstChild.textContent === k), kept = (k, v) => { const d = later(k); if (d && v) d.lastChild.textContent = v; else if (d) d.remove(); };
 
   async function load(){
     try {
-      if (!(await EX.token())) return EX.login();
+      if (!(await EX.token())) return signedOut();
       const p = await call("league", {action:"profile", user: EX.q.get("user") || undefined});
       EX.display(p.display);
       document.title = p.user.name + " | Exile";
@@ -97,6 +99,7 @@
       stat("Record", rec(p.record)); stat("Hit rate", p.stats.hit_rate === null ? "None yet" : p.stats.hit_rate + "%");
       stat("Average week", p.stats.avg_week === null ? "None yet" : P(p.stats.avg_week)); stat("Best week", p.stats.best_week === null ? "None yet" : P(p.stats.best_week));
       if (p.stats.best_play && p.stats.best_play.points > 0){ stat("Best pick", P(p.stats.best_play.points)); st.lastChild.classList.add("is-wide"); st.lastChild.lastChild.append(el("small", null, EX.playName({label: p.stats.best_play.label}))); }
+      if (p.leagues.some(l => (l.shared || p.self) && l.status !== "open")) LATER.forEach(k => stat(k, ""));
       const vs = $("g-vs"); vs.hidden = !p.versus || !(p.versus.w + p.versus.l + p.versus.t);
       if (!vs.hidden) vs.textContent = "You are " + rec(p.versus) + " against " + p.user.name.split(" ")[0] + ".";
       $("g-acts").hidden = !p.self;
@@ -112,9 +115,9 @@
       });
       $("g-none").hidden = !!p.recent.length;
       /* The top card shows now. Badges and the week by week list need one more answer, so the lists under the card wait for it
-         (half a second at most) and land in one piece. Nothing jumps. */
+         (two and a half seconds at most, a quiet panel keeps their place) and land in one piece. Nothing jumps. */
       $("g-in").classList.add("is-wait"); show("g-in");
-      await Promise.race([history(p), new Promise(r => setTimeout(r, 500))]);
+      await Promise.race([history(p), new Promise(r => setTimeout(r, 2500))]);
       $("g-in").classList.remove("is-wait");
     } catch (e) { $("g-oops-d").textContent = e instanceof TypeError ? "Something was missing in the answer. Give it another try in a minute." : e.message; show("g-oops"); }
   }

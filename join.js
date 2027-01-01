@@ -10,7 +10,7 @@
 
   async function load(){
     try {
-      if (!code){ $("j-oops-d").textContent = "This link has no invite code in it. Ask your friend to send it again."; return show("j-oops"); }
+      if (!code){ $("j-oops-d").textContent = "This link has no invite code in it. Ask your friend to send it again."; $("j-ask").onclick = () => EX.share({text:"Your link did not open. Send it again?"}); return show("j-oops"); }
       const [p, token] = await Promise.all([call("league", {action:"peek", code}, true), EX.token()]);
       const L = p.league, acts = $("j-acts"); acts.replaceChildren();
       document.title = "Join " + L.name + " | Exile";
@@ -22,8 +22,9 @@
       [whoIn, (L.through === "superbowl" ? "Runs through the Super Bowl." : L.season_weeks + " weeks.") + " You play one friend a week.", p.late && !p.member ? "The season just started. You can still join this week." : ""].filter(Boolean).forEach(t => f.append(el("li", null, t)));
 
       const btn = (text, href, ghost) => { const a = el("a", "btn btn--wide" + (ghost ? " btn--ghost" : " btn--loud is-go"), text); a.href = href; acts.append(a); return a; }, links = (...l) => { const n = el("p", "jn__ls"); l.forEach(([t, href]) => { const a = el("a", null, t); a.href = href; n.append(a); }); acts.append(n); };      /* one white button, the rest is small */
+      $("j-in").classList.toggle("is-told", !!p.member || !p.open);      /* told: the sentence comes before the button. Else it is the small line under it */
       if (p.member){ say("You are already in this league."); btn("Add your picks", "/play"); btn("Open the league", "/league?id=" + p.id, true); }
-      else if (!p.open){ say(L.players >= L.max_players && (L.status === "open" || p.late) ? "This league is full." : "This league is past its first week. Ask about the next season.", true); btn("Start your own league", "/league?new=1", true); }
+      else if (!p.open){ say(L.players >= L.max_players && (L.status === "open" || p.late) ? "This league is full." : "This league is past its first week. Ask about the next season.", true); btn("Start your own league", "/league?new=1"); }
       else if (!token){
         const tail = "&next=" + encodeURIComponent(here) + "&for=" + encodeURIComponent(L.name);
         btn("I'm in", "/account?new=1" + tail); links(["I have an account", "/account?in=1" + tail], ["See a sample week", "/matchup?demo=1"]);
@@ -31,7 +32,7 @@
       }
       else {
         const h = await call("league", {action:"home"});
-        $("j-you-f").hidden = !!h.me.handle; $("j-how").hidden = !!h.leagues.length;
+        $("j-you-f").hidden = !!h.me.handle; $("main").classList.toggle("is-known", !!h.leagues.length);      /* somebody with a league knows how it works: on a phone it goes away, on a laptop it keeps its half */
         const b = el("button", "btn btn--loud is-go btn--wide", "Join " + L.name); b.type = "button";
         b.addEventListener("click", async () => {
           if (!$("j-you-f").hidden && $("j-you").value.trim().length < 2){ say("Add your name first. Your friends need to know who you are.", true); $("j-you").focus(); return; }

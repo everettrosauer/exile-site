@@ -95,7 +95,9 @@
   };
   AR.cash = price;
   /* A slip somebody got out of (out) is over, its open picks are not: they say how it stands with them, so a page can tell how it would have ended */
-  const slipView = (x, m) => { const live = x.status === "open", picks = x.picks.map((p, i) => pickView(p, m, live || (x.out && x.got[i] === null) ? undefined : x.got[i])), mult = live ? times((x.up ? UPS : PAYS)[picks.filter(p => p.hit !== .5).length], fsOf(x.picks, picks.map(p => p.hit))) : x.mult, v = {id:x.id, at:x.at, week:x.week, stake:x.stake, mult, win:win(x.stake, mult), status:x.status, picks, paid:x.paid || 0}; if (x.up) v.boost = true; if (x.out) v.out = x.out; if (live) v.cash = price(v); return v; };
+  /* an over that is passed is in and an under is gone, hours before the game is over: a number that is counted one by one never goes down again */
+  const past = p => { const v = p.now && p.now.v; if (p.hit === null && typeof v === "number" && p.base === undefined && v > p.line && (p.kind === "total" || p.kind === "prop" && own(WIDE, p.what))) p.hit = p.s === "a" ? 1 : 0; return p; };
+  const slipView = (x, m) => { const live = x.status === "open", picks = x.picks.map((p, i) => past(pickView(p, m, live || (x.out && x.got[i] === null) ? undefined : x.got[i]))), mult = live ? times((x.up ? UPS : PAYS)[picks.filter(p => p.hit !== .5).length], fsOf(x.picks, picks.map(p => p.hit))) : x.mult, v = {id:x.id, at:x.at, week:x.week, stake:x.stake, mult, win:win(x.stake, mult), status:x.status, picks, paid:x.paid || 0}; if (x.up) v.boost = true; if (x.out) v.out = x.out; if (live) v.cash = price(v); return v; };
   const turnView = (t, m) => t ? Object.assign({id:t.id, at:t.at}, pickView(t.pick, m, t.result === "hit" ? 1 : t.result === "miss" ? 0 : t.result === "void" ? .5 : undefined), {result:t.result || null, run:t.run === undefined ? null : t.run}) : null;
   const no = (t, status) => { const e = new Error(t); if (status) e.status = status; return e; }, say = (ok, t) => { if (!ok) throw no(t, 400); };
   /* A result the way the server reads it: what does not add up there is not kept here either */

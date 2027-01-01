@@ -29,7 +29,7 @@
      ROOM.chip(Y)                     the small light: "Live". Says it when there is no connection
      ROOM.show(Y, {title, line, text})   the pop up with a code to scan, for a room full of people
 
-   How often it asks: every 2.5 s while something is going on, every 6 s for ten minutes, then every 20 s, after an hour once a minute. Never while the page is out of sight.
+   How often it asks: every 2.5 s while something is going on, every 10 s for five minutes, then every 30 s, after an hour once a minute. Never while the page is out of sight.
    Two phones can never play ping pong: more than eight changes a minute that nobody made by hand, and it only reads. */
 (function(){
   "use strict";
@@ -69,7 +69,7 @@
     let room = o.room && !o.room.cut ? o.room : has(o.kind, o.id), v = 0, had = null, busy = false, again = false, dead = false, fails = 0, t = 0, soon = 0, hot = Date.now(), born = Date.now(), own = false, auto = [], making = null, turn = null, word = "off";
     if (!on) room = null; if (room) keep(o.kind, o.id, room); if (room && o.got && typeof o.got.text === "string"){ had = o.got.text; v = o.got.v; }
     const seen = new Set(), say = w => { if (w === word) return; word = w; Y.state = {word:w, at:Date.now()}; if (o.change) try { o.change(Y.state); } catch (e) { console.warn(e); } seen.forEach(f => f(Y.state)); };
-    const wait = () => { const q = Date.now() - hot, base = Math.min(q < 6e4 ? 2500 : q < 6e5 ? 6000 : q < 36e5 ? 20000 : 60000, Y.most || 6e4); return fails ? Math.min(q < 6e5 || Y.most ? 15000 : 60000, 3000 * 2 ** Math.min(5, fails - 1)) : base; };
+    const wait = () => { const q = Date.now() - hot, base = Math.min(q < 6e4 ? 2500 : q < 3e5 ? 10000 : q < 36e5 ? 30000 : 60000, Y.most || 6e4); return fails ? Math.min(q < 6e5 || Y.most ? 15000 : 60000, 3000 * 2 ** Math.min(5, fails - 1)) : base; };
     const plan = ms => { clearTimeout(t); if (dead || !room || document.hidden || word === "gone") return; t = setTimeout(round, ms === undefined ? wait() * (.9 + Math.random() * .2) : ms); };
     /* what the others know comes in. The page draws again when that was news */
     const take = async (body, n) => { const text = await unlock(room.key, o.kind, body); if (text === null) throw new Error("locked"); if (dead) return; const was = o.read(); v = n; had = text; if (was === text) return; o.merge(text); if (o.read() !== was){ hot = Date.now(); if (o.news) o.news(); } };

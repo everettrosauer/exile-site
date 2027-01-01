@@ -49,7 +49,7 @@
   };
   /* key, name, habit, how good (0 to 1), what they are like. The first five are the house bots of bots.js and sit at every table. All made up, no real person */
   const CAST = CLB.CAST = [
-    ["nana", "Nana", "dawn", .8, "First the crossword, then you."], ["chalk", "Chalk", "noon", .55, "The safe pick. Every day at noon."], ["penny", "Penny", "flip", .5, "Flips a coin if today is a day."], ["sal", "Sal", "nap", .4, "Good when awake. So, sometimes."], ["boomer", "Boomer", "loud", .6, "LOUD ON SUNDAYS!"],
+    ["nana", "Nana", "dawn", .8, "First the crossword, then you."], ["chalk", "Chalk", "noon", .55, "The safe pick. Every day at noon."], ["penny", "Penny", "flip", .5, "Flips a coin if today is a day."], ["sal", "Sal", "nap", .4, "Good when awake. So, sometimes."], ["boomer", "Boomer", "loud", .6, "Loud on Sundays!"],
     ["biscuit", "Biscuit", "dawn", .6, "Up at five. Every single day."], ["rooster", "Rooster", "dawn", .5, "Plays before you wake up. Tells everybody."], ["latte", "Latte", "dawn", .4, "Nothing before the first cup."],
     ["noodle", "Noodle", "noon", .5, "Plays in the lunch line."], ["pretzel", "Pretzel", "noon", .35, "Lunch break only. Never late."],
     ["gravy", "Gravy", "eve", .6, "After dinner. From the couch."], ["grumps", "Grumps", "eve", .5, "Hates every game. Plays every night."], ["slippers", "Slippers", "eve", .4, "Every night. In slippers."],

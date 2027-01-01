@@ -23,7 +23,7 @@
   const num = v => { const n = typeof v === "number" ? v : parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; }, yards = w => /yards?$/i.test(w || "");
   const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"], word = n => Number.isInteger(n) && n < 11 ? WORDS[n] : String(n);
   /* "rec yards" becomes yard, "threes" three, "points + rebounds" has no word of its own */
-  const ONE = {passes:"pass", points:"point", rebounds:"rebound", assists:"assist", threes:"three", catches:"catch", yards:"yard", touchdowns:"touchdown", tds:"TD", steals:"steal", blocks:"block", interceptions:"pick", sacks:"sack", tackles:"tackle", completions:"completion", kicks:"kick", carries:"carry", goals:"field goal"};
+  const ONE = {__proto__:null, passes:"pass", points:"point", rebounds:"rebound", assists:"assist", threes:"three", catches:"catch", yards:"yard", touchdowns:"touchdown", tds:"TD", steals:"steal", blocks:"block", interceptions:"pick", sacks:"sack", tackles:"tackle", completions:"completion", kicks:"kick", carries:"carry", goals:"field goal"};
   const unit = (w, n) => { w = String(w || ""); if (!w || /\+/.test(w) && !yards(w)) return ""; const last = w.split(" ").pop().toLowerCase(), one = /^td passes$/i.test(w) ? "TD pass" : ONE[last] || last.replace(/s$/, ""); return n === 1 ? one : one.replace(/(ch|ss)$/, "$1e").replace(/rry$/, "rrie") + "s"; };
   const need = c => c.over ? Math.floor(c.line) + 1 : Math.ceil(c.line) - 1, steps = c => c.over ? need(c) - c.got : c.got - need(c), limit = c => c.team === 2 ? (c.line > 9 ? 2 : 1) : yards(c.what) ? Math.max(3, Math.round(c.line * .04)) : c.line >= 200 ? 3 : c.line >= 15 ? 2 : 1;
   const miss = c => { const n = steps(c), u = unit(c.team === 2 ? "points" : c.what, n), t = c.team === 2 && !need(c) ? "lost by " + word(n) + " " + u : word(n) + (u ? " " + u : "") + (c.over ? " short" : " too many"); return {n, unit:u, short:t, big:t.toUpperCase()}; };
@@ -86,7 +86,7 @@
     if (c.of === 1){ const m = c.robbed[0] || c.deserved[0]; return {title:(m.n || "Somebody") + " says " + (m.s ? "robbed" : "deserved"), text:"One vote is not a jury. Get the others in here.", stamp:m.s ? "ROBBED" : "DESERVED"}; }
     if (!c.up) return {title:"Hung jury, " + to, text:p(["Nobody goes home until somebody switches.", "One more vote settles it. Who is still asleep?"]), stamp:"HUNG JURY"};
     if (c.up > 0) return {title:"Robbed, " + to, text:lo ? p(["The rest of the jury has no heart.", "It hurts, but it is official.", "Somebody call the police."]) : p(["Nobody argues with this one.", "All of them. Put the rim in jail."]), stamp:"ROBBED"};
-    return {title:"Deserved, " + to, text:lo ? p([by + " has to live with it.", "Case closed. Stop crying.", "The jury has seen worse. Last week, from " + by + "."]) : p(["Not one vote for " + by + ". Not one.", "All of them. Cold world."]), stamp:"DESERVED"};
+    return {title:"Deserved, " + to, text:lo ? p([by + " has to live with it.", "Case closed. Move along.", "The jury has seen worse. Last week, from " + by + "."]) : p(["Not one vote for " + by + ". Not one.", "All of them. Cold world."]), stamp:"DESERVED"};
   };
   root.ROB = {clean, unit, word, need, miss, crime, lead, bet, night, mine, list, ok, pack, open, say, of, yards, hit, MOST, SAY, said, file, vote, shut, look:look_, join, count, final, side, tag, untag, STATS};
 })(typeof window === "undefined" ? globalThis : window);

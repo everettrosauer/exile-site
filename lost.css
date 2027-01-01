@@ -1,21 +1,22 @@
-/* A page that is not there: two shirts hold a red line, and the one in the middle keeps going through it */
+/* A page that is not there: two shirts hold a red line, and the one in the middle (his head is the 0 of the 404) goes through it. Once, then he stands */
 .lost{display:grid;align-content:start;justify-items:center;text-align:center;padding-top:6px}
 .lost__pic{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;width:min(440px,100%);margin:0 auto;padding-top:56px}
-.lost__pic::before{content:"";position:absolute;inset:-10% 4% 0;background:radial-gradient(50% 55% at 50% 60%,rgba(39,82,63,0.55),transparent 72%);pointer-events:none}
-.lost__pic>*{position:relative}
-.lost__s .art{display:block;width:112%;margin:0 -6%;height:auto;filter:drop-shadow(0 12px 12px rgba(0,5,2,0.3))}
+.lost__pic::before{content:"";position:absolute;inset:-4% -6% 0;background:radial-gradient(closest-side,rgba(250,243,226,0.13),rgba(250,243,226,0.05) 55%,transparent);pointer-events:none}
+.lost__pic>*{position:relative} /* the place of the picture and of the three games is kept until they are drawn: nothing jumps */
+.lost__pic:empty::after{content:"";grid-column:1/-1;padding-top:calc(33.2% + 1px)} .lost__more:empty{min-height:326px}
+.lost__s .art{display:block;width:112%;max-width:none;margin:0 -6%;height:auto;filter:drop-shadow(0 12px 12px rgba(0,5,2,0.3))}
 .lost__hole{height:100%;min-height:128px;overflow:hidden;display:grid;align-items:end;justify-items:center;margin:-56px 0 0;padding-top:56px}
 .lost__guy{width:86%} .lost__guy svg{display:block;width:100%;height:auto}
 .lost__line{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.02fr 1fr;margin-top:-3px}
 .lost__line i:nth-child(2){visibility:hidden}
 .lost__line .hazard{height:4px;border-radius:0;background:#d45843;box-shadow:none} .lost__line .hazard:first-child{border-radius:999px 0 0 999px} .lost__line .hazard:last-child{border-radius:0 999px 999px 0}
 .lost h1{margin-top:26px} .lost .sub{margin-inline:auto}
-.lost__b{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:24px 0 8px}
+.lost__b{display:flex;justify-content:center;width:100%;margin:24px 0 8px} .lost__b .btn{width:100%;max-width:360px}
 .lost__more{width:100%;margin-top:26px}
 .lost .foot2{width:100%;text-align:left}
 @media (prefers-reduced-motion:no-preference){
-  html:not(.calm) .lost__guy{animation:lost 4.6s cubic-bezier(.5,0,.8,.4) infinite}
-  @keyframes lost{0%{transform:translateY(-190%) rotate(-14deg);animation-timing-function:cubic-bezier(.5,0,.9,.6)}13%{transform:translateY(0) scale(1.08,.9);animation-timing-function:ease-out}18%{transform:translateY(-9%) scale(.98,1.03)}23%,58%{transform:none}60%{transform:translateX(-4%) rotate(-3deg)}62%{transform:translateX(4%) rotate(3deg)}64%{transform:translateX(-4%) rotate(-3deg)}66%{transform:translateX(4%) rotate(3deg)}68%{transform:none;animation-timing-function:cubic-bezier(.3,.9,.6,1)}73%{transform:translateY(-12%) rotate(4deg);animation-timing-function:cubic-bezier(.6,0,.9,.5)}86%,100%{transform:translateY(150%) rotate(26deg)}}
+  html:not(.calm) .lost__guy{animation:lost 4.6s cubic-bezier(.5,0,.8,.4) 1.5 forwards}
+  @keyframes lost{0%{transform:translateY(-190%);animation-timing-function:cubic-bezier(.5,0,.9,.6)}13%{transform:scale(1.03,.96);animation-timing-function:ease-out}19%,58%{transform:none}60%,64%{transform:translateX(-2.5%)}62%,66%{transform:translateX(2.5%)}68%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.5)}84%,100%{transform:translateY(150%)}}
 }
 /* a laptop has room: the three games stand in one row as wide as the page and end where the buttons begin */
-@media (min-width:1000px){.lost__pic{width:480px} .lost__more{max-width:940px;margin-top:34px;text-align:left} .lost__more .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1000px){.lost__more:empty{min-height:132px} .lost__pic{width:480px} .lost__more{margin-top:34px;text-align:left} .lost__more .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}

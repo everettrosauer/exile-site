@@ -12,8 +12,8 @@
 <meta property="og:description" content="Up to 16 group chats on one wall. The worst one falls into the sea. One house is left.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/wars">
-<meta property="og:image" content="https://www.joinexile.com/og/wars.jpg?v=2">
-<meta property="og:image:alt" content="A cracked crest in front of a stone wall, next to the words Which house knows ball?">
+<meta property="og:image" content="https://www.joinexile.com/og/wars.jpg?v=3">
+<meta property="og:image:alt" content="Five shields on a stone wall, the best house on top, next to the words Which house knows ball?">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -25,7 +25,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Exile">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>(function(d){d.classList.add("js");try{if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
+<script>(function(d){d.classList.add("js");try{["exile_has_account","sb-vyjgpqpinjgxgyseasdq-auth-token","exile_ko_group"].some(function(k){return localStorage.getItem(k)})||d.classList.add("no-grp");if(localStorage.getItem("sb-vyjgpqpinjgxgyseasdq-auth-token")){d.classList.add("has-acct","signed-in");localStorage.setItem("exile_has_account","1")}else if(localStorage.getItem("exile_has_account"))d.classList.add("has-acct")}catch(e){}})(document.documentElement);["pageswap","pagereveal"].forEach(function(k){addEventListener(k,function(e){var v=e.viewTransition;if(!v)return;v.ready.catch(Object);v.finished.catch(Object);if(k=="pageswap")return;try{if(localStorage.exile_calm=="true")v.skipTransition();var a=navigation.activation,T=["/","/games","/knockout","/scores","/me"],f=T.indexOf(new URL(a.from.url).pathname),t=T.indexOf(location.pathname);v.types.add(f>-1&&t>-1?f<t?"next":"prev":t>-1||a.navigationType=="traverse"&&a.entry.index<a.from.index?"back":"deep")}catch(x){}})})</script>
 <link rel="preload" href="/fonts/exile-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/exile-text-600.woff2" as="font" type="font/woff2" crossorigin>
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/wars.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/wars#app","name":"House wars by Exile","url":"https://www.joinexile.com/wars","description":"Every group chat hangs its crest on one wall. Everybody picks 3 NFL or NBA lines, and after every board the worst house falls into the sea. Free, one link.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/wars.jpg?v=2","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/wars#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"House wars","item":"https://www.joinexile.com/wars"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/wars#app","name":"House wars by Exile","url":"https://www.joinexile.com/wars","description":"Every group chat hangs its crest on one wall. Everybody picks 3 NFL or NBA lines, and after every board the worst house falls into the sea. Free, one link.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/wars.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/wars#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"House wars","item":"https://www.joinexile.com/wars"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#wr">Skip to the page</a>
@@ -43,7 +43,8 @@
   <div class="top__in">
     <a class="wordmark" href="/" aria-label="Exile home">Exile</a>
     <nav aria-label="Main">
-      <a class="link only-lap" href="/knockout">Knockout</a>
+      <a class="link only-lap nav-tn" href="/tonight">Tonight</a>
+      <a class="link only-lap nav-ko" href="/knockout">Knockout</a>
       <a class="link only-lap" href="/slips">Slips</a>
       <a class="link only-lap" href="/games" aria-current="page">Games</a>
       <a class="link only-lap" href="/scores">Scores</a>
@@ -60,14 +61,14 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <div id="wr-note" hidden></div>
   <section class="wr-box" id="wr-box" aria-label="The wall">
-    <div class="wr-scene is-wait" id="wr-scene"><header class="wr-sign"><h1>Which house knows ball?</h1><p class="sub" hidden></p></header></div>
+    <div class="wr-scene is-wait" id="wr-scene"><header class="wr-sign"><h1>Which house knows ball?</h1><p class="sub">Your house against theirs. Everybody picks&nbsp;3, the worst one falls.</p><div class="wr-do" aria-hidden="true"><i class="btn btn--loud is-go wr-go"></i><div class="wr-toy"></div></div><script>if(/^#(r=|1|h=)/.test(location.hash)){document.querySelector(".wr-do").remove();document.querySelector(".wr-sign .sub").hidden=true}</script></header></div>
     <div class="wr-ctl" id="wr-ctl"><div class="skel wr-sk"></div></div>
   </section>
   <p class="sr" role="status" id="wr-voice"></p>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">Up to 16 group chats on one wall</h2>
     <p class="about__p">Six frats on one street. Twelve teams in one office. Four friend groups from one school. Every chat is a house, and only one of them stays on the wall.</p>
-    <ol class="about__s"><li><span><b>Hang up your crest</b>Pick your group, give the war a name and send one link to the other chats.</span></li><li><span><b>Everybody picks 3</b>All houses get the same ten NFL or NBA lines.</span></li><li><span><b>Right picks per person count</b>So a house of five can beat a house of thirty. Forget to pick and you count as a 0.</span></li><li><span><b>The worst one falls</b>After every board a crest drops into the sea, until one house is left.</span></li></ol>
+    <ol class="about__s"><li><span><b>Hang up your crest</b>Pick your group, give the war a name and send one link to the other chats.</span></li><li><span><b>Everybody picks 3</b>All houses get the same ten NFL or NBA lines.</span></li><li><span><b>Right picks per person count</b>So a house of five can beat a house of thirty. Forget to pick and you count as a 0.</span></li><li><span><b>The worst one falls</b>Each board a crest drops into the sea. The last three play it out.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>We are 5 and they are 30. Is that fair?</summary><p>Yes. Your number is hits divided by people, so size does not help. Thirty people with ten sleepers lose to five who all pick.</p></details>
       <details><summary>We fell. Is it over for us?</summary><p>No. You keep picking from the water, and before it ends the best house down there climbs up again.</p></details>
@@ -83,7 +84,8 @@
 <nav class="tab" aria-label="Pages">
   <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.500 12 4.500l8 7V19a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 19zM9.500 20.500V14h5v6.500"/></svg>Home</a>
   <a href="/games" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><path d="M17 13.500v7M13.500 17h7"/></svg>Games</a>
-  <a class="tab__ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
+  <a class="tab__ko nav-tn" href="/tonight"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.300A8.400 8.400 0 1 1 9.700 4a6.700 6.700 0 0 0 10.300 10.300z"/></svg></span>Tonight</a>
+  <a class="tab__ko nav-ko" href="/knockout"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5.500a5 5 0 0 1-10 0zM7 5.500H3.800C3.800 9 5 11 7.600 11.200M17 5.500h3.200c0 3.500-1.200 5.500-3.800 5.700M12 14.500V18M8 20.500h8M9.500 18h5"/></svg></span>Knockout</a>
   <a href="/scores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.500-6.500 4.500 13L16.500 12H21"/></svg>Live</a>
   <a href="/me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.300"/><path d="M4 20.500c.8-4.300 3.700-6.500 8-6.500s7.200 2.200 8 6.500"/></svg>Me</a>
 </nav>
