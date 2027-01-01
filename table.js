@@ -12,7 +12,7 @@
   const names = t => { const L = t.people.filter(p => !p.gone && !p.chat); return p => p.me ? "You" : p.chat ? "The chat" : p.gone ? "Someone who left" : B.nick(L, p); };
   const crest = id => window.CREST && id ? CREST.svg(id) : STK.empty("chat"), face = (p, mood, gid) => p.chat ? h("span", "guy tw__crest", crest(gid)) : p.gone ? h("span", "guy tw__gone", ico("door")) : AR.guy(p, mood);
   const last = l => { const v = AR.view(l); return l.kind === "prop" ? v.last || l.who : l.who; }, on = l => AR.now() >= T(l.starts);
-  const day = iso => AR.short(iso).split(" ")[0], at = iso => (day(iso) === day(new Date(AR.now()).toISOString()) ? "" : day(iso) + " ") + "at " + AR.time(iso).replace(/ [ap]m$/, "");      /* "at 8:15" tonight, "Mon at 8:15" on another day */
+  const day = iso => AR.shortDay(iso), at = iso => (day(iso) === day(new Date(AR.now()).toISOString()) ? "" : day(iso) + " ") + "at " + AR.time(iso).replace(/ [ap]m$/, "");      /* "at 8:15" tonight, "Mon at 8:15" on another day */
   /* what is still to come for one side: "Jake has Gibbs on now, then Nacua at 8:15" */
   function still(s, who){
     if (!s.live) return ""; const L = s.left.filter(Boolean), hid = s.left.length - L.length, now = L.filter(on), later = L.filter(l => !on(l)).sort((a, b) => T(a.starts) - T(b.starts)), k = [now.length ? AR.names(now.map(last), 3) + " on now" : "", later.length ? AR.names(later.map(l => last(l) + " " + at(l.starts)), 3) : ""].filter(Boolean).join(", then "), more = hid ? hid + (hid === 1 ? " pick" : " picks") + " hidden" : "";

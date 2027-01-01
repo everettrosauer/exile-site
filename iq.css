@@ -22,7 +22,7 @@
 .air i{position:absolute;left:0;top:-11px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#faf3e2,#d3ccbb);opacity:0;animation:iqpuff .75s calc(var(--i)*85ms) cubic-bezier(.1,.7,.4,1)}
 @keyframes iqpuff{0%{transform:scale(.3);opacity:0}15%{opacity:.95}100%{transform:translate(calc(74px + var(--i)*9px),calc(-10px + var(--i)*7px)) scale(1.5);opacity:0}}
 .air b{position:absolute;left:20px;top:-54px;font:700 1.375rem/1 var(--disp);color:#fdf6e6;animation:iqpft .95s ease-out both} @keyframes iqpft{0%{transform:translate(-10px,12px);opacity:0}30%{transform:none;opacity:1}75%{opacity:1}100%{transform:translate(12px,-6px);opacity:0}}
-.air--up i{width:9px;height:9px;top:-4px;left:-4px;background:#d8b779;box-shadow:none;animation:iqspark .7s cubic-bezier(.1,.7,.3,1);--a:calc(var(--i)*36deg - 144deg)} .air--up i:nth-child(3n){background:#faf3e2} .air--up i:nth-child(3n+1){background:#87dac0;box-shadow:none}
+.air--up i{width:9px;height:9px;top:-4px;left:-4px;background:#d8b779;box-shadow:none;animation:iqspark .7s cubic-bezier(.1,.7,.3,1);--a:calc(var(--i)*36deg - 144deg)} .air--up i:nth-child(3n){background:#faf3e2} .air--up i:nth-child(3n+1){background:#8bdbb1;box-shadow:none}
 @keyframes iqspark{0%{transform:rotate(var(--a)) translateY(calc(var(--r)*-.9)) scale(.4);opacity:1}100%{transform:rotate(var(--a)) translateY(calc(var(--r)*-1.2 - 62px)) scale(1);opacity:0}}
 
 /* ---------- the door ---------- */
@@ -70,7 +70,7 @@
 .iq-body--duel .ans{padding:12px 6px 12px;border-radius:14px} .mn{display:grid;justify-items:center;width:100%;gap:5px} .mn__a{position:relative;display:block} .mn__a svg{display:block;height:var(--j);width:calc(var(--j)*1.1236);max-width:100%;filter:drop-shadow(0 10px 10px rgba(0,5,2,0.33))}
 .is-three .anss{grid-template-columns:repeat(3,1fr);gap:7px} .is-three .mn__a svg{height:calc(var(--j)*.72);width:calc(var(--j)*.809)} .is-three .nm .big{--fs:1.16rem} .is-three .nm small{font-size:.75rem}
 .is-three .ans__t{top:calc(var(--j)*.5);font-size:1.2rem;padding:5px 8px 3px} .deco{position:absolute;z-index:2;pointer-events:none} .deco--vs{left:50%;top:40%;transform:translate(-50%,-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#182e24;color:#c8c1b1;font:700 .9375rem/1 var(--disp)}
-.deco--draft,.deco--cake{display:none}
+
 .deco--ruler{left:0;right:0;top:4px;height:calc(var(--j)*.96);z-index:0;display:grid;align-content:space-between} .deco--ruler i{display:block;height:0;border-top:2px dashed rgba(236,229,212,0.5);font:800 .875rem/1 var(--num);font-style:normal;color:#eee8d8;text-align:center;padding-top:2px}
 .is-taller .deco--ruler{z-index:1;left:50%;right:auto;width:34px;transform:translateX(-50%);top:12px;padding:8px 0;border-radius:8px;background:#132a20;box-shadow:0 0 0 3px #182e24} .is-taller .deco--ruler i{border-top:1.5px solid #d8b779;margin:0 4px 0 0;color:#e6dfcd;text-align:right;padding:2px 0 0} .is-three.is-taller .deco--ruler{display:none}
 

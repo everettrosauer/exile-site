@@ -12,7 +12,7 @@
 
   /* ---------- crests ---------- */
   const {quest:Q, crest} = RV, bang = cls => svg("0 0 100 100", cls || "rv-bang", '<circle cx="50" cy="50" r="47" fill="#132a20" stroke="#d8b779" stroke-width="3"/><text x="50" y="61" text-anchor="middle" font-family="ExileHead" font-weight="700" font-size="38" fill="#faf3e2">vs</text>');
-  const flag = () => svg("0 0 60 78", "rv-flag", '<path d="M10 4V76" stroke="#0b1d15" stroke-width="10" stroke-linecap="round"/><path d="M10 4V76" stroke="#c3a779" stroke-width="5" stroke-linecap="round"/><path class="rv-flag__c" d="M13 7Q26 0 36 7T57 6V35Q46 42 36 35T13 36Z" fill="#fbf6eb" stroke="#0b1d15" stroke-width="4.500" stroke-linejoin="round"/>');
+  const flag = () => { const K = STK.kit; return svg("0 0 60 78", "rv-flag", K.lit(K.limb([[10, 4], [10, 75]], 2.8, 2.8), "wood", 1) + `<g class="rv-flag__c">${K.lit("M12.5 7C21 2.5 29 2 36 7C43 12 50 10 57 6L57 35C50 40 43 40 36 35C29 30 21 31.5 12.5 36Z", "cream", 1.2)}</g>`); };
   /* both of them in one picture, for the chat */
   function duo(a, b, sad){
     const s = svg("0 0 320 160", "rv-duo", ""), at = (n, x, y, w, r, more) => { n.setAttribute("x", 0); n.setAttribute("y", 0); n.setAttribute("width", w); n.setAttribute("height", w); const g = document.createElementNS("http://www.w3.org/2000/svg", "g"); g.setAttribute("transform", `translate(${x} ${y}) rotate(${r} ${w / 2} ${w / 2})`); if (more) g.setAttribute("opacity", more); g.append(n); s.append(g); };

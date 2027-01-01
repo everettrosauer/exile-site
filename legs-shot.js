@@ -17,7 +17,7 @@
   }
   const ask = list => Promise.race([EX.call("slip", {action:"read", images:list.map(p => p.b64)}, true), new Promise((_, no) => setTimeout(() => no(say("That took too long. Try it again, or copy the words.", 504)), 5e4))]);
 
-  const UP = `<path d="M22 12h56a5 5 0 0 1 5 5v60a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z" fill="#fbf6eb"/><path d="M24 19h52v56H24Z" fill="#e3ddcf"/><path d="M34 30h32M34 40h22" stroke="#0b1d15" stroke-width="5" stroke-linecap="round"/><g class="lrd-up"><path d="M50 40 72 62H60v24H40V62H28Z" fill="#5ba97e" stroke="#0b1d15" stroke-width="4" stroke-linejoin="round"/></g>`;
+  const UP = `<path d="M22 12h56a5 5 0 0 1 5 5v60a5 5 0 0 1-5 5H22a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5Z" fill="#fbf6eb"/><path d="M24 19h52v56H24Z" fill="#e3ddcf"/><path d="M34 30h32M34 40h22" stroke="#0b1d15" stroke-width="5" stroke-linecap="round"/><g class="lrd-up"><path d="M50 38 74 62H61v25H39V62H26Z" transform="translate(-1.300 -1.600)" fill="#a5cdb5"/><path d="M50 38 74 62H61v25H39V62H26Z" transform="translate(1.900 2.300)" fill="#1f4535"/><path d="M50 38 74 62H61v25H39V62H26Z" fill="#43775f"/></g>`;
   const CSS = `.lrd-up{transform-box:fill-box;transform-origin:50% 100%;animation:lrd-up 1.600s cubic-bezier(.3,1.400,.5,1) infinite}@keyframes lrd-up{0%,100%{transform:translateY(7px)}45%,65%{transform:translateY(-5px)}}
 .lrd-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.lrd-duo .btn{padding-inline:8px;white-space:nowrap}
 .lrd.is-over{outline:4px dashed #c4ab80;outline-offset:8px;border-radius:14px}

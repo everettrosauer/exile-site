@@ -10,7 +10,7 @@
 @keyframes csb-shine{to{transform:translateX(440%) skewX(-18deg)}} @keyframes csb-no{20%{transform:translateX(-9px) rotate(-1deg)}40%{transform:translateX(8px) rotate(1deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 
 /* ---------- the scene ---------- */
-dialog.csh{position:fixed;inset:0;z-index:80;display:block;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(#172d23,#172d23);color:#fdf6e6;animation:kfade .18s} dialog.csh:focus{outline:none} .csh.is-off{opacity:0;transition:opacity .2s}
+dialog.csh{position:fixed;inset:0;z-index:80;display:block;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:0;border:0;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(#1e3a2d,#1e3a2d);color:#fdf6e6;animation:kfade .18s} dialog.csh:focus{outline:none} .csh.is-off{opacity:0;transition:opacity .2s}
 .csh.is-choppy{background:linear-gradient(#152b21,#152b21)} .csh.is-storm{background:linear-gradient(#13291f,#13291f)}
 .csh__in{position:relative;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:100%;min-height:440px;overflow:hidden}
 .csh__x{position:absolute;right:14px;top:calc(12px + env(safe-area-inset-top,0px));z-index:9;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(13,35,26,0.6);box-shadow:var(--ring);color:#fdf6e6;cursor:pointer} .csh__x .ico{width:20px;height:20px;stroke-width:2.8}

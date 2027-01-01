@@ -1,31 +1,25 @@
-/* Which fan are you? (/fans). A street of the team at night, its people left and right, one big one in front. Under it the wall: 32 or 30 little ones on felt.
-   --a the color of the team. The people themselves bring their style along (fans.js) */
+/* Which fan are you? (/fans). First the wall: 32 or 30 people, each in front of his own round light, in the jersey of his club. No tiles, only the light and the name. Yours gets a brass line.
+   Then the one you are, big and alone. The people bring their style along (fans.js) */
 body.ar.pg-fp{background:linear-gradient(#11271e,#11271e)} body.ar.pg-fp .arena{opacity:.45}
  .fp [hidden]{display:none!important}  .fp h1:focus{outline:none}
 .fp-top{scroll-margin-top:92px}
 .ar .fp-h{margin:0;text-wrap:balance}
 
 /* ---------- the picture ---------- */
-.fp-top{display:flex;flex-direction:column} .fp-top.is-start .fp-h{order:-2} .fp-top.is-start .fp-why{order:-1;margin-top:8px;font-size:.9375rem}
-.fp-pic{--a:#1e352a;--b:#27523f;position:relative;height:168px;margin:12px 0 0;border-radius:18px;overflow:hidden;isolation:isolate;background:radial-gradient(58% 74% at 50% 66%,rgba(243,228,190,.2),transparent),linear-gradient(180deg,#1b3a2d,#22493a);box-shadow:var(--ring)}
-.fp-pic::after{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:56%;background:linear-gradient(0deg,rgba(12,34,25,0.72),transparent);pointer-events:none}
-.fp-city{position:absolute;inset:0;z-index:0} .fp-side{position:absolute;z-index:2;bottom:12px;width:41%;height:70%} .fp-side--a{left:0} .fp-side--h{right:0}
-.ar .fp-man{position:absolute;z-index:3;left:50%;bottom:10px;width:min(230px,56%);height:calc((100% - 20px)*.94);margin:0 0 0 calc(min(230px,56%)/-2);padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;filter:drop-shadow(0 8px 10px rgba(0,5,2,.26))}
-.ar .fp-man--l{left:3%;margin:0;width:46%} .ar .fp-man--r{left:auto;right:3%;margin:0;width:46%}
-.fp-tag{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);max-width:96%;padding:5px 11px;border-radius:9px;background:#17332a;color:#fdf6e6;font:700 .84rem/1.15 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;box-shadow:var(--ring)}
-.fp-ask{cursor:default!important} .fp-ask__f{position:absolute;left:0;right:0;bottom:16px;height:calc(98% - 16px);display:block;transform-origin:50% 96%} .fp-q{position:absolute;left:50%;top:-2%;color:#e0c48d;font:700 5rem/1 var(--disp);transform:translateX(-50%)}
-.fp-ask>.fan{position:absolute;left:0;bottom:0;width:100%;height:98%}
-.fp-mix{display:flex;justify-content:space-around;gap:0} .fp-side--a.fp-mix{left:14px} .fp-side--h.fp-mix{right:14px} .fp-mix .fan{width:56%;margin:0 -4%} .fp-mix .fan:nth-child(2){height:88%;align-self:flex-end}
+.fp-top{display:flex;flex-direction:column} .fp-top.is-start .fp-h{order:-2} .fp-top.is-start .fp-why{order:-1;margin-top:8px;font-size:.9375rem} .fp-top.is-start .fp-pic{display:none}
+.fp-pic{position:relative;display:flex;justify-content:center;gap:10px;height:270px;margin:8px 0 0}
+.ar .fp-man{position:relative;flex:0 1 250px;min-width:0;height:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent} .fp-man__f{display:block;width:100%;height:100%} .fp-man .fan{display:block;width:100%;height:100%;overflow:visible}
+.is-two.fp-pic{height:212px} .is-two .fp-man__f{height:184px} .ar .fp-man--q{width:100%;height:210px}
+.fp-tag{position:absolute;left:0;right:0;bottom:0;color:#f3ecda;font:700 1.05rem/1.2 var(--disp);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-ask{cursor:default!important} .fp-q{position:absolute;left:0;right:0;top:64px;color:#d8b779;font:700 5rem/1 var(--disp);text-align:center}
 .fp-why{margin:12px 0 0;max-width:36em;color:#e3ddcd;font-size:1rem;line-height:1.42;text-wrap:pretty} .fp-why b{display:block;margin:0 0 3px;color:#e0c48d;font:600 .92rem/1.25 var(--ui);letter-spacing:0}
 .fp-b{display:flex;gap:10px;margin:14px 0 0} .fp-b .btn{flex:1 1 0;min-width:0;padding:0 12px} .fp-b .btn:only-child{flex:0 1 360px;margin:0}
 
 /* ---------- the wall ---------- */
 .fp-wall{margin:22px 0 0;scroll-margin-top:92px} .fp-bar{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;margin:0 0 12px} .ar .fp-bar h2{margin:0;font-size:var(--h2)}
-.fp-c__p{display:block;width:100%;height:76px} .fp-c .fan{display:block;height:76px;width:100%;transform-origin:50% 96%} .fp-test{position:fixed;left:-999px;top:0;width:150px;height:170px;visibility:hidden}
-@media (max-width:759px){.ar .fp-c.is-long b{font-size:.75rem;letter-spacing:-.035em} .fp-side.fp-mix{width:34%;height:68%} .fp-side--a.fp-mix{left:6px} .fp-side--h.fp-mix{right:24px} .fp-mix .fan{width:100%;margin:0} .fp-mix .fan:nth-child(2){display:none}}      /* a phone has room for one fan on each side */
-.fp-c:active .fan{transform:scale(1.03,.95)}
-.fp-grid.is-on .fan{animation:fp-wave 9s calc(var(--i)*95ms) ease-in-out 1} @keyframes fp-wave{0%,5.2%,100%{transform:none}1.2%{transform:scale(1.02,.97)}3%{transform:translateY(-6px)}4.6%{transform:scale(1.01,.985)}}
-@media (hover:hover){.fp-c:hover .fan{animation:none;transform:translateY(-3px);transition:transform .16s}}
+.ar .fp-grid{gap:6px 4px} .ar .fp-c.fp-c{padding:4px 0 9px;background:none;box-shadow:none;border-radius:14px} .ar .fp-c.fp-c[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px #d8b779} .fp-c__p{display:block;width:100%;height:96px} .fp-c .fan{display:block;height:100%;width:100%;overflow:visible} .ar .fp-c b{margin-top:5px;font-size:.84rem}
+@media (max-width:759px){.ar .fp-c.is-long b{font-size:.75rem;letter-spacing:-.035em}}
+.fp-c:active .fan{transform:translateY(1px)} @media (hover:hover){.ar .fp-c.fp-c:hover{background:#1b3629} .ar .fp-c.fp-c:hover b{color:#fdf6e6}}
 
 /* ---------- whose fan is this ---------- */
 .fp-quiz{max-width:560px;margin:34px auto 0;text-align:center} .fp-quiz.is-start{text-align:left} .fp-quiz .fp-qe p{margin:14px 0 18px;text-wrap:balance} .fp-quiz:empty{display:none} .fp-top+.fp-quiz{margin-top:14px} .ar .fp-quiz h2{margin:0;font-size:var(--h2)} .fp-quiz p{margin:6px 0 14px;color:#ded6c0}
@@ -35,15 +29,15 @@ body.ar.pg-fp{background:linear-gradient(#11271e,#11271e)} body.ar.pg-fp .arena{
 .fp-qp{position:relative;height:210px;margin:12px 0 0} .ar .fp-qs{min-height:1.5em;margin:6px 0 12px;color:#fdf6e6;font-weight:700} .fp-two{display:grid;grid-template-columns:1fr 1fr;gap:10px} .fp-two .btn{min-width:0;padding:0 8px;min-height:56px;font-size:1.02rem} .ar .fp-two .btn:disabled{opacity:1} .ar .fp-two .is-y{background:#27523f;color:#fdf6e6;box-shadow:inset 0 0 0 2px #8bdbb1} .ar .fp-two .is-n{background:var(--track);color:#fdf6e6;box-shadow:inset 0 0 0 2px #d45843}
 
 @media (max-width:389px){.fp-c b{font-size:.75rem;letter-spacing:-.04em}}
-@media (min-width:760px){.fp-c__p,.fp-c .fan{height:94px} .fp-b{max-width:520px}}
+@media (min-width:760px){.fp-c__p{height:150px} .ar .fp-c b{font-size:.95rem} .fp-b{max-width:520px}}
 /* a laptop: the words and the two buttons share one row under the picture, and the ten of today are one wide row: the guy at the left, the question next to him */
 @media (min-width:1000px){.fp-top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 40px;align-items:center} .fp-top>:is(.fp-h,.fp-pic),.fp-top.is-start .fp-why{grid-column:1/-1} .fp-top.is-start .fp-why{margin-top:12px;font-size:1rem} .fp-top>:is(.fp-why,.fp-b){margin-top:18px} .fp-b{width:520px} .fp-b.is-one{width:300px}
   .fp-quiz{max-width:none;margin-top:32px;padding:22px 28px;text-align:left} .fp-top+.fp-quiz{margin-top:26px} .fp-quiz:is(.is-start,.is-end){display:flex;align-items:center;justify-content:space-between;gap:32px} .fp-quiz:is(.is-start,.is-end)>.btn{flex:0 0 260px;margin:0} .fp-quiz.is-start p{margin-bottom:0} .fp-q0{gap:22px} .fp-qe{flex:1 1 auto} .fp-quiz .fp-qe p{margin:12px 0 0} .fp-qe .fp-dots{max-width:560px}
-  .fp-quiz.is-on{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 36px;align-content:center} .fp-quiz.is-on>*{grid-column:2} .fp-quiz.is-on>.fp-qp{grid-column:1;grid-row:1/5;height:210px;margin:0;border-radius:14px;background:radial-gradient(70% 70% at 50% 60%,rgba(158,196,175,.2),transparent),#1b3a2d} .fp-quiz.is-on .fp-qs{margin:14px 0 12px} .fp-two{max-width:560px}}
-@media (min-width:1000px){.fp-pic{height:220px;margin-top:16px} .fp-side.fp-mix{height:82%} .ar .fp-man{width:300px;margin-left:-150px} .ar .fp-man--l{left:8%;margin:0;width:40%} .ar .fp-man--r{right:8%;margin:0;width:40%}}
+  .fp-quiz.is-on{display:grid;grid-template-columns:300px minmax(0,1fr);gap:0 36px;align-content:center} .fp-quiz.is-on>*{grid-column:2} .fp-quiz.is-on>.fp-qp{grid-column:1;grid-row:1/5;height:210px;margin:0;} .fp-quiz.is-on .fp-qs{margin:14px 0 12px} .fp-two{max-width:560px}}
+@media (min-width:1000px){.fp-pic{height:320px;margin-top:10px} .ar .fp-man{flex-basis:300px} .is-two.fp-pic{height:300px} .is-two .fp-man__f{height:268px} .fp-q{top:100px;font-size:6rem}}
 .big-text .fp-b,.big-text .fp-two{flex-wrap:wrap;grid-template-columns:1fr} .big-text .fp-b .btn{flex:1 1 100%} .big-text .fp-pic{height:200px} .big-text .fp-q0{flex-wrap:wrap}
-.calm .fp-c .fan{animation:none!important} @media (prefers-reduced-motion:reduce){.fp-c .fan{animation:none!important}}
+.calm .fp-man__f{transition:none}
 /* nobody picked yet: the title on one line, then the leagues, then the teams. A phone leaves the picture out, the wall is the picture: three full rows of it on the first screen */
 .fp-top.is-start~.fp-wall h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} .fp-top.is-start~.fp-wall{margin-top:16px}
-@media (max-width:759px){.fp-top.is-start .fp-h{font-size:min(2.625rem,10.75vw);white-space:nowrap} .fp-top.is-start .fp-pic{display:none} .fp-top.is-start~.fp-wall{margin-top:12px} .fp-top.is-start~.fp-wall .fp-bar{margin-bottom:10px} .fp-c__p,.fp-c .fan{height:70px}}
+@media (max-width:759px){.fp-top.is-start .fp-h{font-size:min(2.625rem,10.75vw);white-space:nowrap} .fp-top.is-start~.fp-wall{margin-top:12px} .fp-top.is-start~.fp-wall .fp-bar{margin-bottom:8px}}
 html.big-text .fp-top.is-start .fp-h{white-space:normal}

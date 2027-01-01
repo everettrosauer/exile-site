@@ -43,7 +43,7 @@
   const shares = new Set(); let later = 0; const redraw = () => { clearTimeout(later); later = setTimeout(() => shares.forEach(b => { if (!b.isConnected) shares.delete(b); else b.redraw(); }), 700); };
 
   /* ---------- the start: a fire that grows while you look, one name, one button ---------- */
-  const LINE = "One quick game a day each. Two misses a week and it's over.";
+  const LINE = "One game a day. Two misses a week end it.";
   const steps = guest => h("ol", "fm-steps", ...(guest ? [["1", "Sit down", "Your first name is enough"], ["2", "Play one", NO() ? "Two minutes, no sports needed" : "NFL or NBA, two minutes"], ["3", "Tomorrow", "Same again, both of you"]] : [["1", "Start it", "Your first name is enough"], ["2", "Send it", "To one friend, not the chat"], ["3", "Keep it", "One quick game a day each"]]).map(([k, t, s]) => h("li", "", el("b", "n", k), el("strong", null, t), el("small", null, s))));
   /* my name, and my guy next to it: a tap gives him another hat */
   function who(o){ const f = el("form", "fm-form"), i = el("input"), face = btn("", "fm-face"), st = AR.status(), go = btn(o.go, "btn is-go btn--loud btn--wide"); let hat = K.S.hat || 0; const hint = o.hint || "Jake"; go.type = "submit"; f.noValidate = true; Object.entries({type:"text", id:"fm-name", maxlength:"16", autocomplete:"given-name", autocapitalize:"words", spellcheck:"false", enterkeyhint:"go", placeholder:hint}).forEach(([k, v]) => i.setAttribute(k, v)); i.value = K.S.name;
@@ -55,7 +55,7 @@
   }
   /* ---------- a toy on the first screen: keep him alive. The days run by themselves, now and then one of the two nods off, and a tap wakes them. Too late, and he goes out. A tap on somebody who is awake costs five days, so nobody just drums.
      It is the whole rule of the page in twenty seconds. Nothing of it is kept but the best number ("flame_toy") ---------- */
-  const ENDS = ["{n} slept in.", "{n} said one more minute.", "{n} blinked.", "{n} went to get snacks.", "{n} was on the couch.", "{n} had a long lunch.", "{n} was just resting the eyes."], GOT = ["It had only just caught.", "Good for two marshmallows.", "It was getting warm.", "The neighbors had noticed.", "It had the good basket.", "It had turned blue. Royalty.", "The GOAT. Nobody argues."];
+  const ENDS = ["{n} slept in.", "{n} said one more minute.", "{n} blinked.", "{n} went to get snacks.", "{n} was on the couch.", "{n} had a long lunch.", "{n} was just resting the eyes."], GOT = ["It had only just caught.", "Good for two pairs of hands.", "It was getting warm.", "The neighbors had noticed.", "It had the good stand.", "It had turned blue. Royalty.", "The GOAT. Nobody argues."];
   function toy(two){
     cur = null; const say = el("p", "fm-or", "Somebody nods off? Tap them awake."), ctl = h("div", "fm-ctl", say), here = show("toy", {hero:hero("Day 1", "Left side, right side. Be quick."), ctl, stay:true}), h1 = box.querySelector("h1"), sub = box.querySelector(".fm-hero .sub"), down = [0, 0], q = two.map(p => Object.assign({}, p, {lit:true, tag:p.name})); let n = 1, k = 0, on = true, last = performance.now(), days_ = 0, next = 1100, mood = "";
     const seat_ = i => Q.set({[i ? "r" : "l"]:Object.assign({}, q[i], {lit:!down[i], mood:down[i] ? null : "happy", tag:down[i] ? "Zzz" : q[i].name})}), fire = m => { mood = m; Q.set({fire:{step:FL.step(n), mood:m, n, look:down[0] && !down[1] ? -1 : down[1] && !down[0] ? 1 : 0, late:m === "panic" ? 2 : m === "worry" ? 1 : 0}}); };
@@ -70,7 +70,7 @@
   }
   /* a hundred days in twenty seconds */
   async function demo(here){ if (calm()){ Q.set({fire:{step:2, mood:"happy", n:7}}); return; } const wait = async ms => { await nap(ms); while (here() && (document.hidden || scrollY > innerHeight || AR.open())) await nap(400); return here(); }, M = (lit, mood) => ({r:{name:"Maya", hat:0, lit, mood, tag:"Maya"}});
-    for (let r = 0; r < 5; r++) for (const n of [1, 3, 7, 14, 30, 50, 100]){ Q.set(Object.assign(M(false), {fire:{step:FL.step(n), mood:"wait", n:Math.max(1, n - 1), look:1}})); if (!await wait(1500)) return; Q.set(Object.assign(M(true), {fire:{step:FL.step(n), mood:"cheer", n, look:0}})); Q.jump(); if (!await wait(1700)) return; } }
+    for (let r = 0; r < 5; r++) for (const n of [1, 3, 7, 14, 30, 50, 100]){ while (here() && AR.idle()) await nap(500); if (!here()) return; Q.set(Object.assign(M(false), {fire:{step:FL.step(n), mood:"wait", n:Math.max(1, n - 1), look:1}})); if (!await wait(1500)) return; Q.set(Object.assign(M(true), {fire:{step:FL.step(n), mood:"cheer", n, look:0}})); Q.jump(); if (!await wait(1700)) return; } }
   function light(name, hat){ if (K.order().length >= K.MOST) return AR.toast("Five fires are enough. Let one go first.", true); const f = FL.make(name, hat, AR.now()); K.change(s => { s.name = name; s.hat = hat; s.cur = f.id; s.F[f.id] = {f, me:f.men[0].k, at:AR.now(), seen:{d:"", n:0, both:false, theirs:false, dead:"", coal:""}}; }); K.putIn(); snd("pop"); AR.buzz(14); go_(f.id, {fresh:true}); }
 
   /* ---------- somebody came in through a link ---------- */

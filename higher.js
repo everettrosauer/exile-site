@@ -90,7 +90,7 @@
     bar.box.setAttribute("aria-label", "Run " + S.run + (best ? ", your best is " + best : "") + (R ? ", " + R.name + " got " + R.n : "")); return bar.box;
   }
   const svg = (box, inner, cls, fit) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", box); if (fit) s.setAttribute("preserveAspectRatio", fit); if (cls) s.setAttribute("class", cls); s.setAttribute("aria-hidden", "true"); s.innerHTML = inner; return s; };      /* our own drawings only, never words from outside */
-  const flagArt = () => svg("0 0 26 34", '<path d="M4 2v31" stroke="#fbf6eb" stroke-width="3" stroke-linecap="round"/><path d="M5 3h19l-5 6.500 5 6.500H5z" fill="#f0c988" stroke="#0b1d15" stroke-width="1.500" stroke-linejoin="round"/>');
+  const flagArt = () => { const K = STK.kit; return svg("0 0 26 34", K.lit(K.limb([[4, 2.5], [4, 32]], 1.5, 1.5), "cream", .6) + K.lit("M5 3L24 3L19 9.5L24 16L5 16Z", "brass", .8)); };
 
   /* ---------- one player ---------- */
   function panel(r, c, v, hide){

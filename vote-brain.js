@@ -10,7 +10,7 @@
      VB.join(a, b, names, redo)  the rows of two links of the same fire. One vote for each voter, the first one counts
      VB.redo(a, b)             somebody voted with my name and I take my seat back: {place in names: how often}. Of two links the higher number counts, and a vote counts only when it was cast after that (v in the row), so it does not matter which phone hears of it first. A seventh part of the link, only there when it happened
      VB.count(names, rows, i)  {list:[{i, pts, firsts, place}], out, safe, tie, with}: question i (0, 1, 2) counted. First place gives as many points as there are names, the next one less.
-                               The same points: more first places. Still the same: Penny's coin, thrown with the names and the votes, so every phone sees the same side. Then tie is true
+                               The same points: more first places. Still the same: the lamp, its light falls by the names and the votes, so every phone sees the same one. Then tie is true
      VB.notes(names, rows, q)  up to four lines that are true and a little mean
    A link is "1" + letters + two letters that check the rest: a link that lost its end in some app says so and does not show half a fire. */
 (root => {
@@ -99,7 +99,7 @@
     if (anti) add(82, [anti.a.me, anti.b.me], anti.a.by + " and " + anti.b.by + " see it exactly the other way around. Do not sit them together.");
     const w = R.map(r => r.out); if (w[0] === w[2] && w[1] === w[2]) add(96, [out], N[out] + " won all three. What a night."); else if (w[0] === w[1]) add(70, [w[0]], N[w[0]] + " takes both awards" + (w[0] === R[2].safe ? " and stays dry." : ". Clear the shelf."));
     if (v > 1 && !R[2].list[0].firsts) add(95, [out], "Nobody put " + N[out] + " first. " + N[out] + " is out anyway. " + say("m", "Math is cruel.", "That is how it goes."));
-    if (R[2].tie) add(97, [out], "Tied. Penny flipped a coin."); else { const d = R[2].list[0].pts - R[2].list[1].pts, b = R[2].list[1].i; if (d === 1) add(88, [b], "One point. That is all that saved " + N[b] + "."); }
+    if (R[2].tie) add(97, [out], "Tied. The lamp decided."); else { const d = R[2].list[0].pts - R[2].list[1].pts, b = R[2].list[1].i; if (d === 1) add(88, [b], "One point. That is all that saved " + N[b] + "."); }
     if (v > 2) top.forEach((t, i) => { if (t !== out && top.filter(z => z === t).length === 1 && X[i].me !== t) add(62, [t, X[i].me], X[i].by + " is the only one who put " + N[t] + " first. We need to talk."); });
     const quiet = N.map((_, i) => i).filter(i => !X.some(x => x.o.some(o => o[0] === i))); if (quiet.length === 1) add(66, quiet, "Nobody put " + N[quiet[0]] + " first for anything. " + say("q", "Suspiciously nice.", "Too quiet. Watch out.")); else if (quiet.length > 1 && quiet.length < n - 1) add(48, quiet, "Nobody put " + and(quiet.slice(0, 3).map(i => N[i])).replace(/ and ([^ ].*)$/, " or $1") + " first for anything.");
     const ex = X.find(x => x.me === out); if (ex && ex.o[2][0] !== out) add(72, [out, ex.o[2][0]], N[out] + " wanted " + N[ex.o[2][0]] + " gone. The fire said no.");

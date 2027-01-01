@@ -1,76 +1,40 @@
-/* The invite picture, 1200 by 630: the group's name as big as it fits, who is in standing on our stage, and one empty place that says You.
-   Put together from the pieces in art.js in plain JavaScript, there is no canvas on the server. draw({name, count, looks, nba, late, full}) gives the bytes of a JPEG.
-   name has to be plain letters already (words.js), looks are what the server says about the first six: the same color, hat and face they have everywhere on the site. */
-import zlib from "node:zlib";
-import {PIECES, INK, DATA} from "./art.js";
+/* The invite picture, 1200 by 630: the group's name as big as it fits, who is in, each in front of his light like everywhere on the site, and one empty place that says You.
+   The people come from the kit of the site itself (folk.js), paint.js puts them on the picture, there is no canvas on the server. draw({name, count, looks, nba, late, full}) gives the bytes of a JPEG.
+   name has to be plain letters already (words.js), looks are what the server says about the first six: the same shirt, hat and hair they have everywhere on the site. */
+import {KIT, look, friend, hatParts, band_, CLOTH, SIDE} from "./folk.js";
+import {paint, write, wide, CAP} from "./paint.js";
 import {jpeg} from "./jpeg.js";
-const W = 1200, H = 630, Z = 1.12, CW = 276, CH = 274, OX = 20, OY = 8, FEET = 222, FLOOR = 556;      /* Z, C, O: the sheet a little guy is drawn on (gen.mjs). He stands on its line 222, and that is line 556 of the picture */
+export {look};
+const W = 1200, H = 630, CREAM = [246, 239, 221], BRASS = [221, 187, 124], CLAY = [226, 106, 80];
 
-/* ---------- the pieces, opened once and then kept ---------- */
-let all = null; const at = new Map(PIECES.map(p => [p[0], p])), kept = new Map();
-function piece(k){
-  if (kept.has(k)) return kept.get(k); const p = at.get(k); if (!p) return null; if (!all) all = zlib.brotliDecompressSync(Buffer.from(DATA, "base64"));
-  const [, w, h, c, x, y, from] = p, row = w * c, d = new Uint8Array(row * h); let s = from;
-  for (let j = 0, o = 0; j < h; j++){ const f = all[s++]; for (let i = 0; i < row; i++, o++){ const a = i < c ? 0 : d[o - c], b = j ? d[o - row] : 0; let q = 0; if (f === 1) q = a; else if (f === 2) q = b; else if (f === 3) q = a + b >> 1; else if (f === 4){ const e = i < c || !j ? 0 : d[o - row - c], z = a + b - e, A = Math.abs(z - a), B = Math.abs(z - b), E = Math.abs(z - e); q = A <= B && A <= E ? a : B <= E ? b : e; } d[o] = all[s++] + q; } }
-  if (c === 4) for (let i = 0; i < d.length; i += 4){ const a = d[i + 3]; if (a < 255){ d[i] = d[i] * a / 255; d[i + 1] = d[i + 1] * a / 255; d[i + 2] = d[i + 2] * a / 255; } }      /* colors already weakened by their mask: they add up right */
-  const r = {w, h, c, x, y, d}; kept.set(k, r); return r;
+/* ---------- the calm felt of every picture we send: light from the top, the middle, the edge ---------- */
+let felt = null;
+function place(){
+  if (felt) return felt; const A = [[48, 106, 81], [29, 71, 54], [18, 50, 38]], T = Array.from({length:513}, (_, i) => { const d = i / 512, [a, b, f] = d < .48 ? [A[0], A[1], d / .48] : [A[1], A[2], (d - .48) / .52]; return a.map((v, n) => v + (b[n] - v) * f); }); felt = new Uint8ClampedArray(W * H * 3);
+  for (let y = 0, o = 0, n = 7; y < H; y++){ const v = (y + 101) / 787; for (let x = 0; x < W; x++, o += 3){ const u = (x - 600) / 1260, q = T[Math.min(1, Math.sqrt(u * u + v * v)) * 512 | 0]; n = n * 16807 % 2147483647; const z = n / 2147483647 - .5; felt[o] = q[0] + z; felt[o + 1] = q[1] + z; felt[o + 2] = q[2] + z; } } return felt;
 }
-
-/* ---------- bigger and smaller. Every new pixel is the fair average of the old ones under it ---------- */
-const mix = (from, to, k, off, wall) => Array.from({length:to}, (_, i) => { const m = (i + .5 - off) / k - .5, r = Math.max(1, 1 / k), v = []; let s = 0; for (let j = Math.ceil(m - r); j <= m + r; j++){ const q = 1 - Math.abs(j - m) / r; s += q; if (q > 0 && (wall || (j >= 0 && j < from))) v.push(Math.max(0, Math.min(from - 1, j)), q); } for (let j = 1; j < v.length; j += 2) v[j] /= s; return v; });      /* what lies outside counts as empty, so an edge stays soft. wall: it goes on like the edge, for the place itself */
-/* p drawn k times as big with its corner at (x, y), which may lie between two pixels: {x, y, w, h, d} on whole ones */
-function sized(p, k, x, y){
-  const X = Math.floor(x), Y = Math.floor(y), w = Math.ceil(x + p.w * k) - X + 1, h = Math.ceil(y + p.h * k) - Y + 1, c = p.c, A = mix(p.w, w, k, x - X), B = mix(p.h, h, k, y - Y), t = new Float32Array(w * p.h * c), d = new Uint8Array(w * h * c);
-  for (let j = 0; j < p.h; j++) for (let i = 0; i < w; i++){ const v = A[i], o = (j * w + i) * c; for (let q = 0; q < v.length; q += 2){ const s = (j * p.w + v[q]) * c, f = v[q + 1]; for (let n = 0; n < c; n++) t[o + n] += p.d[s + n] * f; } }
-  for (let j = 0; j < h; j++){ const v = B[j]; for (let i = 0; i < w; i++) for (let n = 0; n < c; n++){ let s = 0; for (let q = 0; q < v.length; q += 2) s += t[(v[q] * w + i) * c + n] * v[q + 1]; d[(j * w + i) * c + n] = s + .5; } }
-  return {x:X, y:Y, w, h, c, d};
-}
-/* a colored piece onto the picture */
-function lay(px, q, fade = 1){ for (let j = Math.max(0, -q.y); j < q.h && q.y + j < H; j++) for (let i = Math.max(0, -q.x); i < q.w && q.x + i < W; i++){ const s = (j * q.w + i) * 4, a = q.d[s + 3]; if (!a) continue; const o = ((q.y + j) * W + q.x + i) * 3, r = 1 - a * fade / 255; px[o] = q.d[s] * fade + px[o] * r; px[o + 1] = q.d[s + 1] * fade + px[o + 1] * r; px[o + 2] = q.d[s + 2] * fade + px[o + 2] * r; } }
-
-/* ---------- the little guys. The same sum as look() in stickers.js, so everybody is who he is on the site ---------- */
-export const look = who => { let h = 2166136261; for (const q of String(who)) h = Math.imul(h ^ q.charCodeAt(0), 16777619) >>> 0;
-  const pick = a => { h = Math.imul(h ^ h >>> 13, 1540483477) >>> 0; return a[(h >>> 5) % a.length]; }, c = pick(["cob", "sky", "vio", "teal", "ice", "cob"]);
-  return {c, f:pick(["ice", "nav", "hot", "vio", "sky"].filter(q => q !== c)), hat:pick(["band", "cap", "back", "beanie", "phones", "beanie", "spin", "west", "phones", "spin"]), x:pick(["", "", "black", "dots", "specs"])}; };
-const SKIN = {cob:[237, 225, 200], sky:[163, 189, 163], ice:[245, 237, 219], vio:[151, 105, 122], teal:[214, 179, 107], nav:[44, 76, 62]};      /* colors nobody has */
-export function guy(l, face, pose){
-  const d = new Uint8ClampedArray(CW * CH * 4), put = (p, rgb) => { if (!p) return; for (let j = 0; j < p.h; j++) for (let i = 0; i < p.w; i++){ const a = rgb ? p.d[j * p.w + i] : p.d[(j * p.w + i) * 4 + 3]; if (!a) continue; const o = ((p.y + j) * CW + p.x + i) * 4, r = 1 - a / 255, s = (j * p.w + i) * 4; for (let n = 0; n < 4; n++) d[o + n] = (n > 2 ? a : rgb ? rgb[n] * a / 255 : p.d[s + n]) + d[o + n] * r; } };
-  put(piece("b-" + pose)); put(piece("s-" + pose), SKIN[l.c]); put(piece(l.c)); if (l.x) put(piece("x-" + l.x)); if (face) put(piece("f-" + face)); if (l.hat) put(piece(l.hat + "-" + l.f));
-  return {w:CW, h:CH, c:4, d:Uint8Array.from(d)};
-}
-
-/* ---------- the words: our serif, the way it is said, in one flat color ---------- */
-const GAP = -.028, wide = t => { let s = 0; for (let i = 0; i < t.length; i++) s += (INK.adv[t[i]] || 0) + (INK.kern[t.slice(i, i + 2)] || 0); return s / INK.px + GAP * (t.length - 1); };
-const CAP = INK.cap / INK.px, CREAM = [246, 239, 221], BRASS = [221, 187, 124], CLAY = [226, 106, 80];
-/* t with its left end at x and its base line at y */
-function word(px, t, x, y, size, ink){ const k = size / INK.px; for (let i = 0; i < t.length; i++){ const p = piece("i" + t[i]), q = p && sized(p, k, x + p.x * k, y + p.y * k); if (q) for (let j = Math.max(0, -q.y); j < q.h && q.y + j < H; j++) for (let n = Math.max(0, -q.x); n < q.w && q.x + n < W; n++){ const a = q.d[j * q.w + n] / 255; if (!a) continue; const o = ((q.y + j) * W + q.x + n) * 3; for (let m = 0; m < 3; m++) px[o + m] += (ink[m] - px[o + m]) * a; } x += ((INK.adv[t[i]] || 0) + (INK.kern[t.slice(i, i + 2)] || 0)) * k + GAP * size; } return x; }
 /* one row, or two when the name gets bigger by that */
-function name(t){
-  const fit = (L, max) => Math.min(max, 1088 / Math.max(...L.map(wide))), words = t.split(" "), one = fit([t], 118), two = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]).sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0], s2 = two ? fit(two, 78) : 0; return s2 > one * 1.12 ? {L:two, s:s2} : {L:[t], s:one};
+function name(t, room){
+  const fit = (L, max) => Math.min(max, 1088 / Math.max(...L.map(wide))), words = t.split(" "), one = fit([t], Math.min(156, room)), two = words.slice(1).map((_, i) => [words.slice(0, i + 1).join(" "), words.slice(i + 1).join(" ")]).sort((a, b) => Math.max(...a.map(wide)) - Math.max(...b.map(wide)))[0], s2 = two ? fit(two, room / 1.78) : 0; return s2 > one * 1.12 ? {L:two, s:s2} : {L:[t], s:one};
 }
+/* somebody on his own two feet, for a scene with a light of its own (pics.js): {w, h, c, d} with a mask, k pixels a unit, his ground at y 268 of a box of 240 by 280. pose: "cheer", or "saw" for a man who sits and works. o: {c, hat, f, x, hair, band} like look() gives it */
+const POSES = {cheer:{trunk:[120, 132, 0], head:[121, 79, -10, 1], arms:[[78, 88, 68, 50, -14, "open"], [162, 88, 174, 50, 12, "open", 0, 1]], legs:[[106, 214, 100, 260, 0, -1], [134, 214, 140, 260, 0, 1]]},
+  saw:{trunk:[112, 176, 9], head:[121, 124, 10, 1], arms:[[118, 196, 152, 190, 84, "fist"], [156, 190, 178, 176, 84, "fist"]], legs:[[146, 214, 158, 252, 0, 1], [150, 218, 166, 254, 0, 1]]}};
+export function stood(o, pose, k = 1){ const pic = {w:Math.ceil(240 * k), h:Math.ceil(280 * k), c:4, d:new Float32Array(Math.ceil(240 * k) * Math.ceil(280 * k) * 4)}; paint(KIT.figure(Object.assign({}, POSES[pose], {hat:hatParts(o.hat, o.f, band_(o)), hair:o.hair, face:SIDE[o.x], shirt:CLOTH[o.c] || o.c, word:"", num:""})), pic, {z:k}); return pic; }
 
 /* ---------- the picture ---------- */
-let scene = null;      /* the place without anybody in it, the same for all */
-function place(){
-  if (scene) return scene; const c = piece("bg"), X = mix(c.w, W, 2, 0, true), Y = mix(c.h, H, 2, 0, true), t = new Float32Array(W * c.h * 3); scene = new Uint8ClampedArray(W * H * 3);
-  for (let j = 0; j < c.h; j++) for (let i = 0; i < W; i++) for (let q = 0; q < X[i].length; q += 2) for (let n = 0; n < 3; n++) t[(j * W + i) * 3 + n] += c.d[(j * c.w + X[i][q]) * 3 + n] * X[i][q + 1];
-  for (let j = 0; j < H; j++) for (let i = 0; i < W * 3; i++){ let s = 0; for (let q = 0; q < Y[j].length; q += 2) s += t[Y[j][q] * W * 3 + i] * Y[j][q + 1]; scene[j * W * 3 + i] = s; } return scene;
-}
+const BALL = {nba:(x, y, r) => KIT.lit(KIT.circ(x, y, r), "copper", r * .05) + KIT.L(`M${x - r * .9} ${y - r * .1}C${x - r * .3} ${y - r * .34} ${x + r * .4} ${y - r * .3} ${x + r * .92} ${y + r * .06}M${x - r * .12} ${y - r * .96}C${x + r * .22} ${y - r * .3} ${x + r * .22} ${y + r * .4} ${x - r * .02} ${y + r * .95}M${x - r * .74} ${y - r * .6}C${x - r * .2} ${y - r * .2} ${x - r * .24} ${y + r * .4} ${x - r * .66} ${y + r * .68}M${x + r * .62} ${y - r * .72}C${x + r * .28} ${y - r * .2} ${x + r * .34} ${y + r * .36} ${x + r * .74} ${y + r * .6}`, "#592b15", r * .075),
+  nfl:(x, y, r) => { const p = d => KIT.pos(d, x, y, -24, r / 50); return KIT.lit(p("M-60 0C-40 -41 40 -41 60 0C40 41 -40 41 -60 0Z"), "copper", r * .05) + KIT.P(p("M-43 -19C-37 -7 -37 7 -43 19L-34 24C-27 9 -27 -9 -34 -24Z"), "#f0e6cc") + KIT.P(p("M43 -19C37 -7 37 7 43 19L34 24C27 9 27 -9 34 -24Z"), "#f0e6cc") + KIT.L(p("M-17 -4L17 -4M-12 -10L-12 2M-4 -10L-4 2M4 -10L4 2M12 -10L12 2"), "#f0e6cc", r * .075); }};
 export function draw({name:who = "Your group chat", count = 0, looks = [], nba = false, late = false, full = false} = {}){
-  const px = Uint8ClampedArray.from(place()), n = Math.max(0, Math.floor(count)), men = looks.slice(0, Math.min(6, n || looks.length)), more = n > men.length ? n - men.length : 0, spots = men.length + (more ? 1 : 0) + (full ? 0 : 1);
-  const k = spots > 7 ? .8 : spots > 6 ? .86 : spots > 3 ? .92 : .98, step = Math.min(spots < 4 ? 196 : 176, 1120 / spots), x0 = W / 2 - step * (spots - 1) / 2, X = i => x0 + i * step, put = (s, cx, z = k) => lay(px, sized(s, z, cx - (OX + 100) * Z * z, FLOOR - (OY + FEET) * Z * z));
-  /* a soft light on the empty place */
-  if (!full){ const cx = X(spots - 1); for (let y = 0; y < FLOOR; y++){ const r = 30 + 74 * y / FLOOR, a = .04 + .2 * (y / FLOOR); for (let x = Math.max(0, Math.floor(cx - r - 30)); x < Math.min(W, cx + r + 30); x++){ const e = Math.min(1, Math.max(0, (r + 30 - Math.abs(x - cx)) / 60)), v = a * e * e * (3 - 2 * e), o = (y * W + x) * 3; px[o] += (246 - px[o]) * v; px[o + 1] += (239 - px[o + 1]) * v; px[o + 2] += (221 - px[o + 2]) * v; } } }
-  /* our name, the name of the group, who is in, and the question in brass */
-  const b = word(px, "Exile", 56, 78, 46, CREAM); word(px, ".", b, 78, 46, CLAY); const q = name(who === "Your group chat" ? "Your group chat" : who), lead = q.s * .98, y1 = 98 + q.s * CAP; q.L.forEach((t, i) => word(px, t, 54, y1 + i * lead, q.s, CREAM));
-  const say = !n ? ["Who is in? ", "Are you?"] : [n + (n > 1 ? " are in. " : " is in. "), full ? "It's full." : late ? "You're late." : "Are you?"], s2 = q.L.length > 1 ? 46 : 58; word(px, say[1], word(px, say[0], 56, y1 + (q.L.length - 1) * lead + q.s * .32 + 14 + s2 * CAP, s2, CREAM) , y1 + (q.L.length - 1) * lead + q.s * .32 + 14 + s2 * CAP, s2, full || late ? CLAY : BRASS);
-  for (let i = 0; i < spots; i++) for (let y = -11; y < 12; y++) for (let x = -72; x < 73; x++){ const v = 1 - x * x / 5184 - y * y / 121; if (v <= 0) continue; const o = ((FLOOR + y - 1) * W + Math.round(X(i)) + x) * 3; if (i === spots - 1 && !full) continue; const a = Math.min(.42, v * .7); px[o] *= 1 - a; px[o + 1] *= 1 - a; px[o + 2] *= 1 - a; }
-  /* the last one points at the empty place, the others are happy to be here */
-  const faces = ["smug", "happy", "hope", "grin", "happy", "smug"], poses = ["hips", "wave", "cheer", "hips", "wave", "cheer"], order = men.map((_, i) => i).sort((a, b) => (a % 2) - (b % 2));
-  if (more) put(guy({c:"nav"}, "", "hips"), X(men.length)); for (const i of order) put(guy(look(men[i]), faces[i], i === men.length - 1 && !more && !full ? "call" : poses[i]), X(i));
-  if (more){ const t = "+" + more, z = 74 * k * (t.length > 2 ? .82 : 1); word(px, t, X(men.length) - wide(t) * z / 2, FLOOR - (FEET - 104) * Z * k + CAP * z / 2, z, CREAM); }
-  if (!full){ const p = piece("you"); lay(px, sized(p, k, X(spots - 1) - (OX + 100) * Z * k + p.x * k, FLOOR - (OY + FEET) * Z * k + p.y * k)); }
-  { const b = piece(nba ? "nba" : "nfl"), z = .4, cx = spots < 6 ? X(0) - step * .5 - 40 : X(0) + step * .5; lay(px, sized(b, z, cx - b.w * z / 2, FLOOR + 14 - b.h * z)); }
-
-  let out = null; for (const quality of [90, 84, 74, 60]){ out = jpeg(px, W, H, quality); if (out.length < 190e3) break; } return out;
+  const px = Uint8ClampedArray.from(place()), pic = {w:W, h:H, c:3, d:px}, n = Math.max(0, Math.floor(count)), men = looks.slice(0, Math.min(6, n || looks.length)), more = n > men.length ? n - men.length : 0, spots = men.length + (more ? 1 : 0) + (full ? 0 : 1);
+  /* the row of heads goes from edge to edge, as big as it can. What is over it belongs to the words */
+  const r = Math.min(114, 1106 / spots / 2.22), y = H - 46 - r, X = i => 56 + r + i * 2.22 * r, top = y - 1.42 * r, room = top - 100, s2 = Math.min(70, room * .28);
+  const b = write(pic, "Exile", 56, 78, 46, CREAM); write(pic, ".", b, 78, 46, CLAY); paint(BALL[nba ? "nba" : "nfl"](1112, 66, 30), pic);
+  const q = name(who, (room - s2 * 1.1) * (men.length + (more ? 1 : 0) > 4 ? .98 : 1.06)), lead = q.s * .98, all = q.s * CAP + (q.L.length - 1) * lead + q.s * .3 + s2 * (.25 + CAP), y1 = 104 + Math.max(0, room - all) * .42 + q.s * CAP, y2 = y1 + (q.L.length - 1) * lead + q.s * .3 + s2 * (.25 + CAP); q.L.forEach((t, i) => write(pic, t, 54, y1 + i * lead, q.s, CREAM));
+  const say = !n ? ["Who is in? ", "Are you?"] : [n + (n > 1 ? " are in. " : " is in. "), full ? "It's full." : late ? "You're late." : "Are you?"]; write(pic, say[1], write(pic, say[0], 56, y2, s2, CREAM), y2, s2, full || late ? CLAY : BRASS);
+  /* who is in, then how many more, then the empty place */
+  const spot = (t, x, c, size) => write(pic, t, x - wide(t) * size / 2, y + CAP * size / 2, size, c); men.forEach((m, i) => paint(friend(X(i), y, r, "happy", look(m)), pic));
+  if (more){ const t = "+" + more; paint(KIT.spot(X(men.length), y, r, "gone"), pic); spot(t, X(men.length), CREAM, r * (t.length > 3 ? .6 : .74)); }
+  if (!full){ const x = X(spots - 1), N = 22, R = r - 4, d = Array.from({length:N}, (_, i) => { const a = i / N * 6.28319, e = a + 6.28319 / N * .5, m = (a + e) / 2, p = (v, k = 1) => (x + R * k * Math.cos(v)).toFixed(1) + " " + (y + R * k * Math.sin(v)).toFixed(1); return `M${p(a)}Q${p(m, 1.01)} ${p(e)}`; }).join(""); paint(`<circle cx="${x}" cy="${y}" r="${r}" fill="#0c2018" opacity=".34"/>` + KIT.L(d, "#DDBB7C", Math.max(4, r * .065)), pic); spot("You", x, BRASS, r * .68); }
+  let out = null; for (const quality of [92, 86, 76, 62]){ out = jpeg(px, W, H, quality); if (out.length < 190e3) break; } return out;
 }

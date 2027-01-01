@@ -18,7 +18,7 @@ body.ar.pg-ro{background:linear-gradient(#11271e,#11271e)} body.ar.pg-ro .arena{
 
 /* ---------- which shelf ---------- */
 .ro-tabs{display:flex;gap:8px;margin:14px calc(-1*var(--pad)) 0;padding:4px var(--pad) 12px;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain} .ro-tabs::-webkit-scrollbar{display:none} .ro-tabs .skel{width:100%;height:46px;border-radius:12px}
-.ro-tabs button{flex:none;min-height:46px;padding:0 15px;border:0;border-radius:12px;background:rgba(16,38,29,.66);box-shadow:inset 0 0 0 1px rgba(243,236,218,.22);color:#f3ecda;font:600 .98rem/1 var(--ui);text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ro-tabs button{flex:none;min-height:46px;padding:0 15px;border:0;border-radius:12px;background:rgba(16,38,29,.66);box-shadow:var(--ring);color:#f3ecda;font:600 .98rem/1 var(--ui);text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ro-tabs button[aria-pressed="true"]{background:var(--felt);box-shadow:var(--picked);color:#fdf6e6} .ro-tabs button:active{transform:translateY(1px)}
 
 /* ---------- the wall ---------- */

@@ -127,7 +127,7 @@
 @media (max-width:359px){.sq-now .sq-guy{width:48px} .sq-now__d i{width:36px;height:44px;font-size:1.7rem} .sq-now{gap:9px} .sq-t{height:112px} .sq-t .sq-guy{width:36px} .sq-tiles{gap:5px} .sq-sc__p{font-size:2.3rem} .sq-sc__s{grid-template-columns:44px minmax(0,1fr) auto} .sq-sc__s .art{width:44px} .sq-sc__c{min-width:64px;padding:7px 6px} .sq-nx__r{grid-template-columns:minmax(0,1fr);padding:7px 5px 5px} .sq-nx__w{padding-left:5px} .sq-w{gap:7px;padding:6px} .sq-w .sq-guy{width:36px} .sq-w__c i{width:19px;height:19px} .sq-tools .btn{padding:0 9px} .is-many .sq-end__g{display:none} .sq-end__in.is-many{grid-template-columns:minmax(0,1fr)} .sq-grid__h{flex-wrap:wrap} .sq-games{grid-template-columns:repeat(2,minmax(0,1fr))} .sq-pick__h{flex-wrap:wrap} .sq-top__go{gap:8px} .ar .sq-top__go .btn{padding:0 5px;font-size:.8125rem} .sq-vs{gap:8px;padding:8px} .sq-vs__m .art{width:40px} .ar .sq-vs .btn{padding:0 10px;font-size:.8rem}}
 @media (max-width:359px){.sq-live .sq-b,.sq-make .sq-b{width:auto;margin:0 calc(8px - var(--pad))}}
 
-@media (max-width:999px) and (max-height:700px){.sq-art{height:246px} .sq-pick__h{margin-top:22px}}
+@media (max-width:999px) and (max-height:700px){.sq-art{height:246px} .sq-pick__h{margin-top:22px}} @media (max-width:999px) and (max-height:600px){.sq-art{height:164px} .sq-art__say{display:none}}
 
 /* ---------- a laptop: the board on the left, the talk on the right ---------- */
 @media (min-width:1000px){

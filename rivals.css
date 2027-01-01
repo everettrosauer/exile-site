@@ -118,6 +118,7 @@ html.calm .rv-ring *,html.calm .rv-wait i{animation:none!important;transition:no
 .rv-more{display:grid;grid-template-columns:minmax(0,1fr);gap:0;min-width:0} .rv-more :is(.rv-wars,.rv-fun){margin:0} .rv-more>.rv-corners{padding:4px 0 18px;scroll-margin-bottom:84px} .rv-more [hidden]{display:none!important}
 button.rv-fun{font:inherit;cursor:pointer;-webkit-appearance:none;appearance:none} .rv-fun>.ico{transition:rotate .18s} .rv-fun[aria-expanded="true"]>.ico{rotate:90deg}
 .ar .rv-fight small{color:#e8e2d2}
-@media (max-width:999px){[data-view="start"] .is-wide>.rv-go{order:2;margin-top:2px}}
+/* January 1, 2027. A door like all others (.doorp in arena.css): title, one line, the fight, then the button and the quiet ways */
+@media (max-width:999px){[data-view="start"] .is-wide>.rv-go{margin-top:6px}} @media (max-width:899px) and (min-height:601px){[data-view="start"] .rv-ring.is-demo:has(+.rv-ctl.is-wide){--p:clamp(118px,calc(100svh - 526px),190px)}}
 @media (min-width:1000px){.rv-ctl.is-wide>.rv-go{grid-column:1/-1;grid-row:auto;justify-self:center;width:360px} .rv-more{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 40px} .rv-more .rv-fun{grid-area:1/1} .rv-more a.rv-wars{grid-area:1/2} .rv-more>.rv-corners{grid-column:1/-1;padding:8px 0 20px}}
 @media (max-width:899px) and (max-height:600px){[data-view="start"] .rv-ring.is-bout.is-demo .rv-hero .sub{display:block;margin-top:4px;font-size:.9375rem}}

@@ -11,8 +11,8 @@
   "use strict";
   const CLUBS = "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WSH".split(" "), POS = ["QB", "RB", "WR", "TE", "K"], SPOTS = [["QB"], ["RB"], ["WR"], ["TE"], POS, POS], MAX = 20;
   const ROUNDS = [{k:"w", week:19, name:"Wild Card"}, {k:"d", week:20, name:"Divisional round"}, {k:"c", week:21, name:"Title games"}, {k:"s", week:22, name:"Super Bowl"}], OFF = /postpon|cancel/i;
-  /* one entry a league. The NBA one gets its clubs and rounds in April */
-  const SEASONS = {nfl:{open:true}, nba:{open:false, say:"The NBA one opens in April, when the playoffs do."}};
+  /* one entry a league. The NBA one has no clubs and rounds yet, and promises no day */
+  const SEASONS = {nfl:{open:true}, nba:{open:false, say:"There is no NBA one yet."}};
   const season = now => { const d = new Date(now); return d.getUTCMonth() > 6 ? d.getUTCFullYear() : d.getUTCFullYear() - 1; };
   /* the first Wild Card game, until the league has said the time: half past four in New York on the Saturday between January 10 and 16. In 2027 that is the 16th */
   const kickoff = y => { const d = new Date(Date.UTC(y + 1, 0, 10, 21, 30)); while (d.getUTCDay() !== 6) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); };

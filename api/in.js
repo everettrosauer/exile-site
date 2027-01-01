@@ -15,11 +15,12 @@
 import {tidy, person, under} from "./_in/words.js";
 import {isApp, SOURCE} from "./_in/apps.js";
 import {draw} from "./_in/draw.js";
-const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 3;      /* LOOK: one more when the drawing changes */
-const GENERAL = {title:"Pick 3. Don't get exiled.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. One wins it all.", pic:SITE + "/og/knockout.jpg?v=2", alt:"Jerseys stand on two cliffs while a scared player falls into the gap between them, with the words Pick 3. Don't get exiled."};
+import {safe, THIN} from "./_in/safe.js";
+const HOME = "https://vyjgpqpinjgxgyseasdq.supabase.co/functions/v1/knockout?forceFunctionRegion=us-east-1", SITE = "https://www.joinexile.com", LOOK = 4;      /* LOOK: one more when the drawing changes */
+const GENERAL = {title:"Win it once and never shut up about it.", text:"Three free picks on real NFL and NBA lines. The worst scores in your group go home. One wins it all.", pic:SITE + "/og/knockout.jpg?v=3", alt:"Four jerseys stand on two cliffs, a man falls into the gap between them and his hat flies off, with the words Pick 3. Don't get exiled."};
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;"})[c]), number = (...a) => { let h = 2166136261; for (const c of JSON.stringify(a)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h % 899999 + 100000; };
 
-const nobody = {};      /* the picture without a group, one a sport, drawn once: three of ours keep a place free */
+const nobody = {};      /* the picture without a group, one a sport, drawn once: three friends keep a place free */
 /* the last pictures by what is on them: a made up number or something behind the address is a new address for Vercel, but nothing is drawn twice. No redirect here: each question to the server counts as one invite opened */
 const drawn = new Map(), once = (o, k = JSON.stringify(o)) => { const v = drawn.get(k) || draw(o); drawn.delete(k); drawn.set(k, v); if (drawn.size > 24) drawn.delete(drawn.keys().next().value); return v; };
 
@@ -31,17 +32,17 @@ async function group(code, nba, b){
     return {title:n ? n.title : "", shown:n ? n.shown : "Your group chat", by:person(v.by), count, looks:(Array.isArray(v.looks) ? v.looks : []).slice(0, Math.min(6, count)).map(x => String(x).slice(0, 40)), late:!!v.late, full:!!v.full, nba};
   } catch (_) { return null; }
 }
-/* The words over and under the picture, the way a friend says it */
+/* The words over and under the picture, the way a friend says it. A chat shows about 45 letters of a title: with a long name the question at its end would be cut off, so the name moves to the line under it (the picture has it, too) */
 function words(g){
-  const name = g.title || "Your group chat", many = g.count + " are in. ";
+  const name = g.title || "Your group chat", many = g.count + " are in. " + (g.full ? "It's full." : g.late ? "You're late." : "Are you?"), long = name.length + 2 + many.length > 45, one = !g.full && g.count < 2;
   return {
-    title:g.full ? name + ": " + many + "It's full." : g.count < 2 ? (g.by || "A friend") + " wants you in" + (g.title ? " " + g.title : "") : name + ": " + many + (g.late ? "You're late." : "Are you?"),
-    text:under(g),
-    alt:name + ". " + (g.count === 1 ? "1 is in" : g.count + " are in") + ", standing on a ledge over the water" + (g.full ? "." : ", next to an empty place that says you.")};
+    title:one ? (g.by || "A friend") + " wants you in" + (g.title ? " " + g.title : "") : (long ? "" : name + ": ") + many,
+    text:(long && !one ? name + ". " : "") + under(g),
+    alt:name + ". " + (g.count === 1 ? "1 is in" : g.count + " are in") + ", each in front of a round light" + (g.full ? "." : ", next to an empty place that says you.")};
 }
 
-export default {
-  async fetch(request) {
+export default { async fetch(request){ return safe(await answer(request), THIN); } };
+async function answer(request){
     const url = new URL(request.url), q = url.searchParams, head = request.method === "HEAD", H = {"X-Robots-Tag":"noindex"};
     if (request.method !== "GET" && !head) return new Response("Use GET.", {status:405, headers:{"Cache-Control":"no-store"}});
     const pic = /^([a-z0-9]{1,12})(-nba|-nfl)?(-\d{1,6})?(\.jpg)?$/i.exec(q.get("pic") || ""), path = /^\/in\/([^/]+)$/.exec(url.pathname), code = String((q.has("pic") ? pic && pic[1] : path ? path[1] : q.get("code")) || "").toLowerCase(), good = /^[a-z0-9]{4,12}$/.test(code), nba = q.has("pic") ? !!pic && pic[2] === "-nba" : q.get("league") === "nba", b = (/^[a-z2-9]{5}$/.exec(String(q.get("b") || "").toLowerCase()) || [""])[0];      /* b: the sign of the friend who sent the link */
@@ -85,5 +86,4 @@ export default {
 `;
     const keep = g ? 60 : 15;
     return new Response(head ? null : page, {headers:{...H, "Content-Type":"text/html; charset=utf-8", "Cache-Control":"public, max-age=0, must-revalidate", "Vercel-CDN-Cache-Control":"max-age=" + keep}});
-  }
-};
+}

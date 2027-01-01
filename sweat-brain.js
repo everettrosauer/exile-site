@@ -139,13 +139,15 @@
         }); return legs.length ? ticket("pickem", k, "Winners", "/pickem?league=" + league, legs, {note:legs.length + " games", league}) : null;
       }).filter(Boolean);
     },
-    /* The chat's parlay on this phone, every leg with its friend. The rule is AR.grade in pocket.js: another line than the one that was bought, or no answer five days after kickoff, is no action */
-    parlay(store, boards){
+    /* The chat's parlay on this phone, every leg with its friend. The rule is AR.grade in pocket.js: another line than the one that was bought, or no answer five days after kickoff, is no action.
+       Legs that lie face down until the first game stay so in here: only my own is shown */
+    parlay(store, boards, now){
       const m = lineMap(boards), all = store && store.v === 1 && store.all || {}, P = root.PARLAY; return Object.values(all).map(p => {
-        if (!p || !Array.isArray(p.list) || !p.list.length) return null; const list = P ? P.check(p.list).filter(q => !q.out) : p.list;
-        const mine = q => !!q.n && !!p.me && String(q.n).toLowerCase() === String(p.me).toLowerCase(), legs = list.map(q => { const l = m.get(q.b + "|" + q.l) || null, got = (p.got || {})[(P ? P.id(q) : q.b + "|" + q.l) + q.s] || null, pick = {b:q.b, l:q.l, s:q.s, label:q.who + " " + q.what, line:q.line, starts:new Date(q.st).toISOString()}, r = l || !got ? grade(pick, l) : has(got.r) ? got.r : grade(pick, null);
+        if (!p || !Array.isArray(p.list) || !p.list.length) return null; const every = P ? P.check(p.list).filter(q => !q.out) : p.list;
+        const mine = q => !!q.n && !!p.me && String(q.n).toLowerCase() === String(p.me).toLowerCase(), down = !!(p.h && p.h[0]) && !every.some(q => q.st <= (now || Date.now())), list = down ? every.filter(mine) : every; if (!list.length) return null; const legs = list.map(q => { const l = m.get(q.b + "|" + q.l) || null, got = (p.got || {})[(P ? P.id(q) : q.b + "|" + q.l) + q.s] || null, pick = {b:q.b, l:q.l, s:q.s, label:q.who + " " + q.what, line:q.line, starts:new Date(q.st).toISOString()}, r = l || !got ? grade(pick, l) : has(got.r) ? got.r : grade(pick, null);
           return leg(Object.assign({}, l || {}, {b:q.b, id:q.l, league:l ? l.league : /^nba/.test(q.b) ? "nba" : "nfl", kind:q.k, who:q.who, what:q.what, line:q.line, t:q.t, num:q.num, starts:pick.starts, now:l && r !== .5 ? l.now : got ? got.now : null, teams:l ? l.teams : [], why:l && l.why || (got && got.why) || ""}), q.s, r, {name:tidy(q.n, 14) || "A friend", mark:{note:mine(q) ? "Your leg" : (tidy(q.n, 14) || "A friend") + "'s leg", mine:mine(q)}}); });
-        const r = legs.map(x => x.hit), dead = r.includes(0); return ticket("parlay", p.id, tidy(p.title, 28) || "Parlay", "/parlay", legs, {note:plural(legs.length, "leg"), status:dead ? "lost" : r.every(q => q !== null) ? (r.includes(1) ? "won" : "void") : "open", names:[...new Set(legs.map(x => x.name))]});
+        /* said: whose name this round has, the same one as on the ticket itself (PARLAY.one) */
+        const r = legs.map(x => x.hit), dead = r.includes(0), one = dead && P && P.one ? P.one(p, list, P.judge(list, r), legs.map(x => x.now)) : -1, said = !dead ? "" : one < 0 ? "Somebody missed." : legs[one].name + (!p.z ? " sold." : r.includes(null) ? " is the bozo so far." : " is the bozo."); return ticket("parlay", p.id, tidy(p.title, 28) || "Parlay", "/parlay", legs, {said, note:plural(every.length, "leg") + (down ? ", face down" : ""), status:dead ? "lost" : r.every(q => q !== null) ? (r.includes(1) ? "won" : "void") : "open", names:[...new Set(legs.map(x => x.name))]});
       }).filter(Boolean);
     },
     /* A duel that both said yes to and that I am in. The rules of judge() in duel.js: the number both shook hands on counts, a game that started before the bell is out, right on the number is nobody's */

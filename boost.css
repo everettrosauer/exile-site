@@ -4,14 +4,14 @@
 @keyframes btrfill{0%{transform:scaleX(0)}} @keyframes btrzap{0%{transform:scale(.7);opacity:0}}
 
 /* ---------- the row ---------- */
-.btr{position:relative;box-sizing:border-box;display:grid;grid-template-columns:80px minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:72px;padding:7px 12px 7px 10px;border-radius:14px;background:#1b3328;box-shadow:inset 0 0 0 1px rgba(243,236,218,.16);color:#fdf6e6;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .12s}
+.btr{position:relative;box-sizing:border-box;display:grid;grid-template-columns:80px minmax(0,1fr) auto;align-items:center;gap:0 12px;min-height:72px;padding:7px 12px 7px 10px;border-radius:14px;background:#1b3328;box-shadow:var(--ring);color:#fdf6e6;text-align:left;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .08s,background .12s}
 a.btr:active{transform:translateY(1px)} .btr>.ico{width:22px;height:22px;stroke-width:3}
 .btr__a svg{width:88px;margin:-8px -4px -6px} .btr__t{min-width:0} .btr__t b{display:block;font:700 .94rem/1.2 var(--ui);text-wrap:balance} .btr__t small{display:block;margin-top:3px;font:600 .82rem/1.2 var(--ui);color:#ded6c0;text-wrap:balance} .btr em{font-style:normal;font-weight:800;color:var(--gold,#d8b779)}
 /* charged */
 .btr.is-full{background:#1f3d30;box-shadow:inset 0 0 0 1.5px var(--gold,#d8b779)} .is-full .btr__t b{font:700 1.4rem/1 var(--disp);letter-spacing:-.005em;text-transform:none}
 .ar .btr__go,.ar .btrf__go{--side:#94753b;background:#d8b779;color:#2b200b;box-shadow:none} .ar .btr__go:hover,.ar .btrf__go:hover{background:#e0c28a} .ar .btr__go{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 17px;font-size:.96rem;white-space:nowrap}
 /* used: quiet and small */
-.btr.is-used{grid-template-columns:34px minmax(0,1fr);gap:0 10px;min-height:44px;padding:4px 14px 4px 12px;border-radius:13px;background:rgba(14,36,26,0.42);box-shadow:inset 0 0 0 1px rgba(196,189,172,0.22)} .is-used .btr__a svg{width:36px;margin:0;opacity:.75} .is-used .btr__t b{font:600 .86rem/1.25 var(--ui);color:#d4ccb7}
+.btr.is-used{grid-template-columns:34px minmax(0,1fr);gap:0 10px;min-height:44px;padding:4px 14px 4px 12px;border-radius:13px;background:rgba(14,36,26,0.42);box-shadow:var(--ring)} .is-used .btr__a svg{width:36px;margin:0;opacity:.75} .is-used .btr__t b{font:600 .86rem/1.25 var(--ui);color:#d4ccb7}
 /* in the box at the end of a game */
 .btr--in{grid-column:1/-1;grid-template-columns:68px minmax(0,1fr) auto;gap:0 10px;margin-top:4px;padding:6px 8px 7px 8px;border-radius:14px} .btr--in .btr__a svg{width:74px} .btr--in .btr__t b{font-size:.86rem;line-height:1.22} .btr--in.is-full .btr__t b{font-size:1.24rem;line-height:1}
 .btr--in{container-type:inline-size} .ar .btr__n{--up:0px;display:grid;grid-template-columns:auto;justify-items:center;align-content:end;gap:1px;min-width:62px;min-height:54px;padding:0 6px 6px;border-radius:12px;text-align:center;text-decoration:none;white-space:nowrap} .btr__ns svg{display:block;width:40px;height:auto;margin:-13px 0 1px;filter:drop-shadow(0 4px 4px rgba(0,5,2,0.3))} .btr__n i{font:700 .84rem/1 var(--ui);font-style:normal} .btr__nt{display:none}

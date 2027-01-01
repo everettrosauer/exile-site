@@ -86,8 +86,9 @@
 @media (max-width:359px){.rk-nobox{grid-template-columns:40px 50px 40px;gap:3px} .rk-nobox .rk-mini{width:40px} .ar .rk-go .btn{font-size:1.04rem} .rk-two{gap:8px} .rk-acts{gap:6px} .ar .rk-go2 .btn{font-size:1rem}}
 /* a short screen: the title steps aside for the card, and the two buttons only stay in view while the name is typed */
 @media (max-height:740px) and (max-width:899px){.is-make .rk-stage{--cw:46vw} .is-make .rk-h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)} .is-make:not([data-tab="name"]) .rk-go{position:static} .is-make:not([data-tab="name"]) .rk-go::before{display:none} .ar .rk-tabs{padding:4px;margin-top:4px} .is-done .rk-stage,.is-got .rk-stage{--cw:56vw} .rk-body{min-height:0}}
+@media (min-height:640px) and (max-height:740px) and (max-width:899px){.is-make .rk-h1{position:static;width:auto;height:auto;margin:0 0 8px;overflow:visible;clip-path:none}}      /* with 640 and more both fit: what it is, and the card */
 @media (max-height:740px) and (max-width:899px){.is-got .rk-hint{display:none} .is-open .rk-got{margin-top:12px}}
-@media (max-height:600px) and (max-width:899px){.is-make .rk-stage{--cw:41vw} .is-got .rk-stage{--cw:50vw}}
+@media (max-height:600px) and (max-width:899px){.is-make .rk-stage{--cw:33vw} .is-got .rk-stage{--cw:50vw}}
 
 /* laptop: the card on the left, the tools on the right */
 @media (min-width:900px){

@@ -256,11 +256,17 @@
   const edStatus = $("ed-status"), edSave = $("ed-save"), edAvatar = $("ed-avatar"), edFile = $("ed-file"), edNoPhoto = $("ed-nophoto");
   const initials = name => (name || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("") || "?";
 
+  /* no photo: his head as his league sees it, with the hat of this phone. The drawings come only when somebody is in here */
+  function paintHead(){
+    if (window.STK && STK.guy){ let l = {}; try { l = JSON.parse(localStorage.getItem("exile_guy_look") || "null") || {}; } catch (_) {} edAvatar.append(STK.guy(l.mood || "happy", me ? me.id : "you", l.hat || undefined)); edAvatar.classList.add("is-guy"); }
+    else if (paintHead.on === 2) edAvatar.textContent = initials(edName.value);
+    else if (!paintHead.on){ paintHead.on = 1; const s = document.createElement("script"); s.src = "/stickers.js"; s.onload = paintAvatar; s.onerror = () => { paintHead.on = 2; paintAvatar(); }; document.head.append(s); }
+  }
   function paintAvatar(){
-    edAvatar.textContent = "";
+    edAvatar.textContent = ""; edAvatar.classList.remove("is-guy");
     const src = previewURL || (!dropPhoto && profile && profile.avatar_path ? photoURL(profile.avatar_path) : null);
     if (src){ const img = new Image(); img.alt = ""; img.src = src; edAvatar.appendChild(img); }
-    else edAvatar.textContent = initials(edName.value);
+    else paintHead();
     edNoPhoto.hidden = !src;
   }
   edName.addEventListener("input", () => { if (!previewURL && !(profile && profile.avatar_path && !dropPhoto)) paintAvatar(); });
@@ -372,7 +378,7 @@
 
   /* Whoever logs in here next must not get this one's pings: the phone gives its address back first */
   const quiet = async () => { try { const g = navigator.serviceWorker && await navigator.serviceWorker.getRegistration("/"), s = g && g.pushManager && await g.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (_) {} };
-  $("signout").addEventListener("click", async () => { await Promise.race([quiet(), new Promise(r => setTimeout(r, 2000))]); forgetSeat(); await sb.auth.signOut(); });
+  $("signout").addEventListener("click", async () => { await Promise.race([quiet(), new Promise(r => setTimeout(r, 2000))]); forgetSeat(); try { localStorage.removeItem("exile_phone"); } catch (_) {} await sb.auth.signOut(); });
 
   /* ---------- where to go after logging in ---------- */
   const okPath = p => typeof p === "string" && /^\/[a-z]/.test(p) && !p.startsWith("//") && p.length < 200;

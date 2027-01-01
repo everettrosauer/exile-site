@@ -5,11 +5,8 @@
 .lost__pic>*{position:relative} /* the place of the picture and of the three games is kept until they are drawn: nothing jumps */
 .lost__pic:empty::after{content:"";grid-column:1/-1;padding-top:calc(33.2% + 1px)} .lost__more:empty{min-height:326px}
 .lost__s .art{display:block;width:112%;max-width:none;margin:0 -6%;height:auto;filter:drop-shadow(0 12px 12px rgba(0,5,2,0.3))}
-.lost__hole{height:100%;min-height:128px;overflow:hidden;display:grid;align-items:end;justify-items:center;margin:-56px 0 0;padding-top:56px}
-.lost__guy{width:86%} .lost__guy svg{display:block;width:100%;height:auto}
-.lost__line{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.02fr 1fr;margin-top:-3px}
-.lost__line i:nth-child(2){visibility:hidden}
-.lost__line .hazard{height:4px;border-radius:0;background:#d45843;box-shadow:none} .lost__line .hazard:first-child{border-radius:999px 0 0 999px} .lost__line .hazard:last-child{border-radius:0 999px 999px 0}
+.lost__0{justify-self:center;width:74%} .lost__0 svg{display:block;width:100%;height:auto}
+.lost__line{grid-column:1/-1;height:4px;margin-top:-1px;border-radius:999px;background:#d45843}
 .lost h1{margin-top:26px} .lost .sub{margin-inline:auto}
 .lost__b{display:flex;justify-content:center;width:100%;margin:24px 0 8px} .lost__b .btn{width:100%;max-width:360px}
 .lost__more{width:100%;margin-top:26px}

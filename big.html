@@ -5,15 +5,15 @@
 <style>@view-transition{navigation:auto}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Big One: everybody on Exile, one is left | Exile</title>
-<meta name="description" content="One free pick game for everybody at once. Pick 3 players, half of the crowd goes home every round, one is left. NFL playoffs from January 16, 2027.">
+<meta name="description" content="One free pick game for everybody at once. Pick 3 players a round, half of the crowd goes home every time, and after four rounds one is left. No money.">
 <link rel="canonical" href="https://www.joinexile.com/big">
 <meta name="theme-color" content="#183A2C">
 <meta property="og:title" content="Everybody on one floor. Half of it falls.">
-<meta property="og:description" content="Pick 3. Half of the crowd goes home every round. One is left. January 16. Free, no money.">
+<meta property="og:description" content="Pick 3. Half of the crowd goes home every round. One is left. Free, no money.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.joinexile.com/big">
-<meta property="og:image" content="https://www.joinexile.com/og/big.jpg?v=3">
-<meta property="og:image:alt" content="A huge crowd of little friends on one floor over the sea at night, under the words The Big One. Everybody on one floor. Half fall every round.">
+<meta property="og:image" content="https://www.joinexile.com/og/big.jpg?v=4">
+<meta property="og:image:alt" content="A huge crowd on one floor over the sea at night, under the words The Big One. Everybody on one floor. Half fall every round.">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/big.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/big#app","name":"The Big One by Exile","url":"https://www.joinexile.com/big","description":"One free pick game for everybody at once. Pick 3 players, half of the crowd goes home every round, one is left. NFL playoffs from January 16, 2027.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/big.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/big#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The Big One","item":"https://www.joinexile.com/big"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/big#app","name":"The Big One by Exile","url":"https://www.joinexile.com/big","description":"One free pick game for everybody at once. Pick 3 players a round, half of the crowd goes home every time, and after four rounds one is left. No money.","applicationCategory":"GameApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/big.jpg?v=4","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/big#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"The Big One","item":"https://www.joinexile.com/big"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#bg">Skip to the page</a>
@@ -61,8 +61,8 @@
   <noscript><div class="pan"><p>This page needs JavaScript. Turn it on and reload.</p></div></noscript>
   <section class="bg-stage" id="bg-stage" aria-labelledby="bg-h">
     <canvas id="bg-cv" aria-hidden="true"></canvas>
-    <div class="bg-t" id="bg-t"><p class="bg-tag" id="bg-tag">NFL playoffs</p><h1 id="bg-h">The Big One</h1><p class="bg-sub" id="bg-sub"><span><span class="bg-nb">Everybody picks&nbsp;3.</span> <span class="bg-nb">The worse half goes home.</span></span> <span class="bg-when">It starts Saturday, January 16.</span></p></div>
-    <div class="bg-led" id="bg-led"><span class="bg-led__w">Starts in</span><span class="bg-clock" id="bg-clock"><i class="skel bg-sk"></i></span></div>
+    <div class="bg-t" id="bg-t"><p class="bg-tag" id="bg-tag">NFL playoffs</p><h1 id="bg-h">The Big One</h1><p class="bg-sub" id="bg-sub"><span><span class="bg-nb">Everybody picks&nbsp;3.</span> <span class="bg-nb">The worse half goes home.</span></span></p></div>
+    <div class="bg-led is-one" id="bg-led"><span class="bg-led__w">Not open yet</span><span class="bg-clock" id="bg-clock" hidden></span></div>
     <div class="bg-low" id="bg-low"><i class="skel bg-sk--go"></i><i class="skel bg-sk--go is-2"></i></div>
   </section>
   <p id="bg-say" class="sr" role="status" aria-live="polite"></p>
@@ -70,21 +70,22 @@
     <section id="bg-me" class="bg-me" aria-label="You" hidden></section>
     <section id="bg-ten" class="bg-sec" aria-labelledby="bg-ten-h" hidden></section>
     <section id="bg-hill" class="bg-sec" aria-labelledby="bg-hill-h" hidden></section>
-    <section id="bg-floors" class="bg-sec" aria-labelledby="bg-floors-h"><div class="bg-hd"><h2 id="bg-floors-h">Four floors. One winner.</h2><p class="sub">Everybody starts on the big one.</p></div><div class="bg-fls" id="bg-fls"><div class="skel bg-sk--fl"></div></div></section>
-    <section id="bg-more" class="bg-sec" aria-labelledby="bg-more-h"></section>
+    <section id="bg-floors" class="bg-sec" aria-labelledby="bg-floors-h" data-on hidden><div class="bg-hd"><h2 id="bg-floors-h">Four floors. One winner.</h2><p class="sub">Everybody starts on the big one.</p></div><div class="bg-fls" id="bg-fls"><div class="skel bg-sk--fl"></div></div></section>
+    <section id="bg-more" class="bg-sec" aria-labelledby="bg-more-h" data-on hidden></section>
   </div>
   <section class="about" aria-labelledby="about-h"><div class="about__in">
     <h2 id="about-h">One table for everybody on Exile</h2>
     <p class="about__p">No group? No problem. Everybody plays everybody, with the same three picks as in the knockout. The better half stays on the floor, the rest goes swimming, and after four rounds one person stands there alone.</p>
-    <ol class="about__s"><li><span><b>Take your seat</b>One tap and a first name. You get a number, and it is yours until the end.</span></li><li><span><b>Pick 3</b>Three players, over or under. The board for round one opens on Wednesday, January 13, at 6 pm in New York.</span></li><li><span><b>Stay on the floor</b>Most hits is first. Tied? The closer guess for the last game wins. The better half stays.</span></li><li><span><b>Fall, and come back</b>On the island you keep picking. The best 2 of 100 climb back up.</span></li></ol>
+    <ol class="about__s"><li><span><b>Take your seat</b>One tap and a first name. You get a number, and it is yours until the end.</span></li><li><span><b>Pick 3</b>Three players, over or under.<span data-on hidden> The board for round one opens on Wednesday, January 13, at 6 pm in New York.</span></span></li><li><span><b>Stay on the floor</b>Most hits is first. Tied? The closer guess for the last game wins. The better half stays.</span></li><li><span><b>Fall, and come back</b>On the island you keep picking. The best 2 of 100 climb back up.</span></li></ol>
     <div class="about__q"><h3>Fair questions</h3>
       <details open><summary>Do I need friends for this?</summary><p>No. That is the point. You play against everybody at once, and your picks count in your group too if you have one. Nobody has to pick twice.</p></details>
-      <details><summary>When does it start?</summary><p>Round one is Wild Card weekend. The first game is on Saturday, January 16, 2027, at 4:30 pm in New York. The last round is the Super Bowl on February 14. The NBA has its own Big One, a new one every week.</p></details>
+      <details data-off><summary>When does it open?</summary><p>Not yet, and there is no date to promise. Until then your friends are enough: <a href="/tonight">one link, one night</a>, and last place does the dishes.</p></details>
+      <details data-on hidden><summary>When does it start?</summary><p>Round one is Wild Card weekend. The first game is on Saturday, January 16, 2027, at 4:30 pm in New York. The last round is the Super Bowl on February 14. The NBA has its own Big One, a new one every week.</p></details>
       <details><summary>I am late. Can I still get in?</summary><p>Yes. After the first game you start on the island. Pick your three, and if you are among the best 2 of 100 there, you are back on the floor for the next round.</p></details>
       <details><summary>Who can see my name?</summary><p>Nobody, until ten or fewer are left. Then everybody sees the first names, the hits and the places of the last ten. The first name of the winner stays on the page.</p></details>
       <details><summary>What do I win?</summary><p>The floor, all to yourself, and the right to never shut up about it. It is free, there is no money and no prize.</p></details>
     </div>
-    <ul class="about__l"><li><a href="/knockout">Knockout with friends</a></li><li><a href="/island">Life in exile</a></li><li><a href="/trapdoor">Trapdoor</a></li></ul>
+    <ul class="about__l"><li><a href="/knockout">Knockout with friends</a></li><li><a href="/island">Life in exile</a></li></ul>
   </div></section>
 </main>
 <footer class="foot2" data-add="Not part of the NFL or the NBA."></footer>

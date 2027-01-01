@@ -325,7 +325,7 @@
   /* A score or a clock moves on: the chip changes where it is, and what stands to the right of it stays there */
   const reread = () => T.items.forEach((x, i) => { if (!x.n.up || !x.n.up()) return; const w = long(x.n); if (!i && T.x < 0) T.x -= w - x.w; x.w = w; });
   const more = () => { if (!T.reel.length) T.reel = reel(); const n = T.reel.shift()(); track.append(n); T.items.push({n, w:long(n)}); };
-  function fillTick(){ if (!D.sc.nfl && !D.sc.nba) return; const room = track.parentNode.clientWidth * 1.35; let w = T.items.reduce((s, x) => s + x.w, 0) + T.x, k = 0; while (w < room && k++ < 14){ more(); w += T.items[T.items.length - 1].w; } }
+  function fillTick(){ if (!D.sc.nfl && !D.sc.nba) return; const room = track.parentNode.clientWidth * 1.35; if (!room) return /* no strip on this screen: nothing to fill */; let w = T.items.reduce((s, x) => s + x.w, 0) + T.x, k = 0; while (w < room && k++ < 14){ more(); w += T.items[T.items.length - 1].w; } }
   function run(t){
     T.raf = requestAnimationFrame(run); const d = Math.min(64, t - (T.t || t)); T.t = t; if (calm()){ if (!T.items.length) fillTick(); return; } T.x -= d * (hand ? Math.min(innerWidth, innerHeight) : innerHeight) / 9000; let cut = false;
     while (T.items.length && -T.x > T.items[0].w){ const x = T.items.shift(); T.x += x.w; x.n.remove(); cut = true; } if (cut || !T.items.length) fillTick(); track.style.transform = "translate3d(" + T.x.toFixed(2) + "px,0,0)";

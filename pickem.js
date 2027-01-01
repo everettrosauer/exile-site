@@ -7,32 +7,17 @@
    four letters a game: three for the game, one for the side (a or h, b or i when it pays double, a capital for the star). */
 (function(){
   "use strict";
-  const {$, el} = EX, {h, btn, ico} = AR, K = {a:"away", h:"home"}, LONG = .35, KEEP = 12, KEY = "pickem", NAVY = "#0b1d15", ICE = "#eee8da", W = "#fbf6eb", $$ = (s, n) => [...(n || document).querySelectorAll(s)];
+  const {$, el} = EX, {h, btn, ico} = AR, K = {a:"away", h:"home"}, LONG = .35, KEEP = 12, KEY = "pickem", $$ = (s, n) => [...(n || document).querySelectorAll(s)];
 
-  /* ---------- the book is a man: the dealer of /bookie, green visor, bow tie, his arms on the counter. boss(mood) is all of him, face(mood) only the head.
-     Moods: smug laugh think sleep sweat lost. Every drawing brings its own colors along (the numbers in the ids), so it also works on a picture that gets sent ---------- */
-  const LN = 'stroke="' + NAVY + '" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"', eyes = (x, y) => [99, 141].map(c => `<ellipse cx="${c}" cy="102" rx="11.500" ry="12" fill="${W}"/><circle cx="${c + x}" cy="${102 + y}" r="5.500" fill="${NAVY}"/>`).join("");
-  const zed = (x, y, z) => `<path d="M0 0H14L0 16H14" fill="none" transform="translate(${x} ${y}) scale(${z})" stroke="${ICE}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`, drop = (x, y, z) => `<path d="M0 -14C7 -4 10 1 10 7A10 10 0 0 1 -10 7C-10 1 -7 -4 0 -14Z" transform="translate(${x} ${y}) scale(${z})" fill="#94bcd6" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/>`;
-  const LOOK = {
-    smug:`<path d="M82 97h29a14.500 14 0 0 1-29 0zM130 97h29a14.500 14 0 0 1-29 0z" fill="${W}"/><circle cx="101" cy="103" r="5.500" fill="${NAVY}"/><circle cx="149" cy="103" r="5.500" fill="${NAVY}"/><path d="M80 96h33M128 96h33M103 126q19 11 38-8" fill="none" ${LN}/>`,
-    laugh:`<path d="M84 104q12-16 24 0M133 104q12-16 24 0" fill="none" ${LN}/><path d="M95 114q25 8 50 0-2 28-25 28t-25-28z" fill="${NAVY}"/><path d="M108 136q12-9 24 0-5 6-12 6t-12-6z" fill="#90ae9f"/>`,
-    think:eyes(4, -5) + `<path d="M108 128h25" fill="none" ${LN}/>`,
-    sleep:`<path d="M86 101q12 10 25 0M130 101q12 10 25 0M111 127h18" fill="none" ${LN}/><g class="pk-zeds">${zed(184, 34, 1) + zed(204, 6, 1.400)}</g>`,
-    sweat:eyes(3, 2) + `<path d="M103 130q6-7 12 0t12 0 11-1" fill="none" ${LN}/><g class="pk-drops">${drop(192, 62, 1.100) + drop(50, 74, .900)}</g>`,
-    lost:`<path d="M84 95l22-7M156 95l-22-7M106 133q14-13 28 0" fill="none" ${LN}/><circle cx="99" cy="106" r="5.500" fill="${NAVY}"/><circle cx="141" cy="106" r="5.500" fill="${NAVY}"/><g class="pk-drops">${drop(192, 62, 1.100)}</g>`
-  };
+  /* ---------- the book is a man: the dealer of /bookie in the hand of the site (STK.kit). A dark green shape, a green visor, a bow tie, his arms on the counter. boss(mood) is all of him, face(mood) only the head.
+     No face: his light and the tilt of his head say how it goes for him. smug, think: the light is on. laugh: brass. sleep: the lamp is low. sweat, lost: clay ---------- */
+  const MOOD = {smug:["on", -4], laugh:["won", 9], think:["on", -13], sleep:["low", 15], sweat:["hot", -8], lost:["hot", -17]}, GLASS = ["#d9f3e1", "#58a582", "#24513e"], VISOR = [["M21.5 -19.5 C 6 -26 -12 -25.5 -28.5 -17 L -28.8 -9 C -12 -17 6 -17.5 20.8 -11.5 Z", "felt"], ["M14 -19.5 C 31 -23 49 -16 57 -2 C 45 -8.5 32 -10 17 -8.5 C 14.5 -12 13.5 -16 14 -19.5 Z", GLASS]];
   const P = (d, f, x) => `<path d="${d}"${f ? ` fill="${f}"` : ""}${x ? " " + x : ""}/>`;
-  let drawn = 0;
   const books = (mood, head) => {
-    mood = LOOK[mood] ? mood : "smug"; const k = "pkb" + ++drawn, u = n => `url(#${k}${n})`, s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), c = head ? "pk-f" : "pk-b";
-    const arm = `<path d="M36-34C10-26-2-4 4 22c2 10 14 15 24 12l22-7c4-14 2-42-14-61z" fill="${u("s")}" ${LN}/><path d="M3 7l42-12 3 13L5 21z" fill="#f0c988" stroke="${NAVY}" stroke-width="5" stroke-linejoin="round"/><path d="M34 40c-6-16 6-28 24-28 17 0 30 8 30 20 0 10-8 15-18 15H46c-6 0-10-3-12-7z" fill="${u("h")}" ${LN}/><path d="M66 33v11M77 32v9" stroke="${NAVY}" stroke-width="4.500" stroke-linecap="round"/>`;
-    s.setAttribute("viewBox", head ? "34 8 172 172" : "-6 8 252 244"); s.setAttribute("class", c + " " + c + "--" + mood); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
-    s.innerHTML = `<defs><linearGradient id="${k}h" x1=".2" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#8dac9d"/><stop offset=".42" stop-color="#517e69"/><stop offset="1" stop-color="#2e5a47"/></linearGradient><linearGradient id="${k}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6eb"/><stop offset="1" stop-color="#cdc7b9"/></linearGradient><linearGradient id="${k}v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a7edc7"/><stop offset="1" stop-color="#4e976d"/></linearGradient></defs>`
-      + (head ? "" : `<path d="M36 214c-8-40 18-60 58-68h52c40 8 66 28 58 68z" fill="${u("s")}" ${LN}/><path d="M92 146l28 40 28-40 18 8 6 60H68l6-60z" fill="#244737" ${LN}/>`)
-      + `<path d="M112 40q2-16 14-18-3 9 2 17M124 40q9-13 20-9-8 4-9 13" fill="#90ae9f" ${LN}/><circle cx="120" cy="96" r="57" fill="#1c4131" ${LN}/><circle cx="120" cy="91" r="55.500" fill="${u("h")}"/>` + LOOK[mood]
-      + `<path d="M64 82c-1-8 1-15 4-22 30-13 74-13 104 0 3 7 5 14 4 22-34-15-78-15-112 0z" fill="#386f4f" ${LN}/><path d="M41 98c6-15 14-25 27-32 32-11 72-11 104 0 13 7 21 17 27 32-24-11-50-16-79-16s-55 5-79 16z" fill="${u("v")}" fill-opacity=".92" ${LN}/><path d="M62 82c8-6 24-11 42-12" fill="none" stroke="${W}" stroke-width="6" stroke-linecap="round" opacity=".85"/>`
-      + `<path d="M120 160l-21-12v24zM120 160l21-12v24z" fill="#f0c988" ${LN}/><circle cx="120" cy="160" r="6.500" fill="#d6ab60" stroke="${NAVY}" stroke-width="4.500"/>`
-      + (head ? "" : `<path d="M4 192h232a6 6 0 0 1 6 6v42a6 6 0 0 1-6 6H4a6 6 0 0 1-6-6v-42a6 6 0 0 1 6-6z" fill="#5a4228" ${LN}/><path d="M5 204h230" stroke="#8a6844" stroke-width="5" stroke-linecap="round"/><g transform="translate(0 199)">${arm}</g><g transform="translate(240 199) scale(-1 1)">${arm}</g>`);
+    mood = MOOD[mood] ? mood : "smug"; const T = STK.kit, [how, lean] = MOOD[mood], c = head ? "pk-f" : "pk-b", s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), at = d => T.pos(d, 124, 101, lean, 1.3, -1), flip = d => T.pos(d, 244, 0, 0, 1, -1), both = d => d + flip(d), low = d => T.pos(d, 0, 200);
+    s.setAttribute("viewBox", head ? "0 0 200 200" : "0 20 244 224"); s.setAttribute("class", c + " " + c + "--" + mood); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
+    const arm = m => { const q = d => low(m ? flip(d) : d); return T.man(q(T.limb([[46, 0], [84, -4]], 9, 6.5) + T.pos(T.HANDS.fist, 84, -4, 88, 1.55)), 1.9) + T.lit(q("M100 -43 C 86 -37 67 -37 57 -26 L 31 -5 C 20 4 24 17 37 16 L 62 11 L 61 -10 C 70 -11 80 -13 85 -18 C 89 -25 95 -34 100 -43 Z"), "cream", 2); };
+    s.innerHTML = head ? T.bust(100, 100, 94, {how, hat:VISOR, shirt:"cream"}) : T.spot(122, 122, 96, how) + T.man(T.limb([[124, 176], [126, 126]], 15, 13), 2) + T.lit("M104 145 C 88 150 66 152 58 168 L 50 204 L 194 204 L 186 168 C 178 152 156 150 140 145 L 122 160 Z", "cream", 2) + T.man(both("M101 147 C 94 150 88 152 83 154 L 76 204 L 117 204 L 122 186 Z"), 1.6) + T.lit("M122 158 L 103 147 L 103 170 Z M 122 158 L 141 147 L 141 170 Z" + T.circ(122, 158, 5.5), "brass", 1.6) + T.man(at(T.HEAD), 2.2) + VISOR.map(v => T.lit(at(v[0]), v[1], 1.7)).join("") + T.lit(T.box(2, 198, 240, 40, 6), "wood", 2.2) + arm(0) + arm(1);
     return s;
   }, boss = m => books(m), face = m => books(m, true);
 

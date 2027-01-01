@@ -31,7 +31,7 @@
   const pickOdds = p => Number.isFinite(p.odds) && Math.abs(p.odds) >= 100 ? p.odds : totalOdds((p.legs || []).map(l => boardOdds(l.m, l.o)));
   const DONE = {won: "Hit", lost: "Miss", push: "Push"};
   /* the preset's own lock time: Friday December 11, 2026, 5:00 pm in New York */
-  const PRESET = {title: "DKE cabbage finals, game 3", blurb: "Everett and Bos vs Mills and Stizza. Winner takes the series.", lock: Date.UTC(2026, 11, 11, 22, 0)};
+  const PRESET = {title: "Cabbage finals, game 3", blurb: "Two against two. Winner takes the series.", lock: Date.UTC(2026, 11, 11, 22, 0)};
 
   let L = EX.q.get("league") || EX.q.get("id") || "", WEEK = /^\d{4}-\d{2}-\d{2}$/.test(EX.q.get("week") || "") ? EX.q.get("week") : null;
   let V = null, skew = 0, busy = false, timer = null, poll = null;
@@ -45,7 +45,7 @@
   const myBet = n => myPicks()[n - 1] || null;
   let draft = null, draftIsPreset = false, formOpen = false, gradeDirty = false;
   let another = false;                 /* the house is setting up a new event while the one on screen is locked */
-  /* A blank board to start from: one winner line. The DKE cabbage preset is only for that game, until it locks. */
+  /* A blank board to start from: one winner line. The preset was only for that one game, until it locked. */
   const starter = () => [{id: "winner", fresh: true, group: "Winner", label: "Winner", kind: "pick", line: null, options: [{id: "c1", label: "", odds: -110}, {id: "c2", label: "", odds: -110}]}];
   const cabbage = () => /^dke$/i.test(String(V.league.name).trim()) && now() < PRESET.lock && (V.preset || []).length > 0;
   const now = () => Date.now() + skew;

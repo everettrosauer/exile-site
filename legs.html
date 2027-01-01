@@ -8,10 +8,10 @@
 <meta name="description" content="Put in your real parlay from any sportsbook, or paste the whole slip. The group chat taps the leg that breaks, then everybody watches it live. No sign up.">
 <link rel="canonical" href="https://www.joinexile.com/legs">
 <meta name="theme-color" content="#183A2C">
-<meta property="og:title" content="Which leg breaks?">
+<meta property="og:title" content="One leg is going to kill this parlay.">
 <meta property="og:description" content="A real parlay on a pier in the sea. Tap the leg that breaks, then watch it live.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://www.joinexile.com/og/legs.jpg?v=3">
+<meta property="og:image" content="https://www.joinexile.com/og/legs.jpg?v=4">
 <meta property="og:image:alt" content="Three friends on a pier with four posts at night while two others saw at them, under the words Which leg breaks?">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -33,7 +33,7 @@
 <link rel="stylesheet" href="/arena.css">
 <link rel="stylesheet" href="/legs.css">
 <link rel="stylesheet" href="/about.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/legs#app","name":"Last Leg by Exile","url":"https://www.joinexile.com/legs","description":"Put in your real parlay from any sportsbook, or paste the whole slip. The group chat taps the leg that breaks, then everybody watches it live. No sign up.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/legs.jpg?v=3","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/legs#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Last Leg","item":"https://www.joinexile.com/legs"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://www.joinexile.com/legs#app","name":"Last Leg by Exile","url":"https://www.joinexile.com/legs","description":"Put in your real parlay from any sportsbook, or paste the whole slip. The group chat taps the leg that breaks, then everybody watches it live. No sign up.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Needs JavaScript","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"image":"https://www.joinexile.com/og/legs.jpg?v=4","isPartOf":{"@type":"WebSite","@id":"https://www.joinexile.com/#website","name":"Exile","url":"https://www.joinexile.com/"}},{"@type":"BreadcrumbList","@id":"https://www.joinexile.com/legs#trail","itemListElement":[{"@type":"ListItem","position":1,"name":"Exile","item":"https://www.joinexile.com/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.joinexile.com/games"},{"@type":"ListItem","position":3,"name":"Last Leg","item":"https://www.joinexile.com/legs"}]}]}</script>
 </head>
 <body class="ar">
 <a class="skip" href="#main">Skip to the page</a>
@@ -57,11 +57,11 @@
   </div>
 </header>
 
-<main id="main" class="ar-main lgs">
+<main id="main" class="ar-main lgs is-way">
   <script>(function(d){try{var m=JSON.parse(localStorage.getItem("exile_legs")||"{}");if(/[#&][rg]=/.test(location.hash)||m.cur||(m.draft||[]).length)d.classList.add("lgs-in");if(/[#&][rg]=/.test(location.hash)&&!/[?&]go=/.test(location.search))d.classList.add("lgs-tb")}catch(e){}})(document.documentElement)</script>
-  <div class="lgs-top" id="g-head"><h1 class="lgs-h">Which leg <b>breaks?</b></h1><p class="sub">Put in your real parlay. The chat taps the leg that breaks. Then everybody watches it live. <button class="linkbtn" type="button">No bet? Here is one.</button></p></div>
+  <div class="lgs-top" id="g-head"><h1 class="lgs-h">Which leg <b>breaks?</b></h1><p class="sub">Your parlay. The chat taps the leg that breaks.</p></div>
   <div id="g-tabs" hidden></div>
-  <div class="lgs-way" id="g-way"><button class="btn btn--loud is-go lgs-pst" type="button"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2.500"/><path d="M15.500 5.500a2 2 0 0 0-2-2H6A2.500 2.500 0 0 0 3.500 6v7.500a2 2 0 0 0 2 2"/></svg>Paste a slip</button><p>Screenshot your slip, hold a word, Select All, Copy. Then tap here.</p></div>
+  <div class="lgs-way" id="g-way"><button class="btn btn--loud is-go lgs-pst" type="button"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true" focusable="false"><rect x="8.500" y="8.500" width="11.500" height="11.500" rx="2.500"/><path d="M15.500 5.500a2 2 0 0 0-2-2H6A2.500 2.500 0 0 0 3.500 6v7.500a2 2 0 0 0 2 2"/></svg>Paste a slip</button><p>Screenshot your slip, hold a word, Select All, Copy. Then tap here.</p><button class="linkbtn lgs-nobet" type="button">No bet? Here is one.</button></div>
   <script>/* how the words get off a slip: an iPhone as above, an Android phone has other words for it in every app, a laptop marks them (legs.js takes this line over) */(function(p){if(matchMedia("(hover:hover) and (pointer:fine)").matches)p.textContent="Open your slip, mark the legs, copy them. Then click here.";else if(/Android/.test(navigator.userAgent))p.textContent="Screenshot your slip, copy the words off the picture. Then tap here."})(document.querySelector("#g-way p"))</script>
   <div class="lgs-box" id="g-box"></div>
   <div id="g-ask" hidden></div>

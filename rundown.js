@@ -57,7 +57,7 @@
       if (a.d && a.d.prev && (lg === "nba" ? now.length < 3 : !now.length)) out.push(...over((await board(lg, a.d.prev)).list));
     }));
     const days = uniq(out.map(x => dayOf(x.g.starts))).sort().reverse(), of = k => out.filter(x => dayOf(x.g.starts) === k), k = days.find(d => ago(d) > 0 || of(d).length >= 3) || days[0]; if (!k) return {list:[], word:"Last night"};
-    const n = ago(k); return {list:of(k), k, word:n <= 0 ? "Today" : n === 1 ? "Last night" : weekday(k) + " night"};
+    const n = ago(k); return {list:of(k), k, word:n <= 0 ? "Today" : n === 1 ? "Last night" : n < 7 ? weekday(k) + " night" : AR.date(k + "T18:00:00Z")};
   }
   async function last(){
     const n = await night(), L = n.list, W = n.word, cards = [];

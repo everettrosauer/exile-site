@@ -73,7 +73,7 @@
     const crowd = o.rivals ? h("div", "pf-mob" + (o.rivals.length > 1 ? "" : " is-one"), ...o.rivals.slice(0, 5).map((r, k) => h("span", "pf-mob__g", AR.guy({id:"pf" + key(r.n), name:r.n}, k ? "happy" : "smug"))), o.rivals.length > 1 ? null : h("span", "pf-bub", o.rivals[0].blind ? "Without numbers" : o.rivals[0].R.l ? "Your turn" : "Good luck")) : h("div", "pf-fan", ...STARS[lg].map(([n, y, t, d]) => { const s = h("span", "pf-fan__s", PS.shirt({n, y, w:lg === "nba" ? "G" : "QB"}, PS.team(t, d, lg))); return s; }));
     const sign = h("div", "pf-sign" + (o.word ? "" : " is-big"), o.word ? h("span", "pf-sign__t", o.word) : null, h("b", "n", String(o.w), el("i", null, "and"), String(o.l)));
     box.append(crowd, h("div", "pf-cab__b", sign, h("div", "pf-win", yr, cl), o.go, h("span", "pf-lever", el("i"), el("b")))); box.querySelectorAll(".pf-fan,.pf-win,.pf-lever,.pf-mob").forEach(n => n.setAttribute("aria-hidden", "true"));
-    clearInterval(ticking); if (!calm()) ticking = setInterval(roll, 2300); return box;
+    clearInterval(ticking); if (!calm()) ticking = setInterval(() => { if (!AR.idle()) roll(); }, 2300); return box;
   }
   const big = (label, small, fn) => { const b = btn("", "btn btn--loud is-go pf-go", fn); b.append(el("span", null, label), small ? el("small", null, small) : ""); return b; };
 

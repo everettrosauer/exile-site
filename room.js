@@ -30,7 +30,7 @@
      ROOM.show(Y, {title, line, text})   the pop up with a code to scan, for a room full of people
 
    How often it asks: every 2.5 s while something is going on, every 10 s for five minutes, then every 30 s, after an hour once a minute. Never while the page is out of sight.
-   Two phones can never play ping pong: more than eight changes a minute that nobody made by hand, and it only reads. */
+   Two phones can never play ping pong: more than eight changes a minute that nobody made by hand, and it only reads. And the same words a second time wait longer and longer (may). */
 (function(){
   "use strict";
   const C = window.EXILE || {}, A = window.AR; if (!A) return; const {h, btn, ico, store} = A, el = window.EX.el, SB = C.supabase || {}, sub = window.crypto && crypto.subtle, on = !!(C.rooms && SB.url && sub && window.TextDecoder), KEY = "rooms", MOST = 80;
@@ -73,16 +73,17 @@
     const plan = ms => { clearTimeout(t); if (dead || !room || document.hidden || word === "gone") return; t = setTimeout(round, ms === undefined ? wait() * (.9 + Math.random() * .2) : ms); };
     /* what the others know comes in. The page draws again when that was news */
     const take = async (body, n) => { const text = await unlock(room.key, o.kind, body); if (text === null) throw new Error("locked"); if (dead) return; const was = o.read(); v = n; had = text; if (was === text) return; o.merge(text); if (o.read() !== was){ hot = Date.now(); if (o.news) o.news(); } };
-    const may = () => { if (own) return true; const n = Date.now(); auto = auto.filter(x => n - x < 6e4); if (auto.length >= 8) return false; auto.push(n); return true; };
+    /* the same words once more: a page from before a release took out what it does not know. Three times right away, then after one, two, four minutes, fifteen at most: a link has 6,000 changes in its life, such phones used 900 an hour. What is new goes out at once */
+    let last = "", same = 0, rest = 0; const may = knew => { if (own) return true; const n = Date.now(); if (knew === last && n < rest) return false; auto = auto.filter(x => n - x < 6e4); if (auto.length >= 8) return false; auto.push(n); if (knew === last && ++same > 3) rest = n + Math.min(9e5, 6e4 * 2 ** (same - 4)); return true; };
     /* one round at a time. Whoever asks while one is on its way waits for that one */
     const round = () => { if (busy){ again = true; return turn; } return turn = lap(); };
     async function lap(){
       if (dead || !room) return; busy = true; again = false; clearTimeout(t);
       try {
         let turns = 0, knew = o.read(); if (had === null || knew === had || !own){ const d = await get(room.code, v); if (dead) return; if (d.no){ if (d.no === "gone"){ say("gone"); keep(o.kind, o.id, null); return; } throw new Error(d.no); } if (d.body) await take(d.body, d.v); }
-        while (!dead && (knew = o.read()) !== had && turns++ < 6 && may()){
+        while (!dead && (knew = o.read()) !== had && turns++ < 6 && may(knew)){
           say("saving"); const mine = own; own = false; let d; try { d = await put(room.code, v, await lock(room.key, o.kind, knew)); } catch (e) { own = own || mine; throw e; } if (dead) return;
-          if (d.ok){ v = d.v; had = knew; if (mine) hot = Date.now(); continue; } if (d.body){ own = own || mine; await take(d.body, d.v); await new Promise(ok => setTimeout(ok, Math.random() * 120 * turns)); continue; }
+          if (d.ok){ v = d.v; had = knew; if (knew !== last){ last = knew; same = rest = 0; } if (mine) hot = Date.now(); continue; } if (d.body){ own = own || mine; await take(d.body, d.v); await new Promise(ok => setTimeout(ok, Math.random() * 120 * turns)); continue; }
           if (d.no === "gone"){ say("gone"); keep(o.kind, o.id, null); return; } if (d.no === "bad"){ say("full"); fails = 0; return; } own = own || mine; throw new Error(d.no || "room");
         }
         fails = 0; Y.looked = Date.now(); say("live");

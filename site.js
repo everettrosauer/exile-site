@@ -94,3 +94,17 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", turn); else turn();
 })();
+/* The football season turns on the morning after the Super Bowl (February 15, 2027, 4 am New York): [data-next] takes the sentence in that attribute, [data-next-hide] goes,
+   [data-next-show] appears, and a 2027 in the title of the page becomes 2028. Not on the pages with a sheet to print: their file still says 2027. When the days of January 2028
+   stand in the pages, AT and the years move on by one. */
+(function(){
+  var AT = Date.parse("2027-02-15T09:00:00Z");
+  function turn(){
+    if (Date.now() < AT) return;
+    document.querySelectorAll("[data-next]").forEach(function(e){ e.textContent = e.getAttribute("data-next"); });
+    document.querySelectorAll("[data-next-hide]").forEach(function(e){ e.hidden = true; });
+    document.querySelectorAll("[data-next-show]").forEach(function(e){ e.hidden = false; });
+    if (!/^\/print/.test(location.pathname)) document.title = document.title.replace("2027", "2028");
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", turn); else turn();
+})();
